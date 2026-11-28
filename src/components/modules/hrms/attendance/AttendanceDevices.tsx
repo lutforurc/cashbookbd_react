@@ -28,6 +28,7 @@ import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch';
 import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -230,7 +231,7 @@ const AttendanceDevices = ({ user }: any) => {
    * Two tabs, because the screen answers two questions: which terminals are
    * registered, and what the branch wants done with what they send.
    */
-  const [tab, setTab] = useState<'devices' | 'settings'>('devices');
+  const [tab, setTab] = useState<'devices' | 'settings' | 'analytics'>('devices');
   const [settings, setSettings] = useState<any>({
     auto_approve: false,
     retention_days: 0,
@@ -925,12 +926,13 @@ const AttendanceDevices = ({ user }: any) => {
       <div className="mb-3 flex gap-1 border-b border-[rgb(var(--c-border))]">
         {[
           { key: 'devices', label: 'Devices' },
+          { key: 'analytics', label: t('attendanceDevice.an_tab') },
           { key: 'settings', label: 'Device Settings' },
         ].map((item) => (
           <button
             key={item.key}
             type="button"
-            onClick={() => setTab(item.key as 'devices' | 'settings')}
+            onClick={() => setTab(item.key as 'devices' | 'settings' | 'analytics')}
             className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
               tab === item.key
                 ? 'border-primary text-primary'
@@ -941,6 +943,21 @@ const AttendanceDevices = ({ user }: any) => {
           </button>
         ))}
       </div>
+
+      {tab === 'analytics' && (
+        <AttendanceDeviceAnalytics
+          branchId={branchId}
+          onOpenDevice={(deviceId) => {
+            const device = rows.find((d: any) => Number(d.id) === Number(deviceId));
+            setTab('devices');
+            if (device) openMappings(device);
+          }}
+          onGoDevices={() => {
+            closeDevice();
+            setTab('devices');
+          }}
+        />
+      )}
 
       {tab === 'settings' && (
         <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
