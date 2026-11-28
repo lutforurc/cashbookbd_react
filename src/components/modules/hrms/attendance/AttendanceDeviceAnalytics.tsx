@@ -111,12 +111,56 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
   const series = data?.daily?.series ?? [];
   const colors = useMemo(() => chartSeries(Math.max(1, series.length)), [series.length, isDark]);
 
+  /**
+   * The dashboard theme is made for line/area charts -- a 3px outline and a fading
+   * gradient -- which drew these bars hollow. Bars here are solid, rounded at the
+   * top, with their count above them; a zero day shows nothing.
+   */
+  const barLook = (stacked: boolean) => ({
+    fill: { type: 'solid', opacity: 1 },
+    stroke: { show: true, width: stacked ? 1 : 0, colors: [isDark ? '#1f2937' : '#ffffff'] },
+    states: { hover: { filter: { type: 'darken', value: 0.9 } } },
+    plotOptions: {
+      bar: {
+        columnWidth: '45%',
+        borderRadius: 5,
+        borderRadiusApplication: 'end',
+        borderRadiusWhenStacked: 'last',
+        dataLabels: { position: 'top', total: { enabled: true, offsetY: 16, formatter: (v: number) => (v ? String(v) : ''), style: { fontSize: '12px', fontWeight: 600, color: isDark ? '#cbd5e1' : '#334155' } } },
+      },
+    },
+    dataLabels: {
+      enabled: false,
+      formatter: (v: number) => (v ? String(v) : ''),
+      offsetY: -20,
+      dropShadow: { enabled: false },
+      background: { enabled: false },
+      style: { fontSize: '12px', fontWeight: 600, colors: [isDark ? '#e2e8f0' : '#1e293b'] },
+    },
+    grid: { ...theme.grid, borderColor: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)' },
+    yaxis: { ...theme.yaxis, labels: { ...(theme as any).yaxis?.labels, formatter: (v: number) => String(Math.round(v)) }, forceNiceScale: true, min: 0 },
+    tooltip: { ...theme.tooltip, y: { formatter: (v: number) => String(v) } },
+  });
+
+  /**
+   * 14 days as a soft area chart, one line per device. "monotoneCubic" keeps the
+   * curve smooth without overshooting: it never rises above a real day's count or
+   * dips below zero between days, so a day with no punches still reads as zero.
+   */
   const punchChart = {
     ...theme,
-    chart: { ...theme.chart, type: 'bar', stacked: true, toolbar: { show: false } },
+    chart: { ...theme.chart, type: 'area', toolbar: { show: false }, zoom: { enabled: false } },
     colors,
-    plotOptions: { bar: { columnWidth: '55%', borderRadius: 2 } },
+    stroke: { curve: 'monotoneCubic', width: 2.5 },
+    fill: {
+      type: 'gradient',
+      gradient: { type: 'vertical', shadeIntensity: 0, opacityFrom: isDark ? 0.45 : 0.35, opacityTo: 0.03, stops: [0, 100] },
+    },
+    markers: { size: 3.5, strokeWidth: 0, hover: { size: 6 } },
     dataLabels: { enabled: false },
+    grid: { ...theme.grid, borderColor: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)' },
+    yaxis: { ...theme.yaxis, min: 0, forceNiceScale: true, labels: { ...(theme as any).yaxis?.labels, formatter: (v: number) => String(Math.round(v)) } },
+    tooltip: { ...theme.tooltip, shared: true, intersect: false, y: { formatter: (v: number) => String(v) } },
     xaxis: {
       ...theme.xaxis,
       categories: (data?.daily?.days ?? []).map((d: string) => d.slice(5).split('-').reverse().join('/')),
@@ -127,10 +171,9 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
   const today = data?.today;
   const hourlyChart = {
     ...theme,
-    chart: { ...theme.chart, type: 'bar', toolbar: { show: false } },
+    chart: { ...theme.chart, type: 'bar', stacked: true, toolbar: { show: false } },
     colors: [colors[0]],
-    plotOptions: { bar: { columnWidth: '70%', borderRadius: 2 } },
-    dataLabels: { enabled: false },
+    ...barLook(false),
     xaxis: { ...theme.xaxis, categories: Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')) },
   };
 
@@ -305,7 +348,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
               <ApexChart
                 options={punchChart as any}
                 series={series.map((x: any) => ({ name: x.device_name, data: x.data }))}
-                type="bar"
+                type="area"
                 height={260}
               />
             </div>
