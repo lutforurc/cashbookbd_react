@@ -7,6 +7,8 @@ import {
   FiCheckSquare,
   FiCreditCard,
   FiRefreshCw,
+  FiUserMinus,
+  FiWifiOff,
   FiX,
 } from 'react-icons/fi';
 import ClickOutside from '../ClickOutside';
@@ -62,6 +64,8 @@ const toIsoDate = (value?: string): string => {
 const iconForNotification = (id: string) => {
   if (id === 'due_installments') return <FiCreditCard />;
   if (id === 'subscription_expiry') return <FiCalendar />;
+  if (id === 'device_offline') return <FiWifiOff />;
+  if (id === 'device_left') return <FiUserMinus />;
   if (id === 'pending_voucher_approval' || id === 'pending_subscription_payments') {
     return <FiCheckSquare />;
   }
@@ -101,6 +105,7 @@ const DropdownNotification = () => {
     hasPermission(permissions, 'product.stock.view');
   const canViewInstallments = hasPermission(permissions, 'installment.create');
   const canApproveVoucher = hasPermission(permissions, 'voucher.approval');
+  const canManageDevices = hasPermission(permissions, 'hrm.attendance.device.manage');
   const canViewSubscriptionAdmin =
     hasPermission(permissions, 'subscription.admin') ||
     hasPermission(permissions, 'subscription.payment.approve');
@@ -167,6 +172,8 @@ const DropdownNotification = () => {
       if (item.id === 'due_installments' && !canViewInstallments) return false;
       if (item.id === 'pending_voucher_approval' && !canApproveVoucher) return false;
       if (item.id === 'pending_subscription_payments' && !canViewSubscriptionAdmin) return false;
+      // Attendance terminals: only for whoever can act on them.
+      if ((item.id === 'device_offline' || item.id === 'device_left') && !canManageDevices) return false;
       return true;
     });
   }, [
@@ -175,6 +182,7 @@ const DropdownNotification = () => {
     canViewInstallments,
     canViewStockAlerts,
     canViewSubscriptionAdmin,
+    canManageDevices,
   ]);
 
   const totalCount = items.reduce((sum, item) => sum + (item.count || 1), 0);

@@ -234,10 +234,14 @@ const AttendanceDevices = ({ user }: any) => {
    * Two tabs, because the screen answers two questions: which terminals are
    * registered, and what the branch wants done with what they send.
    */
-  const [tab, setTab] = useState<'devices' | 'settings' | 'analytics'>('devices');
+  const [tab, setTab] = useState<'devices' | 'settings' | 'analytics'>(() => {
+    const asked = new URLSearchParams(window.location.search).get('tab');
+    return asked === 'analytics' || asked === 'settings' ? asked : 'devices';
+  });
   const [settings, setSettings] = useState<any>({
     auto_approve: false,
     retention_days: 0,
+    commands_per_call: 10,
     server_enrollment: false,
     multi_device_template: false,
   });
@@ -565,6 +569,7 @@ const AttendanceDevices = ({ user }: any) => {
         branch_id: branchId || null,
         auto_approve: settings.auto_approve ? 1 : 0,
         retention_days: Number(settings.retention_days || 0),
+        commands_per_call: Math.min(100, Math.max(1, Number(settings.commands_per_call || 10))),
       });
 
       if (response?.data?.success === false) {
@@ -1013,6 +1018,21 @@ const AttendanceDevices = ({ user }: any) => {
                     in a nightly job. A punch log is the evidence behind a day’s pay; set this only when the branch
                     has decided how long it is worth keeping.
                   </p>
+                </div>
+
+                <div className="border border-[rgb(var(--c-border))] p-3">
+                  <InputElement
+                    id="commands_per_call"
+                    name="commands_per_call"
+                    label={t('attendanceDevice.perCall')}
+                    type="number"
+                    value={String(settings.commands_per_call ?? 10)}
+                    onChange={(event: any) =>
+                      setSettings((prev: any) => ({ ...prev, commands_per_call: event.target.value }))
+                    }
+                    className="w-full md:w-40"
+                  />
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">{t('attendanceDevice.perCallHint')}</p>
                 </div>
               </div>
 
