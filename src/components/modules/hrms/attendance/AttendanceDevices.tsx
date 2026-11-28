@@ -150,7 +150,7 @@ const AttendanceDevices = ({ user }: any) => {
   const [unmapped, setUnmapped] = useState<any[]>([]);
   const [rowCodes, setRowCodes] = useState<Record<string, string>>({});
   const [memberSearch, setMemberSearch] = useState('');
-  const [memberFilter, setMemberFilter] = useState<'all' | 'both' | 'software' | 'device' | 'nocode'>('all');
+  const [memberFilter, setMemberFilter] = useState<'all' | 'both' | 'software' | 'device' | 'nocode' | 'left' | 'removing'>('all');
 
   /**
    * ONE ROW PER DEVICE CODE: the software's mapping and the terminal's own
@@ -166,7 +166,29 @@ const AttendanceDevices = ({ user }: any) => {
       byCode.set(code, { ...(byCode.get(code) || { code }), user: u });
     }
     const coded = Array.from(byCode.values())
-      .map((r) => ({ ...r, status: r.mapping && r.user ? 'both' : r.mapping ? 'software' : 'device' }))
+      .map((r) => {
+        if (!(r.mapping && Number(r.mapping.employee_status) !== 1)) return r;
+        // Someone who has left. A removal waiting for the device -> "removing";
+        // removed (or the fetched list no longer has them) -> out of the list;
+        // otherwise still to remove -- also when the device's list was never fetched.
+        const ds = r.mapping.delete_status;
+        if (ds === 'pending' || ds === 'sent') return { ...r, leftState: 'removing' };
+        if (ds === 'done' && !r.user) return null;
+        if (!r.user && deviceUsers.length > 0) return null;
+        return { ...r, leftState: 'left' };
+      })
+      .filter(Boolean)
+      .map((r: any) => ({
+        ...r,
+        status:
+          r.leftState
+            ? r.leftState
+            : r.mapping && r.user
+              ? 'both'
+              : r.mapping
+                ? 'software'
+                : 'device',
+      }))
       .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
     // Branch employees without a code on this device yet, after the coded ones.
     const noCode = unmapped.map((e) => ({ code: String(e.suggested_code ?? ''), pending: e, status: 'nocode' }));
@@ -180,6 +202,8 @@ const AttendanceDevices = ({ user }: any) => {
       software: members.filter((r) => r.status === 'software').length,
       device: members.filter((r) => r.status === 'device').length,
       nocode: members.filter((r) => r.status === 'nocode').length,
+      left: members.filter((r) => r.status === 'left').length,
+      removing: members.filter((r) => r.status === 'removing').length,
     }),
     [members],
   );
@@ -667,7 +691,7 @@ const AttendanceDevices = ({ user }: any) => {
   };
 
   const queueCommand = async (
-    action: 'sync_clock' | 'pull' | 'check' | 'delete_user' | 'send_user' | 'send_all' | 'send_missing' | 'pull_users',
+    action: 'sync_clock' | 'pull' | 'check' | 'delete_user' | 'send_user' | 'send_all' | 'send_missing' | 'pull_users' | 'delete_left',
     deviceEmployeeCode?: string,
   ) => {
     // Either panel can raise a command: the punch panel, or the employee list
@@ -690,7 +714,7 @@ const AttendanceDevices = ({ user }: any) => {
       }
 
       toast.success(
-        action === 'send_user' || action === 'send_all' || action === 'send_missing'
+        action === 'send_user' || action === 'send_all' || action === 'send_missing' || action === 'delete_left'
           ? response?.data?.message
           : action === 'pull_users'
             ? t('attendanceDevice.fetchQueued')
@@ -704,6 +728,10 @@ const AttendanceDevices = ({ user }: any) => {
       );
       if (punchDevice) {
         await loadCommands(punchDevice.id);
+      }
+      // A removal changes the row to "removing…" -- show it at once.
+      if (mappingDevice && (action === 'delete_user' || action === 'delete_left')) {
+        await loadMappings(mappingDevice.id);
       }
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'The command could not be queued');
@@ -1083,6 +1111,7 @@ const AttendanceDevices = ({ user }: any) => {
                   <span className="font-semibold">{r.device_name}</span>
                   <span className="text-slate-500 dark:text-slate-400">
                     {t('attendanceDevice.bulkLine', { mapped: r.mapped, queued: r.queued })}
+                    {r.removed > 0 && `, ${t('attendanceDevice.bulkRemoved', { removed: r.removed })}`}
                   </span>
                 </li>
               ))}
@@ -1270,6 +1299,24 @@ const AttendanceDevices = ({ user }: any) => {
 
       {mappingDevice && (
         <div id="device-panel" className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
+          {/* Someone who left is still on the terminal and can still punch: say so loudly, one click to fix. */}
+          {memberCounts.left > 0 && (
+            <div className="mb-3 flex flex-col gap-2 border border-red-300 bg-red-50 p-3 sm:flex-row sm:items-center dark:border-red-700/60 dark:bg-red-900/20">
+              <div className="flex-1 text-sm text-red-800 dark:text-red-300">
+                <span className="font-semibold">{t('attendanceDevice.leftAlert', { count: memberCounts.left })}</span>{' '}
+                {t('attendanceDevice.leftAlertHint')}
+              </div>
+              <ButtonLoading
+                onClick={() => queueCommand('delete_left')}
+                buttonLoading={commandSaving === 'delete_left'}
+                disabled={commandSaving === 'delete_left'}
+                label={`${t('attendanceDevice.removeLeft')} (${memberCounts.left})`}
+                icon={<FiX />}
+                className="bg-red-700 px-4 text-white hover:opacity-90"
+              />
+            </div>
+          )}
+
           {/* The three steps, in order. The step still to do is lit; a finished one shows a tick. */}
           {(() => {
             const fetched = deviceUsers.length > 0;
@@ -1442,13 +1489,15 @@ const AttendanceDevices = ({ user }: any) => {
             {/* Status tabs: each status keeps its own colour (dot, count, and the active tint with an
                 underline), so the eye finds "what is left to do" without reading. Same height as the fields. */}
             <div className="flex min-w-0 flex-1 flex-wrap gap-px overflow-hidden rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-border))]">
-              {(['all', 'nocode', 'software', 'both', 'device'] as const).map((key) => {
+              {(['all', 'nocode', 'software', 'both', 'device', ...(memberCounts.left > 0 ? (['left'] as const) : []), ...(memberCounts.removing > 0 ? (['removing'] as const) : [])] as const).map((key) => {
                 const active = memberFilter === key;
                 const tone = {
                   all: { dot: 'bg-blue-500', on: 'bg-blue-50 text-blue-700 border-blue-500 dark:bg-blue-500/15 dark:text-blue-300', pill: 'bg-blue-500 text-white' },
                   nocode: { dot: 'bg-slate-400', on: 'bg-slate-100 text-slate-800 border-slate-500 dark:bg-slate-500/20 dark:text-slate-100', pill: 'bg-slate-500 text-white' },
                   software: { dot: 'bg-amber-500', on: 'bg-amber-50 text-amber-800 border-amber-500 dark:bg-amber-500/15 dark:text-amber-300', pill: 'bg-amber-500 text-white' },
                   both: { dot: 'bg-emerald-500', on: 'bg-emerald-50 text-emerald-800 border-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-300', pill: 'bg-emerald-500 text-white' },
+                  removing: { dot: 'bg-slate-400 animate-pulse', on: 'bg-slate-100 text-slate-700 border-slate-400 dark:bg-slate-500/20 dark:text-slate-200', pill: 'bg-slate-400 text-white' },
+                  left: { dot: 'bg-red-700', on: 'bg-red-50 text-red-800 border-red-700 dark:bg-red-700/20 dark:text-red-300', pill: 'bg-red-700 text-white' },
                   device: { dot: 'bg-rose-500', on: 'bg-rose-50 text-rose-800 border-rose-500 dark:bg-rose-500/15 dark:text-rose-300', pill: 'bg-rose-500 text-white' },
                 }[key];
                 const count = memberCounts[key];
@@ -1514,7 +1563,11 @@ const AttendanceDevices = ({ user }: any) => {
                           ? 'text-warning'
                           : r.status === 'nocode'
                             ? 'text-slate-500 dark:text-slate-400'
-                            : 'text-danger'
+                            : r.status === 'left'
+                              ? 'text-red-700 dark:text-red-400'
+                              : r.status === 'removing'
+                                ? 'italic text-slate-500 dark:text-slate-400'
+                              : 'text-danger'
                     }`}
                   >
                     {t(`attendanceDevice.filter_${r.status}`)}
@@ -1534,7 +1587,21 @@ const AttendanceDevices = ({ user }: any) => {
                   const small =
                     'inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50';
                   const primary =
-                    r.status === 'nocode' ? (
+                    r.status === 'removing' ? (
+                      <span className="text-xs italic text-slate-500 dark:text-slate-400" title={t('attendanceDevice.removingTitle')}>
+                        {t('attendanceDevice.removingWait')}
+                      </span>
+                    ) : r.status === 'left' ? (
+                      <button
+                        type="button"
+                        onClick={() => queueCommand('delete_user', r.code)}
+                        disabled={commandSaving === 'delete_user'}
+                        className={`${small} bg-red-700 hover:opacity-90`}
+                        title={t('attendanceDevice.removeLeftTitle')}
+                      >
+                        {t('attendanceDevice.remove')}
+                      </button>
+                    ) : r.status === 'nocode' ? (
                       <button
                         type="button"
                         onClick={() => mapRow(r.pending)}

@@ -1784,7 +1784,17 @@
     "bulkSend": "Give codes and send",
     "bulkFetched": "Asked. Wait a minute for the devices to answer, then press 2.",
     "bulkFailed": "Could not reach the devices",
-    "bulkLine": "{{mapped}} given a code, {{queued}} sent"
+    "bulkLine": "{{mapped}} given a code, {{queued}} sent",
+    "bulkRemoved": "{{removed}} who left removed",
+    "filter_removing": "Removing…",
+    "removingWait": "Removing…",
+    "removingTitle": "Waiting for the device to take the removal — usually within a minute.",
+    "filter_left": "Left, still on device",
+    "remove": "Remove",
+    "removeLeft": "Remove from device",
+    "removeLeftTitle": "This employee has left — take them off the terminal. Their attendance stays.",
+    "leftAlert": "{{count}} employee(s) who left are still on this device and can still punch.",
+    "leftAlertHint": "Remove them from the device — their attendance and history stay."
   },
   "department": {
     "listTitle": "Department List",
