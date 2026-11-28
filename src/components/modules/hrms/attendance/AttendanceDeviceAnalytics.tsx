@@ -5,6 +5,7 @@ import {
   FiActivity,
   FiAlertTriangle,
   FiCheckCircle,
+  FiSmile,
   FiClock,
   FiHelpCircle,
   FiUserCheck,
@@ -90,6 +91,9 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
       }
       if (d.clock_skew_minutes !== null && Math.abs(d.clock_skew_minutes) >= 5) {
         items.push({ tone: 'red', icon: FiClock, text: t('attendanceDevice.an_todoClock', { name: d.device_name, skew: skewText(d.clock_skew_minutes, t) }), deviceId: d.device_id });
+      }
+      if (d.no_face > 0) {
+        items.push({ tone: 'amber', icon: FiSmile, text: t('attendanceDevice.an_todoNoFace', { name: d.device_name, count: d.no_face }), deviceId: d.device_id });
       }
       if (d.unmatched_punches > 0) {
         items.push({ tone: 'amber', icon: FiHelpCircle, text: t('attendanceDevice.an_todoUnmatched', { name: d.device_name, punches: d.unmatched_punches, codes: d.unmatched_codes }), deviceId: d.device_id });
@@ -195,6 +199,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
         { label: t('attendanceDevice.an_toSend'), value: s.to_send, icon: FiSend, tone: s.to_send ? 'amber' : 'emerald' },
         { label: t('attendanceDevice.an_noCode'), value: s.no_code, icon: FiActivity, tone: s.no_code ? 'amber' : 'emerald' },
         { label: t('attendanceDevice.an_left'), value: s.left_on_device, icon: FiUserMinus, tone: s.left_on_device ? 'red' : 'emerald' },
+        { label: t('attendanceDevice.an_noFace'), value: s.no_face, icon: FiSmile, tone: s.no_face ? 'amber' : 'emerald' },
         { label: t('attendanceDevice.an_unmatched'), value: s.unmatched_punches, icon: FiHelpCircle, tone: s.unmatched_punches ? 'amber' : 'emerald' },
         { label: t('attendanceDevice.an_failed7'), value: s.failed_7d, icon: FiXCircle, tone: s.failed_7d ? 'amber' : 'emerald' },
       ]
@@ -229,7 +234,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
       {s && (
         <>
           {/* Tiles */}
-          <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3">
             {tiles.map((tile) => {
               const Icon = tile.icon;
               return (
@@ -280,7 +285,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
 
           {/* Per device */}
           <div className="mb-3 overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
-            <table className="w-full min-w-[900px] text-sm">
+            <table className="w-full min-w-[980px] text-sm">
               <thead className="bg-slate-100 text-left text-xs uppercase text-slate-600 dark:bg-slate-700/50 dark:text-slate-300">
                 <tr>
                   <th className="px-3 py-2">{t('attendanceDevice.an_device')}</th>
@@ -289,6 +294,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_onDevice')}</th>
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_toSend')}</th>
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_noCode')}</th>
+                  <th className="px-3 py-2 text-center">{t('attendanceDevice.an_noFace')}</th>
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_left')}</th>
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_today')}</th>
                   <th className="px-3 py-2 text-center">{t('attendanceDevice.an_queued')}</th>
@@ -329,6 +335,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                     <td className="px-3 py-2 text-center">{d.on_device ?? <span className="text-slate-400" title={t('attendanceDevice.an_notFetched')}>?</span>}</td>
                     <td className="px-3 py-2 text-center">{num(d.to_send)}</td>
                     <td className="px-3 py-2 text-center">{num(d.no_code)}</td>
+                    <td className="px-3 py-2 text-center">{num(d.no_face)}</td>
                     <td className="px-3 py-2 text-center">{num(d.left_on_device, 'text-red-600 dark:text-red-400')}</td>
                     <td className="px-3 py-2 text-center">{d.punches_today}</td>
                     <td className="px-3 py-2 text-center">{d.queued_commands}</td>

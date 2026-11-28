@@ -151,7 +151,7 @@ const AttendanceDevices = ({ user }: any) => {
   const [unmapped, setUnmapped] = useState<any[]>([]);
   const [rowCodes, setRowCodes] = useState<Record<string, string>>({});
   const [memberSearch, setMemberSearch] = useState('');
-  const [memberFilter, setMemberFilter] = useState<'all' | 'both' | 'software' | 'device' | 'nocode' | 'left' | 'removing'>('all');
+  const [memberFilter, setMemberFilter] = useState<'all' | 'both' | 'software' | 'device' | 'nocode' | 'left' | 'removing' | 'noface'>('all');
 
   /**
    * ONE ROW PER DEVICE CODE: the software's mapping and the terminal's own
@@ -205,6 +205,8 @@ const AttendanceDevices = ({ user }: any) => {
       nocode: members.filter((r) => r.status === 'nocode').length,
       left: members.filter((r) => r.status === 'left').length,
       removing: members.filter((r) => r.status === 'removing').length,
+      // On the device but no face enrolled yet (known only after the device answered).
+      noface: members.filter((r) => r.status === 'both' && Number(r.mapping?.employee_status) === 1 && r.user?.has_face === 0).length,
     }),
     [members],
   );
@@ -213,7 +215,8 @@ const AttendanceDevices = ({ user }: any) => {
     const q = memberSearch.trim().toLowerCase();
     return members.filter(
       (r) =>
-        (memberFilter === 'all' || r.status === memberFilter) &&
+        (memberFilter === 'all' ||
+          (memberFilter === 'noface' ? r.status === 'both' && r.user?.has_face === 0 : r.status === memberFilter)) &&
         (!q ||
           [r.code, r.mapping?.employee_name, r.user?.name, r.mapping?.employee_serial, r.pending?.employee_name, r.pending?.employee_serial]
             .some((v) => String(v ?? '').toLowerCase().includes(q))),
@@ -1030,9 +1033,10 @@ const AttendanceDevices = ({ user }: any) => {
                     Enrollment from the server
                   </div>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Not built, on purpose. Faces are enrolled on the terminal itself, so no face template or photo
-                    ever reaches this server — the position the pilot was planned around. Pushing templates from
-                    here would change that, and the law on biometric data.
+                    Not built, on purpose. Faces are enrolled on the terminal itself, and no face template or photo
+                    is ever stored on this server — when Fetch Users asks which users have a face, only that
+                    yes/no is kept and the rest is discarded. Pushing templates from here would change that, and
+                    the law on biometric data.
                   </p>
                 </div>
                 <div className="border border-[rgb(var(--c-border))] p-3">
@@ -1506,13 +1510,14 @@ const AttendanceDevices = ({ user }: any) => {
             {/* Status tabs: each status keeps its own colour (dot, count, and the active tint with an
                 underline), so the eye finds "what is left to do" without reading. Same height as the fields. */}
             <div className="flex min-w-0 flex-1 flex-wrap gap-px overflow-hidden rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-border))]">
-              {(['all', 'nocode', 'software', 'both', 'device', ...(memberCounts.left > 0 ? (['left'] as const) : []), ...(memberCounts.removing > 0 ? (['removing'] as const) : [])] as const).map((key) => {
+              {(['all', 'nocode', 'software', 'both', 'device', ...(memberCounts.left > 0 ? (['left'] as const) : []), ...(memberCounts.removing > 0 ? (['removing'] as const) : []), ...(memberCounts.noface > 0 ? (['noface'] as const) : [])] as const).map((key) => {
                 const active = memberFilter === key;
                 const tone = {
                   all: { dot: 'bg-blue-500', on: 'bg-blue-50 text-blue-700 border-blue-500 dark:bg-blue-500/15 dark:text-blue-300', pill: 'bg-blue-500 text-white' },
                   nocode: { dot: 'bg-slate-400', on: 'bg-slate-100 text-slate-800 border-slate-500 dark:bg-slate-500/20 dark:text-slate-100', pill: 'bg-slate-500 text-white' },
                   software: { dot: 'bg-amber-500', on: 'bg-amber-50 text-amber-800 border-amber-500 dark:bg-amber-500/15 dark:text-amber-300', pill: 'bg-amber-500 text-white' },
                   both: { dot: 'bg-emerald-500', on: 'bg-emerald-50 text-emerald-800 border-emerald-500 dark:bg-emerald-500/15 dark:text-emerald-300', pill: 'bg-emerald-500 text-white' },
+                  noface: { dot: 'bg-fuchsia-500', on: 'bg-fuchsia-50 text-fuchsia-800 border-fuchsia-500 dark:bg-fuchsia-500/15 dark:text-fuchsia-300', pill: 'bg-fuchsia-500 text-white' },
                   removing: { dot: 'bg-slate-400 animate-pulse', on: 'bg-slate-100 text-slate-700 border-slate-400 dark:bg-slate-500/20 dark:text-slate-200', pill: 'bg-slate-400 text-white' },
                   left: { dot: 'bg-red-700', on: 'bg-red-50 text-red-800 border-red-700 dark:bg-red-700/20 dark:text-red-300', pill: 'bg-red-700 text-white' },
                   device: { dot: 'bg-rose-500', on: 'bg-rose-50 text-rose-800 border-rose-500 dark:bg-rose-500/15 dark:text-rose-300', pill: 'bg-rose-500 text-white' },
@@ -1567,6 +1572,22 @@ const AttendanceDevices = ({ user }: any) => {
                 render: (r: any) => r.mapping?.employee_name || r.pending?.employee_name || '—',
               },
               { key: 'device_name', header: t('attendanceDevice.nameOnDevice'), headerClass: 'hidden md:table-cell', cellClass: 'hidden md:table-cell', render: (r: any) => r.user?.name || '—' },
+              {
+                key: 'face',
+                header: t('attendanceDevice.face'),
+                headerClass: 'text-center',
+                cellClass: 'text-center',
+                render: (r: any) =>
+                  !r.user ? (
+                    ''
+                  ) : r.user.has_face === 1 ? (
+                    <FiCheck className="inline text-success" title={t('attendanceDevice.faceYes')} />
+                  ) : r.user.has_face === 0 ? (
+                    <span className="text-xs font-semibold text-fuchsia-600 dark:text-fuchsia-400">{t('attendanceDevice.faceNo')}</span>
+                  ) : (
+                    <span className="text-slate-400" title={t('attendanceDevice.faceUnknown')}>?</span>
+                  ),
+              },
               { key: 'card', header: t('attendanceDevice.card'), headerClass: 'hidden lg:table-cell', cellClass: 'hidden lg:table-cell', render: (r: any) => r.user?.card_no || '' },
               {
                 key: 'status',
