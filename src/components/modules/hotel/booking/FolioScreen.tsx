@@ -1239,6 +1239,25 @@ const FolioScreen = () => {
           {/* ⚠️ Three numbers, and the third is the difference between the other
               two rather than a stored figure of its own. */}
           <div className="flex flex-wrap gap-5 text-right">
+            {/* Given away, in money and in percent; the reason and who allowed
+                it are on the line under the figures. */}
+            {Number(totals?.discount) > 0 ? (
+              <div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Discount')}</div>
+                <div className="text-base font-semibold text-primary dark:text-secondary">
+                  {money(totals.discount)}
+                  <span className="ml-1 text-xs font-normal">
+                    (
+                    {Number(totals.discount_rate) > 0
+                      ? Number(totals.discount_rate)
+                      : Number(totals.gross) > 0
+                        ? Math.round((Number(totals.discount) / Number(totals.gross)) * 10000) / 100
+                        : 0}
+                    %)
+                  </span>
+                </div>
+              </div>
+            ) : null}
             <div>
               <div className="text-xs text-gray-500 dark:text-gray-400">Charged</div>
               <div className="text-base font-semibold text-black dark:text-white">
@@ -1996,6 +2015,85 @@ const FolioScreen = () => {
               />
             </div>
           </div>
+
+          {/* What this discount does to the money, while it is typed -- worked out
+              the way the server's Booking::discountOn does it: a percentage of
+              the gross rounded to the paisa, an amount never more than the gross. */}
+          {(() => {
+            const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+            const gross = Number(totals?.gross ?? 0);
+            const typed =
+              discount.mode === 'percent'
+                ? round2((gross * Number(discount.discount_rate || 0)) / 100)
+                : round2(Number(discount.discount_amount || 0));
+            const off = Math.max(0, Math.min(typed, gross));
+            const net = round2(gross - off);
+            const paid = Number(folio.paid ?? 0);
+            const writtenOff = Number(folio.written_off ?? 0);
+            const left = round2(net - paid - writtenOff);
+            const before = Number(totals?.discount ?? 0);
+            const rate = discount.mode === 'percent'
+              ? Number(discount.discount_rate || 0)
+              : gross > 0 ? round2((off / gross) * 100) : 0;
+            const row = 'flex justify-between gap-6 py-0.5';
+
+            return (
+              <div className="mt-3 max-w-md rounded border border-stroke bg-gray-50 p-3 text-sm dark:border-strokedark dark:bg-white/5">
+                <div className={row}>
+                  <span>{t('uiLabel.Bill before discount (VAT incl.)')}</span>
+                  <span>{money(gross)}</span>
+                </div>
+                {before > 0 && round2(before) !== off ? (
+                  <div className={`${row} text-xs text-gray-500 dark:text-gray-400`}>
+                    <span>{t('uiLabel.Earlier discount')}</span>
+                    <span>{money(before)} → {money(off)}</span>
+                  </div>
+                ) : null}
+                <div className={`${row} text-primary dark:text-secondary`}>
+                  <span>
+                    {t('uiLabel.Discount')} {rate ? `${rate}%` : ''}
+                  </span>
+                  <span>− {money(off)}</span>
+                </div>
+                <div className={`${row} border-t border-stroke font-semibold text-black dark:border-strokedark dark:text-white`}>
+                  <span>{t('uiLabel.Bill after discount')}</span>
+                  <span>{money(net)}</span>
+                </div>
+                <div className={row}>
+                  <span>{t('uiLabel.Already received')}</span>
+                  <span>− {money(paid)}</span>
+                </div>
+                {writtenOff > 0 ? (
+                  <div className={row}>
+                    <span>{t('uiLabel.Written off')}</span>
+                    <span>− {money(writtenOff)}</span>
+                  </div>
+                ) : null}
+                <div
+                  className={`${row} border-t border-stroke font-semibold dark:border-strokedark ${
+                    left < 0 ? 'text-danger dark:text-red-400' : 'text-black dark:text-white'
+                  }`}
+                >
+                  <span>{left < 0 ? t("uiLabel.Guest's credit (to refund)") : t('uiLabel.Still owed')}</span>
+                  <span>{money(Math.abs(left))}</span>
+                </div>
+
+                {typed > gross ? (
+                  <p className="mt-2 text-xs text-warning">
+                    {t('uiLabel.More than the bill — the discount stops at the bill itself.')}
+                  </p>
+                ) : null}
+
+                {/* A percentage follows the nights billed later; an amount stays. */}
+                {Number(folio.unbilled_nights) > 0 ? (
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    {folio.unbilled_nights}{' '}
+                    {t('uiLabel.nights are not billed yet. A percentage will cover them too; an amount will not.')}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })()}
 
           {/* ⚠️ Said plainly, because it is the part that surprises people. The
               discount comes off the GROSS -- the tax is worked out on the full
