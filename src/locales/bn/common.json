@@ -1780,7 +1780,6 @@
     "filter_both": "দুই জায়গায় আছে",
     "filter_software": "মেশিনে নেই",
     "filter_device": "ম্যাপ করা নেই",
-    "sendMissing": "বাকিদের পাঠান",
     "sendMissingTitle": "ম্যাপ করা যাঁরা মেশিনে এখনো নেই, তাঁদের সবাইকে পাঠান — আগে User তালিকা আনুন",
     "noMembers": "কিছু মেলেনি",
     "filter_nocode": "কোড নেই",

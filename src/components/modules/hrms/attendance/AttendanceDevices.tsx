@@ -1401,7 +1401,7 @@ const AttendanceDevices = ({ user }: any) => {
                     disabled={commandSaving === 'auto_map' || memberCounts.nocode === 0}
                     label={`${t('attendanceDevice.autoCode')} (${memberCounts.nocode})`}
                     icon={<FiUserPlus />}
-                    className="w-full px-3"
+                    className="w-full whitespace-nowrap px-3"
                     title={t('attendanceDevice.autoCodeTitle')}
                   />
                 ),
@@ -1416,9 +1416,9 @@ const AttendanceDevices = ({ user }: any) => {
                     onClick={() => queueCommand('send_missing')}
                     buttonLoading={commandSaving === 'send_missing'}
                     disabled={commandSaving === 'send_missing' || memberCounts.software === 0}
-                    label={`${t('attendanceDevice.sendMissing')} (${memberCounts.software})`}
+                    label={`${t('attendanceDevice.send')} (${memberCounts.software})`}
                     icon={<FiUpload />}
-                    className="w-full px-3"
+                    className="w-full whitespace-nowrap px-3"
                     title={t('attendanceDevice.sendMissingTitle')}
                   />
                 ),
