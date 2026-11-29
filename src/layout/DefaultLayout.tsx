@@ -7,6 +7,7 @@ import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import ROUTES from '../components/services/appRoutes';
 import { fetchCurrentSubscription } from '../components/modules/subscription/subscriptionSlice';
 import SubscriptionStatusBanner from '../components/modules/subscription/SubscriptionStatusBanner';
+import DayCloseReminder from '../components/modules/dayclose/DayCloseReminder';
 import InAppMessageHost from '../components/modules/in-app-messages/InAppMessageHost';
 import { isUserFeatureEnabled } from '../components/utils/userFeatureSettings';
 import useCtrlUUpdate from '../components/utils/hooks/useCtrlUUpdate';
@@ -72,6 +73,7 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
                   half-typed form is never unmounted. */}
               <HelpProvider>
                 <SubscriptionStatusBanner subscription={subscription.current} />
+                <DayCloseReminder />
                 <Outlet />
               </HelpProvider>
             </div>

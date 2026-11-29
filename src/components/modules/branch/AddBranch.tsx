@@ -191,6 +191,7 @@ interface branchItem {
   sales_sms: boolean;
   payment_sms: boolean;
   booking_sms: boolean;
+  day_close_reminder: boolean;
   pad_header_image?: string;
   show_instalment_list: boolean;
   show_brand_in_invoice: boolean;
@@ -860,6 +861,7 @@ const AddBranch = () => {
     sales_sms: false,
     payment_sms: false,
     booking_sms: false,
+    day_close_reminder: false,
     pad_header_image: '',
     show_instalment_list: false,
     show_brand_in_invoice: false,
@@ -1278,6 +1280,7 @@ const AddBranch = () => {
         sales_sms: toBooleanFlag(b.sales_sms),
         payment_sms: toBooleanFlag(b.payment_sms),
         booking_sms: toBooleanFlag(b.booking_sms),
+        day_close_reminder: toBooleanFlag(b.day_close_reminder),
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
         show_category_in_invoice: toBooleanFlag(b.show_category_in_invoice),
@@ -3921,6 +3924,12 @@ const AddBranch = () => {
                         description="The branch is still entering its opening figures, so products and parties can take an opening balance. Switch off once the books are settled."
                         checked={Boolean(formData.is_opening)}
                         onChange={(checked) => handleToggleFieldChange('is_opening', checked)}
+                      />
+                      <FormToggleField
+                        label={t('uiLabel.Day Close reminder')}
+                        description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
+                        checked={Boolean(formData.day_close_reminder)}
+                        onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
                       />
 
                       {/* Sits in a grid cell of its own, so it lines up with the
