@@ -11,6 +11,7 @@ import { getSettings } from '../settings/settingsSlice';
 import { FaPersonSkating } from "react-icons/fa6";
 import { hasPermission } from '../../utils/permissionChecker';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 
 const Dayclose = () => {
@@ -20,6 +21,7 @@ const Dayclose = () => {
     const [currentDate, setCurrentDate] = useState<string>('');
     const [nextDate, setNextDate] = useState<string>('');
     const dispatch = useDispatch();
+    const { t } = useTranslation('common');
       const [saveButtonLoading, setSaveButtonLoading] = useState(false);
       const [jumpDateButtonLoading, setJumpDateButtonLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -50,42 +52,34 @@ const Dayclose = () => {
         
     }, [settings.data.trx_dt, dayclose?.data?.trx_date]);
 
-    // Update localStorage when settings change
-    useEffect(() => {
-        if (settings.data.trx_dt) {
-            localStorage.setItem('settings_updated', Date.now().toString());
-        }
-    }, [settings.data.trx_dt]);
-
-    // Listen for changes in other tabs
-    useEffect(() => {
-        const handleStorageChange = (event) => {
-            if (event.key === 'settings_updated') {
-                dispatch(getSettings());
-            }
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-        };
-    }, [dispatch]);
+    // Other tabs and PCs: useTrxDateSync in the layout keeps settings current.
 
     const handleJumpDate = () => {
         navigate('/admin/jumpdate', { state: { current_date: formData.current_date, next_date: formData.next_date } });
     }
 
+    // One place for both outcomes: the button always comes back, a failure says
+    // so (unless the http layer already did), and only a real date change
+    // tells this browser's other tabs (useTrxDateSync reloads them).
     const handleSave = async () => {
         setSaveButtonLoading(true);
-        await dispatch(storeDayClose(formData, function (message) {
-            toast.success(`${message} has been saved.`);
-        }));
-        setTimeout(() => {
+        try {
+            const saved: any = await dispatch(storeDayClose(formData) as any);
+            toast.success(`${saved?.current_date ?? ''} has been saved.`);
+            await dispatch(getSettings(undefined) as any);
+            localStorage.setItem('settings_updated', Date.now().toString());
+        } catch (error: any) {
+            if (!error?.toastReported) {
+                toast.error(
+                    (typeof error === 'string' && error) ||
+                        error?.response?.data?.error?.message ||
+                        error?.response?.data?.message ||
+                        t('uiLabel.Day Close could not be saved.'),
+                );
+            }
+        } finally {
             setSaveButtonLoading(false);
-        }, 500);
-        
-        dispatch(getSettings());
+        }
     }
  
     const buttonLoading = true;
