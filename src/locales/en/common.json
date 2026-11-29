@@ -1815,6 +1815,7 @@
     "bulkRemoved": "{{removed}} who left removed",
     "filter_removing": "Removing…",
     "an_tab": "Analytics",
+    "an_total": "Total",
     "perCall": "Commands per call",
     "perCallHint": "How many waiting commands a device takes each time it calls in (about every 10 seconds). 10 is safe; raise it (up to 100) to send hundreds of employees faster. If a device cannot take that many it simply gets the rest again five minutes later — nothing is lost, only time.",
     "face": "Face",

@@ -116,37 +116,6 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
   const colors = useMemo(() => chartSeries(Math.max(1, series.length)), [series.length, isDark]);
 
   /**
-   * The dashboard theme is made for line/area charts -- a 3px outline and a fading
-   * gradient -- which drew these bars hollow. Bars here are solid, rounded at the
-   * top, with their count above them; a zero day shows nothing.
-   */
-  const barLook = (stacked: boolean) => ({
-    fill: { type: 'solid', opacity: 1 },
-    stroke: { show: true, width: stacked ? 1 : 0, colors: [isDark ? '#1f2937' : '#ffffff'] },
-    states: { hover: { filter: { type: 'darken', value: 0.9 } } },
-    plotOptions: {
-      bar: {
-        columnWidth: '45%',
-        borderRadius: 5,
-        borderRadiusApplication: 'end',
-        borderRadiusWhenStacked: 'last',
-        dataLabels: { position: 'top', total: { enabled: true, offsetY: 16, formatter: (v: number) => (v ? String(v) : ''), style: { fontSize: '12px', fontWeight: 600, color: isDark ? '#cbd5e1' : '#334155' } } },
-      },
-    },
-    dataLabels: {
-      enabled: false,
-      formatter: (v: number) => (v ? String(v) : ''),
-      offsetY: -20,
-      dropShadow: { enabled: false },
-      background: { enabled: false },
-      style: { fontSize: '12px', fontWeight: 600, colors: [isDark ? '#e2e8f0' : '#1e293b'] },
-    },
-    grid: { ...theme.grid, borderColor: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)' },
-    yaxis: { ...theme.yaxis, labels: { ...(theme as any).yaxis?.labels, formatter: (v: number) => String(Math.round(v)) }, forceNiceScale: true, min: 0 },
-    tooltip: { ...theme.tooltip, y: { formatter: (v: number) => String(v) } },
-  });
-
-  /**
    * 14 days as a soft area chart, one line per device. "monotoneCubic" keeps the
    * curve smooth without overshooting: it never rises above a real day's count or
    * dips below zero between days, so a day with no punches still reads as zero.
@@ -173,22 +142,57 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
   };
 
   const today = data?.today;
+  // Same soft area chart as the 14 days (owner, 2026-11-29), one line, 24 hours.
   const hourlyChart = {
-    ...theme,
-    chart: { ...theme.chart, type: 'bar', stacked: true, toolbar: { show: false } },
+    ...punchChart,
     colors: [colors[0]],
-    ...barLook(false),
+    legend: { ...theme.legend, show: false },
     xaxis: { ...theme.xaxis, categories: Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')) },
   };
 
   const c7 = data?.commands_7d ?? { done: 0, pending: 0, failed: 0 };
+  /**
+   * The theme's fading gradient (made for area charts) washed this donut out to a
+   * grey ring. Solid slices, a gap between them in the card's own colour, the
+   * count on each slice and the week's total in the middle.
+   */
   const commandChart = {
     ...theme,
     chart: { ...theme.chart, type: 'donut' },
     labels: [t('attendanceDevice.an_done'), t('attendanceDevice.an_pending'), t('attendanceDevice.an_failed')],
     colors: ['#10b981', '#f59e0b', '#ef4444'],
+    fill: { type: 'solid', opacity: 1 },
+    stroke: { show: true, width: 3, colors: [isDark ? '#24303f' : '#ffffff'] },
+    states: { hover: { filter: { type: 'darken', value: 0.9 } } },
     dataLabels: { enabled: false },
-    legend: { ...theme.legend, position: 'bottom' },
+    plotOptions: {
+      pie: {
+        expandOnClick: false,
+        donut: {
+          size: '62%',
+          labels: {
+            show: true,
+            name: { show: true, fontSize: '13px', color: isDark ? '#94a3b8' : '#64748b', offsetY: 18 },
+            value: { show: true, fontSize: '26px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b', offsetY: -12 },
+            total: {
+              show: true,
+              showAlways: true,
+              label: t('attendanceDevice.an_total'),
+              fontSize: '13px',
+              color: isDark ? '#94a3b8' : '#64748b',
+              formatter: (w: any) => String(w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0)),
+            },
+          },
+        },
+      },
+    },
+    legend: {
+      ...theme.legend,
+      position: 'bottom',
+      // The count beside each name: white numbers on amber/green slices were hard to read.
+      formatter: (name: string, o: any) => `${name} ${o.w.globals.series[o.seriesIndex]}`,
+    },
+    tooltip: { ...theme.tooltip, fillSeriesColor: false },
   };
 
   const tiles = s
@@ -379,7 +383,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                 <div className="mb-1 text-sm font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                   {t('attendanceDevice.an_hourly')}
                 </div>
-                <ApexChart options={hourlyChart as any} series={[{ name: t('attendanceDevice.an_today'), data: today.hourly }]} type="bar" height={240} />
+                <ApexChart options={hourlyChart as any} series={[{ name: t('attendanceDevice.an_today'), data: today.hourly }]} type="area" height={240} />
               </div>
               <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
                 <div className="mb-2 flex items-center justify-between">
