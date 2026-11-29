@@ -30,6 +30,7 @@ import {
   saveProductionRecipe,
 } from './productionRecipeSlice';
 import { branchTodayIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 
 type Option = { value: string; label: string; label_5?: string };
 type LineType = 'material' | 'packaging';
@@ -114,6 +115,14 @@ const Recipe = () => {
   const [lines, setLines] = useState<Line[]>([]);
   const [line, setLine] = useState({ ...emptyLine });
   const [editingLineId, setEditingLineId] = useState<number | null>(null);
+
+  // Day Close moves a new recipe's effective date along; an opened recipe or a
+  // date the user changed stays.
+  useOnTrxDateChange((before, after) => {
+    setForm((p) =>
+      !p.id && p.effectiveDate === branchTodayIso(before) ? { ...p, effectiveDate: branchTodayIso(after) } : p,
+    );
+  });
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
 

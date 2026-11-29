@@ -17,6 +17,7 @@ import {
   updateProductionSalesReturn,
 } from './productionSlice';
 import { branchTodayIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 
 type Option = { value: string; label: string; label_3?: string; label_5?: string };
 
@@ -78,6 +79,13 @@ const ProductionSalesReturn = () => {
   const [editing, setEditing] = useState<{ mtmId: string; vrNo: string } | null>(null);
 
   const setField = (name: string, value: any) => setForm((p) => ({ ...p, [name]: value }));
+
+  // Day Close (here, another tab or another PC) moves a new entry's date along;
+  // a date the user changed, or a saved entry being edited, stays as it is.
+  useOnTrxDateChange((before, after) => {
+    if (editing) return;
+    setForm((p) => (p.invoiceDate === branchTodayIso(before) ? { ...p, invoiceDate: branchTodayIso(after) } : p));
+  });
 
   const total = form.products.reduce((sum, r) => sum + Number(r.qty) * Number(r.price), 0);
   const refundTotal = Math.max(0, total - (Number(form.discountAmt) || 0));

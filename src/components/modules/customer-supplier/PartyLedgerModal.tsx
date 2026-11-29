@@ -13,6 +13,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import formatDate from '../../utils/utils-functions/formatDate';
 import { generateTableData } from '../../utils/utils-functions/generateTableData';
 import { trxDateToDate } from '../../utils/utils-functions/transactionDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import { branchNumber } from '../../utils/userFeatureSettings';
 import LedgerPrint from '../reports/ledger/LedgerPrint';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -59,6 +60,16 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
   const [startDate, setStartDate] = useState<Date>(() =>
     dayjs(endDate).subtract(days - 1, 'day').toDate(),
   );
+
+  // Day Close while this is open moves the window along, unless the user
+  // picked an end date of their own.
+  useOnTrxDateChange((before, after) => {
+    const oldEnd = trxDateToDate(before);
+    const newEnd = trxDateToDate(after);
+    if (!oldEnd || !newEnd || !dayjs(endDate).isSame(oldEnd, 'day')) return;
+    setEndDate(newEnd);
+    setStartDate(dayjs(newEnd).subtract(days - 1, 'day').toDate());
+  });
 
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);

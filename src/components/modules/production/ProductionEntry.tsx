@@ -24,6 +24,7 @@ import {
 } from './productionSlice';
 import { getProductionRecipe, getProductionRecipes } from './productionRecipeSlice';
 import { branchTodayIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 
 type Option = { value: string; label: string; label_2?: string; label_3?: string; label_5?: string };
 
@@ -219,6 +220,13 @@ const ProductionEntry = () => {
   }, [inputProductIds, form.productionDate]);
 
   const setField = (name: string, value: any) => setForm((p) => ({ ...p, [name]: value }));
+
+  // Day Close (here, another tab or another PC) moves a new entry's date along;
+  // a date the user changed, or a saved entry being edited, stays as it is.
+  useOnTrxDateChange((before, after) => {
+    if (editing) return;
+    setForm((p) => (p.productionDate === branchTodayIso(before) ? { ...p, productionDate: branchTodayIso(after) } : p));
+  });
 
   const resetForm = () => {
     setForm({

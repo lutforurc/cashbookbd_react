@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FiX } from 'react-icons/fi';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
+import { toLocalDigits } from '../../../i18n/mapper';
 
 /**
  * One slim strip, where the subscription notice sits, once the calendar has
@@ -26,7 +27,9 @@ const ddmmyyyy = (date: Date) =>
   `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
 
 const DayCloseReminder = () => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  // Dates and the day count in the screen's digits (Bangla on a Bangla screen).
+  const local = (text: string) => toLocalDigits(text, i18n.language);
   const settings = useSelector((state: any) => state.settings?.data);
   const [tick, setTick] = useState(() => Date.now());
   const [hiddenFor, setHiddenFor] = useState('');
@@ -37,10 +40,17 @@ const DayCloseReminder = () => {
     [settings?.server_time],
   );
 
-  // Midnight has to show up without a reload.
+  // Midnight has to show up without a reload; so does coming back to the tab.
   useEffect(() => {
-    const timer = setInterval(() => setTick(Date.now()), 60_000);
-    return () => clearInterval(timer);
+    const now = () => setTick(Date.now());
+    const timer = setInterval(now, 60_000);
+    window.addEventListener('focus', now);
+    document.addEventListener('visibilitychange', now);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', now);
+      document.removeEventListener('visibilitychange', now);
+    };
   }, []);
 
   // The server's wall clock: its UTC instant shifted by its own offset, read as UTC.
@@ -48,6 +58,10 @@ const DayCloseReminder = () => {
   const today = new Date(server.getUTCFullYear(), server.getUTCMonth(), server.getUTCDate());
   const trx = dayOf(settings?.trx_dt);
   const behind = trx ? Math.round((today.getTime() - trx.getTime()) / 86_400_000) : 0;
+  const due = Boolean(settings?.day_close_reminder) && behind >= 1;
+
+  // A Day Close in another tab or on another PC reaches settings through
+  // useTrxDateSync (in the layout), which clears this strip.
 
   // Hidden by this user for today only; it comes back tomorrow.
   const hideKey = `day-close-reminder:${settings?.user?.id ?? ''}:${settings?.trx_dt ?? ''}`;
@@ -60,7 +74,7 @@ const DayCloseReminder = () => {
     stored = '';
   }
 
-  if (!settings?.day_close_reminder || behind < 1 || stored === todayText || hiddenFor === todayText) {
+  if (!due || stored === todayText || hiddenFor === todayText) {
     return null;
   }
 
@@ -93,12 +107,10 @@ const DayCloseReminder = () => {
       </span>
 
       <span className="min-w-0 flex-1">
-        {t('uiLabel.Transaction date')} <strong>{settings?.trx_dt}</strong>, {t('uiLabel.today')}{' '}
-        <strong>{todayText}</strong> —{' '}
+        {t('uiLabel.Transaction date')} <strong>{local(settings?.trx_dt ?? '')}</strong>, {t('uiLabel.today')}{' '}
+        <strong>{local(todayText)}</strong> —{' '}
         {late ? (
-          <strong>
-            {behind} {t('uiLabel.days not closed')}
-          </strong>
+          <strong>{t('uiLabel.You are {{count}} days behind', { count: local(String(behind)) as any })}</strong>
         ) : (
           t('uiLabel.Day Close has not been done.')
         )}

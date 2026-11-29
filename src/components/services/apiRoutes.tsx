@@ -190,6 +190,7 @@ export const API_CUSTOMER_OPENING_IMPORT_ROW_URL = `${API_BASE_URL}/contact/cust
 // Settings url
 export const API_APP_SETTING_URL = `${API_BASE_URL}/settings/get-settings`;
 export const API_APP_BRANCH_SETTING_URL = `${API_BASE_URL}/settings/get-branch-settings`;
+export const API_APP_TRX_DATE_URL = `${API_BASE_URL}/settings/trx-date`;
 export const API_APP_SETTING_VOCHER_TYPE_URL = `${API_BASE_URL}/settings/voucher-types`;
 // Language Settings (Phase 1): the company switch and one branch's defaults.
 export const API_LANGUAGE_SETTINGS_URL = `${API_BASE_URL}/settings/language`;

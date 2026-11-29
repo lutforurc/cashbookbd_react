@@ -18,6 +18,7 @@ import {
   updateProductionSale,
 } from './productionSlice';
 import { branchTodayIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import { VoucherPrintRegistry } from '../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../vouchers';
 
@@ -86,6 +87,13 @@ const ProductionSales = () => {
   const newLineId = () => -(++lineSeq.current);
 
   const setField = (name: string, value: any) => setForm((p) => ({ ...p, [name]: value }));
+
+  // Day Close (here, another tab or another PC) moves a new entry's date along;
+  // a date the user changed, or a saved entry being edited, stays as it is.
+  useOnTrxDateChange((before, after) => {
+    if (editing) return;
+    setForm((p) => (p.invoiceDate === branchTodayIso(before) ? { ...p, invoiceDate: branchTodayIso(after) } : p));
+  });
 
   const total = form.lines.reduce((sum, r) => sum + Number(r.qty) * Number(r.price), 0);
   const net = Math.max(0, total - (Number(form.discountAmt) || 0));

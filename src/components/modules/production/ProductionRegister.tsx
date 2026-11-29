@@ -11,6 +11,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getProductionRegister } from './productionSlice';
 import { branchTodayIso, monthStartIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import routes from '../../services/appRoutes';
 
 // The shared picker works in Date objects; the API keeps ISO, parsed locally.
@@ -77,6 +78,15 @@ const ProductionRegister = () => {
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
   const [to, setTo] = useState(() => branchTodayIso(trxDt));
   const [from, setFrom] = useState(() => monthStartIso(to));
+
+  // Day Close moves the range along unless the user picked other dates.
+  useOnTrxDateChange((before, after) => {
+    const oldTo = branchTodayIso(before);
+    const newTo = branchTodayIso(after);
+    if (to !== oldTo) return;
+    setTo(newTo);
+    if (from === monthStartIso(oldTo)) setFrom(monthStartIso(newTo));
+  });
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
   const printRef = useRef<HTMLDivElement>(null);

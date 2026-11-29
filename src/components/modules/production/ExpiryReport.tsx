@@ -11,6 +11,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import routes from '../../services/appRoutes';
 import { getProductionExpiry } from './productionSlice';
 import { branchTodayIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 
 const dateFromIso = (value: string): Date | null => {
   const [year, month, day] = String(value || '').split('-').map(Number);
@@ -34,6 +35,11 @@ const ExpiryReport = () => {
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
 
   const [asOf, setAsOf] = useState(() => branchTodayIso(trxDt));
+
+  // Day Close moves the date along unless the user picked another one.
+  useOnTrxDateChange((before, after) => {
+    setAsOf((d) => (d === branchTodayIso(before) ? branchTodayIso(after) : d));
+  });
   const [days, setDays] = useState('30');
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);

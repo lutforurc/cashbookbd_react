@@ -8,6 +8,7 @@ import InputDatePicker from '../../utils/fields/DatePicker';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getProductionFreeGoods } from './productionSlice';
 import { branchTodayIso, monthStartIso } from './branchDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 
 const dateFromIso = (value: string): Date | null => {
   const [year, month, day] = String(value || '').split('-').map(Number);
@@ -32,6 +33,15 @@ const FreeGoodsReport = () => {
 
   const [to, setTo] = useState(() => branchTodayIso(trxDt));
   const [from, setFrom] = useState(() => monthStartIso(to));
+
+  // Day Close moves the range along unless the user picked other dates.
+  useOnTrxDateChange((before, after) => {
+    const oldTo = branchTodayIso(before);
+    const newTo = branchTodayIso(after);
+    if (to !== oldTo) return;
+    setTo(newTo);
+    if (from === monthStartIso(oldTo)) setFrom(monthStartIso(newTo));
+  });
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<any>(null);
 

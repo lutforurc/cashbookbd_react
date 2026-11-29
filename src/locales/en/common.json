@@ -925,7 +925,7 @@
     "After midnight, a strip at the top says the day has not been closed yet.": "After midnight, a strip at the top says the day has not been closed yet.",
     "Transaction date": "Transaction date",
     "today": "today",
-    "days not closed": "days not closed",
+    "You are {{count}} days behind": "You are {{count}} days behind",
     "Day Close has not been done.": "Day Close has not been done.",
     "Ask the manager to close the day.": "Ask the manager to close the day.",
     "Day Close": "Day Close",

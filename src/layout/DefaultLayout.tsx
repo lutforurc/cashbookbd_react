@@ -11,6 +11,7 @@ import DayCloseReminder from '../components/modules/dayclose/DayCloseReminder';
 import InAppMessageHost from '../components/modules/in-app-messages/InAppMessageHost';
 import { isUserFeatureEnabled } from '../components/utils/userFeatureSettings';
 import useCtrlUUpdate from '../components/utils/hooks/useCtrlUUpdate';
+import { useTrxDateSync } from '../components/utils/hooks/useTrxDateSync';
 import HelpProvider from '../components/help/HelpProvider';
 import UiTranslator from '../i18n/UiTranslator';
 
@@ -30,6 +31,9 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
 
   // Ctrl+U presses the screen's own Update button -- every screen that has one.
   useCtrlUUpdate();
+
+  // Day Close / Jump Date in another tab or on another PC reaches this tab too.
+  useTrxDateSync();
 
   useEffect(() => {
     if (!isLoggedIn || isLoading || !user) return;
