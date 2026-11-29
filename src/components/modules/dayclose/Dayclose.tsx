@@ -12,6 +12,7 @@ import { FaPersonSkating } from "react-icons/fa6";
 import { hasPermission } from '../../utils/permissionChecker';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { toLocalDigits } from '../../../i18n/mapper';
 
 
 const Dayclose = () => {
@@ -21,21 +22,13 @@ const Dayclose = () => {
     const [currentDate, setCurrentDate] = useState<string>('');
     const [nextDate, setNextDate] = useState<string>('');
     const dispatch = useDispatch();
-    const { t } = useTranslation('common');
+    const { t, i18n } = useTranslation('common');
       const [saveButtonLoading, setSaveButtonLoading] = useState(false);
       const [jumpDateButtonLoading, setJumpDateButtonLoading] = useState(false);
     const [formData, setFormData] = useState({
         current_date: "",
         next_date: "",
     });
-
-    const handleOnChange = (e: any) => {
-        const { name, value } = e.target;
-        setFormData({
-            ...formData,
-            [name]: value
-        });
-    }
 
     useEffect(() => {
         if (settings?.data?.trx_dt) {
@@ -65,7 +58,7 @@ const Dayclose = () => {
         setSaveButtonLoading(true);
         try {
             const saved: any = await dispatch(storeDayClose(formData) as any);
-            toast.success(`${saved?.current_date ?? ''} has been saved.`);
+            toast.success(t('uiLabel.Transaction date is now {{date}}.', { date: toLocalDigits(saved?.current_date ?? '', i18n.language) }));
             await dispatch(getSettings(undefined) as any);
             localStorage.setItem('settings_updated', Date.now().toString());
         } catch (error: any) {
@@ -85,32 +78,34 @@ const Dayclose = () => {
     const buttonLoading = true;
     return (
         <>
-            <HelmetTitle title="Day Close" />
+            <HelmetTitle title={t('uiLabel.Day Close')} />
             <div className="grid grid-cols-1 gap-2 w-full md:w-2/3 lg:w-1/2 justify-center mx-auto mt-5 "> 
+                {/* Shown, not typed: Update always moves one day on from the
+                    transaction date. Another date is Jump Date's job. */}
                 <InputElement
                     id="current_date"
-                    value={currentDate}
+                    value={toLocalDigits(currentDate, i18n.language)}
                     name="current_date"
-                    placeholder={'Current Date (Transaction Date)'}
-                    label={'Current Date (Transaction Date)'}
+                    label={t('uiLabel.Current Date (Transaction Date)')}
                     className={'mb-2'}
-                    onChange={handleOnChange}
+                    disabled
+                    onChange={() => undefined}
                 />
                 <InputElement
-                    id="current_date"
-                    value={nextDate}
-                    name="current_date"
-                    placeholder={'Next Date (Upcoming Transaction Date)'}
-                    label={'Next Date (Upcoming Transaction Date)'}
+                    id="next_date"
+                    value={toLocalDigits(nextDate, i18n.language)}
+                    name="next_date"
+                    label={t('uiLabel.Next Date (Upcoming Transaction Date)')}
                     className={'mb-2'}
-                    onChange={handleOnChange}
+                    disabled
+                    onChange={() => undefined}
                 />
 
                 <div className={`grid grid-cols-1 gap-x-1 gap-y-1 ${hasPermission(settings.data.permissions, 'dayclose.jumpdate') ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
                     <ButtonLoading
                         onClick={handleSave}
                         buttonLoading={saveButtonLoading}
-                        label="Update"
+                        label={t('uiLabel.Update')}
                         className="whitespace-nowrap text-center mr-0"
                         icon={<FiSave className="text-lg mr-2" />}
                         disabled={saveButtonLoading}
@@ -120,7 +115,7 @@ const Dayclose = () => {
                         <ButtonLoading
                         onClick={handleJumpDate}
                         buttonLoading={jumpDateButtonLoading}
-                        label="Jump Date"
+                        label={t('uiLabel.Jump Date')}
                         className="whitespace-nowrap text-center mr-0"
                         icon={<FaPersonSkating className="text-lg mr-2" />}
                     /> 
@@ -128,7 +123,7 @@ const Dayclose = () => {
                     <ButtonLoading
                       onClick={() => navigate('/dashboard')}
                       buttonLoading={false}
-                      label="Home"
+                      label={t('uiLabel.Home')}
                       className="whitespace-nowrap text-center mr-0"
                       icon={<FiHome className="text-lg mr-2" />}
                     />

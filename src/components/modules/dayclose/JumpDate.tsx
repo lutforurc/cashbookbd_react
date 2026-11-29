@@ -10,6 +10,7 @@ import { getSettings } from '../settings/settingsSlice';
 import { FaArrowLeft } from "react-icons/fa6"; 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { toLocalDigits } from '../../../i18n/mapper';
 import dayjs from 'dayjs';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { formatDateBdToUsd } from '../../utils/utils-functions/formatDate'; 
@@ -26,7 +27,7 @@ const JumpDate = () => {
     const [currentDate, setCurrentDate] = useState<string>('');
     const [nextDate, setNextDate] = useState<string>('');
     const dispatch = useDispatch();
-    const { t } = useTranslation('common');
+    const { t, i18n } = useTranslation('common');
     const [startDate, setStartDate] = useState<Date | null>(null);
       const [saveButtonLoading, setSaveButtonLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -88,7 +89,7 @@ const JumpDate = () => {
         setSaveButtonLoading(true);
         try {
             const saved: any = await dispatch(storeDayClose(formData) as any);
-            toast.success(`${saved?.current_date ?? ''} has been saved.`);
+            toast.success(t('uiLabel.Transaction date is now {{date}}.', { date: toLocalDigits(saved?.current_date ?? '', i18n.language) }));
             await dispatch(getSettings(undefined) as any);
             localStorage.setItem('settings_updated', Date.now().toString());
         } catch (error: any) {
@@ -111,14 +112,14 @@ const JumpDate = () => {
     const buttonLoading = true;
     return (
         <>
-            <HelmetTitle title="Jump Date" />
+            <HelmetTitle title={t('uiLabel.Jump Date')} />
             <div className="grid grid-cols-1 gap-2 w-2/3 md:w-2/3 lg:w-1/3 justify-center mx-auto mt-5 ">
           
             <div className='w-full mb-1'>
                 <InputDatePicker 
  id="jump_date"
  name="jump_date" 
- label={'Current Date (Transaction Date)'}
+ label={t('uiLabel.Current Date (Transaction Date)')}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
@@ -130,7 +131,7 @@ const JumpDate = () => {
                     <ButtonLoading
                         onClick={handleSave}
                         buttonLoading={saveButtonLoading}
-                        label="Update"
+                        label={t('uiLabel.Update')}
                         className="whitespace-nowrap text-center mr-0"
                         icon={<FiSave className="text-lg mr-2" />}
                         disabled={saveButtonLoading}
@@ -140,14 +141,14 @@ const JumpDate = () => {
                      <ButtonLoading
                        onClick={() => navigate('/admin/dayclose')}
                        buttonLoading={false}
-                       label="Back"
+                       label={t('uiLabel.Back')}
                        className="whitespace-nowrap text-center mr-0"
                        icon={<FaArrowLeft className="text-lg mr-2" />}
                      />
                      <ButtonLoading
                        onClick={() => navigate('/dashboard')}
                        buttonLoading={false}
-                       label="Home"
+                       label={t('uiLabel.Home')}
                        className="whitespace-nowrap text-center mr-0"
                        icon={<FiHome className="text-lg mr-2" />}
                      />

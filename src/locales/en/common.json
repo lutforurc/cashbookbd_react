@@ -925,6 +925,8 @@
     "After midnight, a strip at the top says the day has not been closed yet.": "After midnight, a strip at the top says the day has not been closed yet.",
     "Transaction date": "Transaction date",
     "today": "today",
+    "Next Date (Upcoming Transaction Date)": "Next Date (Upcoming Transaction Date)",
+    "Transaction date is now {{date}}.": "Transaction date is now {{date}}.",
     "Day Close could not be saved.": "Day Close could not be saved.",
     "You are {{count}} days behind": "You are {{count}} days behind",
     "Day Close has not been done.": "Day Close has not been done.",

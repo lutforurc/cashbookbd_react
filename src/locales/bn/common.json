@@ -925,6 +925,8 @@
     "After midnight, a strip at the top says the day has not been closed yet.": "রাত ১২টার পর Day Close না হলে স্ক্রিনের উপরে একটা সরু পট্টিতে তা মনে করিয়ে দেয়।",
     "Transaction date": "লেনদেনের তারিখ",
     "today": "আজ",
+    "Next Date (Upcoming Transaction Date)": "পরের তারিখ (আগামী লেনদেনের তারিখ)",
+    "Transaction date is now {{date}}.": "লেনদেনের তারিখ এখন {{date}}।",
     "Day Close could not be saved.": "Day Close সংরক্ষণ করা যায়নি।",
     "You are {{count}} days behind": "আপনি {{count}} দিন পিছনে আছেন",
     "Day Close has not been done.": "Day Close করা হয়নি।",
