@@ -321,6 +321,12 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
                 {thousandSeparator(Number(line?.rate ?? 0))}
               </div>
             ) : null}
+            {/* All-or-nothing bonus: say why it was not paid. */}
+            {column.code === 'attendance_bonus' && row.attendance_bonus_note ? (
+              <div className="text-[11px] font-normal text-red-600 dark:text-red-400" title={row.attendance_bonus_note}>
+                {row.attendance_bonus_note}
+              </div>
+            ) : null}
           </div>
         );
       },

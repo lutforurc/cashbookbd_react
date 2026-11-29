@@ -1045,6 +1045,31 @@ export const TableBandEditor: React.FC<{
               ) : null}
             </div>
 
+            {/* A heading shared by neighbouring columns, and a heading turned
+                on its side for a narrow figure column. */}
+            <div className="flex w-full items-center gap-2 pl-6">
+              <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
+                Group heading
+              </span>
+              <Input
+                value={column.group ?? ''}
+                draggable={false}
+                placeholder="e.g. Deduction"
+                onChange={(event) => update(index, { group: event.target.value || undefined })}
+                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-xs outline-none dark:bg-boxdark"
+              />
+              <CheckRow
+                checked={column.vertical === true}
+                onChange={(vertical) => update(index, { vertical: vertical || undefined })}
+                label="Vertical heading"
+              />
+              <CheckRow
+                checked={column.verticalText === true}
+                onChange={(verticalText) => update(index, { verticalText: verticalText || undefined })}
+                label="Vertical text"
+              />
+            </div>
+
             {/* HOW a composed column writes its cell. Blank reads as this
                 paper's own default -- see composedPattern() -- so the box shows
                 that rather than standing empty; a one-line column shows it on

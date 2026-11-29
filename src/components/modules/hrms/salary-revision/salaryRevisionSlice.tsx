@@ -24,6 +24,7 @@ export interface SalaryRevision {
   id: number | string;
   structure_id?: number | string | null;
   structure_name?: string | null;
+  structure_name_local?: string | null;
   structure_code?: string | null;
   effective_from: string;
   effective_to?: string | null;

@@ -12,6 +12,7 @@ export type PrintBranch = {
   name?: string | null;
   name_local?: string | null;
   address?: string | null;
+  address_local?: string | null;
   phone?: string | null;
 };
 
@@ -54,5 +55,5 @@ export const usePrintBranch = (explicit?: PrintBranch): PrintBranch | undefined 
 
   if (!found?.name) return undefined;
 
-  return { name: found.name, name_local: found.name_local, address: found.address, phone: found.phone };
+  return { name: found.name, name_local: found.name_local, address: found.address, address_local: found.address_local, phone: found.phone };
 };

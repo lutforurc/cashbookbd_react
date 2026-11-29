@@ -254,6 +254,7 @@
     "Card No": "Card No",
     "Revenue Stamp": "Revenue Stamp",
     "Basic Information": "Basic Information",
+    "Name and Designation": "Name and Designation",
     "Salary Information": "Salary Information",
     "Attendance and Overtime": "Attendance and Overtime",
     "Total Salary": "Total Salary",
@@ -579,6 +580,33 @@
     "In Reasons": "In Reasons"
   },
   "uiLabel": {
+    "Name and Designation": "Name and Designation",
+    "Days in Month": "Days in Month",
+    "Working Days": "Working Days",
+    "Present Days": "Present Days",
+    "Absent Days": "Absent Days",
+    "Leave Days": "Leave Days",
+    "Holidays (weekly + other)": "Holidays (weekly + other)",
+    "Basic": "Basic",
+    "Conveyance": "Conveyance",
+    "Lunch Bill": "Lunch Bill",
+    "Mobile Bill": "Mobile Bill",
+    "Attendance Bonus": "Attendance Bonus",
+    "Total Salary": "Total Salary",
+    "Attendance Deduction": "Attendance Deduction",
+    "Revenue Stamp": "Revenue Stamp",
+    "Total Deduction": "Total Deduction",
+    "Payment Voucher": "Payment Voucher",
+    "Signature (blank)": "Signature (blank)",
+    "Own format (any facts)": "Own format (any facts)",
+    "Salary Month": "Salary Month",
+    "Number of Employees": "Number of Employees",
+    "Total Net Salary": "Total Net Salary",
+    "Hotel — Money Receipt": "Hotel — Money Receipt",
+    "Hotel — Bill": "Hotel — Bill",
+    "Company Scheme Receivable": "Company Scheme Receivable",
+    "Company Scheme Receipts": "Company Scheme Receipts",
+    "Salary Sheet": "Salary Sheet",
     "Select Customer": "Select Customer",
     "Select product": "Select product",
     "Select Product": "Select Product",
@@ -1762,7 +1790,11 @@
     "grossLabel": "Gross Salary",
     "grossHint": "Splits into Basic, House Rent and the branch's fixed allowances.",
     "split": "Split",
-    "grossTooSmall": "The gross is smaller than the fixed allowances."
+    "grossTooSmall": "The gross is smaller than the fixed allowances.",
+    "cancelTitle": "Cancel this salary?",
+    "cancelMessage": "The {{month}} salary will be cancelled. It stays in the history as Cancelled and pays nobody; the salary before it applies again.",
+    "cancelConfirm": "Yes, cancel it",
+    "cancelKeep": "Keep it"
   },
   "attendanceDevice": {
     "sendToDevice": "Send to Device",
@@ -1934,7 +1966,15 @@
     "nameRequired": "Please enter the grade name.",
     "selectLabel": "Grade (optional)",
     "none": "No grade",
-    "column": "Grade"
+    "column": "Grade",
+    "structure": "Salary Structure",
+    "noStructure": "No structure (salary stays as given on each employee)",
+    "structureHint": "Employees put in this grade get its pay heads. A pay head with an amount in the structure starts at that amount; one without keeps the employee's own. Each employee can be changed afterwards.",
+    "applyTitle": "Put this grade's employees on the structure",
+    "applyHint": "Every active employee in this grade gets a new salary from the 1st of the month chosen; months before it are not touched.",
+    "applyFrom": "From month",
+    "applyButton": "Apply to employees",
+    "applyFailed": "Could not apply the structure"
   },
   "handover": {
     "title": "Unit Handover",
@@ -2078,5 +2118,14 @@
   "projectExpense": {
     "paidFrom": "Bank Payment Account",
     "pickBank": "Select a bank account"
+  },
+  "payrollEngine": {
+    "title": "Pay-head payroll for this branch",
+    "on": "On",
+    "off": "Off",
+    "hint": "On: salary sheets are worked out from each employee's salary (grade structure and pay heads). Off: as before, from the employee's Basic and allowance. An employee with no grade keeps his own salary either way.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "failed": "Could not change the payroll setting"
   }
 }

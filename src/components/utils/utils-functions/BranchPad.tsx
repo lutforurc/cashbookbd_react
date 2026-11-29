@@ -106,7 +106,8 @@ const BranchPad: React.FC<Props> = ({ branch: printBranch }) => {
   const headingNameRaw = overridden ? resolvedBranch?.name : branch?.name;
   const headingLocal = overridden ? resolvedBranch?.name_local : branch?.name_local;
   const headingName = localOn && headingLocal ? headingLocal : headingNameRaw;
-  const headingAddress = overridden ? resolvedBranch?.address : branch?.address;
+  const headingAddressLocal = overridden ? resolvedBranch?.address_local : branch?.address_local;
+  const headingAddress = (localOn && headingAddressLocal) || (overridden ? resolvedBranch?.address : branch?.address);
   const headingPhone = formatMobile(overridden ? resolvedBranch?.phone : branch?.phone, mobileFormat);
 
 

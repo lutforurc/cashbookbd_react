@@ -253,7 +253,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
     <table>
       <thead>
         <tr>
-          <th colSpan={7} style={th}>{rl('Basic Information')}</th>
+          <th colSpan={6} style={th}>{rl('Basic Information')}</th>
           <th colSpan={wageHeads.length + 1} style={th}>{rl('Salary Information')}</th>
           <th colSpan={5} style={th}>{rl('Month')}</th>
           <th colSpan={leaveTypes.length + 5} style={th}>{rl('Attendance and Overtime')}</th>
@@ -266,9 +266,8 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
         </tr>
         <tr>
           <th style={th}>{rl('Sl. No.')}</th>
-          <th style={th}>{rl('Name')}</th>
+          <th style={th}>{rl('Name and Designation')}</th>
           <th style={th}>{rl('Card No')}</th>
-          <th style={th}>{rl('Designation')}</th>
           <th style={vth}>{rl('Grade')}</th>
           <th style={vth}>{rl('Joining Date')}</th>
           <th style={vth}>{rl('Date of Birth')}</th>
@@ -299,9 +298,11 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
           return (
             <tr key={idx}>
               <td style={td}>{h.serial_no ?? idx + 1}</td>
-              <td style={{ ...td, textAlign: 'left' }}>{(local && (row as any).employee?.name_local) || h.name || '-'}</td>
+              <td style={{ ...td, textAlign: 'left' }}>
+                <div style={{ fontWeight: 600 }}>{(local && (row as any).employee?.name_local) || h.name || '-'}</div>
+                <div>{(local && h.designation_name_local) || h.designation_name || ''}</div>
+              </td>
               <td style={td}>{h.card_no || ''}</td>
-              <td style={{ ...td, textAlign: 'left' }}>{(local && h.designation_name_local) || h.designation_name || ''}</td>
               <td style={td}>{h.grade || ''}</td>
               <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDate(h.joining_date)}</td>
               <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDate(h.date_of_birth)}</td>
@@ -332,7 +333,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
         })}
         {isLastPage && (
           <tr style={{ fontWeight: 700, background: '#e5e5e5' }}>
-            <td colSpan={7} style={tdr}>{rl('Grand Total')}</td>
+            <td colSpan={6} style={tdr}>{rl('Grand Total')}</td>
             {wageHeads.map((head) => (
               <td key={head.code} style={tdr}>{show(sum(histories.map((h) => num(h?.entitlements?.[head.code]))))}</td>
             ))}
@@ -555,7 +556,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                        also carried. */
                     <tr>
                       <th style={{ fontSize: fs }}>SL</th>
-                      <th className='text-left' style={{ fontSize: fs }}>{rl('Employee Name')}</th>
+                      <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('W. Days')}</th>
@@ -573,7 +574,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                   ) : (
                     <tr>
                       <th style={{ fontSize: fs }}>SL</th>
-                      <th className='text-left' style={{ fontSize: fs }}>{rl('Employee Name')}</th>
+                      <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('W. Days')}</th>

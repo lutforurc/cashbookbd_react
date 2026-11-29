@@ -28,6 +28,13 @@ import { rl } from '../../../../i18n/reportLabel';
 import { toLocalMonth } from '../../../../i18n/mapper';
 import i18n from '../../../../i18n';
 import { useLanguage } from '../../../../i18n/useLanguage';
+import httpService from '../../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
+import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
+import { toSalarySheetDocumentData } from './salarySheetDocumentData';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 
 const getSalaryHistory = (history?: string | Record<string, any>) => {
@@ -133,11 +140,64 @@ const SalarySheet = ({ user }: any) => {
     dispatch(fetchSalarySheet({ branch_id: branchId, year_id: yearId })).unwrap();
   };
 
+  // The branch's own layout from Settings -> Paper Layout -> Salary Sheet, when
+  // one is saved; otherwise the sheet's own paper, exactly as before.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: "Salary Sheet Print",
+    onAfterPrint: () => setDesignDoc(null),
+  });
   useEffect(() => {
-    if (shouldPrint && printRef.current && tableData?.length > 0) {
+    if (!designDoc) return undefined;
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
+  useEffect(() => {
+    if (!(shouldPrint && printRef.current && tableData?.length > 0)) return;
+    setShouldPrint(false);
+
+    if (printSalarySheetType === "overtime") {
       handlePrintAction();
-      setShouldPrint(false);
+      return;
     }
+
+    (async () => {
+      let layout: any = null;
+      try {
+        const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/salary_sheet`, {
+          params: { branch_id: branchId || settings?.data?.branch?.id },
+        });
+        layout = response?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (!layout) {
+        handlePrintAction();
+        return;
+      }
+
+      const template = normalizeTemplate(layout, 'salary_sheet');
+      setDesignDoc({
+        template: { ...template, rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+        data: {
+          ...toSalarySheetDocumentData({
+            rows: tableData,
+            // The layout's own Print language wins; otherwise the screen's.
+            local: template.language === 'local' || languageCode !== 'en',
+            branchName: selectedBranch?.name,
+            vrNo: salary?.salarySheet?.vr_no,
+            vrDate: salary?.salarySheet?.vr_date,
+          }),
+          branch: selectedBranch,
+        },
+      });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldPrint, tableData]);
 
   const branchColumn = {
@@ -505,6 +565,7 @@ const SalarySheet = ({ user }: any) => {
 
         {/* === Hidden Print Component === */}
         <div className="hidden">
+          {designDoc ? <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} /> : null}
           {printSalarySheetType === "overtime" ? (
             <OvertimeSalarySheetPrint
               ref={printRef}

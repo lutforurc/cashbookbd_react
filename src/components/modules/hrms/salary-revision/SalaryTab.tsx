@@ -6,6 +6,7 @@ import { FiPlus, FiSave } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputElement from '../../../utils/fields/InputElement';
+import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { fetchSalaryComponentDdl } from '../salary-component/salaryComponentSlice';
@@ -76,7 +77,10 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
   const [drafts, setDrafts] = useState<ComponentDraft[]>([]);
   const [loading, setLoading] = useState(false);
   const [grossInput, setGrossInput] = useState('');
-  const { t } = useTranslation('common');
+  // The revision waiting on the Cancel dialog (the app's own, not the browser's).
+  const [cancelTarget, setCancelTarget] = useState<any>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const { t, i18n } = useTranslation('common');
 
   useEffect(() => {
     dispatch(fetchSalaryComponentDdl({}));
@@ -264,8 +268,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
 
   /** Remove a duplicate or mistaken revision that has not been paid. */
   const removeRevision = async (revision: any) => {
-    if (!window.confirm(`Cancel the ${formatMonth(revision.effective_from)} salary? It stays in the history as Cancelled and pays nobody.`)) return;
-
+    setCancelling(true);
     try {
       const response = await dispatch(
         deleteSalaryRevision({ employeeId: employeeId as any, revisionId: revision.id }),
@@ -276,6 +279,9 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       onSaved?.();
     } catch (err: any) {
       toast.error(err || 'Failed to cancel the salary revision');
+    } finally {
+      setCancelling(false);
+      setCancelTarget(null);
     }
   };
 
@@ -389,6 +395,16 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
 
   return (
     <div className="md:col-span-2 lg:col-span-3">
+      <ConfirmModal
+        show={Boolean(cancelTarget)}
+        title={t('salaryRevision.cancelTitle')}
+        message={t('salaryRevision.cancelMessage', { month: cancelTarget ? formatMonth(cancelTarget.effective_from) : '' })}
+        confirmLabel={t('salaryRevision.cancelConfirm')}
+        cancelLabel={t('salaryRevision.cancelKeep')}
+        loading={cancelling}
+        onConfirm={() => cancelTarget && removeRevision(cancelTarget)}
+        onCancel={() => setCancelTarget(null)}
+      />
       {!employeeId ? (
         <p className="text-sm text-[rgb(var(--c-text-muted))]">
           Save the employee first. The salary revision is dated against an existing employee.
@@ -603,7 +619,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     <td className="px-2 py-2">
                       {revision.effective_to ? formatMonth(revision.effective_to) : 'Open'}
                     </td>
-                    <td className="px-2 py-2">{revision.structure_name || '—'}</td>
+                    <td className="px-2 py-2">{(i18n.language !== 'en' && revision.structure_name_local) || revision.structure_name || '—'}</td>
                     <td className="px-2 py-2 text-right">
                       {thousandSeparator(Number(revision.gross_salary) || 0)}
                     </td>
@@ -624,7 +640,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                           {revisions.length > 1 && (
                             <button
                               type="button"
-                              onClick={() => removeRevision(revision)}
+                              onClick={() => setCancelTarget(revision)}
                               className="text-sm text-red-600 hover:underline dark:text-red-400"
                             >
                               Cancel
@@ -646,7 +662,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     <td className="px-2 py-2">
                       {revision.effective_to ? formatMonth(revision.effective_to) : '—'}
                     </td>
-                    <td className="px-2 py-2">{revision.structure_name || '—'}</td>
+                    <td className="px-2 py-2">{(i18n.language !== 'en' && revision.structure_name_local) || revision.structure_name || '—'}</td>
                     <td className="px-2 py-2 text-right">
                       {thousandSeparator(Number(revision.gross_salary) || 0)}
                     </td>

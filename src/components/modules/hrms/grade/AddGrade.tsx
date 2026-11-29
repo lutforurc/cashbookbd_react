@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiHome, FiSave } from 'react-icons/fi';
+import { FiHome, FiSave, FiUsers } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import httpService from '../../../services/httpService';
@@ -10,20 +10,36 @@ import {
   API_HRMS_GRADE_EDIT_URL,
   API_HRMS_GRADE_STORE_URL,
   API_HRMS_GRADE_UPDATE_URL,
+  API_HRMS_GRADE_APPLY_STRUCTURE_URL,
+  API_HRMS_SALARY_STRUCTURE_DDL_URL,
 } from '../../../services/apiRoutes';
 import ROUTES from '../../../services/appRoutes';
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 
-const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', status: 1 };
+const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', status: 1, structure_id: '' };
 
 /** New or edit a grade. A grade people are in is closed by setting it Inactive. */
 const AddGrade = () => {
-  const { t } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
   const navigate = useNavigate();
   const { id } = useParams();
   const [form, setForm] = useState<typeof EMPTY>(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [structures, setStructures] = useState<any[]>([]);
+  // The month a grade-wide salary change starts (always the 1st).
+  const [applyMonth, setApplyMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [applying, setApplying] = useState(false);
+
+  useEffect(() => {
+    httpService
+      .get(API_HRMS_SALARY_STRUCTURE_DDL_URL)
+      .then((res) => {
+        const rows = res.data?.data?.data ?? res.data?.data;
+        setStructures(Array.isArray(rows) ? rows : []);
+      })
+      .catch(() => setStructures([]));
+  }, []);
 
   useEffect(() => {
     if (!id) {
@@ -40,6 +56,7 @@ const AddGrade = () => {
           description: row.description || '',
           description_local: row.description_local || '',
           status: Number(row.status ?? 1),
+          structure_id: row.structure_id ? String(row.structure_id) : '',
         });
       }
     });
@@ -98,6 +115,25 @@ const AddGrade = () => {
           />
         </div>
 
+        {/* The grade's salary structure: its pay heads (and any default amounts) go
+            to every employee put in this grade. */}
+        <div className="mb-2">
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('grade.structure')}</label>
+          <select
+            value={form.structure_id}
+            onChange={(e) => setForm((f) => ({ ...f, structure_id: e.target.value }))}
+            className="h-[var(--control-height)] w-full border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
+          >
+            <option value="">{t('grade.noStructure')}</option>
+            {structures.map((s: any) => (
+              <option key={s.id} value={String(s.id)}>
+                {(i18n.language !== 'en' && s.name_local) || s.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('grade.structureHint')}</p>
+        </div>
+
         {form.id ? (
           <label className="mt-2 flex items-center gap-2">
             <input
@@ -107,6 +143,50 @@ const AddGrade = () => {
             />
             {t('grade.active')}
           </label>
+        ) : null}
+
+        {/* Put everyone already in this grade on its structure, from a month. */}
+        {form.id && form.structure_id ? (
+          <div className="mt-3 border border-[rgb(var(--c-border))] p-3">
+            <div className="text-sm font-semibold">{t('grade.applyTitle')}</div>
+            <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">{t('grade.applyHint')}</p>
+            <div className="flex flex-wrap items-end gap-2">
+              <div>
+                <label className="mb-1 block text-xs text-slate-600 dark:text-slate-300">{t('grade.applyFrom')}</label>
+                <input
+                  type="month"
+                  value={applyMonth}
+                  onChange={(e) => setApplyMonth(e.target.value)}
+                  className="h-[var(--control-height)] border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
+                />
+              </div>
+              <ButtonLoading
+                onClick={async (e: React.MouseEvent<HTMLButtonElement>) => {
+                  e.preventDefault();
+                  setApplying(true);
+                  try {
+                    const res = await httpService.post(`${API_HRMS_GRADE_APPLY_STRUCTURE_URL}/${form.id}/apply-structure`, {
+                      effective_from: `${applyMonth}-01`,
+                    });
+                    if (res.data?.success === false) {
+                      toast.error(res.data?.message || t('grade.applyFailed'));
+                      return;
+                    }
+                    toast.success(res.data?.message);
+                  } catch (err: any) {
+                    toast.error(err?.response?.data?.message || t('grade.applyFailed'));
+                  } finally {
+                    setApplying(false);
+                  }
+                }}
+                buttonLoading={applying}
+                disabled={applying}
+                label={t('grade.applyButton')}
+                icon={<FiUsers className="mr-2 text-lg" />}
+                className="whitespace-nowrap px-4"
+              />
+            </div>
+          </div>
         ) : null}
 
         <div className="mt-3 grid grid-cols-2 gap-1">

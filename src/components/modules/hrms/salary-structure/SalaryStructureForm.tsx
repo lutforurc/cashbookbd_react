@@ -8,6 +8,7 @@ import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import ROUTES from '../../../services/appRoutes';
 import InputElement from '../../../utils/fields/InputElement';
+import BilingualInput from '../../../utils/fields/BilingualInput';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import {
@@ -22,8 +23,10 @@ import { fetchSalaryComponentDdl as fetchComponents } from '../salary-component/
 interface StructureForm {
   id: string | number;
   name: string;
+  name_local: string;
   code: string;
   description: string;
+  description_local: string;
   is_default: string;
   status: string;
 }
@@ -31,8 +34,10 @@ interface StructureForm {
 const initialFormData: StructureForm = {
   id: '',
   name: '',
+  name_local: '',
   code: '',
   description: '',
+  description_local: '',
   is_default: '0',
   status: '1',
 };
@@ -95,8 +100,10 @@ const SalaryStructureForm = () => {
     setFormData({
       id: loaded.id ?? '',
       name: loaded.name ?? '',
+      name_local: loaded.name_local ?? '',
       code: loaded.code ?? '',
       description: loaded.description ?? '',
+      description_local: loaded.description_local ?? '',
       is_default: String(loaded.is_default ?? '0'),
       status: String(loaded.status ?? '1'),
     });
@@ -278,13 +285,15 @@ const SalaryStructureForm = () => {
         {structureState?.isLoading && <Loader />}
 
         <div className="grid grid-cols-1 gap-x-2 gap-y-2 @2xl:grid-cols-2 @5xl:grid-cols-4">
-          <InputElement
-            id="name"
+          <BilingualInput
             name="name"
-            value={formData.name}
+            kind="name"
             label="Structure Name"
             placeholder="e.g. Staff Structure"
+            value={formData.name}
+            localValue={formData.name_local}
             onChange={handleOnChange}
+            onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
           />
           <InputElement
             id="code"
@@ -298,13 +307,15 @@ const SalaryStructureForm = () => {
             }
             onChange={handleOnChange}
           />
-          <InputElement
-            id="description"
+          <BilingualInput
             name="description"
-            value={formData.description}
+            kind="description"
             label="Description"
             placeholder="Optional"
+            value={formData.description}
+            localValue={formData.description_local}
             onChange={handleOnChange}
+            onLocalChange={(value) => setFormData((prev) => ({ ...prev, description_local: value }))}
           />
           <div className="grid grid-cols-2 gap-x-2">
             <DropdownCommon

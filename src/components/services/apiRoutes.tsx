@@ -891,6 +891,7 @@ export const API_HRMS_GRADE_EDIT_URL = `${API_BASE_URL}/hrms/grades/edit`;
 export const API_HRMS_GRADE_UPDATE_URL = `${API_BASE_URL}/hrms/grades/update`;
 export const API_HRMS_GRADE_DELETE_URL = `${API_BASE_URL}/hrms/grades/delete`;
 export const API_HRMS_GRADE_DDL_URL = `${API_BASE_URL}/hrms/grades/ddl`;
+export const API_HRMS_GRADE_APPLY_STRUCTURE_URL = `${API_BASE_URL}/hrms/grades`;
 export const API_HRMS_DESIGNATION_LIST_URL = `${API_BASE_URL}/hrms/designations/list`;
 export const API_HRMS_DESIGNATION_STORE_URL = `${API_BASE_URL}/hrms/designations/store`;
 export const API_HRMS_DESIGNATION_EDIT_URL = `${API_BASE_URL}/hrms/designations/edit`;

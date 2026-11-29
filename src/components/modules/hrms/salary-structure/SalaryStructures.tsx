@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiEdit2, FiPlus, FiSearch, FiSlash } from 'react-icons/fi';
 
@@ -13,8 +14,10 @@ import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryStructures, setSalaryStructureStatus } from './salaryStructureSlice';
+import PayrollEngineSwitch from './PayrollEngineSwitch';
 
 const SalaryStructures = () => {
+  const { i18n } = useTranslation('common');
   const navigate = useNavigate();
   const dispatch = useDispatch<any>();
   const structureState = useSelector((state: any) => state.salaryStructure);
@@ -98,7 +101,7 @@ const SalaryStructures = () => {
       render: (row: any) => (
         <>
           <div className="font-semibold">
-            {row.name}
+            {(i18n.language !== 'en' && row.name_local) || row.name}
             {Number(row.is_default) === 1 ? (
               <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
                 Default
@@ -168,6 +171,7 @@ const SalaryStructures = () => {
   return (
     <div>
       <HelmetTitle title="Salary Structures" />
+      <PayrollEngineSwitch />
 
       <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
         <div className="flex">

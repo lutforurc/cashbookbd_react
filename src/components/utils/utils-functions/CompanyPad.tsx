@@ -26,7 +26,8 @@ const CompanyPad: React.FC<Props> = ({ branch }) => {
   const companyName = localOn
     ? settings?.company?.name_local || settings?.company?.name
     : settings?.company?.name;
-  const branchAddress = overridden ? printBranch?.address : settings?.branch?.address;
+  const branchAddressLocal = overridden ? printBranch?.address_local : settings?.branch?.address_local;
+  const branchAddress = (localOn && branchAddressLocal) || (overridden ? printBranch?.address : settings?.branch?.address);
   // The same mark, position and margins the branch set for its own pad heading.
   const logo = usePadLogo();
 
@@ -39,7 +40,7 @@ const CompanyPad: React.FC<Props> = ({ branch }) => {
           </h1>
           <div className="text-center">
             <div>
-              <span className="-mt-1"> {settings?.company?.address}</span>
+              <span className="-mt-1"> {(localOn && settings?.company?.address_local) || settings?.company?.address}</span>
             </div>
             <div>
               <span className="-mb-1"> {formatMobile(settings?.company?.phone, mobileFormat)}</span>

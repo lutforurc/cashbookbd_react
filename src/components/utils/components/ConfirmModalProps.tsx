@@ -80,7 +80,10 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             // it: a three-word label ("Move the guest") was folding onto two
             // lines inside a button sized for one, and a wrapped button
             // reads as a broken one. The dialog grows instead.
-            className={`whitespace-nowrap ${className}`}
+            // DeleteButton is white text with no background of its own; a
+            // screen that passed no colour got an invisible button. Red unless
+            // the screen chose its own background.
+            className={`whitespace-nowrap ${/\bbg-/.test(className) ? '' : 'bg-danger hover:opacity-90'} ${className}`}
           />
         </div>
       </div>

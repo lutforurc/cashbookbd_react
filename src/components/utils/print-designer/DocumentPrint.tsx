@@ -150,6 +150,16 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
  * widens one leaves them summing to 140. Scaled here so the table always fills
  * its width and nothing has to be corrected as it is edited.
  */
+/** A cell's text turned 90 degrees, read bottom to top, when the column asks. */
+const Turned: React.FC<{ on?: boolean; children?: React.ReactNode }> = ({ on, children }) =>
+  on ? (
+    <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+      {children}
+    </span>
+  ) : (
+    <>{children}</>
+  );
+
 const columnWidths = (columns: TableColumn[]) => {
   const raw = columns.map((column) => Math.max(3, num(column.width) || 10));
   const total = raw.reduce((sum, width) => sum + width, 0) || 1;
@@ -332,6 +342,16 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
        * other catalogue offers a column of either name, so no other paper can
        * ask for these totals, and no paper's data carries the keys.
        */
+      // The Salary Sheet's money columns, for its Grand Total row -- every
+      // figure a column of it can name. Days are not summed.
+      ...Object.fromEntries(
+        ['basic', 'house_rent', 'medical_allowance', 'conveyance', 'lunch_bill', 'mobile_bill',
+          'attendance_bonus', 'overtime', 'gross', 'loan_deduction', 'attendance_deduction',
+          'revenue_stamp', 'total_deduction', 'net_salary', 'paid'].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
       total_discount: rows.reduce((sum, row) => sum + num(row?.discount), 0),
       total_balance: rows.reduce((sum, row) => sum + num(row?.balance), 0),
 
@@ -1437,11 +1457,36 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 key={`foot-${column.field}-${index}`}
                 className={`${border} px-1 py-0.5 ${alignClass[column.align ?? 'left']}`}
               >
-                {footOf(column.field) ?? ''}
+                <Turned on={column.verticalText}>{footOf(column.field) ?? ''}</Turned>
               </td>
             ))}
           </tr>
         );
+
+      const grouped = columns.some((column) => Boolean(column.group));
+      const groupRuns: { group: string; start: number; count: number }[] = [];
+      columns.forEach((column, index) => {
+        const group = column.group ?? '';
+        const last = groupRuns[groupRuns.length - 1];
+        if (group && last && last.group === group) last.count += 1;
+        else groupRuns.push({ group, start: index, count: 1 });
+      });
+      const headCell = (column: TableColumn, index: number, rowSpan: number) => (
+        <th
+          key={`${column.field}-${index}`}
+          rowSpan={rowSpan > 1 ? rowSpan : undefined}
+          className={`${border} px-1 py-1 font-semibold ${column.vertical ? 'text-center' : alignClass[column.align ?? 'left']}`}
+          style={column.vertical ? { verticalAlign: 'bottom' } : undefined}
+        >
+          {column.vertical ? (
+            <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+              {caption(column.label, fieldName(column.field))}
+            </span>
+          ) : (
+            caption(column.label, fieldName(column.field))
+          )}
+        </th>
+      );
 
       const table = (
         <table className="mb-2 w-full table-fixed border-collapse">
@@ -1452,15 +1497,24 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           </colgroup>
           {withHeader ? (
             <thead>
+              {/* Group headings over runs of columns, where the layout names any. */}
+              {grouped ? (
+                <tr>
+                  {groupRuns.map((run, runIndex) =>
+                    run.group ? (
+                      <th key={`g-${runIndex}`} colSpan={run.count} className={`${border} px-1 py-1 text-center font-semibold`}>
+                        {caption(run.group, run.group)}
+                      </th>
+                    ) : (
+                      headCell(columns[run.start], run.start, 2)
+                    ),
+                  )}
+                </tr>
+              ) : null}
               <tr>
-                {columns.map((column, index) => (
-                  <th
-                    key={`${column.field}-${index}`}
-                    className={`${border} px-1 py-1 font-semibold ${alignClass[column.align ?? 'left']}`}
-                  >
-                    {caption(column.label, fieldName(column.field))}
-                  </th>
-                ))}
+                {columns.map((column, index) =>
+                  grouped && !column.group ? null : headCell(column, index, 1),
+                )}
               </tr>
             </thead>
           ) : null}
@@ -1678,6 +1732,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                         (marked ? 'font-bold' : '')
                       }
                     >
+                      <Turned on={column.verticalText}>
                       {ruledLines
                         ? ruledLines.map((line, lineIndex) => {
                             // null is a stand-in line -- the account or the note
@@ -1708,6 +1763,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                           {column.subInBrackets ? `(${sub})` : sub}
                         </div>
                       ) : null}
+                      </Turned>
                     </td>
                   );
                 })}

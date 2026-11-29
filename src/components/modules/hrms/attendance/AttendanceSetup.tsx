@@ -61,6 +61,9 @@ const holidayTypes = [
   { id: 'project', name: 'Project' },
   { id: 'weekly', name: 'Weekly' },
   { id: 'other', name: 'Other' },
+  // Not a day off: the office closed early that day, so a half day on this
+  // date does not cost anybody the Attendance Bonus.
+  { id: 'half_day', name: 'Declared Half Day (working day)' },
 ];
 
 const yesNo = [

@@ -54,7 +54,8 @@ export type DocType =
   | 'company_scheme_receivable'
   | 'company_scheme_receipts'
   | 'product_stock'
-  | 'stock_details';
+  | 'stock_details'
+  | 'salary_sheet';
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -148,6 +149,11 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'product_stock',
     name: 'Product Stock',
     hint: 'What is in hand: opening, what came in, what went out, and where it stands.',
+  },
+  {
+    id: 'salary_sheet',
+    name: 'Salary Sheet',
+    hint: 'One month of salary for a branch, a row per employee.',
   },
   {
     id: 'stock_details',
@@ -295,6 +301,15 @@ export type TableColumn = {
   subField?: string;
   /** Draw the second line in brackets, the way a note under a name reads. */
   subInBrackets?: boolean;
+  /**
+   * A heading over a run of columns -- "Deduction" over Loan, Stamp and
+   * Other. Neighbouring columns with the same text share one cell above.
+   */
+  group?: string;
+  /** The heading turned 90 degrees, read bottom to top -- for narrow figure columns. */
+  vertical?: boolean;
+  /** The cells under it turned the same way, the Grand Total included. */
+  verticalText?: boolean;
   /**
    * For a COMPOSED column (product_flat / product_lines): HOW the product is
    * written, as the tenant writes it -- "{brand} {product_name} [({code})]".
@@ -2047,6 +2062,58 @@ export const COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS: FieldDef[] = [
 ];
 
 /** Company Scheme Receipts: each receipt voucher from a brand, IMEI by IMEI. */
+/**
+ * Salary Sheet: one month's sheet for a branch, a row per employee. Pay heads
+ * differ by company, so the common codes are offered here and any other head
+ * prints through "Own format" with its code -- {mobile_bill}.
+ */
+export const SALARY_SHEET_INFO_FIELDS: FieldDef[] = [
+  { key: 'salary_month', name: 'Salary Month', group: 'voucher' },
+  { key: 'vr_no', name: 'Voucher No', group: 'voucher' },
+  { key: 'vr_date', name: 'Voucher Date', group: 'voucher' },
+  { key: 'employee_count', name: 'Number of Employees', group: 'total', numeric: true },
+  { key: 'total_gross', name: 'Total Salary', group: 'total', numeric: true, format: 'money' },
+  { key: 'total_net', name: 'Total Net Salary', group: 'total', numeric: true, format: 'money' },
+  { key: 'branch_name', name: 'Branch', group: 'voucher' },
+  { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
+  { key: 'printed_at', name: 'Print Time', group: 'voucher' },
+  { key: 'blank', name: 'Blank line', group: 'manual' },
+  { key: 'rule', name: 'Line', group: 'rule' },
+];
+
+export const SALARY_SHEET_LINE_FIELDS: FieldDef[] = [
+  { key: 'sl', name: 'Sl. No.', group: 'line' },
+  { key: 'name_designation', name: 'Name and Designation', group: 'line' },
+  { key: 'name', name: 'Name', group: 'line' },
+  { key: 'designation', name: 'Designation', group: 'line' },
+  { key: 'card_no', name: 'Card No', group: 'line' },
+  { key: 'grade', name: 'Grade', group: 'line' },
+  { key: 'month_days', name: 'Days in Month', group: 'line', numeric: true },
+  { key: 'working_days', name: 'Working Days', group: 'line', numeric: true },
+  { key: 'present_days', name: 'Present Days', group: 'line', numeric: true },
+  { key: 'absent_days', name: 'Absent Days', group: 'line', numeric: true },
+  { key: 'leave_days', name: 'Leave Days', group: 'line', numeric: true },
+  { key: 'holiday_days', name: 'Holidays (weekly + other)', group: 'line', numeric: true },
+  { key: 'basic', name: 'Basic', group: 'line', numeric: true, format: 'money' },
+  { key: 'house_rent', name: 'House Rent', group: 'line', numeric: true, format: 'money' },
+  { key: 'medical_allowance', name: 'Medical Allowance', group: 'line', numeric: true, format: 'money' },
+  { key: 'conveyance', name: 'Conveyance', group: 'line', numeric: true, format: 'money' },
+  { key: 'lunch_bill', name: 'Lunch Bill', group: 'line', numeric: true, format: 'money' },
+  { key: 'mobile_bill', name: 'Mobile Bill', group: 'line', numeric: true, format: 'money' },
+  { key: 'attendance_bonus', name: 'Attendance Bonus', group: 'line', numeric: true, format: 'money' },
+  { key: 'overtime', name: 'Overtime', group: 'line', numeric: true, format: 'money' },
+  { key: 'gross', name: 'Total Salary', group: 'line', numeric: true, format: 'money' },
+  { key: 'loan_deduction', name: 'Loan Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'attendance_deduction', name: 'Attendance Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'revenue_stamp', name: 'Revenue Stamp', group: 'line', numeric: true, format: 'money' },
+  { key: 'total_deduction', name: 'Total Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'net_salary', name: 'Net Salary', group: 'line', numeric: true, format: 'money' },
+  { key: 'paid', name: 'Paid', group: 'line', numeric: true, format: 'money' },
+  { key: 'payment_vr_no', name: 'Payment Voucher', group: 'line' },
+  { key: 'signature', name: 'Signature (blank)', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
+];
+
 export const COMPANY_SCHEME_RECEIPTS_INFO_FIELDS: FieldDef[] = [
   { key: 'report_period', name: 'Report Period', group: 'voucher' },
   { key: 'company_name', name: 'Company', group: 'voucher' },
@@ -2304,6 +2371,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'due_list') return DUE_LIST_INFO_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_INFO_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_INFO_FIELDS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
   if (docType === 'hotel_bill') return HOTEL_BILL_FIELDS;
@@ -2353,6 +2421,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_LINE_FIELDS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_LINE_FIELDS;
@@ -2434,6 +2503,7 @@ const ALL_INFO_BY_KEY = byKey([
   // came before them. First, they add their own keys and rename nothing.
   ...COMPANY_SCHEME_RECEIVABLE_INFO_FIELDS,
   ...COMPANY_SCHEME_RECEIPTS_INFO_FIELDS,
+  ...SALARY_SHEET_INFO_FIELDS,
   // The two stock papers, first for the same reason: they share total_amount,
   // as_on_date, branch_name, report_range, line_count and total_balance with
   // papers already in this list, and all they have to add is the three opening
@@ -2466,7 +2536,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -4405,6 +4475,78 @@ const companySchemeReceiptsPaper = (): PrintTemplate => ({
   ],
 });
 
+/** Salary Sheet: landscape, a row per employee, name over designation. */
+const salarySheetPaper = (): PrintTemplate => ({
+  version: 1,
+  docType: 'salary_sheet',
+  orientation: 'landscape',
+  pageSize: 'a4',
+  fontSize: 9,
+  rowsPerPage: 0,
+  marginLeft: MARGIN_LEFT,
+  marginRight: MARGIN_RIGHT,
+  showFooter: true,
+  bands: [
+    band<HeaderBand>({ id: 'header', type: 'header', show: true }),
+    band<TitleBand>({ id: 'title', type: 'title', show: true, text: 'Salary Sheet', align: 'center', scale: 1.5, underline: false }),
+    band<InfoBand>({
+      id: 'info',
+      type: 'info',
+      show: true,
+      columns: 2,
+      layout: 'rows',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'salary_month', label: 'Month' },
+        { field: 'vr_no', label: 'Voucher No', hideIfEmpty: true },
+        { field: 'branch_name', label: 'Branch', hideIfEmpty: true },
+      ],
+    }),
+    band<TableBand>({
+      id: 'table',
+      type: 'table',
+      show: true,
+      bordered: true,
+      repeatHeader: true,
+      fillerRows: 0,
+      totalRow: true,
+      totalRowLabel: 'Total',
+      columns: [
+        { field: 'sl', label: 'Sl', width: 3, align: 'center', group: 'Basic Information' },
+        // One cell, one fact to a line; add or drop lines in its pattern.
+        { field: 'own_format', label: 'Name and Designation', width: 14, align: 'left', pattern: '{name}\n{designation}\n{card_no}', group: 'Basic Information' },
+        { field: 'basic', label: 'Basic', width: 6, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'house_rent', label: 'House Rent', width: 6, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'medical_allowance', label: 'Medical Allowance', width: 5, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'lunch_bill', label: 'Lunch Bill', width: 5, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'month_days', label: 'Days in Month', width: 3, align: 'center', group: 'Month', vertical: true },
+        { field: 'working_days', label: 'Working Days', width: 3, align: 'center', group: 'Month', vertical: true },
+        { field: 'attendance_bonus', label: 'Attendance Bonus', width: 5, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'overtime', label: 'Overtime', width: 5, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'gross', label: 'Total Salary', width: 7, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'attendance_deduction', label: 'Attendance Deduction', width: 5, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'loan_deduction', label: 'Loan', width: 5, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'revenue_stamp', label: 'Revenue Stamp', width: 4, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'total_deduction', label: 'Total Deduction', width: 6, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'net_salary', label: 'Net Salary', width: 7, align: 'right', vertical: true },
+        { field: 'signature', label: 'Signature', width: 12, align: 'center' },
+      ],
+    }),
+  ],
+});
+
+export const SALARY_SHEET_PRESETS: PresetDef[] = [
+  {
+    id: 'standard',
+    name: 'Standard Salary Sheet',
+    hint: 'A row per employee: name over designation, pay heads, deductions and net.',
+    build: salarySheetPaper,
+  },
+];
+
 export const COMPANY_SCHEME_RECEIVABLE_PRESETS: PresetDef[] = [
   {
     id: 'standard',
@@ -4541,6 +4683,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'stock_details') return STOCK_DETAILS_PRESETS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_PRESETS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_PRESETS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
   if (docType === 'hotel_bill') return HOTEL_BILL_PRESETS;
@@ -4558,6 +4701,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'stock_details') return stockDetailsPaper();
   if (docType === 'company_scheme_receivable') return companySchemeReceivablePaper();
   if (docType === 'company_scheme_receipts') return companySchemeReceiptsPaper();
+  if (docType === 'salary_sheet') return salarySheetPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
   if (docType === 'hotel_bill') return hotelBill();
@@ -4673,6 +4817,9 @@ const tableColumns = (value: any): TableColumn[] =>
       // no paper gains a second line it did not ask for.
       subField: typeof item.subField === 'string' && item.subField ? item.subField : undefined,
       subInBrackets: item.subInBrackets === true,
+      group: typeof item.group === 'string' && item.group.trim() ? item.group : undefined,
+      vertical: item.vertical === true ? true : undefined,
+      verticalText: item.verticalText === true ? true : undefined,
       // A layout saved in the day the column carried a `parts` list (2026-09-22)
       // is read as the pattern that list meant: one token per line, in its
       // order. Blank means the default, so a column can never be saved into

@@ -68,6 +68,7 @@ const Grades = () => {
       header: t('grade.description'),
       render: (row: any) => <span>{((i18n.language !== 'en' && row.description_local) || row.description) || '-'}</span>,
     },
+    { key: 'structure_name', header: t('grade.structure'), render: (row: any) => <span>{(i18n.language !== 'en' && row.structure_name_local) || row.structure_name || '-'}</span> },
     { key: 'employee_count', header: t('grade.employees'), headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'status',

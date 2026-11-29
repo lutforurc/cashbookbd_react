@@ -1,4 +1,5 @@
 import React from 'react';
+import { rl } from '../../../../i18n/reportLabel';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import { PrintBranch } from '../../../utils/utils-functions/printBranch';
@@ -219,7 +220,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                 <thead>
                   <tr>
                     <th style={{ fontSize: fs }}>SL</th>
-                    <th className="text-left" style={{ fontSize: fs }}>Employee Name</th>
+                    <th className="text-left" style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                     <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>M. Days</th>
                     <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>W. Days</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>M. Basic</th>
@@ -243,7 +244,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                       <tr key={idx}>
                         <td style={{ fontSize: fs, textAlign: 'center' }}>{h.serial_no ?? idx + 1}</td>
                         <td style={{ fontSize: fs }}>
-                          <span className="block m-0 leading-tight">{h.name || '-'}</span>
+                          <span className="block m-0 leading-tight">{(i18n.language !== 'en' && (row as any).employee?.name_local) || h.name || '-'}</span>
                           <span className="block m-0 leading-tight">{h.designation_name || '-'}</span>
                         </td>
                         <td style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60 }}>{monthDays}</td>

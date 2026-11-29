@@ -206,6 +206,19 @@ const buildAttendanceSummaryMapFromMonthlyRows = (rows: any[], monthDays: number
 const isDailyLabour = (employmentType?: string) =>
   String(employmentType || "").toLowerCase().includes("daily");
 
+/**
+ * The server's own rule (SalaryController::attendanceDeductionAmount): penalty
+ * days (repeated late / early-out) x one day of (basic + allowance) / 30, to
+ * the nearest 10. Absent and half days are NOT here -- the prorated basic has
+ * already taken them out. Used when an employee is added on this screen, so
+ * what the row shows is what the sheet saves.
+ */
+const penaltyDeductionAmount = (penaltyDays: number, baseGross: number) => {
+  if (penaltyDays <= 0 || baseGross <= 0) return 0;
+  const perDay = Math.round((baseGross / 30) * 100) / 100;
+  return Math.round((penaltyDays * perDay) / 10) * 10;
+};
+
 const getSheetTypeFromSource = (source: any, rows?: any[]) => {
   const sources = [
     source,
@@ -460,6 +473,13 @@ const SalarySheetUpdate = (user: any) => {
     const overtimeAmount = isOvertimeSheet ? Number(summary?.overtime_amount ?? employee.overtime_amount ?? 0) : 0;
     const workingDays = Number(summary?.working_days ?? selectedMonthDays) || 0;
     const loanDeduction = Number(employee.loan_balance ?? employee.loan_deduction) || 0;
+    // The monthly summary stores 0 as the amount; work it out from the penalty days.
+    const attendanceDeduction = isDailyLabour(employee.employment_type)
+      ? 0
+      : penaltyDeductionAmount(
+          Number(summary?.attendance_late_deduction_days || 0) + Number(summary?.attendance_early_out_deduction_days || 0),
+          proratedAmount(basicSalary, workingDays) + proratedAmount(othersAllowance, workingDays),
+        );
 
     setRows((prev) =>
       withSequence([
@@ -477,7 +497,7 @@ const SalarySheetUpdate = (user: any) => {
           overtime_minutes: overtimeMinutes,
           overtime_amount: overtimeAmount,
           loan_deduction: loanDeduction,
-          attendance_deduction_amount: isDailyLabour(employee.employment_type) ? 0 : Number(summary?.attendance_deduction_amount || 0),
+          attendance_deduction_amount: attendanceDeduction,
           attendance_absent_days: Number(summary?.attendance_absent_days || 0),
           attendance_unpaid_leave_days: Number(summary?.attendance_unpaid_leave_days || 0),
           attendance_half_days: Number(summary?.attendance_half_days || 0),
@@ -488,7 +508,7 @@ const SalarySheetUpdate = (user: any) => {
           month_days: selectedMonthDays,
           payment_amount: 0,
           gross_salary: proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount,
-          net_salary: Math.max(0, proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount - loanDeduction - (isDailyLabour(employee.employment_type) ? 0 : Number(summary?.attendance_deduction_amount || 0))),
+          net_salary: Math.max(0, proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount - loanDeduction - attendanceDeduction),
           history: {
             id: employee.id,
             employee_id: employee.id,
