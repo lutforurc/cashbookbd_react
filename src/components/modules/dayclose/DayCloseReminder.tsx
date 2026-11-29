@@ -109,11 +109,11 @@ const DayCloseReminder = () => {
       <span className="min-w-0 flex-1">
         {t('uiLabel.Transaction date')} <strong>{local(settings?.trx_dt ?? '')}</strong>, {t('uiLabel.today')}{' '}
         <strong>{local(todayText)}</strong> —{' '}
-        {late ? (
-          <strong>{t('uiLabel.You are {{count}} days behind', { count: local(String(behind)) as any })}</strong>
-        ) : (
-          t('uiLabel.Day Close has not been done.')
-        )}
+        <strong>
+          {late
+            ? t('uiLabel.You are {{count}} days behind', { count: local(String(behind)) as any })
+            : t('uiLabel.You are 1 day behind')}
+        </strong>
         {canClose ? null : <span className="opacity-80"> {t('uiLabel.Ask the manager to close the day.')}</span>}
       </span>
 
