@@ -184,6 +184,12 @@ export const COA_TABS: RouteTab[] = [
   { label: 'Bank Opening', path: routes.account_opening_balance, permission: 'bank.opening.view' },
 ];
 
+// ---- Hotel. `forms` so New Booking, check-in and the bill keep the menu lit.
+export const HOTEL_BOOKING_TABS: RouteTab[] = [
+  { label: 'Bookings', path: routes.hotel_bookings, permission: 'hotel.booking.view', forms: true },
+  { label: 'Settled Booking List', path: routes.hotel_settled_bookings, permission: 'hotel.booking.view' },
+];
+
 // ---- Reports (each tab keeps the permission its sidebar entry checked)
 export const REPORT_CASH_BANK_TABS: RouteTab[] = [
   { label: 'Cash Book', path: routes.report_cashbook, permission: 'cashbook.view' },

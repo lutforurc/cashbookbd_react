@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiArrowLeft, FiLogOut, FiPlus, FiPrinter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -79,6 +80,7 @@ const blankGuest = (): Guest => ({
 });
 
 const AllotmentScreen = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -564,6 +566,9 @@ const AllotmentScreen = () => {
                   <span className="text-xs text-success">done</span>
                 )}
 
+                {booking?.status === 'checked_out' ? (
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('uiLabel.Checked out')}</span>
+                ) : (
                 <button
                   type="button"
                   onClick={() => (openRoom === room.room_id ? close() : open(room))}
@@ -575,6 +580,7 @@ const AllotmentScreen = () => {
                       ? 'Edit guests'
                       : 'Check in'}
                 </button>
+                )}
               </div>
             </div>
 

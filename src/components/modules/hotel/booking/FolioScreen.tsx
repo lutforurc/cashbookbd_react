@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { toastRefusal } from '../../../utils/refusalToast';
 import {
@@ -62,6 +63,7 @@ import {
   clearFolio,
   folioBill,
   folioBillName,
+  folioReopen,
   folioCharge,
   folioDiscount,
   folioWriteOff,
@@ -382,6 +384,7 @@ const foldBill = (lines: any[]): any[] => {
 };
 
 const FolioScreen = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -1081,6 +1084,15 @@ const FolioScreen = () => {
    * No confirmation and no reason asked: it is a label on a paper, not money,
    * and the server's sentence back says what the bill will now read.
    */
+  const reopenBill = async () => {
+    try {
+      const result = await dispatch(folioReopen(Number(id))).unwrap();
+      toast.success(result.message);
+    } catch (error: any) {
+      toast.error(String(error));
+    }
+  };
+
   const saveBillName = async (name: string) => {
     try {
       const result = await dispatch(
@@ -1391,7 +1403,25 @@ const FolioScreen = () => {
         ) : null}
       </div>
 
+      {/* Checked out and nothing owed: the bill is closed and only Print is
+          left. Reopen is for a mistake found afterwards (manager only). */}
+      {folio.settled ? (
+        <p className="mb-3 flex flex-wrap items-center gap-3 rounded border border-teal-400 bg-teal-50 p-2.5 text-xs text-teal-900 dark:bg-teal-500/15 dark:text-teal-50">
+          <strong>{t('uiLabel.This bill is settled and closed. Only Print is allowed.')}</strong>
+          {folio.can_reopen ? (
+            <ButtonLoading
+              onClick={reopenBill}
+              buttonLoading={saving}
+              label={t('uiLabel.Reopen bill')}
+              icon={<FiRepeat size={16} />}
+            />
+          ) : null}
+        </p>
+      ) : null}
+
       <div className="mb-2 flex flex-wrap gap-2">
+        {folio.settled ? null : (
+        <>
         {/* ⚠️ Not on a walk-in sale. It holds no room and has no nights, so the
             button could only ever answer "every night is billed already" --
             true, and no help to somebody looking for the meal they served.
@@ -1509,6 +1539,8 @@ const FolioScreen = () => {
             icon={writeOff ? <FiX size={16} /> : <FiPercent size={16} />}
           />
         ) : null}
+        </>
+        )}
 
         {/* ⚠️ Prints what is ON the bill, and does not bill anything on the way.
             A stay whose nights nobody has billed prints an empty table, which
@@ -1597,7 +1629,7 @@ const FolioScreen = () => {
             the next day wanting the bill in the company's name is ordinary,
             and nothing about the money changes with the name. Only a stay that
             never happened has no bill to name. */}
-        {booking?.status !== 'cancelled' && booking?.status !== 'expired' ? (
+        {booking?.status !== 'cancelled' && booking?.status !== 'expired' && !folio.settled ? (
           <ButtonLoading
             onClick={() => setNaming(naming === null ? booking?.bill_name ?? '' : null)}
             label={naming !== null ? 'Close' : booking?.bill_name ? 'Name on the bill…' : 'Name on the bill'}

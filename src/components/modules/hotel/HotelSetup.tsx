@@ -29,6 +29,7 @@ import TaxRatesTab from './TaxRatesTab';
 import RoomsTab from './RoomsTab';
 import SlotsTab from './SlotsTab';
 import LayoutTab from './LayoutTab';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 
 /**
  * Hotel setup -- where the rooms and the beds inside them are described.
@@ -214,7 +215,7 @@ const HotelSetup = ({ user }: any) => {
       ) : null}
 
       {/* The tabs. Their order is the order the tables depend on each other. */}
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         {TABS.map((t) => {
           const active = tab === t.key;
 
@@ -223,11 +224,7 @@ const HotelSetup = ({ user }: any) => {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm transition ${
-                active
-                  ? 'border-primary font-medium text-primary'
-                  : 'border-transparent text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
-              }`}
+              className={tabPill(active)}
             >
               {t.icon}
               <span>{t.label}</span>

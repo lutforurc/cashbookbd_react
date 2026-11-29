@@ -505,6 +505,8 @@ const ROUTES = {
   // Bookings are a screen of their own, not a sixth tab: setup is done once
   // and this is opened every day.
   hotel_bookings: '/hotel/bookings',
+  // Checked out with nothing owed -- off the Bookings list, kept here.
+  hotel_settled_bookings: '/hotel/bookings/settled',
   hotel_hall_bookings: '/hotel/hall-bookings',
   // Taking a booking, and changing one -- its own page rather than a panel
   // folded out above the list. The form carries a whole property's

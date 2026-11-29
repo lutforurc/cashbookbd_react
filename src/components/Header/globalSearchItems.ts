@@ -258,6 +258,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Asset & Inventory Purchase', path: routes.hotel_asset_purchase, group: 'Transaction', keywords: ['accounts transaction', 'inventory purchase', 'hotel asset purchase', 'buy furniture', 'asset purchase'], permissions: ['hotel.accounts.transaction.create'] },
 
   { title: 'Hotel Bookings', path: routes.hotel_bookings, group: 'Hotel', keywords: ['room booking', 'guest', 'check in', 'check out'], permissions: ['hotel.booking.view'] },
+  { title: 'Settled Booking List', path: routes.hotel_settled_bookings, group: 'Hotel', keywords: ['settled', 'paid', 'closed bill', 'checked out'], permissions: ['hotel.booking.view'] },
   { title: 'Hotel Calendar', path: routes.hotel_calendar, group: 'Hotel', keywords: ['tape chart', 'room availability'], permissions: ['hotel.calendar.view'] },
   { title: 'Housekeeping', path: routes.hotel_housekeeping, group: 'Hotel', permissions: ['hotel.housekeeping.view'] },
   { title: 'Amenity Issue & Stock', path: routes.hotel_amenity_issue, group: 'Hotel', permissions: ['hotel.amenity.issue.view'] },

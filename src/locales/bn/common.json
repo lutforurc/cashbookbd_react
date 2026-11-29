@@ -361,6 +361,7 @@
     "Categories & Register": "ক্যাটাগরি ও রেজিস্টার",
     "Hotel": "হোটেল",
     "Bookings": "বুকিং",
+    "Settled Booking List": "পরিশোধিত বুকিং তালিকা",
     "Calendar": "ক্যালেন্ডার",
     "Housekeeping": "হাউসকিপিং",
     "Amenity Issue & Stock": "অ্যামেনিটি ইস্যু ও স্টক",
@@ -402,6 +403,8 @@
     "Help": "সহায়তা"
   },
   "tabLabel": {
+    "Bookings": "বুকিং",
+    "Settled Booking List": "পরিশোধিত বুকিং তালিকা",
     "Daily": "দৈনিক",
     "Monthly": "মাসিক",
     "Overtime": "ওভারটাইম",
@@ -917,6 +920,9 @@
     "Permanent Address": "স্থায়ী ঠিকানা",
     "Outstanding": "বকেয়া",
     "Check out": "চেক আউট",
+    "Checked out": "চেক আউট হয়েছে",
+    "Reopen bill": "বিল আবার খুলুন",
+    "This bill is settled and closed. Only Print is allowed.": "এই বিল পরিশোধ হয়ে বন্ধ হয়েছে। শুধু প্রিন্ট করা যাবে।",
     "Check in": "চেক ইন",
     "Invoice Total": "ইনভয়েস মোট",
     "Early Discount": "প্রাথমিক ছাড়",

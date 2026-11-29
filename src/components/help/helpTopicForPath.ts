@@ -270,6 +270,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   // Hotel
   '/hotel/setup': 'hotel-setup',
   '/hotel/bookings': 'hotel-bookings',
+  '/hotel/bookings/settled': 'hotel-bookings',
   '/hotel/bookings/new': 'hotel-booking-form',
   '/hotel/hall-bookings': 'hotel-hall-bookings',
   '/hotel/reports': 'hotel-reports',

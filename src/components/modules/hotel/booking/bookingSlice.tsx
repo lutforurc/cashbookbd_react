@@ -451,6 +451,22 @@ export const folioWriteOff = createAsyncThunk<
   }
 });
 
+/** Opens a settled bill again, for a mistake found after the guest left. */
+export const folioReopen = createAsyncThunk<{ message: string; data: any }, number, { rejectValue: string }>(
+  'hotelBooking/folioReopen',
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/reopen`, {});
+      if (res.data?.success === true) {
+        return { message: res.data?.message || 'Bill reopened', data: unwrap(res) };
+      }
+      return rejectWithValue(res.data?.message || 'Could not reopen the bill');
+    } catch (error: any) {
+      return rejectWithValue(said(error, 'Could not reopen the bill'));
+    }
+  },
+);
+
 /**
  * Whose name the bill is made out to (§40) -- the guest's employer, usually.
  *
@@ -892,7 +908,7 @@ const bookingSlice = createSlice({
     // type is registered twice, so a thunk may appear in exactly one of these
     // lists. These answer with the WHOLE folio and replace it; the ones below
     // throw the availability list away instead.
-    [folioBill, folioCharge, folioReceive, folioDiscount, folioWriteOff, folioBillName].forEach((thunk: any) => {
+    [folioBill, folioCharge, folioReceive, folioDiscount, folioWriteOff, folioBillName, folioReopen].forEach((thunk: any) => {
       builder
         .addCase(thunk.pending, (state: any) => {
           state.saving = true;

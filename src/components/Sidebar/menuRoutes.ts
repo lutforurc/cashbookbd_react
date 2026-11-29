@@ -200,6 +200,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'hotel': [
     routes.hotel_setup,
     routes.hotel_bookings,
+    routes.hotel_settled_bookings,
     routes.hotel_reports,
     routes.hotel_booking_due,
     routes.hotel_calendar,

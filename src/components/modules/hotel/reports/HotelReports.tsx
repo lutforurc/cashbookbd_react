@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -98,8 +99,6 @@ const monthStart = () => {
   const now = new Date();
   return asText(new Date(now.getFullYear(), now.getMonth(), 1));
 };
-
-const TAB = 'rounded-t border-b-2 px-4 py-2 text-sm font-medium transition';
 
 /** One figure with its name under it — the row of counts at the top. */
 const Count = ({ label, value, tone }: { label: string; value: number; tone?: string }) => (
@@ -663,26 +662,18 @@ const HotelReports = () => {
     <div>
       <HelmetTitle title="Hotel Reports" />
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         <button
           type="button"
           onClick={() => setTab('register')}
-          className={`${TAB} ${
-            tab === 'register'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'register')}
         >
           Guest register
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
-          className={`${TAB} ${
-            tab === 'collection'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'collection')}
         >
           Collection
         </button>
@@ -690,11 +681,7 @@ const HotelReports = () => {
         <button
           type="button"
           onClick={() => setTab('vat')}
-          className={`${TAB} ${
-            tab === 'vat'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'vat')}
         >
           VAT by rate
         </button>
@@ -705,11 +692,7 @@ const HotelReports = () => {
           <button
             type="button"
             onClick={() => setTab('performance')}
-            className={`${TAB} ${
-              tab === 'performance'
-                ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-transparent text-gray-500 dark:text-gray-400'
-            }`}
+            className={tabPill(tab === 'performance')}
           >
             Performance
           </button>
@@ -721,11 +704,7 @@ const HotelReports = () => {
         <button
           type="button"
           onClick={() => setTab('amenity')}
-          className={`${TAB} ${
-            tab === 'amenity'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'amenity')}
         >
           Amenity &amp; issues
         </button>

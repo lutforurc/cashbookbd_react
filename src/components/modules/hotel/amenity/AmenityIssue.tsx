@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import Loader from '../../../../common/Loader';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import ActionButtons from '../../../utils/fields/ActionButton';
@@ -62,17 +63,13 @@ const AmenityIssue = () => {
       <HelmetTitle title="Amenity Issue & Stock" />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-1 border-b border-stroke dark:border-strokedark">
+        <div className={TAB_BAR.replace('mb-3 ', '')}>
           {(['entries', 'balance'] as const).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium ${
-                tab === key
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-600 hover:text-black dark:text-gray-300 dark:hover:text-white'
-              }`}
+              className={tabPill(tab === key)}
             >
               {key === 'entries' ? 'Entries' : 'Stock Balance'}
             </button>

@@ -24,6 +24,21 @@ export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = fa
       (tab.businessType === undefined || Number(businessTypeId) === tab.businessType),
   );
 
+/*
+ * The tab look, shared so a screen with its own in-page tabs (Hotel Setup,
+ * Reports, Calendar, Amenity) draws the same pill as a route tab bar.
+ * Active: soft gradient fill, a glow (fuller at night), and a lit bar under it
+ * that fades out at both ends.
+ */
+export const TAB_BAR = 'mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-1 pt-1 print:hidden';
+
+export const tabPill = (active: boolean) =>
+  `relative inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+    active
+      ? 'border-blue-500/80 bg-linear-to-b from-blue-500/20 to-blue-500/5 font-semibold text-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.35)] dark:border-blue-400 dark:text-blue-300 dark:shadow-[0_0_18px_rgba(59,130,246,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] after:absolute after:-bottom-[6px] after:left-1/2 after:h-[3px] after:w-[90%] after:-translate-x-1/2 after:rounded-full after:bg-linear-to-r after:from-transparent after:via-blue-500 after:to-transparent after:shadow-[0_0_10px_rgba(59,130,246,0.9)]'
+      : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'
+  }`;
+
 const onTab = (tab: RouteTab, pathname: string) =>
   [tab.path, ...(tab.also ?? [])].includes(pathname) || (!!tab.forms && pathname.startsWith(tab.path + '/'));
 
@@ -132,7 +147,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
     <>
       {/* Active tab: a glowing pill with a short lit bar on the rule beneath.
           Drag a tab onto another to reorder; the order is the user's own. */}
-      <nav className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-1 pt-1 print:hidden">
+      <nav className={TAB_BAR}>
         {tabsFor(sort(tabs), permissions, isPlatformAdmin, businessTypeId).map((tab) => (
           <NavLink
             key={tab.path}
@@ -160,14 +175,12 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
               setDragging('');
               setOver('');
             }}
-            className={`relative whitespace-nowrap rounded-full border px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
-              dragging === tab.path ? 'opacity-40 ' : ''
-            }${over === tab.path && dragging && dragging !== tab.path ? 'ring-2 ring-blue-400/70 ' : ''}${
-              onTab(tab, pathname)
-                ? // Soft gradient fill, a gentler glow by day, a fuller one at night, and a lit
-                  // bar that fades out at both ends.
-                  'border-blue-500/80 bg-linear-to-b from-blue-500/20 to-blue-500/5 font-semibold text-blue-600 shadow-[0_0_12px_rgba(59,130,246,0.35)] dark:border-blue-400 dark:text-blue-300 dark:shadow-[0_0_18px_rgba(59,130,246,0.6),inset_0_1px_0_rgba(255,255,255,0.12)] after:absolute after:-bottom-[6px] after:left-1/2 after:h-[3px] after:w-[90%] after:-translate-x-1/2 after:rounded-full after:bg-linear-to-r after:from-transparent after:via-blue-500 after:to-transparent after:shadow-[0_0_10px_rgba(59,130,246,0.9)]'
-                : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'
+            className={`${tabPill(
+              // A page that is another tab's own path belongs to that tab, even
+              // when it sits under this tab's forms (/hotel/bookings/settled).
+              onTab(tab, pathname) && !tabs.some((other) => other.path !== tab.path && [other.path, ...(other.also ?? [])].includes(pathname)),
+            )}${dragging === tab.path ? ' opacity-40' : ''}${
+              over === tab.path && dragging && dragging !== tab.path ? ' ring-2 ring-blue-400/70' : ''
             }`}
           >
             {/* An invisible bold copy holds every tab at its bold width, so turning

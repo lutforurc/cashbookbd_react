@@ -454,7 +454,12 @@ const ActionIcon = ({
   );
 };
 
-const BookingsScreen = ({ user }: any) => {
+/**
+ * `settled`: the Settled Booking List menu -- checked out with nothing owed.
+ * Those leave the ordinary list (the server keeps them out of every other
+ * status) and are read here; their bills take only Print.
+ */
+const BookingsScreen = ({ user, settled = false }: any) => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -497,7 +502,7 @@ const BookingsScreen = ({ user }: any) => {
 
   const page = Math.max(1, Number(params.get('page')) || 1);
   const search = params.get('q') ?? '';
-  const statusFilter = params.get('status') ?? '';
+  const statusFilter = settled ? 'settled' : params.get('status') ?? '';
   /** Rooms and halls, the meals on their own, or both. See KIND_OPTIONS. */
   const kindFilter = params.get('kind') || 'stay';
 
@@ -1074,7 +1079,7 @@ const BookingsScreen = ({ user }: any) => {
                     which room the guests are in, and the server refuses a room
                     this booking does not hold. */}
                 {row.booking_type !== 'walk_in' ? (
-                  row.status === 'checked_in' ? (
+                  row.status === 'checked_in' || row.status === 'checked_out' ? (
                     <ActionIcon
                       label="Guests"
                       hint="Who is in the rooms, and add a late arrival."
@@ -1225,7 +1230,7 @@ const BookingsScreen = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Bookings" />
+      <HelmetTitle title={settled ? 'Settled Booking List' : 'Bookings'} />
 
       {/* ⚠️ The two times, where the desk sits.
 
@@ -1329,6 +1334,7 @@ const BookingsScreen = ({ user }: any) => {
                 onChange={(e: any) => setFilter({ kind: e.target.value })}
               />
             </div>
+            {settled ? null : (
             <div className="w-48">
               <DropdownCommon
                 id="booking_status_filter"
@@ -1339,6 +1345,7 @@ const BookingsScreen = ({ user }: any) => {
                 onChange={(e: any) => setFilter({ status: e.target.value })}
               />
             </div>
+            )}
           </>
         }
         // ⚠️ THE FORM IS A PAGE OF ITS OWN NOW -- /hotel/bookings/new, and the

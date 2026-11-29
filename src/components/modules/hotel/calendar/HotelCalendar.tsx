@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -59,8 +60,6 @@ const asText = (date: Date | null) => {
 };
 
 const today = () => asText(new Date());
-
-const TAB = 'rounded-t border-b-2 px-4 py-2 text-sm font-medium transition';
 
 /**
  * How full a night was, as a colour.
@@ -256,17 +255,13 @@ const HotelCalendar = () => {
     <div>
       <HelmetTitle title="Hotel Calendar" />
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         {VIEWS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setView(item.id as 'month' | 'tape')}
-            className={`${TAB} ${
-              view === item.id
-                ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-transparent text-gray-500 dark:text-gray-400'
-            }`}
+            className={tabPill(view === item.id)}
           >
             {item.name}
           </button>

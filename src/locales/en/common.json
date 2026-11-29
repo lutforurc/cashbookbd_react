@@ -361,6 +361,7 @@
     "Categories & Register": "Categories & Register",
     "Hotel": "Hotel",
     "Bookings": "Bookings",
+    "Settled Booking List": "Settled Booking List",
     "Calendar": "Calendar",
     "Housekeeping": "Housekeeping",
     "Amenity Issue & Stock": "Amenity Issue & Stock",
@@ -402,6 +403,8 @@
     "Help": "Help"
   },
   "tabLabel": {
+    "Bookings": "Bookings",
+    "Settled Booking List": "Settled Booking List",
     "Daily": "Daily",
     "Monthly": "Monthly",
     "Overtime": "Overtime",
@@ -917,6 +920,9 @@
     "Permanent Address": "Permanent Address",
     "Outstanding": "Outstanding",
     "Check out": "Check out",
+    "Checked out": "Checked out",
+    "Reopen bill": "Reopen bill",
+    "This bill is settled and closed. Only Print is allowed.": "This bill is settled and closed. Only Print is allowed.",
     "Check in": "Check in",
     "Invoice Total": "Invoice Total",
     "Early Discount": "Early Discount",
