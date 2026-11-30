@@ -1674,7 +1674,7 @@ const TradingCombinedEntry = () => {
                       </Button>
                       <Button
                         onClick={() => handleDelete(row.id)}
-                        className="text-red-500 text-center"
+                        className="text-red-500 text-center text-xl"
                         type="button"
                       >
                         <FiTrash2 className="cursor-pointer text-center" />

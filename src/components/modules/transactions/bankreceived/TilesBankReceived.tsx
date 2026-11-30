@@ -1009,14 +1009,14 @@ const TilesBankReceived = () => {
                     <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
                       <Button
                         onClick={() => handleDelete(Number(t.id))}
-                        className="text-red-500 text-center"
+                        className="text-red-500 text-center text-xl"
                       >
                         <FiTrash2 className="cursor-pointer text-center" />
                       </Button>
 
                       <Button
                         onClick={() => receivedEditItem(Number(t.id))}
-                        className="text-green-500 text-center"
+                        className="text-green-500 text-center text-xl ml-4"
                       >
                         <FiEdit2 className="cursor-pointer text-center" />
                       </Button>

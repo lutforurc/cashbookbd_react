@@ -716,14 +716,14 @@ const TradingCashPayment = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 text-center"
+                      className="text-red-500 text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
 
                     <Button
                       onClick={() => paymentEditItem(row.id)}
-                      className="text-green-500 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
