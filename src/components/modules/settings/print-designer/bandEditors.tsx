@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FiChevronDown,
   FiChevronUp,
@@ -204,6 +205,12 @@ export const FieldPicker: React.FC<{
   excludeGroups?: FieldGroup[];
 }> = ({ onPick, source = 'info', label = 'Add a field', excludeGroups }) => {
   const docType = useDocType();
+  const { t } = useTranslation('common');
+  // A salary sheet's rows are employees, not products.
+  const groupName = (group: string) =>
+    docType === 'salary_sheet' && group === 'line'
+      ? t('uiLabel.Employee line')
+      : FIELD_GROUP_NAMES[group as FieldGroup] ?? group;
   // ⚠️ The paper's OWN catalogue. A hotel money receipt offers no tax field and
   // no table column at all, and that absence is what stops a receipt turning
   // into a VAT invoice -- see HOTEL_RECEIPT_FIELDS. An order's list holds no
@@ -226,7 +233,7 @@ export const FieldPicker: React.FC<{
     >
       <option value="">{label}…</option>
       {Object.entries(groups).map(([group, fields]) => (
-        <optgroup key={group} label={FIELD_GROUP_NAMES[group as FieldGroup] ?? group}>
+        <optgroup key={group} label={groupName(group)}>
           {fields.map((field) => (
             <option key={field.key} value={field.key}>
               {field.name}

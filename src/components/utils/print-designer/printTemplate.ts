@@ -4538,12 +4538,65 @@ const salarySheetPaper = (): PrintTemplate => ({
   ],
 });
 
+/** The same paper with every heading already in Bangla, as the owner's sheet prints. */
+const SALARY_SHEET_BN: Record<string, string> = {
+  'Salary Sheet': 'বেতন শিট',
+  Month: 'মাস',
+  'Voucher No': 'ভাউচার নং',
+  Branch: 'শাখা',
+  Total: 'সর্বমোট',
+  'Basic Information': 'প্রাথমিক তথ্যাবলি',
+  'Salary Information': 'বেতনের তথ্য',
+  'Total Salary': 'মোট বেতন',
+  Deduction: 'কর্তন',
+  Sl: 'ক্রম',
+  'Name and Designation': 'নাম এবং পদবী',
+  Basic: 'বেসিক',
+  'House Rent': 'বাড়ি ভাড়া',
+  'Medical Allowance': 'চিকিৎসা ভাতা',
+  'Lunch Bill': 'দুপুরের খাবার',
+  'Days in Month': 'মাসের দিন',
+  'Working Days': 'কর্মদিবস',
+  'Attendance Bonus': 'হাজিরা বোনাস',
+  Overtime: 'ওভারটাইম',
+  'Attendance Deduction': 'হাজিরা কর্তন',
+  Loan: 'ঋণ',
+  'Revenue Stamp': 'রেভিনিউ স্ট্যাম্প',
+  'Total Deduction': 'মোট কর্তন',
+  'Net Salary': 'নিট বেতন',
+  Signature: 'স্বাক্ষর',
+};
+
+const salarySheetPaperBangla = (): PrintTemplate => {
+  const bn = (text?: string) => (text ? SALARY_SHEET_BN[text] ?? text : text);
+  const paper = salarySheetPaper();
+  return {
+    ...paper,
+    language: 'local',
+    bands: paper.bands.map((one: any) => ({
+      ...one,
+      ...(one.text !== undefined ? { text: bn(one.text) } : {}),
+      ...(one.totalRowLabel !== undefined ? { totalRowLabel: bn(one.totalRowLabel) } : {}),
+      ...(one.items ? { items: one.items.map((item: any) => ({ ...item, label: bn(item.label) })) } : {}),
+      ...(one.columns
+        ? { columns: one.columns.map((column: any) => ({ ...column, label: bn(column.label), group: bn(column.group) })) }
+        : {}),
+    })),
+  };
+};
+
 export const SALARY_SHEET_PRESETS: PresetDef[] = [
   {
     id: 'standard',
     name: 'Standard Salary Sheet',
     hint: 'A row per employee: name over designation, pay heads, deductions and net.',
     build: salarySheetPaper,
+  },
+  {
+    id: 'standard_bn',
+    name: 'Salary Sheet (Bangla)',
+    hint: 'The same sheet with every heading in Bangla, printed in Bangla.',
+    build: salarySheetPaperBangla,
   },
 ];
 
