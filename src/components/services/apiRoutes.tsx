@@ -1059,6 +1059,18 @@ export const API_UNIT_HANDOVER_REVERSE_URL = `${API_BASE_URL}/real-estate/unit-h
 export const API_UNIT_HANDOVER_TRUE_UP_URL = `${API_BASE_URL}/real-estate/unit-handover/true-up`;
 export const API_UNIT_HANDOVER_LETTER_URL = `${API_BASE_URL}/real-estate/unit-handover/letter`;
 
+// Unit Fittings (real estate step 8): default fittings per flat and the change charge.
+export const API_RE_FITTING_CATALOGUE_URL = `${API_BASE_URL}/real-estate/fittings/catalogue`;
+export const API_RE_FITTING_TEMPLATES_URL = `${API_BASE_URL}/real-estate/fittings/templates`;
+export const API_RE_FITTING_TEMPLATE_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/templates/save`;
+export const API_RE_FITTING_TEMPLATE_DELETE_URL = `${API_BASE_URL}/real-estate/fittings/templates/delete`;
+export const API_RE_FITTING_BUILDINGS_URL = `${API_BASE_URL}/real-estate/fittings/buildings`;
+export const API_RE_FITTING_UNITS_URL = `${API_BASE_URL}/real-estate/fittings/units`;
+export const API_RE_FITTING_APPLY_URL = `${API_BASE_URL}/real-estate/fittings/apply`;
+export const API_RE_FITTING_CLEAR_URL = `${API_BASE_URL}/real-estate/fittings/clear`;
+export const API_RE_FITTING_UNIT_URL = `${API_BASE_URL}/real-estate/fittings/unit`;
+export const API_RE_FITTING_UNIT_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/unit/save`;
+
 // What each project and each building has cost. Under the real-estate prefix
 // rather than with the other reports, because they read the real-estate
 // dimension tables and mean nothing to a branch that has none.

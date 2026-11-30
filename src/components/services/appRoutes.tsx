@@ -406,6 +406,8 @@ const ROUTES = {
   real_estate_sold_units: '/real-estate/sold-units',
   real_estate_installment_create: '/real-estate/installment-create',
   real_estate_unit_handover: '/real-estate/unit-handover',
+  real_estate_fittings: '/real-estate/fittings',
+  real_estate_unit_fittings: '/real-estate/unit-fittings',
   real_estate_buyer_dues: '/real-estate/buyer-dues',
   real_estate_project_expense: '/real-estate/project-expense',
   real_estate_project_bank_expense: '/real-estate/project-bank-expense',
