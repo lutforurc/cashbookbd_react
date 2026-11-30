@@ -3887,7 +3887,7 @@
     "total": "Total change charge",
     "date": "Date",
     "print": "Print",
-    "ruleHint": "Only a changed line is charged: (new rate − default rate) × qty, plus the full new rate for any extra quantity. A cheaper item or a smaller quantity is charged 0. The total is posted to the buyer's ledger against Unit Change Charge.",
+    "ruleHint": "Only a changed line is charged: (new rate − default rate) × qty, plus the full new rate for any extra quantity. A cheaper item or a smaller quantity is charged 0. The total is posted to the buyer's ledger against Fittings Upgrade Charge.",
     "printTitle": "Unit Fittings",
     "project": "Project",
     "defaultHeading": "Fittings included with the unit",
