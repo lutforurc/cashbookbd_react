@@ -5,12 +5,12 @@
     "web": {
       "path": "cashbookbd_react",
       "branch": "Reseller-ui",
-      "commit": "HEAD"
+      "ref": "tag i18n-checkpoint-2026-11-30"
     },
     "mobile": {
       "path": "mobileapp",
       "branch": "main",
-      "commit": "HEAD"
+      "ref": "tag i18n-checkpoint-2026-11-30"
     }
   },
   "dictionary": {
