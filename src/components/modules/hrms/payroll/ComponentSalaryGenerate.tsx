@@ -267,6 +267,8 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
       header: rl('Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center',
+      // Rows already come ordered by the serial; SL is just their position.
+      render: (_row: any, index: number) => index + 1,
     },
     {
       key: 'employee_name',
