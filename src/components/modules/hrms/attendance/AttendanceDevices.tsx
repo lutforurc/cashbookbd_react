@@ -997,7 +997,7 @@ const AttendanceDevices = ({ user }: any) => {
                   />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                     On: a punch is approved the moment the terminal sends it, carrying its real status (present /
-                    late / half day). Off: every device row waits in Manual Attendance for an admin, as it does now.
+                    late / half day). Off: every device row waits in the Attendance Register for an admin, as it does now.
                   </p>
                 </div>
 

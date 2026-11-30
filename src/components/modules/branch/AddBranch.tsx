@@ -3848,7 +3848,7 @@ const AddBranch = () => {
                             />
                             <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
                               On: a punch is approved the moment the terminal sends it, carrying its real status
-                              (present / late / half day). Off: every device row waits in Manual Attendance for an
+                              (present / late / half day). Off: every device row waits in the Attendance Register for an
                               admin, as it always has.
                             </p>
                           </div>

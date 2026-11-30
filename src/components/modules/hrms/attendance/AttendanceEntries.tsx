@@ -1056,7 +1056,7 @@ const AttendanceEntries = ({ user }: any) => {
       {/* The walkthrough sits beside the heading, as it does on every other
           screen that has one, and only where the branch asked for them. */}
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Manual Attendance" screen="attendance-entry" />
+        <HelmetTitle title="Attendance Register" screen="attendance-entry" />
       </div>
 
       {attendance.loading && <Loader />}

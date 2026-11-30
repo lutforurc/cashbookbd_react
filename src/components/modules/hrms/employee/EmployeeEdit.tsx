@@ -487,7 +487,7 @@ const EmployeeEdit = ({ user }: any) => {
             <DropdownCommon
               id="manual_attendance"
               name="manual_attendance"
-              label="Show in Manual Attendance"
+              label="Show in Attendance Register"
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.manual_attendance?.toString() ?? '1'}

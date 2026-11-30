@@ -192,7 +192,7 @@
         "steps": [
           "ফর্মটি তিন ধাপে — বাঁ দিকের ধাপের বোতাম চেপে যেকোনো ধাপে যাওয়া যায়, নিচে Back ও Next।",
           "১. Personal Information: Name, Father's Name, National ID, Card No (বেতন শিটে নামের পাশে ছাপা হয়), Date of Birth, Gender, Mobile Number, Present ও Permanent Address এবং Qualification।",
-          "২. Employment & Attendance: Joining Date, Select Designation, Select Branch, Status, Attendance Type, Attendance Policy, Default Shift, Show in Manual Attendance, Overtime Eligible, Standard Work Minutes ও Device Code।",
+          "২. Employment & Attendance: Joining Date, Select Designation, Select Branch, Status, Attendance Type, Attendance Policy, Default Shift, Show in Attendance Register, Overtime Eligible, Standard Work Minutes ও Device Code।",
           "৩. Salary & Payroll: Is Payable?, Basic Salary, House Rent, Medical ও Others Allowance, Daily Wage, OT Rate, Loan ও Others Deduction এবং Salary Sheet Serial Number।",
           "শেষ ধাপে Save চাপুন। কোনো জরুরি ঘর ফাঁকা থাকলে ফর্ম নিজেই সেই ধাপে ফিরে যায়।",
           "কোম্পানিতে বাংলা চালু থাকলে Name, Father's Name, Present ও Permanent Address এবং Qualification-এর ঘরে ENG | বাংলা সুইচে বাংলাও লেখা যায়; বাংলা চালু থাকলে বাংলা নাম ও পিতার নাম আবশ্যক।"
@@ -548,7 +548,7 @@
         "heading": "ডিভাইস সেটিংস",
         "steps": [
           "Attendance Devices স্ক্রিনে উপরে দুটো ট্যাব: Devices ও Device Settings।",
-          "Auto-approve device punches — হ্যাঁ করলে টার্মিনালের পাঠানো পাঞ্চই সাথে সাথে অনুমোদিত হয়ে যায় (দেরি/আধা দিন থাকলে সেই অবস্থাসহ); না থাকলে সারি pending থেকে যায়, Manual Attendance-এ অনুমোদন করতে হয়।",
+          "Auto-approve device punches — হ্যাঁ করলে টার্মিনালের পাঠানো পাঞ্চই সাথে সাথে অনুমোদিত হয়ে যায় (দেরি/আধা দিন থাকলে সেই অবস্থাসহ); না থাকলে সারি pending থেকে যায়, Attendance Register (হাজিরা খাতা)-এ অনুমোদন করতে হয়।",
           "Keep punches for (days) — ০ মানে সব পাঞ্চ চিরকাল থাকবে; সংখ্যা দিলে তার চেয়ে পুরনো কাঁচা পাঞ্চ রাতে মুছে যাবে (দিনের হাজিরা বা রিপোর্ট মুছবে না)।",
           "প্রতিবার কতটি নির্দেশ — মেশিন প্রতি যোগাযোগে (প্রায় ১০ সেকেন্ড পরপর) কতগুলো নির্দেশ নেবে; ১০ নিরাপদ, অনেক কর্মচারী একসাথে পাঠাতে ৫০ পর্যন্ত বাড়িয়ে দেখুন। মেশিন নিতে না পারলে বাকিগুলো ৫ মিনিট পর আবার যায়, কিছু হারায় না।",
           "সেটিংস যে ব্রাঞ্চে বাছা আছে তার জন্য প্রযোজ্য; All Branches-এ রাখলে পুরো কোম্পানির।"
@@ -620,17 +620,17 @@
     ]
   },
   "manual-attendance": {
-    "title": "হাতের হাজিরা",
+    "title": "হাজিরা খাতা",
     "module": "HRM",
-    "updated": "21/11/2026",
+    "updated": "30/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক দিনের হাজিরা হাতে লেখা হয় — একজন কর্মচারীর জন্য একবারে, অথবা অনেকের জন্য একসাথে।",
+    "intro": "মেশিনের (মুখ/কার্ড) আর হাতে দেওয়া সব হাজিরা এক খাতায় দেখা ও অনুমোদন করা হয়। হাতে হাজিরাও এখান থেকে লেখা হয় — একজন কর্মচারীর জন্য একবারে, অথবা অনেকের জন্য একসাথে।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।"] },
       {
         "heading": "একজনের হাজিরা",
-        "menu": "HRM → Attendance → Manual Attendance",
+        "menu": "HRM → Attendance → Attendance Register",
         "steps": [
           "Attendance List-এর উপরে + Attendance Entry চাপুন — ডান পাশে একটি প্যানেল খোলে। তালিকার Edit চাপলেও এই প্যানেলেই সারিটি খোলে।",
           "Employee নির্বাচন করুন, Branch, Shift ও Attendance Type ঠিক করুন।",
