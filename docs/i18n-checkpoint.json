@@ -1,0 +1,58 @@
+{
+  "checkpoint": "i18n-checkpoint-2026-11-30",
+  "date": "2026-11-30",
+  "repositories": {
+    "web": {
+      "path": "cashbookbd_react",
+      "branch": "Reseller-ui",
+      "commit": "HEAD"
+    },
+    "mobile": {
+      "path": "mobileapp",
+      "branch": "main",
+      "commit": "HEAD"
+    }
+  },
+  "dictionary": {
+    "sourceOfTruth": "cashbookbd_react/src/locales/bn/common.json",
+    "englishKeys": "cashbookbd_react/src/locales/en/common.json",
+    "namespaces": ["menuLabel", "tabLabel", "uiLabel", "reportLabel"],
+    "webKeys": 3572,
+    "mobileAssetEntries": 3064
+  },
+  "sync": {
+    "fromWeb": "npm run i18n:mobile",
+    "fromMobile": "node scripts/sync-i18n.mjs",
+    "envOverrides": ["MOBILE_APP_DIR", "WEB_APP_DIR"]
+  },
+  "covered": {
+    "web": [
+      "rendered-DOM exact-match translator (text nodes + attributes + option text)",
+      "Select/Enter/Search/Add/All/Total/No/Number/Qty/(Tk.) word-order rules",
+      "dashboard count phrases and card workings/hints",
+      "invoice submenu, serial-number and carrying-outward terms",
+      "business/office type names"
+    ],
+    "mobile": [
+      "global Text wrapper (ui/components/LocalizedText.kt) across all screens",
+      "drawer, section headings, submenu rows and screen titles",
+      "word-order rules and ellipsis variants",
+      "Bangla digits and dates in Bangla mode",
+      "English mode returns the original strings"
+    ]
+  },
+  "remainingOnPurpose": [
+    "long explanatory help paragraphs",
+    "sample/example data used as placeholder text",
+    "API-supplied names without a local value",
+    "AnnotatedString/rich-text content",
+    "route paths, JSON keys and log/debug strings"
+  ],
+  "continueSteps": [
+    "add the key to en/common.json and bn/common.json",
+    "npm run i18n:check",
+    "npm run i18n:mobile (or node scripts/sync-i18n.mjs in mobileapp)",
+    "rebuild both apps",
+    "update the counts and this file, then tag again"
+  ]
+}

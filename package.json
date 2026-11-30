@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "help:check": "node scripts/check-help.mjs",
-    "i18n:check": "node scripts/check-i18n.mjs"
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "i18n:mobile": "node scripts/export-mobile-dictionary.mjs"
   },
   "author": {
     "name": "Lutfor Rahman",
