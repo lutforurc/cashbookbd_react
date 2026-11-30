@@ -1,4 +1,4 @@
-# i18n checkpoint — 2026-11-30
+# i18n checkpoint — 2026-11-30 (b)
 
 A marker for the Bangla/English work: what is done, what is still English, and
 how to continue from exactly here.
@@ -25,9 +25,9 @@ node scripts/sync-i18n.mjs
 
 ## Counts at this checkpoint
 
-- Web dictionary: **3572** keys (`menuLabel` + `tabLabel` + `uiLabel` + `reportLabel`).
-- Mobile asset: **3064** merged English → Bangla entries.
-- Web `npm run i18n:check`: 3572/3572 (100%).
+- Web dictionary: **3762** keys (`menuLabel` + `tabLabel` + `uiLabel` + `reportLabel`).
+- Mobile asset: **3254** merged English → Bangla entries.
+- Web `npm run i18n:check`: 3762/3762 (100%).
 - Mobile: `:app:assembleDebug` builds and runs.
 
 ## What is covered
@@ -73,7 +73,8 @@ node scripts/sync-i18n.mjs
 
 ## How this checkpoint was tagged
 
-Git tag: `i18n-checkpoint-2026-11-30` on both repositories.
+Git tag: `i18n-checkpoint-2026-11-30b` on both repositories (supersedes
+`i18n-checkpoint-2026-11-30`).
 
 - web: `Reseller-ui`
 - mobile: `main`

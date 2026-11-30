@@ -1,24 +1,24 @@
 {
-  "checkpoint": "i18n-checkpoint-2026-11-30",
+  "checkpoint": "i18n-checkpoint-2026-11-30b",
   "date": "2026-11-30",
   "repositories": {
     "web": {
       "path": "cashbookbd_react",
       "branch": "Reseller-ui",
-      "ref": "tag i18n-checkpoint-2026-11-30"
+      "ref": "tag i18n-checkpoint-2026-11-30b"
     },
     "mobile": {
       "path": "mobileapp",
       "branch": "main",
-      "ref": "tag i18n-checkpoint-2026-11-30"
+      "ref": "tag i18n-checkpoint-2026-11-30b"
     }
   },
   "dictionary": {
     "sourceOfTruth": "cashbookbd_react/src/locales/bn/common.json",
     "englishKeys": "cashbookbd_react/src/locales/en/common.json",
     "namespaces": ["menuLabel", "tabLabel", "uiLabel", "reportLabel"],
-    "webKeys": 3572,
-    "mobileAssetEntries": 3064
+    "webKeys": 3762,
+    "mobileAssetEntries": 3254
   },
   "sync": {
     "fromWeb": "npm run i18n:mobile",
