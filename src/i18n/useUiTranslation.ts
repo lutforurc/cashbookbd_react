@@ -141,6 +141,18 @@ const buildResolver = (dict: Record<string, string>): Resolve => {
     if ((m = /^([0-9০-৯]+)%\s+of the godown$/i.exec(key))) return `গুদামের ${m[1]}%`;
     if ((m = /^([0-9০-৯]+)\s*d ago$/i.exec(key))) return `${m[1]} দিন আগে`;
 
+    // Dashboard card workings that carry counts ("0 invoices · 0 billed",
+    // "3 lines sitting still", "short on ৳1,200").
+    if ((m = /^([0-9০-৯,.]+)\s+invoices?\s*[·•]\s*(.+?)\s+billed$/i.exec(key))) {
+      return `${m[1]} ইনভয়েস · ${m[2]} বিল হয়েছে`;
+    }
+    if ((m = /^([0-9০-৯,.]+)\s+lines?\s+sitting still$/i.exec(key))) {
+      return `${m[1]} লাইন নিষ্ক্রিয়`;
+    }
+    if ((m = /^(short|over)\s+on\s+(.+)$/i.exec(key))) {
+      return `${m[2]} ${/^short$/i.test(m[1]) ? 'কম' : 'বেশি'}`;
+    }
+
     return undefined;
   };
 };
