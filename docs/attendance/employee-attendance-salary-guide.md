@@ -42,7 +42,7 @@ Branch, Designation, Department, Employment Type (`monthly` / `daily` / `shiftin
 | Loan Deduction / Others Deduction | ঋণ ও অন্যান্য কর্তনের ঘর (শিটের Loan Ded. অবশ্য বাকি ঋণ থেকেই বসে) |
 | Salary Sheet Serial Number | শিটে SL/ক্রম; না দিলে Branch ও কর্মীর ক্রমে বসে |
 
-দুটো লুকানো শর্ত: **Active** (status = 1) আর **Manual Attendance** চালু — নইলে Salary Generate-এর তালিকায় আসবে না।
+দুটো লুকানো শর্ত: **Active** (status = 1) আর **হাজিরা খাতায় দেখান** চালু — নইলে Salary Generate-এর তালিকায় আসবে না।
 
 ---
 
@@ -52,7 +52,7 @@ Branch, Designation, Department, Employment Type (`monthly` / `daily` / `shiftin
 Attendance Settings: shift, সাপ্তাহিক ছুটির দিন, সরকারি/উৎসবের ছুটি, late/early-out কর্তনের নিয়ম; ফেস টার্মিনাল হলে Attendance Devices।
 
 ### প্রতিদিনের এন্ট্রি
-- **Manual Attendance** ট্যাব — কর্মী অনুযায়ী তারিখ, in/out, status, OT মিনিট।
+- **হাজিরা খাতা** (আগে Manual Attendance) ট্যাব — মেশিনের আর হাতের সব হাজিরা; কর্মী অনুযায়ী তারিখ, in/out, status, OT মিনিট।
 - status: `present` / `late` / `early_out` / `half_day` / `leave` / `absent` / `holiday` / `weekly_holiday`
 - **Leave Applications** — paid / unpaid ছুটি।
 - ডিভাইসের পাঞ্চ এলে **Unmatched Punches** থেকে কর্মীর সঙ্গে মিলিয়ে দিন।
@@ -81,6 +81,14 @@ Attendance Settings: shift, সাপ্তাহিক ছুটির দি�
 
 ### Salary Structures (Salary Structures)
 কাঠামো = টেমপ্লেট — কোন কোন খাত একটি বেতনে থাকবে (যেমন "Staff", "Worker")। Available pay heads থেকে + করে খাত যোগ করুন; প্রতিটির ডিফল্ট অঙ্ক, prorate, ক্রম ঠিক করুন। মনে রাখুন: কাঠামো বদলালে কারো চলতি বেতন বদলায় না।
+- নাম আর বিবরণ বাংলাতেও লেখা যায়; বাংলা ভাষায় তালিকা, Grade-এর ড্রপডাউন ও Salary History-তে বাংলা নাম দেখায়।
+- একই পাতায় **বেতনের নতুন পদ্ধতি** (components engine) শাখাভিত্তিক চালু/বন্ধের সুইচ।
+
+### Grade → Salary Structure
+- Grade ফর্মে একটি Salary Structure বেছে দিন। খাত আসে কাঠামো থেকে; অঙ্ক কাঠামোর ডিফল্ট, পরে প্রতিজনের আলাদা করা যায়। কাঠামোয় অঙ্ক ফাঁকা/০ হলে কর্মীর নিজের অঙ্কই থাকে।
+- কর্মীর Grade বদলালে পরের মাসের ১ তারিখ থেকে নিজে থেকে নতুন revision; নতুন কর্মী Grade সহ যোগ হলে চলতি মাস থেকে।
+- Grade ফর্মের **Apply to employees** — ওই Grade-এর সবার জন্য একটি মাস থেকে কাঠামো বসায়।
+- **Grade না থাকলে বেতন আগের মতোই** — কর্মীর নিজের অঙ্ক থেকে।
 
 ---
 
@@ -104,7 +112,7 @@ Employee → **Edit** → Salary & Payroll ধাপ → নিচের খা�
 HRM → Salary → **Salary Generate**:
 
 1. Branch (+ চাইলে Designation Level), শিটের ধরন **Monthly Salary / Overtime Salary**, **Month** → **Search**।
-2. তালিকায় আসে: সক্রিয় + Payable + Manual Attendance চালু, এবং এই/পরের মাসে আগে বেতন হয়নি এমন কর্মী।
+2. তালিকায় আসে: সক্রিয় + Payable + হাজিরা খাতায় দেখান চালু, এবং এই/পরের মাসে আগে বেতন হয়নি এমন কর্মী।
    - Monthly শিটে শুধু monthly কর্মী; Overtime শিটে শুধু OT-eligible।
 3. মিলিয়ে দেখুন: Basic/Mobile Bill কর্মদিবস অনুযায়ী ভাগ, Attendance Deduction, Loan Ded. (বাকি ঋণ আগে থেকে বসা, বদলানো যায়), Net Salary সঙ্গে সঙ্গে বদলায়।
    - সারি টেনে (drag) ক্রম বদলানো যায়; কাউকে বাদ দিতে Action-এর ট্র্যাশ → নিশ্চিত করুন (শিট তৈরি না হওয়া পর্যন্ত কিছুই মোছেনা)।
@@ -122,6 +130,20 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 
 শিট ফ্রোজেন: পরে খাতের নাম বা রেট বদলালেও পুরোনো পে-স্লিপ/রিপ্রিন্ট বদলায় না।
 
+- প্রিন্টে **নাম এবং পদবী** এক কলামে — নাম উপরে, পদবী নিচে।
+- **নিজের নকশায় প্রিন্ট:** Settings → Paper Layout → Paper = **বেতন শিট** → Start from = **Salary Sheet (Bangla)** (সব শিরোনাম বাংলায়) বা Standard Salary Sheet → Save। সেভ থাকলে Print এই নকশায় ছাপে, না থাকলে আগের মতো। ওভারটাইম শিট আগের মতোই।
+  - কলামে **Group heading** (পাশাপাশি কলামের যৌথ শিরোনাম, যেমন "কর্তন"), **Vertical heading** (নাম ৯০° খাড়া), **Vertical text** (ভেতরের লেখা ও মোটও খাড়া)।
+  - **নিজস্ব ফরম্যাট** কলামে এক ঘরে একের নিচে আরেক: `{name}` / `{designation}` / `{card_no}` / `{grade}`; তালিকায় নেই এমন খাতও কোড দিয়ে, যেমন `{mobile_bill}`।
+  - অন্য কলাম: গ্রেড, মাসের দিন, কর্মদিবস, উপস্থিত/অনুপস্থিত/ছুটি নেওয়া দিন, ছুটির দিন, প্রতিটি খাত, মোট কর্তন, নিট বেতন, স্বাক্ষর। টাকায় কমা বসে; শেষ পাতায় সর্বমোট সারি।
+  - আগে সেভ করা নকশা নিজে থেকে বদলায় না — নতুন সুবিধা পেতে Start from আবার নিয়ে Save।
+- প্যাডে বাংলা ভাষায় শাখা ও কোম্পানির বাংলা ঠিকানা আসে।
+
+### হাজিরা বোনাস (Attendance Bonus) — সব বা কিছুই না
+- মাসে একদিনও অনুপস্থিত, grace-এর পরে late, early out, half day, বেতন ছাড়া ছুটি, বা মাসের ১ তারিখের পরে যোগদান — বোনাস পুরোটা বাদ। বেতনসহ ছুটিতে বাদ যায় না। বাদ গেলে Generate-এ বোনাসের নিচে লাল লেখায় কারণ।
+- **অফিস-ঘোষিত হাফ ডে:** Attendance Setup → Holiday-তে ধরন **Declared Half Day (working day)**। সেদিন হাফ ডে হলে **পুরো দিনের বেতন**, বোনাসও কাটে না; দিনটা ছুটি নয়, কর্মদিবস।
+- Attendance Bonus খাতের হিসাবের ধরন **Fixed** হতে হবে।
+- একই মাসের বেতন আবার Generate করলে আগের run-টাই আবার ব্যবহার হয় (আগে "Something went wrong" আসত)।
+
 ---
 
 ## ৭. প্রথমবারের চেকলিস্ট
@@ -130,7 +152,7 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 2. Designation / Department তৈরি করুন।
 3. Salary Components-এ দরকারি খাত (per-day হলে রেট সহ)।
 4. একটি Structure বানান (অন্তত Basic)।
-5. Employee-র তিন ধাপ পূরণ — Payable, Manual Attendance, Serial নিশ্চিত করুন।
+5. Employee-র তিন ধাপ পূরণ — Payable, হাজিরা খাতায় দেখান, Serial নিশ্চিত করুন।
 6. চলতি মাসের attendance পুরোটা এন্ট্রি করুন।
 7. Edit → খাত প্যানেল → Revision → Save।
 8. Salary Generate → যাচাই → Generate → Salary Sheet।
@@ -141,7 +163,7 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 
 | যা দেখছেন | কারণ | কী করবেন |
 |---|---|---|
-| কর্মী Generate-এর তালিকায় নেই | Payable/Manual Attendance বন্ধ, daily কর্মী, অন্য Level, বা বেতন আগেই তৈরি | Employee তথ্য ও ফিল্টার মিলিয়ে দেখুন |
+| কর্মী Generate-এর তালিকায় নেই | Payable/হাজিরা খাতায় দেখান বন্ধ, daily কর্মী, অন্য Level, বা বেতন আগেই তৈরি | Employee তথ্য ও ফিল্টার মিলিয়ে দেখুন |
 | "Attendance has not been summarised yet…" | ওই মাসের attendance এন্ট্রি নেই, কিন্তু per-day খাত আছে | আগে হাজিরা এন্ট্রি/সামারি করুন, তারপর আবার Search |
 | "Salary already generated…" | এই/পরের মাসে কারো বেতন আগেই তৈরি | আবার Search করুন; তালিকা থেকে সে বাদ পড়বে |
 | Per-day খাতের টাকা অপ্রত্যাশিত | রেট না দিয়ে মাসিক অঙ্ক লেখা হয়েছে | Edit → খাত প্যানেলে এক দিনের রেট দিন, নতুন revision Save |

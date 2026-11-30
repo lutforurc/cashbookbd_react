@@ -304,3 +304,14 @@ ORDER BY c.sort_order;
 - Feature flag (branch-ভিত্তিক)।
 
 **Phase 2 থেকে:** `SalaryCalculator`, Preview/Generate API, dynamic Sheet/Print/Excel, ledger-wise voucher, পুরোনো-নতুন shadow run। বিস্তারিত design doc-এর §11-এ।
+
+## 15. ২০২৬-১১-২৯/৩০-এ যোগ হলো
+
+- **Grade → Structure:** `hrm_grades.structure_id`; `SalaryRevisionService::applyStructure()` কাঠামোর খাত বসায় (অঙ্ক ফাঁকা/০ হলে কর্মীর নিজেরটা থাকে), পুরোনো revision বন্ধ করে নতুন খোলে। Grade বদলালে পরের মাসের ১ তারিখ থেকে; নতুন কর্মী চলতি মাস থেকে। Route `POST /hrms/grades/{id}/apply-structure`। Grade না থাকলে বেতন আগের মতো।
+- **Structure-এর বাংলা:** `hrm_salary_structures.name_local`, `description_local`।
+- **Revision cancel:** status ENUM-এ `cancelled` (`allowCancelledRevisions()`); কিছু মোছে না।
+- **Attendance Bonus:** `SalaryCalculator::attendanceBonusBlocker()` — অনুপস্থিত, late, early out, half day, বেতন ছাড়া ছুটি বা মাঝমাসে যোগদান হলে পুরো বোনাস বাদ; সারিতে `attendance_bonus_note`। খাতের ধরন Fixed।
+- **Declared half day:** `holiday_type = 'half_day'` — কর্মদিবস, ছুটি নয়; `AttendanceCalendar::declaredHalfDays()`; সেদিনের half day পুরো দিন ধরা হয়।
+- **আবার Generate:** `PayrollController::createRun()` একই শাখা-মাস-ধরনের run থাকলে সেটাই ব্যবহার করে (`uq_payroll_period`)।
+- **SQL:** `database/sql/2026_11_29_hrm_grades_structure.sql`, `…_salary_revision_cancelled.sql`, `…_holiday_type_half_day.sql`, `…_salary_structure_local_names.sql` — সবই `patch:add-unit-type`-এও আছে।
+- §14-এর Phase 1 স্ক্রিনগুলো (Components, Structures, Salary tab, engine switch) এর মধ্যে তৈরি হয়ে গেছে।
