@@ -61,6 +61,7 @@ import { getPurchaseTypeForVoucher } from '../../../utils/utils-functions/vouche
 import { getDdlProduct } from '../../product/productSlice';
 import { getToken } from '../../../../features/authReducer';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
@@ -1160,6 +1161,10 @@ const TradingBusinessPurchase = () => {
 
   useCtrlS(handlePurchaseInvoiceSave);
 
+  // The purchase on screen, opened or just saved, whose author the footer names.
+  // A save leaves it at the slice root, an edit nests it under `transaction`.
+  const auditVoucher = purchase?.data?.transaction ?? (purchase?.data?.vr_no ? purchase?.data : null);
+
   // const handleChangeVoucherType = (e: any) => {
   //   setVoucherType(e.target.value);
   // };
@@ -1848,6 +1853,16 @@ const TradingBusinessPurchase = () => {
           </tfoot>
         </table>
       </div>
+      {auditVoucher ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(auditVoucher)}
+            createdAt={createdAtOf(auditVoucher)}
+            approvedBy={auditVoucher?.approved_user?.name ?? auditVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}
