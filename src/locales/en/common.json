@@ -3916,5 +3916,30 @@
     "changesHeading": "Changes requested by the buyer",
     "buyerSign": "Buyer's signature",
     "companySign": "For the company"
+  },
+  "attendanceReport": {
+    "shift": "Shift",
+    "allShifts": "All Shifts",
+    "employeeType": "Employee Type",
+    "allTypes": "All Types",
+    "monthly": "Monthly",
+    "daily": "Daily Labour",
+    "shifting": "Shifting",
+    "notSet": "Not set",
+    "groupBy": "Group by",
+    "groupNone": "No grouping",
+    "groupTitleShift": "Totals by shift",
+    "groupTitleType": "Totals by employee type",
+    "noShift": "No shift",
+    "employees": "Employees",
+    "present": "Present",
+    "late": "Late",
+    "earlyOut": "Early Out",
+    "halfDay": "Half Day",
+    "absent": "Absent",
+    "leave": "Leave",
+    "holiday": "Holiday",
+    "otHours": "OT Hr.",
+    "total": "Total"
   }
 }

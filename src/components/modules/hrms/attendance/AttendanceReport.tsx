@@ -15,7 +15,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchEmployees } from '../employee/employeeSlice';
-import { fetchAttendanceReport, fetchLeaveApplications } from './attendanceSlice';
+import { fetchAttendanceReport, fetchAttendanceShifts, fetchLeaveApplications } from './attendanceSlice';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import OvertimeReportMatrix from './OvertimeReportMatrix';
 import OvertimeReportPrint from './OvertimeReportPrint';
@@ -114,6 +114,26 @@ const dateRange = (from?: string, to?: string) => {
 };
 
 const getEmployeeId = (row: any) => String(row?.employee_id || row?.id || row?.employee_serial || row?.employee_name || row?.name || '');
+// The employee list sends employee_id as a hashed string and the real number
+// as id, while attendance and leave rows carry the number as employee_id. Read
+// a list entry by id first, or it never matches anyone's attendance.
+const employeeListId = (employee: any) => String(employee?.id || getEmployeeId(employee));
+// An employee's own shift, as the API falls back to it for a day with no entry.
+const employeeShiftId = (employee: any) => String(employee?.default_shift_id || employee?.attendance_shift_id || '');
+
+type GroupBy = '' | 'shift' | 'employment_type';
+
+const emptyGroup = () => ({
+  employees: new Set<string>(),
+  present: 0,
+  late: 0,
+  early_out: 0,
+  half_day: 0,
+  absent: 0,
+  leave: 0,
+  holiday: 0,
+  overtime_minutes: 0,
+});
 const isActiveEmployee = (row: any) => {
   const status = String(row?.status ?? row?.employee_status ?? row?.status_name ?? '').toLowerCase();
   return status === '' || status === '1' || status === 'active';
@@ -176,6 +196,8 @@ const AttendanceReport = ({
   const leaveApplications = Array.isArray(attendance.leaveApplications) ? attendance.leaveApplications : [];
   const employees = safeRows(employeeState?.employees?.data || employeeState?.employees);
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
+  const isDaily = reportType === 'daily';
+  const shifts = safeRows(attendance.shifts);
 
   const [filters, setFilters] = useState<any>({
     date_from: today,
@@ -183,13 +205,44 @@ const AttendanceReport = ({
     branch_id: userBranchId,
     status: defaultStatus,
     approval_status: '',
+    shift_id: '',
+    employment_type: '',
   });
+  const [groupBy, setGroupBy] = useState<GroupBy>('');
+
+  const shiftOptions = useMemo(
+    () => [
+      { id: '', name: t('attendanceReport.allShifts') },
+      ...shifts.map((shift: any) => ({ id: String(shift.id), name: shift.name || `#${shift.id}` })),
+    ],
+    [shifts, t],
+  );
+  const typeLabel = (type?: string) => {
+    if (type === 'monthly') return t('attendanceReport.monthly');
+    if (type === 'daily') return t('attendanceReport.daily');
+    if (type === 'shifting') return t('attendanceReport.shifting');
+    return t('attendanceReport.notSet');
+  };
+  const employmentTypeOptions = [
+    { id: '', name: t('attendanceReport.allTypes') },
+    { id: 'monthly', name: typeLabel('monthly') },
+    { id: 'daily', name: typeLabel('daily') },
+    { id: 'shifting', name: typeLabel('shifting') },
+  ];
+  const groupByOptions = [
+    { id: '', name: t('attendanceReport.groupNone') },
+    { id: 'shift', name: t('attendanceReport.shift') },
+    { id: 'employment_type', name: t('attendanceReport.employeeType') },
+  ];
+  const shiftNameFromId = (shiftId: any) =>
+    shifts.find((shift: any) => String(shift.id) === String(shiftId))?.name || '';
   const [overtimeRowsPerPage, setOvertimeRowsPerPage] = useState('0');
   const [overtimePrintFontSize, setOvertimePrintFontSize] = useState('12');
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
-  }, [dispatch]);
+    if (isDaily) dispatch(fetchAttendanceShifts({ per_page: 500 }));
+  }, [dispatch, isDaily]);
 
   const fetchSupportingData = (currentFilters: any) => {
     dispatch(fetchEmployees({
@@ -212,6 +265,8 @@ const AttendanceReport = ({
       branch_id: userBranchId,
       status: defaultStatus,
       approval_status: '',
+      shift_id: '',
+      employment_type: '',
     };
 
     setFilters((prev: any) => ({
@@ -248,8 +303,13 @@ const AttendanceReport = ({
     const generatedRows = employees
       .filter(isActiveEmployee)
       .filter((employee: any) => !filters.branch_id || String(employee.branch_id) === String(filters.branch_id))
+      // The API already narrowed the real rows; the made-up "absent" rows have
+      // to be narrowed the same way, or a Daily Labour report fills up with
+      // monthly staff marked absent.
+      .filter((employee: any) => !filters.employment_type || String(employee.employment_type || 'monthly') === filters.employment_type)
+      .filter((employee: any) => !filters.shift_id || employeeShiftId(employee) === String(filters.shift_id))
       .flatMap((employee: any) => dates.map((attendanceDate) => {
-        const employeeId = getEmployeeId(employee);
+        const employeeId = employeeListId(employee);
         if (!employeeId || attendanceKeySet.has(`${employeeId}-${attendanceDate}`)) return null;
 
         const leave = approvedLeaves.find((item: any) => {
@@ -267,7 +327,9 @@ const AttendanceReport = ({
           employee_name: employee.employee_name || employee.name,
           branch_id: employee.branch_id,
           branch_name: employee.branch_name || branchNameFromId(branches, employee.branch_id),
-          shift_name: employee.shift_name || '-',
+          employment_type: employee.employment_type || 'monthly',
+          shift_id: employeeShiftId(employee) || null,
+          shift_name: employee.shift_name || shiftNameFromId(employeeShiftId(employee)) || '-',
           in_time: null,
           out_time: null,
           work_minutes: '-',
@@ -290,7 +352,75 @@ const AttendanceReport = ({
         if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
         return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
       });
-  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.status, leaveApplications, reportType, rows]);
+  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.employment_type, filters.shift_id, filters.status, leaveApplications, reportType, rows, shifts]);
+
+  // §31.2: the list's own rows added up per shift or per employment type --
+  // the same rows the table shows, so the two can never disagree.
+  const groupTotals = useMemo(() => {
+    if (!isDaily || !groupBy) return [];
+
+    const groups = new Map<string, { key: string; label: string; totals: ReturnType<typeof emptyGroup> }>();
+
+    displayRows.forEach((row: any) => {
+      const key = groupBy === 'shift'
+        ? String(row.shift_id || '')
+        : String(row.employment_type || '');
+      const label = groupBy === 'shift'
+        ? (key ? shiftNameFromId(key) || row.shift_name || `#${key}` : t('attendanceReport.noShift'))
+        : typeLabel(row.employment_type);
+
+      if (!groups.has(key)) groups.set(key, { key, label, totals: emptyGroup() });
+      const totals = groups.get(key)!.totals;
+
+      totals.employees.add(String(row.employee_id || row.employee_name || ''));
+      const status = String(row.status || '');
+      if (status === 'present' || status === 'pending') totals.present += 1;
+      else if (status === 'late') totals.late += 1;
+      else if (status === 'early_out') totals.early_out += 1;
+      else if (status === 'half_day') totals.half_day += 1;
+      else if (status === 'absent') totals.absent += 1;
+      else if (status === 'leave') totals.leave += 1;
+      else if (status === 'holiday' || status === 'weekly_holiday') totals.holiday += 1;
+      totals.overtime_minutes += Number(row.overtime_minutes || 0);
+    });
+
+    // Named groups first in name order; "no shift" / "not set" last.
+    return Array.from(groups.values()).sort((a, b) => {
+      if (!a.key !== !b.key) return a.key ? -1 : 1;
+      return a.label.localeCompare(b.label);
+    });
+  }, [displayRows, groupBy, isDaily, shifts, t]);
+
+  const groupTotalRow = useMemo(() => groupTotals.reduce((sum, group) => {
+    group.totals.employees.forEach((id) => sum.employees.add(id));
+    (['present', 'late', 'early_out', 'half_day', 'absent', 'leave', 'holiday', 'overtime_minutes'] as const)
+      .forEach((field) => { sum[field] += group.totals[field]; });
+    return sum;
+  }, emptyGroup()), [groupTotals]);
+
+  const groupColumnHeaders = [
+    groupBy === 'shift' ? t('attendanceReport.shift') : t('attendanceReport.employeeType'),
+    t('attendanceReport.employees'),
+    t('attendanceReport.present'),
+    t('attendanceReport.late'),
+    t('attendanceReport.earlyOut'),
+    t('attendanceReport.halfDay'),
+    t('attendanceReport.absent'),
+    t('attendanceReport.leave'),
+    t('attendanceReport.holiday'),
+    t('attendanceReport.otHours'),
+  ];
+  const groupCells = (totals: ReturnType<typeof emptyGroup>) => [
+    totals.employees.size,
+    totals.present,
+    totals.late,
+    totals.early_out,
+    totals.half_day,
+    totals.absent,
+    totals.leave,
+    totals.holiday,
+    Number(formatOtHours(totals.overtime_minutes)),
+  ];
 
   const summary = useMemo(() => displayRows.reduce((total: any, row: any) => {
     const status = row.status || 'unknown';
@@ -456,8 +586,28 @@ const AttendanceReport = ({
       return;
     }
 
+    const filterLines = isDaily
+      ? [
+          filters.shift_id ? `${t('attendanceReport.shift')}: ${shiftNameFromId(filters.shift_id) || filters.shift_id}` : '',
+          filters.employment_type ? `${t('attendanceReport.employeeType')}: ${typeLabel(filters.employment_type)}` : '',
+        ]
+      : [];
+    const groupSheet = isDaily && groupBy && groupTotals.length
+      ? [{
+          titleLines: [
+            groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType'),
+            `Branch: ${branchLabel}`,
+            `Period: ${periodLabel}`,
+          ],
+          headers: groupColumnHeaders,
+          rows: groupTotals.map((group) => [group.label, ...groupCells(group.totals)]),
+          footer: [t('attendanceReport.total'), ...groupCells(groupTotalRow)],
+          sheetName: groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType'),
+        }]
+      : [];
+
     exportExcel(`${excelFileSlug(reportTitle)}-${filters.date_from}-${filters.date_to}`, {
-      titleLines: [reportTitle, `Branch: ${branchLabel}`, `Period: ${periodLabel}`],
+      titleLines: [reportTitle, `Branch: ${branchLabel}`, `Period: ${periodLabel}`, ...filterLines],
       headers: ['Sl. No.', 'Date', 'ID', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Hour', 'Status', 'Approval'],
       rows: displayRows.map((row: any, index: number) => [
         index + 1,
@@ -473,7 +623,7 @@ const AttendanceReport = ({
         normalizeStatus(row.approval_status),
       ]),
       sheetName: reportTitle,
-    });
+    }, groupSheet);
   };
 
   const excelButton = (
@@ -524,6 +674,21 @@ const AttendanceReport = ({
         </div>
         <DropdownCommon id="status" name="status" label="Status" value={filters.status} data={statusOptions} onChange={handleChange(setFilters)} className="" />
         <DropdownCommon id="approval_status" name="approval_status" label="Approval" value={filters.approval_status} data={approvalOptions} onChange={handleChange(setFilters)} className="" />
+        {isDaily && (
+          <>
+            <DropdownCommon id="shift_id" name="shift_id" label={t('attendanceReport.shift')} value={filters.shift_id} data={shiftOptions} onChange={handleChange(setFilters)} className="" />
+            <DropdownCommon id="employment_type" name="employment_type" label={t('attendanceReport.employeeType')} value={filters.employment_type} data={employmentTypeOptions} onChange={handleChange(setFilters)} className="" />
+            <DropdownCommon
+              id="group_by"
+              name="group_by"
+              label={t('attendanceReport.groupBy')}
+              value={groupBy}
+              data={groupByOptions}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setGroupBy(e.target.value as GroupBy)}
+              className=""
+            />
+          </>
+        )}
         <div className="flex items-end gap-2">
           <Button type="button" onClick={loadReport} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
@@ -607,9 +772,54 @@ const AttendanceReport = ({
           </div>
         </>
       ) : (
-        <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
-          <Table columns={columns} data={displayRows} />
-        </div>
+        <>
+          {groupTotals.length > 0 && (
+            <div className="mb-3 overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+              <div className="border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                {groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType')}
+              </div>
+              <table className="min-w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    {groupColumnHeaders.map((header, index) => (
+                      <th
+                        key={header}
+                        className={`border border-slate-200 bg-slate-100 px-2 py-1.5 font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${index === 0 ? 'text-left' : 'text-right'}`}
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupTotals.map((group) => (
+                    <tr key={group.key || 'none'} className="text-slate-700 dark:text-slate-200">
+                      <td className="border border-slate-200 px-2 py-1 font-medium dark:border-slate-700">{group.label}</td>
+                      {groupCells(group.totals).map((value, index) => (
+                        <td key={index} className="border border-slate-200 px-2 py-1 text-right tabular-nums dark:border-slate-700">
+                          {value || '-'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-slate-100 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    <td className="border border-slate-200 px-2 py-1 dark:border-slate-700">{t('attendanceReport.total')}</td>
+                    {groupCells(groupTotalRow).map((value, index) => (
+                      <td key={index} className="border border-slate-200 px-2 py-1 text-right tabular-nums dark:border-slate-700">
+                        {value || '-'}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+          <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+            <Table columns={columns} data={displayRows} />
+          </div>
+        </>
       )}
     </div>
   );

@@ -3916,5 +3916,30 @@
     "changesHeading": "ক্রেতার অনুরোধে পরিবর্তন",
     "buyerSign": "ক্রেতার স্বাক্ষর",
     "companySign": "কোম্পানির পক্ষে"
+  },
+  "attendanceReport": {
+    "shift": "শিফট",
+    "allShifts": "সব শিফট",
+    "employeeType": "কর্মীর ধরন",
+    "allTypes": "সব ধরন",
+    "monthly": "মাসিক",
+    "daily": "দৈনিক শ্রমিক",
+    "shifting": "শিফটিং",
+    "notSet": "ঠিক করা নেই",
+    "groupBy": "দল করে দেখুন",
+    "groupNone": "দল নয়",
+    "groupTitleShift": "শিফট অনুযায়ী মোট",
+    "groupTitleType": "কর্মীর ধরন অনুযায়ী মোট",
+    "noShift": "শিফট নেই",
+    "employees": "কর্মী",
+    "present": "উপস্থিত",
+    "late": "দেরি",
+    "earlyOut": "আগে প্রস্থান",
+    "halfDay": "অর্ধদিবস",
+    "absent": "অনুপস্থিত",
+    "leave": "ছুটি",
+    "holiday": "ছুটির দিন",
+    "otHours": "ওটি ঘণ্টা",
+    "total": "মোট"
   }
 }

@@ -319,7 +319,7 @@ Shift columns `break_start` / `break_end` (TIME, NULL = none): only the overlap 
 2. **মোবাইল পাঞ্চ ও GPS attendance** (Phase 3) — হয়নি। মোবাইল অ্যাপে শুধু HRM ফর্ম আছে, পাঞ্চ নেই।
 3. **Overtime Approval Report** (§29.10-এর ৫ নম্বর) আলাদা রিপোর্ট হিসেবে নেই; Overtime Report-ই এখন একমাত্র।
 4. **Security Guard Roster Report** (§29.10-এর ৩ নম্বর) আলাদা রিপোর্ট নেই; roster শুধু Setup-এর তালিকায় দেখা যায়।
-5. **Shift-wise / Employment type-wise attendance report** — আলাদা রিপোর্ট নেই (Salary sheet-এ type ফিল্টার আছে)।
+5. ~~**Shift-wise / Employment type-wise attendance report**~~ — ✅ হয়ে গেছে (২০২৬-১২-০১), §31.2 দেখুন। নম্বরগুলো §31-এ ব্যবহৃত, তাই সারিটা রাখা হলো।
 6. **Monthly Payable Summary By Employment Type** (§29.10-এর ৬ নম্বর) — আলাদা রিপোর্ট নেই; monthly / daily / shifting আলাদা করে মাসের মোট পাওনা দেখার জায়গা নেই।
 7. ফেস মেশিনের বাকি কাজ (মোবাইলে বোতাম ভাঙা, লোকাল DB পরিষ্কার, Time Rule লাইভে পাঠানো, ৩০ মিনিট সেটিং, মুখ কপি) — `face-attendance-adms.md` §১৪।
 
@@ -364,7 +364,19 @@ Shift columns `break_start` / `break_end` (TIME, NULL = none): only the overlap 
 
 **টেস্ট (API):** রাতের শিফট (২৩:০০–০৮:০০) পরের দিন সকালে বের হলেও Attended; roster আছে কিন্তু হাজিরা নেই → Absent; ভবিষ্যতের তারিখ → Upcoming; অন্য কোম্পানির roster দেখা যায় না।
 
-### ৩১.২ Shift-wise ও Employment type-wise Attendance
+### ৩১.২ Shift-wise ও Employment type-wise Attendance — ✅ হয়ে গেছে (২০২৬-১২-০১)
+
+**যা হলো (পরিকল্পনা থেকে যেখানে আলাদা, তা লেখা আছে):**
+- API `attendanceReport()`: `shift_id` আর `employment_type` (`monthly` / `daily` / `shifting`, অন্য কিছু হলে 422)। হাজিরার সারিতে নিয়ন্ত্রক শিফট (`sh.id`) দিয়ে ছাঁকা, ছুটির সারিতে কর্মীর নিজের শিফট (`default_shift_id`, না থাকলে `attendance_shift_id`) দিয়ে। প্রতিটি সারিতে এখন `shift_id`, ছুটির সারিতেও `employment_type`।
+- **পরিকল্পনা থেকে আলাদা:** দলভিত্তিক মোট API-র `summary`-তে নয়, স্ক্রিনে তালিকার সারি থেকেই গোনা হয়। কারণ "Absent/Missing" সারিগুলো স্ক্রিন নিজে বানায়, API জানে না — API-তে গুনলে মোট আর তালিকা মিলত না।
+- UI `AttendanceReport.tsx` (শুধু Daily ট্যাব): Shift, Employee Type আর Group by ঘর; Group by বাছলে তালিকার ওপরে মোটের টেবিল (কর্মী, উপস্থিত, দেরি, আগে প্রস্থান, অর্ধদিবস, অনুপস্থিত, ছুটি, ছুটির দিন, ওটি ঘণ্টা, সর্বমোট)। Excel-এ এটা দ্বিতীয় sheet (`exportExcel` এখন একাধিক sheet নেয়)।
+- **পুরোনো বাগ ঠিক হলো:** কর্মচারী তালিকার API `employee_id` পাঠায় hash করা লেখা হিসেবে (আসল নম্বর `id`-তে)। স্ক্রিন সেটা দিয়েই "Absent/Missing" সারি বানাত, তাই হাজিরা থাকা কর্মীও Absent হিসেবে আবার আসতেন, আর অনুমোদিত ছুটির দিনও Absent দেখাত। এখন `id` দিয়ে মেলানো হয়।
+- সীমা: এন্ট্রি নেই এমন দিনে (Absent/Missing) শিফট ধরা হয় কর্মীর নিজের শিফট থেকে, সেদিনের roster বা policy-র শিফট থেকে নয়।
+- অনুবাদ: `attendanceReport.*` (en, bn)। Help: `attendance-daily-reports`-এ নতুন অংশ।
+- টেস্ট: API `tests/Feature/Hrms/AttendanceReportFilterTest.php` (৫টি) — ছাঁকা ছাড়া সবাই; ধরন অনুযায়ী ছুটির দিনসহ; শিফট আগে এন্ট্রির, না থাকলে কর্মীর; দুটি ফিল্টার একসাথে; ভুল ধরন 422। পুরো HRM টেস্ট ৮৪/৮৪।
+- TypeScript: বদলানো চারটি ফাইলে কোনো type error নেই (`npx -y -p typescript@5 tsc --noEmit -p tsconfig.json`, ফাইল ধরে ছাঁকা)। ⚠️ এই repo-তে শুধু `npx tsc` লিখলে TypeScript চলে না — অন্য একটা npm package চলে, যা কিছুই যাচাই করে না।
+
+**মূল পরিকল্পনা (রেফারেন্সের জন্য):**
 
 নতুন রিপোর্ট নয় — Daily Attendance Report-এ দুটি ফিল্টার আর "Group by"। API আগেই `employment_type` আর `shift_name` পাঠায়, তাই কাজ ছোট।
 
