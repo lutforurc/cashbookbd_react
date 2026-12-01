@@ -62,6 +62,7 @@ import { getSalesTypeForVoucher } from '../../../utils/utils-functions/voucherEd
 import { getDdlProduct } from '../../product/productSlice';
 import { getToken } from '../../../../features/authReducer';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
@@ -1563,6 +1564,10 @@ const TradingBusinessSales = () => {
 
   useCtrlS(handleInvoiceSave);
 
+  // The invoice on screen, opened or just saved, whose author the footer names.
+  // A save leaves it at the slice root, an edit nests it under `transaction`.
+  const auditVoucher = sales?.data?.transaction ?? (sales?.data?.vr_no ? sales?.data : null);
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
@@ -2146,6 +2151,16 @@ const TradingBusinessSales = () => {
           </tfoot>
         </table>
       </div>
+      {auditVoucher ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(auditVoucher)}
+            createdAt={createdAtOf(auditVoucher)}
+            approvedBy={auditVoucher?.approved_user?.name ?? auditVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

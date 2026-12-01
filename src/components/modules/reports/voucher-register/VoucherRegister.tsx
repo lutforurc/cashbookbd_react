@@ -11,6 +11,7 @@ import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import Table from '../../../utils/others/Table';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import httpService from '../../../services/httpService';
 import {
   API_REPORT_VOUCHER_REGISTER_URL,
@@ -252,12 +253,17 @@ const VoucherRegister = ({ user }: any) => {
       header: 'Voucher#',
       cellClass: 'w-32 whitespace-nowrap',
       render: (row: any) => (
-        <span
-          className="cursor-pointer hover:underline"
-          onClick={() => handleVoucherPrint({ ...row, mtm_id: row.mtm_id })}
-        >
-          {row.vr_no}
-        </span>
+        <div>
+          <span
+            className="cursor-pointer hover:underline"
+            onClick={() => handleVoucherPrint({ ...row, mtm_id: row.mtm_id })}
+          >
+            {row.vr_no}
+          </span>
+          {/* Who wrote the voucher, straight under its number. Renders nothing
+              on a server that has not sent the author yet. */}
+          <VoucherAudit createdBy={createdByOf(row)} createdAt={createdAtOf(row)} />
+        </div>
       ),
     },
     { key: 'particulars', header: 'Particulars' },
