@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
+import { RiFileExcel2Line } from 'react-icons/ri';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 
@@ -13,7 +15,8 @@ import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchAttendanceReport, fetchLeaveApplications } from './attendanceSlice';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { excelFileSlug, exportExcel } from '../../../utils/utils-functions/exportExcel';
 
 const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
 
@@ -83,6 +86,7 @@ const cardTone = (label: string) => {
 };
 
 const EmployeeAttendanceReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -229,6 +233,33 @@ const EmployeeAttendanceReport = ({ user }: any) => {
     { key: 'remarks', header: 'Remarks', render: (row: any) => row.remarks || '-' },
   ];
 
+  const handleExcel = () => {
+    const employeeName = filters.employee_name || `Employee #${filters.employee_id}`;
+    exportExcel(`employee-attendance-${excelFileSlug(employeeName)}-${filters.date_from}-${filters.date_to}`, {
+      titleLines: [
+        'Employee Attendance Report',
+        `Employee: ${employeeName}`,
+        `Period: ${filters.date_from} to ${filters.date_to}`,
+        cards.map((card) => `${card.label}: ${card.value}`).join('   '),
+      ],
+      headers: ['Sl. No.', 'Date', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Minutes', 'Status', 'Approval', 'Remarks'],
+      rows: displayRows.map((row: any, index: number) => [
+        index + 1,
+        String(row.attendance_date || '').slice(0, 10),
+        row.employee_name || filters.employee_name || '-',
+        row.branch_name || branchNameFromId(branches, row.branch_id),
+        row.shift_name || '-',
+        timeOnly(row.in_time),
+        timeOnly(row.out_time),
+        Number.isFinite(Number(row.work_minutes)) ? Number(row.work_minutes) : '-',
+        normalizeStatus(row.status),
+        normalizeStatus(row.approval_status),
+        row.remarks || '-',
+      ]),
+      sheetName: 'Employee Attendance',
+    });
+  };
+
   return (
     <div>
       <HelmetTitle title="Employee Attendance Report" />
@@ -282,11 +313,18 @@ const EmployeeAttendanceReport = ({ user }: any) => {
           />
         </div>
         <DropdownCommon id="status" name="status" label="Status" value={filters.status} data={statusOptions} onChange={handleChange(setFilters)} className="" />
-        <div className="flex items-end">
+        <div className="flex items-end gap-2">
           <Button type="button" onClick={() => loadReport()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             Load
           </Button>
+          <ButtonLoading
+            label={t('uiLabel.Excel')}
+            onClick={handleExcel}
+            icon={<RiFileExcel2Line className="h-5 w-5" />}
+            disabled={attendance.loading || displayRows.length === 0}
+            className="disabled:cursor-not-allowed disabled:opacity-50"
+          />
         </div>
       </div>
       </div>

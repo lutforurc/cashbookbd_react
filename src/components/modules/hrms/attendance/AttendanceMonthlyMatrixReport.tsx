@@ -1,5 +1,7 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
+import { RiFileExcel2Line } from 'react-icons/ri';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -16,6 +18,7 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchAttendanceReport, fetchLeaveApplications, fetchMonthlyAttendanceSummary } from './attendanceSlice';
 import AttendanceMonthlyMatrixPrint from './AttendanceMonthlyMatrixPrint';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 
 const monthNames = [
   'January',
@@ -201,6 +204,7 @@ const cellTintClass = (code?: string) => {
 };
 
 const AttendanceMonthlyMatrixReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -560,6 +564,68 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     documentTitle: `Monthly Attendance ${monthNames[monthIndex]} ${year}`,
   });
 
+  // The tab on screen is the one downloaded: the summary as its numbers, the
+  // matrix as the same marks the cells show, with a legend for them.
+  const handleExcel = () => {
+    const branchName = filters.branch_id
+      ? branches.find((branch: any) => String(branch.id) === String(filters.branch_id))?.name || '-'
+      : 'All Branches';
+    const period = `${monthNames[monthIndex]} ${year}`;
+    const num = (value: any) => Number(value || 0);
+
+    if (activeTab === 'summary') {
+      exportExcel(`monthly-attendance-summary-${year}-${pad(monthIndex + 1)}`, {
+        titleLines: [`Monthly Attendance Summary — ${period}`, `Branch: ${branchName}`],
+        headers: ['Sl.', 'Employee', 'Present', 'Paid Leave', 'Unpaid Leave', 'Absent', 'Late', 'Early Out', 'Half Day', 'Payable', 'Deduction'],
+        rows: summaryRows.map((row: any, index: number) => [
+          index + 1,
+          row.employee_name || '-',
+          num(row.present_days),
+          num(row.paid_leave_days),
+          num(row.unpaid_leave_days),
+          num(row.absent_days),
+          num(row.late_count),
+          num(row.early_out_count),
+          num(row.half_days),
+          num(row.payable_days),
+          num(row.deduction_days),
+        ]),
+        footer: summaryRows.length
+          ? ['', 'Total', num(summaryTotals.present_days), num(summaryTotals.paid_leave_days), num(summaryTotals.unpaid_leave_days),
+            num(summaryTotals.absent_days), num(summaryTotals.late_count), num(summaryTotals.early_out_count),
+            num(summaryTotals.half_days), num(summaryTotals.payable_days), num(summaryTotals.deduction_days)]
+          : undefined,
+        sheetName: 'Summary',
+      });
+      return;
+    }
+
+    exportExcel(`monthly-attendance-matrix-${year}-${pad(monthIndex + 1)}`, {
+      titleLines: [
+        `Monthly Attendance — ${period}`,
+        `Branch: ${branchName}`,
+        '✓ Present   ! Late   ✕ Absent   ½ Half Day   L Leave   H Holiday   W Weekly Holiday',
+      ],
+      headers: ['Sl. No.', 'Name', ...days.map(String), 'Total'],
+      rows: reportRows.map((employee, index) => {
+        const payable = payableDaysByEmployee[String(employee.employee_id)];
+        const total = payable !== undefined
+          ? Number(payable)
+          : days.reduce((sum, day) => sum + statusTotalValue(employee.dates[toDateString(year, monthIndex, day)]), 0);
+        return [
+          index + 1,
+          employee.employee_name || '-',
+          ...days.map((day) => employee.dates[toDateString(year, monthIndex, day)] || ''),
+          total,
+        ];
+      }),
+      footer: reportRows.length ? ['', 'Total', ...dayTotals, grandTotal] : undefined,
+      sheetName: 'Matrix',
+    });
+  };
+
+  const excelDisabled = attendance.loading || (activeTab === 'summary' ? summaryRows.length === 0 : reportRows.length === 0);
+
   const openManualAttendance = (employee: any, dateKey: string, code: string) => {
     if (!code) return;
 
@@ -619,6 +685,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             className="px-6"
           />
           <PrintButton label="Print A4" onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <ButtonLoading
+            label={t('uiLabel.Excel')}
+            onClick={handleExcel}
+            icon={<RiFileExcel2Line className="h-5 w-5" />}
+            disabled={excelDisabled}
+            className="px-6 disabled:cursor-not-allowed disabled:opacity-50"
+          />
         </div>
       </div>
       </div>

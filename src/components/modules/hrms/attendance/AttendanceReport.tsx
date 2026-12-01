@@ -1,10 +1,13 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
+import { RiFileExcel2Line } from 'react-icons/ri';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 
 import Loader from '../../../../common/Loader';
-import { Button, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { excelFileSlug, exportExcel } from '../../../utils/utils-functions/exportExcel';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -161,6 +164,7 @@ const AttendanceReport = ({
   reportType = 'daily',
   showTitle = true,
 }: AttendanceReportProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -430,6 +434,58 @@ const AttendanceReport = ({
     { key: 'approval_status', header: 'Approval', render: (row: any) => normalizeStatus(row.approval_status) },
   ];
 
+  const branchLabel = filters.branch_id ? branchNameFromId(branches, filters.branch_id) : 'All Branches';
+  const periodLabel = `${filters.date_from || ''} to ${filters.date_to || ''}`;
+
+  const handleExcel = () => {
+    if (reportType === 'overtime') {
+      const dayHeaders = overtimeDates.map((date) => String(Number(date.slice(8, 10))));
+      exportExcel(`overtime-${filters.date_from}-${filters.date_to}`, {
+        titleLines: [overtimeMatrixTitle, `Branch: ${branchLabel}`],
+        headers: ['#', 'Name', ...dayHeaders, 'Total'],
+        rows: overtimeMatrixRows.map((employee, index) => {
+          const hours = overtimeDates.map((date) => Number(Number(employee.dates[date] || 0).toFixed(2)));
+          const total = hours.reduce((sum, value) => sum + value, 0);
+          return [index + 1, employee.employee_name || '-', ...hours, Number(total.toFixed(2))];
+        }),
+        footer: overtimeMatrixRows.length
+          ? ['', 'Total', ...overtimeDayTotals.map((value) => Number(value.toFixed(2))), Number(overtimeGrandTotal.toFixed(2))]
+          : undefined,
+        sheetName: 'Overtime',
+      });
+      return;
+    }
+
+    exportExcel(`${excelFileSlug(reportTitle)}-${filters.date_from}-${filters.date_to}`, {
+      titleLines: [reportTitle, `Branch: ${branchLabel}`, `Period: ${periodLabel}`],
+      headers: ['Sl. No.', 'Date', 'ID', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Hour', 'Status', 'Approval'],
+      rows: displayRows.map((row: any, index: number) => [
+        index + 1,
+        String(row.attendance_date || '').slice(0, 10),
+        row.employee_serial ?? '',
+        row.employee_name || '',
+        row.branch_name || '-',
+        row.shift_name || '-',
+        timeOnly(row.in_time),
+        timeOnly(row.out_time),
+        formatWorkTime(row.work_minutes),
+        normalizeStatus(row.status),
+        normalizeStatus(row.approval_status),
+      ]),
+      sheetName: reportTitle,
+    });
+  };
+
+  const excelButton = (
+    <ButtonLoading
+      label={t('uiLabel.Excel')}
+      onClick={handleExcel}
+      icon={<RiFileExcel2Line className="h-5 w-5" />}
+      disabled={attendance.loading || employeeState.loading || (reportType === 'overtime' ? overtimeMatrixRows.length === 0 : displayRows.length === 0)}
+      className="disabled:cursor-not-allowed disabled:opacity-50"
+    />
+  );
+
   return (
     <div>
       {showTitle && <HelmetTitle title={reportTitle} />}
@@ -473,6 +529,7 @@ const AttendanceReport = ({
             <FiRefreshCcw className="mr-2" />
             Load
           </Button>
+          {reportType !== 'overtime' && excelButton}
         </div>
       </div>
       </div>
@@ -522,6 +579,7 @@ const AttendanceReport = ({
               className="px-5"
               disabled={attendance.loading || employeeState.loading}
             />
+            {excelButton}
           </div>
         )}
       </div>

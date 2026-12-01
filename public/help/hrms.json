@@ -663,7 +663,7 @@
   "attendance-daily-reports": {
     "title": "দৈনিক হাজিরার রিপোর্ট",
     "module": "HRM",
-    "updated": "11/11/2026",
+    "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একই রিপোর্টের চারটি রূপ — Daily Attendance, Absent, Late ও Early Out। তারিখের পরিসরে প্রতি কর্মচারীর প্রতিদিনের হাজিরা ও সারসংক্ষেপ দেখা যায়।",
@@ -684,7 +684,8 @@
           "উপরে Active Employee, Attendance Entry, Absent/Missing, Present, Half Day, Leave, Late, Early Out ও Approval-এর সংখ্যা দেখা যায়।",
           "Late রিপোর্টে Late Deduction Days, Early Out রিপোর্টে Early Out Deduction Days বাড়তি থাকে।",
           "নিচের তালিকায় Date, ID, Employee, Branch, Shift, In, Out, Hour, Status ও Approval থাকে।",
-          "Hour কলামে কাজের সময় ঘণ্টা-মিনিটে দেখায়, যেমন 8h 25m।"
+          "Hour কলামে কাজের সময় ঘণ্টা-মিনিটে দেখায়, যেমন 8h 25m।",
+          "Load-এর পাশের Excel চাপলে স্ক্রিনের তালিকাটাই (ফিল্টারসহ) .xlsx ফাইল হয়ে নামে; ফাইলের ওপরে রিপোর্টের নাম, Branch ও তারিখ লেখা থাকে।"
         ],
         "warning": "Absent/Missing মানে ওই দিনের কোনো এন্ট্রি নেই — ছুটি বা ছুটির দিন আলাদা Status-এ গোনা হয়।"
       }
@@ -693,7 +694,7 @@
   "overtime-report": {
     "title": "ওভারটাইম রিপোর্ট",
     "module": "HRM",
-    "updated": "11/11/2026",
+    "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "মাসের প্রতিটি দিনে প্রতি কর্মচারীর ওভারটাইম ঘণ্টা গ্রিড আকারে দেখা যায়, সাথে দিন ও মোটের যোগফল।",
@@ -712,7 +713,8 @@
         "steps": [
           "উপরে OT Hr. ও OT Amount সহ সারসংক্ষেপ দেখা যায়।",
           "গ্রিডে Name, প্রতিটি দিনের ঘণ্টা ও Total থাকে; নিচে Total সারি।",
-          "Print চাপলে কাগজ বের হয়; পাশের দুই ঘরে সারি ও লেখার আকার ঠিক হয়।"
+          "Print চাপলে কাগজ বের হয়; পাশের দুই ঘরে সারি ও লেখার আকার ঠিক হয়।",
+          "Excel চাপলে একই গ্রিড .xlsx ফাইলে নামে — প্রতিটি দিনের ঘণ্টা সংখ্যা হিসেবে, শেষে Total সারি ও কলাম।"
         ],
         "warning": "কোনো দিনে OT না থাকলে ঘর খালি থাকে — ০ লিখে দেখানো হয় না।"
       }
@@ -721,7 +723,7 @@
   "employee-attendance-report": {
     "title": "কর্মচারীর হাজিরা",
     "module": "HRM",
-    "updated": "11/11/2026",
+    "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একজন কর্মচারীর নিজের হাজিরা তারিখ ধরে দেখা যায়, সাথে প্রতিটি অবস্থার মোট সংখ্যা।",
@@ -739,7 +741,8 @@
         "heading": "ফল পড়া",
         "steps": [
           "Total Days, Present, Absent, Leave, Late, Early Out, Half Day ও Holiday দেখা যায়।",
-          "তালিকায় Date, Shift, In, Out, Minutes, Status, Approval ও Remarks থাকে।"
+          "তালিকায় Date, Shift, In, Out, Minutes, Status, Approval ও Remarks থাকে।",
+          "Load-এর পাশের Excel চাপলে এই তালিকা .xlsx ফাইলে নামে; ওপরে কর্মচারীর নাম, তারিখের পরিসর ও মোট সংখ্যাগুলো থাকে।"
         ],
         "warning": "একজন কর্মচারী না বাছলে রিপোর্ট খালি থাকবে।"
       }
@@ -803,7 +806,7 @@
   "monthly-attendance": {
     "title": "মাসিক হাজিরা",
     "module": "HRM",
-    "updated": "11/11/2026",
+    "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক মাসের হাজিরা প্রথমে সংখ্যায়, তারপর দিনভিত্তিক গ্রিডে দেখা যায় — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ।",
@@ -822,7 +825,8 @@
         "steps": [
           "Monthly Attendance Summary-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
           "Attendance for the Month গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
-          "Print A4 চাপলে মাসিক শিট ছাপা হয়।"
+          "Print A4 চাপলে মাসিক শিট ছাপা হয়।",
+          "Excel চাপলে যে ট্যাব খোলা আছে সেটাই .xlsx ফাইলে নামে — Summary হলে সংখ্যাগুলো, গ্রিড হলে প্রতিটি দিনের চিহ্ন (✓ ! ✕ ½ L H W) ও তার ব্যাখ্যা।"
         ],
         "warning": "অন্য শাখার Present আলাদা রঙে দেখানো হয়; ঘরের ওপর ধরলে কোন শাখা তা লেখা আসে।"
       }
