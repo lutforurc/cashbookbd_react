@@ -16,7 +16,6 @@ import {
   RequisitionMenuIcon,
   ResellerMenuIcon,
   TransactionMenuIcon,
-  VrSettingsMenuIcon,
 } from './mobileMenuIcons';
 import {
   dividerLabel,
@@ -247,7 +246,7 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import { FaBluetooth, FaRegStar } from 'react-icons/fa6';
+import { FaBluetooth, FaRegStar, FaGear } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
 import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS } from '../services/tabGroups';
@@ -271,29 +270,29 @@ import { Button } from '../../pages/UiElements/CustomButtons';
  * icon list there is what keeps the two from drifting apart.
  */
 export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
-  dashboard: <FiGrid />,
-  reseller: <ResellerMenuIcon />,
-  transaction: <TransactionMenuIcon />,
-  invoice: <InvoiceMenuIcon />,
-  'branch-transfer': <BranchTransferMenuIcon />,
-  reports: <ReportsMenuIcon />,
-  financial_statement: <FiPieChart />,
-  product_tracking: <ProductTrackingMenuIcon />,
-  company_scheme: <CompanySchemeMenuIcon />,
-  requisition: <RequisitionMenuIcon />,
-  'real-estate': <FiMapPin />,
-  hotel: <HotelMenuIcon />,
-  asset: <AssetsMenuIcon />,
-  products: <ProductsMenuIcon />,
-  labour_items: <LabourItemsMenuIcon />,
-  admin: <AdminMenuIcon />,
-  vr_settings: <VrSettingsMenuIcon />,
-  hrm: <HrmMenuIcon />,
-  'customer-supplier': <FiUsers />,
-  'al-charts': <FiBarChart2 />,
-  legacy: <FiArchive />,
-  customer_dashboard: <FiUser />,
-  help: <FiHelpCircle />,
+  dashboard: <FiGrid className="text-sky-500" />,
+  reseller: <ResellerMenuIcon className="text-amber-500" />,
+  transaction: <TransactionMenuIcon className="text-emerald-500" />,
+  invoice: <InvoiceMenuIcon className="text-violet-500" />,
+  'branch-transfer': <BranchTransferMenuIcon className="text-cyan-500" />,
+  reports: <ReportsMenuIcon className="text-blue-500" />,
+  financial_statement: <FiPieChart className="text-fuchsia-500" />,
+  product_tracking: <ProductTrackingMenuIcon className="text-orange-500" />,
+  company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
+  requisition: <RequisitionMenuIcon className="text-teal-500" />,
+  'real-estate': <FiMapPin className="text-rose-500" />,
+  hotel: <HotelMenuIcon className="text-pink-500" />,
+  asset: <AssetsMenuIcon className="text-indigo-500" />,
+  products: <ProductsMenuIcon className="text-lime-600" />,
+  labour_items: <LabourItemsMenuIcon className="text-orange-600" />,
+  admin: <AdminMenuIcon className="text-red-500" />,
+  vr_settings: <FaGear className="text-indigo-500" />,
+  hrm: <HrmMenuIcon className="text-green-500" />,
+  'customer-supplier': <FiUsers className="text-purple-500" />,
+  'al-charts': <FiBarChart2 className="text-rose-600" />,
+  legacy: <FiArchive className="text-stone-500" />,
+  customer_dashboard: <FiUser className="text-sky-600" />,
+  help: <FiHelpCircle className="text-amber-600" />,
 };
 
 interface SidebarProps {
@@ -757,7 +756,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <FiGrid />
+                        <FiGrid className="text-sky-500" />
                         {ml("Dashboard")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -816,7 +815,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                       'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                       }`}
                   >
-                    <ResellerMenuIcon />
+                    <ResellerMenuIcon className="text-amber-500" />
                     {ml("Reseller Dashboard")}
                   </NavLink>
                 </li>
@@ -844,7 +843,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <TransactionMenuIcon />
+                        <TransactionMenuIcon className="text-emerald-500" />
                         {ml("Transaction")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1075,7 +1074,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <InvoiceMenuIcon />
+                        <InvoiceMenuIcon className="text-violet-500" />
                         {ml("Invoice")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1268,7 +1267,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           sidebarExpanded ? handleClick() : setSidebarExpanded(true);
                         }}
                       >
-                        <BranchTransferMenuIcon />
+                        <BranchTransferMenuIcon className="text-cyan-500" />
                         {ml("Branch Transfer")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1366,7 +1365,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <ReportsMenuIcon />
+                        <ReportsMenuIcon className="text-blue-500" />
                         {ml("Reports")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1477,7 +1476,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <FiPieChart />
+                        <FiPieChart className="text-fuchsia-500" />
                         {ml("Financial Statement")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1587,7 +1586,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <FiArchive />
+                        <FiArchive className="text-stone-500" />
                         {ml("Old Software")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1680,7 +1679,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <ProductTrackingMenuIcon />
+                        <ProductTrackingMenuIcon className="text-orange-500" />
                         {ml("Product Tracking")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1768,7 +1767,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <CompanySchemeMenuIcon />
+                        <CompanySchemeMenuIcon className="text-yellow-500" />
                         {ml("Company Scheme")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1852,7 +1851,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <FiTool />
+                        <FiTool className="text-cyan-600" />
                         {ml("Production")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -1984,7 +1983,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <RequisitionMenuIcon />
+                        <RequisitionMenuIcon className="text-teal-500" />
                         {ml("Requisition")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2074,7 +2073,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               : setSidebarExpanded(true);
                           }}
                         >
-                          <FiMapPin />
+                          <FiMapPin className="text-rose-500" />
                           {ml("Real Estate")}
                           <FiChevronRight
                             className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2186,7 +2185,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           sidebarExpanded ? handleClick() : setSidebarExpanded(true);
                         }}
                       >
-                        <AssetsMenuIcon />
+                        <AssetsMenuIcon className="text-indigo-500" />
                         {ml("Assets")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2265,7 +2264,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           sidebarExpanded ? handleClick() : setSidebarExpanded(true);
                         }}
                       >
-                        <HotelMenuIcon />
+                        <HotelMenuIcon className="text-pink-500" />
                         {ml("Hotel")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2408,7 +2407,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <ProductsMenuIcon />
+                        <ProductsMenuIcon className="text-lime-600" />
                         {ml("Products")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2496,7 +2495,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           sidebarExpanded ? handleClick() : setSidebarExpanded(true);
                         }}
                       >
-                        <LabourItemsMenuIcon />
+                        <LabourItemsMenuIcon className="text-orange-600" />
                         {ml("Labour Items")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2575,7 +2574,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <AdminMenuIcon />
+                        <AdminMenuIcon className="text-red-500" />
                         {ml("Admin")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2737,7 +2736,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <VrSettingsMenuIcon />
+                        <FaGear className="text-indigo-500" />
                         {ml("VR Settings")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2814,7 +2813,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           sidebarExpanded ? handleClick() : setSidebarExpanded(true);
                         }}
                       >
-                        <HrmMenuIcon />
+                        <HrmMenuIcon className="text-green-500" />
                         {ml("HRM")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -2962,7 +2961,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               : setSidebarExpanded(true);
                           }}
                         >
-                          <FiUsers />
+                          <FiUsers className="text-purple-500" />
                           {ml("Customers")}
                           <FiChevronRight
                             className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -3041,7 +3040,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             : setSidebarExpanded(true);
                         }}
                       >
-                        <FiBarChart2 />
+                        <FiBarChart2 className="text-rose-600" />
                         {ml("Analytics")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
@@ -3095,7 +3094,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                       'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                       }`}
                   >
-                    <FiUser />
+                    <FiUser className="text-sky-600" />
                     {ml("Customer Dashboard")}
                   </NavLink>
                 </li>
@@ -3111,7 +3110,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                     'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                     }`}
                 >
-                  <FiHelpCircle />
+                  <FiHelpCircle className="text-amber-600" />
                   {ml("Help")}
                 </NavLink>
               </li>
