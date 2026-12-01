@@ -263,7 +263,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Settled Booking List', path: routes.hotel_settled_bookings, group: 'Hotel', keywords: ['settled', 'paid', 'closed bill', 'checked out'], permissions: ['hotel.booking.view'] },
   { title: 'Hotel Calendar', path: routes.hotel_calendar, group: 'Hotel', keywords: ['tape chart', 'room availability'], permissions: ['hotel.calendar.view'] },
   { title: 'Housekeeping', path: routes.hotel_housekeeping, group: 'Hotel', permissions: ['hotel.housekeeping.view'] },
-  { title: 'Amenity Issue & Stock', path: routes.hotel_amenity_issue, group: 'Hotel', permissions: ['hotel.amenity.issue.view'] },
+  { title: 'Amenity Issue', path: routes.hotel_amenity_issue, group: 'Hotel', permissions: ['hotel.amenity.issue.view'] },
   { title: 'Hotel Payment Entry', path: routes.hotel_payment_entry, group: 'Transaction', permissions: ['payment.entry.create'], when: 'unifiedPayment' },
   { title: 'Hotel Received Entry', path: routes.hotel_received_entry, group: 'Transaction', permissions: ['received.entry.create'], when: 'unifiedReceived' },
   { title: 'Hotel Reports', path: routes.hotel_reports, group: 'Hotel', permissions: ['hotel.report.view'] },

@@ -60,7 +60,7 @@ const AmenityIssue = () => {
 
   return (
     <div>
-      <HelmetTitle title="Amenity Issue & Stock" />
+      <HelmetTitle title="Amenity Issue" />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className={TAB_BAR.replace('mb-3 ', '')}>

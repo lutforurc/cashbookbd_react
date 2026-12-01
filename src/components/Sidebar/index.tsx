@@ -153,7 +153,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'hotel_hall_bookings', title: "Hall Booking" },
     { id: 'hotel_calendar', title: "Calendar" },
     { id: 'hotel_housekeeping', title: "Housekeeping" },
-    { id: 'hotel_amenity_issue', title: "Amenity Issue & Stock" },
+    { id: 'hotel_amenity_issue', title: "Amenity Issue" },
     { id: 'hotel_reports', title: "Reports" },
     { id: 'hotel_booking_due', title: "Booking-wise Due" },
     { id: 'hotel_setup', title: "Rooms & Seats Setup" },
@@ -2342,7 +2342,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           {hasPermission(permissions, 'hotel.amenity.issue.view') && (
                           <li style={subSlot('hotel', 'hotel_amenity_issue')}>
                             <NavLink to={routes.hotel_amenity_issue} className={subMenuLinkClass}>
-                              {ml("Amenity Issue & Stock")}
+                              {ml("Amenity Issue")}
                             </NavLink>
                           </li>
                           )}
