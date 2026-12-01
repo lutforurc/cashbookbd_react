@@ -81,6 +81,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/hrms/salary-structures/edit/:id': 'salary-structure-form',
   '/hrms/salary-sheet': 'salary-sheet',
   '/hrms/salary-sheet/update': 'salary-sheet',
+  '/hrms/salary-department-cost': 'salary-department-cost',
   '/hrms/festival-bonus': 'festival-bonus',
   '/hrms/festival-bonus/update': 'festival-bonus',
   '/hrms/festival-bonus/generate': 'festival-bonus-generate',

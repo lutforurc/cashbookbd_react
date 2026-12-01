@@ -55,6 +55,8 @@
     "salaryEngineHint": "চালু থাকলে Salary Generate প্রত্যেক কর্মচারীকে তাঁর salary revision থেকে বেতন দেয়, প্রতিটা পে-হেডে (Basic, Mobile Bill, Lunch Bill...) একটা কলাম। বন্ধ থাকলে পুরনো নির্দিষ্ট শিট। সাথে সাথেই সেভ হয়; বন্ধ করলেই আগের মতো।",
     "wageSplitLabel": "মোট বেতন ভাগ করবেন?",
     "wageSplitHint": "চালু থাকলে কর্মচারীর বেতনে একটি মোট বেতন দিলে তা ভাগ হয়: নির্দিষ্ট ভাতাগুলো বাদ যায়, বাকিটা ভাজক দিয়ে ভাগ করে মূল বেতন, আর মূলের নির্দিষ্ট অংশ বাড়ি ভাড়া। Update চাপলে সেভ হয়।",
+    "overtimeWithSalaryLabel": "ওভারটাইম মাসিক বেতনের সঙ্গে?",
+    "overtimeWithSalaryHint": "চালু থাকলে ওভারটাইম মাসিক বেতন শিটেই আলাদা কলামে দেওয়া হয়, আর এই শাখায় আলাদা Overtime Salary শিট বন্ধ থাকে। বন্ধ থাকলে ওভারটাইম আগের মতো আলাদা শিটে। শুধু Salary from Pay Heads চালু থাকলে কাজ করে। Update চাপলে সেভ হয়।",
     "wageSplitFood": "খাদ্য ভাতা",
     "wageSplitMedical": "চিকিৎসা ভাতা",
     "wageSplitTransport": "যাতায়াত ভাতা",
@@ -69,6 +71,15 @@
     "no": "না"
   },
   "reportLabel": {
+    "Department Total": "বিভাগের মোট",
+    "No Department": "বিভাগ নেই",
+    "Department Summary": "বিভাগভিত্তিক সারাংশ",
+    "Total Cost": "মোট খরচ",
+    "Overtime": "ওভারটাইম",
+    "Group by Department": "বিভাগ অনুযায়ী",
+    "Department Salary Cost": "বিভাগভিত্তিক বেতন খরচ",
+    "Please select a month.": "মাস নির্বাচন করুন।",
+    "Department": "বিভাগ",
     "Balance Sheet": "ব্যালেন্স শিট",
     "Profit & Loss Account": "লাভ-ক্ষতি হিসাব",
     "Business Summary": "ব্যবসার সারসংক্ষেপ",
@@ -404,6 +415,7 @@
     "Help": "সহায়তা"
   },
   "tabLabel": {
+    "Department Salary Cost": "বিভাগভিত্তিক বেতন খরচ",
     "Bookings": "বুকিং",
     "Settled Booking List": "পরিশোধিত বুকিং তালিকা",
     "Daily": "দৈনিক",
@@ -583,6 +595,9 @@
     "In Reasons": "আগমন কারণ"
   },
   "uiLabel": {
+    "OT rate per hour": "ঘণ্টায় OT রেট",
+    "OT Hours": "ওটি ঘণ্টা",
+    "Department Salary Cost": "বিভাগভিত্তিক বেতন খরচ",
     "Salary Sheet (Bangla)": "বেতন শিট (বাংলা)",
     "Employee line": "কর্মচারীর লাইন",
     "Name and Designation": "নাম এবং পদবী",
@@ -3218,6 +3233,13 @@
     "Every project": "প্রতিটি প্রকল্প",
     "All projects": "সব প্রকল্প",
     "All Projects": "সব প্রকল্প",
+    "All Department": "সব বিভাগ",
+    "Department Head": "বিভাগের প্রধান",
+    "Search employee": "কর্মচারী খুঁজুন",
+    "selected": "নির্বাচিত",
+    "Please select at least one employee.": "অন্তত একজন কর্মচারী নির্বাচন করুন।",
+    "No Department": "বিভাগ নেই",
+    "Set Department": "বিভাগ দিন",
     "All Buildings": "সব ভবন",
     "All Locations": "সব স্থান",
     "All Products": "সব পণ্য",

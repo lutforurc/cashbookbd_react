@@ -158,6 +158,7 @@ import HrmDesignations from './components/modules/hrms/designation/HrmDesignatio
 import AddHrmDesignation from './components/modules/hrms/designation/AddHrmDesignation';
 import SalarySheetGenerate from './components/modules/hrms/salary/SalarySheetGenerate';
 import SalarySheet from './components/modules/hrms/salary/SalarySheet';
+import DepartmentSalaryCost from './components/modules/hrms/salary/DepartmentSalaryCost';
 import SalarySheetUpdate from './components/modules/hrms/salary/SalarySheetUpdate';
 import FestivalBonusGenerate from './components/modules/hrms/bonus/FestivalBonusGenerate';
 import FestivalBonus from './components/modules/hrms/bonus/FestivalBonus';
@@ -1882,6 +1883,7 @@ function App() {
             <Route element={<RouteTabs tabs={SALARY_REPORT_TABS} />}>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['salary.sheet.view']} loading={permissionsLoading} />}>
                 <Route path={routes.hrms_salary_sheet_list} element={<SalarySheet user={me} />} />
+                <Route path={routes.hrms_salary_department_cost} element={<DepartmentSalaryCost user={me} />} />
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['festival.bonus.view']} loading={permissionsLoading} />}>
                 <Route path={routes.hrms_festival_bonus_list} element={<FestivalBonus user={me} />} />

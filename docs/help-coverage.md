@@ -152,6 +152,7 @@
 | hrms_festival_bonus_update | HRM → Bonus → Bonus Reports → Update | `/hrms/festival-bonus/update` | `festival-bonus` | done |
 | hrms_salary_sheet_list | HRM → Salary → Salary Sheet | `/hrms/salary-sheet` | `salary-sheet` | done |
 | hrms_salary_sheet_update | HRM → Salary → Salary Sheet → Update | `/hrms/salary-sheet/update` | `salary-sheet` | done |
+| hrms_salary_department_cost | HRM → Salary Reports → Department Salary Cost | `/hrms/salary-department-cost` | `salary-department-cost` | done |
 | hrms_salary_generate | HRM → Salary → Salary Generate | `/hrms/salary/salary-generate` | `salary-generate` | done |
 | branch_received | Inventory → Branch Receive | `/inventory/branch-received` | `branch-receive` | done |
 | branch_transfer | Inventory → Branch Issue | `/inventory/branch-transfer` | `branch-issue` | done |

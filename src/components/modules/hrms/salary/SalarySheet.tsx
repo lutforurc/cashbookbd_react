@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -36,6 +36,7 @@ import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
 import { toSalarySheetDocumentData } from './salarySheetDocumentData';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { DepartmentSummary, groupByDepartment, hasDepartments } from './departmentGroups';
 
 const getSalaryHistory = (history?: string | Record<string, any>) => {
   if (!history) return {};
@@ -76,8 +77,11 @@ const SalarySheet = ({ user }: any) => {
   useLocalDigits(digitsRef, languageCode !== 'en');
 
   const [perPage, setPerPage] = useState<number>(0);
+  // Print the monthly sheet department by department, with a summary page.
+  const [groupByDept, setGroupByDept] = useState(false);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [tableData, setTableData] = useState<any[]>([]);
+  const printGrouped = groupByDept && hasDepartments(Array.isArray(tableData) ? tableData : []);
   const [meta, setMeta] = useState<any[]>([]);
   const [dropdownData, setDropdownData] = useState<any[]>([]);
   const [branchId, setBranchId] = useState<string | number>(user?.branch_id ?? "");
@@ -142,7 +146,7 @@ const SalarySheet = ({ user }: any) => {
 
   // The branch's own layout from Settings -> Paper Layout -> Salary Sheet, when
   // one is saved; otherwise the sheet's own paper, exactly as before.
-  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; docs: { section?: string; data: DocumentData }[] } | null>(null);
   const designDocRef = useRef<HTMLDivElement>(null);
   const printDesignDoc = useReactToPrint({
     contentRef: designDocRef,
@@ -182,19 +186,23 @@ const SalarySheet = ({ user }: any) => {
       }
 
       const template = normalizeTemplate(layout, 'salary_sheet');
+      // The layout's own Print language wins; otherwise the screen's.
+      const local = template.language === 'local' || languageCode !== 'en';
+      const docOf = (rows: any[]) => ({
+        ...toSalarySheetDocumentData({
+          rows,
+          local,
+          branchName: selectedBranch?.name,
+          vrNo: salary?.salarySheet?.vr_no,
+          vrDate: salary?.salarySheet?.vr_date,
+        }),
+        branch: selectedBranch,
+      });
       setDesignDoc({
         template: { ...template, rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
-        data: {
-          ...toSalarySheetDocumentData({
-            rows: tableData,
-            // The layout's own Print language wins; otherwise the screen's.
-            local: template.language === 'local' || languageCode !== 'en',
-            branchName: selectedBranch?.name,
-            vrNo: salary?.salarySheet?.vr_no,
-            vrDate: salary?.salarySheet?.vr_date,
-          }),
-          branch: selectedBranch,
-        },
+        docs: printGrouped
+          ? groupByDepartment(tableData, local).map((g) => ({ section: g.name, data: docOf(g.rows) }))
+          : [{ data: docOf(tableData) }],
       });
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -535,6 +543,10 @@ const SalarySheet = ({ user }: any) => {
         </div>
 
         <div className="flex">
+          <label className="mr-2 flex items-center gap-1 whitespace-nowrap text-sm">
+            <input type="checkbox" checked={groupByDept} onChange={(e) => setGroupByDept(e.target.checked)} />
+            {rl('Group by Department')}
+          </label>
           <div className="mr-2">
             <PrintRowsInput
  id="perPage"
@@ -565,7 +577,18 @@ const SalarySheet = ({ user }: any) => {
 
         {/* === Hidden Print Component === */}
         <div className="hidden">
-          {designDoc ? <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} /> : null}
+          {designDoc ? (
+            <div ref={designDocRef}>
+              {designDoc.docs.map((doc, index) => (
+                <React.Fragment key={index}>
+                  {doc.section ? <h3 className="text-center font-bold">{rl('Department')}: {doc.section}</h3> : null}
+                  <DocumentPrint template={designDoc.template} data={doc.data} />
+                  <div style={{ pageBreakAfter: "always" }} />
+                </React.Fragment>
+              ))}
+              {printGrouped ? <DepartmentSummary groups={groupByDepartment(tableData, languageCode !== 'en')} fontSize={fontSize} /> : null}
+            </div>
+          ) : null}
           {printSalarySheetType === "overtime" ? (
             <OvertimeSalarySheetPrint
               ref={printRef}
@@ -578,6 +601,27 @@ const SalarySheet = ({ user }: any) => {
               vr_no={salary?.salarySheet?.vr_no}
               vr_date={salary?.salarySheet?.vr_date}
             />
+          ) : printGrouped ? (
+            <div ref={printRef}>
+              {groupByDepartment(tableData, languageCode !== 'en').map((group) => (
+                <React.Fragment key={group.key || 'none'}>
+                  <SalarySheetPrint
+                    rows={group.rows}
+                    meta={meta}
+                    rowsPerPage={perPage}
+                    fontSize={fontSize}
+                    branchName={selectedBranch?.name}
+                    printBranch={selectedBranch}
+                    vr_no={salary?.salarySheet?.vr_no}
+                    vr_date={salary?.salarySheet?.vr_date}
+                    section={group.name}
+                    totalLabel="Department Total"
+                  />
+                  <div style={{ pageBreakAfter: "always" }} />
+                </React.Fragment>
+              ))}
+              <DepartmentSummary groups={groupByDepartment(tableData, languageCode !== 'en')} fontSize={fontSize} />
+            </div>
           ) : (
             <SalarySheetPrint
               ref={printRef}

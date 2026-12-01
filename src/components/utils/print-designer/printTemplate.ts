@@ -2101,6 +2101,8 @@ export const SALARY_SHEET_LINE_FIELDS: FieldDef[] = [
   { key: 'lunch_bill', name: 'Lunch Bill', group: 'line', numeric: true, format: 'money' },
   { key: 'mobile_bill', name: 'Mobile Bill', group: 'line', numeric: true, format: 'money' },
   { key: 'attendance_bonus', name: 'Attendance Bonus', group: 'line', numeric: true, format: 'money' },
+  { key: 'ot_hours', name: 'OT Hours', group: 'line', numeric: true },
+  { key: 'ot_rate', name: 'OT Rate', group: 'line', numeric: true, format: 'money' },
   { key: 'overtime', name: 'Overtime', group: 'line', numeric: true, format: 'money' },
   { key: 'gross', name: 'Total Salary', group: 'line', numeric: true, format: 'money' },
   { key: 'loan_deduction', name: 'Loan Deduction', group: 'line', numeric: true, format: 'money' },

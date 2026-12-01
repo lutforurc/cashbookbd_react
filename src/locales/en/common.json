@@ -55,6 +55,8 @@
     "salaryEngineHint": "On, Salary Generate pays each employee from their salary revision, one column per pay head (Basic, Mobile Bill, Lunch Bill...). Off, the old fixed sheet. Saved at once; switch it off to go back.",
     "wageSplitLabel": "Split Gross Salary?",
     "wageSplitHint": "On, an employee's salary takes one gross wage and splits it: the fixed allowances come off, Basic is the rest divided by the divisor, House Rent is a share of Basic. Saved with Update.",
+    "overtimeWithSalaryLabel": "Overtime with Monthly Salary?",
+    "overtimeWithSalaryHint": "On, overtime is paid on the monthly salary sheet as its own column and the separate Overtime Salary sheet is closed for this branch. Off, overtime keeps its own sheet. Works only with Salary from Pay Heads. Saved with Update.",
     "wageSplitFood": "Food Allowance",
     "wageSplitMedical": "Medical Allowance",
     "wageSplitTransport": "Transport Allowance",
@@ -69,6 +71,15 @@
     "no": "No"
   },
   "reportLabel": {
+    "Department Total": "Department Total",
+    "No Department": "No Department",
+    "Department Summary": "Department Summary",
+    "Total Cost": "Total Cost",
+    "Overtime": "Overtime",
+    "Group by Department": "Group by Department",
+    "Department Salary Cost": "Department Salary Cost",
+    "Please select a month.": "Please select a month.",
+    "Department": "Department",
     "Balance Sheet": "Balance Sheet",
     "Profit & Loss Account": "Profit & Loss Account",
     "Business Summary": "Business Summary",
@@ -404,6 +415,7 @@
     "Help": "Help"
   },
   "tabLabel": {
+    "Department Salary Cost": "Department Salary Cost",
     "Bookings": "Bookings",
     "Settled Booking List": "Settled Booking List",
     "Daily": "Daily",
@@ -583,6 +595,9 @@
     "In Reasons": "In Reasons"
   },
   "uiLabel": {
+    "OT rate per hour": "OT rate per hour",
+    "OT Hours": "OT Hours",
+    "Department Salary Cost": "Department Salary Cost",
     "Salary Sheet (Bangla)": "Salary Sheet (Bangla)",
     "Employee line": "Employee line",
     "Name and Designation": "Name and Designation",
@@ -3218,6 +3233,13 @@
     "Every project": "Every project",
     "All projects": "All projects",
     "All Projects": "All Projects",
+    "All Department": "All Department",
+    "Department Head": "Department Head",
+    "Search employee": "Search employee",
+    "selected": "selected",
+    "Please select at least one employee.": "Please select at least one employee.",
+    "No Department": "No Department",
+    "Set Department": "Set Department",
     "All Buildings": "All Buildings",
     "All Locations": "All Locations",
     "All Products": "All Products",

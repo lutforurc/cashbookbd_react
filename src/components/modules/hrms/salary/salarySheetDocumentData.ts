@@ -69,6 +69,9 @@ export const toSalarySheetDocumentData = ({
         num(h.day_counts?.paid_leave) + num(h.day_counts?.unpaid_leave) ||
         Object.values(h.day_counts?.leave_by_type || {}).reduce((sum: number, n: any) => sum + num(n), 0),
       holiday_days: num(h.day_counts?.weekly_holiday) + num(h.day_counts?.holiday),
+      // Overtime worked and its hourly rate, frozen with the sheet.
+      ot_hours: Math.round((num(h.overtime_minutes ?? row?.overtime_minutes) / 60) * 100) / 100,
+      ot_rate: num(h.ot_rate ?? row?.ot_rate),
       basic: heads.basic ?? num(row?.basic_salary),
       gross: num(row?.gross ?? row?.gross_salary),
       loan_deduction: num(row?.loan_deduction),

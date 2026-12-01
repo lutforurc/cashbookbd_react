@@ -136,6 +136,7 @@
         "attendance-audit",
         "salary-generate",
         "salary-sheet",
+        "salary-department-cost",
         "festival-bonus",
         "festival-bonus-generate"
       ]

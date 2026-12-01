@@ -11,6 +11,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import i18n from '../../../../i18n';
 import {
   clearSalaryStructureEditData,
   editSalaryStructure,
@@ -407,6 +408,7 @@ const SalaryStructureForm = () => {
                           <div className="text-xs text-[rgb(var(--c-text-muted))]">
                             {line.code}
                             {line.component_type === 'deduction' ? ' · deduction' : ''}
+                            {line.code === 'overtime' ? ` · ${i18n.t('uiLabel.OT rate per hour')}` : ''}
                           </div>
                         </td>
                         <td className="w-32 px-2 py-2">

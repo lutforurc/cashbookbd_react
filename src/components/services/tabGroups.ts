@@ -41,6 +41,7 @@ export const SALARY_SETUP_TABS: RouteTab[] = [
 export const SALARY_REPORT_TABS: RouteTab[] = [
   { label: 'Salary Reports', path: routes.hrms_salary_sheet_list, permission: 'salary.sheet.view', forms: true },
   { label: 'Bonus Reports', path: routes.hrms_festival_bonus_list, permission: 'festival.bonus.view' },
+  { label: 'Department Salary Cost', path: routes.hrms_salary_department_cost, permission: 'salary.sheet.view' },
   { label: 'Salary Mismatch', path: routes.hrm_mismatch_payment, permission: 'hrm.mismatch.payment.view' },
 ];
 

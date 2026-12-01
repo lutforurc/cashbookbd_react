@@ -464,6 +464,7 @@ const ROUTES = {
   hrms_attendance_unmatched: '/hrms/attendance/unmatched-punches',
   
   hrms_salary_sheet_list: '/hrms/salary-sheet',
+  hrms_salary_department_cost: '/hrms/salary-department-cost',
   hrms_salary_generate: '/hrms/salary/salary-generate',
   hrms_salary_sheet_update: '/hrms/salary-sheet/update',
   hrms_festival_bonus_generate: '/hrms/festival-bonus/generate',

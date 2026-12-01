@@ -52,6 +52,13 @@ const FestivalBonusGenerate = ({ user }: any) => {
   const [bonusPercent, setBonusPercent] = useState<string>("50");
   const [designationLevel, setDesignationLevel] = useState<any[]>([]);
   const [selectedLevels, setSelectedLevels] = useState<any[]>([]);
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const departmentOptions = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employeeSettings?.employeeSettings?.data?.data?.departments)
+      ? employeeSettings.employeeSettings.data.data.departments
+      : []),
+  ];
   const [dropdownData, setDropdownData] = useState<any[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
@@ -125,6 +132,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           month_id: monthId,
           bonus_title: resolvedBonusTitle,
           level_ids: selectedLevels.map((item: any) => item.value),
+          department_id: departmentId,
         })
       ).unwrap();
 
@@ -209,6 +217,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           bonus_title: resolvedBonusTitle,
           bonus_percent: resolvedPercent,
           level_ids: selectedLevels.map((item: any) => item.value),
+          department_id: departmentId,
           employees: payloadEmployees,
         })
       ).unwrap();
@@ -360,7 +369,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
         </div>
 
         <div className="border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm sm:p-5 dark:bg-slate-800">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
             <div className="rounded-sm border-[rgb(var(--c-border))]">
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Branch</label>
               <BranchDropdown
@@ -396,6 +405,15 @@ const FestivalBonusGenerate = ({ user }: any) => {
                 data={bonusTitleOptions}
               />
             </div>
+            <DropdownCommon
+              id="department_id"
+              name="department_id"
+              label="Department"
+              value={departmentId}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              className="bg-transparent"
+              data={departmentOptions}
+            />
             <div className="rounded-sm border-[rgb(var(--c-border))]">
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Designation Level</label>
               <MultiSelectDropdown

@@ -8,6 +8,7 @@ import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
+import { fetchEmployeeSettings } from '../employee/employeeSlice';
 import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
@@ -204,6 +205,13 @@ const AttendanceEntries = ({ user }: any) => {
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
+  const employeeSettings = useSelector((state: any) => state.employees?.employeeSettings);
+  // The list can be narrowed to one department; '' keeps everyone.
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const departmentOptions = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employeeSettings?.data?.data?.departments) ? employeeSettings.data.data.departments : []),
+  ];
   const branches = branchDdlData?.protectedData?.data || [];
   const shifts = Array.isArray(attendance.shifts) ? attendance.shifts : [];
   const entries = Array.isArray(attendance.entries) ? attendance.entries : [];
@@ -240,6 +248,7 @@ const AttendanceEntries = ({ user }: any) => {
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchAttendanceShifts());
+    dispatch(fetchEmployeeSettings());
   }, [dispatch]);
 
   useEffect(() => {
@@ -412,6 +421,7 @@ const AttendanceEntries = ({ user }: any) => {
     setPendingRows({});
     dispatch(fetchAttendanceEntries({
       ...params,
+      department_id: params.department_id ?? departmentId,
       employment_type: params.employment_type || form.employment_type,
       ...attendanceShiftFilterParams(params.shift_id, shifts),
     }));
@@ -703,6 +713,7 @@ const AttendanceEntries = ({ user }: any) => {
       const loadDayEntries = (day: string) =>
         dispatch(fetchAttendanceEntries({
           branch_id: form.branch_id,
+          department_id: departmentId,
           employment_type: form.employment_type,
           ...attendanceShiftFilterParams(form.shift_id, shifts),
           date_from: day,
@@ -1303,6 +1314,19 @@ const AttendanceEntries = ({ user }: any) => {
             <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Attendance List</h3>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="w-48">
+              <DropdownCommon
+                id="list_department_id"
+                name="list_department_id"
+                value={departmentId}
+                data={departmentOptions}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                  setDepartmentId(e.target.value);
+                  loadEntries({ ...filters, department_id: e.target.value });
+                }}
+                className="bg-transparent"
+              />
+            </div>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
               {displayEntries.length} entries
             </span>
