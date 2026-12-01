@@ -3,6 +3,7 @@
 **তারিখ:** ১৪ নভেম্বর ২০২৬
 **অবস্থা:** খসড়া — কোড শুরুর আগে সিদ্ধান্ত প্রয়োজন (§৯)
 **রিপো:** React (`cashbookbd_react`) — এখানে ব্যাকএন্ড নেই; API আলাদা Laravel রিপোতে
+**বিল্ড প্লান:** [2026-12-01-import-module-build-plan.md](../plans/2026-12-01-import-module-build-plan.md) — কোন Phase-এ কোন ফাইল, endpoint ও যাচাই
 
 ---
 
