@@ -1665,20 +1665,24 @@ const TradingCombinedEntry = () => {
                       {thousandSeparator(rowSalesTotal)}
                     </td>
                     <td className="px-2 py-2 text-center font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                      <Button
-                        onClick={() => handleEdit(row)}
-                        className="text-blue-500 text-center"
-                        type="button"
-                      >
-                        <FiEdit2 className="cursor-pointer text-center" />
-                      </Button>
-                      <Button
-                        onClick={() => handleDelete(row.id)}
-                        className="text-red-500 text-center text-xl"
-                        type="button"
-                      >
-                        <FiTrash2 className="cursor-pointer text-center" />
-                      </Button>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          onClick={() => handleEdit(row)}
+                          className="px-1.5 text-blue-500"
+                          type="button"
+                          title="Edit"
+                        >
+                          <FiEdit2 className="h-6 w-6" />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(row.id)}
+                          className="px-1.5 text-red-500"
+                          type="button"
+                          title="Delete"
+                        >
+                          <FiTrash2 className="h-6 w-6" />
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 );
