@@ -1,8 +1,8 @@
 # কর্মচারী এন্ট্রি → হাজিরা → বেতন (হাতে-কলমে)
 
-**তারিখ:** ২৫ নভেম্বর ২০২৬
+**তারিখ:** ২৫ নভেম্বর ২০২৬ (হালনাগাদ: ১ ডিসেম্বর ২০২৬)
 **কে পড়বেন:** HR, হিসাব বিভাগ ও নতুন ব্যবহারকারী
-**সম্পর্কিত:** `salary-components-user-guide.docx` (পূর্ণ নির্দেশিকা), `salary-components-how-it-works.md` (হিসাবের নিয়ম)
+**সম্পর্কিত:** `salary-components-user-guide.docx` (পূর্ণ নির্দেশিকা), `salary-overtime-setup-guide.docx` (বেতন ও ওভারটাইম সেটআপ, ছবিসহ), `salary-components-how-it-works.md` (হিসাবের নিয়ম)
 
 ---
 
@@ -141,7 +141,7 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 ### হাজিরা বোনাস (Attendance Bonus) — সব বা কিছুই না
 - মাসে একদিনও অনুপস্থিত, grace-এর পরে late, early out, half day, বেতন ছাড়া ছুটি, বা মাসের ১ তারিখের পরে যোগদান — বোনাস পুরোটা বাদ। বেতনসহ ছুটিতে বাদ যায় না। বাদ গেলে Generate-এ বোনাসের নিচে লাল লেখায় কারণ।
 - **অফিস-ঘোষিত হাফ ডে:** Attendance Setup → Holiday-তে ধরন **Declared Half Day (working day)**। সেদিন হাফ ডে হলে **পুরো দিনের বেতন**, বোনাসও কাটে না; দিনটা ছুটি নয়, কর্মদিবস।
-- Attendance Bonus খাতের হিসাবের ধরন **Fixed** হতে হবে।
+- Attendance Bonus খাতের হিসাবের ধরন **Fixed** হতে হবে। ⚠️ সিস্টেম নিজে খাতটা **Per day** হিসেবে বানায় — Salary Components-এ খুলে একবার Fixed করে নিন। (বোনাসের অঙ্ক তাতে বদলায় না, কিন্তু Per day থাকলে Monthly Gross-এ যোগ হয় না আর ফর্মে "এক দিনের রেট" দেখায়।)
 - একই মাসের বেতন আবার Generate করলে আগের run-টাই আবার ব্যবহার হয় (আগে "Something went wrong" আসত)।
 
 ---
@@ -150,12 +150,14 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 
 1. Branch Settings-এ Payroll টগল ঠিক করুন (পে-হেড হিসাব চাইলে চালু)।
 2. Designation / Department তৈরি করুন।
-3. Salary Components-এ দরকারি খাত (per-day হলে রেট সহ)।
+3. Salary Components-এ দরকারি খাত (per-day হলে রেট সহ); Attendance Bonus থাকলে ধরন **Fixed**।
 4. একটি Structure বানান (অন্তত Basic)।
-5. Employee-র তিন ধাপ পূরণ — Payable, হাজিরা খাতায় দেখান, Serial নিশ্চিত করুন।
-6. চলতি মাসের attendance পুরোটা এন্ট্রি করুন।
-7. Edit → খাত প্যানেল → Revision → Save।
-8. Salary Generate → যাচাই → Generate → Salary Sheet।
+5. Grade ব্যবহার করলে: Grade ফর্মে Structure বেছে **Apply to employees**।
+6. Employee-র তিন ধাপ পূরণ — Payable, হাজিরা খাতায় দেখান, Serial নিশ্চিত করুন।
+7. চলতি মাসের attendance পুরোটা এন্ট্রি করুন।
+8. Edit → খাত প্যানেল → Revision → Save (Grade থেকে এলে শুধু মিলিয়ে দেখুন)।
+9. নিজের নকশায় প্রিন্ট চাইলে: Settings → Paper Layout → বেতন শিট → Save।
+10. Salary Generate → যাচাই → Generate → Salary Sheet।
 
 ---
 

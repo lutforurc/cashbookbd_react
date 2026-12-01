@@ -1,7 +1,7 @@
 # Flexible Salary Components — পুরো সিস্টেম কীভাবে কাজ করে
 
 **Date:** 2026-11-23
-**অবস্থা:** Phase 1 (ভিত্তি) backend-এ লেখা ও local database `nibirnirman`-এ যাচাই করা। নতুন screen ও নতুন Salary Generate এখনো তৈরি হয়নি।
+**অবস্থা (হালনাগাদ ২০২৬-১২-০১):** Phase 1 শেষ — schema, seed, backfill, dual-write, আর Components / Structures / Employee Salary স্ক্রিন। Phase 2-এর বড় অংশও চালু — `SalaryCalculator`, `PayrollEngine` (শাখাভিত্তিক সুইচ), `PayrollController` দিয়ে Generate, আর `payroll:shadow`। যা বাকি তা §14-এ। নিচের §1–§13 মূলত ২০২৬-১১-২৩-এর লেখা; যেখানে অবস্থা বদলেছে সেখানে চিহ্ন হালনাগাদ করা হয়েছে।
 **Design:** [`salary-management-flexible-components.md`](./salary-management-flexible-components.md) · **Reference DDL:** [`salary-components-schema.sql`](./salary-components-schema.sql)
 
 এই ডকুমেন্টে আলাদা করে দেখানো আছে কোনটা **এখন চালু (✅)** আর কোনটা **পরিকল্পিত (🕓)**।
@@ -33,8 +33,11 @@
 | `app/Console/Commands/AddUnitTypeToBuildingUnits.php` → `runSalaryComponentSchema()` | ✅ পুরোনো site-এ patch দিয়ে service চালায় ও ফল দেখায় |
 | ঐ command-এর `syncPermissions()` ও `handle()` | ✅ তিনটি permission তৈরি ও role-কে দেওয়া |
 | `database/migrations/2026_11_23_000001_create_hrm_salary_components_tables.php` | ✅ নতুন install-এ একই service চালায় |
-| `SalaryCalculator` service, Preview/Generate API | 🕓 Phase 2 |
-| Salary Components / Structures screen, Employee Salary tab | 🕓 Phase 1-এর UI অংশ |
+| `app/Services/Hrms/SalaryCalculator.php`, `PayrollEngine.php` | ✅ হিসাব; Preview ও Generate দুটোই এটা ডাকে |
+| `app/Http/Controllers/Hrms/PayrollController.php` | ✅ নতুন ইঞ্জিনে Generate (run, সারি, খাতের লাইন, voucher) |
+| `app/Services/Hrms/SalaryRevisionService.php` | ✅ revision তৈরি, Grade → Structure, কর্মী সেভে dual-write (`syncFromEmployee`) |
+| `app/Console/Commands/PayrollShadowRun.php` (`payroll:shadow`) | ✅ পুরোনো শিট নতুন হিসাবে আবার দাম ধরে মেলায় |
+| Salary Components / Structures screen, Employee Salary tab | ✅ তৈরি |
 
 **এক definition, দুই রাস্তা:** patch আর migration দুটোই `SalaryComponentSchema::run()` ডাকে। তাই পুরোনো site আর নতুন install-এ table-এর গঠন কখনো আলাদা হবে না।
 
@@ -140,6 +143,8 @@ erDiagram
 
 সবগুলোর `is_taxable = 0`, `expense_ledger_id = NULL` (মানে default salary ledger)।
 
+⚠️ **`attendance_bonus` এখনো `per_day` হিসেবে seed হয়** (`SalaryComponentSchema.php`), অথচ মালিকের নিয়মে বোনাস "সব বা কিছুই না" এবং খাতের ধরন **Fixed** হওয়ার কথা (§15)। টাকার হিসাবে ভুল হয় না — `SalaryCalculator` এই খাতের ধরন না দেখে revision-এর পুরো অঙ্ক দেয় বা ০ করে। কিন্তু per_day থাকলে খাতটা Monthly Gross-এ যোগ হয় না আর ফর্মে "এক দিনের রেট" হিসেবে দেখায়। seed ঠিক করা ও আগের কোম্পানির খাত Fixed করা বাকি (§14)।
+
 **Default Salary Structure:** শুধু `basic` + `mobile_bill`। বাকি খাতগুলো "পাওয়া যায়", কিন্তু কাউকে দেওয়া হয়নি।
 
 ---
@@ -189,7 +194,7 @@ period_ym CHAR(6) AS (CONCAT(RIGHT(payment_month,4), LEFT(payment_month,2))) STO
 
 ---
 
-## 9. বেতন কীভাবে হিসাব হবে (🕓 Phase 2 — `SalaryCalculator`)
+## 9. বেতন কীভাবে হিসাব হয় (✅ Phase 2 — `SalaryCalculator`)
 
 Phase 1 শুধু data তৈরি করে। Phase 2-এ একটি backend service হিসাব করবে; Preview ও Generate দুটোই এটা ডাকবে, তাই দুই জায়গায় formula আলাদা হবে না।
 
@@ -216,14 +221,14 @@ Phase 1 শুধু data তৈরি করে। Phase 2-এ একটি bac
 
 ---
 
-## 10. Generate করলে কী লেখা হবে (🕓 Phase 2)
+## 10. Generate করলে কী লেখা হয় (✅ Phase 2, voucher ছাড়া)
 
 একটি transaction-এ:
 
 1. `hrm_payroll_runs` — header, status `draft`।
 2. প্রতিটি employee-এর `hrm_salary_payments` row — **পুরোনো column-ও ভরা হবে** (Basic → `basic_salary`, Mobile → `others_allowance`, OT → `overtime_amount`...), সাথে `payroll_run_id`। তাই পুরোনো Sheet/Print/Report না বদলেও চলবে।
 3. প্রতিটি খাতের লাইন `hrm_salary_payment_components`-এ — নাম ও ledger freeze। পরে master-এ নাম বদলালেও পুরোনো payslip বদলাবে না।
-4. Salary voucher (`main_trx_id`) — খাতের `expense_ledger_id` থাকলে সেই ledger-এ, না থাকলে default ledger-এ। মোট debit = gross।
+4. Salary voucher (`main_trx_id`) — 🕓 **এখনো পুরোনো ইঞ্জিনের মতোই** (`PayrollController`: "Voucher, exactly as the old engine")। খাতের `expense_ledger_id` লাইনে freeze হয়, কিন্তু voucher-এ খাতভিত্তিক ledger ব্যবহার হয় না — সেটা বাকি (§14)।
 
 পুরোনো sheet-গুলোর লাইন backfill হয়নি; সেগুলো আগের column থেকেই পড়বে।
 
@@ -289,21 +294,24 @@ ORDER BY c.sort_order;
 | `N row(s) have a payment_month that is not mmyyyy` | পুরোনো ভুল data | Warning-এর query দিয়ে row খুঁজে হাতে ঠিক করুন |
 | `Could not add fk_hrm_salary_payment_components_payment` | `hrm_salary_payments.id`-এর type আলাদা বা MyISAM | Type/engine মিলিয়ে patch আবার চালান; table নিজে তৈরি হয়ে যায় |
 | `No DBA role exists here` | Role নেই | কিছু না; role তৈরি হলে পরের run দেবে |
-| Employee-এর বেতন বদলালেও revision পুরোনো | Dual-write এখনো লেখা হয়নি | নিচে "বাকি কাজ" দেখুন |
+| Employee-এর বেতন বদলালেও revision পুরোনো | এখন হওয়ার কথা নয় — কর্মী সেভে `SalaryRevisionService::syncFromEmployee()` revision লেখে | কর্মী আবার সেভ করুন; তাও না হলে salary component টেবিলগুলো আছে কি না (patch চলেছে কি না) আর `laravel.log` দেখুন |
 
 ---
 
-## 14. বাকি কাজ
+## 14. বাকি কাজ (২০২৬-১২-০১, কোড যাচাই করে)
 
-**Phase 1 (বাকি):**
-- Employee Create/Edit save-এ dual-write — পুরোনো column + নতুন revision। এটা না হওয়া পর্যন্ত backfill-এর পরের বেতন বদল revision-এ যায় না। (নতুন employee পরের patch run-এ backfill পায়।)
-- Salary Components screen + API (`salary.component.manage`)।
-- Salary Structures screen + API (`salary.structure.manage`)।
-- Employee Salary tab — revision তৈরি (`salary.revision.manage`)।
-- প্রতিটি নতুন screen-এর help topic `public/help/`-এ, তারপর `npm run help:check`।
-- Feature flag (branch-ভিত্তিক)।
+**হয়ে গেছে (আগে এই তালিকায় ছিল):** কর্মী সেভে dual-write · Salary Components / Structures স্ক্রিন ও API · Employee Salary ট্যাব · help topic (`npm run help:check` ঠিক) · শাখাভিত্তিক সুইচ (`PayrollEngine`) · `SalaryCalculator` · Preview/Generate · Paper Layout দিয়ে নিজের নকশার Salary Sheet প্রিন্ট · `payroll:shadow`।
 
-**Phase 2 থেকে:** `SalaryCalculator`, Preview/Generate API, dynamic Sheet/Print/Excel, ledger-wise voucher, পুরোনো-নতুন shadow run। বিস্তারিত design doc-এর §11-এ।
+**টেস্ট (API, ২০২৬-১২-০১):** SalaryComponent ৮/৮, SalaryStructure ৬/৬, SalaryRevisionService ৫/৫, PayrollEngineFlag ৭/৭ পাস। **SalaryRevision ৯-এর মধ্যে ১টা ব্যর্থ** (নিচে)।
+
+**এখনই করা যায়:**
+- **পুরোনো টেস্ট** — `SalaryRevisionTest::test_a_per_day_pay_head_is_refused_rather_than_paid_as_zero` ধরে নেয় per-day খাত দিলে revision নেওয়া হবে না ("not priced by the calculator yet")। এখন calculator per-day খাতের হিসাব করে, তাই সেভ সফল হয় (200)। কোডে ভুল নেই — টেস্টটা নতুন নিয়মে লিখতে হবে।
+- **Attendance Bonus-এর ধরন** — seed-এ `per_day` থেকে `fixed`, আর আগের কোম্পানিগুলোর `attendance_bonus` খাত একবার Fixed করার patch (§5-এর সতর্কতা)।
+- **টেস্টের মেমরি** — `php artisan test` ১২৮ MB-তে থেমে যায়; `phpunit.xml`-এ `memory_limit` বাড়াতে হবে।
+
+**Phase 2-এর যা বাকি:**
+- খাতভিত্তিক ledger-এ salary voucher (এখন পুরোনো ইঞ্জিনের মতো এক Salary A/C)।
+- Excel-এ খাতভিত্তিক কলাম — এখন পুরোনো column থেকেই আসে।
 
 ## 15. ২০২৬-১১-২৯/৩০-এ যোগ হলো
 
@@ -315,3 +323,4 @@ ORDER BY c.sort_order;
 - **আবার Generate:** `PayrollController::createRun()` একই শাখা-মাস-ধরনের run থাকলে সেটাই ব্যবহার করে (`uq_payroll_period`)।
 - **SQL:** `database/sql/2026_11_29_hrm_grades_structure.sql`, `…_salary_revision_cancelled.sql`, `…_holiday_type_half_day.sql`, `…_salary_structure_local_names.sql` — সবই `patch:add-unit-type`-এও আছে।
 - §14-এর Phase 1 স্ক্রিনগুলো (Components, Structures, Salary tab, engine switch) এর মধ্যে তৈরি হয়ে গেছে।
+- ⚠️ "Attendance Bonus খাতের ধরন Fixed" — এটা ব্যবহারকারীর জন্য নিয়ম; seed এখনো per_day বানায় (§5, §14)।
