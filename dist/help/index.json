@@ -136,6 +136,7 @@
         "attendance-audit",
         "salary-generate",
         "salary-sheet",
+        "salary-department-cost",
         "festival-bonus",
         "festival-bonus-generate"
       ]
@@ -184,6 +185,8 @@
         "branch-issue",
         "branch-receive",
         "material-issue",
+        "material-issue-product-wise-report",
+        "material-issue-summary-report",
         "branch-list"
       ]
     },
@@ -388,6 +391,9 @@
         "realestate-installment",
         "realestate-project-expense-income",
         "realestate-project-purchase-labour",
+        "realestate-unit-handover",
+        "realestate-fittings",
+        "realestate-buyer-dues",
         "realestate-project-cost-report",
         "realestate-project-income-report",
         "realestate-project-summary-report"
