@@ -302,10 +302,10 @@ ORDER BY c.sort_order;
 
 **হয়ে গেছে (আগে এই তালিকায় ছিল):** কর্মী সেভে dual-write · Salary Components / Structures স্ক্রিন ও API · Employee Salary ট্যাব · help topic (`npm run help:check` ঠিক) · শাখাভিত্তিক সুইচ (`PayrollEngine`) · `SalaryCalculator` · Preview/Generate · Paper Layout দিয়ে নিজের নকশার Salary Sheet প্রিন্ট · `payroll:shadow`।
 
-**টেস্ট (API, ২০২৬-১২-০১):** SalaryComponent ৮/৮, SalaryStructure ৬/৬, SalaryRevisionService ৫/৫, PayrollEngineFlag ৭/৭ পাস। **SalaryRevision ৯-এর মধ্যে ১টা ব্যর্থ** (নিচে)।
+**টেস্ট (API, ২০২৬-১২-০১):** পুরো `tests/Feature/Hrms` — ৭৯/৭৯ পাস (SalaryComponent, SalaryStructure, SalaryRevision, SalaryRevisionService, PayrollEngineFlag, AdmsAttendance, AttendancePermission)।
 
 **এখনই করা যায়:**
-- **পুরোনো টেস্ট** — `SalaryRevisionTest::test_a_per_day_pay_head_is_refused_rather_than_paid_as_zero` ধরে নেয় per-day খাত দিলে revision নেওয়া হবে না ("not priced by the calculator yet")। এখন calculator per-day খাতের হিসাব করে, তাই সেভ সফল হয় (200)। কোডে ভুল নেই — টেস্টটা নতুন নিয়মে লিখতে হবে।
+- ~~**পুরোনো টেস্ট**~~ — ✅ হয়ে গেছে: `SalaryRevisionTest`-এর per-day টেস্ট নতুন নিয়মে লেখা (`test_a_per_day_pay_head_is_saved_as_a_daily_rate_outside_the_gross`) — revision সেভ হয়, লাইন per_day থাকে, রেট gross-এ যোগ হয় না।
 - ~~**Attendance Bonus-এর ধরন**~~ — ✅ হয়ে গেছে (২০২৬-১২-০১): seed `fixed`, পুরোনো কোম্পানির জন্য patch, স্ক্রিনে Per day বন্ধ, টেস্টসহ।
 - ~~**টেস্টের মেমরি**~~ — ✅ হয়ে গেছে: `phpunit.xml`-এ `memory_limit` 1G, এখন সাধারণ `php artisan test` চলে।
 
