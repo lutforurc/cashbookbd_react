@@ -46,7 +46,9 @@ interface DropdownProps {
   defaultValue?: { value: any; label: any } | null;
   value?: { value: any; label: any } | null;
   onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
-  className?: string; 
+  className?: string;
+  /** The open list's z-index; raise it for a picker inside a SideDrawer (z-10000). */
+  menuZIndex?: number;
 }
 
 const getControlHeightFromClassName = (className?: string) => {
@@ -73,6 +75,7 @@ const ProductDropdown: React.FC<DropdownProps> = ({
   value,
   onKeyDown,
   className,
+  menuZIndex = 9999,
 }) => {
   const selectRef = useRef(null);
   // Read inside a key handler, where a state value would be a render behind.
@@ -310,7 +313,7 @@ const ProductDropdown: React.FC<DropdownProps> = ({
     }),
     menuPortal: (base) => ({
       ...base,
-      zIndex: 9999,
+      zIndex: menuZIndex,
     }),
     placeholder: (base) => ({
       ...base,

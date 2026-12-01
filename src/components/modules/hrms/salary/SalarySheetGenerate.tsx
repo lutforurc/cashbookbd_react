@@ -348,6 +348,7 @@ const SalarySheetGenerate = ({ user }: any) => {
    */
   const [rowToRemove, setRowToRemove] = useState<SalaryRow | null>(null);
   const [designationLevels, setDesignationLevels] = useState<any[]>([]);
+  const [departmentId, setDepartmentId] = useState<string>('');
   const [draggingRowId, setDraggingRowId] = useState<number | null>(null);
   const roundUpToNearestTen = (value: number) => Math.ceil(value / 10) * 10;
   /** Nearest, not up: 947 becomes 950 and 944 becomes 940. */
@@ -400,6 +401,14 @@ const SalarySheetGenerate = ({ user }: any) => {
     value: d.id,
     label: d.name,
   }));
+
+  // Departments come with the employee settings (empty before the patch).
+  const departmentOptions = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employeeSettings?.employeeSettings?.data?.data?.departments)
+      ? employeeSettings.employeeSettings.data.data.departments
+      : []),
+  ];
 
   const withSequence = (items: SalaryRow[]) =>
     items.map((item, index) => ({
@@ -475,6 +484,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         salaryView({
           branch_id: Number(branchId),
           level_ids: designationLevels.map((l: any) => l.value),
+          department_id: departmentId,
           month_id: monthId,
           salary_sheet_type: salarySheetType,
           ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : { overtime_eligible: 1 }),
@@ -1014,6 +1024,9 @@ const SalarySheetGenerate = ({ user }: any) => {
           salarySheetType={salarySheetType}
           branchDropdown={dropdownData}
           designationLevels={designationLevels}
+          departmentId={departmentId}
+          departmentOptions={departmentOptions}
+          onDepartmentChange={setDepartmentId}
           designationLevelOptions={designationLevelOptions}
           onBranchChange={(value) => setBranchId(value)}
           onMonthChange={handleOnMonthChange}
@@ -1049,6 +1062,17 @@ const SalarySheetGenerate = ({ user }: any) => {
             className="w-60 font-medium text-sm p-2 mr-2 "
             branchDdl={dropdownData}
           />
+
+          <div className="mr-2">
+            <DropdownCommon
+              id="department_id"
+              name="department_id"
+              value={departmentId}
+              data={departmentOptions}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              className="h-[2.3rem] min-w-40 bg-transparent"
+            />
+          </div>
 
           <div className="mr-2 w-full">
             <MultiSelectDropdown

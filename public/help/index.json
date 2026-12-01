@@ -136,6 +136,7 @@
         "attendance-audit",
         "salary-generate",
         "salary-sheet",
+        "salary-department-cost",
         "festival-bonus",
         "festival-bonus-generate"
       ]
@@ -391,6 +392,7 @@
         "realestate-project-expense-income",
         "realestate-project-purchase-labour",
         "realestate-unit-handover",
+        "realestate-fittings",
         "realestate-buyer-dues",
         "realestate-project-cost-report",
         "realestate-project-income-report",

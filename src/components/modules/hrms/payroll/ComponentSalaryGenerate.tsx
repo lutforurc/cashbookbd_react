@@ -40,6 +40,9 @@ interface ComponentSalaryGenerateProps {
   salarySheetType: string;
   branchDropdown: any[];
   designationLevels: any[];
+  departmentId: string;
+  departmentOptions: any[];
+  onDepartmentChange: (value: string) => void;
   designationLevelOptions: any[];
   onBranchChange: (value: string | number) => void;
   onMonthChange: (event: React.ChangeEvent<HTMLSelectElement>) => void;
@@ -62,6 +65,9 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
   salarySheetType,
   branchDropdown,
   designationLevels,
+  departmentId,
+  departmentOptions,
+  onDepartmentChange,
   designationLevelOptions,
   onBranchChange,
   onMonthChange,
@@ -192,6 +198,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
         fetchPayrollPreview({
           branch_id: Number(branchId),
           level_ids: designationLevels.map((level: any) => level.value),
+          department_id: departmentId,
           month_id: monthId,
           salary_sheet_type: salarySheetType,
         }),
@@ -242,6 +249,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
         generatePayroll({
           branch_id: Number(branchId),
           level_ids: designationLevels.map((level: any) => level.value),
+          department_id: departmentId,
           month_id: monthId,
           salary_sheet_type: salarySheetType,
           employee_ids: payableRows.map((row: any) => row.employee_id),
@@ -444,13 +452,24 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
           window's. Wide, they sit on one row with Salary Generate at the end;
           narrower, two to a row; narrow, one under another. */}
       <div className="@container mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-        <div className="grid grid-cols-1 items-end gap-2 @2xl:grid-cols-2 @6xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto]">
+        <div className="grid grid-cols-1 items-end gap-2 @2xl:grid-cols-2 @6xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto_auto]">
           <div className="min-w-0">
             <BranchDropdown
               defaultValue={branchId?.toString()}
               onChange={(event: any) => onBranchChange(event.target.value === '' ? '' : Number(event.target.value))}
               className="w-full p-2 text-sm font-medium"
               branchDdl={branchDropdown}
+            />
+          </div>
+
+          <div className="min-w-0">
+            <DropdownCommon
+              id="department_id"
+              name="department_id"
+              value={departmentId}
+              data={departmentOptions}
+              onChange={(event: React.ChangeEvent<HTMLSelectElement>) => onDepartmentChange(event.target.value)}
+              className="w-full bg-transparent"
             />
           </div>
 

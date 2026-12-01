@@ -896,6 +896,7 @@ const AddBranch = () => {
     block_below_cost_sale: true,
     // Payroll: how a gross wage splits into pay heads. Off until set.
     wage_split_enabled: false,
+    overtime_with_salary: false,
     wage_split_medical: '',
     wage_split_transport: '',
     wage_split_food: '',
@@ -1212,6 +1213,8 @@ const AddBranch = () => {
         need_demo_tutorial: toBooleanFlag(b.need_demo_tutorial),
         // An unsaved meta reads back as false; show a blank box, not "false".
         wage_split_enabled: toBooleanFlag(b.wage_split_enabled),
+        // Unsaved reads as off: overtime keeps its own sheet.
+        overtime_with_salary: String(b.overtime_with_salary ?? '') === '1',
         wage_split_medical: b.wage_split_medical ? String(b.wage_split_medical) : '',
         wage_split_transport: b.wage_split_transport ? String(b.wage_split_transport) : '',
         wage_split_food: b.wage_split_food ? String(b.wage_split_food) : '',
@@ -4070,6 +4073,12 @@ const AddBranch = () => {
                             description={t('branch.wageSplitHint')}
                             checked={Boolean((formData as any).wage_split_enabled)}
                             onChange={(checked) => handleToggleFieldChange('wage_split_enabled' as any, checked)}
+                          />
+                          <FormToggleField
+                            label={t('branch.overtimeWithSalaryLabel')}
+                            description={t('branch.overtimeWithSalaryHint')}
+                            checked={Boolean((formData as any).overtime_with_salary)}
+                            onChange={(checked) => handleToggleFieldChange('overtime_with_salary' as any, checked)}
                           />
                         </div>
                         {(formData as any).wage_split_enabled ? (

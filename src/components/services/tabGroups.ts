@@ -41,6 +41,7 @@ export const SALARY_SETUP_TABS: RouteTab[] = [
 export const SALARY_REPORT_TABS: RouteTab[] = [
   { label: 'Salary Reports', path: routes.hrms_salary_sheet_list, permission: 'salary.sheet.view', forms: true },
   { label: 'Bonus Reports', path: routes.hrms_festival_bonus_list, permission: 'festival.bonus.view' },
+  { label: 'Department Salary Cost', path: routes.hrms_salary_department_cost, permission: 'salary.sheet.view' },
   { label: 'Salary Mismatch', path: routes.hrm_mismatch_payment, permission: 'hrm.mismatch.payment.view' },
 ];
 
@@ -287,6 +288,7 @@ export const RE_SETUP_TABS: RouteTab[] = [
   { label: 'Units', path: routes.real_estate_floor_unit_list, permission: 'real.estate.unit.view' },
   { label: 'Charges', path: routes.real_estate_unit_types_list, permission: 'real.estate.charge.view' },
   { label: 'Layout', path: routes.real_estate_flat_layout, permission: 'real.estate.layout.view' },
+  { label: 'Fitting Templates', path: routes.real_estate_fittings, permission: 'real.estate.fittings.view' },
 ];
 
 export const RE_SALES_TABS: RouteTab[] = [
@@ -297,6 +299,7 @@ export const RE_SALES_TABS: RouteTab[] = [
   { label: 'Check Register', path: routes.unit_payment_list, permission: 'check.register.view' },
   { label: 'Sales Summary', path: routes.report_sales_summary, permission: 'real.estate.sales.summary' },
   { label: 'Unit Handover', path: routes.real_estate_unit_handover, permission: 'real.estate.unit.handover.view' },
+  { label: 'Unit Fittings', path: routes.real_estate_unit_fittings, permission: 'real.estate.fittings.view' },
 ];
 
 export const RE_PROJECT_ENTRY_TABS: RouteTab[] = [

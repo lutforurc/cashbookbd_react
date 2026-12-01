@@ -78,6 +78,10 @@ type Props = {
   printBranch?: PrintBranch;
   vr_no?: string | number;
   vr_date?: string;
+  /** A department section of a grouped sheet: named under the title. */
+  section?: string;
+  /** The last total row's label; a department section calls it its own total. */
+  totalLabel?: string;
 };
 
 /* =======================
@@ -211,7 +215,8 @@ const NOT_IN_WAGE = new Set(['overtime', 'attendance_bonus']);
  * signature box. Read only from what the sheet froze when it was generated,
  * so a reprint never changes; an older sheet lacks the new fields and shows 0.
  */
-const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
+const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand Total' }: {
+  totalLabel?: string;
   pageRows: EmployeeRow[];
   allRows: EmployeeRow[];
   isLastPage: boolean;
@@ -333,7 +338,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs }: {
         })}
         {isLastPage && (
           <tr style={{ fontWeight: 700, background: '#e5e5e5' }}>
-            <td colSpan={6} style={tdr}>{rl('Grand Total')}</td>
+            <td colSpan={6} style={tdr}>{rl(totalLabel)}</td>
             {wageHeads.map((head) => (
               <td key={head.code} style={tdr}>{show(sum(histories.map((h) => num(h?.entitlements?.[head.code]))))}</td>
             ))}
@@ -385,6 +390,8 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
       printBranch,
       vr_no,
       vr_date,
+      section,
+      totalLabel = 'Grand Total',
     },
     ref
   ) => {
@@ -528,6 +535,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
 
                 <h1 className="justify-self-center text-xl font-bold text-center">
                   {rl(title)}
+                  {section ? <span className="block text-sm font-semibold">{rl('Department')}: {section}</span> : null}
                 </h1>
 
                 <div /> {/* right side empty, to keep title perfectly centered */}
@@ -544,7 +552,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
               {/* ===== Table ===== */}
               {hasComponentColumns ? (
                 <>
-                  <DetailedTable pageRows={pageRows} allRows={safeRows} isLastPage={isLastPage} fs={fs} />
+                  <DetailedTable pageRows={pageRows} allRows={safeRows} isLastPage={isLastPage} fs={fs} totalLabel={totalLabel} />
                   {isLastPage && <SignatureRow />}
                 </>
               ) : (
@@ -756,7 +764,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                         </tr>
                       )}
                       <tr style={{ fontSize: fs, fontWeight: 700, background: '#e5e5e5' }}>
-                        <td colSpan={5}>{rl('Grand Total')}</td>
+                        <td colSpan={5}>{rl(totalLabel)}</td>
                         {hasComponentColumns ? (
                           <>
                             {earningColumns.map((column) => (

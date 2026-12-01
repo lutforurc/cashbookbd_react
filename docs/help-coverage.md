@@ -152,6 +152,7 @@
 | hrms_festival_bonus_update | HRM → Bonus → Bonus Reports → Update | `/hrms/festival-bonus/update` | `festival-bonus` | done |
 | hrms_salary_sheet_list | HRM → Salary → Salary Sheet | `/hrms/salary-sheet` | `salary-sheet` | done |
 | hrms_salary_sheet_update | HRM → Salary → Salary Sheet → Update | `/hrms/salary-sheet/update` | `salary-sheet` | done |
+| hrms_salary_department_cost | HRM → Salary Reports → Department Salary Cost | `/hrms/salary-department-cost` | `salary-department-cost` | done |
 | hrms_salary_generate | HRM → Salary → Salary Generate | `/hrms/salary/salary-generate` | `salary-generate` | done |
 | branch_received | Inventory → Branch Receive | `/inventory/branch-received` | `branch-receive` | done |
 | branch_transfer | Inventory → Branch Issue | `/inventory/branch-transfer` | `branch-issue` | done |
@@ -246,6 +247,8 @@
 | real_estate_project_income_report | Real Estate → Project Income Report | `/real-estate/project-income-report` | `realestate-project-income-report` | done |
 | real_estate_project_labour | Real Estate → Project Labour | `/real-estate/project-labour` | `realestate-project-purchase-labour` | done |
 | real_estate_unit_handover | Real Estate → Sales → Unit Handover | `/real-estate/unit-handover` | `realestate-unit-handover` | done |
+| real_estate_fittings | Real Estate → Setup → Fitting Templates | `/real-estate/fittings` | `realestate-fittings` | done |
+| real_estate_unit_fittings | Real Estate → Sales → Unit Fittings | `/real-estate/unit-fittings` | `realestate-fittings` | done |
 | real_estate_buyer_dues | Real Estate → Sales → Buyer Dues | `/real-estate/buyer-dues` | `realestate-buyer-dues` | done |
 | real_estate_project_list | Real Estate → Project | `/real-estate/project-list` | `realestate-project` | done |
 | real_estate_project_purchase | Real Estate → Project Purchase | `/real-estate/project-purchase` | `realestate-project-purchase-labour` | done |

@@ -14,8 +14,9 @@ import {
 import ROUTES from '../../../services/appRoutes';
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch';
 
-const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', status: 1 };
+const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', head_employee_id: '' as string | number, status: 1 };
 
 /** New or edit a department. A department people are in is closed by setting it Inactive. */
 const AddDepartment = () => {
@@ -24,10 +25,13 @@ const AddDepartment = () => {
   const { id } = useParams();
   const [form, setForm] = useState<typeof EMPTY>(EMPTY);
   const [saving, setSaving] = useState(false);
+  // The picked head, as the search box shows it.
+  const [headOption, setHeadOption] = useState<{ value: any; label: any } | null>(null);
 
   useEffect(() => {
     if (!id) {
       setForm(EMPTY);
+      setHeadOption(null);
       return;
     }
     httpService.get(`${API_HRMS_DEPARTMENT_EDIT_URL}/${id}`).then((res) => {
@@ -39,8 +43,10 @@ const AddDepartment = () => {
           name_local: row.name_local || '',
           description: row.description || '',
           description_local: row.description_local || '',
+          head_employee_id: row.head_employee_id || '',
           status: Number(row.status ?? 1),
         });
+        setHeadOption(row.head_employee_id ? { value: row.head_employee_id, label: row.head_name || '' } : null);
       }
     });
   }, [id]);
@@ -95,6 +101,19 @@ const AddDepartment = () => {
             localValue={form.description_local}
             onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             onLocalChange={(value) => setForm((f) => ({ ...f, description_local: value }))}
+          />
+        </div>
+
+        <div className="mb-2">
+          <label className="mb-1 block text-sm">{t('uiLabel.Department Head')}</label>
+          <EmployeeDropdownSearch
+            name="head_employee_id"
+            value={headOption}
+            placeholder={t('uiLabel.Search employee')}
+            onSelect={(option: any) => {
+              setHeadOption(option);
+              setForm((f) => ({ ...f, head_employee_id: option?.value || '' }));
+            }}
           />
         </div>
 

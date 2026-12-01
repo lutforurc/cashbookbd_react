@@ -289,17 +289,17 @@ const HolidayCalendarReport = ({ user }: any) => {
               {branchNameFromId(branches, filters.branch_id)}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-              <span className="h-3 w-3 border border-emerald-300 bg-emerald-50" />
+          <div className="flex flex-wrap gap-3 text-sm font-medium">
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
+              <span className="h-4 w-4 rounded border-2 border-emerald-400 bg-emerald-100" />
               Holiday
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-              <span className="h-3 w-3 border border-blue-300 bg-blue-50" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
+              <span className="h-4 w-4 rounded border-2 border-blue-400 bg-blue-100" />
               Weekly
             </span>
-            <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300">
-              <span className="h-3 w-3 border border-amber-300 bg-amber-50" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
+              <span className="h-4 w-4 rounded border-2 border-amber-400 bg-amber-100" />
               Optional
             </span>
           </div>

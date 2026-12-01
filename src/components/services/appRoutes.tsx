@@ -406,6 +406,8 @@ const ROUTES = {
   real_estate_sold_units: '/real-estate/sold-units',
   real_estate_installment_create: '/real-estate/installment-create',
   real_estate_unit_handover: '/real-estate/unit-handover',
+  real_estate_fittings: '/real-estate/fittings',
+  real_estate_unit_fittings: '/real-estate/unit-fittings',
   real_estate_buyer_dues: '/real-estate/buyer-dues',
   real_estate_project_expense: '/real-estate/project-expense',
   real_estate_project_bank_expense: '/real-estate/project-bank-expense',
@@ -462,6 +464,7 @@ const ROUTES = {
   hrms_attendance_unmatched: '/hrms/attendance/unmatched-punches',
   
   hrms_salary_sheet_list: '/hrms/salary-sheet',
+  hrms_salary_department_cost: '/hrms/salary-department-cost',
   hrms_salary_generate: '/hrms/salary/salary-generate',
   hrms_salary_sheet_update: '/hrms/salary-sheet/update',
   hrms_festival_bonus_generate: '/hrms/festival-bonus/generate',

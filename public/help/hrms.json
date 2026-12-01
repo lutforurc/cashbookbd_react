@@ -154,9 +154,11 @@
         "heading": "তালিকা দেখা",
         "menu": "HRM → Employee → Employee List",
         "steps": [
-          "Branch ও Designation নির্বাচন করুন, দরকার হলে Designation Level-ও।",
+          "Branch ও Designation নির্বাচন করুন, দরকার হলে Department ও Designation Level-ও।",
           "Search চাপুন।",
-          "Employee চাপলে নতুন কর্মচারীর ফর্ম খোলে।"
+          "Employee চাপলে নতুন কর্মচারীর ফর্ম খোলে।",
+          "Department ড্রপডাউন দিয়ে তালিকা একটি বিভাগে ছোট করা যায়; All Department-এ সবাই।",
+          "বাঁ পাশের ঘরে টিক দিয়ে কর্মচারী নির্বাচন করুন (মাথার ঘরে টিক দিলে পাতার সবাই)। উপরে আসা অংশে বিভাগ নির্বাচন করে Set Department চাপলে সবাই সেই বিভাগে যায়; No Department দিলে বিভাগ সরে যায়।"
         ]
       },
       {
@@ -329,7 +331,8 @@
         "steps": [
           "ডিপার্টমেন্টের নাম লিখুন; ENG|বাংলা সুইচে বাংলা নামও দেওয়া যায়।",
           "চাইলে বিবরণ লিখুন; ENG|বাংলা সুইচে বাংলা বিবরণও দেওয়া যায়। তারপর Save চাপুন।",
-          "Edit-এ Active টিক তুলে দিলে ডিপার্টমেন্টটি কর্মচারী ফর্মে আর দেখা যায় না।"
+          "Edit-এ Active টিক তুলে দিলে ডিপার্টমেন্টটি কর্মচারী ফর্মে আর দেখা যায় না।",
+          "Department Head-এ নাম লিখে বিভাগের প্রধান নির্বাচন করুন; বিভাগের তালিকায় তাঁর নাম দেখায়।"
         ]
       },
       {
@@ -627,7 +630,7 @@
     "video": "",
     "intro": "মেশিনের (মুখ/কার্ড) আর হাতে দেওয়া সব হাজিরা এক খাতায় দেখা ও অনুমোদন করা হয়। হাতে হাজিরাও এখান থেকে লেখা হয় — একজন কর্মচারীর জন্য একবারে, অথবা অনেকের জন্য একসাথে।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.view permission থাকলে।", "নিচের Attendance List-এর Department ড্রপডাউন দিয়ে তালিকা একটি বিভাগে ছোট করা যায়; All Department-এ সবাই।"] },
       {
         "heading": "একজনের হাজিরা",
         "menu": "HRM → Attendance → Attendance Register",
@@ -1006,7 +1009,7 @@
         "heading": "শিট তৈরি",
         "menu": "HRM → Salary & Bonus Generate → Salary Generate",
         "steps": [
-          "Branch ও Designation Level নির্বাচন করুন।",
+          "Branch, Department (একটি বিভাগের কর্মচারী চাইলে; নাহলে All Department) ও Designation Level নির্বাচন করুন।",
           "Monthly Salary বা Overtime Salary নির্বাচন করুন।",
           "Month দিন, Search চাপুন।",
           "তালিকা মিলিয়ে Salary Generate চাপুন।",
@@ -1030,7 +1033,9 @@
           "সব অঙ্ক সার্ভার হিসাব করে — স্ক্রিন শুধু Loan, Other Deduction এবং বাদ দেওয়া কর্মচারী পাঠায়।",
           "Loan Ded. ও Other Ded. ঘরে টাইপ করলে নিচের Net Total সঙ্গে সঙ্গে বদলায়।",
           "Action থেকে কোনো কর্মচারীকে এই শিট থেকে সরানো যায়; নিশ্চিত করার পর Generate চাপুন।",
-          "Overtime Salary শিটে শুধু ওভারটাইমের টাকা আসে — Basic মাসিক শিটেই একবার দেওয়া হয়।"
+          "Overtime Salary শিটে শুধু ওভারটাইমের টাকা আসে — Basic মাসিক শিটেই একবার দেওয়া হয়।",
+          "শাখায় ওভারটাইম মাসিক বেতনের সঙ্গে? চালু থাকলে Monthly Salary শিটেই Overtime কলাম আসে (হাজিরার OT ঘণ্টা × কর্মচারীর OT Rate), আর Overtime Salary বেছে নিলে বার্তা দেখায়। কোনো মাসের OT আগেই আলাদা শিটে দেওয়া হয়ে থাকলে সেই কর্মচারীর মাসিক শিটে OT ০ আসে, উল্টোটাও — একই OT দুবার দেওয়া হয় না।",
+          "OT Rate নেওয়া হয় এই ক্রমে: কর্মচারীর নিজের OT Rate (০-এর বেশি হলে); না থাকলে তাঁর Salary revision-এর Overtime খাতের অঙ্ক; তাও না থাকলে তাঁর Salary Structure-এর Overtime খাতের অঙ্ক। তাই Structure-এর Overtime খাতে ঘণ্টায় রেট দিলে ওই Structure-এর সবাই পায়; আলাদা কাউকে আলাদা রেট দিতে Employee Edit-এ OT Rate দিন। ছুটির দিনের বাড়তি হার Attendance Setup-এর Holiday Work is All Overtime = Yes ও Holiday OT Rate (x)-এ দিন (যেমন ২ দিলে দ্বিগুণ); রেট যেখান থেকেই আসুক, ছুটির দিনের OT এই গুণে হিসাব হয়।"
         ],
         "warning": "Branch নতুন ইঞ্জিনে চালু না থাকলে আগের মতোই সব কিছু চলে — কোনো পরিবর্তন নেই।"
       }
@@ -1051,7 +1056,8 @@
           "Branch ও Year নির্বাচন করুন, Search চাপুন।",
           "Payment Month, Employees, Gross Salary, OT Amount, Net Salary, Loan Ded., Payment Amount ও Due দেখা যায়।",
           "OT Amount-এ থাকে Overtime শিটের টাকা; মাসিক শিটের সারিতে এটি \"-\" দেখায়।",
-          "Rows per page ও Font ঠিক করে প্রিন্ট করা যায়।"
+          "Rows per page ও Font ঠিক করে প্রিন্ট করা যায়।",
+          "Group by Department-এ টিক দিয়ে প্রিন্ট করলে শিট বিভাগ অনুযায়ী আলাদা হয়: প্রতিটি বিভাগের শেষে বিভাগের মোট, আর শেষ পাতায় বিভাগভিত্তিক সারাংশ ও সর্বমোট। কোনো কর্মচারীর বিভাগ না থাকলে শিট আগের মতোই ছাপে।"
         ]
       },
       {
@@ -1122,7 +1128,8 @@
           "Bonus Title নির্বাচন করুন; Other হলে Custom Bonus Title লিখুন।",
           "Designation Level নির্বাচন করুন, নাহলে All levels রাখুন।",
           "Load Employees চাপুন, উপরে Total Basic Salary, Eligible Employees ও Projected Bonus মিলিয়ে নিন।",
-          "Generate Bonus চাপুন।"
+          "Generate Bonus চাপুন।",
+          "দরকার হলে Department নির্বাচন করুন; All Department-এ সব বিভাগ।"
         ]
       },
       {
@@ -1132,6 +1139,29 @@
           "Remove Employee চাপলে কেবল এই তালিকা থেকে বাদ যায়, শিট তৈরি না হওয়া পর্যন্ত কিছু মোছে না।"
         ],
         "warning": "একই মাস ও একই শিরোনামে আবার Generate করলে আলাদা বোনাস ব্যাচ তৈরি হবে — আগে Bonus Reports দেখুন।"
+      }
+    ]
+  },
+  "salary-department-cost": {
+    "title": "বিভাগভিত্তিক বেতন খরচ",
+    "module": "HRM",
+    "updated": "01/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "এক মাসে কোন বিভাগে কত বেতন ও ওভারটাইম খরচ হয়েছে, এক পাতায়।",
+    "sections": [
+      {
+        "heading": "রিপোর্ট দেখা",
+        "menu": "HRM → Salary Reports → Department Salary Cost",
+        "steps": [
+          "Branch ও মাস নির্বাচন করুন, Search চাপুন।",
+          "প্রতিটি বিভাগের কর্মচারী সংখ্যা, Total (মোট বেতন), Deduction, Net Salary, Overtime ও Total Cost (মোট বেতন + ওভারটাইম) দেখায়; শেষে সর্বমোট।",
+          "যাঁর বিভাগ নেই তাঁরা No Department সারিতে আসেন।",
+          "শুধু বাতিল না হওয়া বেতন শিট ধরা হয়; বিভাগ ধরা হয় কর্মচারীর এখনকার বিভাগ থেকে।",
+          "Print দিয়ে রিপোর্ট ছাপা যায়।"
+        ]
       }
     ]
   }

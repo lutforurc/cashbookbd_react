@@ -346,7 +346,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       // figure a column of it can name. Days are not summed.
       ...Object.fromEntries(
         ['basic', 'house_rent', 'medical_allowance', 'conveyance', 'lunch_bill', 'mobile_bill',
-          'attendance_bonus', 'overtime', 'gross', 'loan_deduction', 'attendance_deduction',
+          'attendance_bonus', 'ot_hours', 'overtime', 'gross', 'loan_deduction', 'attendance_deduction',
           'revenue_stamp', 'total_deduction', 'net_salary', 'paid'].map((key) => [
           `total_${key}`,
           rows.reduce((sum, row) => sum + num(row?.[key]), 0),

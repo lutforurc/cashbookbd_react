@@ -872,6 +872,7 @@ export const API_EMPLOYEE_STORE_URL = `${API_BASE_URL}/hrms/employee/store`;
 export const API_EMPLOYEE_EDIT_URL = `${API_BASE_URL}/hrms/employee/edit/`;
 export const API_EMPLOYEE_UPDATE_URL = `${API_BASE_URL}/hrms/employee/update/`;
 export const API_EMPLOYEE_FROM_UI_URL = `${API_BASE_URL}/hrms/employee/update/ui/`;
+export const API_EMPLOYEE_ASSIGN_DEPARTMENT_URL = `${API_BASE_URL}/hrms/employee/assign-department`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;
@@ -914,6 +915,7 @@ export const API_SALARY_VIEW_URL = `${API_BASE_URL}/hrms/salary-view`;
 export const API_SALARY_GENERATE_URL = `${API_BASE_URL}/hrms/salary-generate`;
 export const API_SALARY_SHEET_URL = `${API_BASE_URL}/hrms/salary-sheet`;
 export const API_SALARY_SHEET_PRINT_URL = `${API_BASE_URL}/hrms/salary-sheet-print`;
+export const API_SALARY_DEPARTMENT_COST_URL = `${API_BASE_URL}/hrms/salary-department-cost`;
 export const API_SALARY_SHEET_UPDATE_URL = `${API_BASE_URL}/hrms/salary-sheet-update`;
 export const API_SALARY_SHEET_ROW_DELETE_URL = `${API_BASE_URL}/hrms/salary-sheet-row-delete`;
 
@@ -1058,6 +1060,18 @@ export const API_UNIT_HANDOVER_STORE_URL = `${API_BASE_URL}/real-estate/unit-han
 export const API_UNIT_HANDOVER_REVERSE_URL = `${API_BASE_URL}/real-estate/unit-handover/reverse`;
 export const API_UNIT_HANDOVER_TRUE_UP_URL = `${API_BASE_URL}/real-estate/unit-handover/true-up`;
 export const API_UNIT_HANDOVER_LETTER_URL = `${API_BASE_URL}/real-estate/unit-handover/letter`;
+
+// Unit Fittings (real estate step 8): default fittings per flat and the change charge.
+export const API_RE_FITTING_CATALOGUE_URL = `${API_BASE_URL}/real-estate/fittings/catalogue`;
+export const API_RE_FITTING_TEMPLATES_URL = `${API_BASE_URL}/real-estate/fittings/templates`;
+export const API_RE_FITTING_TEMPLATE_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/templates/save`;
+export const API_RE_FITTING_TEMPLATE_DELETE_URL = `${API_BASE_URL}/real-estate/fittings/templates/delete`;
+export const API_RE_FITTING_BUILDINGS_URL = `${API_BASE_URL}/real-estate/fittings/buildings`;
+export const API_RE_FITTING_UNITS_URL = `${API_BASE_URL}/real-estate/fittings/units`;
+export const API_RE_FITTING_APPLY_URL = `${API_BASE_URL}/real-estate/fittings/apply`;
+export const API_RE_FITTING_CLEAR_URL = `${API_BASE_URL}/real-estate/fittings/clear`;
+export const API_RE_FITTING_UNIT_URL = `${API_BASE_URL}/real-estate/fittings/unit`;
+export const API_RE_FITTING_UNIT_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/unit/save`;
 
 // What each project and each building has cost. Under the real-estate prefix
 // rather than with the other reports, because they read the real-estate

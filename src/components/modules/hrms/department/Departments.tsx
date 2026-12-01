@@ -68,6 +68,7 @@ const Departments = () => {
       header: t('department.description'),
       render: (row: any) => <span>{((i18n.language !== 'en' && row.description_local) || row.description) || '-'}</span>,
     },
+    { key: 'head_name', header: t('uiLabel.Department Head') },
     { key: 'employee_count', header: t('department.employees'), headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'status',
