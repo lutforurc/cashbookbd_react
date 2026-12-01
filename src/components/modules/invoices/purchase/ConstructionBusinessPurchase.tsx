@@ -48,6 +48,7 @@ import SalesBalanceSummary, {
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import { getPurchaseTypeForVoucher } from '../../../utils/utils-functions/voucherEditNavigation';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import { useNavigate } from 'react-router-dom';
 
@@ -1171,6 +1172,16 @@ const ConstructionBusinessPurchase = () => {
           </tfoot>
         </table>
       </div>
+      {(purchase?.data?.transaction || purchase?.data?.vr_no) ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(purchase?.data?.transaction ?? purchase?.data)}
+            createdAt={createdAtOf(purchase?.data?.transaction ?? purchase?.data)}
+            approvedBy={(purchase?.data?.transaction ?? purchase?.data)?.approved_user?.name ?? (purchase?.data?.transaction ?? purchase?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

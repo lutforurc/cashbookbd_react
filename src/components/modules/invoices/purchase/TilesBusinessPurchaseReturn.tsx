@@ -21,6 +21,7 @@ import { validateForm } from '../../../utils/utils-functions/validationUtils';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import QuickCustomerModal from '../sales/QuickCustomerModal';
 import httpService from '../../../services/httpService';
@@ -130,6 +131,9 @@ const TilesBusinessPurchaseReturn = () => {
   // clears the form, and the paper is printed from the number. See the sales
   // return's twin for the long version.
   const [lastVrNo, setLastVrNo] = useState('');
+  // The saved/loaded return itself, for the author footer. lastVrNo is only the
+  // number; the audit block needs the whole voucher.
+  const [savedVoucher, setSavedVoucher] = useState<any>(null);
 
   useEffect(() => {
     dispatch(userCurrentBranch());
@@ -453,6 +457,7 @@ const TilesBusinessPurchaseReturn = () => {
         });
 
         setLastVrNo(payload.vr_no);
+        setSavedVoucher(payload ?? null);
         setIsUpdateButton(true);
         setIsReceivedAmtManuallyEdited(false);
         // The return's own id rides along: it is already in the ledger, and what
@@ -574,6 +579,7 @@ const TilesBusinessPurchaseReturn = () => {
       if (response?.data?.success) {
         toast.success(response?.data?.message || 'Purchase return saved successfully.');
         setLastVrNo(response?.data?.data?.data?.vr_no || '');
+        setSavedVoucher(response?.data?.data?.data ?? null);
         resetProducts();
       } else {
         toast.error(response?.data?.message || 'Failed to save purchase return');
@@ -1022,6 +1028,17 @@ const TilesBusinessPurchaseReturn = () => {
           </tfoot>
         </table>
       </div>
+
+      {savedVoucher ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(savedVoucher)}
+            createdAt={createdAtOf(savedVoucher)}
+            approvedBy={savedVoucher?.approved_user?.name ?? savedVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
 
       <div className="hidden">
         <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={0} fontSize={12} />

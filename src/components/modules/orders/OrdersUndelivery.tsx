@@ -490,8 +490,8 @@ const OrdersUndelivery: React.FC = () => {
                 <span className="block">ORDER NO.</span>
                 <span className="block">ORDER DATE</span>
               </th>
-              <th className={headCell}>ORDER FOR</th>
-              <th className={headCell}>PRODUCT</th>
+              <th className={`${headCell} text-left`}>ORDER FOR</th>
+              <th className={`${headCell} text-left`}>PRODUCT</th>
               <th className={`${headCell} text-right`}>ORDER QTY</th>
               <th className={`${headCell} text-right`}>DELIVERED QTY</th>
               <th className={`${headCell} text-right`}>Remaining Qty</th>
@@ -513,11 +513,12 @@ const OrdersUndelivery: React.FC = () => {
                 </td>
               </tr>
             ) : (
-              groups.map((group) => {
+              groups.map((group, groupIndex) => {
                 // A single-product block needs no Total row: it would only
                 // repeat the one line above it. The block's heavier closing rule
                 // then falls on that line.
                 const hasTotalRow = group.lines.length > 1;
+                const identitySpan = group.lines.length + (hasTotalRow ? 1 : 0);
 
                 return (
                   <React.Fragment key={group.key}>
@@ -527,14 +528,22 @@ const OrdersUndelivery: React.FC = () => {
                           key={line.key}
                           className="hover:bg-indigo-50 dark:hover:bg-gray-700"
                         >
-                          <td className={`${cell} text-center align-top`}>{lineIndex + 1}</td>
                           {lineIndex === 0 ? (
                             <>
+                              {/* The order's own serial, merged down every line
+                                  and the Total row beside them, so the reader
+                                  counts orders rather than product lines. */}
+                              <td
+                                rowSpan={identitySpan}
+                                className={`${cell} text-center align-middle`}
+                              >
+                                {groupIndex + 1}
+                              </td>
                               {/* The block's identity, merged down every line and
                                   the Total row beside them, the way the printed
                                   sheet reads. The date sits under its number. */}
                               <td
-                                rowSpan={group.lines.length + (hasTotalRow ? 1 : 0)}
+                                rowSpan={identitySpan}
                                 className={`${cell} text-center align-middle`}
                               >
                                 <span className="block font-medium">{group.order_number}</span>
@@ -543,14 +552,20 @@ const OrdersUndelivery: React.FC = () => {
                                 </span>
                               </td>
                               <td
-                                rowSpan={group.lines.length + (hasTotalRow ? 1 : 0)}
+                                rowSpan={identitySpan}
                                 className={`${cell} align-middle`}
                               >
                                 {group.order_for}
                               </td>
                             </>
                           ) : null}
-                          <td className={cell}>{line.product_name}</td>
+                          <td className={`${cell} text-left align-middle`}>
+                            {/* Each product line is numbered within its order. */}
+                            <span className="mr-1.5 text-slate-500 dark:text-slate-400">
+                              {lineIndex + 1}
+                            </span>
+                            {line.product_name}
+                          </td>
                           <td className={`${cell} text-right`}>{formatQty(line.order_qty)}</td>
                           <td className={`${cell} text-right`}>{formatQty(line.delivered_qty)}</td>
                           <td
@@ -569,7 +584,6 @@ const OrdersUndelivery: React.FC = () => {
                     {/* The block's own total, where it has more than one line. */}
                     {hasTotalRow ? (
                       <tr className="bg-slate-50/70 dark:bg-slate-900/40">
-                        <td className={cell} />
                         <td className={`${cell} text-right font-semibold`}>
                           Total:
                         </td>

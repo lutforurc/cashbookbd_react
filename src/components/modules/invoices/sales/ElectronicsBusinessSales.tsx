@@ -40,6 +40,7 @@ import { getServiceList } from '../../settings/settingsSlice';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { accountName } from '../../../../i18n/displayName'; 
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import QuickCustomerModal from './QuickCustomerModal';
 import httpService from '../../../services/httpService';
@@ -1642,6 +1643,16 @@ const ElectronicsBusinessSales = () => {
             })}
         </div>
       )}
+      {(sales?.data?.transaction || sales?.data?.vr_no) ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}
+            createdAt={createdAtOf(sales?.data?.transaction ?? sales?.data)}
+            approvedBy={(sales?.data?.transaction ?? sales?.data)?.approved_user?.name ?? (sales?.data?.transaction ?? sales?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

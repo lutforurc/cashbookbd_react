@@ -163,8 +163,8 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                         <span className="block">ORDER NO.</span>
                         <span className="block">ORDER DATE</span>
                       </th>
-                      <th style={{ fontSize: fs }} className={th}>ORDER FOR</th>
-                      <th style={{ fontSize: fs }} className={th}>PRODUCT</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-left`}>ORDER FOR</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-left`}>PRODUCT</th>
                       <th style={{ fontSize: fs }} className={`${th} text-right`}>ORDER QTY</th>
                       <th style={{ fontSize: fs }} className={`${th} text-right`}>DELIVERED QTY</th>
                       <th style={{ fontSize: fs }} className={`${th} text-right`}>REMAINING QTY</th>
@@ -174,7 +174,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                   </thead>
 
                   {pageGroups.length ? (
-                    pageGroups.map((group) => {
+                    pageGroups.map((group, groupIndex) => {
                       // A single-product block prints no Total row: it would say
                       // nothing the one line above has not already said.
                       const hasTotalRow = group.lines.length > 1;
@@ -184,14 +184,15 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                         <tbody key={group.key} className="avoid-break">
                           {group.lines.map((line, lineIndex) => (
                             <tr key={line.key} className="align-top">
-                              <td
-                                style={{ fontSize: fs }}
-                                className={`${td} text-center align-top`}
-                              >
-                                {lineIndex + 1}
-                              </td>
                               {lineIndex === 0 ? (
                                 <>
+                                  <td
+                                    rowSpan={identitySpan}
+                                    style={{ fontSize: fs }}
+                                    className={`${td} text-center align-middle`}
+                                  >
+                                    {groupIndex + 1}
+                                  </td>
                                   <td
                                     rowSpan={identitySpan}
                                     style={{ fontSize: fs }}
@@ -209,7 +210,8 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                                   </td>
                                 </>
                               ) : null}
-                              <td style={{ fontSize: fs }} className={`${td} wrap-break-word`}>
+                              <td style={{ fontSize: fs }} className={`${td} text-left align-middle wrap-break-word`}>
+                                <span className="mr-1 text-gray-500">{lineIndex + 1}</span>
                                 {line.product_name}
                               </td>
                               <td style={{ fontSize: fs }} className={`${td} text-right`}>
@@ -232,7 +234,6 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                           {hasTotalRow ? (
                             <tr className="font-semibold">
-                              <td style={{ fontSize: fs }} className={td} />
                               <td style={{ fontSize: fs }} className={`${td} text-right`}>
                                 Total:
                               </td>

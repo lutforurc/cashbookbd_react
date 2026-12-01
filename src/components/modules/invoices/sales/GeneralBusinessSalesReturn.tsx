@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router-dom';
 import { userCurrentBranch } from '../../branch/branchSlice';
 import TilesBusinessSalesReturn from './TilesBusinessSalesReturn';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import { branchInvoiceVariant } from '../../../utils/userFeatureSettings';
 
@@ -107,6 +108,9 @@ const GeneralBusinessSalesReturn = () => {
    * its voucher lives on in the redux store.
    */
   const [lastVrNo, setLastVrNo] = useState('');
+  // The saved/loaded return itself, for the author footer. lastVrNo is only the
+  // number; the audit block needs the whole voucher.
+  const [savedVoucher, setSavedVoucher] = useState<any>(null);
 
   useEffect(() => {
     dispatch(getDdlWarehouse());
@@ -329,6 +333,7 @@ const GeneralBusinessSalesReturn = () => {
         // Kept before the reset rubs the form out -- the sheet in hand is still
         // printable afterwards.
         setLastVrNo(response?.data?.data?.data?.vr_no || '');
+        setSavedVoucher(response?.data?.data?.data ?? null);
         resetForm();
       } else {
         toast.error(response?.data?.message || 'Failed to save sales return');
@@ -660,6 +665,16 @@ const GeneralBusinessSalesReturn = () => {
           </tfoot>
         </table>
       </div>
+      {savedVoucher ? (
+        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(savedVoucher)}
+            createdAt={createdAtOf(savedVoucher)}
+            approvedBy={savedVoucher?.approved_user?.name ?? savedVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <QuickCustomerModal
         isOpen={showCustomerModal}
         onClose={() => setShowCustomerModal(false)}
