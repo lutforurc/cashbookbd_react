@@ -141,7 +141,7 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 ### হাজিরা বোনাস (Attendance Bonus) — সব বা কিছুই না
 - মাসে একদিনও অনুপস্থিত, grace-এর পরে late, early out, half day, বেতন ছাড়া ছুটি, বা মাসের ১ তারিখের পরে যোগদান — বোনাস পুরোটা বাদ। বেতনসহ ছুটিতে বাদ যায় না। বাদ গেলে Generate-এ বোনাসের নিচে লাল লেখায় কারণ।
 - **অফিস-ঘোষিত হাফ ডে:** Attendance Setup → Holiday-তে ধরন **Declared Half Day (working day)**। সেদিন হাফ ডে হলে **পুরো দিনের বেতন**, বোনাসও কাটে না; দিনটা ছুটি নয়, কর্মদিবস।
-- Attendance Bonus খাতের হিসাবের ধরন **Fixed** হতে হবে। ⚠️ সিস্টেম নিজে খাতটা **Per day** হিসেবে বানায় — Salary Components-এ খুলে একবার Fixed করে নিন। (বোনাসের অঙ্ক তাতে বদলায় না, কিন্তু Per day থাকলে Monthly Gross-এ যোগ হয় না আর ফর্মে "এক দিনের রেট" দেখায়।)
+- Attendance Bonus খাতের হিসাবের ধরন সবসময় **Fixed**: অঙ্কটা পুরো মাসের বোনাস, দিনের রেট নয়। সফটওয়্যার খাতটা নিজেই Fixed বানায়, আর Salary Components-এ Per day বাছলে Save হয় না। (১ ডিসেম্বর ২০২৬-এর আগে খাতটা Per day হিসেবে তৈরি হতো; `patch:add-unit-type` সেগুলো নিজে থেকেই Fixed করে দেয়, কারো বোনাসের অঙ্ক বদলায় না।)
 - একই মাসের বেতন আবার Generate করলে আগের run-টাই আবার ব্যবহার হয় (আগে "Something went wrong" আসত)।
 
 ---
@@ -150,7 +150,7 @@ Voucher হয় তিন লাইনে: Salary A/C (Dr), Accounts Payable (
 
 1. Branch Settings-এ Payroll টগল ঠিক করুন (পে-হেড হিসাব চাইলে চালু)।
 2. Designation / Department তৈরি করুন।
-3. Salary Components-এ দরকারি খাত (per-day হলে রেট সহ); Attendance Bonus থাকলে ধরন **Fixed**।
+3. Salary Components-এ দরকারি খাত (per-day হলে রেট সহ)। Attendance Bonus-এ পুরো মাসের বোনাসের অঙ্ক দিন, দিনের রেট নয়।
 4. একটি Structure বানান (অন্তত Basic)।
 5. Grade ব্যবহার করলে: Grade ফর্মে Structure বেছে **Apply to employees**।
 6. Employee-র তিন ধাপ পূরণ — Payable, হাজিরা খাতায় দেখান, Serial নিশ্চিত করুন।

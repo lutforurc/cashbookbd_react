@@ -321,7 +321,7 @@ Shift columns `break_start` / `break_end` (TIME, NULL = none): only the overlap 
 4. **Security Guard Roster Report** (§29.10-এর ৩ নম্বর) আলাদা রিপোর্ট নেই; roster শুধু Setup-এর তালিকায় দেখা যায়।
 5. **Shift-wise / Employment type-wise attendance report** — আলাদা রিপোর্ট নেই (Salary sheet-এ type ফিল্টার আছে)।
 6. **Monthly Payable Summary By Employment Type** (§29.10-এর ৬ নম্বর) — আলাদা রিপোর্ট নেই; monthly / daily / shifting আলাদা করে মাসের মোট পাওনা দেখার জায়গা নেই।
-7. ফেস মেশিনের বাকি কাজ (মোবাইলে বোতাম ভাঙা, লোকাল DB পরিষ্কার, `phpunit.xml` memory, Time Rule লাইভে পাঠানো, ৩০ মিনিট সেটিং, মুখ কপি) — `face-attendance-adms.md` §১৪।
+7. ফেস মেশিনের বাকি কাজ (মোবাইলে বোতাম ভাঙা, লোকাল DB পরিষ্কার, Time Rule লাইভে পাঠানো, ৩০ মিনিট সেটিং, মুখ কপি) — `face-attendance-adms.md` §১৪।
 
 ## 31. পরিকল্পনা: তিনটি নতুন রিপোর্ট (২০২৬-১২-০১)
 

@@ -133,7 +133,7 @@ erDiagram
 | `medical_allowance` | earning | fixed | | none | | monthly | |
 | `mobile_bill` | earning | fixed | ✔ | up_10 | ✔ | monthly | |
 | `lunch_bill` | earning | per_day (present) | | nearest_1 | | monthly | |
-| `attendance_bonus` | earning | per_day (present) | | nearest_1 | | monthly | |
+| `attendance_bonus` | earning | fixed (সব বা কিছুই না) | | none | | monthly | |
 | `mid_day_meal` | earning | per_day (present) | | nearest_1 | | monthly | |
 | `conveyance` | earning | fixed | ✔ | none | | monthly | |
 | `overtime` | earning | system | | none | | overtime | ✔ |
@@ -143,7 +143,7 @@ erDiagram
 
 সবগুলোর `is_taxable = 0`, `expense_ledger_id = NULL` (মানে default salary ledger)।
 
-⚠️ **`attendance_bonus` এখনো `per_day` হিসেবে seed হয়** (`SalaryComponentSchema.php`), অথচ মালিকের নিয়মে বোনাস "সব বা কিছুই না" এবং খাতের ধরন **Fixed** হওয়ার কথা (§15)। টাকার হিসাবে ভুল হয় না — `SalaryCalculator` এই খাতের ধরন না দেখে revision-এর পুরো অঙ্ক দেয় বা ০ করে। কিন্তু per_day থাকলে খাতটা Monthly Gross-এ যোগ হয় না আর ফর্মে "এক দিনের রেট" হিসেবে দেখায়। seed ঠিক করা ও আগের কোম্পানির খাত Fixed করা বাকি (§14)।
+✅ **`attendance_bonus` এখন `fixed` হিসেবে seed হয়** (২০২৬-১২-০১), prorate ০, rounding none। মালিকের নিয়মে বোনাস সব বা কিছুই না (§15)। আগে খাতটা `per_day` হিসেবে তৈরি হতো; `SalaryComponentSchema::attendanceBonusIsFixed()` (patch-এর অংশ) সেগুলো, আর সেই খাতের structure ও revision লাইনও, `fixed` করে, তারপর revision-এর gross নতুন করে যোগ করে। অঙ্ক বদলায় না, কারো বেতনও না, কারণ calculator আগেও এই খাতের পুরো অঙ্কই দিত। Salary Components স্ক্রিন এই code-এ Per day বাছলে Save করে না।
 
 **Default Salary Structure:** শুধু `basic` + `mobile_bill`। বাকি খাতগুলো "পাওয়া যায়", কিন্তু কাউকে দেওয়া হয়নি।
 
@@ -306,8 +306,8 @@ ORDER BY c.sort_order;
 
 **এখনই করা যায়:**
 - **পুরোনো টেস্ট** — `SalaryRevisionTest::test_a_per_day_pay_head_is_refused_rather_than_paid_as_zero` ধরে নেয় per-day খাত দিলে revision নেওয়া হবে না ("not priced by the calculator yet")। এখন calculator per-day খাতের হিসাব করে, তাই সেভ সফল হয় (200)। কোডে ভুল নেই — টেস্টটা নতুন নিয়মে লিখতে হবে।
-- **Attendance Bonus-এর ধরন** — seed-এ `per_day` থেকে `fixed`, আর আগের কোম্পানিগুলোর `attendance_bonus` খাত একবার Fixed করার patch (§5-এর সতর্কতা)।
-- **টেস্টের মেমরি** — `php artisan test` ১২৮ MB-তে থেমে যায়; `phpunit.xml`-এ `memory_limit` বাড়াতে হবে।
+- ~~**Attendance Bonus-এর ধরন**~~ — ✅ হয়ে গেছে (২০২৬-১২-০১): seed `fixed`, পুরোনো কোম্পানির জন্য patch, স্ক্রিনে Per day বন্ধ, টেস্টসহ।
+- ~~**টেস্টের মেমরি**~~ — ✅ হয়ে গেছে: `phpunit.xml`-এ `memory_limit` 1G, এখন সাধারণ `php artisan test` চলে।
 
 **Phase 2-এর যা বাকি:**
 - খাতভিত্তিক ledger-এ salary voucher (এখন পুরোনো ইঞ্জিনের মতো এক Salary A/C)।
@@ -323,4 +323,4 @@ ORDER BY c.sort_order;
 - **আবার Generate:** `PayrollController::createRun()` একই শাখা-মাস-ধরনের run থাকলে সেটাই ব্যবহার করে (`uq_payroll_period`)।
 - **SQL:** `database/sql/2026_11_29_hrm_grades_structure.sql`, `…_salary_revision_cancelled.sql`, `…_holiday_type_half_day.sql`, `…_salary_structure_local_names.sql` — সবই `patch:add-unit-type`-এও আছে।
 - §14-এর Phase 1 স্ক্রিনগুলো (Components, Structures, Salary tab, engine switch) এর মধ্যে তৈরি হয়ে গেছে।
-- ⚠️ "Attendance Bonus খাতের ধরন Fixed" — এটা ব্যবহারকারীর জন্য নিয়ম; seed এখনো per_day বানায় (§5, §14)।
+- "Attendance Bonus খাতের ধরন Fixed" — ২০২৬-১২-০১ থেকে seed, patch আর স্ক্রিন তিন জায়গাতেই নিশ্চিত (§5, §14)।
