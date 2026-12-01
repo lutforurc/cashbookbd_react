@@ -746,3 +746,14 @@ Recommended future order:
 4. Bank Reconciliation
 5. Expense Approval
 6. AI / Smart Automation
+
+
+## 29. Phase অনুযায়ী অবস্থা (২০২৬-১২-০১)
+
+**Phase 1 — সব হয়েছে:** Shift, Weekly Holiday, Holiday Calendar, Leave Type, Leave Balance, হাজিরা খাতা (Manual Attendance), Approval, Leave Application/Approval, Basic Report।
+
+**Phase 2 — প্রায় সব হয়েছে:** Monthly Summary, Late/Early out/Half day/Absent, Leave balance, Unpaid ও Sandwich leave, Branch-wise summary, Salary sheet adjustment, PDF/প্রিন্ট। **বাকি: Excel export।**
+
+**Phase 3 — আংশিক:** Biometric (ফেস মেশিন ADMS), Device employee mapping, Audit history হয়েছে। **বাকি: Mobile punch, GPS attendance।**
+
+বিস্তারিত তালিকা: `attendance-management-update.md` §30, ফেস মেশিন: `face-attendance-adms.md` §১৪।

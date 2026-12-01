@@ -289,3 +289,33 @@ Code: `AttendanceTimesCalculator` (OT, `roundOvertime()`), `AttendancePunchProce
 A pending (unapproved) day now carries its overtime: approval only flips the status, so it used to stay 0 for good. Payroll still pays OT only on present/late/early_out days.
 
 Shift columns `break_start` / `break_end` (TIME, NULL = none): only the overlap of the worked span with the break is taken off `work_minutes`, and the break length comes off the shift-length yardstick too (so `total` basis is unchanged by lunch). Leaving before the break loses nothing.
+
+## 30. কাজের অবস্থা — কী হয়েছে, কী বাকি (২০২৬-১২-০১, কোড যাচাই করে)
+
+যাচাই: API `cashbook_api` (Hrms controllers, `app/Services/Hrms/*`, routes), UI `src/components/modules/hrms/attendance/*`।
+
+### ✅ হয়ে গেছে
+
+| বিষয় | কোথায় |
+|---|---|
+| `hrm_employees`-এ `employment_type`, `attendance_policy_id`, `default_shift_id`, `overtime_eligible`, `daily_wage`, `ot_rate` | `Employee` model, `EmployeeController` (default `monthly`) |
+| Attendance Policy (`hrm_attendance_policies`) | `AttendanceManagementController::policyList/Store/Update`, Attendance Setup স্ক্রিন |
+| Shift (night shift, `night_cutoff_minutes`, `break_start/end`) | `shiftStore/Update`, `AttendanceShift`, `AttendanceTimesCalculator` |
+| Security guard roster (`hrm_employee_shift_rosters`) | `shiftRosterList/Store/Update`; পাঞ্চ ও হাতের এন্ট্রি দুই জায়গাতেই roster → default shift (`AttendanceShift::resolveShiftId`) |
+| Weekly holiday, Holiday calendar (half day holiday সহ) | `weeklyHoliday*`, `holiday*`, `AttendanceCalendar`, Holiday Calendar Report |
+| Leave type, balance, application/approval, sandwich leave, unpaid leave | `leaveType*`, `leaveApplication*`, `sandwichLeaveDays`, `syncLeaveBalanceUsage` |
+| হাজিরা খাতা (আগের Manual Attendance): একক/বাল্ক এন্ট্রি, approve, delete, bulk clear, audit history | `/api/hrms/attendance/entries/*`, `AttendanceEntries.tsx`, `AttendanceAuditHistory.tsx` |
+| Late / early out / half day / absent হিসাব, মাসিক summary (লক করা মাস) | `statusForDate`, `monthlySummary`, `lockedSummaryMonth` |
+| OT ও পে নিয়ম (§29.12) | `/api/hrms/attendance/rules` |
+| Salary integration: monthly ও daily labour আলাদা sheet, absent/unpaid leave/late কাটা, OT, attendance bonus | `SalaryController::attendanceSummariesForSalary()`, Salary Sheet |
+| রিপোর্ট: Attendance, Employee-wise, Monthly Matrix (প্রিন্ট), Branch summary, Overtime (প্রিন্ট), Exception, Holiday calendar, Unmatched punches | `hrms/attendance/*Report*.tsx` |
+| ফেস মেশিন (ADMS/PUSH), কর্মচারী সিঙ্ক, analytics, ডিভাইস health | বিস্তারিত `face-attendance-adms.md` §১২–১৪ |
+
+### ⏳ বাকি / হয়নি
+
+1. **Excel export** — attendance রিপোর্টগুলোতে শুধু প্রিন্ট/PDF; Excel নেই (Phase 2-এর তালিকায় ছিল)।
+2. **মোবাইল পাঞ্চ ও GPS attendance** (Phase 3) — হয়নি। মোবাইল অ্যাপে শুধু HRM ফর্ম আছে, পাঞ্চ নেই।
+3. **Overtime Approval Report** (§29.10-এর ৫ নম্বর) আলাদা রিপোর্ট হিসেবে নেই; Overtime Report-ই এখন একমাত্র।
+4. **Security Guard Roster Report** (§29.10-এর ৩ নম্বর) আলাদা রিপোর্ট নেই; roster শুধু Setup-এর তালিকায় দেখা যায়।
+5. **Shift-wise / Employment type-wise attendance report** — আলাদা রিপোর্ট নেই (Salary sheet-এ type ফিল্টার আছে)।
+6. ফেস মেশিনের বাকি কাজ (মোবাইলে বোতাম ভাঙা, লোকাল DB পরিষ্কার, `phpunit.xml` memory, Time Rule লাইভে পাঠানো, ৩০ মিনিট সেটিং, মুখ কপি) — `face-attendance-adms.md` §১৪।
