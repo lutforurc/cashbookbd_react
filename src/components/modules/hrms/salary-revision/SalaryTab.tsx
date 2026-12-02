@@ -507,7 +507,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <div className="mb-1 text-sm font-semibold">Available pay heads</div>
-          <div className="max-h-80 overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+          <div className="hover-scrollbar max-h-80 overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             {available.length === 0 ? (
               <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
                 Every active pay head is already here.

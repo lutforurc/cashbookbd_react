@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiCheckCircle, FiEdit2, FiPlus, FiSearch, FiSlash } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 
 import Loader from '../../../../common/Loader';
+import ActionButtons from '../../../utils/fields/ActionButton';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import ROUTES from '../../../services/appRoutes';
 import SearchInput from '../../../utils/fields/SearchInput';
@@ -175,27 +176,15 @@ const SalaryComponents = () => {
       header: 'Action',
       headerClass: 'text-center',
       cellClass: 'text-center',
+      // The same compact pencil + on/off switch as the Employees list.
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-2">
-          <ButtonLoading
-            onClick={() => navigate(`${ROUTES.hrms_salary_component_edit_base}/${row.id}`)}
-            buttonLoading={false}
-            label="Edit"
-            size="sm"
-            className="h-7! whitespace-nowrap text-center mr-0"
-            icon={<FiEdit2 className="text-lg mr-2" />}
-          />
-          <ButtonLoading
-            onClick={() => handleToggleStatus(row)}
-            buttonLoading={false}
-            label={Number(row.status) === 1 ? 'Disable' : 'Enable'}
-            size="sm"
-            className="h-7! whitespace-nowrap text-center mr-0"
-            icon={Number(row.status) === 1
-              ? <FiSlash className="text-lg mr-2" />
-              : <FiCheckCircle className="text-lg mr-2" />}
-          />
-        </div>
+        <ActionButtons
+          row={{ ...row, status: Number(row.status) }}
+          showEdit
+          handleEdit={() => navigate(`${ROUTES.hrms_salary_component_edit_base}/${row.id}`)}
+          showToggle
+          handleToggle={() => handleToggleStatus(row)}
+        />
       ),
     },
   ];

@@ -113,19 +113,24 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
     <div ref={digitsRef}>
       <HelmetTitle title="Department Salary Cost" />
       <div className="mb-3 flex flex-wrap items-center gap-2 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-        <BranchDropdown
-          defaultValue={branchId?.toString()}
-          onChange={(e: any) => setBranchId(e.target.value === '' ? '' : Number(e.target.value))}
-          className="w-60 p-2 text-sm font-medium"
-          branchDdl={branches}
-        />
-        <MonthDropdown
-          id="month_id"
-          name="month_id"
-          value={monthId}
-          className="h-[2.3rem] min-w-35 bg-transparent"
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMonthId(e.target.value)}
-        />
+        {/* Both dropdowns fill their parent, so each sits in a fixed box: one line. */}
+        <div className="w-full sm:w-64">
+          <BranchDropdown
+            defaultValue={branchId?.toString()}
+            onChange={(e: any) => setBranchId(e.target.value === '' ? '' : Number(e.target.value))}
+            className="w-full p-2 text-sm font-medium"
+            branchDdl={branches}
+          />
+        </div>
+        <div className="w-full sm:w-48">
+          <MonthDropdown
+            id="month_id"
+            name="month_id"
+            value={monthId}
+            className="h-[2.3rem] w-full bg-transparent"
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMonthId(e.target.value)}
+          />
+        </div>
         <ButtonLoading onClick={search} buttonLoading={loading} disabled={loading} label="Search" icon={<FiSearch className="mr-2" />} className="whitespace-nowrap" />
         {rows.length > 0 && <PrintButton onClick={() => handlePrint()} label="Print" className="whitespace-nowrap" />}
       </div>

@@ -317,7 +317,7 @@ const FestivalBonus = ({ user }: any) => {
       <div className="space-y-6" ref={digitsRef}>
         <div className="px-0 py-3">
          
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             {/* The user's filter-panel switch (use_filter_parameter), the same
                 shell the other reports use: a panel when it is on, the fields
                 inline above the table when it is off. */}
@@ -351,7 +351,8 @@ const FestivalBonus = ({ user }: any) => {
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
+              {/* Inline, Search already does what Apply does: only the panel needs these two. */}
+              <div className={`flex justify-end gap-2 pt-1 ${useFilterMenuEnabled ? '' : 'hidden'}`}>
                 <ButtonLoading
                   onClick={handleApplyFilters}
                   buttonLoading={loading}
