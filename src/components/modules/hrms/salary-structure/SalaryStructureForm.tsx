@@ -282,7 +282,7 @@ const SalaryStructureForm = () => {
       {/* `@container`: the layout follows the form's own width, not the
           window's -- inside a tab page the form is far narrower, and the
           two columns used to run off its right edge. */}
-      <div className="@container mx-auto mt-6 mb-10 w-full md:w-11/12 xl:w-10/12">
+      <div className="@container mt-6 mb-10 w-full">
         {structureState?.isLoading && <Loader />}
 
         <div className="grid grid-cols-1 gap-x-2 gap-y-2 @2xl:grid-cols-2 @5xl:grid-cols-4">
@@ -394,10 +394,10 @@ const SalaryStructureForm = () => {
                     <tr className="border-b border-[rgb(var(--c-border))] text-left">
                       <th className="px-2 py-2">Pay Head</th>
                       <th className="px-2 py-2 text-right">Amount / %</th>
-                      <th className="px-2 py-2 text-center">Prorate</th>
-                      <th className="px-2 py-2 text-center">Required</th>
-                      <th className="px-2 py-2 text-center">Order</th>
-                      <th className="px-2 py-2" />
+                      <th className="w-20 px-2 py-2 text-center">Prorate</th>
+                      <th className="w-20 px-2 py-2 text-center">Required</th>
+                      <th className="w-20 px-2 py-2 text-center">Order</th>
+                      <th className="w-8 px-1 py-2" />
                     </tr>
                   </thead>
                   <tbody>
@@ -466,7 +466,7 @@ const SalaryStructureForm = () => {
                             </button>
                           </div>
                         </td>
-                        <td className="px-2 py-2 text-center">
+                        <td className="w-8 px-1 py-2 text-center">
                           <button
                             type="button"
                             onClick={() => removeLine(line.component_id)}

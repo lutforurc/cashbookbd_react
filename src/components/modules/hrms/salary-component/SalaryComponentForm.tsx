@@ -242,7 +242,7 @@ const SalaryComponentForm = () => {
     <>
       <HelmetTitle title={formData?.id ? 'Edit Salary Component' : 'Add Salary Component'} />
 
-      <div className="mx-auto mt-10 mb-10 w-full items-center md:w-4/5 lg:w-3/5 xl:w-2/5">
+      <div className="mx-auto mt-10 mb-10 w-full items-center md:w-11/12 lg:w-4/5 xl:w-3/5">
         <div className="grid">
           {componentState?.isLoading === true ? <Loader /> : null}
 

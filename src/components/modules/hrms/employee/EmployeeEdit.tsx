@@ -282,9 +282,9 @@ const EmployeeEdit = ({ user }: any) => {
         <Loader />
       )}
       <div className="p-4">
-        {/* Steps down the left, as on Branch Settings. */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <StepRail steps={EMPLOYEE_STEPS} current={step} onSelect={setStep} />
+        {/* Steps across the top. */}
+        <div className="grid grid-cols-1 gap-4">
+        <StepRail steps={EMPLOYEE_STEPS} current={step} onSelect={setStep} horizontal />
         <div className="min-w-0">
         <StepCard title={EMPLOYEE_STEPS[step]}>
           <div className={stepClass(0, step)}>

@@ -55,13 +55,18 @@ interface StepRailProps {
   onSelect: (index: number) => void;
   /** Only the rail's placement in the page -- never its height. */
   className?: string;
+  /** A row of steps across the top at every width, instead of a column from md up. */
+  horizontal?: boolean;
 }
 
-const StepRail: React.FC<StepRailProps> = ({ steps, current, onSelect, className = '' }) => (
-  // A strip that scrolls sideways on a phone; a sticky column from md up.
+const StepRail: React.FC<StepRailProps> = ({ steps, current, onSelect, className = '', horizontal = false }) => (
+  // A strip that scrolls sideways on a phone; a sticky column from md up --
+  // unless horizontal, which keeps the strip at every width.
   <nav
     aria-label="Steps"
-    className={`-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:sticky md:top-24 md:flex-col md:self-start md:overflow-visible md:px-0 md:pb-0 ${className}`}
+    className={`-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 ${
+      horizontal ? '' : 'md:mx-0 md:sticky md:top-24 md:flex-col md:self-start md:overflow-visible md:px-0 md:pb-0'
+    } ${className}`}
   >
     {steps.map((step, index) => {
       const state: StepState =
@@ -73,7 +78,9 @@ const StepRail: React.FC<StepRailProps> = ({ steps, current, onSelect, className
           type="button"
           onClick={() => onSelect(index)}
           aria-current={state === 'active' ? 'step' : undefined}
-          className={`flex w-52 shrink-0 items-center gap-3 rounded-lg border text-left transition-all duration-200 md:w-full ${ITEM_PADDING} ${CARD[state]}`}
+          className={`flex w-52 shrink-0 items-center gap-3 rounded-lg border text-left transition-all duration-200 ${
+            horizontal ? '' : 'md:w-full'
+          } ${ITEM_PADDING} ${horizontal ? CARD[state].replace('md:translate-x-1 ', '') : CARD[state]}`}
         >
           <span className={`${DISC} ${DISC_STATE[state]}`}>
             {state === 'completed' ? <FiCheck /> : index + 1}
