@@ -1396,7 +1396,7 @@ const AttendanceEntries = ({ user }: any) => {
                 setAdvancedOpen(false);
                 setEntryOpen(true);
               }}
-              label="+ Attendance Entry"
+              label="Attendance Entry"
               className=""
               icon={<FiEdit2 className="mr-2" />}
             />
