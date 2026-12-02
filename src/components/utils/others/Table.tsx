@@ -69,6 +69,8 @@ interface TableProps {
   headerRows?: TableHeaderCell[][];
   footerRows?: TableFooterCell[][];
   tableStyle?: React.CSSProperties;
+  /** Shown at the left of the Columns button's row, e.g. a record count. */
+  toolbarLeft?: React.ReactNode;
   /**
    * Extra content shown directly beneath a row, spanning every column.
    *
@@ -386,6 +388,7 @@ const Table: React.FC<TableProps> = ({
   headerRows,
   footerRows,
   tableStyle,
+  toolbarLeft,
   renderRowExpansion,
   bordered = true,
   sort = null,
@@ -644,8 +647,10 @@ const Table: React.FC<TableProps> = ({
           as it used to be. In the flow it pushed the table down the page every
           time it opened, and on a long report it opened above the fold and then
           scrolled away with the page it was setting up. */}
-      {canHide ? (
-        <div ref={menuRef} className="flex justify-end px-2 pt-2">
+      {canHide || toolbarLeft ? (
+        <div ref={menuRef} className="flex items-center justify-between gap-2 px-2 pt-2">
+          <div className="min-w-0">{toolbarLeft}</div>
+          {canHide ? (
           <button
             ref={buttonRef}
             type="button"
@@ -659,6 +664,7 @@ const Table: React.FC<TableProps> = ({
             <FiEye size={14} />
             Columns{hiddenCount ? ` (${hiddenCount})` : ''}
           </button>
+          ) : null}
         </div>
       ) : null}
 

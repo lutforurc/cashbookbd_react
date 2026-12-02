@@ -302,6 +302,13 @@ const LoginLogReport: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-end justify-end gap-2 @xl:col-span-2 @3xl:col-span-4 @4xl:col-span-1">
+              <SelectOption
+                onChange={(event: any) => {
+                  setPerPage(Number(event.target.value) || 20);
+                  setPage(1);
+                }}
+                className="w-20"
+              />
               <ButtonLoading
                 onClick={handleSearch}
                 buttonLoading={loading}
@@ -319,19 +326,6 @@ const LoginLogReport: React.FC = () => {
               />
             </div>
           </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <SelectOption
-            onChange={(event: any) => {
-              setPerPage(Number(event.target.value) || 20);
-              setPage(1);
-            }}
-            className="w-20"
-          />
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            {total} record{total === 1 ? '' : 's'}
-          </span>
         </div>
 
         {loadError ? (
@@ -353,9 +347,13 @@ const LoginLogReport: React.FC = () => {
               // Nine columns have a width under which they stop being readable,
               // and the table wraps itself in `overflow-x-auto` -- so on a narrow
               // panel it scrolls sideways instead of squeezing Device and IP
-              // Address into a few characters each. Set inline, because the
+              // Address into a few characters each; above that it fills the panel
+              // (width 100%). Set inline, because the
               // table's own `min-w-full` would otherwise win over a class.
-              tableStyle={{ minWidth: 900 }}
+              tableStyle={{ minWidth: 900, width: '100%' }}
+              toolbarLeft={<span className="text-sm text-gray-500 dark:text-gray-400">
+              {total} record{total === 1 ? '' : 's'}
+            </span>}
               noDataMessage={
                 loadError ? 'Nothing could be loaded' : 'Nothing recorded for this period'
               }

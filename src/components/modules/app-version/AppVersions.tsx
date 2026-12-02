@@ -11,6 +11,7 @@ import { Textarea } from '../../utils/fields/FormControls';
 import { FIELD_LABEL, fieldClass } from '../../../theme/fieldStyles';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
+import { tabPill } from '../../utils/others/RouteTabs';
 import httpService from '../../services/httpService';
 import { API_APP_VERSION_URL } from '../../services/apiRoutes';
 
@@ -95,6 +96,19 @@ const asDate = (value?: string | null) => {
 };
 
 const CHIP = 'inline-block rounded-full px-2.5 py-0.5 text-xs font-bold';
+// The list's dot badges (a dot, then Mandatory / Released ...).
+const DOT_CHIP = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium';
+const DOT: Record<string, string> = {
+  mandatory: 'bg-rose-500',
+  optional: 'bg-slate-600 dark:bg-slate-300',
+  released: 'bg-emerald-500',
+  draft: 'bg-amber-500',
+  deprecated: 'bg-slate-400',
+};
+const LIST_TYPE_CHIP: Record<string, string> = {
+  mandatory: 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300',
+  optional: 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+};
 const TYPE_CHIP: Record<string, string> = {
   mandatory: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300',
   optional: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
@@ -116,6 +130,9 @@ const AppVersions = () => {
   const [previewPlatform, setPreviewPlatform] = useState('android');
   const [preview, setPreview] = useState<any>(null);
   const [previewing, setPreviewing] = useState(false);
+  // The list's platform pill ('' = All) and its search box.
+  const [tab, setTab] = useState('');
+  const [search, setSearch] = useState('');
 
   const fail = (err: any) => {
     if (!err?.toastReported) toast.error(err?.message || t('appVersion.failed'));
@@ -206,6 +223,13 @@ const AppVersions = () => {
   const mandatoryRelease = !!form && form.update_type === 'mandatory' && form.status === 'released';
 
   const label = (key: string) => t(`appVersion.${key}`);
+
+  const needle = search.trim().toLowerCase();
+  const shown = rows.filter(
+    (r) =>
+      (!tab || r.platform === tab) &&
+      (!needle || `${r.version_name} ${r.version_code}`.toLowerCase().includes(needle)),
+  );
   const textareaClass = fieldClass(undefined, 'w-full h-auto! py-2 text-sm');
 
   return (
@@ -282,7 +306,7 @@ const AppVersions = () => {
 
           <div className="mt-4 flex justify-end gap-2">
             <ButtonLoading label={t('appVersion.cancel')} icon={<FiX className="mr-1" />} onClick={() => setForm(null)} />
-            <ButtonLoading label={t('appVersion.save')} icon={<FiSave className="mr-1" />} buttonLoading={saving} onClick={save} />
+            <ButtonLoading label={form.id ? t('appVersion.update') : t('appVersion.save')} icon={<FiSave className="mr-1" />} buttonLoading={saving} onClick={save} />
           </div>
         </div>
       )}
@@ -327,9 +351,21 @@ const AppVersions = () => {
       </div>
 
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
-        <div className="flex items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <h2 className="text-lg font-bold text-[rgb(var(--c-text))]">{t('appVersion.listHeading')}</h2>
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-3">
+          <h2 className="text-lg font-bold text-[rgb(var(--c-text))]">
+            {tab ? t('appVersion.platformVersions', { platform: t(`appVersion.${tab}`) }) : t('appVersion.listHeading')}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-56">
+              <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('appVersion.searchPh')}
+                className="h-8 w-full rounded-md border border-[rgb(var(--c-border))] bg-transparent pl-8 pr-2 text-sm outline-none focus:border-primary"
+              />
+            </div>
             {!form && <ButtonLoading label={t('appVersion.newVersion')} icon={<FiPlus className="mr-1" />} onClick={() => setForm({ ...emptyForm })} />}
             <button
               type="button"
@@ -343,32 +379,52 @@ const AppVersions = () => {
           </div>
         </div>
 
+        <div className="flex flex-wrap gap-2 border-b border-[rgb(var(--c-border))] px-4 pb-3">
+          {[{ id: '', name: t('appVersion.all') }, ...platforms].map((p) => (
+            <button key={p.id || 'all'} type="button" onClick={() => setTab(p.id)} className={tabPill(tab === p.id)}>
+              {p.name}
+            </button>
+          ))}
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-sm">
             <thead className="bg-slate-100 text-xs font-bold uppercase text-slate-600 dark:bg-meta-4 dark:text-slate-200">
               <tr>
-                <th className="px-4 py-3 text-left">{label('platform')}</th>
+                <th className="w-20 px-4 py-3 text-center">{label('slNo')}</th>
+                <th className="px-4 py-3 text-left">{label('versionCode')}</th>
                 <th className="px-4 py-3 text-left">{label('versionName')}</th>
-                <th className="px-4 py-3 text-center">{label('versionCode')}</th>
-                <th className="px-4 py-3 text-center">{label('updateType')}</th>
-                <th className="px-4 py-3 text-center">{label('status')}</th>
+                <th className="px-4 py-3 text-left">{label('updateType')}</th>
                 <th className="px-4 py-3 text-left">{label('releaseDate')}</th>
+                <th className="px-4 py-3 text-left">{label('platform')}</th>
+                <th className="px-4 py-3 text-left">{label('status')}</th>
                 <th className="px-4 py-3 text-left">{label('createdBy')}</th>
                 <th className="px-4 py-3 text-center">{label('actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-strokedark">
               {loading && rows.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-500">{t('appVersion.loading')}</td></tr>
-              ) : rows.length > 0 ? (
-                rows.map((row) => (
+                <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-500">{t('appVersion.loading')}</td></tr>
+              ) : shown.length > 0 ? (
+                shown.map((row, index) => (
                   <tr key={row.id} className="text-slate-700 dark:text-slate-200">
-                    <td className="px-4 py-3">{t(`appVersion.${row.platform}`, { defaultValue: row.platform })}</td>
+                    <td className="px-4 py-3 text-center tabular-nums">{index + 1}</td>
+                    <td className="px-4 py-3 tabular-nums">{row.version_code}</td>
                     <td className="px-4 py-3 font-semibold text-[rgb(var(--c-text))]">{row.version_name}</td>
-                    <td className="px-4 py-3 text-center tabular-nums">{row.version_code}</td>
-                    <td className="px-4 py-3 text-center"><span className={`${CHIP} ${TYPE_CHIP[row.update_type] || ''}`}>{t(`appVersion.${row.update_type}`)}</span></td>
-                    <td className="px-4 py-3 text-center"><span className={`${CHIP} ${STATUS_CHIP[row.status] || ''}`}>{t(`appVersion.${row.status}`)}</span></td>
-                    <td className="px-4 py-3">{row.release_date ? formatAppDate(row.release_date) : '—'}</td>
+                    <td className="px-4 py-3">
+                      <span className={`${DOT_CHIP} ${LIST_TYPE_CHIP[row.update_type] || ''}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${DOT[row.update_type] || ''}`} />
+                        {t(`appVersion.${row.update_type}`)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">{row.release_date ? formatAppDate(row.release_date) : '—'}</td>
+                    <td className="px-4 py-3">{t(`appVersion.${row.platform}`, { defaultValue: row.platform })}</td>
+                    <td className="px-4 py-3">
+                      <span className={`${DOT_CHIP} ${STATUS_CHIP[row.status] || ''}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${DOT[row.status] || ''}`} />
+                        {t(`appVersion.${row.status}`)}
+                      </span>
+                    </td>
                     <td className="px-4 py-3">{row.created_by_name || '—'}</td>
                     <td className="px-4 py-3 text-center">
                       <button
@@ -377,15 +433,17 @@ const AppVersions = () => {
                           edit(row);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="inline-flex items-center gap-1 rounded-sm border border-[rgb(var(--c-border))] px-2 py-1 text-xs text-slate-600 hover:border-primary hover:text-primary dark:text-slate-300"
+                        title={t('appVersion.edit')}
+                        aria-label={t('appVersion.edit')}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300"
                       >
-                        <FiEdit2 /> {t('appVersion.edit')}
+                        <FiEdit2 />
                       </button>
                     </td>
                   </tr>
                 ))
               ) : (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-slate-500">{t('appVersion.empty')}</td></tr>
+                <tr><td colSpan={9} className="px-4 py-10 text-center text-slate-500">{t(rows.length ? 'appVersion.noMatch' : 'appVersion.empty')}</td></tr>
               )}
             </tbody>
           </table>

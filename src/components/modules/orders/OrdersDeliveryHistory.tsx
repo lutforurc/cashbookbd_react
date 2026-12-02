@@ -334,8 +334,10 @@ const OrdersDeliveryHistory: React.FC = () => {
       <HelmetTitle title={'Delivery History'} />
 
       <div className="mb-3 rounded-sm border border-[rgb(var(--c-border))] bg-white p-3 dark:bg-slate-800">
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <div className="xl:col-span-3">
+        {/* One row that wraps: the order box takes what is left, the buttons
+            and the print controls follow it; on a phone they drop below. */}
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="w-full md:w-auto md:min-w-[18rem] md:flex-1">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
               Select Order
             </label>
@@ -357,10 +359,9 @@ const OrdersDeliveryHistory: React.FC = () => {
               icon={<FiRefreshCw />}
             />
           </div>
-        </div>
 
-        {/* Rows, Font and Print -- the Cash Book's own three controls. */}
-        <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          {/* Rows, Font and Print -- the Cash Book's own three controls. */}
+          <div className="flex flex-wrap items-center gap-2">
           <PrintRowsInput
             id="delivery_history_print_rows"
             name="delivery_history_print_rows"
@@ -385,6 +386,7 @@ const OrdersDeliveryHistory: React.FC = () => {
             className="px-6"
             disabled={!history || history.lines.length === 0}
           />
+          </div>
         </div>
       </div>
 
