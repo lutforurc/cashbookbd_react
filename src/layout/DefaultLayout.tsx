@@ -14,6 +14,8 @@ import useCtrlUUpdate from '../components/utils/hooks/useCtrlUUpdate';
 import { useTrxDateSync } from '../components/utils/hooks/useTrxDateSync';
 import HelpProvider from '../components/help/HelpProvider';
 import UiTranslator from '../i18n/UiTranslator';
+import { moduleOffFor } from '../components/modules/branch/branchModules';
+import ModuleOffPanel from '../components/modules/branch/ModuleOffPanel';
 
 interface DefaultLayoutProps {
   isLoggedIn: boolean;
@@ -28,6 +30,9 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
   const subscription = useSelector((state: any) => state.subscription);
   const settings = useSelector((state: any) => state.settings);
   const useSidebarMenu = isUserFeatureEnabled(settings, 'sidebar_menu');
+  // A screen of a module this branch has switched off (Branch Settings ->
+  // Modules) -- reached by a typed or bookmarked address, since the menu hides it.
+  const moduleOff = settings?.data ? moduleOffFor(settings.data.branch, location.pathname) : undefined;
 
   // Ctrl+U presses the screen's own Update button -- every screen that has one.
   useCtrlUUpdate();
@@ -78,7 +83,7 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
               <HelpProvider>
                 <SubscriptionStatusBanner subscription={subscription.current} />
                 <DayCloseReminder />
-                <Outlet />
+                {moduleOff ? <ModuleOffPanel title={moduleOff.title} /> : <Outlet />}
               </HelpProvider>
             </div>
           </main>

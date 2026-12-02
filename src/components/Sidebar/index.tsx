@@ -274,6 +274,7 @@ import { isMenuActive } from './menuRoutes';
 import { subMenuLinkClass } from './sidebarStyles';
 import { resolveAssetUrl } from '../services/resolveAssetUrl';
 import { hasMenuPermission } from './hasMenuPermission';
+import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
 import { Button } from '../../pages/UiElements/CustomButtons';
 
@@ -1240,7 +1241,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   them back, gathered in one place. They were split between the
                   entry menu and the reports menu, so following a consignment
                   from issue to arrival meant crossing the sidebar. */}
-              {(hasPermission(permissions, 'branch.issue.create') ||
+              {isModuleOn(settings?.data?.branch, 'branch-transfer') &&
+                (hasPermission(permissions, 'branch.issue.create') ||
                 hasPermission(permissions, 'branch.received.create') ||
                 // Every screen in the group has a key of its own (2026-11-11),
                 // and any one of them opens the group.
@@ -1672,7 +1674,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   settings under Admin, the two reports under Reports -- so
                   setting a product up and then reading it back meant crossing
                   the sidebar. They are one subject, and now one menu. */}
-              {hasMenuPermission(permissions, 'product_tracking') && (
+              {hasMenuPermission(permissions, 'product_tracking') &&
+                isModuleOn(settings?.data?.branch, 'product_tracking') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('product_tracking', pathname)}
                   menuId="product_tracking"
@@ -1760,7 +1763,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
 
               {/* Company Scheme: what each brand still owes, IMEI by IMEI,
                   and the brand's payments against it. */}
-              {hasMenuPermission(permissions, 'company_scheme') && (
+              {hasMenuPermission(permissions, 'company_scheme') &&
+                isModuleOn(settings?.data?.branch, 'company_scheme') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('company_scheme', pathname)}
                   menuId="company_scheme"
@@ -2139,7 +2143,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 </SidebarLinkGroup>
               )}
 
-              {hasMenuPermission(permissions, 'requisition') && (
+              {hasMenuPermission(permissions, 'requisition') &&
+                isModuleOn(settings?.data?.branch, 'requisition') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('requisition', pathname)}
                   menuId="requisition"
@@ -2343,7 +2348,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 group rather than a bare link because depreciation and the
                 schedule join it here too.
               */}
-              {hasMenuPermission(permissions, 'asset') && (
+              {hasMenuPermission(permissions, 'asset') &&
+                isModuleOn(settings?.data?.branch, 'asset') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('asset', pathname)}
                   menuId="asset"
@@ -2656,7 +2662,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   daily entries: it is master data, set up once and opened
                   rarely, and the menus near the top should be the ones reached
                   every day. */}
-              {hasMenuPermission(permissions, 'labour_items') && (
+              {hasMenuPermission(permissions, 'labour_items') &&
+                isModuleOn(settings?.data?.branch, 'labour_items') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('labour_items', pathname)}
                   menuId="labour_items"
@@ -2972,7 +2979,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 </SidebarLinkGroup>
               )}
               {/* HRM */}
-              {hasMenuPermission(permissions, 'hrm') && (
+              {hasMenuPermission(permissions, 'hrm') &&
+                isModuleOn(settings?.data?.branch, 'hrm') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('hrm', pathname)}
                   menuId="hrm"
@@ -3281,7 +3289,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
 
               {/* Help. Its own key, help.view (2026-11-11), seeded onto every
                   role by the patch so nobody lost it the day it shipped. */}
-              {hasPermission(permissions, 'help.view') && (
+              {hasPermission(permissions, 'help.view') && isModuleOn(settings?.data?.branch, 'help') && (
               <li style={menuSlot('help')}>
                 <NavLink
                   to={routes.help}

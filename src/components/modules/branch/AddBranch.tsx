@@ -194,6 +194,12 @@ interface branchItem {
   booking_sms: boolean;
   day_close_reminder: boolean;
   import_module: boolean;
+  branch_transfer_module: boolean;
+  labour_module: boolean;
+  hrm_module: boolean;
+  requisition_module: boolean;
+  asset_module: boolean;
+  help_module: boolean;
   date_format: string;
   pad_header_image?: string;
   show_instalment_list: boolean;
@@ -755,6 +761,7 @@ const AddBranch = () => {
     'Real Estate Setup',
     'Hotel Setup',
     'Feature Controls',
+    'Modules',
     ...(canManageTerminals ? ['Face Attendance'] : []),
     ...(isPlatformOwner ? ['SaaS Setup'] : []),
   ];
@@ -866,6 +873,12 @@ const AddBranch = () => {
     booking_sms: false,
     day_close_reminder: false,
     import_module: false,
+    branch_transfer_module: true,
+    labour_module: true,
+    hrm_module: true,
+    requisition_module: true,
+    asset_module: true,
+    help_module: true,
     date_format: DEFAULT_DATE_FORMAT,
     pad_header_image: '',
     show_instalment_list: false,
@@ -1290,6 +1303,13 @@ const AddBranch = () => {
         booking_sms: toBooleanFlag(b.booking_sms),
         day_close_reminder: toBooleanFlag(b.day_close_reminder),
         import_module: toBooleanFlag(b.import_module),
+        // Unset reads as on: these menus predate their switch.
+        branch_transfer_module: b.branch_transfer_module === undefined || b.branch_transfer_module === null ? true : toBooleanFlag(b.branch_transfer_module),
+        labour_module: b.labour_module === undefined || b.labour_module === null ? true : toBooleanFlag(b.labour_module),
+        hrm_module: b.hrm_module === undefined || b.hrm_module === null ? true : toBooleanFlag(b.hrm_module),
+        requisition_module: b.requisition_module === undefined || b.requisition_module === null ? true : toBooleanFlag(b.requisition_module),
+        asset_module: b.asset_module === undefined || b.asset_module === null ? true : toBooleanFlag(b.asset_module),
+        help_module: b.help_module === undefined || b.help_module === null ? true : toBooleanFlag(b.help_module),
         date_format: normalizeDateFormat(b.date_format),
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
@@ -1805,6 +1825,7 @@ const AddBranch = () => {
                     {currentStep === stepIndex('Hotel Setup') &&
                       'When the day turns over at this property, for a branch that is a hotel.'}
                     {currentStep === stepIndex('Feature Controls') && 'Operational controls, sharing options, and SMS preferences.'}
+                    {currentStep === stepIndex('Modules') && t('branchModules.stepHint')}
                     {currentStep === faceAttendanceStep &&
                       'Face terminals: whether their punches are approved as they land, and how long the raw punch log is kept.'}
                     {currentStep === SAAS_STEP &&
@@ -3071,12 +3092,6 @@ const AddBranch = () => {
                           handleToggleFieldChange('share_product_with_other_branch', checked)
                         }
                       />
-                      <FormToggleField
-                        label="Product Tracking?"
-                        description="Cash Received and Payment ask which product the money was for, and the Product Statement reports on it. Off, those forms stay exactly as they were."
-                        checked={Boolean(formData.product_tracking)}
-                        onChange={(checked) => handleToggleFieldChange('product_tracking', checked)}
-                      />
                       {/* Only user 1 -- the account owner -- may turn this on.
                           The API drops both keys for anyone else, so hiding
                           the switch and posting it by hand changes nothing. */}
@@ -3110,51 +3125,7 @@ const AddBranch = () => {
                           )}
                         </>
                       )}
-                      <FormToggleField
-                        label="Company Scheme?"
-                        description="Invoice -> Sales opens the Company Scheme sale form on an electronics branch: the brand pays the balance later, and what it still owes is tracked IMEI by IMEI."
-                        checked={Boolean(formData.company_scheme)}
-                        onChange={(checked) => handleToggleFieldChange('company_scheme', checked)}
-                      />
                     </div>
-                    {formData.company_scheme && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                        <div>
-                          <InputElement
-                            id="company_scheme_due_days"
-                            value={formData.company_scheme_due_days ?? ''}
-                            name="company_scheme_due_days"
-                            type="number"
-                            min={0}
-                            step="1"
-                            placeholder={'Enter Days'}
-                            label={'Scheme Due Days'}
-                            className={''}
-                            onChange={handleOnNumberChange}
-                          />
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            Days after the sale the brand is due to pay. The scheme sale
-                            form offers this as its due date; it can still be changed there.
-                          </p>
-                        </div>
-                        <div>
-                          <DropdownCommon
-                            id="company_scheme_due_weekday"
-                            name={'company_scheme_due_weekday'}
-                            label="Scheme Due Weekday"
-                            onChange={handleOnSelectChange}
-                            value={formData?.company_scheme_due_weekday ?? ''}
-                            className="bg-transparent"
-                            data={schemeDueWeekdays}
-                          />
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            When the brand pays on a fixed day of the week, the due date
-                            becomes the first such day after the sale, and the days above
-                            are not used.
-                          </p>
-                        </div>
-                      </div>
-                    )}
                   </>
                 )}
 
@@ -3899,6 +3870,74 @@ const AddBranch = () => {
                   </>
                 )}
 
+                {currentStep === stepIndex('Modules') && (
+                  <>
+                    {/* Each switch opens one sidebar group. Off, the group
+                      leaves the menu and its screens say the module is off
+                      (branchModules.ts) -- on top of the role, not instead. */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      {([
+                        ['import_module', 'Import'],
+                        ['manufactur_control', 'Production'],
+                        ['branch_transfer_module', 'Branch Transfer'],
+                        ['labour_module', 'Labour Items'],
+                        ['hrm_module', 'HRM'],
+                        ['product_tracking', 'Product Tracking'],
+                        ['company_scheme', 'Company Scheme'],
+                        ['requisition_module', 'Requisition'],
+                        ['asset_module', 'Assets'],
+                        ['help_module', 'Help'],
+                      ] as [keyof branchItem, string][]).map(([key, name]) => (
+                        <FormToggleField
+                          key={key}
+                          label={t('branchModules.toggle', { name: t(`branchModules.names.${name}`, name) })}
+                          description={t(`branchModules.hints.${name}`)}
+                          checked={Boolean(formData[key])}
+                          onChange={(checked) => handleToggleFieldChange(key, checked)}
+                        />
+                      ))}
+                    </div>
+                    {formData.company_scheme && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                        <div>
+                          <InputElement
+                            id="company_scheme_due_days"
+                            value={formData.company_scheme_due_days ?? ''}
+                            name="company_scheme_due_days"
+                            type="number"
+                            min={0}
+                            step="1"
+                            placeholder={'Enter Days'}
+                            label={'Scheme Due Days'}
+                            className={''}
+                            onChange={handleOnNumberChange}
+                          />
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Days after the sale the brand is due to pay. The scheme sale
+                            form offers this as its due date; it can still be changed there.
+                          </p>
+                        </div>
+                        <div>
+                          <DropdownCommon
+                            id="company_scheme_due_weekday"
+                            name={'company_scheme_due_weekday'}
+                            label="Scheme Due Weekday"
+                            onChange={handleOnSelectChange}
+                            value={formData?.company_scheme_due_weekday ?? ''}
+                            className="bg-transparent"
+                            data={schemeDueWeekdays}
+                          />
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            When the brand pays on a fixed day of the week, the due date
+                            becomes the first such day after the sale, and the days above
+                            are not used.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
                 {currentStep === stepIndex('Feature Controls') && (
                   <>
                     {/* One grid for the operational switches, not one per theme.
@@ -3907,12 +3946,6 @@ const AddBranch = () => {
                       divide by three. SMS is the one exception below: it is
                       ruled off because it answers a different question. */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                      <FormToggleField
-                        label="Control Manufacture?"
-                        description="Opens the production side, so an item can be built from other items instead of only bought and sold."
-                        checked={Boolean(formData.manufactur_control)}
-                        onChange={(checked) => handleToggleFieldChange('manufactur_control', checked)}
-                      />
                       <FormToggleField
                         label="Multiple Warehouse?"
                         description="Vouchers say which warehouse stock moved in or out of. Off, everything sits in one."
@@ -3930,12 +3963,6 @@ const AddBranch = () => {
                         description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
                         checked={Boolean(formData.day_close_reminder)}
                         onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
-                      />
-                      <FormToggleField
-                        label={t('importFile.branchToggle')}
-                        description={t('importFile.branchToggleHint')}
-                        checked={Boolean(formData.import_module)}
-                        onChange={(checked) => handleToggleFieldChange('import_module', checked)}
                       />
 
                       {/* Sits in a grid cell of its own, so it lines up with the

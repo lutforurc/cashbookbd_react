@@ -79,6 +79,38 @@
       "hint": "Average days, from the PI date, the first shipment date, the last arrival date and the day the file was marked Cleared."
     }
   },
+  "branchModules": {
+    "stepHint": "Which modules this branch uses. A module that is off leaves the menu, even for a role that has its permissions.",
+    "toggle": "{{name}} Module?",
+    "gate": {
+      "title": "{{name}} is switched off for this branch",
+      "hint": "Ask your administrator to turn on {{name}} in Branch Settings -> Modules."
+    },
+    "names": {
+      "Import": "Import",
+      "Production": "Production",
+      "Branch Transfer": "Branch Transfer",
+      "Labour Items": "Labour Items",
+      "HRM": "HRM",
+      "Product Tracking": "Product Tracking",
+      "Company Scheme": "Company Scheme",
+      "Requisition": "Requisition",
+      "Assets": "Assets",
+      "Help": "Help"
+    },
+    "hints": {
+      "Import": "Shows the Import menu: import files from PI and LC to clearing, with landed cost.",
+      "Production": "Opens the production side, so an item can be built from other items instead of only bought and sold.",
+      "Branch Transfer": "Shows the Branch Transfer menu: transfer, receive and their reports, with Product Out and Product In.",
+      "Labour Items": "Shows the Labour Items menu: the labour categories and items a labour bill is made from.",
+      "HRM": "Shows the HRM menu: employees, attendance, leave, salary and bonus.",
+      "Product Tracking": "Shows the Product Tracking menu, and Cash Received and Payment ask which product the money was for.",
+      "Company Scheme": "Shows the Company Scheme menu, and Invoice -> Sales opens the Company Scheme sale form on an electronics branch: the brand pays the balance later, tracked IMEI by IMEI.",
+      "Requisition": "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
+      "Assets": "Shows the Assets menu: asset categories and items.",
+      "Help": "Shows the Help menu: the user manual of every screen."
+    }
+  },
   "importFile": {
     "gate": {
       "title": "Import is switched off for this branch",
