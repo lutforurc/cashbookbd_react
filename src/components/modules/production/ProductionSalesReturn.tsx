@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiXCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import useVoucherAutoEditSearch from '../../utils/hooks/useVoucherAutoEditSearch';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -52,6 +53,7 @@ const isoFromDate = (date: Date | null): string =>
  * ledger rows are the ordinary return's, to the head.
  */
 const ProductionSalesReturn = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
   const today = () => branchTodayIso(trxDt);
@@ -105,9 +107,9 @@ const ProductionSalesReturn = () => {
     setLine((p) => ({ ...p, code: option?.value || '', name: option?.label || '', unit: option?.label_5 || '' }));
 
   const addLine = () => {
-    if (!line.code) return toast.error('Pick a product');
-    if (!line.qty || Number(line.qty) <= 0) return toast.error('Enter a quantity');
-    if (line.price === '' || Number(line.price) < 0) return toast.error('Enter the refund price');
+    if (!line.code) return toast.error(t('production.salesReturn.pickProduct'));
+    if (!line.qty || Number(line.qty) <= 0) return toast.error(t('production.salesReturn.enterQuantity'));
+    if (line.price === '' || Number(line.price) < 0) return toast.error(t('production.salesReturn.enterRefundPrice'));
     setForm((p) => ({
       ...p,
       products: [
@@ -169,16 +171,16 @@ const ProductionSalesReturn = () => {
   // `given` is the number a report's Edit button sent; the Find box sends none.
   const loadForEdit = (given?: string) => {
     const invoiceNo = (given ?? searchNo).trim();
-    if (!invoiceNo) return toast.error('Enter the Vr. No. of the return');
+    if (!invoiceNo) return toast.error(t('production.salesReturn.enterVrNo'));
 
     setSearching(true);
     dispatch(
       getProductionSalesReturnForEdit(invoiceNo, (response: any) => {
         setSearching(false);
-        if (!response?.success) return toast.error(response?.message || 'Could not load the return');
+        if (!response?.success) return toast.error(response?.message || t('production.salesReturn.couldNotLoad'));
 
         const found = response?.data?.data;
-        if (!found?.mtmId) return toast.error(response?.message || 'Production sales return not found');
+        if (!found?.mtmId) return toast.error(response?.message || t('production.salesReturn.notFound'));
 
         const products: ReturnLine[] = (found.products || []).map((r: any) => ({
           id: Number(r.id),
@@ -206,22 +208,22 @@ const ProductionSalesReturn = () => {
         setLine({ ...emptyLine });
         setEditingLineId(null);
         setEditing({ mtmId: String(found.mtmId), vrNo: found.vr_no || invoiceNo });
-        toast.success(`Editing ${found.vr_no || invoiceNo}`);
+        toast.success(t('production.salesReturn.editingVr', { vrNo: found.vr_no || invoiceNo }));
       }) as any,
     );
   };
 
   const cancelEdit = () => {
     resetForm();
-    toast.info('Back to a new return');
+    toast.info(t('production.salesReturn.backToNew'));
   };
 
   const save = () => {
-    if (!form.account) return toast.error('Select the customer');
-    if (!form.invoiceNo) return toast.error('The original sale invoice is required -- the cost is read from it');
-    if (!form.products.length) return toast.error('Add at least one returned item');
-    if (cashPayment === '' || Number(cashPayment) < 0) return toast.error('Enter the cash payment (0 if none)');
-    if (Number(cashPayment) > refundTotal) return toast.error('The cash payment cannot be more than the refund');
+    if (!form.account) return toast.error(t('production.salesReturn.selectCustomer'));
+    if (!form.invoiceNo) return toast.error(t('production.salesReturn.originalInvoiceRequired'));
+    if (!form.products.length) return toast.error(t('production.salesReturn.addAtLeastOneItem'));
+    if (cashPayment === '' || Number(cashPayment) < 0) return toast.error(t('production.salesReturn.enterCashPayment'));
+    if (Number(cashPayment) > refundTotal) return toast.error(t('production.salesReturn.cashPaymentOverRefund'));
 
     setSaving(true);
     const payload: any = {
@@ -247,19 +249,19 @@ const ProductionSalesReturn = () => {
       ? updateProductionSalesReturn(payload, (response: any) => {
           setSaving(false);
           if (response?.success) {
-            toast.success(`Return updated — ${editing.vrNo}`.trim());
+            toast.success(t('production.salesReturn.updated', { vrNo: editing.vrNo }).trim());
             resetForm();
           } else {
-            toast.error(response?.message || 'Could not update the return');
+            toast.error(response?.message || t('production.salesReturn.couldNotUpdate'));
           }
         })
       : storeProductionSalesReturn(payload, (response: any) => {
           setSaving(false);
           if (response?.success) {
-            toast.success(`Return saved — ${response?.data?.data?.vr_no || ''}`.trim());
+            toast.success(t('production.salesReturn.saved', { vrNo: response?.data?.data?.vr_no || '' }).trim());
             resetForm();
           } else {
-            toast.error(response?.message || 'Could not save the return');
+            toast.error(response?.message || t('production.salesReturn.couldNotSave'));
           }
         });
 
@@ -268,7 +270,7 @@ const ProductionSalesReturn = () => {
 
   return (
     <div>
-      <HelmetTitle title="Production Sales Return" />
+      <HelmetTitle title={t('production.salesReturn.title')} />
 
       {/* Correct an existing return under its own number. The server looks it up
           by its production mark, so a number from another screen is refused. */}
@@ -276,8 +278,8 @@ const ProductionSalesReturn = () => {
         <InputElement
           id="productionReturnSearch"
           name="searchNo"
-          label="Vr. No. (find a return to edit)"
-          placeholder="e.g. 13-261000001"
+          label={t('production.salesReturn.searchLabel')}
+          placeholder={t('production.salesReturn.searchPlaceholder')}
           value={searchNo}
           onChange={(e: any) => setSearchNo(e.target.value)}
           onKeyDown={(e: any) => {
@@ -288,19 +290,19 @@ const ProductionSalesReturn = () => {
         <ButtonLoading
           onClick={() => loadForEdit()}
           buttonLoading={searching}
-          label={searching ? 'Finding...' : 'Find'}
+          label={searching ? t('production.salesReturn.finding') : t('production.salesReturn.find')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg " />}
         />
         {editing && (
           <>
             <span className="rounded bg-[rgb(var(--c-table-head))] px-2 py-1 text-xs font-semibold text-[rgb(var(--c-text))]">
-              Editing {editing.vrNo}
+              {t('production.salesReturn.editingVr', { vrNo: editing.vrNo })}
             </span>
             <ButtonLoading
               onClick={cancelEdit}
               buttonLoading={false}
-              label="Cancel edit"
+              label={t('production.salesReturn.cancelEdit')}
               className="whitespace-nowrap text-center mr-0 py-2"
               icon={<FiXCircle className="text-lg " />}
             />
@@ -310,7 +312,7 @@ const ProductionSalesReturn = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Customer</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('production.salesReturn.customer')}</label>
           <DdlMultiline
             onSelect={handleCustomer}
             value={form.account ? { value: form.account, label: form.accountName } : null}
@@ -320,8 +322,8 @@ const ProductionSalesReturn = () => {
         <InputElement
           id="productionReturnInvoiceNo"
           name="invoiceNo"
-          label="Original Sale Invoice No."
-          placeholder="The sale the goods came back from"
+          label={t('production.salesReturn.originalInvoiceNo')}
+          placeholder={t('production.salesReturn.originalInvoicePlaceholder')}
           value={form.invoiceNo}
           onChange={(e: any) => setField('invoiceNo', e.target.value)}
           className="w-full"
@@ -329,7 +331,7 @@ const ProductionSalesReturn = () => {
         <InputDatePicker
           id="productionReturnInvoiceDate"
           name="invoiceDate"
-          label="Original Sale Date"
+          label={t('production.salesReturn.originalSaleDate')}
           selectedDate={dateFromIso(form.invoiceDate)}
           setSelectedDate={(date) => setField('invoiceDate', isoFromDate(date))}
           setCurrentDate={() => undefined}
@@ -338,8 +340,8 @@ const ProductionSalesReturn = () => {
         <InputElement
           id="returnNotes"
           name="notes"
-          label="Note"
-          placeholder="Optional"
+          label={t('production.salesReturn.note')}
+          placeholder={t('production.salesReturn.optional')}
           value={form.notes}
           onChange={(e: any) => setField('notes', e.target.value)}
           className="w-full"
@@ -355,7 +357,7 @@ const ProductionSalesReturn = () => {
             name="discountAmt"
             type="number"
             step="0.01"
-            label="Discount"
+            label={t('production.salesReturn.discount')}
             value={form.discountAmt}
             onChange={(e: any) => setField('discountAmt', e.target.value)}
             className="w-full"
@@ -367,7 +369,7 @@ const ProductionSalesReturn = () => {
             name="receivedAmt"
             type="number"
             step="0.01"
-            label={`Cash Payment (refund ${refundTotal.toFixed(2)})`}
+            label={t('production.salesReturn.cashPaymentRefund', { refund: refundTotal.toFixed(2) })}
             value={cashPayment}
             onChange={(e: any) => setField('receivedAmt', e.target.value)}
             disabled={isCashCustomer}
@@ -378,14 +380,14 @@ const ProductionSalesReturn = () => {
           <ButtonLoading
             onClick={save}
             buttonLoading={saving}
-            label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
+            label={saving ? t('production.salesReturn.saving') : editing ? t('production.salesReturn.update') : t('production.salesReturn.save')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiSave className="text-lg" />}
           />
           <ButtonLoading
             onClick={resetForm}
             buttonLoading={false}
-            label="Reset"
+            label={t('production.salesReturn.reset')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiRefreshCcw className="text-lg" />}
           />
@@ -394,7 +396,7 @@ const ProductionSalesReturn = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end mb-3">
         <div className="md:col-span-4">
-          <label className={FIELD_LABEL}>Returned product</label>
+          <label className={FIELD_LABEL}>{t('production.salesReturn.returnedProduct')}</label>
           <ProductDropdown
             id="returnProduct"
             name="returnProduct"
@@ -412,7 +414,7 @@ const ProductionSalesReturn = () => {
             name="returnQty"
             type="number"
             step="0.01"
-            label={`Quantity ${line.unit ? `(${line.unit})` : ''}`}
+            label={t('production.salesReturn.quantity', { unit: line.unit ? `(${line.unit})` : '' })}
             value={line.qty}
             onChange={(e: any) => setLine((p) => ({ ...p, qty: e.target.value }))}
             className="w-full"
@@ -424,7 +426,7 @@ const ProductionSalesReturn = () => {
             name="returnPrice"
             type="number"
             step="0.01"
-            label="Refund price"
+            label={t('production.salesReturn.refundPrice')}
             value={line.price}
             onChange={(e: any) => setLine((p) => ({ ...p, price: e.target.value }))}
             className="w-full"
@@ -434,7 +436,7 @@ const ProductionSalesReturn = () => {
           <ButtonLoading
             onClick={editingLineId === null ? addLine : updateLine}
             buttonLoading={false}
-            label={editingLineId === null ? 'Add Item' : 'Update Item'}
+            label={editingLineId === null ? t('production.salesReturn.addItem') : t('production.salesReturn.updateItem')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={
               editingLineId === null ? (
@@ -451,12 +453,12 @@ const ProductionSalesReturn = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Refund price</th>
-              <th className="px-2 py-2 text-right">Amount</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('production.salesReturn.sl')}</th>
+              <th className="px-2 py-2">{t('production.salesReturn.product')}</th>
+              <th className="px-2 py-2 text-right">{t('production.salesReturn.qty')}</th>
+              <th className="px-2 py-2 text-right">{t('production.salesReturn.refundPrice')}</th>
+              <th className="px-2 py-2 text-right">{t('production.salesReturn.amount')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('production.salesReturn.action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -469,7 +471,7 @@ const ProductionSalesReturn = () => {
                       way (return_price = 0), so no extra flag is carried. */}
                   {Number(row.price) === 0 && (
                     <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
-                      ফ্রি
+                      {t('production.salesReturn.freeMark')}
                     </span>
                   )}
                 </td>
@@ -495,7 +497,7 @@ const ProductionSalesReturn = () => {
             {form.products.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No item added
+                  {t('production.salesReturn.noItemAdded')}
                 </td>
               </tr>
             )}

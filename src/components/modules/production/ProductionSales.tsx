@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiPrinter, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiXCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import useVoucherAutoEditSearch from '../../utils/hooks/useVoucherAutoEditSearch';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -50,6 +51,7 @@ const emptyLine = { code: '', name: '', unit: '', qty: '', price: '', free: fals
  * no scheme covers.
  */
 const ProductionSales = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
   const today = () => branchTodayIso(trxDt);
@@ -131,7 +133,7 @@ const ProductionSales = () => {
         // two typed forms is how a "same product" rule came out as "Product #831".
         const freeProduct = String(match.free_product_id || productCode);
         const sameProduct = freeProduct === String(productCode);
-        const freeName = sameProduct ? productName : `Product #${freeProduct}`;
+        const freeName = sameProduct ? productName : t('production.sales.productNumber', { id: freeProduct });
         const freeUnit = sameProduct ? unit : '';
 
         setForm((p) => ({
@@ -150,16 +152,16 @@ const ProductionSales = () => {
             },
           ],
         }));
-        toast.success(`${match.name}: ${match.free_qty} free added`);
+        toast.success(t('production.sales.schemeFreeAdded', { name: match.name, qty: match.free_qty }));
       }) as any,
     );
   };
 
   const addLine = () => {
-    if (!line.code) return toast.error('Pick a product');
-    if (!line.qty || Number(line.qty) <= 0) return toast.error('Enter a quantity');
+    if (!line.code) return toast.error(t('production.sales.pickProduct'));
+    if (!line.qty || Number(line.qty) <= 0) return toast.error(t('production.sales.enterQuantity'));
     if (!line.free && (line.price === '' || Number(line.price) <= 0)) {
-      return toast.error('Enter a price, or tick Free');
+      return toast.error(t('production.sales.enterPriceOrFree'));
     }
 
     const added: SaleLine = {
@@ -237,16 +239,16 @@ const ProductionSales = () => {
   // `given` is the number a report's Edit button sent; the Find box sends none.
   const loadForEdit = (given?: string) => {
     const invoiceNo = (given ?? searchNo).trim();
-    if (!invoiceNo) return toast.error('Enter the Vr. No. of the sale');
+    if (!invoiceNo) return toast.error(t('production.sales.enterVrNo'));
 
     setSearching(true);
     dispatch(
       getProductionSaleForEdit({ invoiceNo }, (response: any) => {
         setSearching(false);
-        if (!response?.success) return toast.error(response?.message || 'Could not load the sale');
+        if (!response?.success) return toast.error(response?.message || t('production.sales.couldNotLoad'));
 
         const found = response?.data?.data;
-        if (!found?.mtmId) return toast.error(response?.message || 'Production sale not found');
+        if (!found?.mtmId) return toast.error(response?.message || t('production.sales.notFound'));
 
         const lines: SaleLine[] = (found.products || []).map((r: any) => ({
           id: Number(r.id),
@@ -275,17 +277,17 @@ const ProductionSales = () => {
           vrNo: found.vr_no || invoiceNo,
           printId: Number(found.print_id) || undefined,
         });
-        toast.success(`Editing ${found.vr_no || invoiceNo}`);
+        toast.success(t('production.sales.editingVr', { vrNo: found.vr_no || invoiceNo }));
       }) as any,
     );
   };
 
   const save = () => {
-    if (!form.account) return toast.error('Select the customer');
-    if (!form.lines.length) return toast.error('Add at least one sale item');
-    if (!form.lines.some((r) => !r.free)) return toast.error('A free line needs a paid line on the same invoice');
-    if (received === '' || Number(received) < 0) return toast.error('Enter the received amount (0 if none)');
-    if (Number(received) > net) return toast.error('The received amount cannot be more than the net');
+    if (!form.account) return toast.error(t('production.sales.selectCustomer'));
+    if (!form.lines.length) return toast.error(t('production.sales.addAtLeastOneItem'));
+    if (!form.lines.some((r) => !r.free)) return toast.error(t('production.sales.freeNeedsPaid'));
+    if (received === '' || Number(received) < 0) return toast.error(t('production.sales.enterReceived'));
+    if (Number(received) > net) return toast.error(t('production.sales.receivedOverNet'));
 
     setSaving(true);
     const payload: any = {
@@ -323,7 +325,7 @@ const ProductionSales = () => {
           setStockWarning({
             rows: Array.isArray(response?.shortage_rows) ? response.shortage_rows : [],
             shortages: Array.isArray(response?.shortages) ? response.shortages : [],
-            message: response?.message || 'Not enough stock.',
+            message: response?.message || t('production.sales.notEnoughStock'),
             blocked: Boolean(response?.stock_blocked),
             payload,
           });
@@ -332,15 +334,15 @@ const ProductionSales = () => {
         if (response?.success) {
           toast.success(
             editing
-              ? `Sale updated — ${editing.vrNo}`
-              : `Sale saved — ${response?.data?.data?.vr_no || ''}`.trim(),
+              ? t('production.sales.updated', { vrNo: editing.vrNo })
+              : t('production.sales.saved', { vrNo: response?.data?.data?.vr_no || '' }).trim(),
           );
           const savedId = editing ? editing.printId : Number(response?.data?.data?.id);
           const savedNo = editing ? editing.vrNo : response?.data?.data?.vr_no;
           setLastSaved(savedId && savedNo ? { id: savedId, vrNo: savedNo } : null);
           resetForm();
         } else {
-          toast.error(response?.message || 'Could not save the sale');
+          toast.error(response?.message || t('production.sales.couldNotSave'));
         }
       }) as any,
     );
@@ -352,20 +354,20 @@ const ProductionSales = () => {
     const target = editing?.printId
       ? { id: editing.printId, vrNo: editing.vrNo }
       : lastSaved;
-    if (!target) return toast.info('Save the sale first, or find one to print.');
+    if (!target) return toast.info(t('production.sales.printNothing'));
     handleVoucherPrint({ vr_no: target.vrNo, mtm_id: target.id });
   };
 
   return (
     <div>
-      <HelmetTitle title="Production Sales" />
+      <HelmetTitle title={t('production.sales.title')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-2 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2">
         <InputElement
           id="productionSaleSearch"
           name="searchNo"
-          label="Vr. No. (find a sale to edit)"
-          placeholder="e.g. 3-261000001"
+          label={t('production.sales.searchLabel')}
+          placeholder={t('production.sales.searchPlaceholder')}
           value={searchNo}
           onChange={(e: any) => setSearchNo(e.target.value)}
           onKeyDown={(e: any) => {
@@ -376,22 +378,22 @@ const ProductionSales = () => {
         <ButtonLoading
           onClick={() => loadForEdit()}
           buttonLoading={searching}
-          label={searching ? 'Finding...' : 'Find'}
+          label={searching ? t('production.sales.finding') : t('production.sales.find')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg " />}
         />
         {editing && (
           <>
             <span className="rounded bg-[rgb(var(--c-table-head))] px-2 py-1 text-xs font-semibold text-[rgb(var(--c-text))]">
-              Editing {editing.vrNo}
+              {t('production.sales.editingVr', { vrNo: editing.vrNo })}
             </span>
             <ButtonLoading
               onClick={() => {
                 resetForm();
-                toast.info('Back to a new sale');
+                toast.info(t('production.sales.backToNew'));
               }}
               buttonLoading={false}
-              label="Cancel edit"
+              label={t('production.sales.cancelEdit')}
               className="whitespace-nowrap text-center mr-0 py-2"
               icon={<FiXCircle className="text-lg " />}
             />
@@ -401,7 +403,7 @@ const ProductionSales = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-4">
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Customer</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('production.sales.customer')}</label>
           <DdlMultiline
             onSelect={handleCustomer}
             value={form.account ? { value: form.account, label: form.accountName } : null}
@@ -411,8 +413,8 @@ const ProductionSales = () => {
         <InputElement
           id="productionSaleNotes"
           name="notes"
-          label="Note"
-          placeholder="Optional"
+          label={t('production.sales.note')}
+          placeholder={t('production.sales.optional')}
           value={form.notes}
           onChange={(e: any) => setField('notes', e.target.value)}
           className="w-full"
@@ -426,7 +428,7 @@ const ProductionSales = () => {
             name="discountAmt"
             type="number"
             step="0.01"
-            label="Discount"
+            label={t('production.sales.discount')}
             value={form.discountAmt}
             onChange={(e: any) => setField('discountAmt', e.target.value)}
             className="w-full"
@@ -438,7 +440,7 @@ const ProductionSales = () => {
             name="receivedAmt"
             type="number"
             step="0.01"
-            label={`Received (net ${net.toFixed(2)})`}
+            label={t('production.sales.receivedNet', { net: net.toFixed(2) })}
             value={received}
             onChange={(e: any) => setField('receivedAmt', e.target.value)}
             disabled={isCashCustomer}
@@ -451,21 +453,21 @@ const ProductionSales = () => {
           <ButtonLoading
             onClick={save}
             buttonLoading={saving}
-            label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
+            label={saving ? t('production.sales.saving') : editing ? t('production.sales.update') : t('production.sales.save')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiSave className="text-lg" />}
           />
           <ButtonLoading
             onClick={resetForm}
             buttonLoading={false}
-            label="Reset"
+            label={t('production.sales.reset')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiRefreshCcw className="text-lg" />}
           />
           <ButtonLoading
             onClick={printInvoice}
             buttonLoading={false}
-            label={editing ? `Print ${editing.vrNo}` : lastSaved ? `Print ${lastSaved.vrNo}` : 'Print'}
+            label={editing ? t('production.sales.printVr', { vrNo: editing.vrNo }) : lastSaved ? t('production.sales.printVr', { vrNo: lastSaved.vrNo }) : t('production.sales.print')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPrinter className="text-lg" />}
           />
@@ -474,7 +476,7 @@ const ProductionSales = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end mb-3">
         <div className="md:col-span-4">
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Product</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('production.sales.product')}</label>
           <ProductDropdown
             id="productionSaleProduct"
             name="productionSaleProduct"
@@ -492,7 +494,7 @@ const ProductionSales = () => {
             name="qty"
             type="number"
             step="0.01"
-            label={`Quantity ${line.unit ? `(${line.unit})` : ''}`}
+            label={t('production.sales.quantity', { unit: line.unit ? `(${line.unit})` : '' })}
             value={line.qty}
             onChange={(e: any) => setLine((p) => ({ ...p, qty: e.target.value }))}
             className="w-full"
@@ -504,7 +506,7 @@ const ProductionSales = () => {
             name="price"
             type="number"
             step="0.01"
-            label="Price"
+            label={t('production.sales.price')}
             value={line.free ? '0' : line.price}
             onChange={(e: any) => setLine((p) => ({ ...p, price: e.target.value }))}
             disabled={line.free}
@@ -513,7 +515,7 @@ const ProductionSales = () => {
         </div>
         <div className="md:col-span-2 mb-2 flex items-center">
           <ToggleSwitch
-            label="Free"
+            label={t('production.sales.free')}
             checked={line.free}
             onChange={(checked) => setLine((p) => ({ ...p, free: checked, price: checked ? '0' : p.price }))}
           />
@@ -522,7 +524,7 @@ const ProductionSales = () => {
           <ButtonLoading
             onClick={editingLineId === null ? addLine : updateLine}
             buttonLoading={false}
-            label={editingLineId === null ? 'Add Item' : 'Update Item'}
+            label={editingLineId === null ? t('production.sales.addItem') : t('production.sales.updateItem')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={editingLineId === null ? <FiPlus className="text-lg" /> : <FiEdit2 className="text-lg" />}
           />
@@ -533,12 +535,12 @@ const ProductionSales = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Price</th>
-              <th className="px-2 py-2 text-right">Amount</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('production.sales.sl')}</th>
+              <th className="px-2 py-2">{t('production.sales.product')}</th>
+              <th className="px-2 py-2 text-right">{t('production.sales.qty')}</th>
+              <th className="px-2 py-2 text-right">{t('production.sales.price')}</th>
+              <th className="px-2 py-2 text-right">{t('production.sales.amount')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('production.sales.action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -549,7 +551,7 @@ const ProductionSales = () => {
                   {row.name}
                   {row.free && (
                     <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
-                      ফ্রি
+                      {t('production.sales.freeMark')}
                     </span>
                   )}
                 </td>
@@ -575,7 +577,7 @@ const ProductionSales = () => {
             {form.lines.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No item added
+                  {t('production.sales.noItemAdded')}
                 </td>
               </tr>
             )}

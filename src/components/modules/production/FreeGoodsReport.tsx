@@ -9,6 +9,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getProductionFreeGoods } from './productionSlice';
 import { branchTodayIso, monthStartIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
+import { useTranslation } from 'react-i18next';
 
 const dateFromIso = (value: string): Date | null => {
   const [year, month, day] = String(value || '').split('-').map(Number);
@@ -29,6 +30,7 @@ const isoFromDate = (date: Date | null): string =>
  */
 const FreeGoodsReport = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation('common');
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
 
   const [to, setTo] = useState(() => branchTodayIso(trxDt));
@@ -53,7 +55,7 @@ const FreeGoodsReport = () => {
       getProductionFreeGoods({ from_date: from, to_date: to }, (response: any) => {
         setLoading(false);
         if (response?.success) setReport(response?.data?.data ?? null);
-        else toast.error(response?.message || 'Could not load the free goods');
+        else toast.error(response?.message || t('production.freeGoods.loadFailed'));
       }) as any,
     );
   };
@@ -65,14 +67,14 @@ const FreeGoodsReport = () => {
 
   return (
     <div>
-      <HelmetTitle title="Free Goods" />
+      <HelmetTitle title={t('production.freeGoods.title')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-full md:w-44">
           <InputDatePicker
             id="freeGoodsFrom"
             name="from"
-            label="From"
+            label={t('production.freeGoods.from')}
             selectedDate={dateFromIso(from)}
             setSelectedDate={(date) => setFrom(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -83,7 +85,7 @@ const FreeGoodsReport = () => {
           <InputDatePicker
             id="freeGoodsTo"
             name="to"
-            label="To"
+            label={t('production.freeGoods.to')}
             selectedDate={dateFromIso(to)}
             setSelectedDate={(date) => setTo(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -93,7 +95,7 @@ const FreeGoodsReport = () => {
         <ButtonLoading
           onClick={run}
           buttonLoading={loading}
-          label="Show"
+          label={t('production.freeGoods.show')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg" />}
         />
@@ -103,14 +105,14 @@ const FreeGoodsReport = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Vr. No.</th>
-              <th className="px-2 py-2">Date</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2">Scheme</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Unit cost</th>
-              <th className="px-2 py-2 text-right">Cost</th>
+              <th className="px-2 py-2 text-center">{t('production.freeGoods.col.sl')}</th>
+              <th className="px-2 py-2">{t('production.freeGoods.col.vrNo')}</th>
+              <th className="px-2 py-2">{t('production.freeGoods.col.date')}</th>
+              <th className="px-2 py-2">{t('production.freeGoods.col.product')}</th>
+              <th className="px-2 py-2">{t('production.freeGoods.col.scheme')}</th>
+              <th className="px-2 py-2 text-right">{t('production.freeGoods.col.qty')}</th>
+              <th className="px-2 py-2 text-right">{t('production.freeGoods.col.unitCost')}</th>
+              <th className="px-2 py-2 text-right">{t('production.freeGoods.col.cost')}</th>
             </tr>
           </thead>
           <tbody>
@@ -137,14 +139,14 @@ const FreeGoodsReport = () => {
             {!rows.length && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={8} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  {loading ? 'Loading...' : 'No free goods in this period'}
+                  {loading ? t('production.freeGoods.loading') : t('production.freeGoods.empty')}
                 </td>
               </tr>
             )}
             {!!rows.length && (
               <tr className="bg-[rgb(var(--c-table-head))] font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                 <td colSpan={5} className="px-2 py-2 text-right">
-                  Total
+                  {t('production.freeGoods.total')}
                 </td>
                 <td className="px-2 py-2 text-right">{thousandSeparator(Number(report?.total_qty))}</td>
                 <td />
@@ -156,8 +158,7 @@ const FreeGoodsReport = () => {
       </div>
 
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        ফ্রি মালের খরচ আলাদা করে দেখানো হয়েছে — হিসাবের খাতায় এটি বিক্রিত মালের খরচেই ধরা আছে, তাই এখানে আলাদা করে
-        ধরলে দুইবার হবে।
+        {t('production.freeGoods.note')}
       </p>
     </div>
   );

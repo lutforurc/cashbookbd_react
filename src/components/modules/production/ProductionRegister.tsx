@@ -13,6 +13,9 @@ import { getProductionRegister } from './productionSlice';
 import { branchTodayIso, monthStartIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import routes from '../../services/appRoutes';
+import { useTranslation } from 'react-i18next';
+
+type TFn = (key: string, options?: any) => string;
 
 // The shared picker works in Date objects; the API keeps ISO, parsed locally.
 const dateFromIso = (value: string): Date | null => {
@@ -44,7 +47,7 @@ const expiryOf = (row: any) =>
 
 // How the batch stands against the recipe it was saved with. Anything above the
 // recipe -- more material, less output, more loss -- is the red case.
-const varianceText = (row: any): string => {
+const varianceText = (row: any, t: TFn): string => {
   const variance = row.variance;
 
   if (!variance) return '-';
@@ -52,13 +55,17 @@ const varianceText = (row: any): string => {
   const parts: string[] = [];
 
   if (Number(variance.inputs_over) > 0) {
-    parts.push(`${variance.inputs_over} material${Number(variance.inputs_over) === 1 ? '' : 's'} over`);
+    parts.push(
+      t(Number(variance.inputs_over) === 1 ? 'production.register.materialOver' : 'production.register.materialsOver', {
+        count: variance.inputs_over,
+      }),
+    );
   }
 
-  if (variance.output_short) parts.push('output short');
-  if (variance.loss_over) parts.push('loss over');
+  if (variance.output_short) parts.push(t('production.register.outputShort'));
+  if (variance.loss_over) parts.push(t('production.register.lossOver'));
 
-  return parts.length ? parts.join(', ') : 'On recipe';
+  return parts.length ? parts.join(', ') : t('production.register.onRecipe');
 };
 
 /**
@@ -74,6 +81,7 @@ const varianceText = (row: any): string => {
 const ProductionRegister = () => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
+  const { t } = useTranslation('common');
 
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
   const [to, setTo] = useState(() => branchTodayIso(trxDt));
@@ -100,7 +108,7 @@ const ProductionRegister = () => {
       getProductionRegister({ from_date: from, to_date: to }, (response: any) => {
         setLoading(false);
         if (response?.success) setReport(response.data);
-        else toast.error(response?.message || 'Could not load the register');
+        else toast.error(response?.message || t('production.register.loadFailed'));
       }) as any,
     );
   };
@@ -112,19 +120,19 @@ const ProductionRegister = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Production Register',
+    documentTitle: t('production.register.title'),
   });
 
   return (
     <div>
-      <HelmetTitle title="Production Register" />
+      <HelmetTitle title={t('production.register.title')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-full md:w-44">
           <InputDatePicker
             id="prodRegFrom"
             name="from"
-            label="From"
+            label={t('production.register.from')}
             selectedDate={dateFromIso(from)}
             setSelectedDate={(date) => setFrom(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -135,7 +143,7 @@ const ProductionRegister = () => {
           <InputDatePicker
             id="prodRegTo"
             name="to"
-            label="To"
+            label={t('production.register.to')}
             selectedDate={dateFromIso(to)}
             setSelectedDate={(date) => setTo(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -145,14 +153,14 @@ const ProductionRegister = () => {
         <ButtonLoading
           onClick={run}
           buttonLoading={loading}
-          label="Search"
+          label={t('production.register.search')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiSearch className="text-lg" />}
         />
         <ButtonLoading
           onClick={() => handlePrint()}
           buttonLoading={false}
-          label="Print"
+          label={t('production.register.print')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPrinter className="text-lg" />}
         />
@@ -160,30 +168,30 @@ const ProductionRegister = () => {
 
       {/* Summary -- the figures the P&L cannot show together. */}
       <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard label="Net sales" value={summary.net_sales} />
-        <SummaryCard label="Cost of goods (with allocated)" value={summary.cost_of_goods} />
-        <SummaryCard label="True gross profit" value={summary.true_gross_profit} highlight />
-        <SummaryCard label="Abnormal loss" value={summary.abnormal_loss_total} />
+        <SummaryCard label={t('production.register.netSales')} value={summary.net_sales} />
+        <SummaryCard label={t('production.register.costOfGoods')} value={summary.cost_of_goods} />
+        <SummaryCard label={t('production.register.trueGrossProfit')} value={summary.true_gross_profit} highlight />
+        <SummaryCard label={t('production.register.abnormalLoss')} value={summary.abnormal_loss_total} />
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2">Batch</th>
-              <th className="px-2 py-2">Date</th>
-              <th className="px-2 py-2">Output</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2">Expiry</th>
-              <th className="px-2 py-2 text-right">Material</th>
-              <th className="px-2 py-2 text-right">Allocated</th>
-              <th className="px-2 py-2 text-right">True cost</th>
-              <th className="px-2 py-2 text-right">Unit cost</th>
-              <th className="px-2 py-2">Loss</th>
-              <th className="px-2 py-2">Recipe</th>
-              <th className="px-2 py-2">Variance</th>
-              <th className="px-2 py-2">Status</th>
-              <th className="px-2 py-2 text-center">Detail</th>
+              <th className="px-2 py-2">{t('production.register.col.batch')}</th>
+              <th className="px-2 py-2">{t('production.register.col.date')}</th>
+              <th className="px-2 py-2">{t('production.register.col.output')}</th>
+              <th className="px-2 py-2 text-right">{t('production.register.col.qty')}</th>
+              <th className="px-2 py-2">{t('production.register.col.expiry')}</th>
+              <th className="px-2 py-2 text-right">{t('production.register.col.material')}</th>
+              <th className="px-2 py-2 text-right">{t('production.register.col.allocated')}</th>
+              <th className="px-2 py-2 text-right">{t('production.register.col.trueCost')}</th>
+              <th className="px-2 py-2 text-right">{t('production.register.col.unitCost')}</th>
+              <th className="px-2 py-2">{t('production.register.col.loss')}</th>
+              <th className="px-2 py-2">{t('production.register.col.recipe')}</th>
+              <th className="px-2 py-2">{t('production.register.col.variance')}</th>
+              <th className="px-2 py-2">{t('production.register.col.status')}</th>
+              <th className="px-2 py-2 text-center">{t('production.register.col.detail')}</th>
             </tr>
           </thead>
           <tbody>
@@ -226,7 +234,7 @@ const ProductionRegister = () => {
                   {thousandSeparator(Number(row.loss_actual))}
                   {Number(row.loss_abnormal) > 0 ? (
                     <span className="ml-1 text-xs text-red-600 dark:text-red-400">
-                      ({thousandSeparator(Number(row.loss_abnormal))} abnormal)
+                      ({t('production.register.abnormalNote', { amount: thousandSeparator(Number(row.loss_abnormal)) })})
                     </span>
                   ) : null}
                 </td>
@@ -242,11 +250,13 @@ const ProductionRegister = () => {
                       : 'text-gray-900 dark:text-[rgb(var(--c-text))]'
                   }`}
                 >
-                  {varianceText(row)}
+                  {varianceText(row, t)}
                   {row.variance?.loss_over ? (
                     <div className="text-xs">
-                      loss {thousandSeparator(Number(row.variance.loss_actual))} over{' '}
-                      {thousandSeparator(Number(row.variance.loss_allowed))}
+                      {t('production.register.lossOverBy', {
+                        actual: thousandSeparator(Number(row.variance.loss_actual)),
+                        allowed: thousandSeparator(Number(row.variance.loss_allowed)),
+                      })}
                     </div>
                   ) : null}
                 </td>
@@ -256,7 +266,7 @@ const ProductionRegister = () => {
                       title={row.flag.message}
                       className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/20 dark:text-red-300"
                     >
-                      source changed
+                      {t('production.register.sourceChanged')}
                     </span>
                   ) : (
                     <span className="inline-block rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-700/40 dark:text-gray-300">
@@ -268,7 +278,7 @@ const ProductionRegister = () => {
                   <Button
                     onClick={() => navigate(routes.production_costing.replace(':id', String(row.id)))}
                     className="text-blue-600 text-center"
-                    title="Batch Costing"
+                    title={t('production.register.batchCosting')}
                   >
                     <FiSearch className="cursor-pointer text-center" />
                   </Button>
@@ -278,7 +288,7 @@ const ProductionRegister = () => {
             {rows.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={14} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No batch in this period
+                  {t('production.register.empty')}
                 </td>
               </tr>
             )}
@@ -289,7 +299,7 @@ const ProductionRegister = () => {
       {/* A flagged batch, spelled out under the table so the message is readable. */}
       {rows.some((r) => r.flag) && (
         <div className="mt-3 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-700/50 dark:bg-red-500/10 dark:text-red-300">
-          <p className="mb-1 font-semibold">Some batches no longer match their source:</p>
+          <p className="mb-1 font-semibold">{t('production.register.flaggedHeading')}</p>
           <ul className="list-disc pl-5">
             {rows
               .filter((r) => r.flag)
@@ -312,31 +322,31 @@ const ProductionRegister = () => {
             .production-register-print .num { text-align: right; }
           `}</style>
           <PadPrinting />
-          <h2 style={{ textAlign: 'center', fontWeight: 700 }}>Production Register</h2>
+          <h2 style={{ textAlign: 'center', fontWeight: 700 }}>{t('production.register.title')}</h2>
           <p style={{ textAlign: 'center', fontSize: 12 }}>
-            {from} to {to}
+            {t('production.register.dateRange', { from, to })}
           </p>
           <p style={{ fontSize: 12 }}>
-            Net sales {thousandSeparator(Number(summary.net_sales))} | Cost (with allocated){' '}
-            {thousandSeparator(Number(summary.cost_of_goods))} | True gross profit{' '}
-            {thousandSeparator(Number(summary.true_gross_profit))} | Abnormal loss{' '}
-            {thousandSeparator(Number(summary.abnormal_loss_total))}
+            {t('production.register.netSales')} {thousandSeparator(Number(summary.net_sales))} |{' '}
+            {t('production.register.printCost')} {thousandSeparator(Number(summary.cost_of_goods))} |{' '}
+            {t('production.register.trueGrossProfit')} {thousandSeparator(Number(summary.true_gross_profit))} |{' '}
+            {t('production.register.abnormalLoss')} {thousandSeparator(Number(summary.abnormal_loss_total))}
           </p>
           <table>
             <thead>
               <tr>
-                <th>Batch</th>
-                <th>Date</th>
-                <th>Output</th>
-                <th className="num">Qty</th>
-                <th>Expiry</th>
-                <th className="num">Material</th>
-                <th className="num">Allocated</th>
-                <th className="num">True cost</th>
-                <th className="num">Unit cost</th>
-                <th>Recipe</th>
-                <th>Variance</th>
-                <th>Status</th>
+                <th>{t('production.register.col.batch')}</th>
+                <th>{t('production.register.col.date')}</th>
+                <th>{t('production.register.col.output')}</th>
+                <th className="num">{t('production.register.col.qty')}</th>
+                <th>{t('production.register.col.expiry')}</th>
+                <th className="num">{t('production.register.col.material')}</th>
+                <th className="num">{t('production.register.col.allocated')}</th>
+                <th className="num">{t('production.register.col.trueCost')}</th>
+                <th className="num">{t('production.register.col.unitCost')}</th>
+                <th>{t('production.register.col.recipe')}</th>
+                <th>{t('production.register.col.variance')}</th>
+                <th>{t('production.register.col.status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -360,8 +370,8 @@ const ProductionRegister = () => {
                       ? `${row.recipe.name}${row.recipe.version ? ` v${row.recipe.version}` : ''}`
                       : '-'}
                   </td>
-                  <td>{varianceText(row)}</td>
-                  <td>{row.flag ? 'source changed' : row.status}</td>
+                  <td>{varianceText(row, t)}</td>
+                  <td>{row.flag ? t('production.register.sourceChanged') : row.status}</td>
                 </tr>
               ))}
             </tbody>

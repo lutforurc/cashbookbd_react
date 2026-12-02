@@ -12,6 +12,7 @@ import routes from '../../services/appRoutes';
 import { getProductionExpiry } from './productionSlice';
 import { branchTodayIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
+import { useTranslation } from 'react-i18next';
 
 const dateFromIso = (value: string): Date | null => {
   const [year, month, day] = String(value || '').split('-').map(Number);
@@ -32,6 +33,7 @@ const isoFromDate = (date: Date | null): string =>
 const ExpiryReport = () => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
+  const { t } = useTranslation('common');
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
 
   const [asOf, setAsOf] = useState(() => branchTodayIso(trxDt));
@@ -52,7 +54,7 @@ const ExpiryReport = () => {
       getProductionExpiry({ as_of: asOf, days: Number(days) || 0 }, (response: any) => {
         setLoading(false);
         if (response?.success) setReport(response?.data?.data ?? null);
-        else toast.error(response?.message || 'Could not load the expiry list');
+        else toast.error(response?.message || t('production.expiry.loadFailed'));
       }) as any,
     );
   };
@@ -66,14 +68,14 @@ const ExpiryReport = () => {
 
   return (
     <div>
-      <HelmetTitle title="Near Expiry" />
+      <HelmetTitle title={t('production.expiry.title')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-full md:w-44">
           <InputDatePicker
             id="expiryAsOf"
             name="asOf"
-            label="As of"
+            label={t('production.expiry.asOf')}
             selectedDate={dateFromIso(asOf)}
             setSelectedDate={(date) => setAsOf(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -84,7 +86,7 @@ const ExpiryReport = () => {
           <InputElement
             id="expiryDays"
             name="days"
-            label="Within (days)"
+            label={t('production.expiry.withinDays')}
             type="number"
             value={days}
             placeholder="30"
@@ -95,7 +97,7 @@ const ExpiryReport = () => {
         <ButtonLoading
           onClick={run}
           buttonLoading={loading}
-          label="Show"
+          label={t('production.expiry.show')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg" />}
         />
@@ -105,15 +107,15 @@ const ExpiryReport = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2">Batch</th>
-              <th className="px-2 py-2">Vr. No.</th>
-              <th className="px-2 py-2">Made on</th>
-              <th className="px-2 py-2">Expiry</th>
-              <th className="px-2 py-2 text-right">Days left</th>
-              <th className="px-2 py-2 text-right">Batch made</th>
-              <th className="px-2 py-2 text-right">Product on hand</th>
+              <th className="px-2 py-2 text-center">{t('production.expiry.col.sl')}</th>
+              <th className="px-2 py-2">{t('production.expiry.col.product')}</th>
+              <th className="px-2 py-2">{t('production.expiry.col.batch')}</th>
+              <th className="px-2 py-2">{t('production.expiry.col.vrNo')}</th>
+              <th className="px-2 py-2">{t('production.expiry.col.madeOn')}</th>
+              <th className="px-2 py-2">{t('production.expiry.col.expiry')}</th>
+              <th className="px-2 py-2 text-right">{t('production.expiry.col.daysLeft')}</th>
+              <th className="px-2 py-2 text-right">{t('production.expiry.col.batchMade')}</th>
+              <th className="px-2 py-2 text-right">{t('production.expiry.col.productOnHand')}</th>
             </tr>
           </thead>
           <tbody>
@@ -124,7 +126,7 @@ const ExpiryReport = () => {
                   key={`${row.production_id}-${row.product_id}-${row.expiry_date}`}
                   className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700 cursor-pointer"
                   onClick={() => navigate(routes.production_costing.replace(':id', String(row.production_id)))}
-                  title="Open the batch costing"
+                  title={t('production.expiry.openCosting')}
                 >
                   <td className={`${cell} text-center`}>{index + 1}</td>
                   <td className={cell}>
@@ -135,7 +137,7 @@ const ExpiryReport = () => {
                   <td className={cell}>{String(row.production_date || '').slice(0, 10)}</td>
                   <td className={cell}>{String(row.expiry_date || '').slice(0, 10)}</td>
                   <td className={`px-2 py-2 text-right font-semibold ${expired ? 'text-red-600' : 'text-gray-900 dark:text-[rgb(var(--c-text))]'}`}>
-                    {expired ? `Expired ${Math.abs(Number(row.days_left))} d ago` : Number(row.days_left)}
+                    {expired ? t('production.expiry.expiredAgo', { days: Math.abs(Number(row.days_left)) }) : Number(row.days_left)}
                   </td>
                   <td className={`${cell} text-right`}>
                     {thousandSeparator(Number(row.qty))} {row.unit || ''}
@@ -149,7 +151,7 @@ const ExpiryReport = () => {
             {!rows.length && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={9} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  {loading ? 'Loading...' : 'Nothing expires in this window'}
+                  {loading ? t('production.expiry.loading') : t('production.expiry.empty')}
                 </td>
               </tr>
             )}
@@ -158,8 +160,7 @@ const ExpiryReport = () => {
       </div>
 
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        "Product on hand" পুরো পণ্যের মজুদ, শুধু এই ব্যাচের নয় — বিক্রি কোন ব্যাচ থেকে গেছে তা আলাদা করে রাখা হয় না। যে
-        পণ্যের মজুদ শূন্য, তা এখানে দেখানো হয় না। সারিতে ক্লিক করলে ব্যাচের Costing খোলে।
+        {t('production.expiry.note')}
       </p>
     </div>
   );

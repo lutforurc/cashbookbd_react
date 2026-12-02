@@ -34,7 +34,7 @@ title: "Manufacturing / Production — বাস্তবায়ন পরি�
 | খ-১৩-এর হিসাব কোন কোডে কীভাবে আসবে | **শেষ** (গ-৮)। v3-এর সংখ্যা হুবহু আসে না, সংশোধিত সংখ্যা খ-১৩-এ |
 | `stagingdatabase` স্কিমা যাচাই (১২ নভেম্বর ২০২৬) | **শেষ (read-only)।** ৯ টেবিল, vr_type 27/28, Production Cost group/head (55, 409–411), ৬ `production.*` permission আছে; column/index মেলে, FK নেই (SQL-অনুযায়ী), table comment খালি। বাকি: permission শুধু Super Admin (Owner role নেই), migration SQL-এ `production.sales.return.create` নেই, orphan ledger detail, সার্ভার staging DB আলাদা |
 
-**কাজ শুরুর আগে বাকি:** ক্লায়েন্ট/টার্গেট DB-র গ-৯ query ফল রেকর্ড, role grant ও migration SQL সমন্বয় (approval সাপেক্ষে), unit conversion (`product_unit_conversions`) ও টেস্ট ডেটা/গুদাম/Factory branch প্রস্তুতি, এবং Acceptance Check ১–১০, ১২–১৪। #১২ (gross profit) = **"গ"**, #১৩ (sales return-এর দাম) = original বিক্রির FIFO খরচ — সিদ্ধান্ত চূড়ান্ত। Check ১–১১ (৮-গ কোড-পাঠে; ১১ Phase ৩-এর সঙ্গে) ও ১২–১৪ পাস। Phase ৩ (খ-১৪-ঘ) ও Phase ৪ (খ-১৪-ঙ) শেষ; চারটে phase-ই শেষ।
+**এখনো বাকি (২ ডিসেম্বর ২০২৬):** ক্লায়েন্ট/টার্গেট DB-র গ-৯ query ফল রেকর্ড, আর ক্লায়েন্টের সিদ্ধান্ত (ক-২ #১০, #১১, Factory vs Branch Office)। Role grant ও migration SQL (১২ নভেম্বর), unit conversion (১৩ নভেম্বর, Package unit/size দিয়ে, নতুন টেবিল ছাড়া) আর টেস্ট ডেটা শেষ। #১২ (gross profit) = **"গ"**, #১৩ (sales return-এর দাম) = original বিক্রির FIFO খরচ — সিদ্ধান্ত চূড়ান্ত। Check ১–১১ (৮-গ কোড-পাঠে; ১১ Phase ৩-এর সঙ্গে) ও ১২–১৪ পাস। Phase ৩ (খ-১৪-ঘ) ও Phase ৪ (খ-১৪-ঙ) শেষ; চারটে phase-ই শেষ।
 
 ### অবস্থা আপডেট (১২ নভেম্বর ২০২৬, `stagingdatabase` read-only)
 
@@ -54,9 +54,9 @@ title: "Manufacturing / Production — বাস্তবায়ন পরি�
 **এখনো বাকি (Phase 0/1/2):**
 - গ-৯-এর বাকি query ফল ক্লায়েন্ট/টার্গেট DB-তে রেকর্ড; সার্ভার staging DB অবস্থা।
 - ✅ **সম্পন্ন (১২ নভেম্বর ২০২৬):** migration SQL-এ `production.sales.return.create` যোগ হয়েছে, আর role grant ঠিক হয়েছে। মালিকের সিদ্ধান্ত: `production.*` পাবে **Owner, Super Administrator, Administrator, Manager**; **Accountant** শুধু `production.view` ও `production.report.view` (register আর দুটো রিপোর্ট, ব্যাচ তোলা/পোস্ট নয়)। Patch command-এর ডিফল্টও এখন এই চার role, আর আলাদা চিহ্নে accountant-এর read-only grant। `stagingdatabase`-এ চালিয়ে যাচাই করা হয়েছে।
-- Unit conversion: ৮১৪টি active product-এর কোনোটিতে `measurement`/`package_size` নেই; `production_inputs.entered_unit_id/entered_qty/base_qty` আছে কিন্তু server-side conversion নেই — `product_unit_conversions` (প্রস্তাবিত) দরকার।
+- ~~Unit conversion: `product_unit_conversions` দরকার।~~ **সমাধান (১৩ নভেম্বর ২০২৬):** নতুন টেবিল লাগেনি। পণ্যের নিজের Package unit ও Package size দিয়ে সার্ভার stock-এর পরিমাণ হিসাব করে (`ProductionController.php:294–307, 700–728`)। ক্লায়েন্টের পণ্যে Package unit/size ভরে দিতে হবে।
 - টেস্ট ডেটা তৈরি হয়েছে (১২ নভেম্বর ২০২৬): branch 2-এ category 39 আর পণ্য 826–828। **Check ১, ২, ৪, ৫ পাস** (খ-১৪-ক, পরিষ্কার চালু: tolerance ৫%, production_master id 2, closing stock ৮,৫৫৮.০০, net profit ১,২৯৮.০০, TB ৩০,০০০ = ৩০,০০০, BS ২১,২৯৮ = ২১,২৯৮)। **Check ৩-ক/৩-গ, ৬, ৮-ক/খ, ৯, ১৪ পাস** (খ-১৪-খ)। **Check ৭ (repack) ও ১০ (পুরোনো branch অপরিবর্তিত) পাস** (খ-১৪-গ)। **Phase ৩ (ফ্রি মাল ও স্কিম) ও Check ১১ পাস** (খ-১৪-ঘ)।
-- ক্লায়েন্ট সিদ্ধান্ত বাকি: VAT/মূসক (ক-২ #১০), কাঁচামাল sourcing/আলাদা গুদাম (ক-২ #১১), Factory vs Branch Office টাইপ, কোন role-কে `production.*` দেওয়া হবে, per-product unit conversion ও precision।
+- ক্লায়েন্ট সিদ্ধান্ত বাকি: VAT/মূসক (ক-২ #১০), কাঁচামাল sourcing/আলাদা গুদাম (ক-২ #১১), Factory vs Branch Office টাইপ, আর কোন পণ্যে কোন Package unit/size। (Role-এর সিদ্ধান্ত ১২ নভেম্বর হয়ে গেছে, উপরে।)
 
 ### সিদ্ধান্ত: বিক্রি, ক্রয় ও ফেরত পুরনো নম্বরেই (মালিক, ১৩ নভেম্বর ২০২৬)
 
@@ -210,12 +210,11 @@ P&L রিপোর্ট বদলানো যাবে না (নিয়�
 
 | ধাপ | ক্লায়েন্ট কী পাবেন |
 | --- | --- |
-| ০. যাচাই | **কোডের অংশ শেষ (অংশ গ)।** `stagingdatabase`-এ স্কিমা/vr_type/head/permission উপস্থিতি যাচাইকৃত (১২ নভেম্বর ২০২৬)। Check ১, ২, ৪, ৫ পাস (খ-১৪-ক), ৩-ক/৩-গ, ৬, ৮, ৯, ১৪ পাস (খ-১৪-খ), ৭ ও ১০ পাস (খ-১৪-গ), **১১ পাস (খ-১৪-ঘ, Phase ৩-এর সঙ্গে)**; **Check ২-এর ফ্রি-মাল অংশ Phase ৪-এ আবার যাচাই (খ-১৪-ঙ)**। বাকি: ক্লায়েন্ট/টার্গেট DB-র গ-৯ ফল, role grant ও migration SQL সমন্বয়, unit conversion। #১২, #১৩-এর সিদ্ধান্ত চূড়ান্ত |
+| ০. যাচাই | **কোডের অংশ শেষ (অংশ গ)।** `stagingdatabase`-এ স্কিমা/vr_type/head/permission উপস্থিতি যাচাইকৃত (১২ নভেম্বর ২০২৬)। Check ১, ২, ৪, ৫ পাস (খ-১৪-ক), ৩-ক/৩-গ, ৬, ৮, ৯, ১৪ পাস (খ-১৪-খ), ৭ ও ১০ পাস (খ-১৪-গ), **১১ পাস (খ-১৪-ঘ, Phase ৩-এর সঙ্গে)**; **Check ২-এর ফ্রি-মাল অংশ Phase ৪-এ আবার যাচাই (খ-১৪-ঙ)**। Role grant, migration SQL ও unit conversion শেষ। বাকি শুধু ক্লায়েন্ট/টার্গেট DB-র গ-৯ ফল। #১২, #১৩-এর সিদ্ধান্ত চূড়ান্ত |
 | ১. উৎপাদন | নতুন ব্রাঞ্চ; নতুন ফর্ম: Production Entry (রেসিপি ছাড়া), Production Sales Return; ক্রয়-খরচ-বিক্রি আগের ফর্মে; Item opening stock দশমিকে আপডেট; প্রতিটা output-এ ঐচ্ছিক মেয়াদ (expiry) তারিখ; Production Register ও Costing রিপোর্ট; আগের তিন রিপোর্ট মেলে |
 | ২. রেসিপি | রেসিপি বাছলে লাইন নিজে ভরে যাবে; কাঁচামাল কম থাকলে আগেই জানাবে |
 | ৩. বিক্রিতে ফ্রি | নতুন Production Sales (ফ্রি রো, দাম ০), স্কিম সেটআপ, ফ্রিসহ ফেরত |
-| ৪. ক্রয়ে ফ্রি (উপরের সারির সঙ্গে) | নতুন Production Purchase (ফ্রি রো, দাম ০) |
-| ৪. ক্রয়ে ফ্রি | সরবরাহকারীর ফ্রি মাল ঢুকলে দাম নিজে ভাগ হবে |
+| ৪. ক্রয়ে ফ্রি | নতুন Production Purchase (ফ্রি রো, দাম ০); ফ্রি মাল ০ দামের layer হয়ে stock-এ ঢোকে (খ-৯) |
 
 যা প্রথমে থাকবে না: উপজাত বা ঝরতি মাল বিক্রি (এক ব্যাচ থেকে একাধিক পণ্য ৫ নভেম্বর থেকে চলে, ক-২), বিক্রির সময় বান্ডেল বানানো বা ভাঙা, আর মাসিক খরচের স্বয়ংক্রিয় ভাগ। মাসিক খরচ পরে চাইলে রেসিপিতে আন্দাজি হার রাখা যাবে (যেমন বিদ্যুৎ ৳২ প্রতি কেজি), মাস শেষে আসল বিলের পার্থক্য P&L-এ থাকবে; এটা আগে থেকে বানানো হবে না।
 
@@ -302,7 +301,7 @@ P&L রিপোর্ট বদলানো যাবে না (নিয়�
   - Frontend: opening stock-এর qty input দশমিক নেবে (দুই ঘর)।
   - IMEI/serial থাকলে qty আগের মতোই serial-এর সংখ্যা, পূর্ণসংখ্যা।
   - প্রভাব: পুরনো সারি আগের মতোই থাকে; পূর্ণ সংখ্যা দিলে ফল আগের মতোই, তাই পুরনো ব্রাঞ্চে কিছু বদলায় না। Opening-এর মূল্য P&L আগের মতোই opening stock walk থেকে পায়।
-  - Phase 1-এর শুরুতে যাচাই: bulk upload পথ (`ItemUploadController.php:521, 1008`) qty কীভাবে নেয়; ওটা ব্যবহার না হলে বদলাবে না।
+  - বাস্তবায়িত: `ItemController`-এ qty `round((float) …, 2)`। Bulk upload পথ (`ItemUploadController.php:521, 1008`) qty যেমন পায় তেমনই লেখে, `(int)` নেই, তাই সেখানে বদল লাগেনি (যাচাই ২ ডিসেম্বর ২০২৬)।
 - **Transfer (সিদ্ধান্ত #১৪):** আগের Branch Transfer ফর্মই ব্যবহার হবে, কোনো বদল ছাড়া। এটা `inventory_details`-এ FIFO খরচসহ layer লেখে (গ-৫), তাই production-এর FIFO পড়া আলাদা কিছু ছাড়াই এই layer পাবে। Phase 1-এর শুরুতে যাচাই: ফর্মটা layered পথ (`InventoryTransferMaster.php:147`) ব্যবহার করে, পূর্ণসংখ্যার পুরনো পথ (`:65`) নয়। পুরনো পথ হলে কেজির ভগ্নাংশ কেটে যাবে; তখন ক্লায়েন্টকে জানানো হবে যে transfer-এ পরিমাণ পূর্ণ সংখ্যায় দিতে হবে, ফর্ম বদলানো হবে না।
 - **আগের Purchase ও Sales:** কোনো বদল ছাড়া। Production এদের `inventory_details` সারি পড়ে। Phase 1-এর শুরুতে যাচাই: General ব্রাঞ্চের Purchase স্ক্রিন যে পথে লেখে (`TradingPurchaseController` দশমিক রাখে; পুরনো `PurchaseController` qty কাটে না), সেটা কেজির ভগ্নাংশ ঠিক রাখে।
 - **নতুন ফর্ম (Production Sales Return; পরে Production Sales ও Purchase):** আগের ফর্মের মতো একই `inventory_details` (qty দুই দশমিক), একই ledger head (35 Purchase, 15 Sales, 19 Sales Return, 16, 23, 40) লিখবে, যাতে trading account কোনো বদল ছাড়াই পড়ে। Sales Return ফেরত মাল original বিক্রির FIFO খরচে `stock_in` করবে (ক-২ #১৩)। Ledger-এর ধরন আগের ফর্ম যেমন লেখে হুবহু তেমন, যেটা Phase 1-এ আগের voucher-এর সঙ্গে সারি ধরে মিলিয়ে দেখা হবে।
@@ -648,7 +647,7 @@ Phase 1-এর সব check এখন চালানো — **Check ১–১�
 
 **ব্রাউজারেও দেখা হয়েছে** (`demo@gmail.com`, branch 2): ফর্ম আসে, ক্যাশ সরবরাহকারী বাছলে Paid ২,৫০০.০০-এ তালাবদ্ধ হয়, "ফ্রি" টিক দিলে দামের বাক্স ০ ও নিষ্ক্রিয় হয়, সারিতে "ফ্রি" চিহ্ন আসে; console-এ কোনো error নেই। কিছুই সেভ করা হয়নি। ফ্রি সারির Price/Amount কলামে "-" দেখায় — Phase ৩-এর একই খোলা খুঁটিনাটি (নিচে), এখানেও।
 
-**খোলা খুঁটিনাটি (Phase ৩-এর সঙ্গে একই):** ফ্রি সারির Price/Amount কলামে "০.০০"-এর বদলে "-"; বিক্রয়ের কাগজ/প্রিন্ট ডিজাইনার এখনো ফ্রি কলাম আলাদা করে দেখায় না।
+**খোলা খুঁটিনাটি:** ~~ফ্রি সারির Price/Amount কলামে "-"~~ — ঠিক হয়েছে, দুই স্ক্রিনেই এখন "0" দেখায়। বাকি: বিক্রয়ের কাগজ/প্রিন্ট ডিজাইনার ফ্রি মাল আলাদা কলামে দেখায় না (নামের পাশে "(ফ্রি)" লেখা আছে)।
 
 ### খ-১৪-চ: পুরনো নম্বরে চালু — ১৪ নভেম্বর ২০২৬
 
@@ -676,11 +675,15 @@ Phase 1-এর সব check এখন চালানো — **Check ১–১�
 
 **ব্রাউজারে দেখা হয়নি:** রিপোর্টের Edit বোতাম চেপে Production-এর ফর্ম খোলা, আর আগের ফর্মে নম্বর লিখে খুললে বাধার বার্তা। আগের ফর্মে নম্বর লিখে Production-এর ভাউচার **খোলা** যায় (load আটকানো হয়নি); **Update** চাপলে আটকায়।
 
+**Edit বোতাম, কোড-পাঠ (২ ডিসেম্বর ২০২৬):** Cash Book, Bank Book, Two-column Cash Book, Ledger, Ledger with Product, Sales/Purchase/Return Ledger সারিতে `invoice_workflow` পাঠায়। **General Ledger** (`GeneralLedgerController::detailRows()`) আর **Invoice-wise Profit** (`apiInvoiceWiseProfit()`) পাঠাত না, তাই সেখানে Edit চাপলে আগের ফর্ম খুলত (Update সার্ভারে আটকাত, ডেটা নষ্ট হতো না)। দুটোতেই কলাম যোগ হয়েছে, কলাম না থাকা DB-তে `NULL`; transaction-এর ভিতরে চিহ্ন বসিয়ে যাচাই, rollback। Global Search ভাউচার শুধু প্রিন্ট করে, Edit খোলে না, তাই বদল লাগেনি।
+
+**অনুবাদ (২ ডিসেম্বর ২০২৬):** Production-এর দশটা স্ক্রিন (Entry, Recipe, Scheme, Sales, Sales Return, Purchase, Register, Batch Costing, Near Expiry, Free Goods) এখন `t('production.*')` ব্যবহার করে; key `src/locales/en|bn/common.json`-এর `production` অংশে (৫৬১ লাইন)। ইংরেজি লেখা আগের মতোই। ব্যতিক্রম: Scheme-এর দুটো সুইচ আর Near Expiry/Free Goods-এর নিচের নোট আগে শুধু বাংলায় ছিল; এখন ইংরেজি ভাষায় ইংরেজি দেখায়, বাংলায় আগের মতো। `i18n:check` (bn ১০০%), `help:check` ও build পাস।
+
 ## অংশ খ-১৫: Phase ও change boundary
 
 | Phase | কাজ | শেষের প্রমাণ |
 | --- | --- | --- |
-| 0 | কোড/schema audit **শেষ (অংশ গ)**; `stagingdatabase` read-only যাচাইয়ে ৯ টেবিল/vr_type/head/permission উপস্থিত (১২ নভেম্বর ২০২৬)। ক-২ #১২ ("গ") ও #১৩ চূড়ান্ত। বাকি: ক্লায়েন্ট/টার্গেট DB-র গ-৯ ফল, role grant ও migration SQL সমন্বয়, unit conversion, টেস্ট ডেটা প্রস্তুতি | গ-৯-এর ফল লেখা; grant/SQL/unit/test-data মীমাংসা |
+| 0 | কোড/schema audit **শেষ (অংশ গ)**; `stagingdatabase` read-only যাচাইয়ে ৯ টেবিল/vr_type/head/permission উপস্থিত (১২ নভেম্বর ২০২৬)। ক-২ #১২ ("গ") ও #১৩ চূড়ান্ত। Grant/SQL/unit/test-data মীমাংসা শেষ। বাকি শুধু ক্লায়েন্ট/টার্গেট DB-র গ-৯ ফল | গ-৯-এর ফল লেখা |
 | 1 | নতুন ফর্ম: Production Entry, Production Sales Return; Item opening stock-এ দশমিক qty; manual single-output production, source-linked cost, abnormal loss, stock integration, Product Ledger শাখা, Register ও Costing | Check ১–১০ (৮-গ কোড-পাঠে) ও ১২–১৪ পাস (isolated test branch/DB, ১২ নভেম্বর ২০২৬) |
 | 2 | Recipe, version, ঘাটতি দেখা — **শেষ (৬ নভেম্বর ২০২৬)** | Recipe থেকে ভরা batch-এ check ১, ৭ পাস; snapshot, variance, effective date ও multi-output যাচাই (handoff §৪-ঙ) |
 | 3 | নতুন Production Sales (ফ্রি রো), scheme, ফ্রিসহ return — **শেষ (১২ নভেম্বর ২০২৬)** | Check ১১ পাস (খ-১৪-ঘ); স্ক্রিন তিনটে (Production Sales, Scheme, Free Goods) + help + print |

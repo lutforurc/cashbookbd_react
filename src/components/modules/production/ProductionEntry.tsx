@@ -25,6 +25,7 @@ import {
 import { getProductionRecipe, getProductionRecipes } from './productionRecipeSlice';
 import { branchTodayIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
+import { useTranslation } from 'react-i18next';
 
 type Option = { value: string; label: string; label_2?: string; label_3?: string; label_5?: string };
 
@@ -133,6 +134,7 @@ const displayDate = (value: string | null | undefined): string => {
  * never typed except as the choice of which expense line to spend.
  */
 const ProductionEntry = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const production = useSelector((s: any) => s.production);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -271,7 +273,7 @@ const ProductionEntry = () => {
         if (units?.package_unit_id && Number(units.package_size) > 0) {
           setLinePack({
             unitId: String(units.package_unit_id),
-            unit: units.package_unit || 'Package',
+            unit: units.package_unit || t('production.entry.package'),
             size: Number(units.package_size),
           });
         }
@@ -318,7 +320,7 @@ const ProductionEntry = () => {
     const yieldQty = Number(meta.yield_qty) || 0;
 
     if (yieldQty <= 0) {
-      toast.error('This recipe has no yield, so its quantities cannot be scaled.');
+      toast.error(t('production.entry.recipeNoYield'));
       return;
     }
 
@@ -400,7 +402,7 @@ const ProductionEntry = () => {
         id,
         callback: (response: any) => {
           if (!response?.success) {
-            toast.error(response?.message || 'Could not open the recipe');
+            toast.error(response?.message || t('production.entry.couldNotOpenRecipe'));
             return;
           }
 
@@ -408,7 +410,7 @@ const ProductionEntry = () => {
           const lines: any[] = Array.isArray(response.data?.lines) ? response.data.lines : [];
 
           applyRecipe(recipe, lines, Number(recipe.yield_qty));
-          toast.success(`Filled from ${recipe.name} v${recipe.version}. Change anything you need.`);
+          toast.success(t('production.entry.filledToast', { name: recipe.name, version: recipe.version }));
         },
       }) as any,
     );
@@ -418,7 +420,7 @@ const ProductionEntry = () => {
   // filled, not the recipe as it stands now -- a saved batch keeps its snapshot.
   const refillRecipe = () => {
     if (!recipeCheck) {
-      toast.error('Choose a recipe first, then press Fill.');
+      toast.error(t('production.entry.chooseRecipeFirst'));
       return;
     }
 
@@ -446,9 +448,9 @@ const ProductionEntry = () => {
   };
 
   const addLine = () => {
-    if (!line.productId) return toast.error('Pick a product');
+    if (!line.productId) return toast.error(t('production.entry.pickProduct'));
     const ready = lineForSave();
-    if (!ready.qty || Number(ready.qty) <= 0) return toast.error('Enter a quantity');
+    if (!ready.qty || Number(ready.qty) <= 0) return toast.error(t('production.entry.enterQuantity'));
     setForm((p) => ({
       ...p,
       inputs: [
@@ -485,7 +487,7 @@ const ProductionEntry = () => {
   const updateLine = () => {
     if (editingLineId === null) return;
     const ready = lineForSave();
-    if (!ready.qty || Number(ready.qty) <= 0) return toast.error('Enter a quantity');
+    if (!ready.qty || Number(ready.qty) <= 0) return toast.error(t('production.entry.enterQuantity'));
     setForm((p) => ({
       ...p,
       inputs: p.inputs.map((i) => (i.id === editingLineId ? { ...i, ...ready } : i)),
@@ -516,12 +518,12 @@ const ProductionEntry = () => {
     }));
 
   const saveOut = () => {
-    if (!outLine.productId) return toast.error('Pick the product made');
-    if (!outLine.qty || Number(outLine.qty) <= 0) return toast.error('Enter the good output quantity');
+    if (!outLine.productId) return toast.error(t('production.entry.pickProductMade'));
+    if (!outLine.qty || Number(outLine.qty) <= 0) return toast.error(t('production.entry.enterGoodOutputQty'));
     if (outLine.expiry && form.productionDate && outLine.expiry < form.productionDate)
-      return toast.error("The expiry date cannot be before the production date");
+      return toast.error(t('production.entry.expiryBeforeProductionDate'));
     if (form.outputs.some((o) => o.productId === outLine.productId && o.id !== editingOutId))
-      return toast.error('This product is already an output');
+      return toast.error(t('production.entry.alreadyOutput'));
     setForm((p) => ({
       ...p,
       outputs:
@@ -613,22 +615,22 @@ const ProductionEntry = () => {
   // Each problem names the tab its field is on, so a save refused for a field
   // on a hidden tab opens that tab instead of leaving the clerk to hunt for it.
   const validate = (): { message: string; tab: Tab } | null => {
-    if (!form.productionDate) return { message: 'Production date is required.', tab };
-    if (!form.outputs.length) return { message: 'Add the product this batch makes.', tab: 'output' };
+    if (!form.productionDate) return { message: t('production.entry.productionDateRequired'), tab };
+    if (!form.outputs.length) return { message: t('production.entry.addOutputProduct'), tab: 'output' };
     if (form.outputs.length > 1 && sharesTyped && Math.abs(shareTotal - 100) > 0.01)
-      return { message: `The cost shares add up to ${shareTotal.toFixed(2)}%, not 100%.`, tab: 'output' };
+      return { message: t('production.entry.sharesNot100', { total: shareTotal.toFixed(2) }), tab: 'output' };
     if (form.outputs.length > 1 && !sharesTyped && form.outputs.some((o) => !(Number(o.price) > 0)))
-      return { message: 'An output has no sales price, so its cost share cannot be worked out. Type the shares.', tab: 'output' };
+      return { message: t('production.entry.outputNoPrice'), tab: 'output' };
     if (form.productionDate && form.outputs.some((o) => o.expiry && o.expiry < form.productionDate))
-      return { message: 'An output expiry date is before the production date.', tab: 'output' };
-    if (!form.inputs.length) return { message: 'Add at least one input.', tab: 'inputs' };
+      return { message: t('production.entry.outputExpiryBefore'), tab: 'output' };
+    if (!form.inputs.length) return { message: t('production.entry.addInput'), tab: 'inputs' };
     return null;
   };
 
   const save = () => {
     if (recipeQtyChanged) {
       setTab('inputs');
-      return toast.error('The make quantity changed. Press Fill to apply it before saving.');
+      return toast.error(t('production.entry.makeQtyChangedToast'));
     }
 
     const problem = validate();
@@ -641,15 +643,15 @@ const ProductionEntry = () => {
     const done = (response: any) => {
       setSaving(false);
       if (response?.success) {
-        toast.success(response?.message || 'Saved');
+        toast.success(response?.message || t('production.entry.saved'));
         const newId = response?.data?.data?.id ?? response?.data?.id;
         resetForm();
         if (!editing && newId) {
-          toast.info('Saved as a draft — press Post to move the stock.');
+          toast.info(t('production.entry.savedAsDraft'));
         }
         dispatch(getProductionBatches({}));
       } else {
-        toast.error(response?.message || 'Could not save the batch');
+        toast.error(response?.message || t('production.entry.couldNotSave'));
       }
     };
     dispatch((editing ? updateProduction(payload, done) : storeProduction(payload, done)) as any);
@@ -658,7 +660,7 @@ const ProductionEntry = () => {
   const openBatch = (id: number) => {
     dispatch(
       getProductionDetails({ id, callback: (response: any) => {
-        if (!response?.success) return toast.error(response?.message || 'Could not open the batch');
+        if (!response?.success) return toast.error(response?.message || t('production.entry.couldNotOpenBatch'));
         const m = response.data?.master ?? {};
         const inputs: any[] = response.data?.inputs ?? [];
         const outputs: any[] = response.data?.outputs ?? [];
@@ -751,37 +753,37 @@ const ProductionEntry = () => {
     dispatch(
       postProduction(id, {}, (response: any) => {
         if (response?.success) {
-          toast.success(`Posted ${response?.data?.data?.vr_no || ''}`.trim());
+          toast.success(t('production.entry.posted', { vrNo: response?.data?.data?.vr_no || '' }).trim());
           dispatch(getProductionBatches({}));
         } else {
-          toast.error(response?.message || 'Could not post the batch');
+          toast.error(response?.message || t('production.entry.couldNotPost'));
         }
       }) as any,
     );
   };
 
   const reverse = (id: number) => {
-    if (!window.confirm('Reverse this batch? The inputs go back on the shelf and the output comes off.')) return;
+    if (!window.confirm(t('production.entry.confirmReverse'))) return;
     dispatch(
       reverseProduction(id, {}, (response: any) => {
         if (response?.success) {
-          toast.success('Reversed');
+          toast.success(t('production.entry.reversed'));
           dispatch(getProductionBatches({}));
         } else {
-          toast.error(response?.message || 'Could not reverse the batch');
+          toast.error(response?.message || t('production.entry.couldNotReverse'));
         }
       }) as any,
     );
   };
 
   const removeDraft = (id: number) => {
-    if (!window.confirm('Delete this draft?')) return;
+    if (!window.confirm(t('production.entry.confirmDeleteDraft'))) return;
     dispatch(destroyProduction(id, {}, (response: any) => {
       if (response?.success) {
-        toast.success('Draft deleted');
+        toast.success(t('production.entry.draftDeleted'));
         dispatch(getProductionBatches({}));
       } else {
-        toast.error(response?.message || 'Could not delete the draft');
+        toast.error(response?.message || t('production.entry.couldNotDeleteDraft'));
       }
     }) as any);
   };
@@ -796,7 +798,6 @@ const ProductionEntry = () => {
   };
 
   const allocationCount = Object.values(form.allocations).filter((v) => Number(v) > 0).length;
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
   // The batch reads as the work does: materials go in, some is lost and labour
   // is spent, products come out. The three steps are that sequence; each one
@@ -805,26 +806,26 @@ const ProductionEntry = () => {
   const steps: { key: Tab; title: string; summary: string; filled: boolean }[] = [
     {
       key: 'inputs',
-      title: 'Materials in',
-      summary: form.inputs.length ? plural(form.inputs.length, 'material', 'materials') : 'Nothing added yet',
+      title: t('production.entry.materialsIn'),
+      summary: form.inputs.length ? t(form.inputs.length === 1 ? 'production.entry.materialOne' : 'production.entry.materialMany', { count: form.inputs.length }) : t('production.entry.nothingAddedYet'),
       filled: form.inputs.length > 0,
     },
     {
       key: 'costs',
-      title: 'Waste and labour',
+      title: t('production.entry.wasteAndLabour'),
       summary:
         [
-          allocationTotal > 0 ? `${thousandSeparator(allocationTotal)} expense` : '',
-          Number(form.lossActual) > 0 ? `${form.lossActual} ${form.lossBasis} lost` : '',
+          allocationTotal > 0 ? t('production.entry.expenseSummary', { amount: thousandSeparator(allocationTotal) }) : '',
+          Number(form.lossActual) > 0 ? t('production.entry.lostSummary', { qty: form.lossActual, basis: form.lossBasis }) : '',
         ]
           .filter(Boolean)
-          .join(', ') || 'No expense or loss',
+          .join(', ') || t('production.entry.noExpenseOrLoss'),
       filled: allocationCount > 0 || Number(form.lossActual) > 0,
     },
     {
       key: 'output',
-      title: 'Products out',
-      summary: form.outputs.length ? plural(form.outputs.length, 'product', 'products') : 'Nothing added yet',
+      title: t('production.entry.productsOut'),
+      summary: form.outputs.length ? t(form.outputs.length === 1 ? 'production.entry.productOne' : 'production.entry.productMany', { count: form.outputs.length }) : t('production.entry.nothingAddedYet'),
       filled: form.outputs.length > 0,
     },
   ];
@@ -853,10 +854,10 @@ const ProductionEntry = () => {
 
   const rowActions = (onEdit: () => void, onDelete: () => void) => (
     <div className="flex justify-end gap-1">
-      <button type="button" onClick={onEdit} className={`${iconBtn} text-[rgb(var(--c-primary))]`} aria-label="Edit row" title="Edit">
+      <button type="button" onClick={onEdit} className={`${iconBtn} text-[rgb(var(--c-primary))]`} aria-label={t('production.entry.editRow')} title={t('production.entry.edit')}>
         <FiEdit2 />
       </button>
-      <button type="button" onClick={onDelete} className={`${iconBtn} text-[rgb(var(--c-danger))]`} aria-label="Remove row" title="Remove">
+      <button type="button" onClick={onDelete} className={`${iconBtn} text-[rgb(var(--c-danger))]`} aria-label={t('production.entry.removeRow')} title={t('production.entry.remove')}>
         <FiTrash2 />
       </button>
     </div>
@@ -866,7 +867,7 @@ const ProductionEntry = () => {
     <ButtonLoading
       onClick={onClick}
       buttonLoading={false}
-      label={editingRow ? 'Update' : 'Add'}
+      label={editingRow ? t('production.entry.update') : t('production.entry.add')}
       className="w-full whitespace-nowrap text-center mr-0 py-2"
       icon={editingRow ? <FiEdit2 className="text-lg mr-2" /> : <FiPlus className="text-lg mr-2" />}
     />
@@ -879,7 +880,7 @@ const ProductionEntry = () => {
   if (form.recipeId && !recipeOptions.some((r) => String(r.id) === form.recipeId)) {
     recipeOptions.unshift({
       id: form.recipeId,
-      name: form.recipeName || `Recipe #${form.recipeId}`,
+      name: form.recipeName || t('production.entry.recipeNumber', { id: form.recipeId }),
       version: form.recipeVersion,
       output_product: '',
     });
@@ -902,22 +903,22 @@ const ProductionEntry = () => {
 
   return (
     <div className="pb-6">
-      <HelmetTitle title="Production Entry" />
+      <HelmetTitle title={t('production.entry.title')} />
 
       {/* ---- The batch ---- */}
       <section className="mb-4 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold text-[rgb(var(--c-text))]">Production Entry</h1>
+          <h1 className="text-xl font-semibold text-[rgb(var(--c-text))]">{t('production.entry.title')}</h1>
           {editing ? (
             <span className="flex items-center gap-3 rounded-full bg-[rgb(var(--c-warning)/0.15)] px-3 py-1 text-sm text-[rgb(var(--c-text))]">
-              Editing draft <strong>{editing.batchRef || `#${editing.id}`}</strong>
+              {t('production.entry.editingDraft')} <strong>{editing.batchRef || `#${editing.id}`}</strong>
               <button type="button" onClick={resetForm} className="font-medium text-[rgb(var(--c-primary))] underline">
-                Cancel
+                {t('production.entry.cancel')}
               </button>
             </span>
           ) : (
             <span className="rounded-full bg-[rgb(var(--c-primary)/0.1)] px-3 py-1 text-sm font-medium text-[rgb(var(--c-primary))]">
-              New batch
+              {t('production.entry.newBatch')}
             </span>
           )}
         </div>
@@ -925,7 +926,7 @@ const ProductionEntry = () => {
           <InputDatePicker
             id="productionDate"
             name="productionDate"
-            label="Production date"
+            label={t('production.entry.productionDate')}
             selectedDate={dateFromIso(form.productionDate)}
             setSelectedDate={(date) => setField('productionDate', isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -934,8 +935,8 @@ const ProductionEntry = () => {
           <InputElement
             id="batchRef"
             name="batchRef"
-            label="Batch ref"
-            placeholder="Left blank, the voucher number is used"
+            label={t('production.entry.batchRef')}
+            placeholder={t('production.entry.batchRefPlaceholder')}
             value={form.batchRef}
             onChange={(e: any) => setField('batchRef', e.target.value)}
             className="w-full"
@@ -944,8 +945,8 @@ const ProductionEntry = () => {
             <InputElement
               id="notes"
               name="notes"
-              label="Note"
-              placeholder="Anything worth writing down"
+              label={t('production.entry.note')}
+              placeholder={t('production.entry.notePlaceholder')}
               value={form.notes}
               onChange={(e: any) => setField('notes', e.target.value)}
               className="w-full"
@@ -957,7 +958,7 @@ const ProductionEntry = () => {
             Everything stays editable, and other outputs are left alone. */}
         <div className="mt-3 grid grid-cols-1 items-end gap-3 border-t border-[rgb(var(--c-border))] pt-3 md:grid-cols-4">
           <div className="md:col-span-2">
-            <label className="text-sm text-[rgb(var(--c-text))]">Recipe (optional)</label>
+            <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.recipeOptional')}</label>
             <select
               id="recipeId"
               name="recipeId"
@@ -965,7 +966,7 @@ const ProductionEntry = () => {
               onChange={(event) => chooseRecipe(event.target.value)}
               className="h-9.5 w-full rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2 text-sm text-[rgb(var(--c-text))]"
             >
-              <option value="">Enter by hand</option>
+              <option value="">{t('production.entry.enterByHand')}</option>
               {recipeOptions.map((recipe: any) => (
                 <option key={String(recipe.id)} value={String(recipe.id)}>
                   {recipe.name}
@@ -980,8 +981,8 @@ const ProductionEntry = () => {
             name="recipeQty"
             type="number"
             step="0.01"
-            label="Make"
-            placeholder="The recipe's own yield"
+            label={t('production.entry.make')}
+            placeholder={t('production.entry.recipeOwnYield')}
             value={form.recipeQty}
             onChange={(e: any) => setField('recipeQty', e.target.value)}
             className="w-full"
@@ -990,7 +991,7 @@ const ProductionEntry = () => {
             <ButtonLoading
               onClick={refillRecipe}
               buttonLoading={false}
-              label="Fill"
+              label={t('production.entry.fill')}
               className="w-full whitespace-nowrap text-center mr-0 py-2"
               icon={<FiRefreshCcw className="text-lg mr-2" />}
             />
@@ -998,7 +999,7 @@ const ProductionEntry = () => {
               <ButtonLoading
                 onClick={() => chooseRecipe('')}
                 buttonLoading={false}
-                label="Clear"
+                label={t('production.entry.clear')}
                 className="w-full whitespace-nowrap text-center mr-0 py-2"
                 icon={<FiTrash2 className="text-lg mr-2" />}
               />
@@ -1007,19 +1008,20 @@ const ProductionEntry = () => {
         </div>
         {recipeCheck ? (
           <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
-            Filled from <strong className="text-[rgb(var(--c-text))]">{recipeCheck.name}</strong>
-            {recipeCheck.version ? ` v${recipeCheck.version}` : ''} — the batch is still yours to change.
+            {t('production.entry.filledFrom')}{' '}
+            <strong className="text-[rgb(var(--c-text))]">{recipeCheck.name}</strong>
+            {recipeCheck.version ? ` v${recipeCheck.version}` : ''} {t('production.entry.stillYours')}
           </p>
         ) : null}
         {recipeQtyChanged ? (
           <p role="alert" className="mt-2 text-sm font-medium text-[rgb(var(--c-danger))]">
-            The make quantity changed. Press <strong>Fill</strong> to apply it before saving.
+            {t('production.entry.makeQtyChangedBefore')} <strong>{t('production.entry.fill')}</strong> {t('production.entry.makeQtyChangedAfter')}
           </p>
         ) : null}
       </section>
 
       {/* ---- The flow: materials in, waste and labour, products out ---- */}
-      <nav role="tablist" aria-label="Batch steps" className="mb-4 flex flex-wrap items-stretch gap-2">
+      <nav role="tablist" aria-label={t('production.entry.batchSteps')} className="mb-4 flex flex-wrap items-stretch gap-2">
         {steps.map((s, i) => {
           const active = tab === s.key;
           return (
@@ -1055,7 +1057,7 @@ const ProductionEntry = () => {
         {tab !== 'batches' && (
           <div className="flex min-w-[18rem] flex-1 flex-wrap items-center justify-between gap-3 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-2">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">
-              A draft moves no stock. Post it from Recent batches when the batch is done.
+              {t('production.entry.draftMovesNoStock')}
             </p>
             <div className="flex items-center gap-2">
               <button
@@ -1063,12 +1065,12 @@ const ProductionEntry = () => {
                 onClick={resetForm}
                 className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-text))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))]"
               >
-                <FiRefreshCcw /> Start over
+                <FiRefreshCcw /> {t('production.entry.startOver')}
               </button>
               <ButtonLoading
                 onClick={save}
                 buttonLoading={saving}
-                label={editing ? 'Update draft' : 'Save draft'}
+                label={editing ? t('production.entry.updateDraft') : t('production.entry.saveDraft')}
                 className="whitespace-nowrap text-center mr-0 py-2"
                 icon={<FiSave className="text-lg mr-2" />}
               />
@@ -1086,19 +1088,19 @@ const ProductionEntry = () => {
               : 'text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-primary))]'
           }`}
         >
-          Recent batches ({batches.length})
+          {t('production.entry.recentBatchesCount', { count: batches.length })}
         </button>
       </nav>
 
       {/* ---- Materials in ---- */}
       {tab === 'inputs' &&
         panel(
-          'Materials in',
-          'Raw materials, bulk packs and empty packets this batch uses. They leave stock at their purchase cost, oldest first.',
+          t('production.entry.materialsIn'),
+          t('production.entry.materialsInHint'),
           <>
             <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
               <div className={linePack ? 'md:col-span-3' : 'md:col-span-5'}>
-                <label className="text-sm text-[rgb(var(--c-text))]">Material</label>
+                <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.material')}</label>
                 <ProductDropdown
                   id="inputProduct"
                   name="inputProduct"
@@ -1108,7 +1110,7 @@ const ProductionEntry = () => {
                 />
               </div>
               <div className="md:col-span-3">
-                <label className="text-sm text-[rgb(var(--c-text))]">Warehouse</label>
+                <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.warehouse')}</label>
                 <WarehouseDropdown
                   id="lineGodown"
                   name="lineGodown"
@@ -1120,7 +1122,7 @@ const ProductionEntry = () => {
               </div>
               {linePack && (
                 <div className="md:col-span-2">
-                  <label className="text-sm text-[rgb(var(--c-text))]">Unit</label>
+                  <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.unit')}</label>
                   <select
                     id="lineUnit"
                     name="lineUnit"
@@ -1134,7 +1136,7 @@ const ProductionEntry = () => {
                     }
                     className="h-9.5 w-full rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2 text-sm text-[rgb(var(--c-text))]"
                   >
-                    <option value="base">{line.unit || 'Stock unit'}</option>
+                    <option value="base">{line.unit || t('production.entry.stockUnit')}</option>
                     <option value="pack">
                       {linePack.unit} (= {linePack.size} {line.unit})
                     </option>
@@ -1147,7 +1149,7 @@ const ProductionEntry = () => {
                   name="lineQty"
                   type="number"
                   step="0.01"
-                  label={`Quantity${line.packUnitId ? ` (${line.packUnit})` : line.unit ? ` (${line.unit})` : ''}`}
+                  label={`${t('production.entry.quantity')}${line.packUnitId ? ` (${line.packUnit})` : line.unit ? ` (${line.unit})` : ''}`}
                   value={line.packUnitId ? line.packQty || '' : line.qty}
                   onChange={(e: any) =>
                     setLine((p) => (p.packUnitId ? { ...p, packQty: e.target.value } : { ...p, qty: e.target.value }))
@@ -1168,9 +1170,9 @@ const ProductionEntry = () => {
                 <thead className={headCls}>
                   <tr>
                     <th className={`${th} w-12`}>#</th>
-                    <th className={th}>Material</th>
-                    <th className={`${th} text-right`}>Quantity</th>
-                    <th className={`${th} text-right`}>In stock on the date</th>
+                    <th className={th}>{t('production.entry.material')}</th>
+                    <th className={`${th} text-right`}>{t('production.entry.quantity')}</th>
+                    <th className={`${th} text-right`}>{t('production.entry.inStockOnDate')}</th>
                     <th className={`${th} w-24`} />
                   </tr>
                 </thead>
@@ -1192,13 +1194,13 @@ const ProductionEntry = () => {
                         </td>
                         <td className={`${td} text-right tabular-nums ${short ? 'font-semibold !text-[rgb(var(--c-danger))]' : ''}`}>
                           {onHand === undefined ? '-' : thousandSeparator(Number(onHand))}
-                          {short && <span className="ml-2 text-xs">short</span>}
+                          {short && <span className="ml-2 text-xs">{t('production.entry.short')}</span>}
                         </td>
                         <td className={td}>{rowActions(() => editLine(row.id), () => deleteLine(row.id))}</td>
                       </tr>
                     );
                   })}
-                  {form.inputs.length === 0 && emptyRow(5, 'Pick a material above and press Add.')}
+                  {form.inputs.length === 0 && emptyRow(5, t('production.entry.noMaterialRow'))}
                 </tbody>
               </table>
             </div>
@@ -1209,21 +1211,18 @@ const ProductionEntry = () => {
             {recipeCheck ? (
               <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
                 <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">
-                  Recipe needs at {thousandSeparator(Number(form.recipeQty) || recipeCheck.yieldQty)}{' '}
-                  {recipeCheck.unit}
+                  {t('production.entry.recipeNeedsAt', { qty: thousandSeparator(Number(form.recipeQty) || recipeCheck.yieldQty), unit: recipeCheck.unit })}
                 </h3>
                 <p className="mb-2 mt-0.5 text-xs text-[rgb(var(--c-text-muted))]">
-                  Required by {recipeCheck.name}
-                  {recipeCheck.version ? ` v${recipeCheck.version}` : ''}, against what the branch holds
-                  on {form.productionDate}.
+                  {t('production.entry.requiredBy', { name: recipeCheck.name, version: recipeCheck.version ? ` v${recipeCheck.version}` : '', date: form.productionDate })}
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className={headCls}>
                       <tr>
-                        <th className={th}>Material</th>
-                        <th className={`${th} text-right`}>Recipe needs</th>
-                        <th className={`${th} text-right`}>In stock on the date</th>
+                        <th className={th}>{t('production.entry.material')}</th>
+                        <th className={`${th} text-right`}>{t('production.entry.recipeNeeds')}</th>
+                        <th className={`${th} text-right`}>{t('production.entry.inStockOnDate')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1240,7 +1239,7 @@ const ProductionEntry = () => {
                             </td>
                             <td className={`${td} text-right tabular-nums ${short ? 'font-semibold !text-[rgb(var(--c-danger))]' : ''}`}>
                               {onHand === undefined ? '-' : thousandSeparator(Number(onHand))}
-                              {short && <span className="ml-2 text-xs">short</span>}
+                              {short && <span className="ml-2 text-xs">{t('production.entry.short')}</span>}
                             </td>
                           </tr>
                         );
@@ -1258,15 +1257,15 @@ const ProductionEntry = () => {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
           <div className="lg:col-span-2">
             {panel(
-              'Waste',
-              'Loss up to the normal tolerance stays in the product cost. Anything beyond it is abnormal, needs a reason, and is left out of the cost.',
+              t('production.entry.waste'),
+              t('production.entry.wasteHint'),
               <div className="grid grid-cols-2 gap-3">
                 <InputElement
                   id="lossActual"
                   name="lossActual"
                   type="number"
                   step="0.001"
-                  label="Lost in this batch"
+                  label={t('production.entry.lostInBatch')}
                   value={form.lossActual}
                   onChange={(e: any) => setField('lossActual', e.target.value)}
                   className="w-full"
@@ -1274,7 +1273,7 @@ const ProductionEntry = () => {
                 <InputElement
                   id="lossBasis"
                   name="lossBasis"
-                  label="Measured in"
+                  label={t('production.entry.measuredIn')}
                   placeholder="kg"
                   value={form.lossBasis}
                   onChange={(e: any) => setField('lossBasis', e.target.value)}
@@ -1282,14 +1281,14 @@ const ProductionEntry = () => {
                 />
                 <InputField
                   id="lossTolerance"
-                  label="Normal tolerance %"
+                  label={t('production.entry.normalTolerance')}
                   value={form.lossTolerance}
                   onChange={(v) => setField('lossTolerance', v)}
                 />
                 <InputElement
                   id="lossReason"
                   name="lossReason"
-                  label="Reason, if abnormal"
+                  label={t('production.entry.reasonIfAbnormal')}
                   value={form.lossReason}
                   onChange={(e: any) => setField('lossReason', e.target.value)}
                   className="w-full"
@@ -1300,17 +1299,17 @@ const ProductionEntry = () => {
 
           <div className="lg:col-span-3">
             {panel(
-              'Labour and factory expense',
-              'Spend posted Factory Labour, Packing Labour or Factory Transport from this month on this batch.',
+              t('production.entry.labourExpense'),
+              t('production.entry.labourExpenseHint'),
               <>
                 <div className="max-h-72 overflow-auto rounded border border-[rgb(var(--c-border))]">
                   <table className="w-full text-left text-sm">
                     <thead className={`${headCls} sticky top-0`}>
                       <tr>
-                        <th className={th}>Voucher</th>
-                        <th className={th}>Expense</th>
-                        <th className={`${th} text-right`}>Still free</th>
-                        <th className={`${th} w-32 text-right`}>Spend on batch</th>
+                        <th className={th}>{t('production.entry.voucher')}</th>
+                        <th className={th}>{t('production.entry.expense')}</th>
+                        <th className={`${th} text-right`}>{t('production.entry.stillFree')}</th>
+                        <th className={`${th} w-32 text-right`}>{t('production.entry.spendOnBatch')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1325,7 +1324,7 @@ const ProductionEntry = () => {
                               step="0.01"
                               min="0"
                               max={Number(a.remaining)}
-                              aria-label={`Spend from ${a.voucher_no}`}
+                              aria-label={t('production.entry.spendFrom', { voucher: a.voucher_no })}
                               value={form.allocations[a.source_acc_detail_id] ?? ''}
                               onChange={(e) =>
                                 setField('allocations', { ...form.allocations, [a.source_acc_detail_id]: e.target.value })
@@ -1338,13 +1337,13 @@ const ProductionEntry = () => {
                       {allocatable.length === 0 &&
                         emptyRow(
                           4,
-                          'No posted labour or factory expense in this month. Enter it with a Payment Voucher or Journal first, dated in the same month as the batch.',
+                          t('production.entry.noExpenseRow'),
                         )}
                     </tbody>
                   </table>
                 </div>
                 <p className="mt-3 text-right text-sm text-[rgb(var(--c-text))]">
-                  Spent on this batch <strong className="ml-2 tabular-nums">{thousandSeparator(allocationTotal)}</strong>
+                  {t('production.entry.spentOnBatch')} <strong className="ml-2 tabular-nums">{thousandSeparator(allocationTotal)}</strong>
                 </p>
               </>,
             )}
@@ -1355,12 +1354,12 @@ const ProductionEntry = () => {
       {/* ---- Products out ---- */}
       {tab === 'output' &&
         panel(
-          'Products out',
-          'What the batch made. With more than one product, the cost is shared by sales value; type a share to set it yourself.',
+          t('production.entry.productsOut'),
+          t('production.entry.productsOutHint'),
           <>
             <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
               <div className="md:col-span-4">
-                <label className="text-sm text-[rgb(var(--c-text))]">Product made</label>
+                <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.productMade')}</label>
                 <ProductDropdown
                   id="outputProduct"
                   name="outputProduct"
@@ -1370,7 +1369,7 @@ const ProductionEntry = () => {
                 />
               </div>
               <div className="md:col-span-2">
-                <label className="text-sm text-[rgb(var(--c-text))]">Warehouse</label>
+                <label className="text-sm text-[rgb(var(--c-text))]">{t('production.entry.warehouse')}</label>
                 <WarehouseDropdown
                   id="outputGodownId"
                   name="outputGodownId"
@@ -1386,7 +1385,7 @@ const ProductionEntry = () => {
                   name="outputQty"
                   type="number"
                   step="0.01"
-                  label={`Good quantity${outLine.unit ? ` (${outLine.unit})` : ''}`}
+                  label={`${t('production.entry.goodQuantity')}${outLine.unit ? ` (${outLine.unit})` : ''}`}
                   value={outLine.qty}
                   onChange={(e: any) => setOutLine((p) => ({ ...p, qty: e.target.value }))}
                   className="w-full"
@@ -1396,7 +1395,7 @@ const ProductionEntry = () => {
                 <InputDatePicker
                   id="outputExpiry"
                   name="outputExpiry"
-                  label="Expiry (optional)"
+                  label={t('production.entry.expiryOptional')}
                   selectedDate={dateFromIso(outLine.expiry)}
                   setSelectedDate={(date) => setOutLine((p) => ({ ...p, expiry: isoFromDate(date) }))}
                   setCurrentDate={() => undefined}
@@ -1413,11 +1412,11 @@ const ProductionEntry = () => {
                 <thead className={headCls}>
                   <tr>
                     <th className={`${th} w-12`}>#</th>
-                    <th className={th}>Product</th>
-                    <th className={`${th} text-right`}>Good quantity</th>
-                    <th className={`${th}`}>Expiry</th>
-                    <th className={`${th} text-right`}>Sales price</th>
-                    <th className={`${th} w-36 text-right`}>Share of cost %</th>
+                    <th className={th}>{t('production.entry.product')}</th>
+                    <th className={`${th} text-right`}>{t('production.entry.goodQuantity')}</th>
+                    <th className={`${th}`}>{t('production.entry.expiry')}</th>
+                    <th className={`${th} text-right`}>{t('production.entry.salesPrice')}</th>
+                    <th className={`${th} w-36 text-right`}>{t('production.entry.shareOfCost')}</th>
                     <th className={`${th} w-24`} />
                   </tr>
                 </thead>
@@ -1436,7 +1435,7 @@ const ProductionEntry = () => {
                         {Number(row.price) > 0 ? (
                           thousandSeparator(Number(row.price))
                         ) : (
-                          <span className="text-[rgb(var(--c-danger))]">Not set</span>
+                          <span className="text-[rgb(var(--c-danger))]">{t('production.entry.notSet')}</span>
                         )}
                       </td>
                       <td className={`${td} text-right`}>
@@ -1447,7 +1446,7 @@ const ProductionEntry = () => {
                             type="number"
                             step="0.01"
                             min="0"
-                            aria-label={`Share of cost for ${row.productName}`}
+                            aria-label={t('production.entry.shareOfCostFor', { name: row.productName })}
                             value={row.share !== '' ? row.share : autoShares[index].toFixed(2)}
                             onChange={(e) => setShare(row.id, e.target.value)}
                             className={`w-24 rounded border bg-transparent px-2 py-1 text-right tabular-nums focus:border-[rgb(var(--c-primary))] focus:outline-none ${
@@ -1461,7 +1460,7 @@ const ProductionEntry = () => {
                       <td className={td}>{rowActions(() => editOut(row.id), () => deleteOut(row.id))}</td>
                     </tr>
                   ))}
-                  {form.outputs.length === 0 && emptyRow(7, 'Pick the product this batch made and press Add. Add more than one if the batch made several.')}
+                  {form.outputs.length === 0 && emptyRow(7, t('production.entry.noOutputRow'))}
                 </tbody>
               </table>
             </div>
@@ -1469,12 +1468,12 @@ const ProductionEntry = () => {
             {form.outputs.length > 1 && (
               <div className="mt-3 flex flex-wrap items-center justify-end gap-4 text-sm text-[rgb(var(--c-text))]">
                 <span className={Math.abs(shareTotal - 100) > 0.01 ? 'font-semibold text-[rgb(var(--c-danger))]' : ''}>
-                  Shares add up to <strong className="tabular-nums">{shareTotal.toFixed(2)}%</strong>
-                  <span className="ml-1 text-[rgb(var(--c-text-muted))]">{sharesTyped ? '(typed)' : '(by sales value)'}</span>
+                  {t('production.entry.sharesAddUpTo')} <strong className="tabular-nums">{shareTotal.toFixed(2)}%</strong>
+                  <span className="ml-1 text-[rgb(var(--c-text-muted))]">{sharesTyped ? t('production.entry.typed') : t('production.entry.bySalesValue')}</span>
                 </span>
                 {sharesTyped && (
                   <button type="button" onClick={clearShares} className="font-medium text-[rgb(var(--c-primary))] underline">
-                    Share by sales value again
+                    {t('production.entry.shareBySalesValueAgain')}
                   </button>
                 )}
               </div>
@@ -1485,18 +1484,18 @@ const ProductionEntry = () => {
       {/* ---- The register ---- */}
       {tab === 'batches' &&
         panel(
-          'Recent batches',
-          'Post a draft to move its stock. A posted batch can be reversed until any of its products is sold or moved.',
+          t('production.entry.recentBatches'),
+          t('production.entry.recentBatchesHint'),
           <div className="overflow-x-auto rounded border border-[rgb(var(--c-border))]">
             <table className="w-full text-left text-sm">
               <thead className={headCls}>
                 <tr>
-                  <th className={th}>Batch</th>
-                  <th className={th}>Date</th>
-                  <th className={th}>Products</th>
-                  <th className={th}>Expiry</th>
-                  <th className={`${th} text-right`}>Unit cost</th>
-                  <th className={th}>Status</th>
+                  <th className={th}>{t('production.entry.batch')}</th>
+                  <th className={th}>{t('production.entry.date')}</th>
+                  <th className={th}>{t('production.entry.products')}</th>
+                  <th className={th}>{t('production.entry.expiry')}</th>
+                  <th className={`${th} text-right`}>{t('production.entry.unitCost')}</th>
+                  <th className={th}>{t('production.entry.status')}</th>
                   <th className={`${th} text-right`} />
                 </tr>
               </thead>
@@ -1531,7 +1530,7 @@ const ProductionEntry = () => {
                           : thousandSeparator(Number(row.unit_cost))}
                       </td>
                       <td className={td}>
-                        <span className={statusBadge(row.status)}>{row.status}</span>
+                        <span className={statusBadge(row.status)}>{({ draft: t('production.entry.statusDraft'), posted: t('production.entry.statusPosted'), reversed: t('production.entry.statusReversed') } as Record<string, string>)[row.status] ?? row.status}</span>
                       </td>
                       <td className={td}>
                         <div className="flex items-center justify-end gap-1">
@@ -1542,7 +1541,7 @@ const ProductionEntry = () => {
                                 onClick={() => post(row.id)}
                                 className="mr-1 flex items-center gap-1.5 rounded bg-[rgb(var(--c-success))] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--c-success))]"
                               >
-                                <FiCheckCircle /> Post
+                                <FiCheckCircle /> {t('production.entry.post')}
                               </button>
                               {rowActions(() => openBatch(row.id), () => removeDraft(row.id))}
                             </>
@@ -1553,7 +1552,7 @@ const ProductionEntry = () => {
                               onClick={() => reverse(row.id)}
                               className="flex items-center gap-1.5 rounded border border-[rgb(var(--c-border))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--c-text))] hover:border-[rgb(var(--c-warning))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))]"
                             >
-                              <FiRotateCcw /> Reverse
+                              <FiRotateCcw /> {t('production.entry.reverse')}
                             </button>
                           )}
                         </div>
@@ -1561,7 +1560,7 @@ const ProductionEntry = () => {
                     </tr>
                   );
                 })}
-                {batches.length === 0 && emptyRow(7, 'No batch yet. Save a draft and it appears here.')}
+                {batches.length === 0 && emptyRow(7, t('production.entry.noBatchRow'))}
               </tbody>
             </table>
           </div>,

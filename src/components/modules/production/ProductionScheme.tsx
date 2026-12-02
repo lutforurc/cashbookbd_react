@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { FiEdit2, FiRefreshCcw, FiSave, FiSlash } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
@@ -13,10 +15,13 @@ import { toLocalDigits } from '../../../i18n/mapper';
 
 // The Repeat switch in words anyone reads: on, the free goods come again at
 // every threshold (30 bought on "10 gets 1" earns 3), not once per invoice.
-const repeatLabel = (threshold: string, freeQty: string) =>
+const repeatLabel = (t: (key: string, options?: any) => string, lang: string, threshold: string, freeQty: string) =>
   Number(threshold) > 0 && Number(freeQty) > 0
-    ? `যত কিনবে তত ফ্রি · প্রতি ${toLocalDigits(String(threshold), 'bn')}-এ ${toLocalDigits(String(freeQty), 'bn')}`
-    : 'যত কিনবে তত ফ্রি';
+    ? t('production.scheme.repeatEvery', {
+        threshold: toLocalDigits(String(threshold), lang),
+        free: toLocalDigits(String(freeQty), lang),
+      })
+    : t('production.scheme.repeat');
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import {
   destroyProductionScheme,
@@ -61,6 +66,7 @@ const emptyForm = {
  * bills it made and simply stops matching new ones.
  */
 const ProductionScheme = () => {
+  const { t, i18n } = useTranslation('common');
   const dispatch = useDispatch<any>();
 
   const [form, setForm] = useState({ ...emptyForm });
@@ -75,7 +81,7 @@ const ProductionScheme = () => {
     dispatch(
       getProductionSchemes({}, (response: any) => {
         setLoading(false);
-        if (!response?.success) return toast.error(response?.message || 'Could not load the schemes');
+        if (!response?.success) return toast.error(response?.message || t('production.scheme.couldNotLoad'));
         const data = response?.data?.data;
         setRows(Array.isArray(data) ? data : []);
       }) as any,
@@ -120,10 +126,10 @@ const ProductionScheme = () => {
   };
 
   const save = () => {
-    if (!form.name.trim()) return toast.error('Give the scheme a name');
-    if (!form.product) return toast.error('Pick the product the scheme is on');
+    if (!form.name.trim()) return toast.error(t('production.scheme.giveName'));
+    if (!form.product) return toast.error(t('production.scheme.pickProduct'));
     if (!(Number(form.threshold) > 0) || !(Number(form.freeQty) > 0)) {
-      return toast.error('The threshold and the free quantity must both be above 0');
+      return toast.error(t('production.scheme.qtyAboveZero'));
     }
 
     const payload: any = {
@@ -144,8 +150,8 @@ const ProductionScheme = () => {
     dispatch(
       (form.id ? updateProductionScheme : storeProductionScheme)(payload, (response: any) => {
         setSaving(false);
-        if (!response?.success) return toast.error(response?.message || 'Could not save the scheme');
-        toast.success(response?.message || 'Scheme saved');
+        if (!response?.success) return toast.error(response?.message || t('production.scheme.couldNotSave'));
+        toast.success(response?.message || t('production.scheme.saved'));
         resetForm();
         load();
       }) as any,
@@ -153,12 +159,12 @@ const ProductionScheme = () => {
   };
 
   const retire = (row: any) => {
-    if (!window.confirm(`Retire "${row.name}"? The bills it already made keep it; it stops matching new sales.`)) return;
+    if (!window.confirm(t('production.scheme.retireConfirm', { name: row.name }))) return;
 
     dispatch(
       destroyProductionScheme({ id: row.id }, (response: any) => {
-        if (!response?.success) return toast.error(response?.message || 'Could not retire the scheme');
-        toast.success('Scheme retired');
+        if (!response?.success) return toast.error(response?.message || t('production.scheme.couldNotRetire'));
+        toast.success(t('production.scheme.retired'));
         load();
       }) as any,
     );
@@ -166,7 +172,7 @@ const ProductionScheme = () => {
 
   return (
     <div>
-      <HelmetTitle title="Scheme" />
+      <HelmetTitle title={t('production.scheme.title')} />
 
       {/* ⚠️ A field's span lives on a wrapper, never on InputElement's own
           className -- that one lands on the <input> and a grid span there does
@@ -176,15 +182,15 @@ const ProductionScheme = () => {
           <InputElement
             id="schemeName"
             name="name"
-            label="Scheme name"
-            placeholder="e.g. Buy 100 get 2"
+            label={t('production.scheme.schemeName')}
+            placeholder={t('production.scheme.schemeNamePlaceholder')}
             value={form.name}
             onChange={(e: any) => setField('name', e.target.value)}
             className="w-full"
           />
         </div>
         <div className="md:col-span-4">
-          <label className={FIELD_LABEL}>Product</label>
+          <label className={FIELD_LABEL}>{t('production.scheme.product')}</label>
           <ProductDropdown
             id="schemeProduct"
             name="schemeProduct"
@@ -198,9 +204,9 @@ const ProductionScheme = () => {
               On: the free item is the product bought. Off: pick another
               product to hand out free (buy biscuits, get a cup). */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label className={FIELD_LABEL}>Free item</label>
+            <label className={FIELD_LABEL}>{t('production.scheme.freeItem')}</label>
             <ToggleSwitch
-              label="একই পণ্য ফ্রি"
+              label={t('production.scheme.sameProductFree')}
               checked={form.sameProduct}
               onChange={(checked) =>
                 setForm((p) => ({
@@ -217,7 +223,7 @@ const ProductionScheme = () => {
             <InputElement
               id="schemeFreeProductSame"
               name="schemeFreeProductSame"
-              placeholder="Same as the product"
+              placeholder={t('production.scheme.sameAsProduct')}
               value={form.productName}
               onChange={() => undefined}
               disabled
@@ -248,7 +254,7 @@ const ProductionScheme = () => {
             name="threshold"
             type="number"
             step="0.01"
-            label="Buy quantity"
+            label={t('production.scheme.buyQuantity')}
             value={form.threshold}
             onChange={(e: any) => setField('threshold', e.target.value)}
             className="w-full"
@@ -260,7 +266,7 @@ const ProductionScheme = () => {
             name="freeQty"
             type="number"
             step="0.01"
-            label="Free quantity"
+            label={t('production.scheme.freeQuantity')}
             value={form.freeQty}
             onChange={(e: any) => setField('freeQty', e.target.value)}
             className="w-full"
@@ -270,7 +276,7 @@ const ProductionScheme = () => {
           <InputDatePicker
             id="schemeFrom"
             name="from"
-            label="From"
+            label={t('production.scheme.from')}
             selectedDate={dateFromIso(form.from)}
             setSelectedDate={(date) => setField('from', isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -281,7 +287,7 @@ const ProductionScheme = () => {
           <InputDatePicker
             id="schemeTo"
             name="to"
-            label="To"
+            label={t('production.scheme.to')}
             selectedDate={dateFromIso(form.to)}
             setSelectedDate={(date) => setField('to', isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -292,8 +298,8 @@ const ProductionScheme = () => {
           <InputElement
             id="schemeNote"
             name="note"
-            label="Note"
-            placeholder="Optional"
+            label={t('production.scheme.note')}
+            placeholder={t('production.scheme.optional')}
             value={form.note}
             onChange={(e: any) => setField('note', e.target.value)}
             className="w-full"
@@ -303,26 +309,26 @@ const ProductionScheme = () => {
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <ToggleSwitch
-          label={repeatLabel(form.threshold, form.freeQty)}
+          label={repeatLabel(t, i18n.language, form.threshold, form.freeQty)}
           checked={form.repeatable}
           onChange={(checked) => setField('repeatable', checked)}
         />
         <ButtonLoading
           onClick={save}
           buttonLoading={saving}
-          label={saving ? 'Saving...' : form.id ? 'Update' : 'Save'}
+          label={saving ? t('production.scheme.saving') : form.id ? t('production.scheme.update') : t('production.scheme.save')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg" />}
         />
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label="Reset"
+          label={t('production.scheme.reset')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg" />}
         />
         <span className="text-xs text-gray-500 dark:text-gray-400">
-          From and To left empty: the scheme runs until it is retired.
+          {t('production.scheme.datesHint')}
         </span>
       </div>
 
@@ -330,15 +336,15 @@ const ProductionScheme = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2">Name</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Buy</th>
-              <th className="px-2 py-2 text-right">Free</th>
-              <th className="px-2 py-2">Free item</th>
-              <th className="px-2 py-2">Dates</th>
-              <th className="px-2 py-2 text-center">Repeat</th>
-              <th className="px-2 py-2 text-center">Status</th>
-              <th className="px-2 py-2 text-center w-28">Action</th>
+              <th className="px-2 py-2">{t('production.scheme.name')}</th>
+              <th className="px-2 py-2">{t('production.scheme.product')}</th>
+              <th className="px-2 py-2 text-right">{t('production.scheme.buy')}</th>
+              <th className="px-2 py-2 text-right">{t('production.scheme.free')}</th>
+              <th className="px-2 py-2">{t('production.scheme.freeItem')}</th>
+              <th className="px-2 py-2">{t('production.scheme.dates')}</th>
+              <th className="px-2 py-2 text-center">{t('production.scheme.repeatColumn')}</th>
+              <th className="px-2 py-2 text-center">{t('production.scheme.status')}</th>
+              <th className="px-2 py-2 text-center w-28">{t('production.scheme.action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -361,7 +367,7 @@ const ProductionScheme = () => {
                   {String(row.from_date || '').slice(0, 10) || '-'} → {String(row.to_date || '').slice(0, 10) || '-'}
                 </td>
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {Number(row.repeatable) === 1 ? 'Yes' : 'No'}
+                  {Number(row.repeatable) === 1 ? t('production.scheme.yes') : t('production.scheme.no')}
                 </td>
                 <td className="px-2 py-2 text-center">
                   <span
@@ -369,7 +375,11 @@ const ProductionScheme = () => {
                       row.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'
                     }`}
                   >
-                    {row.status}
+                    {row.status === 'active'
+                      ? t('production.scheme.active')
+                      : row.status === 'retired'
+                        ? t('production.scheme.retiredStatus')
+                        : row.status}
                   </span>
                 </td>
                 <td className="px-2 py-2 text-center">
@@ -377,7 +387,7 @@ const ProductionScheme = () => {
                     <FiEdit2 className="cursor-pointer text-center" />
                   </Button>
                   {row.status === 'active' && (
-                    <Button onClick={() => retire(row)} className="text-red-500 text-center text-xl" title="Retire">
+                    <Button onClick={() => retire(row)} className="text-red-500 text-center text-xl" title={t('production.scheme.retire')}>
                       <FiSlash className="cursor-pointer text-center" />
                     </Button>
                   )}
@@ -387,7 +397,7 @@ const ProductionScheme = () => {
             {!rows.length && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
                 <td colSpan={9} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  {loading ? 'Loading...' : 'No scheme yet'}
+                  {loading ? t('production.scheme.loading') : t('production.scheme.noScheme')}
                 </td>
               </tr>
             )}
