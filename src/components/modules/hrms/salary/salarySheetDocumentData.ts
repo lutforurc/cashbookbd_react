@@ -3,6 +3,19 @@ import { toLocalMonth } from '../../../../i18n/mapper';
 
 const num = (value: any) => Number(value) || 0;
 
+/**
+ * Deduction heads the salary sheet already gives a column of their own. Any
+ * other deduction line (a head on the employee's salary revision) gets a
+ * column of its own on Generate and on the print.
+ */
+export const FIXED_DEDUCTION_CODES = new Set([
+  'loan_deduction',
+  'attendance_deduction',
+  'revenue_stamp',
+  'other_deduction',
+  'others_deduction',
+]);
+
 const parseHistory = (history: any) => {
   if (!history) return {};
   if (typeof history === 'object') return history;

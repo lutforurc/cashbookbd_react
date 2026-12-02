@@ -9,6 +9,7 @@ import { rl } from '../../../../i18n/reportLabel';
 import { toLocalMonth } from '../../../../i18n/mapper';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import i18n from '../../../../i18n';
+import { FIXED_DEDUCTION_CODES } from './salarySheetDocumentData';
 
 /* =======================
    Types
@@ -237,6 +238,16 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
       wageHeads.push({ code, name: (local && line?.component_name_local) || line?.component_name || code });
     });
   });
+  // A deduction head from the salary revision: its own column under Deduction.
+  const deductionHeads: { code: string; name: string }[] = [];
+  allRows.forEach((row) =>
+    (row.components || []).forEach((line) => {
+      const code = line.component_code;
+      if (line.component_type !== 'deduction' || !code || FIXED_DEDUCTION_CODES.has(code)) return;
+      if (deductionHeads.some((h) => h.code === code)) return;
+      deductionHeads.push({ code, name: (local && line.component_name_local) || line.component_name || code });
+    }),
+  );
   const leaveTypes: string[] = [];
   histories.forEach((h) =>
     Object.keys(h?.day_counts?.leave_by_type || {}).forEach((type) => {
@@ -265,7 +276,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           <th colSpan={2} style={th}>{rl('Total Salary')}</th>
           <th rowSpan={2} style={vth}>{rl('Total Earnings')}</th>
           <th rowSpan={2} style={vth}>{rl('Absence Deduction')}</th>
-          <th colSpan={3} style={th}>{rl('Deduction')}</th>
+          <th colSpan={deductionHeads.length + 3} style={th}>{rl('Deduction')}</th>
           <th rowSpan={2} style={vth}>{rl('Net Payable Wage')}</th>
           <th rowSpan={2} style={{ ...th, width: 80 }}>{rl('Signature')}</th>
         </tr>
@@ -293,6 +304,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
           <th style={vth}>{rl('Present Salary')}</th>
           <th style={vth}>{rl('Advance')}</th>
           <th style={vth}>{rl('Revenue Stamp')}</th>
+          {deductionHeads.map((head) => <th key={head.code} style={vth}>{head.name}</th>)}
           <th style={vth}>{rl('Others')}</th>
         </tr>
       </thead>
@@ -330,6 +342,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
               <td style={tdr}>{show(row.attendance_deduction_amount)}</td>
               <td style={tdr}>{show(row.loan_deduction)}</td>
               <td style={tdr}>{show(amountOf(row, 'revenue_stamp'))}</td>
+              {deductionHeads.map((head) => <td key={head.code} style={tdr}>{show(amountOf(row, head.code))}</td>)}
               <td style={tdr}>{show(amountOf(row, 'other_deduction'))}</td>
               <td style={{ ...tdr, fontWeight: 700 }}>{show(row.net_salary)}</td>
               <td style={td} />
@@ -351,6 +364,7 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
             <td style={tdr}>{total((r) => num(r.attendance_deduction_amount))}</td>
             <td style={tdr}>{total((r) => num(r.loan_deduction))}</td>
             <td style={tdr}>{total((r) => amountOf(r, 'revenue_stamp'))}</td>
+            {deductionHeads.map((head) => <td key={head.code} style={tdr}>{total((r) => amountOf(r, head.code))}</td>)}
             <td style={tdr}>{total((r) => amountOf(r, 'other_deduction'))}</td>
             <td style={tdr}>{total((r) => num(r.net_salary))}</td>
             <td style={td} />

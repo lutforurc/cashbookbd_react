@@ -476,6 +476,7 @@ const ROUTES = {
   hrms_holiday_calendar_report: '/hrms/attendance/holiday-calendar',
   hrms_attendance_monthly_report: '/hrms/attendance/monthly-report',
   hrms_leave_applications: '/hrms/attendance/leaves',
+  hrms_leave_balance: '/hrms/attendance/leave-balance',
   hrms_attendance_setup: '/hrms/attendance/setup',
   hrms_attendance_devices: '/hrms/attendance/devices',
   hrms_attendance_unmatched: '/hrms/attendance/unmatched-punches',

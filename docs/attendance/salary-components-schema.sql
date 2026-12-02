@@ -23,6 +23,23 @@
 --   * expense_ledger_id: which account head each pay head posts to.
 --   * is_taxable defaults to 0.
 --
+-- REFERENCE COPY, brought in line with the live schema on 2026-12-02.
+-- The schema that actually runs is App\Services\Hrms\SalaryComponentSchema
+-- (cashbook_api), called by `php artisan patch:add-unit-type`
+-- (runSalaryComponentSchema()) and by migration
+-- 2026_11_23_000001_create_hrm_salary_components_tables. If the two ever
+-- disagree, that class wins. Changes since revision 2 of this file:
+--   * hrm_salary_components.name_local (Bangla name; database/sql/
+--     2026_11_24_salary_component_name_local.sql, also in the patch command).
+--   * hrm_salary_structures.name_local + description_local (2026-11-29).
+--   * hrm_employee_salary_revisions.status gains 'cancelled' (Salary History's
+--     Cancel keeps the row; nothing is deleted).
+--   * Seed: Basic is on the monthly sheet only (the overtime sheet pays
+--     overtime only); Attendance Bonus is Fixed, all-or-nothing for the month,
+--     not per day; Revenue Stamp (system deduction, default 20 Tk) is seeded.
+--   * The payment-line foreign key is added by a separate ALTER in the live
+--     code, so a refused key cannot stop the table being created.
+--
 -- HOW TO APPLY: this file is the reference DDL. On tenants, apply it through
 -- the AddUnitTypeToBuildingUnits patch command, guarding every CREATE with
 -- Schema::hasTable() and every ALTER with Schema::hasColumn(), like the other
@@ -58,6 +75,8 @@ CREATE TABLE IF NOT EXISTS `hrm_salary_components` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `company_id` INT UNSIGNED NOT NULL,
     `name` VARCHAR(120) NOT NULL,
+    `name_local` VARCHAR(155) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL
+        COMMENT 'Bangla name for a Bangla sheet/print; empty falls back to name',
     `short_name` VARCHAR(40) NULL DEFAULT NULL COMMENT 'Salary sheet column label',
     `code` VARCHAR(60) NOT NULL COMMENT 'Stable machine key, e.g. mobile_bill',
     `component_type` ENUM('earning','deduction','employer_contribution') NOT NULL DEFAULT 'earning',
@@ -101,8 +120,10 @@ CREATE TABLE IF NOT EXISTS `hrm_salary_structures` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
     `company_id` INT UNSIGNED NOT NULL,
     `name` VARCHAR(150) NOT NULL,
+    `name_local` VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
     `code` VARCHAR(60) NOT NULL,
     `description` VARCHAR(255) NULL DEFAULT NULL,
+    `description_local` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
     `is_default` TINYINT(1) NOT NULL DEFAULT 0,
     `status` TINYINT(1) NOT NULL DEFAULT 1,
     `created_by` INT UNSIGNED NULL DEFAULT NULL,
@@ -145,7 +166,7 @@ CREATE TABLE IF NOT EXISTS `hrm_employee_salary_revisions` (
     `effective_from` DATE NOT NULL,
     `effective_to` DATE NULL DEFAULT NULL COMMENT 'NULL = open ended',
     `gross_salary` DECIMAL(12,2) NOT NULL DEFAULT 0,
-    `status` ENUM('draft','active','closed') NOT NULL DEFAULT 'active',
+    `status` ENUM('draft','active','closed','cancelled') NOT NULL DEFAULT 'active',
     `note` VARCHAR(255) NULL DEFAULT NULL,
     `created_by` INT UNSIGNED NULL DEFAULT NULL,
     `updated_by` INT UNSIGNED NULL DEFAULT NULL,
@@ -276,8 +297,11 @@ CREATE TABLE IF NOT EXISTS `hrm_salary_payment_components` (
 -- added to the default structure, because the current payroll engine does not pay
 -- them. Adding them blindly would increase every employee's salary.
 --
--- include_in_deduction_base = 1 only on basic and mobile_bill, matching today's
--- late/early-out formula: (prorated basic + prorated mobile) / 30 x days.
+-- include_in_deduction_base = 1 on basic, house_rent and mobile_bill, matching
+-- today's late/early-out formula: (prorated basic + prorated mobile) / 30 x days
+-- (house_rent only counts once a structure adds it).
+-- Basic is monthly-only; attendance_bonus is fixed (all or nothing for the
+-- month); revenue_stamp is a system deduction whose amount is default_amount.
 -- ============================================================================
 SET @company_id = 1;
 
@@ -291,18 +315,19 @@ INSERT IGNORE INTO `hrm_salary_components`
  `include_in_gross`, `include_in_deduction_base`, `salary_sheet_types`,
  `is_taxable`, `include_in_pf`, `sort_order`, `is_system`, `status`)
 VALUES
-(@company_id, 'Basic',                'Basic',      'basic',                'earning',   'basic',     'fixed',   NULL, 'payable_days', NULL, NULL, 1, 'up_10',      1, 1, 'monthly,overtime', 0, 0, 10,  1, 1),
+(@company_id, 'Basic',                'Basic',      'basic',                'earning',   'basic',     'fixed',   NULL, 'payable_days', NULL, NULL, 1, 'up_10',      1, 1, 'monthly',  0, 0, 10,  1, 1),
 (@company_id, 'House Rent',           'House',      'house_rent',           'earning',   'allowance', 'fixed',   NULL, 'payable_days', NULL, NULL, 1, 'up_10',      1, 1, 'monthly',  0, 0, 20,  0, 1),
 (@company_id, 'Medical Allowance',    'Medical',    'medical_allowance',    'earning',   'allowance', 'fixed',   NULL, 'payable_days', NULL, NULL, 0, 'none',       1, 0, 'monthly',  0, 0, 30,  0, 1),
 (@company_id, 'Mobile Bill',          'Mobile',     'mobile_bill',          'earning',   'allowance', 'fixed',   NULL, 'payable_days', NULL, NULL, 1, 'up_10',      1, 1, 'monthly',  0, 0, 40,  0, 1),
 (@company_id, 'Lunch Bill',           'Lunch',      'lunch_bill',           'earning',   'allowance', 'per_day', NULL, 'present_days', NULL, NULL, 0, 'nearest_1',  1, 0, 'monthly',  0, 0, 50,  0, 1),
-(@company_id, 'Attendance Bonus',     'Att. Bonus', 'attendance_bonus',     'earning',   'bonus',     'per_day', NULL, 'present_days', NULL, NULL, 0, 'nearest_1',  1, 0, 'monthly',  0, 0, 60,  0, 1),
+(@company_id, 'Attendance Bonus',     'Att. Bonus', 'attendance_bonus',     'earning',   'bonus',     'fixed',   NULL, 'payable_days', NULL, NULL, 0, 'none',       1, 0, 'monthly',  0, 0, 60,  0, 1),
 (@company_id, 'Mid Day Meal',         'Mid Meal',   'mid_day_meal',         'earning',   'benefit',   'per_day', NULL, 'present_days', NULL, NULL, 0, 'nearest_1',  1, 0, 'monthly',  0, 0, 70,  0, 1),
 (@company_id, 'Conveyance',           'Conveyance', 'conveyance',           'earning',   'allowance', 'fixed',   NULL, 'payable_days', NULL, NULL, 1, 'none',       1, 0, 'monthly',  0, 0, 80,  0, 1),
 (@company_id, 'Overtime',             'OT',         'overtime',             'earning',   'overtime',  'system',  NULL, 'payable_days', NULL, NULL, 0, 'none',       1, 0, 'overtime', 0, 0, 90,  1, 1),
 (@company_id, 'Loan Deduction',       'Loan',       'loan_deduction',       'deduction', 'loan',      'system',  NULL, 'payable_days', NULL, NULL, 0, 'nearest_1',  0, 0, 'monthly',  0, 0, 910, 1, 1),
 (@company_id, 'Attendance Deduction', 'Att. Ded',   'attendance_deduction', 'deduction', 'statutory', 'system',  NULL, 'payable_days', NULL, NULL, 0, 'nearest_10', 0, 0, 'monthly',  0, 0, 920, 1, 1),
-(@company_id, 'Other Deduction',      'Other Ded',  'other_deduction',      'deduction', 'other',     'fixed',   NULL, 'payable_days', NULL, NULL, 0, 'nearest_1',  0, 0, 'monthly',  0, 0, 930, 0, 1);
+(@company_id, 'Other Deduction',      'Other Ded',  'other_deduction',      'deduction', 'other',     'fixed',   NULL, 'payable_days', NULL, NULL, 0, 'nearest_1',  0, 0, 'monthly',  0, 0, 930, 0, 1),
+(@company_id, 'Revenue Stamp',        'Rev. Stamp', 'revenue_stamp',        'deduction', 'statutory', 'system',  NULL, 'payable_days', 20,   NULL, 0, 'none',       0, 0, 'monthly',  0, 0, 940, 1, 1);
 
 INSERT INTO `hrm_salary_structures` (`company_id`, `name`, `code`, `description`, `is_default`, `status`)
 SELECT @company_id, 'Default Salary Structure', 'default',

@@ -420,19 +420,39 @@ const SalarySheetGenerate = ({ user }: any) => {
     const monthInfo = parseMonthId(monthId);
     if (!monthInfo) return new Map<string, AttendanceSalarySummary>();
 
+    // Who is on the sheet (owner, 2026-12-02): the monthly sheet is monthly AND
+    // shifting staff; the overtime ("Daily Basis") sheet is every daily
+    // labourer plus overtime-eligible staff. The attendance screens filter by
+    // one value at a time, so each group is asked for on its own and merged.
+    const groups: Record<string, any>[] = salarySheetType === "overtime"
+      ? [{ overtime_eligible: 1 }, { employment_type: "daily" }]
+      : [{ employment_type: "monthly" }, { employment_type: "shifting" }];
+    // Leaves and the monthly summary were never narrowed on the overtime sheet.
+    const sheetGroups = salarySheetType === "monthly" ? groups : [{}];
+
+    const fetchRows = async (url: string, params: Record<string, any>, filters: Record<string, any>[], pick: (response: any) => any[]) => {
+      const responses = await Promise.all(filters.map((filter) => httpService.get(url, { params: { ...params, ...filter } })));
+      const seen = new Set<string>();
+      // A daily labourer who is also overtime-eligible comes back twice.
+      return responses.flatMap(pick).filter((row: any) => {
+        const key = row?.id != null ? String(row.id) : JSON.stringify(row);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    };
+
     const attendanceParams = {
       branch_id: branchId,
       date_from: monthInfo.date_from,
       date_to: monthInfo.date_to,
       approval_status: "",
       status: "",
-      ...(salarySheetType === "overtime" ? { overtime_eligible: 1 } : { employment_type: "monthly" }),
       per_page: 1000,
     };
 
     const leaveParams = {
       branch_id: branchId,
-      ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : {}),
       date_from: monthInfo.date_from,
       date_to: monthInfo.date_to,
       per_page: 1000,
@@ -440,19 +460,18 @@ const SalarySheetGenerate = ({ user }: any) => {
 
     const monthlySummaryParams = {
       branch_id: branchId,
-      ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : {}),
       month: String(monthInfo.monthIndex + 1),
       year: String(monthInfo.year),
     };
 
     const [monthlySummaryResult, attendanceResult, leaveResult] = await Promise.allSettled([
-      httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, { params: monthlySummaryParams }),
-      httpService.get(API_ATTENDANCE_ENTRY_REPORT_URL, { params: attendanceParams }),
-      httpService.get(API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL, { params: leaveParams }),
+      fetchRows(API_ATTENDANCE_MONTHLY_SUMMARY_URL, monthlySummaryParams, sheetGroups, monthlySummaryRowsFromResponse),
+      fetchRows(API_ATTENDANCE_ENTRY_REPORT_URL, attendanceParams, groups, attendanceRowsFromResponse),
+      fetchRows(API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL, leaveParams, sheetGroups, leaveRowsFromResponse),
     ]);
 
     const monthlySummaryMap = buildAttendanceSummaryMapFromMonthlyRows(
-      monthlySummaryResult.status === "fulfilled" ? monthlySummaryRowsFromResponse(monthlySummaryResult.value) : [],
+      monthlySummaryResult.status === "fulfilled" ? monthlySummaryResult.value : [],
       monthInfo,
     );
 
@@ -460,8 +479,8 @@ const SalarySheetGenerate = ({ user }: any) => {
       throw attendanceResult.status === "rejected" ? attendanceResult.reason : leaveResult.reason;
     }
 
-    const attendanceRows = attendanceRowsFromResponse(attendanceResult.value);
-    const leaveRows = leaveRowsFromResponse(leaveResult.value);
+    const attendanceRows = attendanceResult.value;
+    const leaveRows = leaveResult.value;
 
     if (salarySheetType === "monthly" && monthlySummaryMap.size > 0) return monthlySummaryMap;
 
@@ -487,7 +506,7 @@ const SalarySheetGenerate = ({ user }: any) => {
           department_id: departmentId,
           month_id: monthId,
           salary_sheet_type: salarySheetType,
-          ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : { overtime_eligible: 1 }),
+          // Who is on which sheet is the server's rule (salaryView).
         })
       ).unwrap();
 

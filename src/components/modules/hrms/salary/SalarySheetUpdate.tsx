@@ -307,16 +307,19 @@ const SalarySheetUpdate = (user: any) => {
     const year = Number(sourceRow.payment_month.substring(2));
     if (!branchId || !month || !year) return;
 
-    httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, {
-      params: {
-        branch_id: branchId,
-        employment_type: "monthly",
-        month: String(month),
-        year: String(year),
-      },
-    })
-      .then((response: any) => {
-        setAttendanceSummaries(buildAttendanceSummaryMapFromMonthlyRows(monthlySummaryRowsFromResponse(response), selectedMonthDays));
+    // The monthly sheet is monthly AND shifting staff (owner, 2026-12-02); the
+    // summary filters one type at a time, so both are asked for.
+    Promise.all(["monthly", "shifting"].map((employmentType) =>
+      httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, {
+        params: {
+          branch_id: branchId,
+          employment_type: employmentType,
+          month: String(month),
+          year: String(year),
+        },
+      })))
+      .then((responses: any[]) => {
+        setAttendanceSummaries(buildAttendanceSummaryMapFromMonthlyRows(responses.flatMap(monthlySummaryRowsFromResponse), selectedMonthDays));
       })
       .catch(() => {
         setAttendanceSummaries(new Map());

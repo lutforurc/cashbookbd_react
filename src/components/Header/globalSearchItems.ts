@@ -162,6 +162,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Holiday Calendar', path: routes.hrms_holiday_calendar_report, group: 'HRM', keywords: ['holiday calendar weekly holiday attendance'], permissions: ['hrm.holiday.calendar.view'] },
   { title: 'Monthly Attendance', path: routes.hrms_attendance_monthly_report, group: 'HRM', keywords: ['attendance matrix monthly project'], permissions: ['hrm.attendance.monthly.view'] },
   { title: 'Leave Applications', path: routes.hrms_leave_applications, group: 'HRM', keywords: ['leave approval application'], permissions: ['hrm.leave.view'] },
+  { title: 'Leave Balance', path: routes.hrms_leave_balance, group: 'HRM', keywords: ['leave quota taken remaining'], permissions: ['hrm.leave.view'] },
   { title: 'Attendance Setup', path: routes.hrms_attendance_setup, group: 'HRM', keywords: ['shift holiday leave'], permissions: ['hrm.attendance.setup.view'] },
   { title: 'Attendance Devices', path: routes.hrms_attendance_devices, group: 'HRM', keywords: ['face terminal adms zkteco senseface device serial'], permissions: ['hrm.attendance.device.manage'] },
   { title: 'Unmatched Punches', path: routes.hrms_attendance_unmatched, group: 'HRM', keywords: ['punch unmatched biometric face map'], permissions: ['hrm.attendance.view'] },

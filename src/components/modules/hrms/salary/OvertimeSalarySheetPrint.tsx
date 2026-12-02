@@ -6,6 +6,8 @@ import { PrintBranch } from '../../../utils/utils-functions/printBranch';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { formatDate, formatPaymentMonth } from '../../../utils/utils-functions/formatDate';
+import i18n from '../../../../i18n';
+import { FIXED_DEDUCTION_CODES } from './salarySheetDocumentData';
 
 type EmployeeHistory = {
   serial_no?: number;
@@ -34,6 +36,8 @@ type EmployeeRow = {
   history?: string | EmployeeHistory;
   payment_amount?: number;
   vr_no?: string | number;
+  /** The frozen pay-head lines (pay-head engine sheets only). */
+  components?: { component_code?: string; component_name?: string; component_name_local?: string | null; component_type?: string; amount?: number | string }[];
 };
 
 type Props = {
@@ -140,6 +144,8 @@ const otMinutes = (row: EmployeeRow) => Number(row.overtime_minutes || getHistor
 const otRate = (row: EmployeeRow) => Number(row.ot_rate || getHistory(row.history).ot_rate || 0);
 const otAmount = (row: EmployeeRow) => Number(row.overtime_amount || getHistory(row.history).overtime_amount || 0);
 const formatOtHours = (minutes: number | string) => (Number(minutes || 0) / 60).toFixed(2);
+const headAmount = (row: EmployeeRow, code: string) =>
+  Number((row.components || []).find((line) => line.component_code === code)?.amount || 0);
 
 const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ rows, meta, rowsPerPage = 5, fontSize = 10, branchName, printBranch, vr_no, vr_date }, ref) => {
@@ -168,6 +174,23 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
     const grandLoan = sum(safeRows.map((r) => Number(r.loan_deduction || 0)));
     const grandNet = sum(safeRows.map((r) => Number(r.net_salary || 0)));
     const grandPayment = sum(safeRows.map((r) => Number(r.payment_amount || 0)));
+
+    // A deduction head from the salary revision gets its own column, as on the
+    // monthly sheet -- same columns on every page, first-seen order.
+    const local = i18n.language !== 'en';
+    const deductionHeads: { code: string; name: string }[] = [];
+    safeRows.forEach((row) =>
+      (row.components || []).forEach((line) => {
+        const code = line.component_code;
+        if (line.component_type !== 'deduction' || !code || FIXED_DEDUCTION_CODES.has(code)) return;
+        if (deductionHeads.some((h) => h.code === code)) return;
+        deductionHeads.push({ code, name: (local && line.component_name_local) || line.component_name || code });
+      }),
+    );
+    const headTotals = (list: EmployeeRow[]) =>
+      deductionHeads.map((head) => (
+        <td key={head.code} style={{ textAlign: 'right' }}>{thousandSeparator(sum(list.map((r) => headAmount(r, head.code))))}</td>
+      ));
 
     return (
       <div ref={ref} className="print-root text-gray-900">
@@ -230,6 +253,9 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     <th style={{ fontSize: fs, textAlign: 'center' }}>OT Amount</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>Total</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>Loan</th>
+                    {deductionHeads.map((head) => (
+                      <th key={head.code} style={{ fontSize: fs, textAlign: 'center' }}>{head.name}</th>
+                    ))}
                     <th style={{ fontSize: fs, textAlign: 'center' }}>Net Salary</th>
                     <th style={{ fontSize: fs, textAlign: 'center' }}>Payment</th>
                     <th style={{ fontSize: fs }}>Signature</th>
@@ -256,6 +282,9 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ fontSize: fs, textAlign: 'right' }}>{thousandSeparator(otAmount(row))}</td>
                         <td style={{ fontSize: fs, textAlign: 'right' }}>{thousandSeparator(row.gross_salary ?? 0)}</td>
                         <td style={{ fontSize: fs, textAlign: 'right' }}>{thousandSeparator(row.loan_deduction ?? 0)}</td>
+                        {deductionHeads.map((head) => (
+                          <td key={head.code} style={{ fontSize: fs, textAlign: 'right' }}>{thousandSeparator(headAmount(row, head.code))}</td>
+                        ))}
                         <td style={{ fontSize: fs, textAlign: 'right', fontWeight: 600 }}>{thousandSeparator(row.net_salary ?? 0)}</td>
                         <td style={{ fontSize: fs, textAlign: 'right', fontWeight: 600 }}>{thousandSeparator(row.payment_amount ?? 0)}</td>
                         <td style={{ fontSize: fs, textAlign: 'center' }}>
@@ -281,6 +310,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageOtAmount)}</td>
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageGross)}</td>
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageLoan)}</td>
+                      {headTotals(pageRows)}
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageNet)}</td>
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pagePayment)}</td>
                       <td />
@@ -299,6 +329,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageOtAmount)}</td>
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageGross)}</td>
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageLoan)}</td>
+                          {headTotals(pageRows)}
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageNet)}</td>
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pagePayment)}</td>
                           <td />
@@ -313,6 +344,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandOtAmount)}</td>
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandGross)}</td>
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandLoan)}</td>
+                        {headTotals(safeRows)}
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandNet)}</td>
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandPayment)}</td>
                         <td />

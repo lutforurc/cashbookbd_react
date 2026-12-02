@@ -14,6 +14,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
+import { hasPermission } from '../../../utils/permissionChecker';
 import {
   approveLeaveApplication,
   fetchLeaveApplications,
@@ -55,6 +56,8 @@ const LeaveApplications = ({ user }: any) => {
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
+  const settings = useSelector((state: any) => state.settings);
+  const canApprove = hasPermission(settings?.data?.permissions || [], 'hrm.leave.approve');
   const branches = branchDdlData?.protectedData?.data || [];
   const leaveTypes = Array.isArray(attendance.leaveTypes) ? attendance.leaveTypes : [];
   const leaveApplications = Array.isArray(attendance.leaveApplications) ? attendance.leaveApplications : [];
@@ -144,12 +147,12 @@ const LeaveApplications = ({ user }: any) => {
       header: 'Action',
       render: (row: any) => (
         <div className="flex items-center gap-2">
-          {row.approval_status !== 'approved' && (
+          {canApprove && row.approval_status !== 'approved' && (
             <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
               <FiCheck />
             </Button>
           )}
-          {row.approval_status !== 'rejected' && (
+          {canApprove && row.approval_status !== 'rejected' && (
             <Button type="button" title="Reject" onClick={() => handleApproval(row, 'rejected')} className={iconButtonClass}>
               <FiX />
             </Button>

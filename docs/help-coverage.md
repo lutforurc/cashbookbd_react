@@ -121,6 +121,7 @@
 | hrms_holiday_calendar_report | HRM → Attendance → Holiday Calendar | `/hrms/attendance/holiday-calendar` | `holiday-calendar` | done |
 | hrms_late_report | HRM → Attendance → Late Report | `/hrms/attendance/late-report` | `attendance-daily-reports` | done |
 | hrms_leave_applications | HRM → Attendance → Leave Applications | `/hrms/attendance/leaves` | `leave-applications` | done |
+| hrms_leave_balance | HRM → Attendance → Leave Balance | `/hrms/attendance/leave-balance` | `leave-balance` | done |
 | hrms_attendance_monthly_report | HRM → Attendance → Monthly Report | `/hrms/attendance/monthly-report` | `monthly-attendance` | done |
 | hrms_overtime_report | HRM → Attendance → Overtime Report | `/hrms/attendance/overtime-report` | `overtime-report` | done |
 | hrms_attendance_report | HRM → Attendance → Report | `/hrms/attendance/report` | `attendance-daily-reports` | done |

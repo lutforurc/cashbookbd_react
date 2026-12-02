@@ -69,6 +69,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/hrms/attendance/holiday-calendar': 'holiday-calendar',
   '/hrms/attendance/monthly-report': 'monthly-attendance',
   '/hrms/attendance/leaves': 'leave-applications',
+  '/hrms/attendance/leave-balance': 'leave-balance',
   '/hrms/attendance/audit-history': 'attendance-audit',
 
   // HRM salary and bonus

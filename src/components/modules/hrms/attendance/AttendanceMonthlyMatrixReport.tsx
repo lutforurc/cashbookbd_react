@@ -233,6 +233,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   // Which days of the month are holidays. Nobody records attendance on one, so
   // without this the cell is blank and reads as a day somebody forgot.
   const holidayDates = attendance.report?.holidays?.dates || {};
+  // Per date when the API says so (a weekly rule can start or end mid-month);
+  // an older API only sends the weekdays.
+  const weeklyHolidayDates: string[] | null = Array.isArray(attendance.report?.holidays?.weekly_dates)
+    ? attendance.report.holidays.weekly_dates
+    : null;
   const weeklyHolidayWeekdays = useMemo(
     () => (Array.isArray(attendance.report?.holidays?.weekly_days)
       ? attendance.report.holidays.weekly_days.map(Number)
@@ -327,7 +332,9 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         if (holidayDates[dateKey]) {
           employee.dates[dateKey] = 'H';
           employee.holidayNames[dateKey] = holidayDates[dateKey];
-        } else if (weeklyHolidayWeekdays.includes(new Date(year, monthIndex, day).getDay())) {
+        } else if (weeklyHolidayDates
+          ? weeklyHolidayDates.includes(dateKey)
+          : weeklyHolidayWeekdays.includes(new Date(year, monthIndex, day).getDay())) {
           employee.dates[dateKey] = 'W';
           employee.holidayNames[dateKey] = 'Weekly holiday';
         }
@@ -340,7 +347,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
       return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
     });
-  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayWeekdays, year]);
+  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayDates, weeklyHolidayWeekdays, year]);
 
   const dayTotals = useMemo(
     () =>
@@ -526,7 +533,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       ...params,
       approval_status: '',
       status: '',
-      per_page: 100,
+      // No per_page: the report has no pages, and a month comes back whole.
     }));
     dispatch(fetchLeaveApplications(params));
     dispatch(fetchMonthlyAttendanceSummary({

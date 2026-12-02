@@ -709,7 +709,7 @@
     "wageSplitLabel": "Split Gross Salary?",
     "wageSplitHint": "On, an employee's salary takes one gross wage and splits it: the fixed allowances come off, Basic is the rest divided by the divisor, House Rent is a share of Basic. Saved with Update.",
     "overtimeWithSalaryLabel": "Overtime with Monthly Salary?",
-    "overtimeWithSalaryHint": "On, overtime is paid on the monthly salary sheet as its own column and the separate Overtime Salary sheet is closed for this branch. Off, overtime keeps its own sheet. Works only with Salary from Pay Heads. Saved with Update.",
+    "overtimeWithSalaryHint": "On, overtime is paid on the monthly salary sheet as its own column, and the Overtime Salary sheet keeps only daily labour. Off, overtime keeps its own sheet. Works only with Salary from Pay Heads. Saved with Update.",
     "wageSplitFood": "Food Allowance",
     "wageSplitMedical": "Medical Allowance",
     "wageSplitTransport": "Transport Allowance",
@@ -1092,6 +1092,7 @@
     "Manual Attendance": "Manual Attendance",
     "Attendance Register": "Attendance Register",
     "Leave Applications": "Leave Applications",
+    "Leave Balance": "Leave Balance",
     "Unmatched Punches": "Unmatched Punches",
     "Attendance Setup": "Attendance Setup",
     "Attendance Devices": "Attendance Devices",
@@ -4170,6 +4171,8 @@
     "grossHint": "Splits into Basic, House Rent and the branch's fixed allowances.",
     "split": "Split",
     "grossTooSmall": "The gross is smaller than the fixed allowances.",
+    "percentOfBasic": "% of Basic",
+    "percentAmount": "= {{amount}} a month",
     "cancelTitle": "Cancel this salary?",
     "cancelMessage": "The {{month}} salary will be cancelled. It stays in the history as Cancelled and pays nobody; the salary before it applies again.",
     "cancelConfirm": "Yes, cancel it",
@@ -4197,6 +4200,7 @@
     "filter_device": "Not mapped",
     "sendMissingTitle": "Send every mapped employee the device does not have yet — press Fetch Users first so the list is current",
     "noMembers": "Nothing matches",
+    "keptOff": "Unmapped — kept off this device",
     "filter_nocode": "No code",
     "autoCode": "Auto Code",
     "autoCodeTitle": "Give every employee without a code one at once — their own device code if set, otherwise the next free number. Then press Send Missing.",
@@ -4582,7 +4586,15 @@
     "buyerSign": "Buyer's signature",
     "companySign": "For the company"
   },
+  "leaveBalance": {
+    "title": "Leave Balance",
+    "quota": "Quota",
+    "taken": "Taken",
+    "allEmployees": "All Employees",
+    "loadFailed": "Failed to load leave balances"
+  },
   "attendanceReport": {
+    "truncatedWarning": "More than 2000 rows: only the latest 2000 are shown. Narrow the From and To dates to see them all.",
     "shift": "Shift",
     "allShifts": "All Shifts",
     "employeeType": "Employee Type",
@@ -4606,6 +4618,16 @@
     "holiday": "Holiday",
     "otHours": "OT Hr.",
     "total": "Total"
+  },
+  "attendanceEntry": {
+    "existsTitle": "Attendance already exists",
+    "existsMessage": "Attendance for {{name}} on {{date}} already exists (In {{in}}, Out {{out}}, {{approval}}). Replace it?",
+    "approval_approved": "Approved",
+    "approval_pending": "Pending",
+    "approval_rejected": "Rejected",
+    "replaceYes": "Yes, replace",
+    "no": "No",
+    "replaced": "Attendance replaced: {{count}}"
   },
   "cashVoucherPrint": {
     "cashPaymentTitle": "Cash Debit (Payment) Voucher",

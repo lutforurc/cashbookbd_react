@@ -988,6 +988,7 @@ export const API_ATTENDANCE_ENTRY_DELETE_URL = `${API_BASE_URL}/hrms/attendance/
 export const API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL = `${API_BASE_URL}/hrms/attendance/leave-applications`;
 export const API_ATTENDANCE_LEAVE_APPLICATION_STORE_URL = `${API_BASE_URL}/hrms/attendance/leave-applications/store`;
 export const API_ATTENDANCE_LEAVE_APPLICATION_APPROVE_URL = `${API_BASE_URL}/hrms/attendance/leave-applications/approve`;
+export const API_ATTENDANCE_LEAVE_BALANCE_URL = `${API_BASE_URL}/hrms/attendance/leave-balances`;
 
 // ADMS face terminals: the registered devices, the employees enrolled on each,
 // and the codes nobody has claimed yet. The terminals themselves push to

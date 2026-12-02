@@ -15,6 +15,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchEmployeeSettings } from '../employee/employeeSlice';
 import { fetchPayrollPreview, generatePayroll } from './payrollSlice';
+import { FIXED_DEDUCTION_CODES } from '../salary/salarySheetDocumentData';
 import { rl } from '../../../../i18n/reportLabel';
 import InputElement from '../../../utils/fields/InputElement';
 import { useLanguage } from '../../../../i18n/useLanguage';
@@ -108,6 +109,32 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
       (row.components || []).forEach((line: any) => {
         if (line.component_type === 'earning' && !seen.has(line.component_code)) {
           // The pay head's Bangla name on a Bangla screen, where it has one.
+          seen.set(
+            line.component_code,
+            languageCode !== 'en' && line.component_name_local ? line.component_name_local : line.component_name,
+          );
+        }
+      });
+    });
+
+    return Array.from(seen.entries()).map(([code, name]) => ({ code, name }));
+  }, [rows, languageCode]);
+
+  /**
+   * Deduction heads from the salary revision (a canteen bill, a hostel rent),
+   * one column each, built the same way. The heads with a column of their own
+   * below (loan, attendance, stamp, other) are left out.
+   */
+  const deductionColumns = useMemo(() => {
+    const seen = new Map<string, string>();
+
+    rows.forEach((row: any) => {
+      (row.components || []).forEach((line: any) => {
+        if (
+          line.component_type === 'deduction' &&
+          !FIXED_DEDUCTION_CODES.has(line.component_code) &&
+          !seen.has(line.component_code)
+        ) {
           seen.set(
             line.component_code,
             languageCode !== 'en' && line.component_name_local ? line.component_name_local : line.component_name,
@@ -386,6 +413,13 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
       cellClass: 'text-right',
       render: (row: any) => thousandSeparator(amountOf(row, 'revenue_stamp')),
     },
+    ...deductionColumns.map((column) => ({
+      key: `deduction_${column.code}`,
+      header: column.name,
+      headerClass: 'text-right',
+      cellClass: 'text-right',
+      render: (row: any) => thousandSeparator(amountOf(row, column.code)),
+    })),
     {
       key: 'others_deduction',
       header: rl('Other Ded.'),

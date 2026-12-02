@@ -315,6 +315,10 @@ export const approveAttendanceEntry = createAsyncThunk<any, any, { rejectValue: 
   async ({ id, ...payload }, { rejectWithValue }) => {
     try {
       const response = await httpService.post(`${API_ATTENDANCE_ENTRY_APPROVE_URL}/${id}`, payload);
+      // A refusal rides HTTP 200 (e.g. approving your own entry).
+      if (response.data?.success === false) {
+        return rejectWithValue(response.data?.message || 'Failed to update attendance approval');
+      }
       return response.data;
     } catch (error: any) {
       return rejectWithValue(rejectMessage(error, 'Failed to update attendance approval'));

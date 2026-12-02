@@ -1628,7 +1628,9 @@ const AttendanceDevices = ({ user }: any) => {
                               : 'text-danger'
                     }`}
                   >
-                    {t(`attendanceDevice.filter_${r.status}`)}
+                    {r.status === 'nocode' && Number(r.pending?.kept_off) === 1
+                      ? t('attendanceDevice.keptOff')
+                      : t(`attendanceDevice.filter_${r.status}`)}
                   </span>
                 ),
               },

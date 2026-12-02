@@ -3,6 +3,7 @@ import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUsers, Fi
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -30,6 +31,7 @@ import {
   saveAttendanceEntry,
 } from './attendanceSlice';
 import { fetchEmployeeById } from '../employee/employeeSlice';
+import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 
 const today = new Date().toISOString().slice(0, 10);
@@ -205,6 +207,8 @@ const AttendanceEntries = ({ user }: any) => {
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
+  // Approving is its own permission: whoever enters a day need not approve it.
+  const canApprove = hasPermission(settings?.data?.permissions || [], 'hrm.attendance.approve');
   const employeeSettings = useSelector((state: any) => state.employees?.employeeSettings);
   // The list can be narrowed to one department; '' keeps everyone.
   const [departmentId, setDepartmentId] = useState<string>('');
@@ -230,6 +234,11 @@ const AttendanceEntries = ({ user }: any) => {
   const [pendingRows, setPendingRows] = useState<Record<string, any>>({});
   const [employeeMeta, setEmployeeMeta] = useState<any>(null);
   const [rosterMessage, setRosterMessage] = useState('');
+  const { t } = useTranslation();
+  // Drafts the API refused with entry_exists: the day already has an entry,
+  // and it is only replaced when the clerk says so here.
+  const [replaceConfirm, setReplaceConfirm] = useState<{ draft: any; existing: any }[]>([]);
+  const [replaceLoading, setReplaceLoading] = useState(false);
   // The last day of a range fill. Kept apart from the filters' own date_to:
   // this one is a thing about to be written, not a report window.
   const [rangeTo, setRangeTo] = useState('');
@@ -437,11 +446,52 @@ const AttendanceEntries = ({ user }: any) => {
       drafts.map((row: any) => dispatch(saveAttendanceEntry(normalizePayload(row))).unwrap()),
     );
 
-    return {
-      saved: results.filter((result) => result.status === 'fulfilled').length,
-      failed: results.filter((result) => result.status === 'rejected').length,
-    };
+    let saved = 0;
+    let failed = 0;
+    let firstError = '';
+    const conflicts: { draft: any; existing: any }[] = [];
+    results.forEach((result, i) => {
+      if (result.status === 'rejected') {
+        failed++;
+        firstError ||= String(result.reason || '');
+      } else if (result.value?.code === 'entry_exists') {
+        conflicts.push({ draft: drafts[i], existing: result.value?.data?.data?.existing || {} });
+      } else if (result.value?.success === false) {
+        failed++;
+        firstError ||= result.value?.message || '';
+      } else {
+        saved++;
+      }
+    });
+
+    // A locked month (salary sheet made) and the like: say why, not just that.
+    if (firstError) toast.error(firstError);
+    if (conflicts.length) setReplaceConfirm(conflicts);
+
+    return { saved, failed, conflicts: conflicts.length };
   };
+
+  const handleReplaceConfirmed = async () => {
+    setReplaceLoading(true);
+    try {
+      const results = await Promise.allSettled(
+        replaceConfirm.map(({ draft }) =>
+          dispatch(saveAttendanceEntry({ ...normalizePayload(draft), update_existing: true })).unwrap(),
+        ),
+      );
+      const replaced = results.filter((r) => r.status === 'fulfilled' && r.value?.success !== false).length;
+      const refused = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined;
+      if (refused) toast.error(String(refused.reason || ''));
+      if (replaced) toast.success(t('attendanceEntry.replaced', { count: replaced }));
+      setReplaceConfirm([]);
+      loadEntries();
+    } finally {
+      setReplaceLoading(false);
+    }
+  };
+
+  const approvalWord = (status: string) =>
+    t(`attendanceEntry.approval_${['approved', 'rejected'].includes(status) ? status : 'pending'}`);
 
   const loadedListParams = (data = form) => ({
     branch_id: data.branch_id,
@@ -543,7 +593,7 @@ const AttendanceEntries = ({ user }: any) => {
           toast.success(`Pending attendance saved. Updated: ${result.saved}${result.failed ? `, Failed: ${result.failed}` : ''}`);
           setPendingRows({});
           loadEntries(filters.include_employee_list ? filters : loadedListParams());
-        } else {
+        } else if (!result.conflicts) {
           toast.error('Pending attendance save failed');
         }
         return;
@@ -1020,17 +1070,17 @@ const AttendanceEntries = ({ user }: any) => {
               >
                 <FiEdit2 />
               </Button>
-              {row.id && row.status === 'rejected' && (
+              {canApprove && row.id && row.status === 'rejected' && (
                 <Button type="button" title="Cancel rejected" onClick={() => handleApproval(row, 'approved', 'Rejected attendance restored')} className={iconNeutralClass}>
                   <FiRefreshCcw />
                 </Button>
               )}
-              {row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
+              {canApprove && row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
                 <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconSuccessClass}>
                   <FiCheck />
                 </Button>
               )}
-              {row.id && row.approval_status !== 'rejected' && (
+              {canApprove && row.id && row.approval_status !== 'rejected' && (
                 <Button
                   type="button"
                   title={row.approval_status === 'approved' ? 'Cancel approval' : 'Reject'}
@@ -1210,7 +1260,7 @@ const AttendanceEntries = ({ user }: any) => {
               className=""
               icon={<FiCheck className="mr-2" />}
             />
-            <ButtonLoading
+            {canApprove && <ButtonLoading
               type="button"
               onClick={() => {
                 setAdvancedOpen(false);
@@ -1221,7 +1271,7 @@ const AttendanceEntries = ({ user }: any) => {
               label="Approve Range"
               className="bg-emerald-600 hover:bg-emerald-700"
               icon={<FiCheck className="mr-2" />}
-            />
+            />}
           </div>
           <p className="text-xs text-bodydark2 sm:col-span-2">
             Every day from the first to the last, at most 31 days and never past today. Holidays are written as
@@ -1282,7 +1332,7 @@ const AttendanceEntries = ({ user }: any) => {
           />
         {/* </div>
         <div className="flex items-end"> */}
-          <ButtonLoading
+          {canApprove && <ButtonLoading
             type="button"
             onClick={handleBulkApprove}
             buttonLoading={bulkApproveLoading}
@@ -1290,7 +1340,7 @@ const AttendanceEntries = ({ user }: any) => {
             label="Bulk Approve"
             className ="min-w-[135px] whitespace-nowrap px-4"
             icon={<FiCheck className="mr-2" />}
-          />
+          />}
           <ButtonLoading
             type="button"
             onClick={openBulkClearConfirm}
@@ -1442,6 +1492,33 @@ const AttendanceEntries = ({ user }: any) => {
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
         className="bg-red-600 hover:bg-red-700"
+      />
+
+      {/* The API never overwrites a day silently: it says what is there. */}
+      <ConfirmModal
+        show={replaceConfirm.length > 0}
+        title={t('attendanceEntry.existsTitle')}
+        message={
+          <>
+            {replaceConfirm.map(({ draft, existing }, i) => (
+              <span key={i} className="mt-1 block">
+                {t('attendanceEntry.existsMessage', {
+                  name: existing.employee_name || draft.employee_name || '',
+                  date: chartDate(existing.attendance_date || draft.attendance_date),
+                  in: existing.in_time || '—',
+                  out: existing.out_time || '—',
+                  approval: approvalWord(existing.approval_status),
+                })}
+              </span>
+            ))}
+          </>
+        }
+        loading={replaceLoading}
+        cancelLabel={t('attendanceEntry.no')}
+        confirmLabel={t('attendanceEntry.replaceYes')}
+        onCancel={() => setReplaceConfirm([])}
+        onConfirm={handleReplaceConfirmed}
+        className="bg-blue-600"
       />
     </div>
   );

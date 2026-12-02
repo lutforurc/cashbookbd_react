@@ -44,6 +44,8 @@ interface ComponentDraft {
   calculation_type?: string;
   day_basis?: string | null;
   amount: string;
+  /** A percent head (calculation type 'percent'): its share of Basic. */
+  percent: string;
   prorate: string;
   sort_order: number;
 }
@@ -133,6 +135,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         calculation_type: line.calculation_type ?? 'fixed',
         day_basis: line.day_basis ?? null,
         amount: line.amount == null ? '' : String(line.amount),
+        percent: line.percent == null ? '' : String(Number(line.percent)),
         prorate: String(line.prorate ?? '0'),
         sort_order: Number(line.sort_order) || (index + 1) * 10,
       })),
@@ -164,6 +167,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         calculation_type: component.calculation_type ?? 'fixed',
         day_basis: component.day_basis ?? null,
         amount: component.default_amount == null ? '' : String(component.default_amount),
+        percent: component.default_percent == null ? '' : String(Number(component.default_percent)),
         prorate: String(component.prorate ?? '0'),
         sort_order: (prev.length + 1) * 10,
       },
@@ -188,6 +192,24 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
     );
   };
 
+  const updatePercent = (componentId: number | string, percent: string) => {
+    setDrafts((prev) =>
+      prev.map((draft) =>
+        String(draft.component_id) === String(componentId)
+          ? { ...draft, percent: percent.replace(/[^\d.]/g, '') }
+          : draft,
+      ),
+    );
+  };
+
+  /** A percent head is that share of Basic (the server prices it the same way). */
+  const isPercent = (draft: ComponentDraft) => draft.calculation_type === 'percent';
+  const basicAmount = Number(drafts.find((draft) => draft.code === 'basic')?.amount) || 0;
+  const monthlyOf = (draft: ComponentDraft) =>
+    isPercent(draft)
+      ? Math.round(basicAmount * (Number(draft.percent) || 0)) / 100
+      : Number(draft.amount) || 0;
+
   // A per-day head holds a day's rate, not a month's figure: its money is
   // rate x days present, which only the server knows, so it never joins the
   // monthly gross on this panel.
@@ -198,7 +220,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
           (draft) =>
             draft.component_type !== 'deduction' && draft.calculation_type !== 'per_day',
         )
-        .reduce((total, draft) => total + (Number(draft.amount) || 0), 0),
+        .reduce((total, draft) => total + monthlyOf(draft), 0),
     [drafts],
   );
 
@@ -231,6 +253,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
           calculation_type: line.calculation_type ?? line.master_calculation_type ?? 'fixed',
           day_basis: line.day_basis ?? null,
           amount: line.amount == null ? '' : String(line.amount),
+          percent: line.percent == null ? '' : String(Number(line.percent)),
           prorate: String(line.prorate ?? line.master_prorate ?? '0'),
           sort_order: Number(line.sort_order) || (index + 1) * 10,
         })),
@@ -256,6 +279,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         calculation_type: line.calculation_type ?? 'fixed',
         day_basis: line.day_basis ?? null,
         amount: line.amount == null ? '' : String(line.amount),
+        percent: line.percent == null ? '' : String(Number(line.percent)),
         prorate: String(line.prorate ?? '0'),
         sort_order: Number(line.sort_order) || (index + 1) * 10,
       })),
@@ -335,6 +359,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
           short_name: component.short_name,
           component_type: component.component_type,
           amount: String(amount),
+          percent: '',
           prorate: String(component.prorate ?? '0'),
           sort_order: (next.length + 1) * 10,
         });
@@ -373,7 +398,8 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
             note,
             components: drafts.map((draft) => ({
               component_id: draft.component_id,
-              amount: draft.amount === '' ? 0 : draft.amount,
+              amount: isPercent(draft) ? monthlyOf(draft) : draft.amount === '' ? 0 : draft.amount,
+              ...(isPercent(draft) ? { percent: draft.percent === '' ? null : draft.percent } : {}),
               prorate: Number(draft.prorate) ? 1 : 0,
               sort_order: draft.sort_order,
             })),
@@ -544,15 +570,33 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         </div>
                       </td>
                       <td className="w-36 px-2 py-2">
-                        <InputElement
-                          id={`revision_amount_${draft.component_id}`}
-                          name={`revision_amount_${draft.component_id}`}
-                          inputMode="numeric"
-                          value={draft.amount}
-                          placeholder="0"
-                          onChange={(event) => updateAmount(draft.component_id, event.target.value)}
-                          className="text-right"
-                        />
+                        {isPercent(draft) ? (
+                          <>
+                            <InputElement
+                              id={`revision_percent_${draft.component_id}`}
+                              name={`revision_percent_${draft.component_id}`}
+                              inputMode="decimal"
+                              value={draft.percent}
+                              placeholder={t('salaryRevision.percentOfBasic')}
+                              onChange={(event) => updatePercent(draft.component_id, event.target.value)}
+                              className="text-right"
+                            />
+                            <div className="mt-0.5 text-[11px] leading-tight text-[rgb(var(--c-text-muted))]">
+                              {t('salaryRevision.percentOfBasic')}{' '}
+                              {t('salaryRevision.percentAmount', { amount: thousandSeparator(monthlyOf(draft)) })}
+                            </div>
+                          </>
+                        ) : (
+                          <InputElement
+                            id={`revision_amount_${draft.component_id}`}
+                            name={`revision_amount_${draft.component_id}`}
+                            inputMode="numeric"
+                            value={draft.amount}
+                            placeholder="0"
+                            onChange={(event) => updateAmount(draft.component_id, event.target.value)}
+                            className="text-right"
+                          />
+                        )}
                         {draft.calculation_type === 'per_day' ? (
                           <div className="mt-0.5 text-[11px] leading-tight text-[rgb(var(--c-text-muted))]">
                             Rate per day × days present

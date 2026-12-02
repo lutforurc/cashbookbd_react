@@ -748,12 +748,12 @@ Recommended future order:
 6. AI / Smart Automation
 
 
-## 29. Phase অনুযায়ী অবস্থা (২০২৬-১২-০১)
+## 29. Phase অনুযায়ী অবস্থা (২০২৬-১২-০১; হালনাগাদ ২০২৬-১২-০২)
 
-**Phase 1 — সব হয়েছে:** Shift, Weekly Holiday, Holiday Calendar, Leave Type, Leave Balance, হাজিরা খাতা (Manual Attendance), Approval, Leave Application/Approval, Basic Report।
+**Phase 1 — সব হয়েছে:** Shift, Weekly Holiday, Holiday Calendar, Leave Type, Leave Balance (২০২৬-১২-০২ থেকে আলাদা **Leave Balance** ট্যাবও), হাজিরা খাতা (Manual Attendance), Approval (২০২৬-১২-০২ থেকে আলাদা অনুমতি `hrm.attendance.approve` / `hrm.leave.approve`, নিজের এন্ট্রি নিজে অনুমোদন নয়), Leave Application/Approval, Basic Report।
 
-**Phase 2 — প্রায় সব হয়েছে:** Monthly Summary, Late/Early out/Half day/Absent, Leave balance, Unpaid ও Sandwich leave, Branch-wise summary, Salary sheet adjustment, PDF/প্রিন্ট। **বাকি: Excel export।**
+**Phase 2 — হয়েছে:** Monthly Summary, Late/Early out/Half day/Absent, Leave balance, Unpaid ও Sandwich leave, Branch-wise summary, Salary sheet adjustment, PDF/প্রিন্ট, Excel export (২০২৬-১২-০১)। ২০২৬-১২-০২-এ যোগ: বেতন শিট হলে কর্মীর মাস লক, Attendance Policy-র নিয়ম (grace, half day, early out, minimum work, Overtime চালু/বন্ধ) সত্যিই কার্যকর, roster বদলালে দিন আবার হিসাব।
 
-**Phase 3 — আংশিক:** Biometric (ফেস মেশিন ADMS), Device employee mapping, Audit history হয়েছে। **বাকি: Mobile punch, GPS attendance।**
+**Phase 3 — আংশিক:** Biometric (ফেস মেশিন ADMS), Device employee mapping, Audit history হয়েছে। **বাকি: Mobile punch, GPS attendance।** আলাদা রিপোর্ট বাকি: Security Guard Roster, Overtime Approval, Monthly Payable Summary By Employment Type।
 
 বিস্তারিত তালিকা: `attendance-management-update.md` §30, ফেস মেশিন: `face-attendance-adms.md` §১৪।

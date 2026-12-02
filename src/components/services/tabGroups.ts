@@ -23,6 +23,7 @@ export const ATTENDANCE_REPORT_TABS: RouteTab[] = [
 export const ATTENDANCE_TABS: RouteTab[] = [
   { label: 'Attendance Register', path: routes.hrms_attendance_entries, permission: 'hrm.attendance.view' },
   { label: 'Leave Applications', path: routes.hrms_leave_applications, permission: 'hrm.leave.view' },
+  { label: 'Leave Balance', path: routes.hrms_leave_balance, permission: 'hrm.leave.view' },
   { label: 'Unmatched Punches', path: routes.hrms_attendance_unmatched, permission: 'hrm.attendance.view' },
 ];
 

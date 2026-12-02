@@ -244,6 +244,15 @@ const AttendanceReport = ({
     if (isDaily) dispatch(fetchAttendanceShifts({ per_page: 500 }));
   }, [dispatch, isDaily]);
 
+  // The status filter is applied on the screen (displayRows), never sent: the
+  // "absent" rows are made up for every employee-day with no row, so the screen
+  // must see every real row. Asking the API for status=absent alone turned
+  // everybody who was present into a made-up absent row.
+  const reportParams = ({ status: _status, ...rest }: any) => ({
+    ...rest,
+    ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
+  });
+
   const fetchSupportingData = (currentFilters: any) => {
     dispatch(fetchEmployees({
       page: 1,
@@ -273,10 +282,7 @@ const AttendanceReport = ({
       ...prev,
       branch_id: prev.branch_id || userBranchId,
     }));
-    dispatch(fetchAttendanceReport({
-      ...nextFilters,
-      ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
-    }));
+    dispatch(fetchAttendanceReport(reportParams(nextFilters)));
     fetchSupportingData(nextFilters);
   }, [defaultStatus, dispatch, userBranchId]);
 
@@ -286,10 +292,7 @@ const AttendanceReport = ({
   };
 
   const loadReport = () => {
-    dispatch(fetchAttendanceReport({
-      ...filters,
-      ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
-    }));
+    dispatch(fetchAttendanceReport(reportParams(filters)));
     fetchSupportingData(filters);
   };
 
@@ -298,6 +301,18 @@ const AttendanceReport = ({
     const attendanceKeySet = new Set(
       rows.map((row: any) => `${getEmployeeId(row)}-${String(row.attendance_date || '').slice(0, 10)}`),
     );
+
+    // No made-up absence on a day nobody works or could have worked: a
+    // holiday, a weekly holiday in force that date, a day not yet lived, or a
+    // day before the employee joined.
+    const holidayDates = new Set(Object.keys(report.holidays?.dates || {}));
+    const weeklyDates = Array.isArray(report.holidays?.weekly_dates) ? new Set<string>(report.holidays.weekly_dates) : null;
+    const weeklyDays: number[] = Array.isArray(report.holidays?.weekly_days) ? report.holidays.weekly_days.map(Number) : [];
+    const isWeeklyHoliday = (date: string) => (weeklyDates
+      ? weeklyDates.has(date)
+      : weeklyDays.includes(parseLocalDate(date)?.getDay() ?? -1));
+    const localToday = formatLocalDate(new Date());
+    const workDates = dates.filter((date) => date <= localToday && !holidayDates.has(date) && !isWeeklyHoliday(date));
 
     const approvedLeaves = leaveApplications.filter((leave: any) => leave.approval_status === 'approved');
     const generatedRows = employees
@@ -308,9 +323,11 @@ const AttendanceReport = ({
       // monthly staff marked absent.
       .filter((employee: any) => !filters.employment_type || String(employee.employment_type || 'monthly') === filters.employment_type)
       .filter((employee: any) => !filters.shift_id || employeeShiftId(employee) === String(filters.shift_id))
-      .flatMap((employee: any) => dates.map((attendanceDate) => {
+      .flatMap((employee: any) => workDates.map((attendanceDate) => {
         const employeeId = employeeListId(employee);
         if (!employeeId || attendanceKeySet.has(`${employeeId}-${attendanceDate}`)) return null;
+        const joined = String(employee.joning_dt || '').slice(0, 10);
+        if (joined && attendanceDate < joined) return null;
 
         const leave = approvedLeaves.find((item: any) => {
           const leaveEmployeeId = getEmployeeId(item);
@@ -352,7 +369,7 @@ const AttendanceReport = ({
         if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
         return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
       });
-  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.employment_type, filters.shift_id, filters.status, leaveApplications, reportType, rows, shifts]);
+  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.employment_type, filters.shift_id, filters.status, leaveApplications, report.holidays, reportType, rows, shifts]);
 
   // §31.2: the list's own rows added up per shift or per employment type --
   // the same rows the table shows, so the two can never disagree.
@@ -698,6 +715,12 @@ const AttendanceReport = ({
         </div>
       </div>
       </div>
+
+      {report.truncated && (
+        <div className="mb-3 border border-amber-400 bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+          {t('attendanceReport.truncatedWarning')}
+        </div>
+      )}
 
       <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-6">
         {cards.map((card) => {

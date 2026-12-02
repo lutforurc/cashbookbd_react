@@ -205,6 +205,7 @@ import BranchAttendanceSummaryReport from './components/modules/hrms/attendance/
 import HolidayCalendarReport from './components/modules/hrms/attendance/HolidayCalendarReport';
 import AttendanceMonthlyMatrixReport from './components/modules/hrms/attendance/AttendanceMonthlyMatrixReport';
 import LeaveApplications from './components/modules/hrms/attendance/LeaveApplications';
+import LeaveBalance from './components/modules/hrms/attendance/LeaveBalance';
 import ChangeList from './components/modules/history/ChangeList';
 import AddEditProject from './components/modules/real-estate/project/AddEditProject';
 import FlatLayout from './components/modules/real-estate/building-flat/FlatLayout';
@@ -1865,6 +1866,7 @@ function App() {
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['hrm.leave.view']} loading={permissionsLoading} />}>
                   <Route path={routes.hrms_leave_applications} element={<LeaveApplications user={me} />} />
+                  <Route path={routes.hrms_leave_balance} element={<LeaveBalance user={me} />} />
                 </Route>
               </Route>
               {/* Attendance Settings: setup, devices and the audit trail as tabs. */}

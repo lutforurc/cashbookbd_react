@@ -313,6 +313,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.hrms_branch_attendance_summary,
     routes.hrms_holiday_calendar_report,
     routes.hrms_leave_applications,
+    routes.hrms_leave_balance,
     routes.hrms_attendance_setup,
     routes.hrms_attendance_devices,
     routes.hrms_attendance_unmatched,

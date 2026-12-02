@@ -174,7 +174,7 @@ const initialPolicy = {
   half_day_minutes: '240',
   grace_minutes: '15',
   early_out_minutes: '60',
-  overtime_enabled: '0',
+  overtime_enabled: '1',
   overtime_after_minutes: '480',
   late_deduction_after_count: '3',
   early_out_deduction_after_count: '3',
