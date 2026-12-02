@@ -229,6 +229,7 @@
         "admin-voucher-date",
         "admin-voucher-type",
         "admin-website-templates",
+        "admin-app-versions",
         "admin-website-template-editor"
       ]
     },

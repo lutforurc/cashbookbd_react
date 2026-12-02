@@ -261,6 +261,10 @@ export const API_HIGHLIGHT_RULES_ACTIVE_URL = `${API_BASE_URL}/highlight-rules/a
 // builder in the Next.js app, not through this endpoint.
 export const API_ADMIN_WEBSITE_TEMPLATES_URL = `${API_BASE_URL}/admin/website-templates`;
 
+// Mobile app versions: /list, /store, /update/{id}, /preview (platform admin);
+// /check is the app's own public call.
+export const API_APP_VERSION_URL = `${API_BASE_URL}/app-version`;
+
 // Role Routes
 export const API_ROLE_LIST_URL = `${API_BASE_URL}/role/role-list`;
 export const API_DDL_ROLE_LIST_URL = `${API_BASE_URL}/ddl/role/role-list`;

@@ -126,6 +126,7 @@ export const PLATFORM_TABS: RouteTab[] = [
   { label: 'Inventory Systems', path: routes.inventory_systems, permission: 'inventory.systems.view' },
   { label: 'Tutorial Videos', path: routes.tutorial_videos, permission: 'tutorial.videos.manage' },
   { label: 'Website Templates', path: routes.website_templates, permission: 'website.templates.manage', forms: true, platformOnly: true },
+  { label: 'App Versions', path: routes.app_versions, permission: 'app.version.manage', platformOnly: true },
 ];
 
 export const SMS_TABS: RouteTab[] = [

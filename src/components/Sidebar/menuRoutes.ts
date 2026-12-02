@@ -264,6 +264,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.inventory_systems,
     routes.tutorial_videos,
     routes.website_templates,
+    routes.app_versions,
     routes.highlight_rules,
     routes.roles,
     routes.add_role,

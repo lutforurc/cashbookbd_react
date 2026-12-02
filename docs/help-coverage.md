@@ -8,8 +8,8 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **316**
-- done: **299**
+- মোট route: **317**
+- done: **300**
 - skipped: **17**
 - বাকি: **0**
 
@@ -56,6 +56,7 @@
 | admin_change_voucher_type | Admin → Daily Control → Change Voucher Type | `/admin/voucher/type-change` | `admin-voucher-type` | done |
 | website_templates | Admin → Platform → Website Templates | `/admin/website-templates` | `admin-website-templates` | done |
 | website_template_editor | Admin → Website Templates → Edit | `/admin/website-templates/:id` | `admin-website-template-editor` | done |
+| app_versions | Admin → Platform → App Versions | `/admin/app-versions` | `admin-app-versions` | done |
 | approval_center | Admin → Daily Control → Approval Center | `/approval-center` | `approval-center` | done |
 | approval_center_audit | Approval Center → Audit History | `/approval-center/audit` | `approval-audit` | done |
 | asset_setup | Assets → Categories | `/asset/setup` | `asset-category` | done |

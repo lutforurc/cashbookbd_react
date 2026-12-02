@@ -24,6 +24,8 @@ const ROUTES = {
   // templates. Platform admins only (enforced by platform.admin on the API).
   website_templates: '/admin/website-templates',
   website_template_editor: '/admin/website-templates/:id',
+  // The mobile app's release list (platform admin, platform.admin on the API).
+  app_versions: '/admin/app-versions',
   highlight_rules: '/admin/highlight-rules',
   reseller_dashboard: '/reseller/dashboard',
 

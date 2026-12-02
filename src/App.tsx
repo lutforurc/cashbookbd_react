@@ -329,6 +329,7 @@ import InventorySystem from './components/modules/inventory-system/InventorySyst
 import TutorialVideos from './components/modules/tutorial-videos/TutorialVideos';
 import WebsiteTemplates from './components/modules/website-templates/WebsiteTemplates';
 import WebsiteTemplateEditor from './components/modules/website-templates/WebsiteTemplateEditor';
+import AppVersions from './components/modules/app-version/AppVersions';
 import HighlightRules from './components/modules/highlight-rules/HighlightRules';
 import SubscriptionPlanList from './components/modules/subscription/SubscriptionPlanList';
 import SubscriptionPlanForm from './components/modules/subscription/SubscriptionPlanForm';
@@ -508,6 +509,9 @@ function App() {
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['website.templates.manage']} loading={permissionsLoading} />}>
                   <Route path={routes.website_templates} element={<WebsiteTemplates />} />
+                </Route>
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['app.version.manage']} loading={permissionsLoading} />}>
+                  <Route path={routes.app_versions} element={<AppVersions />} />
                 </Route>
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['admin.in.app.messages.view']} loading={permissionsLoading} />}>

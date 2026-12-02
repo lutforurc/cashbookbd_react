@@ -287,6 +287,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Inventory Systems', path: routes.inventory_systems, group: 'Admin', permissions: ['inventory.systems.view'] },
   { title: 'Tutorial Videos', path: routes.tutorial_videos, group: 'Admin', permissions: ['tutorial.videos.manage'] },
   { title: 'Website Templates', path: routes.website_templates, group: 'Admin', permissions: ['website.templates.manage'], when: 'platformAdmin' },
+  { title: 'App Versions', path: routes.app_versions, group: 'Admin', permissions: ['app.version.manage'], when: 'platformAdmin' },
   { title: 'Highlight Rules', path: routes.highlight_rules, group: 'Admin', permissions: ['highlight.rules'] },
   { title: 'Add Role', path: routes.add_role, group: 'Admin', permissions: ['roles.create'] },
   { title: 'Add Permission', path: routes.add_permission, group: 'Admin', permissions: ['permission.create'] },

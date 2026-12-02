@@ -154,6 +154,7 @@ export const MENU_PERMISSIONS = {
     'tutorial.videos.manage',
     // Website Templates also needs the server's platform-admin verdict.
     'website.templates.manage',
+    'app.version.manage',
     'highlight.rules',
     'roles.view',
     'roles.create',

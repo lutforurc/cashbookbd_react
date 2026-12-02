@@ -129,9 +129,15 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Enter') {
-      const today = new Date();
-      setSelectedDate(today);
-      setCurrentDate(today);
+      // Enter on an EMPTY box is the quick "today". With a date typed in, Enter
+      // keeps that date -- it used to be replaced by today, silently (owner,
+      // 2 Dec 2026). The typed date is already committed by onChange.
+      const typed = String((event.target as HTMLInputElement)?.value ?? '').trim();
+      if (typed === '') {
+        const today = new Date();
+        setSelectedDate(today);
+        setCurrentDate(today);
+      }
       datePickerRef.current?.setOpen(false);
     }
 

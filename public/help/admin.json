@@ -253,6 +253,22 @@
       { "heading": "সতর্কতা", "warning": "Draft নমুনা কোম্পানির গ্যালারিতে দেখা যায় না; Publish করলে নকল তৈরি হয়, Unpublish করলে মোছে না।" }
     ]
   },
+  "admin-app-versions": {
+    "title": "অ্যাপ ভার্সন",
+    "module": "Admin",
+    "updated": "02/12/2026",
+    "businessTypes": ["all"],
+    "video": "",
+    "intro": "মোবাইল অ্যাপের নতুন ভার্সনের তালিকা। অ্যাপ খোলার সময় এই তালিকা দেখে জানতে পারে নতুন আপডেট আছে কি না।",
+    "sections": [
+      { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু প্ল্যাটফর্ম অ্যাডমিনের কাছে, এবং তাঁর ভূমিকায় (Roles) অ্যাপ ভার্সন সামলানোর অনুমতি থাকলে।"] },
+      { "heading": "নতুন ভার্সন যোগ করা", "menu": "Admin → Platform → App Versions", "steps": ["New version চাপুন।", "Platform নির্বাচন করুন, Version code ও Version name লিখুন। Version code অ্যাপের ভেতরের নম্বর; প্রতিটি নতুন ভার্সনে এটি আগেরটির চেয়ে বড় হতে হবে।", "Update type নির্বাচন করুন: Optional না Mandatory।", "Status নির্বাচন করুন: Draft, Released বা Deprecated।", "Release date নির্বাচন করুন, What's new (বাংলা ও ইংরেজি) এবং Store link লিখুন।", "Save চাপুন।"] },
+      { "heading": "Optional আর Mandatory-র পার্থক্য", "steps": ["Optional: অ্যাপ খুললে ব্যবহারকারী একটি বার্তা দেখেন, Update বা Later চাপতে পারেন। Later চাপলে সেই ভার্সনের জন্য আর জিজ্ঞেস করা হয় না।", "Mandatory: আপডেট না করা পর্যন্ত অ্যাপ পুরোপুরি আটকে থাকে, শুধু Update বোতাম থাকে।", "পুরনো অ্যাপ থেকে সর্বশেষ ভার্সনের মাঝে কোনো একটি ভার্সন Mandatory হলে, সেই ব্যবহারকারীর জন্য আপডেটটি Mandatory গণ্য হয়।"] },
+      { "heading": "অবস্থা", "steps": ["Draft: অ্যাপে পৌঁছায় না; আগে থেকে তৈরি করে রাখার জন্য।", "Released: অ্যাপ এই ভার্সনটি দেখতে পায়।", "Deprecated: ভার্সনটি অবসরে যায়; কোনো ভার্সন মোছা যায় না।"] },
+      { "heading": "ব্যবহারকারী কী দেখবেন", "steps": ["What will a user see? অংশে কোনো ফোনের অ্যাপের Version code লিখে Check চাপুন।", "ফলাফলে দেখা যায় Optional, Mandatory অথবা No update।"] },
+      { "heading": "সতর্কতা", "warning": "কোনো ভার্সন Released করার আগে নিশ্চিত হোন সেটি Play Store-এ আগেই চালু হয়েছে। Mandatory ভার্সন Released করলে, Play Store-এ না থাকলে, পুরনো সব অ্যাপ আটকে যাবে কিন্তু আপডেট করার কিছু পাবে না।" }
+    ]
+  },
   "admin-website-template-editor": {
     "title": "ওয়েবসাইট টেমপ্লেট সম্পাদনা",
     "module": "Admin",
