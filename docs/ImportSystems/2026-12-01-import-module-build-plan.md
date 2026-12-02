@@ -9,7 +9,7 @@
 | [2026-11-14-foreign-import-module-design.md](../ImportManagment/specs/2026-11-14-foreign-import-module-design.md) | মূল নীতি: পোস্টিং, landed cost ভাগ, FX, কাকে ক্রেডিট |
 | [IMPORTER_SOFTWARE_PLAN_BN.md](IMPORTER_SOFTWARE_PLAN_BN.md) | ব্যবসায়িক পটভূমি, landed cost-এর সংখ্যাগত উদাহরণ |
 | **এই ফাইল** | কী বানানো হবে, কোন ক্রমে, কোন ফাইলে, আর কীভাবে যাচাই হবে। ডিজাইনের সাথে না মিললে **এই ফাইলের কথাই চূড়ান্ত** |
-| [Amdani-Hatboi_Import-Hand-Note.docx](Amdani-Hatboi_Import-Hand-Note.docx) | **আমদানি হাতবই** — ব্যবহারকারীর জন্য ধাপে ধাপে নির্দেশিকা (Word, ১৬ পাতা, চূড়ান্ত সংস্করণ ১.১; বাংলা NikoshBAN, ইংরেজি Calibri)। মডিউলে কিছু বদলালে এটাও হালনাগাদ করতে হবে |
+| [Amdani-Hatboi_Import-Hand-Note.docx](Amdani-Hatboi_Import-Hand-Note.docx) | **আমদানি হাতবই** — ব্যবহারকারীর জন্য ধাপে ধাপে নির্দেশিকা (Word, ২৫ পাতা, চূড়ান্ত সংস্করণ ১.২, ২০টি স্ক্রিনের ছবিসহ; বাংলা NikoshBAN, ইংরেজি Calibri)। মডিউলে কিছু বদলালে এটাও হালনাগাদ করতে হবে |
 
 ---
 
