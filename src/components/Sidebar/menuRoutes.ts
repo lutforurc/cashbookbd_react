@@ -158,6 +158,15 @@ export const MENU_ROUTES: Record<string, string[]> = {
     // listed so the Production menu stays open and marked while it is on screen.
     routes.production_costing,
   ],
+  'import': [
+    // Also marks the new and edit screens: they sit under this path.
+    routes.import_file_list,
+    routes.import_dashboard,
+    routes.import_hs_code,
+    routes.import_settings,
+    // Reports: one prefix covers all seven.
+    '/import/report',
+  ],
   'real-estate': [
     '/admin/check-register',
     routes.unit_payment_list,

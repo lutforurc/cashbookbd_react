@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Table from '../../utils/others/Table';
@@ -36,6 +37,7 @@ const PaymentDetailsModal: React.FC<InstallmentModalProps> = ({
       header: 'Date',
       width: '100px',
       headerClass: 'text-center',
+      render: (row: any) => formatAppDate(row.paid_at) || row.paid_at,
     },
     {
       key: 'amount',

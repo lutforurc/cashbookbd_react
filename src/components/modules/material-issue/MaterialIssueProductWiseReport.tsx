@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
@@ -103,7 +104,7 @@ const MaterialIssueProductWiseReport = () => {
   const rows = Array.isArray(report?.rows) ? report.rows : [];
   const totals = report?.totals || {};
   const formatDate = (value?: string | null) =>
-    value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY') : '';
+    value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '';
   const qty = (value: any) => thousandSeparator(Number(value || 0));
 
   const columns = [
@@ -293,16 +294,16 @@ const MaterialIssueProductWiseReport = () => {
           totals={totals}
           startDate={
             report?.from_date
-              ? dayjs(report.from_date).format('DD/MM/YYYY')
+              ? dayjs(report.from_date).format(appDayjsFormat())
               : from
-                ? dayjs(from).format('DD/MM/YYYY')
+                ? dayjs(from).format(appDayjsFormat())
                 : ''
           }
           endDate={
             report?.to_date
-              ? dayjs(report.to_date).format('DD/MM/YYYY')
+              ? dayjs(report.to_date).format(appDayjsFormat())
               : to
-                ? dayjs(to).format('DD/MM/YYYY')
+                ? dayjs(to).format(appDayjsFormat())
                 : ''
           }
           rowsPerPage={Number(perPage)}

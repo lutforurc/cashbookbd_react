@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -67,7 +68,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
           <b>Voucher No:</b> {data?.vr_no || '-'}
         </div>
         <div>
-          <b>Date:</b> {data?.vr_date ? dayjs(data.vr_date).format('DD/MM/YYYY') : '-'}
+          <b>Date:</b> {data?.vr_date ? dayjs(data.vr_date).format(appDayjsFormat()) : '-'}
         </div>
       </div>
 
@@ -128,7 +129,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
         <div className="text-center">
           <div className="mx-auto w-40 border-t border-black pt-1">Prepared By</div>
           {preparedBy && <div className="mt-1">{preparedBy}</div>}
-          {data?.created_at && <div>{dayjs(data.created_at).format('DD/MM/YYYY hh:mm A')}</div>}
+          {data?.created_at && <div>{dayjs(data.created_at).format(`${appDayjsFormat()} hh:mm A`)}</div>}
         </div>
         <div className="text-center">
           <div className="mx-auto w-40 border-t border-black pt-1">Authorized By</div>
@@ -136,7 +137,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
               stands -- taking one back clears both, but a stale date has been
               left behind before. */}
           {approvedBy && <div className="mt-1">{approvedBy}</div>}
-          {approvedBy && approvedAt && <div>{dayjs(approvedAt).format('DD/MM/YYYY hh:mm A')}</div>}
+          {approvedBy && approvedAt && <div>{dayjs(approvedAt).format(`${appDayjsFormat()} hh:mm A`)}</div>}
         </div>
       </div>
 

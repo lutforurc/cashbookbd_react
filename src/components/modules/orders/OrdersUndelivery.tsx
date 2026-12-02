@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
@@ -548,7 +549,7 @@ const OrdersUndelivery: React.FC = () => {
                               >
                                 <span className="block font-medium">{group.order_number}</span>
                                 <span className="block text-xs text-slate-500 dark:text-slate-400">
-                                  {group.order_date}
+                                  {formatAppDate(group.order_date) || group.order_date}
                                 </span>
                               </td>
                               <td

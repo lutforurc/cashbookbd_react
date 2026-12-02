@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from "react";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
@@ -83,7 +84,7 @@ const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
                       {row.sl_number}
                     </td>
                     <td style={{ fontSize: fs }} className="border px-2 py-1 text-center align-middle">
-                      {row.vr_date}
+                      {formatAppDate(row.vr_date) || row.vr_date}
                     </td>
                     <td style={{ fontSize: fs }} className="border px-2 py-1 text-right align-middle">
                       {toNumber(row.debit) > 0 ? thousandSeparator(toNumber(row.debit)) : "-"}

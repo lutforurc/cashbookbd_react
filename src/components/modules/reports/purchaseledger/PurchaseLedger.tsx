@@ -15,6 +15,7 @@ import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import { getPurchaseLedger } from './purchaseLedgerSlice';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import PurchaseLedgerCalculator from '../../../utils/calculators/PurchaseLedgerCalculator';
@@ -534,7 +535,7 @@ const PurchaseLedger = (user: any) => {
           }
         >
           <div>{row?.challan_no}</div>
-          <div>{row?.challan_date}</div>
+          <div>{formatAppDate(row?.challan_date) || row?.challan_date}</div>
           { row?.manual_challan_no && <hr/>}
           <div>{row?.manual_challan_no}</div>
           <div>{ formatDate(row?.manual_challan_date)}</div>
@@ -1364,8 +1365,8 @@ const PurchaseLedger = (user: any) => {
         <PurchaseLedgerPrint
           ref={printRef}
           rows={tableData || []}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           title="Purchase Ledger"
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}

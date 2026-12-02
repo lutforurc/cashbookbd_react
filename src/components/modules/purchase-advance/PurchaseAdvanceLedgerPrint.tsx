@@ -4,6 +4,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 /**
  * The Purchase Advance ledger, on paper.
@@ -48,7 +49,7 @@ const LABEL: Record<LedgerRow['kind'], string> = {
 };
 
 const money = (value: number) => thousandSeparator(Number(value) || 0);
-const day = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+const day = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 const balanceText = (value: number) =>
   Number(value) === 0 ? '-' : `${money(Math.abs(Number(value)))}${Number(value) < 0 ? ' Cr' : ' Dr'}`;
 

@@ -2,6 +2,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../utils/utils-functions/appDate';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { getFilterInstallment, installmentReceived } from './installmentSlice';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -242,7 +243,7 @@ const DueInstallment = (user: any) => {
       header: 'Due Date',
       render: (row: any) => (
         <div className="">
-          <span className="block">{row?.due_date}</span>
+          <span className="block">{formatAppDate(row?.due_date) || row?.due_date}</span>
         </div>
       ),
     },
@@ -297,7 +298,7 @@ const DueInstallment = (user: any) => {
             />
           ) : (
             <div className="text-center">
-              {row?.received_date ? row.received_date : '-'}
+              {row?.received_date ? formatAppDate(row.received_date) || row.received_date : '-'}
             </div>
           )}
         </>
@@ -438,8 +439,8 @@ const DueInstallment = (user: any) => {
                 <DueInstallmentsPrint
                   ref={printRef}
                   rows={(tableData as InstallmentRow[]) || []}
-                  startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : ''}
-                  endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : ''}
+                  startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
+                  endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
                   statusLabel={dueOnly ? 'Due Only' : 'All'}
                   showAll={!dueOnly}
                   rowsPerPage={Number(pageSize)}

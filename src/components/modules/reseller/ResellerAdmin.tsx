@@ -8,6 +8,7 @@ import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import Table from '../../utils/others/Table';
 import Pagination from '../../utils/utils-functions/Pagination';
 import {
@@ -580,7 +581,7 @@ const paymentMethodLabel = (method?: string | null) => {
   return method ? labels[method] || method : '-';
 };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString('en-GB') : '-');
+const formatDate = (value?: string | null) => (value ? formatAppDate(new Date(value)) || '-' : '-');
 
 const StatCard = ({ label, value }: { label: string; value: number | string }) => (
   <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">

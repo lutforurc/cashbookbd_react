@@ -117,6 +117,21 @@ const ROUTES = {
   production_expiry: '/production/expiry',
   production_costing: '/production/costing/:id',
 
+  // Import Management. Only reachable on a branch whose Import Module switch is on.
+  import_file_list: '/import/file',
+  import_file_new: '/import/file/new',
+  import_file_edit: '/import/file/:id',
+  import_dashboard: '/import/dashboard',
+  import_hs_code: '/import/hs-code',
+  import_settings: '/import/settings',
+  import_report_register: '/import/report/register',
+  import_report_landed_cost: '/import/report/landed-cost',
+  import_report_due: '/import/report/due',
+  import_report_lc_status: '/import/report/lc-status',
+  import_report_estimate_vs_actual: '/import/report/estimate-vs-actual',
+  import_report_product_history: '/import/report/product-history',
+  import_report_supplier_lead_time: '/import/report/supplier-lead-time',
+
   journal: '/accounts/journal',
 
   // Inter-Branch money transfers: the Incoming / Outgoing views. There is no

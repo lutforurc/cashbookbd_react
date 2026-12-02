@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
@@ -107,8 +108,8 @@ const DayCloseReminder = () => {
       </span>
 
       <span className="min-w-0 flex-1">
-        {t('uiLabel.Transaction date')} <strong>{local(settings?.trx_dt ?? '')}</strong>, {t('uiLabel.today')}{' '}
-        <strong>{local(todayText)}</strong> —{' '}
+        {t('uiLabel.Transaction date')} <strong>{local(formatAppDate(settings?.trx_dt) || (settings?.trx_dt ?? ''))}</strong>, {t('uiLabel.today')}{' '}
+        <strong>{local(formatAppDate(todayText) || todayText)}</strong> —{' '}
         <strong>
           {late
             ? t('uiLabel.You are {{count}} days behind', { count: local(String(behind)) as any })

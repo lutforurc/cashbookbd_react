@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import dateRangeError from "../../../utils/utils-functions/dateRangeError";
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
@@ -211,8 +212,8 @@ const ProductProfitSummary = (user: any) => {
       });
       setLastRun({
         branchName: selectedBranchName,
-        startDate: dayjs(startDate).format("DD/MM/YYYY"),
-        endDate: dayjs(endDate).format("DD/MM/YYYY"),
+        startDate: dayjs(startDate).format(appDayjsFormat()),
+        endDate: dayjs(endDate).format(appDayjsFormat()),
         category: nameOf(categoryOptions, categoryId),
         brand: nameOf(brandOptions, brandId),
         group: nameOf(groupOptions, groupId),
@@ -584,8 +585,8 @@ const ProductProfitSummary = (user: any) => {
             category={lastRun?.category}
             brand={lastRun?.brand}
             group={lastRun?.group}
-            startDate={lastRun?.startDate ?? (startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined)}
-            endDate={lastRun?.endDate ?? (endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined)}
+            startDate={lastRun?.startDate ?? (startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined)}
+            endDate={lastRun?.endDate ?? (endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined)}
             title="Product Profit Summary"
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}

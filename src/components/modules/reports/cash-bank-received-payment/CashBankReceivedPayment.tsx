@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
@@ -197,7 +198,7 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
           <tfoot className="bg-slate-100 font-bold text-slate-950 dark:bg-[rgb(var(--c-meta-4))] dark:text-[rgb(var(--c-text))]"><tr><td colSpan={2} className="px-3 py-3 text-right">Total</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.payment), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received) - numberValue(bank.payment), 0))}</td></tr></tfoot>
         </table>
       </div>}
-      <div className="hidden"><CashBankReceivedPaymentPrint ref={printRef} rows={rows} bankDetails={bankDetails} projectName={selectedBranch} startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'} endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'} rowsPerPage={rowsPerPage} fontSize={fontSize} branch={printBranch} /></div>
+      <div className="hidden"><CashBankReceivedPaymentPrint ref={printRef} rows={rows} bankDetails={bankDetails} projectName={selectedBranch} startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'} rowsPerPage={rowsPerPage} fontSize={fontSize} branch={printBranch} /></div>
     </div>
   );
 };

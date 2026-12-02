@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import type {
@@ -51,7 +52,7 @@ export type LedgerDetailsDocumentOptions = {
 };
 
 const dateText = (value?: Date | string | null) =>
-  value ? dayjs(value).format('DD/MM/YYYY') : '';
+  value ? dayjs(value).format(appDayjsFormat()) : '';
 
 /**
  * The one line the description column opens with.

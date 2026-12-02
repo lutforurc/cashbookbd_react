@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
@@ -210,14 +211,14 @@ const Recyclebin = () => {
         </Button>
       ),
     },
-    { key: 'vr_date', header: 'Voucher Date', render: (row: any) => <p>{row.vr_date}</p> },
+    { key: 'vr_date', header: 'Voucher Date', render: (row: any) => <p>{formatAppDate(row.vr_date) || row.vr_date}</p> },
     { key: 'coal_name', header: 'Name', render: (row: any) => <p>{row.coal_name}</p> },
     {
       key: 'delete_at',
       header: 'Deleted At',
       render: (row: any) => (
         <p>
-          <span className="font-semibold block">{row.delete_at}</span>
+          <span className="font-semibold block">{formatAppDate(row.delete_at) || row.delete_at}</span>
           <span className="font-semibold">{row.delete_at_human}</span>
         </p>
       ),

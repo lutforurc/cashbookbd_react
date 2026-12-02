@@ -78,10 +78,10 @@ export const purchaseStore = (data: formData, callback?: (message: string, succe
       .catch((err) => {
         dispatch({
           type: PURCHASE_TRADING_STORE_ERROR,
-          payload: err.message,
+          payload: (err?.response?.data?.message || err.message),
         });
         if ('function' == typeof callback) {
-          callback(err.message, false);
+          callback((err?.response?.data?.message || err.message), false);
         }
       });
   };
@@ -115,10 +115,10 @@ export const purchaseUpdate = (data: formData, callback?: (message: string, succ
       .catch((err) => {
         dispatch({
           type: PURCHASE_TRADING_UPDATE_ERROR,
-          payload: err.message,
+          payload: (err?.response?.data?.message || err.message),
         });
         if ('function' == typeof callback) {
-          callback(err.message, false);
+          callback((err?.response?.data?.message || err.message), false);
         }
       });
   };
@@ -156,10 +156,10 @@ export const tradingPurchaseEdit =
       .catch((err) => {
         dispatch({
           type: PURCHASE_TRADING_EDIT_ERROR,
-          payload: err.message,
+          payload: (err?.response?.data?.message || err.message),
         });
         if ('function' == typeof callback) {
-          callback(err.message);
+          callback((err?.response?.data?.message || err.message));
         }
       });
   };

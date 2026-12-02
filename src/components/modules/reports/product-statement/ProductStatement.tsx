@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import Loader from '../../../../common/Loader';
@@ -36,7 +37,7 @@ const formatDisplayDate = (value: any) => {
 
   const parsed = dayjs(value, ['YYYY-MM-DD', 'DD/MM/YYYY', 'YYYY/MM/DD'], true);
   if (parsed.isValid()) {
-    return parsed.format('DD/MM/YYYY');
+    return parsed.format(appDayjsFormat());
   }
 
   return value;
@@ -506,8 +507,8 @@ const ProductStatement = (user: any) => {
           totals={totals}
           branchName={selectedBranchName}
           productName={aliasValue(selectedProductOption, ['label'], '')}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
           fontSize={fontSize}
           rowsPerPage={rowsPerPage}
         />

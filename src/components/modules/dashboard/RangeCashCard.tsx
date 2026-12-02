@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaArrowDown, FaArrowUp, FaRegCalendarAlt, FaWallet } from 'react-icons/fa';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { CARD_FOOT, CardTitle } from './dashboardKit';
@@ -28,7 +29,7 @@ const RangeCashCard = ({
 }) => {
   if (!cash) return null;
 
-  const day = (value: string) => dayjs(value).format('DD/MM/YYYY');
+  const day = (value: string) => dayjs(value).format(appDayjsFormat());
 
   return (
     <div className="flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300 dark:bg-gray-800 dark:ring-gray-700">

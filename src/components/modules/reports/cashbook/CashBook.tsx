@@ -16,6 +16,7 @@ import { useHighlightRules } from '../../../utils/highlight/useHighlightRules';
 import { matchHighlightRule, highlightLineClass } from '../../../utils/highlight/highlightRules';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import thousandSeparator from './../../../utils/utils-functions/thousandSeparator';
 import { useReactToPrint } from 'react-to-print';
@@ -410,6 +411,7 @@ const CashBook = (user: any) => {
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center px-1!',
+      render: (row: any) => formatAppDate(row.vr_date) || row.vr_date,
     },
     {
       key: 'vr_no',
@@ -739,8 +741,8 @@ const CashBook = (user: any) => {
           <CashBookPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Cash Book"
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}

@@ -176,6 +176,19 @@
 | production_register | Production → Production Register | `/production/register` | `production-register` | done |
 | production_costing | Production → Production Register → Detail | `/production/costing/:id` | `production-costing` | done |
 | production_sales_return | Production → Production Sales Return | `/production/sales-return` | `production-sales-return` | done |
+| import_file_list | Import → Import Files | `/import/file` | `import-file-list` | done |
+| import_file_new | Import → Import Files → New File | `/import/file/new` | `import-file` | done |
+| import_file_edit | Import → Import Files → open a file | `/import/file/:id` | `import-file` | done |
+| import_dashboard | Import → Dashboard | `/import/dashboard` | `import-dashboard` | done |
+| import_hs_code | Import → HS Codes | `/import/hs-code` | `import-hs-code` | done |
+| import_settings | Import → Import Settings | `/import/settings` | `import-settings` | done |
+| import_report_register | Import → Reports → Import Register | `/import/report/register` | `import-report-register` | done |
+| import_report_landed_cost | Import → Reports → Landed Cost Sheet | `/import/report/landed-cost` | `import-report-landed-cost` | done |
+| import_report_due | Import → Reports → Supplier Due | `/import/report/due` | `import-report-due` | done |
+| import_report_lc_status | Import → Reports → LC Status | `/import/report/lc-status` | `import-report-lc-status` | done |
+| import_report_estimate_vs_actual | Import → Reports → Estimate vs Actual | `/import/report/estimate-vs-actual` | `import-report-estimate-vs-actual` | done |
+| import_report_product_history | Import → Reports → Product Import History | `/import/report/product-history` | `import-report-product-history` | done |
+| import_report_supplier_lead_time | Import → Reports → Supplier Lead Time | `/import/report/supplier-lead-time` | `import-report-supplier-lead-time` | done |
 | inv_delivery | Invoices → Delivery | `/invoice/delivery` | `delivery` | done |
 | inv_labour | Invoices → Labour Invoice | `/invoice/labour-invoice` | `labour-invoice` | done |
 | inv_purchase_trading | Invoice → Purchase → Trading | `/invoice/purchase` | `purchase-trading` | done |

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlus, FiRefreshCcw, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
@@ -52,7 +53,7 @@ const KIND_CLASS: Record<string, string> = {
 const asDate = (value: string) => (value ? dayjs(value).toDate() : null);
 const asText = (date: Date | null) => (date ? dayjs(date).format('YYYY-MM-DD') : '');
 const qty = (value: any) => Number(Number(value ?? 0).toFixed(3));
-const showDate = (value: any) => (value ? dayjs(value).format('DD/MM/YYYY') : '');
+const showDate = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
 
 const AmenityIssue = () => {
   const navigate = useNavigate();

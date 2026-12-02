@@ -416,6 +416,25 @@
       ]
     },
     {
+      "id": "import",
+      "title": "Import",
+      "file": "import.json",
+      "topics": [
+        "import-dashboard",
+        "import-hs-code",
+        "import-settings",
+        "import-file-list",
+        "import-file",
+        "import-report-register",
+        "import-report-landed-cost",
+        "import-report-due",
+        "import-report-lc-status",
+        "import-report-estimate-vs-actual",
+        "import-report-product-history",
+        "import-report-supplier-lead-time"
+      ]
+    },
+    {
       "id": "production",
       "title": "Production",
       "file": "production.json",

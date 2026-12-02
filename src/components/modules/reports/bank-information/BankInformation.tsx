@@ -1,6 +1,7 @@
 ﻿import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
@@ -390,8 +391,8 @@ const BankInformation = ({ user }: any) => {
           rows={rows}
           reportType={selectedReportType}
           balanceLabels={balanceHeads}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}
         />

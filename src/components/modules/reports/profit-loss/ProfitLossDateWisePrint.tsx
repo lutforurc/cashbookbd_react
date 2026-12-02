@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from "react";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
@@ -100,7 +101,7 @@ const ProfitLossDateWisePrint = React.forwardRef<HTMLDivElement, Props>(
                         {row.sl_no}
                       </td>
                       <td style={{ fontSize: fs }} className="border px-2 py-1 text-center align-middle">
-                        {row.date_display || row.vr_date || "-"}
+                        {formatAppDate(row.date_display) || row.date_display || row.vr_date || "-"}
                       </td>
                       <td style={{ fontSize: fs }} className="border px-2 py-1 text-right align-middle">
                         {toNumber(row.purchase) ? thousandSeparator(toNumber(row.purchase)) : "-"}

@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../../../utils/utils-functions/thousandSeparator';
 import { chartDateTime } from '../../../../utils/utils-functions/formatDate';
@@ -245,7 +246,7 @@ const ElectronicsSalesInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>
 
                 <div className="text-right space-y-1">
                   <div><span className="font-semibold">Invoice No:</span> {data.vr_no}</div>
-                  <div><span className="font-semibold">Date:</span> {dayjs(data.vr_date).format('DD/MM/YYYY')}</div>
+                  <div><span className="font-semibold">Date:</span> {dayjs(data.vr_date).format(appDayjsFormat())}</div>
                 </div>
               </div>
             </div>
@@ -340,7 +341,7 @@ const ElectronicsSalesInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>
                         {data.installments.map((inst: any, idx: number) => (
                           <div key={idx} className="grid grid-cols-[36px_96px_96px] px-3 py-1 border-b-[0.5px] border-gray-300 last:border-b-0" style={{ fontSize: fs }}>
                             <div className="font-medium text-center">{idx + 1}</div>
-                            <div>{dayjs(inst.due_date).format('DD/MM/YYYY')}</div>
+                            <div>{dayjs(inst.due_date).format(appDayjsFormat())}</div>
                             <div className="text-right font-medium">{thousandSeparator(Number(inst.amount))}</div>
                           </div>
                         ))}

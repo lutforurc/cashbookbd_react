@@ -3,6 +3,7 @@ import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 /**
  * Unit Handover in print. Rows per page 0 ("All") puts the whole building on
@@ -26,7 +27,7 @@ const stateOf = (row: any): State =>
 
 const money = (value: any) => (value === null || value === undefined ? '-' : thousandSeparator(Number(value), 2));
 /** yyyy-mm-dd from the server, shown as dd/mm/yyyy. */
-const dmy = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+const dmy = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 
 
 type Props = {

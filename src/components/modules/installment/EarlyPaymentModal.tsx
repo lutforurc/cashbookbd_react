@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -35,10 +36,10 @@ const formatAmount = (value: number) => {
 
 const formatDisplayDate = (value: string) => {
   const parsed = dayjs(value, ['YYYY-MM-DD', 'DD/MM/YYYY', 'YYYY-MM-DD HH:mm:ss', 'DD/MM/YYYY HH:mm:ss'], true);
-  if (parsed.isValid()) return parsed.format('DD/MM/YYYY');
+  if (parsed.isValid()) return parsed.format(appDayjsFormat());
 
   const fallback = dayjs(value);
-  return fallback.isValid() ? fallback.format('DD/MM/YYYY') : value;
+  return fallback.isValid() ? fallback.format(appDayjsFormat()) : value;
 };
 
 const SummaryRow = ({

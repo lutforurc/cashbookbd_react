@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import type { PrintBranch } from '../../../utils/utils-functions/printBranch';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -66,7 +67,7 @@ const postedCredit = (row: any, coa4Id: number) => {
 };
 
 const dateText = (value?: Date | string | null) =>
-  value ? dayjs(value).format('DD/MM/YYYY') : '';
+  value ? dayjs(value).format(appDayjsFormat()) : '';
 
 export const toPurchaseLedgerDocumentData = ({
   rows,

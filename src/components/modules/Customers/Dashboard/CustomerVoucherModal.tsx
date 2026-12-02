@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import customerHttpService from '../../../services/customerHttpService';
@@ -162,7 +163,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
 
               <div className="mb-3 flex justify-between">
                 <div><b>Voucher No:</b> {voucher.vr_no}</div>
-                <div><b>Date:</b> {voucher.vr_date}</div>
+                <div><b>Date:</b> {formatAppDate(voucher.vr_date) || voucher.vr_date}</div>
               </div>
 
               {/* Head of account */}

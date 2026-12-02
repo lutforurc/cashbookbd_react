@@ -1,4 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
@@ -241,7 +242,7 @@ const ProductFinancialStatement = () => {
               {data.party.name} · {data.branch.name}
             </p>
             <p className="text-sm">
-              {data.start_date} — {data.end_date}
+              {formatAppDate(data.start_date) || data.start_date} — {formatAppDate(data.end_date) || data.end_date}
             </p>
           </div>
 
@@ -310,7 +311,7 @@ const ProductFinancialStatement = () => {
                     key={`${row.main_trx_id}-${row.line_type}-${index}`}
                     className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
                   >
-                    <td className="whitespace-nowrap px-2 py-1">{row.vr_date}</td>
+                    <td className="whitespace-nowrap px-2 py-1">{formatAppDate(row.vr_date) || row.vr_date}</td>
                     <td className="whitespace-nowrap px-2 py-1">{row.vr_no}</td>
                     <td className="whitespace-nowrap px-2 py-1">
                       {LINE_LABELS[row.line_type] ?? row.line_type}

@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -31,7 +32,7 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
 // asked for on this sheet too.
 const qty = (value: any) => thousandSeparator(Number(value || 0));
 const dateText = (value?: string | null) =>
-  value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY') : '';
+  value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '';
 
 /** A ledger row's description in the reader's language, from the API's kind/detail. */
 export const describeRow = (row: any, t: (key: string, opts?: any) => string) => {

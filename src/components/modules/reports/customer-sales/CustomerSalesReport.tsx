@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -232,7 +233,7 @@ const CustomerSalesReport = (user: any) => {
     // `Group: ${nameOf(groupId, groupOptions)}`,
     // `Category: ${nameOf(categoryId, categoryOptions)}`,
     // `Product: ${selectedProductOption?.label || 'All Products'}`,
-    `Date: ${startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'} - ${endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}`,
+    `Date: ${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
   ].join('  |  ');
 
   const filterFields = (
@@ -470,7 +471,7 @@ const CustomerSalesReport = (user: any) => {
                           <span className="whitespace-nowrap">
                             <span className="font-semibold">Invoice: {row.invoice_no}</span>
                             {row.invoice_date && row.invoice_date !== '-' ? (
-                              <span className="ml-3">Date: {row.invoice_date}</span>
+                              <span className="ml-3">Date: {formatAppDate(row.invoice_date) || row.invoice_date}</span>
                             ) : null}
                             {row.manual_voucher_no ? (
                               <span className="ml-3">Memo No.: {row.manual_voucher_no}</span>

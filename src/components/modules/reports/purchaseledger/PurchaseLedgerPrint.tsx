@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { forwardRef, useMemo } from "react";
 import dayjs from "dayjs";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
@@ -222,7 +223,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                                 {row?.challan_no || ""}
                               </div>
                               <div className={`text-[${fs}px]`}>
-                                {row?.challan_date || ""}
+                                {formatAppDate(row?.challan_date) || row?.challan_date || ""}
                               </div>
                             </td>
 

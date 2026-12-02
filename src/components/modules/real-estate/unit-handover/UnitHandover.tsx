@@ -24,6 +24,7 @@ import {
   API_UNIT_HANDOVER_UNITS_URL,
 } from '../../../services/apiRoutes';
 import UnitHandoverPrint from './UnitHandoverPrint';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 /**
  * Unit Handover (real estate step 4). The building is marked complete first;
@@ -48,7 +49,7 @@ const iso = (date: Date | null) =>
 
 const money = (value: any) => (value === null || value === undefined ? '-' : thousandSeparator(Number(value), 2));
 /** yyyy-mm-dd from the server, shown as dd/mm/yyyy. */
-const dmy = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+const dmy = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 
 
 type UnitState = 'handed' | 'sold' | 'landowner' | 'unsold';

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -17,7 +18,7 @@ import { Select } from '../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
 
 const dateTime = (value?: string | null) =>
-  value ? dayjs(value).format('DD/MM/YYYY hh:mm A') : '';
+  value ? dayjs(value).format(`${appDayjsFormat()} hh:mm A`) : '';
 
 /**
  * How long a session lasted, in words rather than in minutes -- "7h 25m" is

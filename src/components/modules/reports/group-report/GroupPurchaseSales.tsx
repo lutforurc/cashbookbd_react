@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import { FaHouse, FaPrint } from 'react-icons/fa6';
 import { FiCheckSquare } from 'react-icons/fi';
@@ -394,8 +395,8 @@ const GroupPurchaseSales = () => {
         <GroupReportPrint
           ref={printRef}
           title="Group Report"
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           sections={report.sections}
           months={report.months}
           rowsPerPage={rowsPerPage}

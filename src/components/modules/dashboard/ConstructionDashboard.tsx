@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -429,7 +430,7 @@ const ConstructionDashboard = () => {
                       Trx Date
                     </p>
                     <p className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
-                      {settings?.data?.trx_dt}
+                      {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
                     </p>
                   </div>
                 </div>

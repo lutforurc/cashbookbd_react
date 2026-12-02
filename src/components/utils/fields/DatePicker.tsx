@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 import { useLanguage } from '../../../i18n/useLanguage';
 import { toLocalDigits } from '../../../i18n/mapper';
+import { datePickerFormat } from '../utils-functions/appDate';
 
 // The calendar's month names and weekday headings come from a date-fns locale,
 // so Bangla is registered once and drawn when the screen is in Bangla.
@@ -149,7 +150,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         onChange={handleDateChange} // Update state when a new date is selected
         onFocus={openCalendar}
         onInputClick={openCalendar}
-        dateFormat={year ? 'yyyy' : month ? 'MMM yyyy' : showTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy'} // Format for the date
+        dateFormat={year ? 'yyyy' : month ? 'MMM yyyy' : showTime ? `${datePickerFormat()} HH:mm` : datePickerFormat()} // The branch's Date Format
         showTimeSelect={showTime}
         timeFormat="HH:mm"
         timeIntervals={15}

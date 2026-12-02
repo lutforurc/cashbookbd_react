@@ -25,6 +25,7 @@ import ChallanPrint from './ChallanPrint';
 import ComparisonPanel from './ComparisonPanel';
 import ROUTES from '../../services/appRoutes';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 // transfer_status: 1 = issued/in transit (still receivable), 3 = fully received.
 const STATUS_IN_TRANSIT = 1;
@@ -56,7 +57,7 @@ const pickFirst = (row: any, keys: string[]) => {
  * split would hand back "15 00:00:00" for the second kind.
  */
 const asDate = (value: any) =>
-  value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY') : '-';
+  value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '-';
 
 // transfer_status: 1 = issued (still in transit), 2 = partially received,
 // 3 = fully received. Shows at a glance which stock hasn't arrived yet.

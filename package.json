@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "landed:check": "node scripts/check-landed-cost.mjs",
+    "date:check": "node scripts/check-app-date.mjs",
     "help:check": "node scripts/check-help.mjs",
     "i18n:check": "node scripts/check-i18n.mjs",
     "i18n:mobile": "node scripts/export-mobile-dictionary.mjs"

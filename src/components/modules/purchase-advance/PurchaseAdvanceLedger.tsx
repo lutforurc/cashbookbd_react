@@ -12,6 +12,7 @@ import httpService from '../../services/httpService';
 import { API_PURCHASE_ADVANCE_URL } from '../../services/apiRoutes';
 import PurchaseAdvanceLedgerPrint, { LedgerRow } from './PurchaseAdvanceLedgerPrint';
 import PurchaseBillView from './PurchaseBillView';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 /**
  * One employee's purchase advance, as a ledger.
@@ -31,7 +32,7 @@ import PurchaseBillView from './PurchaseBillView';
  */
 
 const money = (value: number) => thousandSeparator(Number(value) || 0);
-const day = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+const day = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 
 const dateFromIso = (value: string): Date | null => {
   const [year, month, dayOf] = String(value || '').split('-').map(Number);

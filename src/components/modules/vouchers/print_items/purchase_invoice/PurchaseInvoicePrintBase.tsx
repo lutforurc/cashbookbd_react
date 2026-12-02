@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../../../utils/utils-functions/thousandSeparator';
 import { formatTransportationNumber } from '../../../../utils/utils-functions/formatRoleName';
@@ -230,7 +231,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
                   )}
                   <div>
                     <span className="font-semibold">Date:</span>{' '}
-                    {dayjs(meta.purchaseMaster?.invoice_date || meta.purchaseMaster?.transact_date || data?.vr_date).format('DD/MM/YYYY')}
+                    {dayjs(meta.purchaseMaster?.invoice_date || meta.purchaseMaster?.transact_date || data?.vr_date).format(appDayjsFormat())}
                   </div>
                 </div>
               </div>

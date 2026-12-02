@@ -3,6 +3,7 @@ import { toast } from 'react-toastify';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -319,8 +320,8 @@ const DeliveryReport = () => {
         <DeliveryReportPrint
           ref={printRef}
           rows={rows}
-          startDate={from ? dayjs(from).format('DD/MM/YYYY') : undefined}
-          endDate={to ? dayjs(to).format('DD/MM/YYYY') : undefined}
+          startDate={from ? dayjs(from).format(appDayjsFormat()) : undefined}
+          endDate={to ? dayjs(to).format(appDayjsFormat()) : undefined}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

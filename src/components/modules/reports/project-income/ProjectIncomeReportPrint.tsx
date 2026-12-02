@@ -3,6 +3,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 type Section = 'summary' | 'detail' | 'untagged' | 'profit';
 
@@ -61,7 +62,7 @@ const columnsFor = (labels: Props['labels']): Record<Section, { label: string; a
     { label: 'Building', get: (r) => r.building_name },
     { label: labels.unit, get: (r) => `${r.unit_no}${r.parking_no ? ` + ${r.parking_no}` : ''}` },
     { label: labels.customer, get: (r) => r.customer },
-    { label: labels.handoverDate, get: (r) => (r.handover_date ? String(r.handover_date).slice(0, 10).split('-').reverse().join('/') : '') },
+    { label: labels.handoverDate, get: (r) => (r.handover_date ? (formatAppDate(String(r.handover_date).slice(0, 10)) || String(r.handover_date)) : '') },
     { label: 'Voucher', get: (r) => r.vr_no },
     { label: labels.revenue, align: 'text-right', get: (r) => amount(r.revenue) },
     { label: labels.cost, align: 'text-right', get: (r) => amount(r.cost) },

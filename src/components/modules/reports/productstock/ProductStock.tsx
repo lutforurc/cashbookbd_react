@@ -13,6 +13,7 @@ import { getCategoryDdl } from '../../category/categorySlice';
 import CategoryDropdown from '../../../utils/utils-functions/CategoryDropdown';
 import FieldLoading from '../../../utils/components/FieldLoading';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import StockBookPrint from './StockBookPrint';
 import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -1087,8 +1088,8 @@ const ProductStock = ({ user }: any) => {
           <StockBookPrint
             ref={printRef}
             rows={(tableData || []).filter((r: any) => !isHeadingRow(r) && !isGrandTotalRow(r))}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Product Stock"
             rowsPerPage={perPage}
             fontSize={fontSize}

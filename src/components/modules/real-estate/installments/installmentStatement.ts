@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 dayjs.extend(customParseFormat);
@@ -109,7 +110,7 @@ const parseDateValue = (value: any): number | null => {
 export const formatStatementDate = (value: any): string => {
   const parsed = parseDateValue(value);
   if (parsed === null) return value ? String(value) : '-';
-  return dayjs(parsed).format('DD/MM/YYYY');
+  return dayjs(parsed).format(appDayjsFormat());
 };
 
 /** The schedule's Due Date column: two-digit year, to keep the column narrow. */

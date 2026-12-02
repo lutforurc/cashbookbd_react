@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -626,8 +627,8 @@ const SoldUnitList: React.FC = () => {
 
   const periodLabel = useMemo(() => {
     if (!dateFrom && !dateTo) return "All dates";
-    const from = dateFrom ? dayjs(dateFrom).format("DD/MM/YYYY") : "Beginning";
-    const to = dateTo ? dayjs(dateTo).format("DD/MM/YYYY") : "Till date";
+    const from = dateFrom ? dayjs(dateFrom).format(appDayjsFormat()) : "Beginning";
+    const to = dateTo ? dayjs(dateTo).format(appDayjsFormat()) : "Till date";
     return `${from} to ${to}`;
   }, [dateFrom, dateTo]);
 
@@ -893,7 +894,7 @@ const SoldUnitList: React.FC = () => {
                                 <div>{money(unit.total_amount)}</div>
                                 <div className="text-[10px] text-gray-500 dark:text-gray-400">
                                   {unit.sale_date
-                                    ? dayjs(unit.sale_date).format("DD/MM/YYYY")
+                                    ? dayjs(unit.sale_date).format(appDayjsFormat())
                                     : ""}
                                 </div>
                               </td>
@@ -915,7 +916,7 @@ const SoldUnitList: React.FC = () => {
                                     className="text-[10px] text-gray-500 dark:text-gray-400"
                                   >
                                     {receipt.payment_date
-                                      ? dayjs(receipt.payment_date).format("DD/MM/YYYY")
+                                      ? dayjs(receipt.payment_date).format(appDayjsFormat())
                                       : ""}
                                     {receipt.receipt_no ? ` | ${receipt.receipt_no}` : ""}
                                   </div>

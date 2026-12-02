@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -17,7 +18,7 @@ const money = (value: any) => {
   return amount ? thousandSeparator(amount) : '';
 };
 
-const day = (value: any) => (value ? dayjs(value).format('DD/MM/YYYY') : '');
+const day = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
 
 /**
  * A section's rows, cut into page-sized blocks.

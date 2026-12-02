@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -437,7 +438,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                           {row.vr_no || '-'}
                         </td>
                         <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">
-                          {row.date || '-'}
+                          {formatAppDate(row.date) || row.date || '-'}
                         </td>
                         {isMoneyRow ? (
                           /* ⚠️ Not through formatTransportationNumber: what sits

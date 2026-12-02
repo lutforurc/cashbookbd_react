@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_STATEMENT_URL } from '../../../services/apiRoutes';
@@ -179,7 +180,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
             </tr>
             {rows.map((r, i) => (
               <tr key={i} className="border-b border-[rgb(var(--c-border))] text-gray-700 dark:text-gray-300">
-                <td className="p-2">{r.vr_date}</td>
+                <td className="p-2">{formatAppDate(r.vr_date) || r.vr_date}</td>
                 <td className="p-2">
                   <Button
                     type="button"

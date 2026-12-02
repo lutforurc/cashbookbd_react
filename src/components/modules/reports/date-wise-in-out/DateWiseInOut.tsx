@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -71,7 +72,7 @@ const formatReportDate = (value: any) => {
   const dateValue = String(value || '').trim();
   if (!dateValue) return '';
 
-  return /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dayjs(dateValue).format('DD/MM/YYYY') : dateValue;
+  return /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dayjs(dateValue).format(appDayjsFormat()) : dateValue;
 };
 
 const mapDateWiseInOutRows = (payload: any): DateWiseInOutRow[] => {

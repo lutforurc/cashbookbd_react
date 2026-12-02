@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 import * as XLSX from "xlsx";
@@ -101,15 +102,15 @@ const CashFlowStatement = (user: any) => {
 
   const periodText = useMemo(() => {
     if (appliedPeriod) {
-      return `${dayjs(appliedPeriod.start).format("DD/MM/YYYY")} to ${dayjs(
+      return `${dayjs(appliedPeriod.start).format(appDayjsFormat())} to ${dayjs(
         appliedPeriod.end,
-      ).format("DD/MM/YYYY")}`;
+      ).format(appDayjsFormat())}`;
     }
 
     if (data?.period) {
-      return `${dayjs(data.period.start_date).format("DD/MM/YYYY")} to ${dayjs(
+      return `${dayjs(data.period.start_date).format(appDayjsFormat())} to ${dayjs(
         data.period.end_date,
-      ).format("DD/MM/YYYY")}`;
+      ).format(appDayjsFormat())}`;
     }
 
     return "-";
@@ -531,12 +532,12 @@ const CashFlowStatement = (user: any) => {
             branchName={branchName}
             startDate={
               data?.period?.start_date
-                ? dayjs(data.period.start_date).format("DD/MM/YYYY")
+                ? dayjs(data.period.start_date).format(appDayjsFormat())
                 : "-"
             }
             endDate={
               data?.period?.end_date
-                ? dayjs(data.period.end_date).format("DD/MM/YYYY")
+                ? dayjs(data.period.end_date).format(appDayjsFormat())
                 : "-"
             }
             rows={rows}

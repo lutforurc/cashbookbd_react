@@ -13,6 +13,7 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import { getLedger } from './ledgerSlice';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -949,8 +950,8 @@ const Ledger = (user: any) => {
           <LedgerPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Ledger"
             coal4={coal4.coal4ById || undefined}
             rowsPerPage={Number(perPage)}

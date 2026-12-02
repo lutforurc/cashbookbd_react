@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { FiExternalLink, FiPrinter, FiX } from 'react-icons/fi';
 import httpService from '../../services/httpService';
@@ -202,7 +203,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
   ];
 
-  const range = `${dayjs(startDate).format('DD/MM/YYYY')} — ${dayjs(endDate).format('DD/MM/YYYY')}`;
+  const range = `${dayjs(startDate).format(appDayjsFormat())} — ${dayjs(endDate).format(appDayjsFormat())}`;
 
   return (
     <div
@@ -294,8 +295,8 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
           <LedgerPrint
             ref={printRef}
             rows={rows}
-            startDate={dayjs(startDate).format('DD/MM/YYYY')}
-            endDate={dayjs(endDate).format('DD/MM/YYYY')}
+            startDate={dayjs(startDate).format(appDayjsFormat())}
+            endDate={dayjs(endDate).format(appDayjsFormat())}
             title="Ledger"
             coal4={party}
           />

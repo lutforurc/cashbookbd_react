@@ -96,6 +96,19 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'production_free_goods', title: "Free Goods" },
     { id: 'production_expiry', title: "Near Expiry" },
   ],
+  'import': [
+    { id: 'import_dashboard', title: "Dashboard" },
+    { id: 'import_file_list', title: "Import Files" },
+    { id: 'import_hs_code', title: "HS Codes" },
+    { id: 'import_settings', title: "Import Settings" },
+    { id: 'import_report_register', title: "Import Register" },
+    { id: 'import_report_landed_cost', title: "Landed Cost Sheet" },
+    { id: 'import_report_due', title: "Supplier Due" },
+    { id: 'import_report_lc_status', title: "LC Status" },
+    { id: 'import_report_estimate_vs_actual', title: "Estimate vs Actual" },
+    { id: 'import_report_product_history', title: "Product Import History" },
+    { id: 'import_report_supplier_lead_time', title: "Supplier Lead Time" },
+  ],
   // Four tab groups, the way Financial Statement does it.
   'branch-transfer': [
     { id: 'branch_transfer', title: "Transfer" },
@@ -210,6 +223,7 @@ export const SIDEBAR_MENUS = [
   { id: 'company_scheme', title: 'Company Scheme' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
+  { id: 'import', title: 'Import' },
   { id: 'real-estate', title: 'Real Estate' },
   { id: 'hotel', title: 'Hotel' },
   { id: 'asset', title: 'Assets' },
@@ -246,6 +260,7 @@ import {
   FiUsers,
 } from 'react-icons/fi';
 import { FaBluetooth, FaRegStar, FaGear, FaBuilding } from 'react-icons/fa6';
+import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
 import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS } from '../services/tabGroups';
@@ -292,6 +307,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   legacy: <FiArchive className="text-stone-500" />,
   customer_dashboard: <FiUser className="text-sky-600" />,
   help: <FiHelpCircle className="text-amber-600" />,
+  import: <FaShip className="text-sky-600" />,
 };
 
 interface SidebarProps {
@@ -1949,6 +1965,170 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                                 className={subMenuLinkClass}
                               >
                                 {ml("Near Expiry")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Import Management. Two doors, as with Production: the user holds
+                  an Import key, AND the branch has its Import Module switch on. */}
+              {hasMenuPermission(permissions, 'import') &&
+                String(settings?.data?.branch?.import_module) === '1' && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('import', pathname)}
+                  menuId="import"
+                  style={menuSlot('import')}
+                  open={openMenu === 'import'}
+                  handleClick={() => handleMenuClick('import')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('import', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        {SIDEBAR_MENU_ICONS.import}
+                        {ml("Import")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {hasPermission(permissions, 'import.file.view') && (
+                            <li style={subSlot('import', 'import_dashboard')}>
+                              <NavLink
+                                to={routes.import_dashboard}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Dashboard")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.file.view') && (
+                            <li style={subSlot('import', 'import_file_list')}>
+                              <NavLink
+                                to={routes.import_file_list}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Import Files")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.file.view') && (
+                            <li style={subSlot('import', 'import_hs_code')}>
+                              <NavLink
+                                to={routes.import_hs_code}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("HS Codes")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.setup') && (
+                            <li style={subSlot('import', 'import_settings')}>
+                              <NavLink
+                                to={routes.import_settings}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Import Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {/* Reports: a heading (it takes the first report's slot and sits just above it), then one link per report. */}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={{ ...subSlot('import', 'import_report_register'), gridColumn: '1 / -1' }} className="mt-2 flex items-center gap-2">
+                              <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                {ml("Reports")}
+                              </span>
+                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_register')}>
+                              <NavLink
+                                to={routes.import_report_register}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Import Register")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_landed_cost')}>
+                              <NavLink
+                                to={routes.import_report_landed_cost}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Landed Cost Sheet")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_due')}>
+                              <NavLink
+                                to={routes.import_report_due}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Supplier Due")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_lc_status')}>
+                              <NavLink
+                                to={routes.import_report_lc_status}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("LC Status")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_estimate_vs_actual')}>
+                              <NavLink
+                                to={routes.import_report_estimate_vs_actual}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Estimate vs Actual")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_product_history')}>
+                              <NavLink
+                                to={routes.import_report_product_history}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Product Import History")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'import.report') && (
+                            <li style={subSlot('import', 'import_report_supplier_lead_time')}>
+                              <NavLink
+                                to={routes.import_report_supplier_lead_time}
+                                className={subMenuLinkClass}
+                              >
+                                {ml("Supplier Lead Time")}
                               </NavLink>
                             </li>
                           )}

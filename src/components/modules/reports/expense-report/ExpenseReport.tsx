@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -932,8 +933,8 @@ const ExpenseReport = (user: any) => {
                       {showingDetails ? "Expense Details" : "Expense Groups"}
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"} to{" "}
-                      {endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+                      {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} to{" "}
+                      {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
                   <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
@@ -995,8 +996,8 @@ const ExpenseReport = (user: any) => {
         <ExpenseReportPrint
           ref={printRef}
           branchName={branchName}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
           title="Expense Report"
           rows={rows}
           detailRows={detailRows}

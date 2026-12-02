@@ -18,6 +18,7 @@ import ComparisonPanel from '../warehouse-transfer/ComparisonPanel';
 import { getBranchTransferDetails } from '../warehouse-transfer/warehouseTransferSlice';
 import { getBranchReceived } from './warehouseReceivedSlice';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 interface ReceiveListProps {
   refreshKey?: number;
@@ -40,7 +41,7 @@ const pickFirst = (row: any, keys: string[]) => {
  * split would hand back "15 00:00:00" for the second kind.
  */
 const asDate = (value: any) =>
-  value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY') : '-';
+  value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '-';
 
 const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
   const dispatch = useDispatch<any>();

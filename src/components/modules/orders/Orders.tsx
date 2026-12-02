@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrders } from './ordersSlice';
 import { useNavigate } from 'react-router-dom';
@@ -1273,7 +1274,7 @@ const Orders = () => {
               ? `${data.product_count} products`
               : `Tk. ${formatNumberOrDash(data.order_rate)}`}
           </span>
-          <span className="block">{data.order_date}</span>
+          <span className="block">{formatAppDate(data.order_date) || data.order_date}</span>
         </p>
       ),
     },

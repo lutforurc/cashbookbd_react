@@ -59,6 +59,7 @@ import {
 import type { PadLogoConfig } from '../../utils/utils-functions/padLogoLayout';
 import { resolveAssetUrl } from '../../services/resolveAssetUrl';
 import LanguageSettings from '../settings/LanguageSettings';
+import { DATE_FORMATS, DEFAULT_DATE_FORMAT, formatDateAs, normalizeDateFormat } from '../../utils/utils-functions/appDateCore';
 
 const shouldStripPublicPrefix = /^(https?:\/\/)?(localhost|127\.0\.0\.1|cashbook_api\.test)(:\d+)?$/i.test(
   API_REMOTE_URL,
@@ -192,6 +193,8 @@ interface branchItem {
   payment_sms: boolean;
   booking_sms: boolean;
   day_close_reminder: boolean;
+  import_module: boolean;
+  date_format: string;
   pad_header_image?: string;
   show_instalment_list: boolean;
   show_brand_in_invoice: boolean;
@@ -862,6 +865,8 @@ const AddBranch = () => {
     payment_sms: false,
     booking_sms: false,
     day_close_reminder: false,
+    import_module: false,
+    date_format: DEFAULT_DATE_FORMAT,
     pad_header_image: '',
     show_instalment_list: false,
     show_brand_in_invoice: false,
@@ -1284,6 +1289,8 @@ const AddBranch = () => {
         payment_sms: toBooleanFlag(b.payment_sms),
         booking_sms: toBooleanFlag(b.booking_sms),
         day_close_reminder: toBooleanFlag(b.day_close_reminder),
+        import_module: toBooleanFlag(b.import_module),
+        date_format: normalizeDateFormat(b.date_format),
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
         show_category_in_invoice: toBooleanFlag(b.show_category_in_invoice),
@@ -2358,16 +2365,6 @@ const AddBranch = () => {
                         placeholder={'Device Identifier Text'}
                         label={'Device Identifier Text'}
                         description="The word printed before a serial number on the invoice, such as IMEI or Engine No. Left blank, the number stands alone."
-                        className={''}
-                        onChange={handleOnChange}
-                      />
-                      <InputElement
-                        id="decimal_places"
-                        value={formData.decimal_places || 0}
-                        name="decimal_places"
-                        placeholder={'Enter Decimal Places'}
-                        label={'Decimal Places'}
-                        description="How many digits after the point every amount is shown with. 0 rounds to whole Taka."
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -3934,6 +3931,12 @@ const AddBranch = () => {
                         checked={Boolean(formData.day_close_reminder)}
                         onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
                       />
+                      <FormToggleField
+                        label={t('importFile.branchToggle')}
+                        description={t('importFile.branchToggleHint')}
+                        checked={Boolean(formData.import_module)}
+                        onChange={(checked) => handleToggleFieldChange('import_module', checked)}
+                      />
 
                       {/* Sits in a grid cell of its own, so it lines up with the
                         toggles rather than interrupting their rhythm. Red,
@@ -4044,6 +4047,48 @@ const AddBranch = () => {
                         }
                       />
 
+                    </div>
+
+                    {/* Date Format, ruled off on its own: it changes how every
+                      date in the branch reads, not what the branch does. Each
+                      choice carries today's date so the owner sees the result. */}
+                    <div className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4">
+                      <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                        {t('branch.dateFormatHeading')}
+                      </h4>
+                      <p className="mt-0.5 mb-2 text-xs leading-snug text-gray-500">
+                        {t('branch.dateFormatIntro')}
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <DropdownCommon
+                          id="date_format"
+                          name="date_format"
+                          label={t('branch.dateFormatLabel')}
+                          description={t('branch.dateFormatHint')}
+                          onChange={handleOnSelectChange}
+                          value={formData.date_format || DEFAULT_DATE_FORMAT}
+                          className="bg-transparent"
+                          data={(Object.keys(DATE_FORMATS) as Array<keyof typeof DATE_FORMATS>).map((format) => ({
+                            id: format,
+                            name: `${format} — ${formatDateAs(new Date(), format)}${
+                              format === DEFAULT_DATE_FORMAT ? ` (${t('branch.dateFormatDefault')})` : ''
+                            }`,
+                          }))}
+                        />
+                        {/* Moved here from Invoice Setup (owner, 2 Dec 2026): it
+                          decides how every amount reads, beside how every date
+                          reads. Same field, same save. */}
+                        <InputElement
+                          id="decimal_places"
+                          value={formData.decimal_places || 0}
+                          name="decimal_places"
+                          placeholder={'Enter Decimal Places'}
+                          label={'Decimal Places'}
+                          description="How many digits after the point every amount is shown with. 0 rounds to whole Taka."
+                          className={''}
+                          onChange={handleOnChange}
+                        />
+                      </div>
                     </div>
 
                     {/* Payroll, ruled off on its own: it decides how this branch's

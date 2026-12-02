@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -327,7 +328,7 @@ const InstallmentDetails = () => {
       headerClass: 'text-left',
       cellClass: 'text-left',
       render: (row: any) => (
-        <div className="w-25">{row?.due_date ? row.due_date : '-'}</div>
+        <div className="w-25">{row?.due_date ? formatAppDate(row.due_date) || row.due_date : '-'}</div>
       ),
     },
     {
@@ -359,7 +360,7 @@ const InstallmentDetails = () => {
                   key={index}
                   className={index ? 'border-t border-gray-300 dark:border-gray-600' : ''}
                 >
-                  {line}
+                  {formatAppDate(line) || line}
                 </div>
               ))}
             </div>
@@ -391,7 +392,7 @@ const InstallmentDetails = () => {
             />
           ) : (
             <div className="text-center">
-              {row?.received_date ? row.received_date : '-'}
+              {row?.received_date ? formatAppDate(row.received_date) || row.received_date : '-'}
             </div>
           )}
         </>

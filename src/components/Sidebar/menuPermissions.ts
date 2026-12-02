@@ -112,6 +112,9 @@ export const MENU_PERMISSIONS = {
     'production.view',
     'production.report.view',
   ],
+  // Import Management. The group also needs the branch's Import Module switch
+  // on (the import_module branch setting) -- see the sidebar.
+  import: ['import.file.view', 'import.file.create', 'import.file.edit', 'import.cost.edit', 'import.setup', 'import.stock.post', 'import.report'],
   product_tracking: [
     'product.tracking.settings.view',
     'product.tracking.report.view',

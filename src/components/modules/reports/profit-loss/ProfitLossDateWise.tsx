@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
 import dayjs from "dayjs";
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
 import { ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
@@ -125,6 +126,7 @@ const ProfitLossDateWise = (user: any) => {
       headerClass: "text-center",
       cellClass: "text-center",
       width: "140px",
+      render: (row: any) => formatAppDate(row.date_display) || row.date_display,
     },
     {
       key: "purchase",
@@ -365,8 +367,8 @@ const ProfitLossDateWise = (user: any) => {
           rows={rows}
           adjustment={adjustment}
           totals={totals}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
           title="Profit & Loss (Date Wise)"

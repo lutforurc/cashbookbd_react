@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaSortAmountDown, FaSortAmountUp } from 'react-icons/fa';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 import httpService from '../../services/httpService';
 import { API_DASHBOARD_BRANCHES_URL } from '../../services/apiRoutes';
@@ -166,7 +167,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
                   ) : null}
                 </td>
                 <td className={`whitespace-nowrap text-slate-400 ${rowClass}`}>
-                  {dayjs(row.trx_date).format('DD/MM/YYYY')}
+                  {dayjs(row.trx_date).format(appDayjsFormat())}
                 </td>
                 <td className={`text-right tabular-nums ${rowClass}`}>{money(row.sales)}</td>
                 <td className={`text-right tabular-nums ${rowClass}`}>{money(row.purchase)}</td>

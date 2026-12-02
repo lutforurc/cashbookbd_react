@@ -51,10 +51,10 @@ export const electronicsPurchaseStore = (data: formData, callback?: (message: st
     .catch((err) => {
       dispatch({
         type: PURCHASE_ELECTRONICS_STORE_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message);
+        callback((err?.response?.data?.message || err.message));
       }
     });
 };
@@ -89,10 +89,10 @@ export const electronicsPurchaseUpdate = (data: formData, callback?: (message: s
     .catch((err) => {
       dispatch({
         type: PURCHASE_ELECTRONICS_UPDATE_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message);
+        callback((err?.response?.data?.message || err.message));
       }
     });
 };
@@ -128,10 +128,10 @@ export const electronicsPurchaseEdit = (data: editData, callback?: (message: str
     .catch((err) => {
       dispatch({
         type: PURCHASE_ELECTRONICS_EDIT_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message);
+        callback((err?.response?.data?.message || err.message));
       }
     });
 };

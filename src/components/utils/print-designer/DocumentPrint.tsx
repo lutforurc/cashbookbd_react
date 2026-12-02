@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../utils-functions/appDate';
 import PadPrinting from '../utils-functions/PadPrinting';
 import PrintFooter from '../utils-functions/PrintFooter';
 import PrintStyles from '../utils-functions/PrintStyles';
@@ -211,7 +212,8 @@ const declared = (key: string, raw: any, source: any): string => {
   }
 
   if (field?.format === 'date') {
-    return dayjs(raw).isValid() ? dayjs(raw).format('DD/MM/YYYY') : String(raw);
+    // Some fields arrive Y-m-d, some d/m/Y; formatAppDate reads both day-first.
+    return formatAppDate(raw) || (dayjs(raw).isValid() ? dayjs(raw).format(appDayjsFormat()) : String(raw));
   }
 
   // "15.00%" and "7.50%" -- always two decimals, so a column of rates lines up
@@ -529,7 +531,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           return listOf((row) => row?.serial_no);
         case 'vr_date': {
           const raw = basic?.vr_date;
-          return raw ? dayjs(raw).format('DD/MM/YYYY') : '';
+          return raw ? formatAppDate(raw) || dayjs(raw).format(appDayjsFormat()) : '';
         }
         // ⚠️ THE THREE COMPACT PAIRS -- a number and its own date on one line.
         // They read the SAME keys the separate fields do, so the two can never
@@ -543,12 +545,12 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         case 'challan_no_date':
           return onOneLine(value('manual_challan_no'), value('manual_challan_date'));
         case 'printed_at':
-          return dayjs().format('DD/MM/YYYY hh:mm A');
+          return dayjs().format(`${appDayjsFormat()} hh:mm A`);
         // The day the bill is made, date and no hour: the hour is what
         // printed_at is for, and a paper carrying both would say the same thing
         // twice. See the note beside bill_date in HOTEL_BILL_FIELDS.
         case 'bill_date':
-          return dayjs().format('DD/MM/YYYY');
+          return dayjs().format(appDayjsFormat());
         // The legacy "Party Name (Bangla)" field. On a local-language paper it
         // prints the Unicode local name the books now hold; a database with
         // only the old Bijoy column keeps printing that instead.
@@ -1216,7 +1218,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       const cellValue = (column: TableColumn, row: any, index: number) => {
         if (column.field === 'sl') return index + 1;
         if (column.field === 'due_date') {
-          return dayjs(row?.due_date).isValid() ? dayjs(row.due_date).format('DD/MM/YYYY') : '';
+          return dayjs(row?.due_date).isValid() ? dayjs(row.due_date).format(appDayjsFormat()) : '';
         }
         if (column.field === 'amount') return thousandSeparator(num(row?.amount));
         return '';

@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react'
 import HelmetTitle from '../../utils/others/HelmetTitle'
 import InputElement from '../../utils/fields/InputElement'
@@ -84,7 +85,7 @@ const Dayclose = () => {
                     transaction date. Another date is Jump Date's job. */}
                 <InputElement
                     id="current_date"
-                    value={toLocalDigits(currentDate, i18n.language)}
+                    value={toLocalDigits(formatAppDate(currentDate) || currentDate, i18n.language)}
                     name="current_date"
                     label={t('uiLabel.Current Date (Transaction Date)')}
                     className={'mb-2'}
@@ -93,7 +94,7 @@ const Dayclose = () => {
                 />
                 <InputElement
                     id="next_date"
-                    value={toLocalDigits(nextDate, i18n.language)}
+                    value={toLocalDigits(formatAppDate(nextDate) || nextDate, i18n.language)}
                     name="next_date"
                     label={t('uiLabel.Next Date (Upcoming Transaction Date)')}
                     className={'mb-2'}

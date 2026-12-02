@@ -3,6 +3,7 @@ import { FiArrowLeft, FiEdit2, FiPlus, FiRefreshCcw, FiSearch } from "react-icon
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -273,7 +274,7 @@ export default function UnitSalePaymentList() {
       render: (row: any) => (
         <div>
 
-          <div>{row?.payment_date ? dayjs(row.payment_date).format("DD/MM/YYYY") : "-"}</div>
+          <div>{row?.payment_date ? dayjs(row.payment_date).format(appDayjsFormat()) : "-"}</div>
           <div>{row?.receipt_no ? row.receipt_no : "-"}</div>
         </div>
       ),

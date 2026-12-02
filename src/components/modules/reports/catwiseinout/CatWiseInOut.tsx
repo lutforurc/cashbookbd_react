@@ -22,6 +22,7 @@ import { CAT_WISE_IN_OUT_DATA_LIST_RESET } from "../../../constant/constant/cons
 import { orderType } from "../../../utils/fields/DataConstant";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
@@ -450,8 +451,8 @@ const CatWiseInOut = (user: any) => {
           branchName={dropdownData?.find((b) => b.id == branchId)?.name}
           categoryName={categoryList?.find((c) => c.id == categoryId)?.name}
           reportType={orderType.find((x) => x.value == reportType)?.label}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
         />

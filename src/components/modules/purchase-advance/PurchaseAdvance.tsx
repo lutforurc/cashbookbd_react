@@ -15,6 +15,7 @@ import { FIELD_HEIGHT, FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import { API_PURCHASE_ADVANCE_URL } from '../../services/apiRoutes';
 import PurchaseAdvanceLedger from './PurchaseAdvanceLedger';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 /**
  * Purchase Advance -- money handed to a member of staff to buy goods with.
@@ -57,7 +58,7 @@ const BANK = 'bank';
 
 
 const money = (value: number) => thousandSeparator(Number(value) || 0);
-const day = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '-');
+const day = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '-');
 
 const daysSince = (value?: string | null, today?: string | null) => {
   if (!value || !today) return null;

@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -786,7 +787,7 @@ const SalesLedger = (user: any) => {
           }
         >
           <div>{row.challan_no}</div>
-          <div>{row.challan_date}</div>
+          <div>{formatAppDate(row.challan_date) || row.challan_date}</div>
         </div>
       ),
     },

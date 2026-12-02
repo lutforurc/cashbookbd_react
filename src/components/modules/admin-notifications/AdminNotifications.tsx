@@ -3,6 +3,7 @@ import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { FiRefreshCw, FiSend, FiTrash2 } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -61,7 +62,7 @@ const toneClass: Record<Tone, string> = {
 const formatDateTime = (value?: string | null) => {
   if (!value) return '-';
   const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format('DD/MM/YYYY') : '-';
+  return parsed.isValid() ? parsed.format(appDayjsFormat()) : '-';
 };
 
 const labelClass =

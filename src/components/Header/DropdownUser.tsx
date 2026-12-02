@@ -1,3 +1,4 @@
+import { formatAppDate } from '../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import ClickOutside from '../ClickOutside';
@@ -120,7 +121,7 @@ const DropdownUser = () => {
           <span className="block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             {me.name}
           </span>
-          <span className="block text-xs text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Trx. Dt. {settings?.data?.trx_dt}</span>
+          <span className="block text-xs text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Trx. Dt. {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
             My Tasks now lives behind a closed dropdown, and a badge nobody can

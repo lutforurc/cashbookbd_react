@@ -1,3 +1,4 @@
+import { formatAppDate } from '../utils-functions/appDate';
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -54,7 +55,7 @@ export const useTrxDateSync = () => {
     if (String(before.branch) !== String(data?.user?.branch_id)) return; // a branch switch, not a new day
     if (Date.now() > announceUntil.current) return;
     announceUntil.current = 0;
-    toast.info(t('uiLabel.Transaction date changed to {{date}}.', { date: toLocalDigits(data.trx_dt, i18n.language) }), {
+    toast.info(t('uiLabel.Transaction date changed to {{date}}.', { date: toLocalDigits(formatAppDate(data.trx_dt) || data.trx_dt, i18n.language) }), {
       toastId: 'trx-date-changed',
     });
   }, [data?.trx_dt, data?.user?.branch_id]);

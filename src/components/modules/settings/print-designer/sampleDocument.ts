@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 
 /**
@@ -109,8 +110,8 @@ export const SAMPLE_ORDER_DOCUMENT: DocumentData = {
     address: 'Sample House, Mohakhali CA, Dhaka',
     mobile: '01700000000',
     order_number: 'ORD-001/PO-72',
-    order_date: dayjs().format('DD/MM/YYYY'),
-    duration: `${dayjs().subtract(1, 'day').format('DD/MM/YYYY')} to ${dayjs().format('DD/MM/YYYY')}`,
+    order_date: dayjs().format(appDayjsFormat()),
+    duration: `${dayjs().subtract(1, 'day').format(appDayjsFormat())} to ${dayjs().format(appDayjsFormat())}`,
     delivery_location: 'Sample Poultry Division, Baniarchala',
     transaction_account: 'City Bank - CD-1102',
     product_name: 'DORB',
@@ -119,7 +120,7 @@ export const SAMPLE_ORDER_DOCUMENT: DocumentData = {
     total_order: 100000,
     order_amount: 2600000,
     unit: 'Kg',
-    last_delivery_date: dayjs().format('DD/MM/YYYY'),
+    last_delivery_date: dayjs().format(appDayjsFormat()),
     contract_order_qty: 100000,
     trx_quantity: 95685,
     notes: '',

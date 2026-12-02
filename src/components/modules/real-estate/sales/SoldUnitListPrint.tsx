@@ -1,5 +1,6 @@
 import React from "react";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
@@ -196,7 +197,7 @@ const SoldUnitListPrint = React.forwardRef<HTMLDivElement, Props>(
                                     <div>{money(unit.total_amount)}</div>
                                     <div className="text-[8px]">
                                       {unit.sale_date
-                                        ? dayjs(unit.sale_date).format("DD/MM/YYYY")
+                                        ? dayjs(unit.sale_date).format(appDayjsFormat())
                                         : ""}
                                     </div>
                                   </td>
@@ -218,7 +219,7 @@ const SoldUnitListPrint = React.forwardRef<HTMLDivElement, Props>(
                                         className="text-[8px]"
                                       >
                                         {receipt.payment_date
-                                          ? dayjs(receipt.payment_date).format("DD/MM/YYYY")
+                                          ? dayjs(receipt.payment_date).format(appDayjsFormat())
                                           : ""}
                                         {receipt.receipt_no ? ` | ${receipt.receipt_no}` : ""}
                                       </div>

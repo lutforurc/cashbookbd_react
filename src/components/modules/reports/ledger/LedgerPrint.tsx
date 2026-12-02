@@ -3,6 +3,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import dayjs from 'dayjs';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import formatDate, { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -256,7 +257,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                             </div>
 
                             <div className={`text-left text-[${fs}px]`}>
-                              {row?.vr_date && formatDate(dayjs(row?.vr_date).format('YYYY-MM-DD'))}
+                              {row?.vr_date && (formatAppDate(row?.vr_date) || row?.vr_date)}
                               {/* { row?.vr_date } */}
                             </div>
                           </td>

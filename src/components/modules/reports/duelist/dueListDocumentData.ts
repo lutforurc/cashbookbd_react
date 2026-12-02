@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { formatMobile } from '../../../utils/utils-functions/mobileFormat';
 import formatAge from '../../../utils/utils-functions/formatAge';
@@ -74,7 +75,7 @@ export const toDueListDocumentData = ({
     const mobile = showAddress && (row?.mobile?.length ?? 0) > 10 ? formatMobile(row.mobile, mobileFormat) : '';
     const address = showAddress ? String(row?.manual_address ?? '').trim() : '';
 
-    const lastPaid = row?.last_paid ? dayjs(row.last_paid).format('DD/MM/YYYY') : '';
+    const lastPaid = row?.last_paid ? dayjs(row.last_paid).format(appDayjsFormat()) : '';
     const lastPaidAge = row?.last_paid ? formatAge(row?.last_paid_age) : 'never';
 
     // Only against the oldest bucket, and only once it is past ninety days:
@@ -109,7 +110,7 @@ export const toDueListDocumentData = ({
 
   return {
     basic: {
-      as_on_date: endDate ? dayjs(endDate).format('DD/MM/YYYY') : '',
+      as_on_date: endDate ? dayjs(endDate).format(appDayjsFormat()) : '',
       ageing_rule: showAgeing ? 'From voucher date, oldest unpaid amount settled first.' : '',
       party_count: list.length,
       branch_name: branchName ?? '',

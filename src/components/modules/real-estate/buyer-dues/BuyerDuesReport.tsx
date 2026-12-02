@@ -11,6 +11,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import httpService from '../../../services/httpService';
 import { API_REPORT_BUYER_DUES_URL } from '../../../services/apiRoutes';
 import BuyerDuesReportPrint from './BuyerDuesReportPrint';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 /**
  * Buyer Dues & Installments (real estate step 6). One row per live unit sale:
@@ -24,7 +25,7 @@ const iso = (date: Date | null) =>
   date && !Number.isNaN(date.getTime())
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     : '';
-export const dmy = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+export const dmy = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 export const money = (value: any) => (value === null || value === undefined ? '-' : thousandSeparator(Number(value), 2));
 
 const BuyerDuesReport = () => {

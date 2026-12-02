@@ -4,7 +4,7 @@
 >
 > ডকুমেন্টের ভাষা বাংলা; LC, HS Code, Bill of Entry, Proforma Invoice, Landed Cost, API, table/field-এর মতো প্রচলিত পরিভাষা ও শনাক্তকারী প্রয়োজনে ইংরেজি মূল রূপে রাখা হয়েছে।
 
-> **অবস্থা (হালনাগাদ: ০১ ডিসেম্বর ২০২৬)।** এটি এখনো একটি পরিকল্পনা — মডিউলের কোড লেখা হয়নি। React ওয়েব অ্যাপে Trade Import-এর কোনো স্ক্রিন, রুট বা API endpoint নেই (Excel আপলোড স্ক্রিন আলাদা); অ্যান্ড্রয়েড অ্যাপের `ui/imports/`-ও কেবল Excel ইম্পোর্ট।
+> **অবস্থা (হালনাগাদ: ০২ ডিসেম্বর ২০২৬)।** React ওয়েব অ্যাপ আর Laravel API-তে Import Management System **তৈরি হয়েছে** (Phase ১–৫: ফাইল, শিপমেন্ট, কাগজ, খরচ, Post, পেমেন্ট, রিপোর্ট)। কী তৈরি হলো আর কোন সিদ্ধান্ত চূড়ান্ত, তা আছে [বিল্ড প্লানের §০](2026-12-01-import-module-build-plan.md)-এ; ব্যবহারকারীর নির্দেশিকা [আমদানি হাতবই](Amdani-Hatboi_Import-Hand-Note.docx)। **অ্যান্ড্রয়েড অ্যাপে এখনো কিছু করা হয়নি** (Phase ৬); নিচের Kotlin অংশ শুধু সেই ভবিষ্যৎ কাজের পরিকল্পনা।
 >
 > **কোন রিপোর জন্য:** নিচের Kotlin ফাইল-পথ ও প্যাকেজ-নামগুলো **অ্যান্ড্রয়েড অ্যাপ** (আলাদা `mobileapp` রিপো) ও **Laravel API**-র জন্য। React রিপোতে নথিটি রাখা আছে আগের পরিকল্পনা হিসেবে।
 >
@@ -13,14 +13,14 @@
 > | বিষয় | এই নথি (অ্যান্ড্রয়েড) | React ডিজাইন (নতুন) |
 > |---|---|---|
 > | স্টক পোস্টিং | আলাদা GRN/`import_receipt` → inventory movement | বিদ্যমান purchase voucher + `import_file_id`; স্টক লেজার দুই ভাগ হয় না |
-> | ডেটা মডেল | ১৭+ টেবিল (`import_po`, `import_lc`, `import_shipment`, …) | ৪ টেবিল (`import_files`, `import_file_items`, `import_costs`, `import_file_events`) |
+> | ডেটা মডেল | ১৭+ টেবিল (`import_po`, `import_lc`, `import_shipment`, …) | ৬ টেবিল (`import_files`, `import_file_items`, `import_file_shipments`, `import_file_shipment_items`, `import_costs`, `import_file_events`) |
 > | স্ট্যাটাস | ১৪ ধাপ (DRAFT → … → CLOSED) | ৭ ধাপ (`draft → lc_open → shipped → arrived → cleared → posted → closed`) |
 > | স্ক্রিন | ১০টি | ৪টি (File List, File, Register, Landed Cost Sheet) |
 > | খরচ বরাদ্দ | প্রতি খরচে value/qty/weight | একই তিন ভিত্তি, ডিফল্ট value |
 >
 > দুই নথিতেই অপরিবর্তিত: কোটেশন → PI → LC → শিপমেন্ট → ক্লিয়ারিং → GRN/Post → Landed Cost → ফাইল বন্ধ; provisional → final variance; পোস্টিং সার্ভার-সাইড ও idempotent; বাংলাদেশ-নির্দিষ্ট হার কর্তৃপক্ষের উৎস থেকে যাচাই।
 >
-> **কাজের ক্রম ও ফাইল-তালিকা:** [2026-12-01-import-module-build-plan.md](../ImportManagment/plans/2026-12-01-import-module-build-plan.md)
+> **কাজের ক্রম ও ফাইল-তালিকা:** [2026-12-01-import-module-build-plan.md](2026-12-01-import-module-build-plan.md)
 
 ---
 
@@ -121,7 +121,7 @@
 - **Clearance / Bill of Entry / Duty-Tax**।
 - **Goods Receipt (GRN) with partial receipt**।
 - **Cost Allocation ও Landed Cost (provisional/final)**।
-- **HS Code ও শুল্ক-করের effective-dated hoard**।
+- **HS Code ও শুল্ক-করের কার্যকর-তারিখভিত্তিক (effective-dated) master টেবিল**।
 - **Import রিপোর্ট** (register, LC/ব্যাংক বাকি, cost variance, product-wise landed cost, clearance pending)।
 
 #### (ঝ) অনুমান ও ব্যবসার মালিকের সিদ্ধান্ত প্রয়োজন এমন বিষয়
@@ -301,7 +301,7 @@ Dr  Foreign Supplier / LC Payable   300,000   (2,500 × 120)
 |---|---|---|
 | Freight | 60,000 | ওজন |
 | Insurance | 6,000 | মূল্য |
-| Bank/LC charge | 12,000 | মূল্য |
+| LC charge (commission/document — `lc_charge`, স্টকে যোগ) | 12,000 | মূল্য |
 | Customs duty (১৫% CIF) | নিচে হিসাব | HS/CIF |
 | Port charge | 10,000 | ওজন |
 | Local transport | 12,000 | ওজন |
@@ -387,9 +387,10 @@ C&F variance প্রথমে ইতিমধ্যে গৃহীত (receiv
 ```
 Dr  Inventory (A ও B stock অংশ)        7,500.00   (833.33 + 6,666.67)
 Dr  COGS / Landed Cost Adjustment      7,500.00   (4,166.67 + 3,333.33)
-    Cr  Import Clearing / C&F Payable           25,000.00
+Dr  Goods-in-Transit (Receipt-2 শেয়ার) 10,000.00   (3,333.33 + 6,666.67)
+    Cr  C&F Payable                             25,000.00
 ```
-সমন্বয় যাচাই: বিক্রিত 7,500 + স্টক 7,500 + Receipt-2 শেয়ার 10,000 = **25,000.00** ✔
+সমন্বয় যাচাই: ডেবিট 7,500 + 7,500 + 10,000 = ক্রেডিট **25,000.00** ✔ (Receipt-2 পোস্টের সময় Goods-in-Transit-এর এই 10,000 স্টকে স্থানান্তরিত হবে — নতুন খরচ হিসেবে নয়।)
 
 #### ধাপ চ) Receipt 2 — final খরচে
 
@@ -453,7 +454,7 @@ Dr  COGS / Landed Cost Adjustment      7,500.00   (4,166.67 + 3,333.33)
 
 **ঙ) Clearance / Bill of Entry**
 - ফিল্ড: `boe_no`, BOE date, HS-wise assessed value, duty, VAT/AT, surcharge, C&F agent, payment mode/date।
-- যাচাই: duty ≥ 0; assessed value LS; HS অবশ্যই; unpaid duty থাকলে warning।
+- যাচাই: duty ≥ 0; assessed value > 0; HS অবশ্যই; unpaid duty থাকলে warning।
 - অ্যাকশন: Save, Pay Duty (bank voucher), Mark Cleared।
 - স্ট্যাটাস: UNDER_CLEARANCE → CLEARED।
 

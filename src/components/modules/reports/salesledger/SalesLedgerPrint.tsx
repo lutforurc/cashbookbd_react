@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { forwardRef, useMemo } from "react";
 import dayjs from "dayjs";
 import { useSelector } from "react-redux";
@@ -315,7 +316,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                                   lineHeight: getCompactLineHeight(fs),
                                 }}
                               >
-                                {row?.challan_date || ""}
+                                {formatAppDate(row?.challan_date) || row?.challan_date || ""}
                               </div>
                             </td>
 

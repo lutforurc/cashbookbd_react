@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
@@ -127,9 +128,9 @@ const AdminInAppMessages: React.FC = () => {
       header: 'Schedule',
       render: (row: InAppMessageAdminRow) => (
         <>
-          <div>{row.starts_at ? dayjs(row.starts_at).format('DD/MM/YYYY') : 'Now'}</div>
+          <div>{row.starts_at ? dayjs(row.starts_at).format(appDayjsFormat()) : 'Now'}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            {row.ends_at ? dayjs(row.ends_at).format('DD/MM/YYYY') : 'No end'}
+            {row.ends_at ? dayjs(row.ends_at).format(appDayjsFormat()) : 'No end'}
           </div>
         </>
       ),

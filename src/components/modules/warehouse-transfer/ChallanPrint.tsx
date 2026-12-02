@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -58,7 +59,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
     const heading = title || (isReceive ? 'Received Challan' : 'Delivery Challan');
 
     const rawDate = master?.challan_date || master?.vr_date;
-    const challanDate = rawDate ? dayjs(rawDate).format('DD/MM/YYYY') : '';
+    const challanDate = rawDate ? dayjs(rawDate).format(appDayjsFormat()) : '';
     const rows = Array.isArray(details) ? details : [];
 
     // An issue detail fills issued_qty/stock_out; a receive detail fills

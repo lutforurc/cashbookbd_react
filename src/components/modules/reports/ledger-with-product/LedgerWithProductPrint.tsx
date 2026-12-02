@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from 'react';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -320,7 +321,7 @@ const LedgerWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
                       className="border border-gray-900 px-2 py-[2px] text-center"
                     >
                       <div style={{ fontSize: fs, lineHeight: 1.15, margin: 0, padding: 0 }}>{row.vr_no || ''}</div>
-                      <div style={{ fontSize: fs, lineHeight: 1.15, margin: 0, padding: 0 }} className="block align-middle ">{row.vr_date || ''}</div>
+                      <div style={{ fontSize: fs, lineHeight: 1.15, margin: 0, padding: 0 }} className="block align-middle ">{formatAppDate(row.vr_date) || row.vr_date || ''}</div>
                     </td>
 
                     <td

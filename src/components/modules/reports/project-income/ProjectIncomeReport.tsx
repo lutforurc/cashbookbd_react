@@ -2,6 +2,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -285,7 +286,7 @@ const ProjectIncomeReport = ({ user }: any) => {
     {
       key: 'handover_date',
       header: t('unitProfit.handoverDate'),
-      render: (row: any) => <div>{row.handover_date ? dayjs(row.handover_date).format('DD/MM/YYYY') : ''}</div>,
+      render: (row: any) => <div>{row.handover_date ? dayjs(row.handover_date).format(appDayjsFormat()) : ''}</div>,
     },
     { key: 'vr_no', header: 'Voucher', render: (row: any) => <div>{row.vr_no}</div> },
     { key: 'revenue', header: t('unitProfit.revenue'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{amount(row.revenue)}</div> },
@@ -389,7 +390,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-32',
-      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format('DD/MM/YYYY') : ''}</div>,
+      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div>,
     },
     {
       key: 'vr_no',
@@ -648,8 +649,8 @@ const ProjectIncomeReport = ({ user }: any) => {
           rows={current}
           totals={totals}
           labels={{ booked: t('projectIncome.booked'), atHandover: t('projectIncome.atHandover'), advance: t('projectIncome.advance'), unit: t('unitProfit.unit'), customer: t('unitProfit.customer'), handoverDate: t('unitProfit.handoverDate'), revenue: t('unitProfit.revenue'), cost: t('unitProfit.cost'), profit: t('unitProfit.profit'), margin: t('unitProfit.margin') }}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : ''}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : ''}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -419,9 +420,9 @@ const BalanceSheet = (user: any) => {
     () =>
       buildBalanceSheetNotes(sections, {
         asOn: apiData?.report_date?.as_on_date
-          ? dayjs(apiData.report_date.as_on_date).format("DD/MM/YYYY")
+          ? dayjs(apiData.report_date.as_on_date).format(appDayjsFormat())
           : endDate
-            ? dayjs(endDate).format("DD/MM/YYYY")
+            ? dayjs(endDate).format(appDayjsFormat())
             : undefined,
         productOut: writeOffAmount,
         productIn: stockInAmount,
@@ -763,12 +764,12 @@ const BalanceSheet = (user: any) => {
                       <NoteRef n={1} />
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"} to{" "}
-                      {reportDates.end ? dayjs(reportDates.end).format("DD/MM/YYYY") : "-"}
+                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"} to{" "}
+                      {reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
                   <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                    {rl("As at")} {reportDates.asOn ? dayjs(reportDates.asOn).format("DD/MM/YYYY") : "-"}
+                    {rl("As at")} {reportDates.asOn ? dayjs(reportDates.asOn).format(appDayjsFormat()) : "-"}
                   </div>
                 </div>
               </div>
@@ -777,8 +778,8 @@ const BalanceSheet = (user: any) => {
                 {sheetView === "statement" ? (
                   <BalanceSheetStatement
                     lines={sheetLines}
-                    openingDate={reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"}
-                    closingDate={reportDates.asOn ? dayjs(reportDates.asOn).format("DD/MM/YYYY") : "-"}
+                    openingDate={reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"}
+                    closingDate={reportDates.asOn ? dayjs(reportDates.asOn).format(appDayjsFormat()) : "-"}
                     fontSize={fontSize}
                     onGroupClick={(title, group) => setSelectedGroup({ title, group })}
                   />
@@ -814,8 +815,8 @@ const BalanceSheet = (user: any) => {
           <BalanceSheetPrint
             view={sheetView}
             branchName={branchName}
-            startDate={reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"}
-            endDate={reportDates.end ? dayjs(reportDates.end).format("DD/MM/YYYY") : "-"}
+            startDate={reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"}
+            endDate={reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
             assets={assets.map(normalizeGroup)}

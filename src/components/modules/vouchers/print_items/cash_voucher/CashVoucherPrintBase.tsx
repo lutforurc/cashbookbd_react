@@ -1,5 +1,6 @@
 import React from 'react';
-import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { formatAppDate } from '../../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../../../utils/utils-functions/thousandSeparator';
 import { chartDateTime } from '../../../../utils/utils-functions/formatDate';
@@ -80,27 +81,51 @@ const getCashVoucherData = (data: any, mode: CashVoucherMode) => {
     return { error: 'No payment data found' } as const;
   }
 
-  const entry = mode === 'payment'
-    ? trxDetails.find((d: any) => Number(d.debit) > 0)
-    : trxDetails.find((d: any) => Number(d.credit) > 0);
+  // EVERY line on the side the voucher is about -- a payment's debits, a
+  // receipt's credits. This took only the first, so a payment of a supplier
+  // plus an exchange loss printed the supplier alone and a short total.
+  const sideOf = (d: any) => Number(mode === 'payment' ? d.debit : d.credit);
+  const entries = trxDetails.filter((d: any) => sideOf(d) > 0);
 
-  if (!entry) {
+  if (!entries.length) {
     return { error: 'Invalid voucher structure' } as const;
   }
 
-  const partyInfo = entry?.coa_l4?.cust_party_infos;
-  const partyAddress =
-    String(partyInfo?.manual_address ?? '').trim() ||
-    String(entry?.coa_l4?.manual_address ?? '').trim() ||
-    String(partyInfo?.address ?? '').trim() ||
-    String(entry?.coa_l4?.address ?? '').trim();
+  const lines = entries.map((entry: any) => {
+    const partyInfo = entry?.coa_l4?.cust_party_infos;
+    const partyAddress =
+      String(partyInfo?.manual_address ?? '').trim() ||
+      String(entry?.coa_l4?.manual_address ?? '').trim() ||
+      String(partyInfo?.address ?? '').trim() ||
+      String(entry?.coa_l4?.address ?? '').trim();
+
+    return {
+      headOfAccount: entry?.coa_l4?.name ?? '',
+      amount: sideOf(entry) || 0,
+      remarks: entry?.remarks ?? '',
+      address: partyAddress,
+      mobile: partyInfo?.mobile ?? entry?.coa_l4?.mobile ?? '',
+    };
+  });
+
+  // Where the money went from (payment) or landed (receipt). coa_l4 hides its
+  // group, but the cash head is always coa4 17, so a money side without it is
+  // a bank. A tiles branch's server says so itself (is_bank_voucher), and that
+  // answer wins. ponytail: "no 17 = bank" holds for every 1-/2- voucher on the
+  // local DB; send the level-3 id from the API if another head ever pays.
+  const moneySide = trxDetails.filter((d: any) =>
+    Number(mode === 'payment' ? d.credit : d.debit) > 0,
+  );
+  const isBankTitle = typeof data?.is_bank_voucher === 'boolean'
+    ? data.is_bank_voucher
+    : moneySide.length > 0 && !moneySide.some((d: any) => Number(d.coa4_id) === 17);
 
   return {
-    headOfAccount: entry?.coa_l4?.name ?? '',
-    amount: Number(mode === 'payment' ? entry?.debit : entry?.credit) ?? 0,
-    remarks: entry?.remarks ?? '',
-    address: partyAddress,
-    mobile: partyInfo?.mobile ?? entry?.coa_l4?.mobile ?? '',
+    lines,
+    // Rounded: the lines are decimals, and 39999.60 + 411.56 is not 40411.16
+    // in floating point.
+    amount: Math.round(lines.reduce((sum: number, l: any) => sum + l.amount, 0) * 100) / 100,
+    isBankTitle,
     orderNumber: data?.order_number ?? trxMaster?.order_number ?? trxMaster?.order_no ?? '',
     preparedBy: data?.user?.name ?? '',
     approvedBy: data?.approved_user?.name ?? data?.approved_by ?? '',
@@ -179,6 +204,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
   ({ data, fontSize = 10, mode, variant }, ref) => {
     // Read before the guard below returns, so the hook runs on every render.
     const mobileFormat = useMobileFormat();
+    const { t } = useTranslation('common');
     const printData = getCashVoucherData(data, mode);
 
     if ('error' in printData) {
@@ -187,7 +213,9 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
 
     const config = variantConfig[variant];
     const fs = variant.startsWith('half') ? Math.max(fontSize - 1, 8.5) : fontSize;
-    const title = mode === 'payment' ? 'Cash Debit (Payment) Voucher' : 'Cash Credit (Received) Voucher';
+    const title = mode === 'payment'
+      ? (printData.isBankTitle ? t('cashVoucherPrint.bankPaymentTitle') : t('cashVoucherPrint.cashPaymentTitle'))
+      : (printData.isBankTitle ? t('cashVoucherPrint.bankReceivedTitle') : t('cashVoucherPrint.cashReceivedTitle'));
 
     return (
       <div ref={ref} className="print-root text-gray-900">
@@ -229,7 +257,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                 </>
               )}
             </div>
-            <div><b>Date:</b> {dayjs(data?.vr_date).format('DD/MM/YYYY')}</div>
+            <div><b>Date:</b> {formatAppDate(data?.vr_date) || data?.vr_date}</div>
           </div>
 
           <table className={`w-full border-collapse ${config.textClass}`}>
@@ -244,14 +272,18 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
               </tr>
             </thead>
             <tbody>
-              <tr style={{ height: config.tableRowHeight }}>
-                <td className={`border border-black px-2 ${variant.startsWith('half') ? 'align-top' : 'align-middle'}`}>
+              {/* One row per line. A single line keeps its tall row exactly as
+                  before; several lines share the page, so each sizes to fit. */}
+              {printData.lines.map((line: any, i: number) => (
+              <tr key={i} style={printData.lines.length === 1 ? { height: config.tableRowHeight } : undefined}>
+                <td className={`border border-black px-2 ${variant.startsWith('half') ? 'align-top' : 'align-middle'}${printData.lines.length === 1 ? '' : ' py-1'}`}>
                   <div className={variant.startsWith('half') ? 'pt-1' : 'ml-3'}>
-                    {printData.headOfAccount}
-                    {printData.address && <><br />{variant.startsWith('half') ? printData.address : <span className="">{printData.address}</span>}</>}
-                    {String(printData.mobile).length > 5 && <><br />{variant.startsWith('half') ? formatMobile(printData.mobile, mobileFormat) : <span className="">{formatMobile(printData.mobile, mobileFormat)}</span>}</>}
-                    {printData.remarks && <><br />{variant.startsWith('half') ? printData.remarks : <span className="">{printData.remarks}</span>}</>}
-                    {printData.orderNumber && (
+                    {line.headOfAccount}
+                    {line.address && <><br />{variant.startsWith('half') ? line.address : <span className="">{line.address}</span>}</>}
+                    {String(line.mobile).length > 5 && <><br />{variant.startsWith('half') ? formatMobile(line.mobile, mobileFormat) : <span className="">{formatMobile(line.mobile, mobileFormat)}</span>}</>}
+                    {line.remarks && <><br />{variant.startsWith('half') ? line.remarks : <span className="">{line.remarks}</span>}</>}
+                    {/* The order is the voucher's, not a line's: once, on the first. */}
+                    {i === 0 && printData.orderNumber && (
                       <>
                         <br />
                         {variant.startsWith('half') ? (
@@ -266,9 +298,10 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                   </div>
                 </td>
                 <td className="border border-black px-2 text-right align-middle">
-                  <div className="mr-2">{thousandSeparator(printData.amount)}</div>
+                  <div className="mr-2">{thousandSeparator(line.amount)}</div>
                 </td>
               </tr>
+              ))}
               {printData.discount > 0 ? (
                 <>
                   {/* A discount was written off, so the paper says so: what was

@@ -1,6 +1,7 @@
 ﻿import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
@@ -261,7 +262,7 @@ const GodownStockReport = ({ user }: any) => {
           Warehouse: {warehouseOptions.find(w => w.id === String(godownId))?.name || 'All Warehouse'}
         </h3>
         {endDate && (
-          <p className="mb-4 text-sm text-gray-600">End Date: {dayjs(endDate).format("DD/MM/YYYY")}</p>
+          <p className="mb-4 text-sm text-gray-600">End Date: {dayjs(endDate).format(appDayjsFormat())}</p>
         )}
 
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 border border-gray-400">

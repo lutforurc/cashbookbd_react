@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -542,8 +543,8 @@ const ProfitLoss = (user: any) => {
   const profitLossNotes = useMemo(
     () =>
       buildProfitLossNotes(report, {
-        startDate: startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined,
-        endDate: endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined,
+        startDate: startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined,
+        endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined,
       }),
     [report, startDate, endDate]
   );
@@ -927,8 +928,8 @@ const ProfitLoss = (user: any) => {
           ref={printRef}
           report={report}
           title={rl("Profit & Loss Account")}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />
@@ -938,8 +939,8 @@ const ProfitLoss = (user: any) => {
           ref={itemPrintRef}
           report={closingStockData}
           title={rl("Closing Stock Item Details")}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           fontSize={Number(fontSize)}
           rowsPerPage={Number(perPage)}
         />

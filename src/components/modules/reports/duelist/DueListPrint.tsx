@@ -8,6 +8,7 @@ import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mo
 import { isBranchSettingOn } from '../../../utils/userFeatureSettings';
 import formatAge, { Age } from '../../../utils/utils-functions/formatAge';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 
 type DueRow = {
@@ -227,7 +228,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center align-middle">
                           {row.last_paid ? (
                             <>
-                              <div>{dayjs(row.last_paid).format('DD/MM/YYYY')}</div>
+                              <div>{dayjs(row.last_paid).format(appDayjsFormat())}</div>
                               <div style={{ fontSize: Math.max(fs - 3, 5) }} className="text-gray-600">
                                 {formatAge(row.last_paid_age)}
                               </div>

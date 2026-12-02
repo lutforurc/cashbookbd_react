@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from 'react';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -141,7 +142,7 @@ const BankBookPrint = React.forwardRef<HTMLDivElement, Props>(
                             {row?.vr_no}
                           </div>
                           <div className={`text-[${fs}px]`}>
-                            {row?.vr_date}
+                            {formatAppDate(row?.vr_date) || row?.vr_date}
                           </div>
                         </td>
                         <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1">

@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
@@ -740,8 +741,8 @@ const LedgerWithProduct = (user: any) => {
       return;
     }
 
-    const dateRange = `${startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'} to ${
-      endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'
+    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${
+      endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
     }`;
     const tableRows = rows
       .map((row) => {
@@ -917,7 +918,7 @@ const LedgerWithProduct = (user: any) => {
             >
               {row.vr_no || ''}
             </div>
-            <div>{row.vr_date || ''}</div>
+            <div>{formatAppDate(row.vr_date) || row.vr_date || ''}</div>
           </>
         );
       },
@@ -1639,8 +1640,8 @@ const LedgerWithProduct = (user: any) => {
             address={party?.manual_address}
             productName={selectedProductOption?.label || 'All'}
             transactionTypeLabel={transactionTypeLabel}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
             rowsPerPage={effectiveRowsPerPage}
             fontSize={effectiveFontSize}
             summary={{

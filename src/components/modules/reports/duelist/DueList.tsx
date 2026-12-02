@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getDueList } from './dueListSlice';
 import { FiBook, FiCheckSquare, FiEdit, FiFilter, FiRotateCcw, FiTrash2 } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import Table, { TableFooterCell } from '../../../utils/others/Table';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -472,7 +473,7 @@ const DueList = (user: any) => {
           render: (row: any) => (
             row.last_paid ? (
               <>
-                <p>{dayjs(row.last_paid).format('DD/MM/YYYY')}</p>
+                <p>{dayjs(row.last_paid).format(appDayjsFormat())}</p>
                 {/* Green against the red of the 90+ column, so the eye can pair
                     them across the row: how old the debt is, and how recently
                     the money moved. The design token, not a raw colour, so it
@@ -886,7 +887,7 @@ const DueList = (user: any) => {
             // does. The two knobs above only decide how they are cut into
             // sheets.
             rows={displayRows}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             clientType={clientTypeLabel}
             employee={handleByEmployeeOn ? employeeLabel : ''}
             summary={footerTotals}

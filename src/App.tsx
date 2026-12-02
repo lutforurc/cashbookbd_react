@@ -299,6 +299,18 @@ import ExpiryReport from './components/modules/production/ExpiryReport';
 import PurchaseAdvance from './components/modules/purchase-advance/PurchaseAdvance';
 import ProductionRegister from './components/modules/production/ProductionRegister';
 import BatchCosting from './components/modules/production/BatchCosting';
+import ImportFiles from './components/modules/import/ImportFiles';
+import ImportFile from './components/modules/import/ImportFile';
+import ImportDashboard from './components/modules/import/ImportDashboard';
+import ImportHsCodes from './components/modules/import/ImportHsCodes';
+import ImportSettings from './components/modules/import/ImportSettings';
+import ImportRegisterReport from './components/modules/import/reports/ImportRegisterReport';
+import LandedCostSheet from './components/modules/import/reports/LandedCostSheet';
+import ImportDueReport from './components/modules/import/reports/ImportDueReport';
+import ImportLcStatusReport from './components/modules/import/reports/ImportLcStatusReport';
+import ImportEstimateVsActualReport from './components/modules/import/reports/ImportEstimateVsActualReport';
+import ImportProductHistoryReport from './components/modules/import/reports/ImportProductHistoryReport';
+import ImportSupplierLeadTimeReport from './components/modules/import/reports/ImportSupplierLeadTimeReport';
 import SendSms from './components/modules/sms/SendSms';
 import SmsTemplateList from './components/modules/sms/SmsTemplateList';
 import SmsTemplateCreate from './components/modules/sms/SmsTemplateCreate';
@@ -1152,6 +1164,29 @@ function App() {
               <Route path={routes.production_free_goods} element={<FreeGoodsReport />} />
               <Route path={routes.production_expiry} element={<ExpiryReport />} />
               <Route path={routes.production_costing} element={<BatchCosting />} />
+            </Route>
+            {/* Import Management. Gated by the branch's Import Module switch too:
+                the menu hides it, and the API refuses it there. */}
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['import.file.view']} loading={permissionsLoading} />}>
+              <Route path={routes.import_file_list} element={<ImportFiles />} />
+              <Route path={routes.import_file_edit} element={<ImportFile />} />
+              <Route path={routes.import_dashboard} element={<ImportDashboard />} />
+              <Route path={routes.import_hs_code} element={<ImportHsCodes />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['import.file.create']} loading={permissionsLoading} />}>
+              <Route path={routes.import_file_new} element={<ImportFile />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['import.setup']} loading={permissionsLoading} />}>
+              <Route path={routes.import_settings} element={<ImportSettings />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['import.report']} loading={permissionsLoading} />}>
+              <Route path={routes.import_report_register} element={<ImportRegisterReport />} />
+              <Route path={routes.import_report_landed_cost} element={<LandedCostSheet />} />
+              <Route path={routes.import_report_due} element={<ImportDueReport />} />
+              <Route path={routes.import_report_lc_status} element={<ImportLcStatusReport />} />
+              <Route path={routes.import_report_estimate_vs_actual} element={<ImportEstimateVsActualReport />} />
+              <Route path={routes.import_report_product_history} element={<ImportProductHistoryReport />} />
+              <Route path={routes.import_report_supplier_lead_time} element={<ImportSupplierLeadTimeReport />} />
             </Route>
 
             {/* Branch Transfer as four tab groups. */}

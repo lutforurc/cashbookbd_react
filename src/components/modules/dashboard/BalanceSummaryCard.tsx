@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { FaArrowDown, FaArrowUp, FaRegCalendarAlt, FaRegClock, FaWallet } from 'react-icons/fa';
@@ -46,7 +47,7 @@ const BalanceSummaryCard = ({
               Trx Date
             </p>
             <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
-              {settings?.data?.trx_dt}
+              {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
             </p>
           </div>
         </div>

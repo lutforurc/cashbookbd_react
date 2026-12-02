@@ -9,6 +9,7 @@ import {
   fetchResellerDashboardData,
 } from './resellerSlice';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import Table from '../../utils/others/Table';
 
 const currency = (value: number | string | null | undefined, code = '') => {
@@ -208,6 +209,6 @@ const paymentMethodLabel = (method?: string | null) => {
   return method ? labels[method] || method : '-';
 };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString('en-GB') : '-');
+const formatDate = (value?: string | null) => (value ? formatAppDate(new Date(value)) || '-' : '-');
 
 export default ResellerDashboard;

@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import dateRangeError from "../../../utils/utils-functions/dateRangeError";
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
@@ -60,12 +61,8 @@ type PurchaseInvoiceEntry = {
 const formatVoucherDate = (value: string | null | undefined) => {
   if (!value) return "-";
 
-  const parsed = dayjs(value);
-  if (parsed.isValid()) {
-    return parsed.format("DD/MM/YYYY");
-  }
-
-  return value;
+  // The server sends d/m/Y ('02/12/2026'); dayjs() would read it month-first.
+  return formatAppDate(value) || value;
 };
 
 const normalizeTextList = (values: Array<unknown>) => {
@@ -313,8 +310,8 @@ const ProductProfitLoss = (user: any) => {
 
       setLastRunMeta({
         branchName: selectedBranchName,
-        startDate: dayjs(startDate).format("DD/MM/YYYY"),
-        endDate: dayjs(endDate).format("DD/MM/YYYY"),
+        startDate: dayjs(startDate).format(appDayjsFormat()),
+        endDate: dayjs(endDate).format(appDayjsFormat()),
       });
       setFilterOpen(false);
     } catch (err: any) {
@@ -777,8 +774,8 @@ const ProductProfitLoss = (user: any) => {
           <ProductProfitLossPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined}
-            endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Product Wise Profit Loss"
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}

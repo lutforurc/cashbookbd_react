@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -82,8 +83,8 @@ const SalesReferrerPrint = React.forwardRef<HTMLDivElement, Props>(
             <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
               <div>
                 <span className="font-semibold">Report Date:</span>{' '}
-                {report?.from ? dayjs(report.from).format('DD/MM/YYYY') : '-'} to{' '}
-                {report?.to ? dayjs(report.to).format('DD/MM/YYYY') : '-'}
+                {report?.from ? dayjs(report.from).format(appDayjsFormat()) : '-'} to{' '}
+                {report?.to ? dayjs(report.to).format(appDayjsFormat()) : '-'}
               </div>
             </div>
           </div>

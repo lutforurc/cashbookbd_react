@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare } from "react-icons/fi";
 
 import { ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
@@ -180,8 +181,8 @@ const MonthlyStatement = (user: any) => {
         <MonthlyStatementPrint
           ref={printRef}
           data={data}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           fontSize={fontSize}
         />
       </div>

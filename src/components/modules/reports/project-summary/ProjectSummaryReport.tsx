@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { FiCheckSquare, FiRotateCcw, FiTrendingUp } from 'react-icons/fi';
 
@@ -259,7 +260,7 @@ const ProjectSummaryReport = ({ user }: any) => {
       <div ref={printRef} className="hidden p-6 bg-white">
         <h2 className="text-lg font-bold mb-4">Project Summary Report</h2>
         <p className="mb-4 text-sm text-gray-600">
-          {startDate && endDate && `Period: ${dayjs(startDate).format('DD/MM/YYYY')} to ${dayjs(endDate).format('DD/MM/YYYY')}`}
+          {startDate && endDate && `Period: ${dayjs(startDate).format(appDayjsFormat())} to ${dayjs(endDate).format(appDayjsFormat())}`}
         </p>
         <table className="min-w-full border-collapse text-left text-sm border border-gray-400">
           <thead className="bg-gray-300">

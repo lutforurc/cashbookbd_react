@@ -1,9 +1,9 @@
 # বিদেশ থেকে পণ্য আমদানি — নতুন ব্যবসায়িক মডিউল: ডিজাইন
 
 **তারিখ:** ১৪ নভেম্বর ২০২৬
-**অবস্থা:** খসড়া — কোড শুরুর আগে সিদ্ধান্ত প্রয়োজন (§৯)
+**অবস্থা:** তৈরি হয়েছে (২ ডিসেম্বর ২০২৬) — §৯-এর সব সিদ্ধান্ত নেওয়া হয়েছে। কাজের সময় কিছু নীতি বদলেছে (যেমন আলাদা Inventory হেড নেই, Dr Purchase; late cost-এ আলাদা COGS হেড নেই; "Advance to Supplier" হেড নেই); চূড়ান্ত তালিকা বিল্ড প্লানের §০.২-এ
 **রিপো:** React (`cashbookbd_react`) — এখানে ব্যাকএন্ড নেই; API আলাদা Laravel রিপোতে
-**বিল্ড প্লান:** [2026-12-01-import-module-build-plan.md](../plans/2026-12-01-import-module-build-plan.md) — কোন Phase-এ কোন ফাইল, endpoint ও যাচাই
+**বিল্ড প্লান:** [2026-12-01-import-module-build-plan.md](../../ImportSystems/2026-12-01-import-module-build-plan.md) — কোন Phase-এ কোন ফাইল, endpoint ও যাচাই। ⚠️ বিল্ড প্লানের সংস্করণ ২ (২ ডিসেম্বর ২০২৬) টেবিল, স্ক্রিন আর Phase বাড়িয়েছে। ভিন্ন হলে বিল্ড প্লানই চূড়ান্ত। এই নথির পোস্টিং আর landed cost-এর নীতি অপরিবর্তিত।
 
 ---
 
@@ -47,6 +47,7 @@
 - খরচের যোগফল বা FX rate নেই (currency থাকলে rate ছাড়া Post চলবে না)
 - আইটেমের qty ≤ 0
 - LCMARGIN/AIT ইত্যাদির হেড ম্যাপিং সেটিংসে নেই (ফেজ ২)
+- কোনো খরচ-সারির `credit_coa4_id` ফাঁকা (§৭.২)
 - বছর বন্ধ (year closing lock) — বিদ্যমান নিয়মেই
 - একই ফাইল দুইবার Post হলে
 
@@ -68,19 +69,29 @@ currency (USD|EUR|CNY)            fx_rate, amount_bdt
 fx_rate                           landed_unit_cost_bdt (Post-এ ভরে)
 lc_no, lc_bank_id, lc_date        purchase_voucher_id (Post-এ ভরে)
 lc_margin_percent
-bl_no, shipment_date              import_costs
-arrival_date                      ────────────
-clearing_agent_name               id
-remarks                           import_file_id
-                                  cost_type (§৭)
-                                  amount_foreign, fx_rate, amount_bdt
-                                  allocation (value|qty|weight)
-                                  debit_coa4_id
+clearing_agent_name               import_costs
+remarks                           ────────────
+                                  id
+import_file_shipments             import_file_id
+─────────────────────             import_file_item_id (nullable — দিলে
+id                                  খরচ সরাসরি ওই আইটেমে, ভাগ হয় না)
+import_file_id                    cost_type (§৭)
+bl_no (ইউনিক)                     amount_foreign, fx_rate, amount_bdt
+shipment_date, arrival_date       allocation (value|qty|weight|direct)
+remarks                           debit_coa4_id
+                                  credit_coa4_id (কাকে দেনা — §৭.২)
+                                  is_late (Post-এর পরে এলে)
                                   voucher_id (পোস্ট হলে)
-                                  import_file_events
-                                  ─────────────────
-                                  import_file_id, at, by, event, note
+import_file_shipment_items
+──────────────────────────        import_file_events
+shipment_id                       ─────────────────
+import_file_item_id               import_file_id, at, by, event, note
+shipped_qty
 ```
+
+**কেন `import_file_shipments`:** এক LC-তে একাধিক আংশিক চালান হয় (Phase 0 #৫-এর ডিফল্ট)। BL নম্বর ও তারিখ তাই ফাইলের হেডারে না রেখে আলাদা সারিতে; প্রতিটি আইটেমের মোট `shipped_qty` ≤ ফাইলের `qty`।
+
+**কেন `import_file_item_id` খরচে:** আইটেমভেদে HS rate আলাদা হলে customs duty value-অনুপাতে ভাগ করলে ভুল হয়। কাস্টমসের কাগজে যে আইটেমের যত duty, সেটা সরাসরি সেই আইটেমে (`allocation = direct`)।
 
 **কেন আলাদা `import_file_items`:** purchase invoice-এর লাইন আর আমদানি ফাইলের লাইন এক জিনিস না। PI-এর দামে পণ্য কেনা হয়, কিন্তু স্টকে ঢোকে landed cost-এ। দুইটা সংখ্যা দুই জায়গায় থাকতেই হবে।
 
@@ -94,9 +105,14 @@ draft → lc_open → shipped → arrived → cleared → posted → closed
                                             (Post এখানেই)
 ```
 
-- Post হওয়ার পর আইটেম/খরচ বদলানো যাবে না; বদলাতে হলে Post বাতিল (unpost) — অনুমতি লাগবে।
+- Post হওয়ার পর আইটেম বদলানো যাবে না; বদলাতে হলে Post বাতিল (unpost) — অনুমতি লাগবে, এবং শুধু তখনই যখন ফাইলের কোনো পণ্য এখনো বিক্রি/ইস্যু হয়নি।
+- **Post-এর পরে আসা খরচ (late cost):** unpost নয়। `posted` ফাইলে নতুন খরচ `is_late = 1` হিসেবে যোগ হয়, একই ভিত্তিতে আইটেমে ভাগ হয়, তারপর প্রতি আইটেমের ভাগ দুই অংশে যায়:
+  - **এখনো স্টকে থাকা qty-র অংশ → Dr Inventory** (ওই পণ্যের স্টক ভ্যালু বাড়ে)
+  - **ইতিমধ্যে বিক্রি/ইস্যু হওয়া qty-র অংশ → Dr Landed Cost Adjustment (COGS)**
+  - **Cr** খরচের `credit_coa4_id` পক্ষ।
+  বিক্রিত qty = ফাইলের ওই আইটেমে ঢোকা qty − Post-এর মুহূর্তে হাতে থাকা ফাইল-স্টক (FIFO লেয়ার থেকে)। শুধু delta পোস্ট হয়, পুরো পুনর্মূল্যায়ন নয়। সংখ্যাগত উদাহরণ: [IMPORTER_SOFTWARE_PLAN_BN.md §৩.৫ ধাপ ঙ](../../ImportSystems/IMPORTER_SOFTWARE_PLAN_BN.md)।
 - `closed` ফাইলে নতুন খরচ যোগ হয় না, কিন্তু পড়া যায়।
-- আংশিক চালান: এক LC-তে একাধিক শিপমেন্ট হলে — হয় এক ফাইলে সব শিপমেন্ট (প্রতি শিপমেন্টে qty), না হয় এক LC থেকে একাধিক ফাইল। **সিদ্ধান্ত দরকার (§৯)।**
+- আংশিক চালান: এক ফাইলে একাধিক শিপমেন্ট (`import_file_shipments`, প্রতি শিপমেন্টে qty)। `shipped` স্ট্যাটাস প্রথম শিপমেন্টে, `arrived` সব শিপমেন্ট পৌঁছালে।
 
 ## ৬. Landed cost কীভাবে ভাগ হবে
 
@@ -107,9 +123,10 @@ draft → lc_open → shipped → arrived → cleared → posted → closed
 | **Value** (ডিফল্ট) | খরচ পণ্যের দামের অনুপাতে | ফ্রেইট, ইন্স্যুরেন্স, ক্লিয়ারিং |
 | **Qty** | সব পণ্য সমান ভারী/সমান দামি | কিছু ব্যাংক চার্জ |
 | **Weight** | ভারী-হালকা পণ্য মেশানো | সমুদ্র ফ্রেইট, C&F |
+| **Direct** | খরচ একটাই আইটেমের (`import_file_item_id` দেওয়া) | আইটেম-ভিত্তিক customs duty |
 
 ```text
-item.landed_unit_cost = unit_price_bdt + (নিজের 몫 খরচ / qty)
+item.landed_unit_cost = unit_price_bdt + (নিজের ভাগের খরচ / qty)
 ```
 
 বৃত্তাকার নিয়ম: ভাগশেষ (rounding remainder) **শেষ আইটেমে** যাবে, যাতে খরচের মোট যোগফল হুবহু মেলে — নইলে লেজারে ১ টাকার ফারাক থেকে যায়, যা অডিটে ধরা পড়ে।
@@ -127,10 +144,38 @@ item.landed_unit_cost = unit_price_bdt + (নিজের 몫 খরচ / qty)
 | `ait` | AIT | রিকভারি/খরচ — সিদ্ধান্ত (§৯) |
 | `clearing` | Clearing & Forwarding | স্টক-দামে যোগ |
 | `transport` | পরিবহন | স্টক-দামে যোগ |
-| `bank_charge` | ব্যাংক চার্জ | সাধারণত খরচ, স্টকে নয় |
+| `lc_charge` | LC commission, document/acceptance charge | **স্টক-দামে যোগ** — এই ফাইলের জন্যই সরাসরি হয়েছে |
+| `bank_charge` | ব্যাংক চার্জ (সাধারণ) | খরচ (P&L), স্টকে নয় — যেমন LC-র বিপরীতে সুদ, অ্যাকাউন্ট চার্জ |
 | `lc_margin` | L/C Margin | সম্পদ, খরচ নয় |
 
 **নীতি:** এই ম্যাপিং কোডে হার্ডকোড হবে না, সেটিংসে থাকবে (প্রতি কোম্পানি আলাদা চার্ট)। কারণ VAT রিকভারি আর AIT-এর চিকিৎসা কোম্পানি-ভেদে বদলায়।
+
+**ব্যাংক চার্জ ভাগের নিয়ম:** যে চার্জ এই নির্দিষ্ট LC/চালান না থাকলে হতো না (LC commission, acceptance, document charge) — সেটা landed cost-এ (`lc_charge`)। বাকি সাধারণ ব্যাংক খরচ ও সুদ — P&L-এ (`bank_charge`)। [IMPORTER_SOFTWARE_PLAN_BN.md §৩.৫](../../ImportSystems/IMPORTER_SOFTWARE_PLAN_BN.md)-এর "Bank/LC charge 12,000" এই `lc_charge`।
+
+### ৭.১ বিনিময় হারের পার্থক্য (FX gain/loss)
+
+- আইটেমের দেনা বুক হয় ফাইলের `fx_rate`-এ (Post-এর সময়): Dr Inventory / Cr Foreign Supplier Payable = `amount_foreign × fx_rate`।
+- পেমেন্ট (ফেজ ৩) হয় সেদিনের আসল রেটে। পার্থক্য **স্টকে যায় না**, সরাসরি P&L-এ:
+  - পেমেন্ট রেট > বুকিং রেট → **Dr Exchange Loss**
+  - পেমেন্ট রেট < বুকিং রেট → **Cr Exchange Gain**
+- হেড সেটিংসে (`import_fx_gain_loss_coa4_id`) — একটি হেডই gain/loss দুটোর জন্য যথেষ্ট।
+- পেমেন্ট লাইনে তিনটা সংখ্যা: `amount_foreign`, `payment_rate`, `amount_bdt`; FX পার্থক্য = `amount_foreign × (payment_rate − file fx_rate)`।
+- পেমেন্ট Post-এর আগে হলে (অগ্রিম/LC margin): টাকা যায় **Advance to Supplier**-এ; Post-এর সময় সেটা দেনার বিপরীতে সমন্বয় হয়, পার্থক্য একই নিয়মে FX-এ। উদাহরণ: [IMPORTER_SOFTWARE_PLAN_BN.md §৩.৪](../../ImportSystems/IMPORTER_SOFTWARE_PLAN_BN.md)।
+
+### ৭.২ কাকে ক্রেডিট (দেনা কার কাছে)
+
+একটা purchase voucher-এ একজনই supplier থাকে, কিন্তু landed cost-এর টাকা যায় অনেকের কাছে। তাই Post দুই অংশে, একই DB transaction-এ:
+
+| অংশ | ডেবিট | ক্রেডিট |
+|---|---|---|
+| ক) বিদ্যমান **purchase voucher** — লাইনের দাম = `landed_unit_cost_bdt` (স্টক ও FIFO এখানেই) | Inventory (পূর্ণ landed cost) | Foreign Supplier Payable (পণ্যের `amount_bdt`) + **Import Cost Clearing** (স্টকে-যোগ খরচের মোট) |
+| খ) প্রতিটা খরচ-সারি — **journal voucher** (একই `import_file_id`) | স্টকে-যোগ খরচ → Import Cost Clearing; `import_vat` → VAT Input; `bank_charge` ইত্যাদি → P&L হেড | খরচের `credit_coa4_id` |
+
+Post শেষে **Import Cost Clearing-এর ব্যালান্স শূন্য** হতে হবে — এটাই স্বয়ংক্রিয় মিল-পরীক্ষা; শূন্য না হলে transaction rollback।
+
+`credit_coa4_id` উদাহরণ: ফ্রেইট/C&F → C&F এজেন্টের দেনা; duty/VAT/AIT → যে ব্যাংক থেকে চালানে টাকা গেছে (বা Customs Payable); insurance → বীমা কোম্পানি; `lc_charge` → LC ব্যাংক। ফাঁকা থাকলে Post আটকাবে।
+
+(purchase voucher-এ একাধিক ক্রেডিট লাইন API-তে সম্ভব কিনা যাচাই দরকার; না হলে (ক) পুরোটা Cr Foreign Supplier, আর একটা অতিরিক্ত journal: Dr Foreign Supplier / Cr Import Cost Clearing — ফল একই।)
 
 ## ৮. স্ক্রিন, মেনু, অনুমতি
 

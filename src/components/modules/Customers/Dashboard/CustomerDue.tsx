@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_DUES_URL } from '../../../services/apiRoutes';
@@ -116,7 +117,7 @@ const CustomerDue: React.FC = () => {
               <tr key={i} className="border-b border-[rgb(var(--c-border))] text-gray-700 dark:text-gray-300">
                 <td className="p-2">{d.invoice_no}</td>
                 <td className="p-2 text-center">{d.installment_no}</td>
-                <td className="p-2">{d.due_date}</td>
+                <td className="p-2">{formatAppDate(d.due_date) || d.due_date}</td>
                 <td className="p-2 text-right">{money(d.amount)}</td>
                 <td className="p-2 text-right">{money(d.paid_amount)}</td>
                 <td className="p-2 text-right font-medium">{money(d.due_amount)}</td>

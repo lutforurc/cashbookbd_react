@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
@@ -252,7 +253,7 @@ const OrdersDeliveryHistory: React.FC = () => {
         render: (row: DeliveryLine) => (
           <div>
             <span className="block">{row.vr_no}</span>
-            <span className="block text-xs text-slate-500 dark:text-slate-400">{row.date}</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">{formatAppDate(row.date) || row.date}</span>
           </div>
         ),
       },
@@ -402,7 +403,7 @@ const OrdersDeliveryHistory: React.FC = () => {
           <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
             <SummaryBox label="Order No" value={history.orderNumber} />
             <SummaryBox label="Order For" value={history.orderFor} />
-            <SummaryBox label="Order Date" value={history.orderDate} />
+            <SummaryBox label="Order Date" value={formatAppDate(history.orderDate) || history.orderDate} />
             <SummaryBox label="Order Qty" value={`${formatNumber(history.orderQty)}${history.unit ? ` ${history.unit}` : ''}`} />
             <SummaryBox
               label="Contract Qty"

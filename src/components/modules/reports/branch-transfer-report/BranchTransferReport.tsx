@@ -1,6 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -186,7 +187,7 @@ const BranchTransferReport = ({ user }: any) => {
 
   const rangeLabel =
     startDate && endDate
-      ? `${dayjs(startDate).format('DD/MM/YYYY')} — ${dayjs(endDate).format('DD/MM/YYYY')}`
+      ? `${dayjs(startDate).format(appDayjsFormat())} — ${dayjs(endDate).format(appDayjsFormat())}`
       : '';
 
   return (

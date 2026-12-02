@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
@@ -97,7 +98,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
       // panel, and Amount and Print -- the two columns the list is for --
       // end up scrolled off the right edge.
       width: 100,
-      render: (row: HotelVoucherRow) => dayjs(row.vr_date).format('DD/MM/YYYY'),
+      render: (row: HotelVoucherRow) => dayjs(row.vr_date).format(appDayjsFormat()),
     },
     {
       key: 'vr_no',

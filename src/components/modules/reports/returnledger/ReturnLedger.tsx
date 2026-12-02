@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
@@ -361,7 +362,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
       render: (row: any) => (
         <div>
           <div>{row?.challan_no}</div>
-          <div>{row?.challan_date}</div>
+          <div>{formatAppDate(row?.challan_date) || row?.challan_date}</div>
           {/* What the return is against, when it says -- the returned bill. */}
           {row?.ref_invoice_no ? (
             <div className="text-xs text-bodydark2">{row.ref_invoice_no}</div>
@@ -703,8 +704,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           cfg={cfg}
           title={cfg.title}
           cashLabel={cfg.cashLabel}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

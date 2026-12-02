@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
 
 /**
@@ -28,7 +29,7 @@ const num = (value: any) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const dateText = (value: any) => (value ? dayjs(value).format('DD/MM/YYYY') : '');
+const dateText = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
 
 const orderTypeWords = (orderType: any) => {
   const type = String(orderType ?? '');

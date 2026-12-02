@@ -26,6 +26,7 @@ import {
 } from '../../../services/apiRoutes';
 import UnitFittingsPrint from './UnitFittingsPrint';
 import { Brand, BrandsPick, Product, ProductPick } from './FittingPickers';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 /**
  * Real estate step 8, the flat half. A template goes on every flat of a
@@ -47,7 +48,7 @@ const iso = (date: Date | null) =>
   date && !Number.isNaN(date.getTime())
     ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     : '';
-const dmy = (value?: string | null) => (value ? String(value).slice(0, 10).split('-').reverse().join('/') : '');
+const dmy = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 const num = (value: any): number | null => (value === null || value === undefined || value === '' ? null : Number(value));
 
 /** The same rule as the server's UnitFittingController::lineCharge. */

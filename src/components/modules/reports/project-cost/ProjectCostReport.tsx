@@ -2,6 +2,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { useNavigate } from 'react-router-dom';
 import { FiAlertTriangle, FiCheckSquare, FiEdit2, FiLock, FiRotateCcw } from 'react-icons/fi';
@@ -323,7 +324,7 @@ const ProjectCostReport = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-32',
-      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format('DD/MM/YYYY') : ''}</div>,
+      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div>,
     },
     {
       key: 'vr_no',
@@ -589,8 +590,8 @@ const ProjectCostReport = ({ user }: any) => {
           section={section}
           rows={current}
           totals={totals}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : ''}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : ''}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

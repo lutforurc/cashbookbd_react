@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -246,7 +247,7 @@ const VoucherRegister = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-28 whitespace-nowrap',
-      render: (row: any) => dayjs(row.vr_date).format('DD/MM/YYYY'),
+      render: (row: any) => dayjs(row.vr_date).format(appDayjsFormat()),
     },
     {
       key: 'vr_no',

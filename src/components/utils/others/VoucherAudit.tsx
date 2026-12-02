@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../utils-functions/appDate';
 
 /**
  * "Who created this" for a voucher, in one place.
@@ -48,7 +49,7 @@ export const createdAtOf = (row: any): string =>
 const formatWhen = (value?: string | null): string => {
   if (!value) return '';
   const parsed = dayjs(value);
-  return parsed.isValid() ? parsed.format('DD/MM/YYYY hh:mm A') : String(value);
+  return parsed.isValid() ? parsed.format(`${appDayjsFormat()} hh:mm A`) : String(value);
 };
 
 const VoucherAudit: React.FC<Props> = ({

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FiCheckSquare, FiEdit2, FiPrinter, FiTrash2 } from 'react-icons/fi';
@@ -124,7 +125,7 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
       header: 'Date',
       headerClass: 'w-32',
       cellClass: 'w-32',
-      render: (row: any) => <span>{row?.issue_date && dayjs(row.issue_date).isValid() ? dayjs(row.issue_date).format('DD/MM/YYYY') : '-'}</span>,
+      render: (row: any) => <span>{row?.issue_date && dayjs(row.issue_date).isValid() ? dayjs(row.issue_date).format(appDayjsFormat()) : '-'}</span>,
     },
     {
       key: 'project',

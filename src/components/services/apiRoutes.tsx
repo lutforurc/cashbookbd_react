@@ -1579,3 +1579,44 @@ export const API_ACCOUNT_DELETION_CONTEXT_URL = `${API_BASE_URL}/account-deletio
 export const API_ACCOUNT_DELETION_SUBMIT_URL = `${API_BASE_URL}/account-deletion/submit`;
 export const API_ACCOUNT_DELETION_ADMIN_LIST_URL = `${API_BASE_URL}/admin/account-deletions`;
 export const API_ACCOUNT_DELETION_ADMIN_DETAIL_URL = `${API_BASE_URL}/admin/account-deletions`;
+
+// Import Management (Phase 1): the import file -- header, items, costs, status.
+export const API_IMPORT_FILE_LIST_URL = `${API_BASE_URL}/import/file/list`;
+export const API_IMPORT_FILE_DETAILS_URL = `${API_BASE_URL}/import/file/details`;
+export const API_IMPORT_FILE_NEXT_NO_URL = `${API_BASE_URL}/import/file/next-no`;
+export const API_IMPORT_FILE_STORE_URL = `${API_BASE_URL}/import/file/store`;
+export const API_IMPORT_FILE_UPDATE_URL = `${API_BASE_URL}/import/file/update`;
+export const API_IMPORT_FILE_ITEMS_URL = `${API_BASE_URL}/import/file/items`;
+export const API_IMPORT_FILE_COSTS_URL = `${API_BASE_URL}/import/file/costs`;
+export const API_IMPORT_FILE_STATUS_URL = `${API_BASE_URL}/import/file/status`;
+export const API_IMPORT_FILE_CLONE_URL = `${API_BASE_URL}/import/file/clone`;
+export const API_IMPORT_FILE_DESTROY_URL = `${API_BASE_URL}/import/file/destroy`;
+
+// Import Management (Phase 2): shipments, documents, duty estimate, HS codes, dashboard.
+export const API_IMPORT_FILE_SHIPMENTS_URL = `${API_BASE_URL}/import/file/shipments`;
+export const API_IMPORT_FILE_DOCUMENTS_URL = `${API_BASE_URL}/import/file/documents`;
+export const API_IMPORT_FILE_DOCUMENT_URL = `${API_BASE_URL}/import/file/document`;
+export const API_IMPORT_FILE_DOCUMENT_DESTROY_URL = `${API_BASE_URL}/import/file/document/destroy`;
+export const API_IMPORT_FILE_DUTY_ESTIMATE_URL = `${API_BASE_URL}/import/file/duty-estimate`;
+export const API_IMPORT_HS_CODE_LIST_URL = `${API_BASE_URL}/import/hs-code/list`;
+export const API_IMPORT_HS_CODE_SAVE_URL = `${API_BASE_URL}/import/hs-code/save`;
+export const API_IMPORT_HS_CODE_DESTROY_URL = `${API_BASE_URL}/import/hs-code/destroy`;
+export const API_IMPORT_HS_CODE_SUGGEST_URL = `${API_BASE_URL}/import/hs-code/suggest`;
+export const API_IMPORT_DASHBOARD_URL = `${API_BASE_URL}/import/dashboard`;
+
+// Import Management (Phase 3): settings, post, late cost, unpost, close, sales price.
+export const API_IMPORT_SETTINGS_URL = `${API_BASE_URL}/import/settings`;
+export const API_IMPORT_FILE_POST_PREVIEW_URL = `${API_BASE_URL}/import/file/post-preview`;
+export const API_IMPORT_FILE_POST_URL = `${API_BASE_URL}/import/file/post`;
+export const API_IMPORT_FILE_LATE_COST_URL = `${API_BASE_URL}/import/file/late-cost`;
+export const API_IMPORT_FILE_UNPOST_URL = `${API_BASE_URL}/import/file/unpost`;
+export const API_IMPORT_FILE_CLOSE_URL = `${API_BASE_URL}/import/file/close`;
+export const API_IMPORT_FILE_SALES_PRICE_URL = `${API_BASE_URL}/import/file/sales-price`;
+
+// Import Management (Phase 4): payments.
+export const API_IMPORT_FILE_PAYMENT_PREVIEW_URL = `${API_BASE_URL}/import/file/payment-preview`;
+export const API_IMPORT_FILE_PAYMENTS_URL = `${API_BASE_URL}/import/file/payments`;
+export const API_IMPORT_PAYMENT_CANCEL_URL = `${API_BASE_URL}/import/payment/cancel`;
+
+// Import Management (Phase 5): reports, as /import/report/<name>[/<id>].
+export const API_IMPORT_REPORT_URL = `${API_BASE_URL}/import/report`;

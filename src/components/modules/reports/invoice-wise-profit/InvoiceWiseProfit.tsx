@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
@@ -263,8 +264,8 @@ const InvoiceWiseProfit = (user: any) => {
       search: search.trim(),
       startDate: dayjs(startDate).format("YYYY-MM-DD"),
       endDate: dayjs(endDate).format("YYYY-MM-DD"),
-      startDateLabel: dayjs(startDate).format("DD/MM/YYYY"),
-      endDateLabel: dayjs(endDate).format("DD/MM/YYYY"),
+      startDateLabel: dayjs(startDate).format(appDayjsFormat()),
+      endDateLabel: dayjs(endDate).format(appDayjsFormat()),
     };
 
     setButtonLoading(true);
