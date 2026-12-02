@@ -317,7 +317,7 @@ const AttendanceReport = ({
     const approvedLeaves = leaveApplications.filter((leave: any) => leave.approval_status === 'approved');
     const generatedRows = employees
       .filter(isActiveEmployee)
-      .filter((employee: any) => !filters.branch_id || String(employee.branch_id) === String(filters.branch_id))
+      .filter((employee: any) => !filters.branch_id || String(employee.project_id ?? employee.branch_id) === String(filters.branch_id))
       // The API already narrowed the real rows; the made-up "absent" rows have
       // to be narrowed the same way, or a Daily Labour report fills up with
       // monthly staff marked absent.
@@ -326,7 +326,10 @@ const AttendanceReport = ({
       .flatMap((employee: any) => workDates.map((attendanceDate) => {
         const employeeId = employeeListId(employee);
         if (!employeeId || attendanceKeySet.has(`${employeeId}-${attendanceDate}`)) return null;
-        const joined = String(employee.joning_dt || '').slice(0, 10);
+        // joning_dt is Y-m-d on some databases and DD/MM/YYYY on others: compare as Y-m-d.
+        const rawJoined = String(employee.joning_dt || '').slice(0, 10);
+        const dmy = rawJoined.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+        const joined = dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : /^\d{4}-\d{2}-\d{2}$/.test(rawJoined) ? rawJoined : '';
         if (joined && attendanceDate < joined) return null;
 
         const leave = approvedLeaves.find((item: any) => {
@@ -342,8 +345,8 @@ const AttendanceReport = ({
           employee_id: employee.id || employee.employee_id,
           employee_serial: employee.employee_serial || employee.serial_no || employee.id,
           employee_name: employee.employee_name || employee.name,
-          branch_id: employee.branch_id,
-          branch_name: employee.branch_name || branchNameFromId(branches, employee.branch_id),
+          branch_id: employee.project_id ?? employee.branch_id,
+          branch_name: employee.branch_name || branchNameFromId(branches, employee.project_id ?? employee.branch_id),
           employment_type: employee.employment_type || 'monthly',
           shift_id: employeeShiftId(employee) || null,
           shift_name: employee.shift_name || shiftNameFromId(employeeShiftId(employee)) || '-',
