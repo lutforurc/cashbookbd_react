@@ -557,6 +557,7 @@ export const API_PRODUCT_TRACKING_SUMMARY_URL = `${API_BASE_URL}/reports/product
 // Date Wise Report url
 export const API_DATE_WISE_TOTAL_URL = `${API_BASE_URL}/reports/date-wise-total-data`;
 export const API_SOMITY_COLLECTION_SHEET_URL = `${API_BASE_URL}/somity-report/collection-sheet`;
+export const API_SOMITY_DDL_URL = `${API_BASE_URL}/somity-report/ddl`;
 export const API_SOMITY_MONTHLY_REPORT_DATA_URL = `${API_BASE_URL}/somity-report/monthly-report/data`;
 
 // Mitch Match url

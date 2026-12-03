@@ -1,220 +1,125 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { buttonClass as themeButtonClass } from '../../../../theme/buttonStyles';
-import { TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
-import { FiCheckSquare, FiPrinter, FiRefreshCcw } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import Select, { StylesConfig } from 'react-select';
+import Select from 'react-select';
 
 import Loader from '../../../../common/Loader';
+import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { withFieldHeight } from '../../../../theme/fieldStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
+import PrintFontInput from '../../../utils/fields/PrintFontInput';
+import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
-import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
-import useLocalStorage from '../../../../hooks/useLocalStorage';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import httpService from '../../../services/httpService';
-import { API_DDL_AREA_LIST_URL, API_SOMITY_COLLECTION_SHEET_URL } from '../../../services/apiRoutes';
-import CollectionSheetPrint, { CollectionSheetRow } from './CollectionSheetPrint';
-import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
-import { Button } from '../../../../pages/UiElements/CustomButtons';
-import { Input } from '../../../utils/fields/FormControls';
-import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../../theme/fieldStyles';
+import { API_SOMITY_COLLECTION_SHEET_URL, API_SOMITY_DDL_URL } from '../../../services/apiRoutes';
+import CollectionSheetPrint, {
+  CollectionSheetRow,
+  SomityInfo,
+  balanceOf,
+  money,
+  relationWordOf,
+  summarize,
+  toNumber,
+  withCode,
+} from './CollectionSheetPrint';
 
-const statusOptions = [
-  { id: '1', name: 'Opening' },
-  { id: '2', name: 'Closing' },
-];
+type SomityOption = { value: string; label: string };
 
-type SomityOption = {
-  value: string;
-  label: string;
+const firstOfThisMonth = () => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth(), 1);
 };
 
-const toNumber = (value: unknown) => {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? parsed : 0;
-};
+const pad = (n: number) => String(n).padStart(2, '0');
 
-const hasBanglaText = (value?: string | null) => /[\u0980-\u09FF]/.test(String(value || ''));
-
-const withCode = (value?: string | null, code?: string | number | null) => {
-  const text = String(value || '').trim();
-  const idCode = String(code || '').trim();
-  if (!text) return '';
-  return idCode ? `${text} (${idCode})` : text;
-};
-
-const guardianNameOf = (row: CollectionSheetRow) => {
-  const banglaGuardian = String(row.father_bangla || '').trim();
-  return banglaGuardian || (row as any).father_name || (row as any).father || '';
-};
-
-const banglaValueOf = (value?: string | null) => String(value || '').trim();
-
-const banglaTextClass = (value?: string | null) =>
-  hasBanglaText(value) ? 'text-base font-semibold text-slate-950 dark:text-[rgb(var(--c-text))]' : 'sutonny-text text-[20px] leading-6 text-slate-950 dark:text-[rgb(var(--c-text))]';
-
-const formatMonthForRequest = (value: string) => {
-  if (!value) return '';
-  const [year, month] = value.split('-');
-  return month && year ? `${month}/${year}` : value;
-};
-
-const getCurrentMonth = () => {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-};
-
-const getCurrentDate = () => {
-  const date = new Date();
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-};
-
-const getSomityListFromResponse = (response: any) => {
-  if (Array.isArray(response?.data?.data)) return response.data.data;
-  if (Array.isArray(response?.data)) return response.data;
-  if (Array.isArray(response)) return response;
-  return [];
-};
+// The searchable somity box, drawn from the theme so it sits level with the
+// branch and status boxes in every mode.
+const somitySelectStyles = withFieldHeight({
+  control: (base: any, state: any) => ({
+    ...base,
+    borderRadius: 'var(--control-radius)',
+    backgroundColor: 'rgb(var(--c-surface))',
+    borderColor: state.isFocused ? 'rgb(var(--c-primary))' : 'rgb(var(--c-border-strong))',
+    boxShadow: 'none',
+    fontSize: '0.875rem',
+    '&:hover': { borderColor: 'rgb(var(--c-primary))' },
+  }),
+  menuPortal: (base: any) => ({ ...base, zIndex: 9999 }),
+});
 
 const CollectionSheet = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const printRef = useRef<HTMLDivElement>(null);
-  const mobileFormat = useMobileFormat();
-
   const branchDdlData = useSelector((state: any) => state.branchDdl);
-  const areaState = useSelector((state: any) => state.area);
 
-  const [branchId, setBranchId] = useState<string>('');
-  const [somityId, setSomityId] = useState<string>('');
-  const [localSomityList, setLocalSomityList] = useState<any[]>([]);
-  const [monthYear, setMonthYear] = useState(getCurrentMonth());
-  const [endDate, setEndDate] = useState<Date | null>(getCurrentDate());
+  const [branchId, setBranchId] = useState('');
+  const [somityList, setSomityList] = useState<SomityInfo[]>([]);
+  const [somityId, setSomityId] = useState('');
+  const [month, setMonth] = useState<Date | null>(firstOfThisMonth());
   const [typeId, setTypeId] = useState('1');
   const [rows, setRows] = useState<CollectionSheetRow[]>([]);
   const [loading, setLoading] = useState(false);
-  const [rowsPerPage, setRowsPerPage] = useState(16);
-  // What is actually in the two print boxes while they are being typed in. The
-  // numbers beside them fall back to a default the moment they read 0, so
-  // without this the last digit cannot be deleted -- it is replaced by the
-  // default instead. See PrintNumberInput, which does the same for the boxes
-  // built on InputElement.
-  const [draft, setDraft] = useState<{ rows?: string; font?: string }>({});
-  const [fontSize, setFontSize] = useState(11);
-  const themeMode = useLocalStorage('color-theme', 'light');
-  const darkMode = themeMode[0] === 'dark';
+  const [rowsPerPage, setRowsPerPage] = useState(0);
+  const [fontSize, setFontSize] = useState(12);
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch() as any);
-    const defaultBranch = user?.user?.branch_id ? String(user.user.branch_id) : '';
-    setBranchId(defaultBranch);
+    if (user?.user?.branch_id) setBranchId(String(user.user.branch_id));
   }, [dispatch, user?.user?.branch_id]);
 
+  // The somities that have members in the chosen branch, as the old screen listed them.
   useEffect(() => {
-    let isMounted = true;
-
-    const loadSomityList = async () => {
-      try {
-        const { data } = await httpService.post(API_DDL_AREA_LIST_URL, { searchName: '' });
-        if (isMounted) {
-          setLocalSomityList(getSomityListFromResponse(data));
-        }
-      } catch (error) {
-        if (isMounted) {
-          setLocalSomityList([]);
-        }
-      }
-    };
-
-    loadSomityList();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const branchOptions = branchDdlData?.protectedData?.data || [];
-  const rawSomityOptions = localSomityList.length > 0 ? localSomityList : Array.isArray(areaState?.area) ? areaState.area : [];
-  const somityOptions = useMemo(
-    () =>
-      rawSomityOptions.map((item: any) => {
-        const id = item?.id ?? item?.somity_id ?? item?.area_id ?? item?.value ?? '';
-        const name =
-          item?.name ??
-          item?.somity_name ??
-          item?.area_name ??
-          item?.bangla ??
-          item?.label ??
-          item?.idfr_code ??
-          id;
-
-        return {
+    if (!branchId) return;
+    let alive = true;
+    httpService
+      .get(API_SOMITY_DDL_URL, { params: { branch_id: branchId } })
+      .then(({ data }) => {
+        if (!alive) return;
+        const list: SomityInfo[] = (Array.isArray(data?.data?.data) ? data.data.data : []).map((item: any) => ({
           ...item,
-          id,
-          name: item?.idfr_code && name !== item.idfr_code ? `${name} (${item.idfr_code})` : String(name || ''),
-        };
-      }),
-    [rawSomityOptions],
-  );
-  const somitySearchOptions = useMemo<SomityOption[]>(
-    () =>
-      somityOptions.map((item: any) => ({
-        value: String(item.id),
-        label: String(item.name || ''),
-      })),
-    [somityOptions],
-  );
+          id: String(item.id),
+        }));
+        setSomityList(list);
+        setSomityId((current) => (list.some((s) => s.id === current) ? current : list[0]?.id ?? ''));
+      })
+      .catch(() => alive && setSomityList([]));
+    return () => {
+      alive = false;
+    };
+  }, [branchId]);
 
-  const selectedSomityOption = useMemo(
-    () => somitySearchOptions.find((item) => item.value === String(somityId)) ?? null,
-    [somitySearchOptions, somityId],
+  const somityOptions = useMemo<SomityOption[]>(
+    () => somityList.map((s) => ({ value: s.id, label: withCode(s.name, s.somity_id) })),
+    [somityList],
   );
+  const somity = somityList.find((s) => s.id === somityId);
+  const statusOptions = [
+    { id: '1', name: t('collectionSheet.opening') },
+    { id: '2', name: t('collectionSheet.closing') },
+  ];
+  const total = useMemo(() => summarize(rows), [rows]);
 
-  useEffect(() => {
-    if (!somityId && somityOptions.length > 0) {
-      setSomityId(String(somityOptions[0].id));
-    }
-  }, [somityOptions, somityId]);
-
-  const branchName = useMemo(
-    () => branchOptions.find((item: any) => String(item.id) === String(branchId))?.name,
-    [branchOptions, branchId],
-  );
-
-  const somityName = useMemo(
-    () => somityOptions.find((item: any) => String(item.id) === String(somityId))?.name,
-    [somityOptions, somityId],
-  );
-
-  const statusLabel = typeId === '1' ? 'Opening' : 'Closing';
-
-  const totals = useMemo(
-    () =>
-      rows.reduce(
-        (acc, row) => {
-          const balance =
-            toNumber(row.sales) -
-            toNumber(row.down_payment) -
-            toNumber(row.previous_collection) -
-            toNumber(row.this_month_collection);
-          acc.sales += toNumber(row.sales);
-          acc.downPayment += toNumber(row.down_payment);
-          acc.previous += toNumber(row.previous_collection);
-          acc.thisMonth += toNumber(row.this_month_collection);
-          acc.balance += balance;
-          return acc;
-        },
-        { sales: 0, downPayment: 0, previous: 0, thisMonth: 0, balance: 0 },
-      ),
-    [rows],
-  );
+  // Blade: "December-2026 (Opening)" and the somity's meeting day in that month.
+  const monthTitle = month
+    ? `${month.toLocaleString('en-US', { month: 'long' })}-${month.getFullYear()} (${
+        typeId === '1' ? t('collectionSheet.opening') : t('collectionSheet.closing')
+      })`
+    : '';
+  const reportDate = month
+    ? `${pad(Number(somity?.collection_date) || 1)}/${pad(month.getMonth() + 1)}/${month.getFullYear()}`
+    : '';
 
   const handleLoad = async () => {
-    if (!branchId || !somityId || !monthYear || !typeId) {
-      toast.info('Please select branch, somity, month and status.');
+    if (!branchId || !somityId || !month) {
+      toast.info(t('collectionSheet.pickAll'));
       return;
     }
 
@@ -223,321 +128,197 @@ const CollectionSheet = (user: any) => {
       const { data } = await httpService.post(API_SOMITY_COLLECTION_SHEET_URL, {
         branch_id: branchId,
         somity_id: somityId,
-        month_year: formatMonthForRequest(monthYear),
+        month_year: `${pad(month.getMonth() + 1)}/${month.getFullYear()}`,
         type_id: typeId,
       });
-
-      setRows(Array.isArray(data) ? data : data?.data || []);
+      setRows(Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []);
     } catch (error: any) {
       setRows([]);
-      toast.error(error?.response?.data?.message || 'Collection sheet data load failed.');
+      toast.error(error?.response?.data?.message || t('collectionSheet.loadFailed'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handlePrint = useReactToPrint({
-    contentRef: printRef,
-    documentTitle: 'Collection Sheet',
-  });
-
-  const handleEndDate = (date: Date | null) => {
-    setEndDate(date);
-    if (date) {
-      setMonthYear(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
-    }
-  };
-
   const handleReset = () => {
     setBranchId(user?.user?.branch_id ? String(user.user.branch_id) : '');
-    setSomityId(somityOptions[0]?.id ? String(somityOptions[0].id) : '');
-    setMonthYear(getCurrentMonth());
-    setEndDate(getCurrentDate());
+    setMonth(firstOfThisMonth());
     setTypeId('1');
     setRows([]);
   };
 
-  const labelClass = 'mb-1 block text-sm font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]';
-  // Height comes from the shared one, as everywhere else.
-  const controlClass = 'w-full rounded-none border! border-slate-300! bg-white! px-3 text-sm font-semibold text-slate-900! outline-none focus:border-slate-500! dark:border-[rgb(var(--c-form-strokedark))]! dark:bg-[rgb(var(--c-form-input))]! dark:text-[rgb(var(--c-text))]! dark:focus:border-[rgb(var(--c-gray-600))]!';
-  const buttonClass = themeButtonClass('default', 'gap-2 rounded-none px-6 text-sm');
-  const somitySelectStyles: StylesConfig<SomityOption, false> = {
-    control: (provided, state) => ({
-      ...provided,
-      minHeight: FIELD_HEIGHT_REM,
-      height: FIELD_HEIGHT_REM,
-      borderRadius: 0,
-      borderColor: state.isFocused ? 'rgb(var(--c-gray-600))' : darkMode ? 'rgb(var(--c-form-strokedark))' : 'rgb(var(--c-slate-300))',
-      backgroundColor: darkMode ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
-      boxShadow: 'none',
-      fontSize: '0.875rem',
-      fontWeight: 600,
-      '&:hover': {
-        borderColor: state.isFocused ? 'rgb(var(--c-gray-600))' : darkMode ? 'rgb(var(--c-form-strokedark))' : 'rgb(var(--c-slate-300))',
-      },
-    }),
-    valueContainer: (provided) => ({
-      ...provided,
-      height: FIELD_HEIGHT_REM,
-      padding: '0 0.75rem',
-    }),
-    input: (provided) => ({
-      ...provided,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-900))',
-      margin: 0,
-      padding: 0,
-    }),
-    placeholder: (provided) => ({
-      ...provided,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-900))',
-    }),
-    singleValue: (provided) => ({
-      ...provided,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-900))',
-    }),
-    indicatorsContainer: (provided) => ({
-      ...provided,
-      height: FIELD_HEIGHT_REM,
-    }),
-    indicatorSeparator: (provided) => ({
-      ...provided,
-      backgroundColor: darkMode ? 'rgb(var(--c-gray-400))' : 'rgb(var(--c-slate-400))',
-    }),
-    dropdownIndicator: (provided) => ({
-      ...provided,
-      color: darkMode ? 'rgb(var(--c-slate-300))' : 'rgb(var(--c-slate-600))',
-      '&:hover': {
-        color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-900))',
-      },
-    }),
-    menu: (provided) => ({
-      ...provided,
-      zIndex: 1000,
-      borderRadius: 2,
-      backgroundColor: darkMode ? 'rgb(var(--c-form-strokedark))' : 'rgb(var(--c-white))',
-    }),
-    menuPortal: (provided) => ({
-      ...provided,
-      zIndex: 9999,
-    }),
-    option: (provided, { isFocused, isSelected }) => ({
-      ...provided,
-      backgroundColor: isSelected
-        ? darkMode
-          ? 'rgb(var(--c-gray-600))'
-          : 'rgb(var(--c-slate-300))'
-        : isFocused
-          ? darkMode
-            ? 'rgb(var(--c-gray-600))'
-            : 'rgb(var(--c-stroke))'
-          : darkMode
-            ? 'rgb(var(--c-form-strokedark))'
-            : 'rgb(var(--c-white))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-slate-900))',
-      fontSize: '0.875rem',
-    }),
-    noOptionsMessage: (provided) => ({
-      ...provided,
-      color: darkMode ? 'rgb(var(--c-gray-300))' : 'rgb(var(--c-body))',
-    }),
-  };
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: t('collectionSheet.title'),
+  });
+
+  const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
 
   return (
-    <div className="min-h-screen bg-[rgb(var(--c-page))] p-3 text-[rgb(var(--c-text))]">
-      <HelmetTitle title="Collection Sheet" />
+    <div className="">
+      <HelmetTitle title={t('collectionSheet.title')} />
+      <div className="py-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-4">
+              <div>
+                <label className={labelClass}>{t('collectionSheet.branch')}</label>
+                {branchDdlData?.isLoading ? <Loader /> : null}
+                <BranchDropdown
+                  value={branchId}
+                  onChange={(event) => setBranchId(event.target.value)}
+                  className="w-full font-medium text-sm p-2"
+                  branchDdl={branchDdlData?.protectedData?.data || []}
+                />
+              </div>
 
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-3 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:grid-cols-4 xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[minmax(150px,1.05fr)_minmax(180px,1.25fr)_minmax(120px,0.7fr)_minmax(110px,0.65fr)]">
-          <div>
-            <label className={labelClass}>Select Branch</label>
-            {branchDdlData?.isLoading && <Loader />}
-            <BranchDropdown
-              onChange={(event: any) => setBranchId(event.target.value)}
-              value={branchId}
-              className={controlClass}
-              branchDdl={branchOptions}
-            />
+              <div>
+                <label className={labelClass} htmlFor="somity_id">{t('collectionSheet.somity')}</label>
+                <Select<SomityOption>
+                  inputId="somity_id"
+                  isSearchable
+                  options={somityOptions}
+                  value={somityOptions.find((o) => o.value === somityId) ?? null}
+                  onChange={(selected) => setSomityId(selected?.value ?? '')}
+                  placeholder={t('collectionSheet.selectSomity')}
+                  noOptionsMessage={() => t('collectionSheet.noSomity')}
+                  styles={somitySelectStyles}
+                  menuPortalTarget={document.body}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>{t('collectionSheet.month')}</label>
+                <InputDatePicker
+                  setCurrentDate={setMonth}
+                  className="font-medium text-sm w-full"
+                  selectedDate={month}
+                  setSelectedDate={setMonth}
+                  month
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>{t('collectionSheet.status')}</label>
+                <DropdownCommon
+                  id="type_id"
+                  name="type_id"
+                  value={typeId}
+                  onChange={(event) => setTypeId(event.target.value)}
+                  className="w-full font-medium text-sm"
+                  data={statusOptions}
+                />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label className={labelClass}>Select Somity</label>
-            <Select<SomityOption>
-              inputId="somity_id"
-              name="somity_id"
-              className="cash-react-select-container w-full"
-              classNamePrefix="cash-react-select"
-              isSearchable
-              options={somitySearchOptions}
-              value={selectedSomityOption}
-              onChange={(selected) => setSomityId(selected?.value ?? '')}
-              placeholder="Select Somity"
-              noOptionsMessage={() => 'No options'}
-              styles={withFieldHeight(somitySelectStyles)}
-              menuPortalTarget={document.body}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>Month</label>
-            <InputDatePicker
- setCurrentDate={handleEndDate}
- className="font-medium text-sm w-full "
- selectedDate={endDate}
- setSelectedDate={setEndDate}
- month
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>Status</label>
-            <DropdownCommon
-              id="type_id"
-              name="type_id"
-              value={typeId}
-              onChange={(event) => setTypeId(event.target.value)}
-              className={controlClass}
-              data={statusOptions}
-            />
-          </div>
-
-          <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_64px_64px_auto] items-end gap-2 overflow-x-auto md:col-span-2 xl:col-span-3 xl:ml-auto min-[1881px]:col-span-1">
-            <Button type="button" onClick={handleLoad} className={buttonClass}>
-              <FiCheckSquare size={15} />
-              Apply
-            </Button>
-            <Button type="button" onClick={handleReset} className={buttonClass}>
-              <FiRefreshCcw size={15} />
-              Reset
-            </Button>
-
-            <label className="block">
-              <span className={labelClass}>Rows</span>
-              <Input
-                type="number"
-                min={1}
-                value={draft.rows ?? rowsPerPage}
-                onChange={(event) => {
-                  setDraft((current) => ({ ...current, rows: event.target.value }));
-                  setRowsPerPage(Number(event.target.value) || 0);
-                }}
-                onBlur={() =>
-                  setDraft((current) => ({
-                    ...current,
-                    // Emptiness is kept, so a cleared box stays cleared.
-                    rows: current.rows?.trim() === '' ? current.rows : undefined,
-                  }))
-                }
-                title="Rows per page for print"
-                className={`${controlClass} text-center`}
+          {/* Wraps instead of scrolling, so Print stays in reach on a phone. */}
+          <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
+            <ButtonLoading onClick={handleLoad} buttonLoading={loading} label={t('collectionSheet.apply')} icon={<FiCheckSquare />} className="px-6" />
+            <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('collectionSheet.reset')} icon={<FiRefreshCcw />} className="px-4" />
+            <div>
+              <PrintRowsInput
+                id="collection-sheet-rows"
+                name="collection-sheet-rows"
+                label=""
+                value={String(rowsPerPage)}
+                onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)}
+                type="text"
+                className="font-medium text-sm w-20! text-center"
               />
-            </label>
-            <label className="block">
-              <span className={labelClass}>Font</span>
-              <Input
-                type="number"
-                min={8}
-                value={draft.font ?? fontSize}
-                onChange={(event) => {
-                  setDraft((current) => ({ ...current, font: event.target.value }));
-                  setFontSize(Number(event.target.value) || 11);
-                }}
-                onBlur={() =>
-                  setDraft((current) => ({
-                    ...current,
-                    font: current.font?.trim() === '' ? current.font : undefined,
-                  }))
-                }
-                title="Font Size for print"
-                className={`${controlClass} text-center`}
+            </div>
+            <div>
+              <PrintFontInput
+                id="collection-sheet-font"
+                name="collection-sheet-font"
+                label=""
+                value={String(fontSize)}
+                onChange={(event: any) => setFontSize(Number(event.target.value) || 12)}
+                type="text"
+                className="font-medium text-sm w-20! text-center"
               />
-            </label>
-
-            <Button type="button" onClick={handlePrint} disabled={rows.length === 0} className={buttonClass}>
-              <FiPrinter size={15} />
-              Print
-            </Button>
+            </div>
+            <PrintButton onClick={handlePrint} label={t('collectionSheet.print')} className="px-6" disabled={rows.length === 0} />
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        {loading ? <Loader /> : null}
-        <table className={`w-full min-w-[980px] table-fixed border-collapse ${TABLE_BODY} text-sm text-slate-900 dark:text-[rgb(var(--c-bodydark1))]`}>
-          <thead>
-            <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
-              <th className="w-20 px-3 py-4 text-center">SL. NO</th>
-              <th className="px-3 py-4 text-left">MEMBER DETAILS</th>
-              <th className="w-36 px-3 py-4 text-right">TOTAL SALES</th>
-              <th className="w-40 px-3 py-4 text-right">DOWN PAYMENT</th>
-              <th className="w-36 px-3 py-4 text-right">PRV. COLL.</th>
-              <th className="w-36 px-3 py-4 text-right">INSTALLMENT</th>
-              <th className="w-36 px-3 py-4 text-right">THIS MONTH</th>
-              <th className="w-36 px-3 py-4 text-right">BALANCE</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[rgb(var(--c-border))]">
-            {rows.length > 0 ? (
-              rows.map((row, index) => {
-                const balance =
-                  toNumber(row.sales) -
-                  toNumber(row.down_payment) -
-                  toNumber(row.previous_collection) -
-                  toNumber(row.this_month_collection);
-                const banglaName = banglaValueOf(row.bangla);
-                const guardianName = guardianNameOf(row);
+      {loading ? (
+        <div className="py-12"><Loader /></div>
+      ) : (
+        <div className={`overflow-x-auto ${SURFACE}`}>
+          <table className="w-full min-w-[900px] border-collapse text-sm" style={{ fontSize }}>
+            <thead>
+              <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
+                <th className="w-10 px-2 py-3 text-center">#</th>
+                <th className="px-3 py-3 text-left">{t('collectionSheet.memberDetails')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.totalSales')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.downPayment')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.prevColl')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.installment')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.thisMonth')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('collectionSheet.balance')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
+              {rows.length > 0 ? (
+                rows.map((row, index) => {
+                  const balance = balanceOf(row);
+                  const thisMonth = toNumber(row.this_month_collection);
 
-                return (
-                  <tr key={`${row.idfr_code ?? index}-${index}`} className={balance === 0 ? 'bg-slate-50 font-semibold dark:bg-[rgb(var(--c-strokedark))]' : TABLE_BODY}>
-                    <td className="px-3 py-4 text-center align-middle">{index + 1}</td>
-                    <td className="px-3 py-4">
-                      {banglaName ? <div className={banglaTextClass(banglaName)}>{withCode(banglaName, row.idfr_code)}</div> : null}
-                      <div className="text-slate-950 dark:text-[rgb(var(--c-text))]">{withCode(row.name || '-', row.idfr_code)}</div>
-                      {guardianName ? (
-                        <div className="text-slate-600 dark:text-[rgb(var(--c-gray-300))]">
-                          পি:/স্বা: <span className={hasBanglaText(guardianName) ? '' : 'sutonny-text text-[20px] leading-6'}>{guardianName}</span>
-                        </div>
-                      ) : null}
-                      {row.mobile ? <div>{formatMobile(row.mobile, mobileFormat)}</div> : null}
-                    </td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(toNumber(row.sales))}</td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(toNumber(row.down_payment))}</td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(toNumber(row.previous_collection))}</td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(toNumber(row.installment))}</td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(toNumber(row.this_month_collection))}</td>
-                    <td className="px-3 py-4 text-right align-middle">{thousandSeparator(balance)}</td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={8} className="px-3 py-8 text-center text-slate-500 dark:text-[rgb(var(--c-gray-300))]">
-                  No data found
-                </td>
-              </tr>
-            )}
+                  return (
+                    // A member who has paid off reads bold on a tint, as the old sheet marked it.
+                    <tr key={`${row.coa4_id ?? ''}-${index}`} className={balance === 0 ? 'bg-primary/5 font-semibold' : TABLE_BODY}>
+                      <td className="px-2 py-3 text-center">{index + 1}</td>
+                      <td className="px-3 py-3 text-left">
+                        {row.bangla ? <div className="sutonny-text text-[18px] leading-5">{withCode(row.bangla, row.idfr_code)}</div> : null}
+                        <div>{withCode(row.name, row.idfr_code)}</div>
+                        {row.father_bangla ? (
+                          <div className="sutonny-text text-[18px] leading-5 text-[rgb(var(--c-text-muted))]">
+                            {relationWordOf(row)} {row.father_bangla}
+                          </div>
+                        ) : null}
+                        {row.mobile ? <div className="text-[rgb(var(--c-text-muted))]">{row.mobile}</div> : null}
+                      </td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.sales)}</td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.down_payment)}</td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.previous_collection)}</td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{money(row.installment)}</td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{thisMonth ? money(thisMonth) : ''}</td>
+                      <td className="px-3 py-3 text-right whitespace-nowrap">{money(balance)}</td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={8} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">{t('collectionSheet.noData')}</td>
+                </tr>
+              )}
+            </tbody>
             {rows.length > 0 ? (
-              <tr className={TABLE_FOOT}>
-                <td colSpan={2} className="px-3 py-3 text-right">Grand Total</td>
-                <td className="px-3 py-3 text-right">{thousandSeparator(totals.sales)}</td>
-                <td className="px-3 py-3 text-right">{thousandSeparator(totals.downPayment)}</td>
-                <td className="px-3 py-3 text-right">{thousandSeparator(totals.previous)}</td>
-                <td className="px-3 py-3 text-right"></td>
-                <td className="px-3 py-3 text-right">{thousandSeparator(totals.thisMonth)}</td>
-                <td className="px-3 py-3 text-right">{thousandSeparator(totals.balance)}</td>
-              </tr>
+              <tfoot className={TABLE_FOOT}>
+                <tr>
+                  <td colSpan={2} className="px-3 py-3 text-right">{t('collectionSheet.grandTotal')}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(total.sales)}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(total.downPayment)}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(total.previous)}</td>
+                  <td className="px-3 py-3"></td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{total.thisMonth ? money(total.thisMonth) : ''}</td>
+                  <td className="px-3 py-3 text-right whitespace-nowrap">{money(total.balance)}</td>
+                </tr>
+              </tfoot>
             ) : null}
-          </tbody>
-        </table>
-      </div>
+          </table>
+        </div>
+      )}
 
       <div className="hidden">
         <CollectionSheetPrint
           ref={printRef}
           rows={rows}
-          branchName={branchName}
-          somityName={somityName}
-          monthYear={formatMonthForRequest(monthYear)}
-          statusLabel={statusLabel}
+          somity={somity}
+          monthTitle={monthTitle}
+          reportDate={reportDate}
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}
         />

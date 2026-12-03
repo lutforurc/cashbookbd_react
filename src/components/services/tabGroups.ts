@@ -211,7 +211,6 @@ export const REPORT_LEDGER_TABS: RouteTab[] = [
   { label: 'Labour Ledger', path: routes.report_labour_ledger, permission: 'ledger.labour' },
   { label: 'Due List', path: routes.report_due_list, permission: 'due.list' },
   { label: 'Ageing', path: routes.ageing_report, permission: 'ageing.report.view' },
-  { label: 'Connected Member', path: routes.connected_member, permission: 'connected.member.view' },
   { label: 'Group Report', path: routes.group_report, permission: 'group.report' },
 ];
 
@@ -241,6 +240,7 @@ export const REPORT_INSTALLMENT_TABS: RouteTab[] = [
   { label: 'Due Installments', path: routes.due_installment_list, permission: 'installment.due.view', businessType: 4 },
   { label: 'Employee Installments', path: routes.employee_wise_installment, permission: 'installment.employee.view', businessType: 4 },
   { label: 'Collection Sheet', path: routes.somity_collection_sheet, permission: 'collection.sheet' },
+  { label: 'Connected Member', path: routes.connected_member, permission: 'connected.member.view' },
   { label: 'Monthly Report', path: routes.somity_monthly_report, permission: 'monthly.report' },
 ];
 
