@@ -462,8 +462,8 @@ const Employees = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle title={'Employee List'} />
-      <div className="flex  justify-between mb-1">
-        <div className='flex'>
+      <div className="flex flex-wrap gap-y-1 lg:flex-nowrap justify-between mb-1">
+        <div className='flex flex-wrap gap-y-1 lg:flex-nowrap'>
           <div className='mr-1'>
             <div className="w-full">
               <BranchDropdown

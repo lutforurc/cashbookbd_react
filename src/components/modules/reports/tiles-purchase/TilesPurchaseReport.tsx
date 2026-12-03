@@ -173,7 +173,7 @@ const TilesPurchaseReport = () => {
           </div>
         </div>
 
-        <div className="flex items-end gap-2 xl:ml-auto">
+        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
           <ButtonLoading onClick={apply} buttonLoading={false} label="Apply" icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={() => setApplied(null)} buttonLoading={false} label="Reset" icon={<FiRotateCcw />} className="px-4" />
           <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!invoices.length} />

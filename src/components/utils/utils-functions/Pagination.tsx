@@ -52,7 +52,7 @@ const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="pl-30 md:pl-0 flex items-center justify-end space-x-2 mt-4">
+    <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
       {/* Previous Button */}
       <Button
         variant="default"

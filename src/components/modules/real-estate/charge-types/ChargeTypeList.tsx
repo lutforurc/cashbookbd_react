@@ -218,8 +218,8 @@ const ChargeTypeList = ({ user }: any) => {
     <div>
       <HelmetTitle title="Unit Charge Types" />
 
-      <div className="flex mb-1 justify-between">
-        <div className="flex">
+      <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
+        <div className="flex flex-wrap lg:flex-nowrap gap-y-1">
           <SelectOption onChange={handleSelectChange} className="mr-2" />
 
           <BranchDropdown
@@ -230,7 +230,7 @@ const ChargeTypeList = ({ user }: any) => {
               setPage(1);
               setCurrentPage(1);
             }}
-            className="w-64! font-medium text-sm p-2 mr-2"
+            className="w-44! sm:w-64! font-medium text-sm p-2 mr-2"
             branchDdl={dropdownData}
           />
 

@@ -850,7 +850,7 @@ const TrialBalanceLevel3 = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 <Checkbox
                   id="tbl3-detailed"
                   name="detailed"

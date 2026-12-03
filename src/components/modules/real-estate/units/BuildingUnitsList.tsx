@@ -260,8 +260,8 @@ const handleToggle = (row: any) => {
   return (
     <div>
       <HelmetTitle title="List of Units" />
-      <div className="flex mb-1 justify-between">
-        <div className='flex'>
+      <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
+        <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
           <SelectOption onChange={handleSelectChange} className="mr-2" />
           <BranchDropdown
             defaultValue={branchId?.toString()}
@@ -269,7 +269,7 @@ const handleToggle = (row: any) => {
               const value = e.target.value;
               setBranchId(value === '' ? '' : Number(value));
             }}
-            className="w-64! font-medium text-sm p-2 mr-2"
+            className="w-44! sm:w-64! font-medium text-sm p-2 mr-2"
             branchDdl={dropdownData}
           />
         </div>

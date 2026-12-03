@@ -372,8 +372,8 @@ const UserList = () => {
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
         <HelmetTitle title={'User List'} screen="user-list" />
       </div>
-      <div className="flex justify-between mb-1">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2 mb-1">
+        <div className="flex flex-wrap gap-2">
           <SelectOption onChange={handleSelectChange} />
           <div className='flex'>
             <SearchInput

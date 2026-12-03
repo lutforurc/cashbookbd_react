@@ -1523,7 +1523,7 @@ const CustomerSupplier = () => {
           <div
             className={`${SURFACE}
  rounded-sm
- w-[900px] max-h-[85vh]
+ w-[900px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
  border border-[rgb(var(--c-border))]`}
@@ -1628,7 +1628,7 @@ const CustomerSupplier = () => {
           <div
             className={`${SURFACE}
  rounded-sm
- w-[800px] max-h-[85vh]
+ w-[800px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
  border border-[rgb(var(--c-border))]`}
@@ -1714,7 +1714,7 @@ const CustomerSupplier = () => {
           <div
             className={`${SURFACE}
  rounded-sm
- w-[1100px] max-h-[85vh]
+ w-[1100px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
  border border-[rgb(var(--c-border))]`}

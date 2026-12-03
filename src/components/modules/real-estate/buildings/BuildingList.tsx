@@ -232,8 +232,8 @@ const BuildingList = ({ user }: any) => {
   return (
     <div className=''>
       <HelmetTitle title={'Real Estate Building List'} />
-      <div className="flex mb-1 justify-between">
-        <div className='flex'>
+      <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
+        <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
           <SelectOption onChange={handleSelectChange} className='mr-2' />
           <BranchDropdown
             defaultValue={branchId?.toString()}
@@ -241,7 +241,7 @@ const BuildingList = ({ user }: any) => {
               const value = e.target.value;
               setBranchId(value === "" ? "" : Number(value));
             }}
-            className="w-64! font-medium text-sm p-2 mr-2 "
+            className="w-44! sm:w-64! font-medium text-sm p-2 mr-2 "
             branchDdl={dropdownData}
           />
         </div>

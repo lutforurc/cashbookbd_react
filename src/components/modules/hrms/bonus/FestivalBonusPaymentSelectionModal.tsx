@@ -289,7 +289,7 @@ const FestivalBonusPaymentSelectionModal = ({
           </table>
         </div>
 
-        <div className={`mt-4 flex items-center justify-between gap-3 ${CARD} px-4 py-3 shadow-sm`}>
+        <div className={`mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${CARD} px-4 py-3 shadow-sm`}>
           <div className="text-sm text-slate-600 dark:text-slate-300">
             Tick selected employees for partial or full bonus payment.
           </div>

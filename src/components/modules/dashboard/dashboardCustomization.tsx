@@ -255,7 +255,7 @@ const DashboardCustomizeButton = ({
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="relative flex justify-end">
+    <div className="relative ml-auto flex justify-end sm:ml-0">
       <Button
         type="button"
         onClick={() => setOpen((current) => !current)}

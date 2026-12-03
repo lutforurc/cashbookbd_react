@@ -683,7 +683,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className="min-w-60">
           <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="ml-auto flex items-end gap-2 max-md:ml-0">
+        <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}

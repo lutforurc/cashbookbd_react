@@ -1021,7 +1021,7 @@ const AddOrder = (user: any) => {
                 />
             ) : null}
 
-            <div className="grid grid-cols-3 gap-x-1 gap-y-1 w-2/4 md:w-2/5 mx-auto">
+            <div className="grid grid-cols-3 gap-x-1 gap-y-1 w-full sm:w-2/4 md:w-2/5 mx-auto">
                 <ButtonLoading
                     id='save_btn'
                     name='save_btn'

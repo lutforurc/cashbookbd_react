@@ -285,7 +285,7 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
 
   return (
     <div className={CARD}>
-      <div className={CARD_HEAD}>
+      <div className={`${CARD_HEAD} flex-wrap gap-y-2`}>
         <CardTitle href={href}>Inter-Branch Transfers</CardTitle>
         <div className="flex shrink-0 items-center gap-1.5">
           <CategoryDropdown

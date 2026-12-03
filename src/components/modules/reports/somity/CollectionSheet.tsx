@@ -400,7 +400,7 @@ const CollectionSheet = (user: any) => {
             />
           </div>
 
-          <div className="grid min-w-max grid-cols-[auto_auto_64px_64px_auto] items-end gap-2 overflow-x-auto md:col-span-2 xl:col-span-3 xl:ml-auto min-[1881px]:col-span-1">
+          <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_64px_64px_auto] items-end gap-2 overflow-x-auto md:col-span-2 xl:col-span-3 xl:ml-auto min-[1881px]:col-span-1">
             <Button type="button" onClick={handleLoad} className={buttonClass}>
               <FiCheckSquare size={15} />
               Apply

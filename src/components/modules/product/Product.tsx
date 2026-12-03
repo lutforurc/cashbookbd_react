@@ -1364,7 +1364,7 @@ const Product = (user: any) => {
               100% -- it claimed the whole row and squeezed the filters to their
               min-content (the search box down to 26px). Sized to its buttons,
               it leaves the rest of the row to them. */}
-          <div className="flex w-full items-center lg:w-auto lg:flex-none">
+          <div className="flex w-full flex-wrap items-center gap-y-2 lg:w-auto lg:flex-none">
             <div className="mr-2">
               <PrintRowsInput
                 id="perPage"

@@ -255,7 +255,7 @@ const BankInformation = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="grid min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
+        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
           <ButtonLoading
           onClick={handleLoad}
             buttonLoading={loading}

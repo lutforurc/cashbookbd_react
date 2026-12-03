@@ -470,7 +470,7 @@ const OrdersUndelivery: React.FC = () => {
       <div className="relative overflow-x-auto bg-[rgb(var(--c-table-body))]">
         {isLoading ? <Loader /> : ''}
 
-        <table className="w-full table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
+        <table className="w-full min-w-[680px] lg:min-w-0 table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
           <colgroup>
             <col style={{ width: '5%' }} />
             <col style={{ width: '12%' }} />

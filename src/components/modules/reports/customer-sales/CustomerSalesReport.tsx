@@ -389,7 +389,7 @@ const CustomerSalesReport = (user: any) => {
               <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!rows.length} />
             </div>
           ) : (
-            <div className="flex items-end gap-2 max-md:ml-0 md:ml-auto">
+            <div className="flex flex-wrap items-end gap-2 max-md:ml-0 md:ml-auto">
               {controlButtons}
               <PrintRowsInput
                 id="rowsPerPage"

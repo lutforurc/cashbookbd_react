@@ -894,7 +894,7 @@ const ElectronicsBusinessPurchase = () => {
             </div>
             <div></div>
           </div>
-          <div className="grid grid-cols-4 gap-x-1 gap-y-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-1 gap-y-1">
             {isUpdating ? (
               <ButtonLoading
                 onClick={editProduct}

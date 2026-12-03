@@ -166,7 +166,7 @@ const DropdownUser = () => {
       {/* <!-- Dropdown Start --> */}
       {dropdownOpen && (
         <div
-          className={`zone-reset absolute right-0 mt-4 flex w-62.5 flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default`}
+          className={`zone-reset absolute right-0 mt-4 flex max-h-[calc(100vh-5rem)] w-62.5 flex-col overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default`}
         >
           <ul className="flex flex-col gap-5 border-b border-[rgb(var(--c-border))] px-6 py-7.5">
             <li>

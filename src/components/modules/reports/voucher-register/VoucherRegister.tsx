@@ -380,7 +380,7 @@ const VoucherRegister = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="flex items-end gap-2 xl:ml-auto">
+        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}

@@ -500,8 +500,8 @@ const UserList = () => {
             : 'User List'
         }
       />
-      <div className="flex justify-between mb-1">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2 mb-1">
+        <div className="flex flex-wrap gap-2">
           <SelectOption onChange={handleSelectChange} />
           <div className='flex'>
             <SearchInput

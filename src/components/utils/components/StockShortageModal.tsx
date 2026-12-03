@@ -68,7 +68,7 @@ const StockShortageModal = ({
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
           <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">

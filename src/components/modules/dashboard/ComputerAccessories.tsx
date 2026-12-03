@@ -172,7 +172,7 @@ const ComputerAccessories = () => {
           </h1>
           <p className="text-xs text-slate-400">{rangeCaption(range.from, range.to, refreshedAt)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={Boolean(summary?.isLoading)} />
           <DashboardCustomizeButton
             density={density}

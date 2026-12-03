@@ -585,7 +585,7 @@ const RequisitionForm = () => {
                 <span className="absolute top-7 right-3 z-1">{thousandSeparator(lineTotal)}</span>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-x-1 gap-y-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

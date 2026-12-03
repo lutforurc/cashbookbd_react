@@ -867,7 +867,7 @@ const Ledger = (user: any) => {
           )}
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto flex items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedLedgerName ? (
                 <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLedgerName}>{selectedLedgerName}</span>
@@ -899,7 +899,7 @@ const Ledger = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}

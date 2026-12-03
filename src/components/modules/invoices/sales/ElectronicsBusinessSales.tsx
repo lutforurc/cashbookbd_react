@@ -1512,7 +1512,7 @@ const ElectronicsBusinessSales = () => {
       </div>
 
       {editedInstallments.length > 0 && (
-        <div className={`space-y-1 w-100 shadow-lg mt-4 pt-1 pb-1 ${SURFACE} rounded-lg`}>
+        <div className={`space-y-1 w-100 max-w-full shadow-lg mt-4 pt-1 pb-1 ${SURFACE} rounded-lg`}>
           {/* Heading displayed only once */}
           {editedInstallments.length > 0 && (
             <div className="mt-4">

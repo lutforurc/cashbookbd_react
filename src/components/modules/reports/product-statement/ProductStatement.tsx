@@ -312,7 +312,7 @@ const ProductStatement = (user: any) => {
                     className={
                       useFilterMenuEnabled
                         ? 'space-y-3'
-                        : 'grid grid-cols-4 items-end gap-3'
+                        : 'grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-4'
                     }
                   >
                     <div>
@@ -397,7 +397,7 @@ const ProductStatement = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {selectedProductOption?.label ? (
                   <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span className="truncate" title={selectedProductOption.label}>{selectedProductOption.label}</span>

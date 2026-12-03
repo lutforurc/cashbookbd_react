@@ -1071,7 +1071,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       {/* ===== Top Bar ===== */}
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <div className="max-w-280 flex ">
+        <div className="max-w-280 flex flex-wrap gap-y-2 lg:flex-nowrap">
           <BranchDropdown
             defaultValue={branchId?.toString()}
             onChange={(e: any) => {

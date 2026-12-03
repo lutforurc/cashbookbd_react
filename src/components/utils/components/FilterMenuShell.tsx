@@ -25,7 +25,7 @@ const FilterMenuShell = ({
 }: FilterMenuShellProps) => {
   if (!enabled) {
     return (
-      <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
+      <div className="min-w-[320px] flex-1 max-xsm:w-full max-xsm:min-w-0 max-xsm:flex-none md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
         <div className={inlineClassName}>{children}</div>
       </div>
     );

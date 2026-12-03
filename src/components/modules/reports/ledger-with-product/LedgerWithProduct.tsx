@@ -1459,7 +1459,7 @@ const LedgerWithProduct = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {partyLabel ? (
                   <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span className="truncate" title={partyLabel}>

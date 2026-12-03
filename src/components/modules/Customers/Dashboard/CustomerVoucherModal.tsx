@@ -203,15 +203,15 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
               {/* Signatures */}
               <div className="mt-12 grid grid-cols-3 gap-6 text-xs">
                 <div>
-                  <div className="w-40 border-t border-black pt-1 text-center">Received By</div>
+                  <div className="w-40 max-w-full border-t border-black pt-1 text-center">Received By</div>
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 border-t border-black pt-1">Prepared by</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Prepared by</div>
                   {voucher.prepared_by && <div className="mt-1">{voucher.prepared_by}</div>}
                   {voucher.created_at && <div>{fmtDateTime(voucher.created_at)}</div>}
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 border-t border-black pt-1">Approved By</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Approved By</div>
                   {voucher.approved_by && <div className="mt-1">{voucher.approved_by}</div>}
                 </div>
               </div>

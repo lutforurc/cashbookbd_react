@@ -545,7 +545,7 @@ const ProjectIncomeReport = ({ user }: any) => {
               </div>
             </FilterMenuShell>
 
-            <div className="grid min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
+            <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
               <ButtonLoading
                 label="Apply"
                 onClick={handleApply}

@@ -941,7 +941,7 @@ const SalarySheetUpdate = (user: any) => {
     <div>
       <HelmetTitle title="Salary Sheet Update" />
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           {/* <h1 className="text-xl font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
             Salary Sheet Update

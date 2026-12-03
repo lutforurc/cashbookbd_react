@@ -345,7 +345,7 @@ const BranchStockReport = ({ user }: any) => {
               />
             </div>
 
-            <div className="flex items-end gap-2">
+            <div className="flex flex-wrap items-end gap-2">
               <ButtonLoading
                 onClick={runReport}
                 buttonLoading={buttonLoading}
