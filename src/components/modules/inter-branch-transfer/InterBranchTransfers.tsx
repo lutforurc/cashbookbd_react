@@ -13,6 +13,7 @@ import {
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
 import Table from '../../utils/others/Table';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -287,18 +288,14 @@ const InterBranchTransfers = ({ user }: any) => {
     },
   ];
 
-  const tabClass = (value: Tab) =>
-    `inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition ${
-      tab === value
-        ? 'border-primary text-primary'
-        : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-    }`;
+  // The app's own tab pill, so these two read as the route tabs above them do.
+  const tabClass = (value: Tab) => tabPill(tab === value);
 
   return (
     <div>
       <HelmetTitle title={'Inter-Branch Transfers'} />
 
-      <div className="border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         <button type="button" className={tabClass('incoming')} onClick={() => setTab('incoming')}>
           <FiInbox /> Incoming
         </button>
