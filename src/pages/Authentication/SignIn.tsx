@@ -15,7 +15,6 @@ import { FIELD_BASE, FIELD_LABEL } from '../../theme/fieldStyles';
 import ToggleSwitch from '../../components/utils/fields/ToggleSwitch';
 import { Input } from '../../components/utils/fields/FormControls';
 import DemoLoginAccounts from './DemoLoginAccounts';
-import { useTranslation } from 'react-i18next';
 
 /**
  * Forgot password and Register: the quiet way out of this screen, so they are
@@ -40,7 +39,6 @@ const SignIn: React.FC = () => {
   const prevLocation = useLocation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { t } = useTranslation();
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -382,14 +380,6 @@ const SignIn: React.FC = () => {
                       className="w-full"
                     />
                   </div>
-
-                    {/* The way in for an account that has no password, and for
-                        anyone who has forgotten theirs: a code to the phone. */}
-                    <p className="mt-4 text-center">
-                      <Link to={ROUTES.login_otp} className={TEXT_LINK}>
-                        {t('mobileSignup.loginTitle')}
-                      </Link>
-                    </p>
 
                     {shouldShowCompanyRegistration && (
                       <div>

@@ -220,7 +220,6 @@
 | legacy_old_record | Legacy → Older Version Records | `/legacy/old-records` | `legacy-records` | done |
 | legacy_record | Legacy → Old Records | `/legacy/records` | `legacy-records` | done |
 | login | — | `/login` | — | skipped: login page |
-| login_otp | — | `/login/otp` | — | skipped: login page (mobile code) |
 | my_devices | Users → My Devices | `/my-devices` | `my-devices` | done |
 | my_tasks | Users → My Tasks | `/my-tasks` | `my-tasks` | done |
 | order_list | Admin → Orders → Orders | `/order/order-list` | `order-list` | done |

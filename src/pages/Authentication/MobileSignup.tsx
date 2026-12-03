@@ -20,27 +20,22 @@ import { Input } from '../../components/utils/fields/FormControls';
 // 01XXXXXXXXX, 8801XXXXXXXXX or 1XXXXXXXXX, once everything but digits is gone.
 const BD_MOBILE = /^(01\d{9}|8801\d{9}|1\d{9})$/;
 
-type Device = { id: number; name: string; last_used_at: string | null };
-
 /**
- * One screen, two doors: `signup` is what /register shows, `login` is the
- * "mobile code" way in from the sign-in page. The API call is the same -- a
- * known number is signed in, a new one gets an account -- only the words differ.
+ * What /register shows where self sign-up is on: number + password, one code
+ * to prove the number, then straight in. Signing in afterwards is by password
+ * -- a code is sent here and nowhere else.
  */
-const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login' }> = ({
+const MobileSignup: React.FC<{ planId?: number | null }> = ({
   planId,
-  mode = 'signup',
 }) => {
   const { t } = useTranslation();
   const [stage, setStage] = useState<'mobile' | 'code'>('mobile');
   const [mobile, setMobile] = useState('');
+  const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [sessionId, setSessionId] = useState('');
   const [busy, setBusy] = useState<'' | 'send' | 'verify'>('');
   const [seconds, setSeconds] = useState(0);
-  // Filled when the plan's device limit is full: the user signs one out here,
-  // since an account with no password cannot use the password screen's chooser.
-  const [devices, setDevices] = useState<Device[] | null>(null);
 
   // The onboarding form reads this later. A missing planId leaves an earlier
   // choice alone.
@@ -74,6 +69,10 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
       toast.error(t('mobileSignup.invalidMobile'));
       return;
     }
+    if (password.length < 8) {
+      toast.error(t('mobileSignup.invalidPassword'));
+      return;
+    }
 
     try {
       setBusy('send');
@@ -96,7 +95,7 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
     }
   };
 
-  const verifyCode = async (releaseTokenId?: number) => {
+  const verifyCode = async () => {
     if (busy) return;
     if (!/^\d{6}$/.test(otp.trim())) {
       toast.error(t('mobileSignup.invalidCode'));
@@ -109,7 +108,7 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
       const response = await httpService.post(API_AUTH_OTP_VERIFY_URL, {
         otp_session_id: sessionId,
         otp: otp.trim(),
-        ...(releaseTokenId ? { release_token_id: releaseTokenId } : {}),
+        password,
       });
       const body = response?.data;
       // A disabled account answers 200 with success:false.
@@ -123,15 +122,7 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
       // and settings itself. `busy` stays set so nothing is pressed meanwhile.
       window.location.href = body.data.needs_business ? ROUTES.onboarding_business : ROUTES.dashboard;
     } catch (error: any) {
-      const data = error?.response?.data;
-      // 10010: every device slot is taken. The server keeps the code alive
-      // for this case, so the same six digits work once a slot is freed.
-      if (error?.response?.status === 403 && data?.error?.code === 10010) {
-        setDevices(Array.isArray(data?.data?.devices) ? data.data.devices : []);
-      } else {
-        setDevices(null);
-        showError(error, t('mobileSignup.verifyFailed'));
-      }
+      showError(error, t('mobileSignup.verifyFailed'));
       setBusy('');
     }
   };
@@ -146,12 +137,12 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
     <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-md rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
-          <HelmetTitle title={t(mode === 'login' ? 'mobileSignup.loginTitle' : 'mobileSignup.title')} />
+          <HelmetTitle title={t('mobileSignup.title')} />
 
           {stage === 'mobile' ? (
             <form className="mt-2" onSubmit={onSubmit}>
               <p className="text-center text-sm text-[rgb(var(--c-text))]/60">
-                {t(mode === 'login' ? 'mobileSignup.loginSubtitle' : 'mobileSignup.subtitle')}
+                {t('mobileSignup.subtitle')}
               </p>
               <label
                 htmlFor="signup-mobile"
@@ -169,6 +160,22 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
                 value={mobile}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMobile(e.target.value)}
                 placeholder={t('mobileSignup.mobilePlaceholder')}
+                className={`${FIELD_BASE} w-full px-4 py-2.5`}
+              />
+              <label
+                htmlFor="signup-password"
+                className="mb-2 mt-4 block text-sm font-medium text-[rgb(var(--c-text))]"
+              >
+                {t('mobileSignup.passwordLabel')}
+              </label>
+              <Input
+                id="signup-password"
+                type="password"
+                autoComplete="new-password"
+                name="password"
+                value={password}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+                placeholder={t('mobileSignup.passwordPlaceholder')}
                 className={`${FIELD_BASE} w-full px-4 py-2.5`}
               />
               <ButtonLoading
@@ -216,29 +223,6 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
                 />
               </form>
 
-              {devices && (
-                <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-4">
-                  <h4 className="font-semibold text-[rgb(var(--c-text))]">{t('mobileSignup.deviceLimitTitle')}</h4>
-                  <p className="mt-1 text-sm text-[rgb(var(--c-text))]/70">{t('mobileSignup.deviceLimitText')}</p>
-                  <ul className="mt-3 space-y-2">
-                    {devices.map((device) => (
-                      <li key={device.id} className="flex items-center justify-between gap-3 text-sm">
-                        <span className="min-w-0 truncate text-[rgb(var(--c-text))]">{device.name}</span>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          disabled={!!busy}
-                          onClick={() => verifyCode(device.id)}
-                          className="shrink-0 px-3 text-sm disabled:opacity-60"
-                        >
-                          {t('mobileSignup.deviceSignOut')}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
               <Button
                 type="button"
                 onClick={requestCode}
@@ -260,7 +244,6 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
                   onClick={() => {
                     setStage('mobile');
                     setOtp('');
-                    setDevices(null);
                   }}
                   className="text-sm text-primary hover:underline disabled:opacity-60"
                 >
@@ -271,9 +254,9 @@ const MobileSignup: React.FC<{ planId?: number | null; mode?: 'signup' | 'login'
           )}
 
           <p className="mt-4 text-center text-sm text-[rgb(var(--c-text))]/70">
-            {mode === 'signup' && <>{t('mobileSignup.haveAccount')} </>}
+            {t('mobileSignup.haveAccount')}{' '}
             <Link className="text-primary hover:underline" to={ROUTES.login}>
-              {t(mode === 'login' ? 'mobileSignup.usePassword' : 'mobileSignup.signIn')}
+              {t('mobileSignup.signIn')}
             </Link>
           </p>
         </div>

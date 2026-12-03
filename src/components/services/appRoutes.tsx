@@ -1,6 +1,5 @@
 const ROUTES = {
   login: '/login',
-  login_otp: '/login/otp',
   forgot_password: '/forgot-password',
   public_register: '/register',
   public_register_otp: '/register/otp',

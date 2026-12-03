@@ -5,7 +5,6 @@ import ForgotPassword from './pages/Authentication/ForgotPassword';
 import PublicRegistration from './pages/Authentication/PublicRegistration';
 import PublicRegistrationOtp from './pages/Authentication/PublicRegistrationOtp';
 import OnboardingBusiness from './pages/Authentication/OnboardingBusiness';
-import MobileSignup from './pages/Authentication/MobileSignup';
 import Calendar from './pages/Calendar';
 import FormElements from './pages/Form/FormElements';
 import FormLayout from './pages/Form/FormLayout';
@@ -1961,7 +1960,6 @@ function App() {
               purpose: no sidebar, no header, nothing to open but this form.
               The page checks the token itself. */}
           <Route path={routes.onboarding_business} element={<OnboardingBusiness />} />
-          <Route path={routes.login_otp} element={<MobileSignup mode="login" />} />
           <Route path={routes.customerLogin} element={<CustomerLogin />} />
 
           {/* No Access Route */}
