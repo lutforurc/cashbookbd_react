@@ -59,7 +59,7 @@ const Profile = () => {
   // branch are permissions, so those stay with user management.
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', otp: '' });
+  const [form, setForm] = useState({ name: '', phone: '', otp: '', email: '', current_password: '' });
   // The number a code was last sent to; the code box shows while it is still the one typed.
   const [otpSentTo, setOtpSentTo] = useState('');
 
@@ -67,8 +67,11 @@ const Profile = () => {
   const phoneChanged = digits(form.phone) !== digits(me?.phone);
   const awaitingOtp = phoneChanged && otpSentTo !== '' && otpSentTo === digits(form.phone);
 
+  // The email is a login, so a new one is confirmed with the current password.
+  const emailChanged = form.email.trim() !== '' && form.email.trim() !== String(me?.email ?? '');
+
   const startEdit = () => {
-    setForm({ name: me?.name ?? '', phone: me?.phone ?? '', otp: '' });
+    setForm({ name: me?.name ?? '', phone: me?.phone ?? '', otp: '', email: me?.email ?? '', current_password: '' });
     setOtpSentTo('');
     setEditing(true);
   };
@@ -97,6 +100,10 @@ const Profile = () => {
       toast.error(t('uiLabel.Name is required'));
       return;
     }
+    if (emailChanged && !form.current_password) {
+      toast.error(t('uiLabel.Enter your current password'));
+      return;
+    }
     if (phoneChanged && !awaitingOtp) {
       sendOtp();
       return;
@@ -108,7 +115,12 @@ const Profile = () => {
     setSaving(true);
     dispatch(
       updateProfile(
-        { name, phone: form.phone.trim(), ...(phoneChanged ? { otp: form.otp.trim() } : {}) },
+        {
+          name,
+          phone: form.phone.trim(),
+          ...(phoneChanged ? { otp: form.otp.trim() } : {}),
+          ...(emailChanged ? { email: form.email.trim(), current_password: form.current_password } : {}),
+        },
         (res: any) => {
           setSaving(false);
           if (!res?.success) {
@@ -118,7 +130,12 @@ const Profile = () => {
           // The header and this page both read auth.me.
           dispatch({
             type: 'AUTH/login/success',
-            payload: { ...me, name: res?.data?.name ?? name, phone: res?.data?.phone ?? me?.phone ?? null },
+            payload: {
+              ...me,
+              name: res?.data?.name ?? name,
+              phone: res?.data?.phone ?? me?.phone ?? null,
+              email: res?.data?.email ?? me?.email,
+            },
           });
           toast.success(t('uiLabel.Profile updated'));
           setOtpSentTo('');
@@ -251,6 +268,23 @@ const Profile = () => {
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
               <InputElement
+                id="profile-email"
+                name="email"
+                label={t('uiLabel.Email')}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+              {emailChanged ? (
+                <InputElement
+                  id="profile-current-password"
+                  name="current_password"
+                  type="password"
+                  label={t('uiLabel.Current Password')}
+                  value={form.current_password}
+                  onChange={(e) => setForm({ ...form, current_password: e.target.value })}
+                />
+              ) : null}
+              <InputElement
                 id="profile-phone"
                 name="phone"
                 label={t('uiLabel.Phone')}
@@ -258,7 +292,7 @@ const Profile = () => {
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
               {awaitingOtp ? (
-                <div className="sm:col-start-2">
+                <div>
                   <InputElement
                     id="profile-otp"
                     name="otp"

@@ -250,9 +250,10 @@ export const storeUser = (data: any, callback: any) => (dispatch: any) => {
 /**
  * The signed-in user's own name and phone. Answers the callback with
  * `{ success, data?, message }`; the caller puts the new values into `auth.me`.
- * A changed phone needs `otp`, the code requestProfilePhoneOtp had sent to it.
+ * A changed phone needs `otp`, the code requestProfilePhoneOtp had sent to it;
+ * a changed email needs `current_password`.
  */
-export const updateProfile = (data: { name: string; phone: string; otp?: string }, callback: (res: any) => void) => () => {
+export const updateProfile = (data: { name: string; phone: string; otp?: string; email?: string; current_password?: string }, callback: (res: any) => void) => () => {
   httpService
     .post(API_PROFILE_UPDATE_URL, data)
     .then((res) => {
