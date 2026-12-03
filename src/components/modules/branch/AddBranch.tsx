@@ -345,6 +345,10 @@ interface branchItem {
   registration_alert_sms: boolean;
   /** Comma-separated mobile numbers the alert texts. */
   registration_alert_mobile: string;
+  /** Whether anyone may open an account from the public register page. */
+  self_signup_enabled: boolean;
+  /** Google Web Client ID; empty = no "Continue with Google" button. */
+  google_client_id: string;
 }
 
 const resolveImageUrl = (path?: string) => {
@@ -975,6 +979,8 @@ const AddBranch = () => {
     registration_alert: false,
     registration_alert_sms: false,
     registration_alert_mobile: '',
+    self_signup_enabled: false,
+    google_client_id: '',
   };
   const [buttonLoading, setButtonLoading] = useState(false);
   const [padHeaderFile, setPadHeaderFile] = useState<File | null>(null);
@@ -1296,6 +1302,8 @@ const AddBranch = () => {
         registration_alert: toBooleanFlag(b.registration_alert),
         registration_alert_sms: toBooleanFlag(b.registration_alert_sms),
         registration_alert_mobile: metaTextOr(b.registration_alert_mobile, ''),
+        self_signup_enabled: toBooleanFlag(b.self_signup_enabled),
+        google_client_id: metaTextOr(b.google_client_id, ''),
         sms_service: toBooleanFlag(b.sms_service),
         received_sms: toBooleanFlag(b.received_sms),
         purchase_sms: toBooleanFlag(b.purchase_sms),
@@ -4294,6 +4302,38 @@ const AddBranch = () => {
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                           Separate several with commas. Left empty, no SMS is sent
                           however the switch is set.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2 mb-2 md:grid-cols-3">
+                      <div>
+                        <FormToggleField
+                          label={t('saasSetup.selfSignup')}
+                          checked={Boolean(formData.self_signup_enabled)}
+                          onChange={(checked) =>
+                            handleToggleFieldChange('self_signup_enabled', checked)
+                          }
+                          className=""
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.selfSignupHint')}
+                        </p>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <InputElement
+                          id="google_client_id"
+                          value={formData.google_client_id ?? ''}
+                          name="google_client_id"
+                          type="text"
+                          placeholder={'1234567890-abc.apps.googleusercontent.com'}
+                          label={t('saasSetup.googleClientId')}
+                          className={''}
+                          onChange={handleOnChange}
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.googleClientIdHint')}
                         </p>
                       </div>
                     </div>

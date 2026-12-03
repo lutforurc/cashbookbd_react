@@ -405,8 +405,10 @@ CompanyProvisioner::provision(User $user, array $business, ?int $planId): array
     ঠিকানায় একটা কল (`aud`, `iss`, মেয়াদ, `email_verified` মেলানো হয়)। নতুন লাইব্রেরি
     লাগে না; প্রতি Google লগইনে একটা বাড়তি নেটওয়ার্ক কল।
   - **Client ID কোথায়:** প্ল্যাটফর্ম ব্রাঞ্চের meta `google_client_id` (`self_signup_enabled`-এর
-    পাশে)। খালি থাকলে বোতাম আসে না, তাই অন্য ইনস্টলে কিছুই বদলায় না। **দুটো meta-ই এখনো
-    হাতে বসাতে হয় — সেটিংস স্ক্রিনে ঘর নেই।**
+    পাশে)। খালি থাকলে বোতাম আসে না, তাই অন্য ইনস্টলে কিছুই বদলায় না। দুটো meta-ই
+    Branch Settings → SaaS Setup ধাপে বসানো যায় ("Open new registration?" আর "Google
+    Client ID"); `registration.alert.manage` পারমিশন যার আছে শুধু তার সেভ ধরা হয়
+    (পরীক্ষা: পরিচালকের সেভে বদলায়, সাধারণ মালিকের সেভে বদলায় না — পাস)।
   - স্ক্রিন: `GoogleSignInButton` (লগইন আর `/register`-এ; পাসওয়ার্ডের ধাপ ও ডিভাইস
     তালিকাসহ), `OnboardingMobileStep` (Google দিয়ে আসা মানুষের নম্বর যাচাই — রেজিস্ট্রেশনের
     সেই একটা SMS; সিদ্ধান্ত ১২-র সাথে মেলে)।
