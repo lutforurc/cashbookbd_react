@@ -5313,6 +5313,37 @@
     "required": "Please add the required info.",
     "rights": "All rights reserved."
   },
+  "connectedMember": {
+    "title": "Total Collection and Salary Generate"
+  },
+  "collectionSheet": {
+    "title": "Collection Sheet",
+    "branch": "Select Branch",
+    "somity": "Select Somity",
+    "selectSomity": "Select Somity",
+    "noSomity": "No somity in this branch",
+    "month": "Month",
+    "status": "Status",
+    "opening": "Opening",
+    "closing": "Closing",
+    "apply": "Apply",
+    "reset": "Reset",
+    "print": "Print",
+    "memberDetails": "Member Details",
+    "totalSales": "Total Sales",
+    "downPayment": "Down Payment",
+    "prevColl": "Prv. Coll.",
+    "installment": "Installment",
+    "thisMonth": "This Month",
+    "balance": "Balance",
+    "grandTotal": "Grand Total",
+    "noData": "No data found",
+    "pickAll": "Please select branch, somity and month.",
+    "loadFailed": "Collection sheet data load failed.",
+    "sheetTitle": "Monthly Collection Sheet",
+    "reportDate": "Report Date",
+    "printTime": "Print time"
+  },
   "googleSignIn": {
     "or": "or continue with",
     "google": "Google",

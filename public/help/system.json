@@ -65,14 +65,16 @@
   "somity-collection-sheet": {
     "title": "সমিতির কালেকশন শিট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "04/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "সদস্যদের বিক্রি, ডাউন পেমেন্ট, আগের কালেকশন, কিস্তি ও বাকি — এক মাসের শিট।",
+    "intro": "একটি সমিতির সদস্যদের মোট বিক্রি, ডাউন পেমেন্ট, আগের আদায়, কিস্তি ও বাকি — এক মাসের শিট, মাঠে আদায়ের জন্য প্রিন্ট করা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ collection.sheet permission থাকলে।"] },
-      { "heading": "শিট", "menu": "Reports → Installment & Somity → Collection Sheet", "steps": ["Select Branch, Select Somity, Month ও Status (Opening/Closing) নির্বাচন করুন।", "Apply চাপুন; Rows ও Font ঠিক করে Print দিন।", "SL. NO, MEMBER DETAILS, TOTAL SALES, DOWN PAYMENT, PRV. COLL., INSTALLMENT, THIS MONTH ও BALANCE দেখা যায়।"] },
-      { "heading": "সতর্কতা", "warning": "সারি না এলে Print বন্ধ থাকে; সমিতি ও মাস ঠিক আছে কি না দেখুন। পি:/স্বা: লাইনে সদস্যের পরিচয় থাকে।" }
+      { "heading": "শিট দেখা", "menu": "Reports → Installment & Somity → Collection Sheet", "steps": ["Select Branch নির্বাচন করুন; Select Somity তালিকায় শুধু সেই শাখার সদস্য আছে এমন সমিতি আসে — নাম লিখে খুঁজতে পারেন।", "Month ও Status (Opening বা Closing) নির্বাচন করে Apply চাপুন।", "Opening: মাসের শুরুর হিসাব; This Month-এ শুধু ১ তারিখের আদায় আসে, বাকিটা হাতে লেখার জন্য ফাঁকা থাকে। Closing: পুরো মাসের আদায় This Month-এ বসে।"] },
+      { "heading": "কলাম", "steps": ["#, Member Details (বাংলা নাম ও কোড, ইংরেজি নাম ও কোড, পিতা/স্বামীর নাম, মোবাইল), Total Sales, Down Payment, Prv. Coll., Installment, This Month ও Balance।", "Balance = Total Sales − Down Payment − Prv. Coll. − This Month।", "যাঁর বাকি শূন্য, তাঁর সারি মোটা অক্ষরে দেখায়; নিচে Grand Total।"] },
+      { "heading": "প্রিন্ট", "steps": ["Rows-এ প্রতি পাতায় কত সারি (ফাঁকা রাখলে সব এক পাতায়) ও Font-এ অক্ষরের মাপ দিয়ে Print চাপুন।", "কাগজের উপরে কোম্পানির নাম ও ঠিকানা, বাঁয়ে সমিতির নাম ও কোড, ডানে মাস (Opening/Closing), Report Date (সমিতির আদায়ের দিন) ও Print time থাকে।"] },
+      { "heading": "সতর্কতা", "warning": "যাঁর মাসের শুরুতেই কিছু বাকি নেই, তিনি শিটে আসেন না। সারি না এলে Print বন্ধ থাকে; শাখা, সমিতি ও মাস ঠিক আছে কি না দেখুন।" }
     ]
   },
   "somity-monthly-report": {

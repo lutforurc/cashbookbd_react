@@ -103,10 +103,11 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                 </div>
               </div>
 
-              <table className="w-full table-fixed border-collapse" style={{ fontSize: fs }}>
+              {/* Auto layout: each column takes what its figures need, and Area the rest. */}
+              <table className="w-full border-collapse" style={{ fontSize: fs }}>
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={styles.centerHeader}>Sl. No.</th>
+                    <th style={{ ...styles.centerHeader, width: '1%' }}>#</th>
                     <th style={styles.leftHeader}>Area</th>
                     <th style={styles.centerHeader}>Pay Member</th>
                     <th style={styles.centerHeader}>GT Member</th>
@@ -185,12 +186,12 @@ const baseHeader: React.CSSProperties = {
 };
 
 const styles: Record<string, React.CSSProperties> = {
-  centerHeader: { ...baseHeader, textAlign: 'center' },
+  centerHeader: { ...baseHeader, textAlign: 'center', whiteSpace: 'nowrap' },
   leftHeader: { ...baseHeader, textAlign: 'left' },
-  rightHeader: { ...baseHeader, textAlign: 'right' },
-  centerCell: { ...baseCell, textAlign: 'center' },
+  rightHeader: { ...baseHeader, textAlign: 'right', whiteSpace: 'nowrap' },
+  centerCell: { ...baseCell, textAlign: 'center', whiteSpace: 'nowrap' },
   leftCell: { ...baseCell, textAlign: 'left' },
-  rightCell: { ...baseCell, textAlign: 'right' },
+  rightCell: { ...baseCell, textAlign: 'right', whiteSpace: 'nowrap' },
   emptyCell: { ...baseCell, padding: 18, textAlign: 'center' },
   footerLabel: { ...baseCell, fontWeight: 700, textAlign: 'right' },
   footerAmount: { ...baseCell, fontWeight: 700, textAlign: 'right' },

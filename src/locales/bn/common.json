@@ -5313,6 +5313,37 @@
     "required": "প্রয়োজনীয় তথ্য দিন।",
     "rights": "সর্বস্বত্ব সংরক্ষিত।"
   },
+  "connectedMember": {
+    "title": "মোট কালেকশন ও বেতন হিসাব"
+  },
+  "collectionSheet": {
+    "title": "কালেকশন শিট",
+    "branch": "শাখা নির্বাচন করুন",
+    "somity": "সমিতি নির্বাচন করুন",
+    "selectSomity": "সমিতি নির্বাচন করুন",
+    "noSomity": "এই শাখায় কোনো সমিতি নেই",
+    "month": "মাস",
+    "status": "অবস্থা",
+    "opening": "ওপেনিং",
+    "closing": "ক্লোজিং",
+    "apply": "প্রয়োগ করুন",
+    "reset": "রিসেট",
+    "print": "প্রিন্ট",
+    "memberDetails": "সদস্যের বিবরণ",
+    "totalSales": "মোট বিক্রি",
+    "downPayment": "ডাউন পেমেন্ট",
+    "prevColl": "পূর্বের আদায়",
+    "installment": "কিস্তি",
+    "thisMonth": "এই মাসে",
+    "balance": "বাকি",
+    "grandTotal": "সর্বমোট",
+    "noData": "কোনো তথ্য পাওয়া যায়নি",
+    "pickAll": "শাখা, সমিতি ও মাস নির্বাচন করুন।",
+    "loadFailed": "কালেকশন শিটের তথ্য আনা যায়নি।",
+    "sheetTitle": "মাসিক কালেকশন শিট",
+    "reportDate": "রিপোর্টের তারিখ",
+    "printTime": "প্রিন্টের সময়"
+  },
   "googleSignIn": {
     "or": "অথবা এভাবে চালিয়ে যান",
     "google": "Google",

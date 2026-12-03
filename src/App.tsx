@@ -1457,9 +1457,6 @@ function App() {
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['ageing.report.view']} loading={permissionsLoading} />}>
                 <Route path={routes.ageing_report} element={<AgeingReport />} />
               </Route>
-              <Route element={<RequirePermission permissions={userPermissions} anyOf={['connected.member.view']} loading={permissionsLoading} />}>
-                <Route path={routes.connected_member} element={<ConnectedMember user={me} />} />
-              </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['group.report']} loading={permissionsLoading} />}>
                 <Route path={routes.group_report} element={<GroupPurchaseSales user={me} />} />
               </Route>
@@ -1525,6 +1522,9 @@ function App() {
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['collection.sheet']} loading={permissionsLoading} />}>
                 <Route path={routes.somity_collection_sheet} element={<CollectionSheet user={me} />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['connected.member.view']} loading={permissionsLoading} />}>
+                <Route path={routes.connected_member} element={<ConnectedMember user={me} />} />
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['monthly.report']} loading={permissionsLoading} />}>
                 <Route path={routes.somity_monthly_report} element={<MonthlyReport user={me} />} />
