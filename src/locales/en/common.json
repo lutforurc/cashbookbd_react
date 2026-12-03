@@ -5311,7 +5311,8 @@
     "rights": "All rights reserved."
   },
   "googleSignIn": {
-    "or": "or",
+    "or": "or continue with",
+    "google": "Google",
     "failed": "Could not sign in with Google. Please try again.",
     "passwordPrompt": "An account with {{email}} already exists. Enter that account's password once to continue with Google.",
     "passwordPlaceholder": "Account password",

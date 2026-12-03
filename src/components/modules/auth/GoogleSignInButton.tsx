@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiLogIn, FiMonitor, FiX } from 'react-icons/fi';
+import { FcGoogle } from 'react-icons/fc';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import ROUTES from '../../services/appRoutes';
@@ -237,7 +238,19 @@ const GoogleSignInButton: React.FC = () => {
 
       {view === 'button' && (
         <div className={`w-full ${busy !== '' ? 'pointer-events-none opacity-60' : ''}`} aria-busy={busy !== ''}>
-          <div ref={buttonRef} className="flex justify-center" />
+          {/* What is seen is our own pill; what is pressed is Google's button,
+              laid over it and made invisible. Google only signs a press on a
+              button it drew itself, and that one cannot be restyled. */}
+          <div className="group relative overflow-hidden rounded-full">
+            <div
+              aria-hidden="true"
+              className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] py-2.5 text-sm font-semibold text-[rgb(var(--c-text))] transition-colors group-hover:bg-[rgb(var(--c-page))]"
+            >
+              <FcGoogle className="h-5 w-5" />
+              {t('googleSignIn.google')}
+            </div>
+            <div ref={buttonRef} className="absolute inset-0 flex scale-x-150 scale-y-125 justify-center opacity-0" />
+          </div>
         </div>
       )}
 
