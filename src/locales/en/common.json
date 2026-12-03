@@ -5253,6 +5253,25 @@
       "noScheme": "No scheme yet"
     }
   },
+  "googleSignIn": {
+    "or": "or",
+    "failed": "Could not sign in with Google. Please try again.",
+    "passwordPrompt": "An account with {{email}} already exists. Enter that account's password once to continue with Google.",
+    "passwordPlaceholder": "Account password",
+    "passwordRequired": "Enter the password.",
+    "continue": "Continue",
+    "checking": "Checking...",
+    "cancel": "Cancel",
+    "forgotPassword": "Forgot password?",
+    "deviceTitle": "Device limit reached",
+    "devicePlanAllows": "Devices allowed per user on your plan: {{count}}.",
+    "unknownDevice": "Unknown device",
+    "lastUsed": "Last used {{when}}",
+    "neverUsed": "Never used",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "deviceHint": "Sign out of one device to continue, or upgrade your plan for more devices."
+  },
   "mobileSignup": {
     "title": "Create your account",
     "subtitle": "Enter your mobile number and choose a password. We will send a 6-digit code to the number.",
@@ -5280,6 +5299,11 @@
     "invalidPassword": "The password needs at least 8 characters.",
     "setPasswordTitle": "Set a Password",
     "setPasswordText": "You sign in with a mobile code and have no password yet. Choose one to sign in with a password too."
+  },
+  "onboardingMobile": {
+    "title": "Verify your mobile number",
+    "subtitle": "Add your mobile number. We send one code to confirm it.",
+    "verified": "Mobile number verified."
   },
   "onboarding": {
     "title": "Set up your business",

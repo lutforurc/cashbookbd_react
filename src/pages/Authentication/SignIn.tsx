@@ -15,6 +15,7 @@ import { FIELD_BASE, FIELD_LABEL } from '../../theme/fieldStyles';
 import ToggleSwitch from '../../components/utils/fields/ToggleSwitch';
 import { Input } from '../../components/utils/fields/FormControls';
 import DemoLoginAccounts from './DemoLoginAccounts';
+import GoogleSignInButton from '../../components/modules/auth/GoogleSignInButton';
 
 /**
  * Forgot password and Register: the quiet way out of this screen, so they are
@@ -380,6 +381,8 @@ const SignIn: React.FC = () => {
                       className="w-full"
                     />
                   </div>
+
+                    <GoogleSignInButton />
 
                     {shouldShowCompanyRegistration && (
                       <div>

@@ -147,8 +147,13 @@ export const API_REGISTER_VERIFY_OTP_URL = `${API_BASE_URL}/register/verify-otp`
 // "Continue with mobile": sign-up and sign-in by a code sent to a number.
 export const API_AUTH_OTP_REQUEST_URL = `${API_BASE_URL}/auth/otp/request`;
 export const API_AUTH_OTP_VERIFY_URL = `${API_BASE_URL}/auth/otp/verify`;
+// "Continue with Google": the client id (null = not offered here), and the sign-in.
+export const API_AUTH_GOOGLE_CONFIG_URL = `${API_BASE_URL}/auth/google/config`;
+export const API_AUTH_GOOGLE_URL = `${API_BASE_URL}/auth/google`;
 // The one form an account without a company may send.
 export const API_ONBOARDING_BUSINESS_URL = `${API_BASE_URL}/onboarding/business`;
+export const API_ONBOARDING_MOBILE_REQUEST_OTP_URL = `${API_BASE_URL}/onboarding/mobile/request-otp`;
+export const API_ONBOARDING_MOBILE_VERIFY_OTP_URL = `${API_BASE_URL}/onboarding/mobile/verify-otp`;
 export const API_SUBSCRIPTION_PLANS_URL = `${API_BASE_URL}/subscription/plans`;
 export const API_SUBSCRIPTION_CURRENT_URL = `${API_BASE_URL}/subscription/current`;
 export const API_SUBSCRIPTION_PAYMENT_HISTORY_URL = `${API_BASE_URL}/subscription/payments`;

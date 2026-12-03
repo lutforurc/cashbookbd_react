@@ -396,6 +396,25 @@ CompanyProvisioner::provision(User $user, array $business, ?int $planId): array
   - এই কারণে ওপরের ৩, ৪.৩, ৫-এর "OTP দিয়ে লগইন" অংশগুলো আর প্রযোজ্য নয়।
   - পরীক্ষা: `nibirnirmandb`-তে ১০টা ধাপ পাস, পুরো দৌড়ে মোট ১টা SMS (ইউজার
     `01712001001`, কোম্পানি "Test Password Traders"); Chrome-এ ১৪টা ধাপ পাস।
+- ধাপ ৭ শেষ, G১ ও G২ একসাথে (কমিট হয়নি) — **আসল Google দিয়ে এখনো দেখা হয়নি, Client ID নেই।**
+  - API: `GET auth/google/config` (Client ID বা null), `POST auth/google`
+    `{id_token, password?, release_token_id?}`। ক্রম ৪.৪-এর মতোই: `user_identities` →
+    যাচাই করা ইমেইল → যাচাই না করা ইমেইল (10047, একবার পাসওয়ার্ড; ভুল হলে 10048) → নতুন
+    অ্যাকাউন্ট (সুইচ চালু থাকলে; নইলে 10049)। টোকেন যাচাই না হলে 10050।
+  - **টোকেন যাচাই:** ১২.২-এর `firebase/php-jwt` নেওয়া হয়নি — Google-এর `tokeninfo`
+    ঠিকানায় একটা কল (`aud`, `iss`, মেয়াদ, `email_verified` মেলানো হয়)। নতুন লাইব্রেরি
+    লাগে না; প্রতি Google লগইনে একটা বাড়তি নেটওয়ার্ক কল।
+  - **Client ID কোথায়:** প্ল্যাটফর্ম ব্রাঞ্চের meta `google_client_id` (`self_signup_enabled`-এর
+    পাশে)। খালি থাকলে বোতাম আসে না, তাই অন্য ইনস্টলে কিছুই বদলায় না। **দুটো meta-ই এখনো
+    হাতে বসাতে হয় — সেটিংস স্ক্রিনে ঘর নেই।**
+  - স্ক্রিন: `GoogleSignInButton` (লগইন আর `/register`-এ; পাসওয়ার্ডের ধাপ ও ডিভাইস
+    তালিকাসহ), `OnboardingMobileStep` (Google দিয়ে আসা মানুষের নম্বর যাচাই — রেজিস্ট্রেশনের
+    সেই একটা SMS; সিদ্ধান্ত ১২-র সাথে মেলে)।
+  - বাদ: "আপনার অ্যাকাউন্টে Google যুক্ত হয়েছে" নোটিফিকেশন (৪.৪-এর ২ নম্বর)।
+  - পরীক্ষা: `nibirnirmandb`-তে ২০টা API ধাপ পাস, Google-এর উত্তর নকল (ইউজার ৪৮-এ Google
+    যুক্ত; নতুন ইউজার `google-01@`/`google-02@example.test`; meta `google_client_id` =
+    `test-client.apps.googleusercontent.com` রেখে দেওয়া)। Chrome-এ নকল Google ও নকল API
+    দিয়ে ৮টা ধাপ পাস।
 
 ## ১০. পরীক্ষা
 

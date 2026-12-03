@@ -16,9 +16,10 @@ import { Button, ButtonLoading } from '../UiElements/CustomButtons';
 import HelmetTitle from '../../components/utils/others/HelmetTitle';
 import { FIELD_BASE } from '../../theme/fieldStyles';
 import { Input } from '../../components/utils/fields/FormControls';
+import GoogleSignInButton from '../../components/modules/auth/GoogleSignInButton';
 
 // 01XXXXXXXXX, 8801XXXXXXXXX or 1XXXXXXXXX, once everything but digits is gone.
-const BD_MOBILE = /^(01\d{9}|8801\d{9}|1\d{9})$/;
+export const BD_MOBILE = /^(01\d{9}|8801\d{9}|1\d{9})$/;
 
 /**
  * What /register shows where self sign-up is on: number + password, one code
@@ -187,6 +188,7 @@ const MobileSignup: React.FC<{ planId?: number | null }> = ({
                 className="whitespace-nowrap text-center mr-0 p-2 w-full mt-5 flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-60"
                 icon={<FiSend className="text-lg mr-2" />}
               />
+              <GoogleSignInButton />
             </form>
           ) : (
             <>

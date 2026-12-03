@@ -18,6 +18,7 @@ import { Input, Select } from '../../components/utils/fields/FormControls';
 import { displayName } from '../../i18n/displayName';
 import { getCurrentLanguage } from '../../i18n/currentLanguage';
 import { getToken, logout, needsBusiness } from '../../features/authReducer';
+import OnboardingMobileStep from './OnboardingMobileStep';
 
 const LABEL = 'mb-2 block text-sm font-medium text-[rgb(var(--c-text))]';
 const MUTED = 'text-sm text-[rgb(var(--c-text))]/60';
@@ -38,6 +39,8 @@ const OnboardingBusiness: React.FC = () => {
   const [signupOpen, setSignupOpen] = useState<boolean | null>(null);
   const [form, setForm] = useState({ user_name: '', company_name: '', business_type_id: '', address: '' });
   const [submitting, setSubmitting] = useState(false);
+  // Set by the mobile step; `me` in the store is not re-read for this.
+  const [verifiedPhone, setVerifiedPhone] = useState('');
 
   React.useEffect(() => {
     let alive = true;
@@ -73,7 +76,10 @@ const OnboardingBusiness: React.FC = () => {
 
   // Somebody who signed up with a mobile number has the number standing in as
   // their name, so that counts as no name at all.
-  const needsName = !me.name || String(me.name).trim() === '' || me.name === me.phone;
+  // Empty for somebody who came in through Google sign-in: the API refuses
+  // the business form (10043) until a number is on the account.
+  const phone = me.phone || verifiedPhone;
+  const needsName = !me.name || String(me.name).trim() === '' || me.name === phone;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -156,12 +162,16 @@ const OnboardingBusiness: React.FC = () => {
         ) : (
           <>
             <div className="mb-6 text-center">
-              <HelmetTitle title={t('onboarding.title')} />
-              <p className="mt-1 text-sm text-[rgb(var(--c-text))]/70">{t('onboarding.subtitle')}</p>
-              <p className={`mt-1 ${MUTED}`}>{t('onboarding.signedInAs', { who: me.phone || me.email })}</p>
+              <HelmetTitle title={t(phone ? 'onboarding.title' : 'onboardingMobile.title')} />
+              <p className="mt-1 text-sm text-[rgb(var(--c-text))]/70">
+                {t(phone ? 'onboarding.subtitle' : 'onboardingMobile.subtitle')}
+              </p>
+              <p className={`mt-1 ${MUTED}`}>{t('onboarding.signedInAs', { who: phone || me.email })}</p>
             </div>
 
-            {signupOpen && (
+            {signupOpen && !phone && <OnboardingMobileStep onVerified={setVerifiedPhone} />}
+
+            {signupOpen && phone && (
               <form onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 gap-4">
                   {needsName && (
