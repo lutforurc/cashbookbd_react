@@ -485,7 +485,7 @@ const ChequeRegister = () => {
       </div>
 
       {form ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <DropdownCommon
               id="cheque_form_direction"
@@ -627,7 +627,7 @@ const ChequeRegister = () => {
       {/* ⚠️ SHOWN LEG BY LEG BEFORE IT IS WRITTEN. This is the one act on this
           screen that touches the books. */}
       {bouncing ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="text-sm font-medium text-black dark:text-white">
               Returned unpaid — cheque {bouncing.cheque_no}, {money(bouncing.amount)}
@@ -694,7 +694,7 @@ const ChequeRegister = () => {
           </div>
 
           {legs.length ? (
-            <div className="mt-3 rounded border border-stroke p-3 text-sm dark:border-strokedark">
+            <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
               <div className="mb-2 text-xs text-gray-500 dark:text-gray-400">
                 The receipt turned around, leg for leg — whatever heads it used.
               </div>
@@ -702,7 +702,7 @@ const ChequeRegister = () => {
               {legs.map((leg: any, index: number) => (
                 <div
                   key={`${leg.coa4_id}-${index}`}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {leg.head ?? leg.coa4_id}{' '}

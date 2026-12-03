@@ -314,7 +314,7 @@ export default function BulkImageUpload(user: any): JSX.Element {
                 <p className="mt-2 text-sm">{file.name}</p>
 
                 <Button
-                  className="mt-2 text-red-500 text-3xl absolute top-2 right-4 bg-gray-100 border border-gray-300"
+                  className="mt-2 text-red-500 text-3xl absolute top-2 right-4 bg-[rgb(var(--c-page))] border border-[rgb(var(--c-border))]"
                   onClick={() => handleRemoveFile(index)}
                   type="button"
                 >

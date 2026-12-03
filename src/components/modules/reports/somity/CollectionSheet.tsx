@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { buttonClass as themeButtonClass } from '../../../../theme/buttonStyles';
+import { TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { FiCheckSquare, FiPrinter, FiRefreshCcw } from 'react-icons/fi';
@@ -258,7 +260,7 @@ const CollectionSheet = (user: any) => {
   const labelClass = 'mb-1 block text-sm font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]';
   // Height comes from the shared one, as everywhere else.
   const controlClass = 'w-full rounded-none border! border-slate-300! bg-white! px-3 text-sm font-semibold text-slate-900! outline-none focus:border-slate-500! dark:border-[rgb(var(--c-form-strokedark))]! dark:bg-[rgb(var(--c-form-input))]! dark:text-[rgb(var(--c-text))]! dark:focus:border-[rgb(var(--c-gray-600))]!';
-  const buttonClass = 'inline-flex items-center justify-center gap-2 rounded-none bg-slate-800 px-6 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[rgb(var(--c-form-strokedark))] dark:hover:bg-[rgb(var(--c-gray-600))]';
+  const buttonClass = themeButtonClass('default', 'gap-2 rounded-none px-6 text-sm');
   const somitySelectStyles: StylesConfig<SomityOption, false> = {
     control: (provided, state) => ({
       ...provided,
@@ -341,7 +343,7 @@ const CollectionSheet = (user: any) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 p-3 text-slate-900 dark:bg-[rgb(var(--c-gray-900))] dark:text-[rgb(var(--c-text))]">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] p-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title="Collection Sheet" />
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
@@ -460,9 +462,9 @@ const CollectionSheet = (user: any) => {
 
       <div className="overflow-x-auto">
         {loading ? <Loader /> : null}
-        <table className="w-full min-w-[980px] table-fixed border-collapse bg-white text-sm text-slate-900 dark:bg-[rgb(var(--c-boxdark))] dark:text-[rgb(var(--c-bodydark1))]">
+        <table className={`w-full min-w-[980px] table-fixed border-collapse ${TABLE_BODY} text-sm text-slate-900 dark:text-[rgb(var(--c-bodydark1))]`}>
           <thead>
-            <tr className="bg-slate-300 text-xs font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+            <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <th className="w-20 px-3 py-4 text-center">SL. NO</th>
               <th className="px-3 py-4 text-left">MEMBER DETAILS</th>
               <th className="w-36 px-3 py-4 text-right">TOTAL SALES</th>
@@ -473,7 +475,7 @@ const CollectionSheet = (user: any) => {
               <th className="w-36 px-3 py-4 text-right">BALANCE</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-[rgb(var(--c-strokedark))]">
+          <tbody className="divide-y divide-[rgb(var(--c-border))]">
             {rows.length > 0 ? (
               rows.map((row, index) => {
                 const balance =
@@ -485,7 +487,7 @@ const CollectionSheet = (user: any) => {
                 const guardianName = guardianNameOf(row);
 
                 return (
-                  <tr key={`${row.idfr_code ?? index}-${index}`} className={balance === 0 ? 'bg-slate-50 font-semibold dark:bg-[rgb(var(--c-strokedark))]' : 'bg-white dark:bg-[rgb(var(--c-boxdark))]'}>
+                  <tr key={`${row.idfr_code ?? index}-${index}`} className={balance === 0 ? 'bg-slate-50 font-semibold dark:bg-[rgb(var(--c-strokedark))]' : TABLE_BODY}>
                     <td className="px-3 py-4 text-center align-middle">{index + 1}</td>
                     <td className="px-3 py-4">
                       {banglaName ? <div className={banglaTextClass(banglaName)}>{withCode(banglaName, row.idfr_code)}</div> : null}
@@ -514,7 +516,7 @@ const CollectionSheet = (user: any) => {
               </tr>
             )}
             {rows.length > 0 ? (
-              <tr className="bg-slate-300 font-bold text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tr className={TABLE_FOOT}>
                 <td colSpan={2} className="px-3 py-3 text-right">Grand Total</td>
                 <td className="px-3 py-3 text-right">{thousandSeparator(totals.sales)}</td>
                 <td className="px-3 py-3 text-right">{thousandSeparator(totals.downPayment)}</td>

@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` applies in dark mode, and inside a dark zone on a light page (the
+   new design's navy bar and menu) -- but not in a panel that has stepped back
+   out of the zone. See theme/tokens.css, `.dark-zone` and `.zone-reset`. */
+@custom-variant dark (&:is(.dark *, .dark-zone *:not(.zone-reset, .zone-reset *)));
 
 /* Bangla script only: Latin text keeps Satoshi. */
 @font-face {
@@ -36,6 +39,9 @@
   --color-bodydark1: rgb(var(--c-bodydark1));
   --color-bodydark2: rgb(var(--c-bodydark2));
   --color-primary: rgb(var(--c-primary));
+  --color-button: rgb(var(--c-button));
+  --color-button-hover: rgb(var(--c-button-hover));
+  --color-focus: rgb(var(--c-focus));
   --color-secondary: rgb(var(--c-secondary));
   --color-stroke: rgb(var(--c-stroke));
   --color-graydark: rgb(var(--c-graydark));
@@ -1115,33 +1121,53 @@ input[type='number'] {
 
 
 
-.threes {
-  @apply flex items-center justify-between w-12 h-6 mx-auto;
+/* ---------------------------------------------------------------------------
+   The loader: the CashBookBD mark in motion (common/Loader/LogoLoader.tsx).
+
+   The mark is a ring of eight places round an empty centre -- seven ledger
+   cells and a coin. The coin is the only thing that travels: clockwise, one
+   place every 200ms. The cell ahead of it shrinks away where it stands and
+   grows back once the coin has passed, so nothing ever slides against the
+   coin. Each place runs the same keyframes, delayed by its turn (set inline).
+
+   The same motion as the mobile app's ui/components/AppLoader.kt and its
+   start-up splash. Change one and change the others.
+   ------------------------------------------------------------------------ */
+.logo-loader-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-loader-cell 1.6s linear infinite;
 }
-.threes.primary .three {
-  @apply bg-[rgb(var(--c-meta-10))]! my-2;
+.logo-loader-coin {
+  fill: rgb(var(--c-brand-coin));
+  animation: logo-loader-coin 1.6s linear infinite;
 }
-.threes .three {
-  @apply inline-flex w-3 h-3 rounded-full bg-white;
-  -webkit-animation: three 1.5s infinite ease-in-out both;
-  animation: three 1.5s infinite ease-in-out both;
+@keyframes logo-loader-cell {
+  0% { transform: scale(1); }
+  6.25%, 18.75% { transform: scale(0); }
+  25%, 100% { transform: scale(1); }
 }
-.threes .three-1 {
-  -webkit-animation-delay: -320ms;
-  animation-delay: -320ms;
+@keyframes logo-loader-coin {
+  0%, 100% { transform: translate(40px, 20px); }
+  12.5% { transform: translate(40px, 40px); }
+  25% { transform: translate(20px, 40px); }
+  37.5% { transform: translate(0, 40px); }
+  50% { transform: translate(0, 20px); }
+  62.5% { transform: translate(0, 0); }
+  75% { transform: translate(20px, 0); }
+  87.5% { transform: translate(40px, 0); }
 }
-.threes .three-2 {
-  -webkit-animation-delay: -160ms;
-  animation-delay: -160ms;
-}
-@keyframes three {
-  0%,
-  80%,
-  100% {
-    transform: scale(0);
+/* Someone who asked for less motion gets the mark standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader-cell,
+  .logo-loader-coin {
+    animation: none;
   }
-  40% {
-    transform: scale(1);
+  .logo-loader-coin {
+    transform: translate(40px, 20px);
+  }
+  .logo-loader-cell-home {
+    display: none;
   }
 }
 .otp-wrap input[type="text"]{
@@ -1149,35 +1175,6 @@ input[type='number'] {
 }
 
 
-.threes {
-  @apply flex items-center justify-between w-12 h-6 mx-auto;
-}
-.threes.primary .three {
-  @apply bg-[rgb(var(--c-meta-10))]! my-2;
-}
-.threes .three {
-  @apply inline-flex w-3 h-3 rounded-full bg-white;
-  -webkit-animation: three 1.5s infinite ease-in-out both;
-  animation: three 1.5s infinite ease-in-out both;
-}
-.threes .three-1 {
-  -webkit-animation-delay: -320ms;
-  animation-delay: -320ms;
-}
-.threes .three-2 {
-  -webkit-animation-delay: -160ms;
-  animation-delay: -160ms;
-}
-@keyframes three {
-  0%,
-  80%,
-  100% {
-    transform: scale(0);
-  }
-  40% {
-    transform: scale(1);
-  }
-}
 
 /* ---------------------------------------------------------------------------
    Rich text editor

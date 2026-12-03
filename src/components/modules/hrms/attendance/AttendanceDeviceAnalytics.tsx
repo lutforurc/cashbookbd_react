@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { buttonClass, rowActionClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import ApexChart from 'react-apexcharts';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +24,7 @@ import { API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL } from '../../../services/apiR
 import Loader from '../../../../common/Loader';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { getApexTheme } from '../../dashboard/chartTheme';
-import { chartSeries, useIsDark } from '../../../../theme/themeColors';
+import { chartSeries, useIsDark, useThemeTokens } from '../../../../theme/themeColors';
 
 /**
  * Attendance Devices → Analytics: the state of every terminal of a branch on one
@@ -54,6 +56,7 @@ const skewText = (m: number | null, t: any) => {
 const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Props) => {
   const { t } = useTranslation();
   const isDark = useIsDark();
+  const ink = useThemeTokens(['success', 'warning', 'danger', 'surface', 'text', 'text-muted']);
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [showAbsent, setShowAbsent] = useState(false);
@@ -131,7 +134,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
     },
     markers: { size: 3.5, strokeWidth: 0, hover: { size: 6 } },
     dataLabels: { enabled: false },
-    grid: { ...theme.grid, borderColor: isDark ? 'rgba(148,163,184,0.15)' : 'rgba(100,116,139,0.15)' },
+    grid: theme.grid,
     yaxis: { ...theme.yaxis, min: 0, forceNiceScale: true, labels: { ...(theme as any).yaxis?.labels, formatter: (v: number) => String(Math.round(v)) } },
     tooltip: { ...theme.tooltip, shared: true, intersect: false, y: { formatter: (v: number) => String(v) } },
     xaxis: {
@@ -160,9 +163,9 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
     ...theme,
     chart: { ...theme.chart, type: 'donut' },
     labels: [t('attendanceDevice.an_done'), t('attendanceDevice.an_pending'), t('attendanceDevice.an_failed')],
-    colors: ['#10b981', '#f59e0b', '#ef4444'],
+    colors: [ink.success, ink.warning, ink.danger],
     fill: { type: 'solid', opacity: 1 },
-    stroke: { show: true, width: 3, colors: [isDark ? '#24303f' : '#ffffff'] },
+    stroke: { show: true, width: 3, colors: [ink.surface] },
     states: { hover: { filter: { type: 'darken', value: 0.9 } } },
     dataLabels: { enabled: false },
     plotOptions: {
@@ -172,14 +175,14 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
           size: '62%',
           labels: {
             show: true,
-            name: { show: true, fontSize: '13px', color: isDark ? '#94a3b8' : '#64748b', offsetY: 18 },
-            value: { show: true, fontSize: '26px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b', offsetY: -12 },
+            name: { show: true, fontSize: '13px', color: ink['text-muted'], offsetY: 18 },
+            value: { show: true, fontSize: '26px', fontWeight: 700, color: ink.text, offsetY: -12 },
             total: {
               show: true,
               showAlways: true,
               label: t('attendanceDevice.an_total'),
               fontSize: '13px',
-              color: isDark ? '#94a3b8' : '#64748b',
+              color: ink['text-muted'],
               formatter: (w: any) => String(w.globals.seriesTotals.reduce((a: number, b: number) => a + b, 0)),
             },
           },
@@ -227,7 +230,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
         <Button
           type="button"
           onClick={load}
-          className="inline-flex items-center justify-center bg-slate-700 px-4 text-sm font-medium text-white hover:bg-slate-600"
+          className={buttonClass('default', 'px-4 text-sm')}
         >
           <FiRefreshCcw className="mr-2" /> {t('attendanceDevice.refresh')}
         </Button>
@@ -276,7 +279,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
                       <button
                         type="button"
                         onClick={() => (item.deviceId ? onOpenDevice(item.deviceId) : onGoDevices())}
-                        className="rounded bg-primary px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
+                        className={rowActionClass('primary', 'rounded')}
                       >
                         {item.deviceId ? t('attendanceDevice.an_open') : t('attendanceDevice.bulkTitle')}
                       </button>
@@ -290,7 +293,7 @@ const AttendanceDeviceAnalytics = ({ branchId, onOpenDevice, onGoDevices }: Prop
           {/* Per device */}
           <div className="mb-3 overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             <table className="w-full min-w-[980px] text-sm">
-              <thead className="bg-slate-100 text-left text-xs uppercase text-slate-600 dark:bg-slate-700/50 dark:text-slate-300">
+              <thead className={`${TABLE_HEAD} text-left text-xs uppercase`}>
                 <tr>
                   <th className="px-3 py-2">{t('attendanceDevice.an_device')}</th>
                   <th className="px-3 py-2">{t('attendanceDevice.an_lastContact')}</th>

@@ -240,10 +240,10 @@ const DropdownNotification = () => {
         </Button>
 
         {dropdownOpen ? (
-          <div className="absolute -right-20 mt-2.5 flex w-80 flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-96">
+          <div className="zone-reset absolute -right-20 mt-2.5 flex w-80 flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-96">
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <div>
-                <h5 className="text-sm font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <h5 className="text-sm font-bold text-[rgb(var(--c-text))]">
                   Notification Center
                 </h5>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -279,7 +279,7 @@ const DropdownNotification = () => {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-3">
-                            <span className="truncate text-sm font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                            <span className="truncate text-sm font-bold text-[rgb(var(--c-text))]">
                               {item.title}
                             </span>
                             {item.count ? (

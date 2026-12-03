@@ -1159,7 +1159,7 @@ const FolioScreen = () => {
     return (
       <div>
         <HelmetTitle title="Folio" />
-        <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           That bill could not be opened.
         </p>
       </div>
@@ -1179,7 +1179,7 @@ const FolioScreen = () => {
       </button>
 
       {folio.awaiting_settlement ? (
-        <p className="mb-3 rounded border border-stroke bg-gray-2 p-2.5 text-xs dark:border-strokedark dark:bg-meta-4">
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] bg-gray-2 p-2.5 text-xs dark:bg-meta-4">
           This bill reaches the accounts when it is settled, or at check-out if the guest leaves
           owing.
         </p>
@@ -1224,7 +1224,7 @@ const FolioScreen = () => {
         </p>
       ) : null}
 
-      <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <div className="text-lg font-semibold text-black dark:text-white">
@@ -1669,7 +1669,7 @@ const FolioScreen = () => {
       ) : null}
 
       {moving ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Move this bill
           </div>
@@ -1759,7 +1759,7 @@ const FolioScreen = () => {
           </div>
 
           {bill?.history?.length ? (
-            <div className="mt-3 border-t border-stroke pt-2 text-xs dark:border-strokedark">
+            <div className="mt-3 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
               <div className="mb-1 font-medium text-black dark:text-white">Where it has been</div>
               {bill.history.map((row: any) => (
                 <div key={row.id} className="text-gray-600 dark:text-gray-300">
@@ -1776,7 +1776,7 @@ const FolioScreen = () => {
       ) : null}
 
       {naming !== null ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Name on the bill
           </div>
@@ -1828,7 +1828,7 @@ const FolioScreen = () => {
       ) : null}
 
       {charge ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">A charge</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon
@@ -1910,7 +1910,7 @@ const FolioScreen = () => {
       ) : null}
 
       {writeOff ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Write off what is owing
           </div>
@@ -1959,7 +1959,7 @@ const FolioScreen = () => {
       ) : null}
 
       {discount ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Discount on this bill
           </div>
@@ -2038,7 +2038,7 @@ const FolioScreen = () => {
             const row = 'flex justify-between gap-6 py-0.5';
 
             return (
-              <div className="mt-3 max-w-md rounded border border-stroke bg-gray-50 p-3 text-sm dark:border-strokedark dark:bg-white/5">
+              <div className="mt-3 max-w-md rounded border border-[rgb(var(--c-border))] bg-gray-50 p-3 text-sm dark:bg-white/5">
                 <div className={row}>
                   <span>{t('uiLabel.Bill before discount (VAT incl.)')}</span>
                   <span>{money(gross)}</span>
@@ -2055,7 +2055,7 @@ const FolioScreen = () => {
                   </span>
                   <span>− {money(off)}</span>
                 </div>
-                <div className={`${row} border-t border-stroke font-semibold text-black dark:border-strokedark dark:text-white`}>
+                <div className={`${row} border-t border-[rgb(var(--c-border))] font-semibold text-black dark:text-white`}>
                   <span>{t('uiLabel.Bill after discount')}</span>
                   <span>{money(net)}</span>
                 </div>
@@ -2070,7 +2070,7 @@ const FolioScreen = () => {
                   </div>
                 ) : null}
                 <div
-                  className={`${row} border-t border-stroke font-semibold dark:border-strokedark ${
+                  className={`${row} border-t border-[rgb(var(--c-border))] font-semibold ${
                     left < 0 ? 'text-danger dark:text-red-400' : 'text-black dark:text-white'
                   }`}
                 >
@@ -2128,7 +2128,7 @@ const FolioScreen = () => {
       ) : null}
 
       {payment ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">Money</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon

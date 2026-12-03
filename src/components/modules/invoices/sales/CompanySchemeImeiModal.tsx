@@ -1,3 +1,4 @@
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import { FiAlertCircle, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
@@ -24,7 +25,7 @@ const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinu
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
           <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">IMEI Already Sold</h3>
@@ -53,7 +54,8 @@ const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinu
           <Button
             type="button"
             onClick={onCancel}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            variant="outline"
+            className="rounded-sm px-4 py-2 text-sm font-medium"
           >
             Cancel
           </Button>

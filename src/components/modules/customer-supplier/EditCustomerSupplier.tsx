@@ -978,7 +978,7 @@ const EditCustomerSupplier = () => {
                 </h3>
               )}
 
-              <div className={showDetailsTabs ? 'border border-t-0 border-gray-200 p-3 dark:border-gray-700' : ''}>
+              <div className={showDetailsTabs ? 'border border-t-0 border-[rgb(var(--c-border))] p-3' : ''}>
               {activeDetailsTab === 'guarantor' && guarantorEnabled && (
               <FieldArray name="guarantors">
                 {({ push, remove }) => (

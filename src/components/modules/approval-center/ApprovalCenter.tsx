@@ -361,10 +361,10 @@ const ApprovalCenter = ({ user }: any) => {
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='attendance'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+            <Button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='attendance'?'bg-primary text-white':'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]'}`}>
               Attendance ({data?.counts?.attendance || 0})
             </Button>
-            <Button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='voucher'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
+            <Button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='voucher'?'bg-primary text-white':'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]'}`}>
               Vouchers ({data?.counts?.voucher || 0})
             </Button>
             <Button
@@ -488,7 +488,7 @@ const ApprovalCenter = ({ user }: any) => {
         onConfirm={runAction}
         confirmLabel="Confirm"
         cancelLabel="Cancel"
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
     </div>

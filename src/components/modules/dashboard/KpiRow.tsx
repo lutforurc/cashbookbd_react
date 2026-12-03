@@ -183,7 +183,7 @@ const KpiTile: React.FC<{
         : FaArrowDown;
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300 dark:bg-gray-800 dark:ring-gray-700">
+    <div className="flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))] transition hover:shadow-md hover:ring-slate-300">
       <div className="px-3 pt-2.5">
         <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-400">
           {label}

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { FiTruck, FiX } from 'react-icons/fi';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -117,7 +118,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
         }
       }}
     >
-      <div className="w-full max-w-md overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
+      <div className={`w-full max-w-md overflow-hidden rounded-lg ${CARD} text-[rgb(var(--c-text))] shadow-2xl`}>
         <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
           Delivery Challan
         </h3>
@@ -200,7 +201,8 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
           <ButtonLoading
             onClick={onCancel}
             label="Cancel"
-            className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 dark:bg-gray-500 dark:hover:bg-gray-600"
+            variant="ghost"
+            className="whitespace-nowrap"
             icon={<FiX className="mr-2 text-lg" />}
             disabled={saving}
           />

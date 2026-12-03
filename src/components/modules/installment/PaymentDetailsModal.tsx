@@ -1,3 +1,4 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -59,7 +60,7 @@ const totalAmount = installments
 
   return (
     <div className="fixed inset-0 bg-black/30 flex justify-center items-center z-50">
-      <div className="bg-white dark:bg-gray-800 p-6 rounded shadow-md w-96 text-gray-900 dark:text-gray-100 border-2 border-gray-900 dark:border-gray-400">
+      <div className={`${SURFACE} p-6 rounded shadow-md w-96 text-gray-900 dark:text-gray-100 border-2 border-gray-900 dark:border-gray-400`}>
         <h2 className="text-lg font-bold mb-4">Installment Details</h2>
 
         <div className="mb-3">

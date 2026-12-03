@@ -51,7 +51,7 @@ export const DASHBOARD_GRID = 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,1
 export const DASHBOARD_FADE = 'transition-opacity duration-300';
 
 export const CARD =
-  'flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 transition hover:shadow-md dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700';
+  'flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] transition hover:shadow-md dark:text-[rgb(var(--c-text))]';
 
 /**
  * A card's title, and the way into the report behind it.
@@ -127,7 +127,7 @@ export const Tile = ({
     className={`flex flex-col justify-between px-4 py-3 shadow-sm ring-1 transition hover:shadow-md ${
       lead
         ? 'bg-primary/5 ring-primary/40 dark:bg-secondary/10 dark:ring-secondary/40'
-        : 'bg-white ring-slate-200 dark:bg-gray-800 dark:ring-gray-700'
+        : 'bg-[rgb(var(--c-surface))] ring-[rgb(var(--c-border))]'
     }`}
   >
     <div

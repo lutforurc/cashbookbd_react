@@ -225,7 +225,7 @@ const GodownStockReport = ({ user }: any) => {
               <th className="w-[150px] px-3 py-3 text-right font-semibold">Stock (Qty)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700">
+          <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
             {rows.length ? (
               rows.map((row, index) => (
                 <tr

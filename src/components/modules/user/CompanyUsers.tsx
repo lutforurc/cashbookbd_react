@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -385,7 +386,7 @@ const UserList = () => {
                   className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
                 >
                   {expandingCompanyId === companyId ? (
-                    <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-500/30 border-t-blue-500" />
+                    <LogoLoader size={14} />
                   ) : isOpen ? (
                     <FiMinus className="cursor-pointer w-4 h-4" />
                   ) : (

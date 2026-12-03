@@ -243,7 +243,7 @@ const ProductInReason = () => {
         loading={removing}
         onCancel={() => setRemoveRow(null)}
         onConfirm={handleRemoveConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

@@ -242,7 +242,7 @@ const HotelSetup = ({ user }: any) => {
         // Which sentence depends on whether there is in fact anything above to
         // choose from: with the chooser hidden, "choose a property above" sends
         // the reader looking for a field that is not there.
-        <div className="rounded border border-stroke p-8 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <div className="rounded border border-[rgb(var(--c-border))] p-8 text-center text-sm text-gray-500 dark:text-gray-400">
           {choosable
             ? 'Choose a property above to set up its rooms.'
             : 'No property is available for this account to set up.'}

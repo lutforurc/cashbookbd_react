@@ -1,3 +1,4 @@
+import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import React, { useEffect } from 'react';
 import { FiCreditCard, FiGrid, FiRefreshCw, FiTrendingUp, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -133,8 +134,8 @@ const ResellerDashboard: React.FC = () => {
             perPage={10}
             noDataMessage="No client assigned yet."
             className="shadow-none"
-            theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-            tbodyClassName="dark:bg-boxdark"
+            theadClassName={TABLE_HEAD}
+            tbodyClassName={TABLE_BODY}
           />
         </section>
 
@@ -151,8 +152,8 @@ const ResellerDashboard: React.FC = () => {
             perPage={10}
             noDataMessage="No payment commission found."
             className="shadow-none"
-            theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-            tbodyClassName="dark:bg-boxdark"
+            theadClassName={TABLE_HEAD}
+            tbodyClassName={TABLE_BODY}
           />
         </section>
       </div>
@@ -170,8 +171,8 @@ const ResellerDashboard: React.FC = () => {
           perPage={10}
           noDataMessage="No reseller payment found."
           className="shadow-none"
-          theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-          tbodyClassName="dark:bg-boxdark"
+          theadClassName={TABLE_HEAD}
+          tbodyClassName={TABLE_BODY}
         />
       </section>
     </div>

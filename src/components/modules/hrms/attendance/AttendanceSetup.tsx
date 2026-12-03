@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiCreditCard, FiEdit2, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -83,8 +85,8 @@ const rosterStatuses = [
   { id: 'cancelled', name: 'Cancelled' },
 ];
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
-const iconButtonClass = 'inline-flex h-8! w-8 items-center justify-center rounded-none bg-slate-700 text-white hover:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
+const iconButtonClass = `${ICON_BUTTON} h-8!`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -498,7 +500,7 @@ const AttendanceSetup = ({ user }: any) => {
       {attendance.loading && <Loader />}
 
       <div className="flex flex-col md:flex-row md:gap-4">
-        <div className="flex flex-row flex-wrap gap-1 self-start rounded border border-[rgb(var(--c-border))] bg-slate-50 p-2 shadow-sm md:w-56 md:shrink-0 md:flex-col md:flex-nowrap dark:bg-boxdark">
+        <div className={`flex flex-row flex-wrap gap-1 self-start rounded ${CARD} p-2 shadow-sm md:w-56 md:shrink-0 md:flex-col md:flex-nowrap`}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;

@@ -192,7 +192,7 @@ const AddCoaL3 = () => {
     <div>
       <HelmetTitle title={isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'} />
 
-      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] p-4 shadow-sm dark:bg-gray-800">
+      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <h1 className="mb-4 text-sm font-medium text-gray-700 dark:text-gray-100">
           {isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'}
         </h1>

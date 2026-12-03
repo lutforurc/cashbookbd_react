@@ -1,10 +1,12 @@
+import { rowActionClass } from '../../../../theme/buttonStyles';
+import { TABLE_HEAD, TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { FiCheckCircle, FiCornerUpLeft, FiFileText, FiHome, FiKey, FiRefreshCw, FiRotateCcw } from 'react-icons/fi';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
-import { FIELD_LABEL, FIELD_PADDING, FIELD_SELECT } from '../../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_PADDING, FIELD_SELECT, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import { Select } from '../../../utils/fields/FormControls';
@@ -432,7 +434,7 @@ const UnitHandover = () => {
           <div className="mt-4 overflow-x-auto rounded-lg border border-[rgb(var(--c-border))]">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-gray-50 text-left text-gray-600 dark:bg-white/5 dark:text-gray-300">
+                <tr className={`${TABLE_HEAD} text-left`}>
                   <th className="p-2 text-center font-medium">{t('handover.slNo')}</th>
                   <th className="p-2 font-medium">{t('handover.unit')}</th>
                   <th className="p-2 font-medium">{t('handover.customer')}</th>
@@ -495,7 +497,7 @@ const UnitHandover = () => {
                               onClick={() => handOver(row)}
                               disabled={busy === `h${row.unit_id}`}
                               title={t('handover.onDate', { date: dmy(iso(date)) || '-' })}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:opacity-50"
+                              className={rowActionClass('default', 'gap-1.5 whitespace-nowrap rounded-md')}
                             >
                               <FiKey />
                               {t('handover.handOver')}
@@ -506,7 +508,7 @@ const UnitHandover = () => {
                               type="button"
                               onClick={() => openLetter(row)}
                               disabled={busy === `p${row.unit_id}`}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-300 hover:bg-indigo-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 disabled:opacity-50 dark:text-indigo-200 dark:ring-indigo-400/40 dark:hover:bg-indigo-500/10"
+                              className={rowActionClass('outline', 'gap-1.5 whitespace-nowrap rounded-md')}
                             >
                               <FiFileText />
                               {t('handover.letter')}
@@ -519,7 +521,7 @@ const UnitHandover = () => {
                                 setReason('');
                                 setReversing(row);
                               }}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-rose-700 ring-1 ring-inset ring-rose-300 hover:bg-rose-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:text-rose-200 dark:ring-rose-400/40 dark:hover:bg-rose-500/10"
+                              className={rowActionClass('danger', 'gap-1.5 whitespace-nowrap rounded-md')}
                             >
                               <FiCornerUpLeft />
                               {t('handover.reverse')}
@@ -535,11 +537,7 @@ const UnitHandover = () => {
                                 })
                               }
                               disabled={busy === `l${row.unit_id}`}
-                              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium ring-1 ring-inset focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:opacity-50 ${
-                                row.is_landowner_share
-                                  ? 'text-gray-600 ring-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:ring-white/20 dark:hover:bg-white/5'
-                                  : 'text-violet-700 ring-violet-300 hover:bg-violet-50 dark:text-violet-200 dark:ring-violet-400/40 dark:hover:bg-violet-500/10'
-                              }`}
+                              className={rowActionClass('outline', 'gap-1.5 whitespace-nowrap rounded-md')}
                             >
                               <FiHome />
                               {row.is_landowner_share ? t('handover.unmarkLandowner') : t('handover.markLandowner')}
@@ -552,7 +550,7 @@ const UnitHandover = () => {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-[rgb(var(--c-border))] bg-gray-50 font-semibold dark:bg-white/5">
+                <tr className={`border-t-2 border-[rgb(var(--c-border))] ${TABLE_FOOT}`}>
                   <td className="p-2" colSpan={3}>{t('handover.total')}</td>
                   <td className="p-2 text-right tabular-nums">{money(sum((row) => row.sale_total))}</td>
                   <td className="p-2 text-right tabular-nums text-emerald-700 dark:text-emerald-300">{money(sum((row) => row.received))}</td>
@@ -574,7 +572,7 @@ const UnitHandover = () => {
             disabled={!trueUp || Math.abs(Number(trueUp?.net || 0)) < 0.01}
             onCancel={() => setTrueUp(null)}
             onConfirm={confirmTrueUp}
-            className="bg-indigo-600! text-white! hover:bg-indigo-700! dark:bg-indigo-500! dark:hover:bg-indigo-600!"
+            className="bg-button hover:bg-button-hover"
             message={
               trueUp ? (
                 <div className="space-y-3 text-left text-sm">
@@ -619,7 +617,7 @@ const UnitHandover = () => {
             confirmLabel={t('handover.handOver')}
             cancelLabel={t('handover.cancel')}
             loading={Boolean(owing) && busy === `h${owing?.unit_id}`}
-            className="bg-indigo-600! text-white! hover:bg-indigo-700! dark:bg-indigo-500! dark:hover:bg-indigo-600!"
+            className="bg-button hover:bg-button-hover"
             onCancel={() => setOwing(null)}
             onConfirm={confirmOwing}
             message={owing ? t('handover.dueWarning', { due: money(owing.due) }) : ''}
@@ -631,7 +629,7 @@ const UnitHandover = () => {
             confirmLabel={t('handover.reverse')}
             cancelLabel={t('handover.cancel')}
             loading={busy === 'r'}
-            className="bg-rose-600! text-white! hover:bg-rose-700! dark:bg-rose-500! dark:hover:bg-rose-600!"
+            className="bg-danger hover:bg-danger/90"
             onCancel={() => setReversing(null)}
             onConfirm={confirmReverse}
             message={
@@ -655,7 +653,7 @@ const UnitHandover = () => {
                     onChange={(e) => setReason(e.target.value)}
                     rows={3}
                     maxLength={191}
-                    className="w-full rounded-md border border-rose-300 bg-transparent p-2 text-sm outline-none focus:border-rose-300 focus:outline-none focus:ring-0 dark:border-rose-400/60 dark:focus:border-rose-400/60"
+                    className={`${FIELD_TEXTAREA} w-full p-2 text-sm`}
                   />
                 </div>
               ) : (

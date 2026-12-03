@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -472,7 +473,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
           type="button"
           title={`Remove ${row.employee_name} from this sheet`}
           onClick={() => updateDraft(row.employee_id, { removed: true })}
-          className="text-red-600 hover:text-red-800"
+          className={iconButtonQuiet('danger')}
         >
           <FiTrash2 className="block h-4 w-4" />
         </button>
@@ -609,7 +610,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
         loading={saveLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleGenerate}
-        className="bg-blue-400 hover:bg-blue-500"
+        className="bg-primary hover:bg-primary/90"
       />
     </div>
   );

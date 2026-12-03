@@ -1,3 +1,5 @@
+import { CARD, TABLE_FOOT } from '../../../theme/surfaceStyles';
+import { FIELD_SELECT } from '../../../theme/fieldStyles';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
@@ -329,7 +331,7 @@ const OrdersUndelivery: React.FC = () => {
     <div>
       <HelmetTitle title={'Pending Deliveries Report'} />
 
-      <div className="mb-3 rounded-sm border border-[rgb(var(--c-border))] bg-white p-3 dark:bg-slate-800">
+      <div className={`mb-3 rounded-sm ${CARD} p-3`}>
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -348,7 +350,7 @@ const OrdersUndelivery: React.FC = () => {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as '1' | '2')}
-              className="h-9 w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm dark:bg-slate-900"
+              className={`${FIELD_SELECT} w-full px-2 text-sm`}
             >
               <option value="1">Active</option>
               <option value="2">Inactive</option>
@@ -611,7 +613,7 @@ const OrdersUndelivery: React.FC = () => {
 
           {groups.length > 0 ? (
             <tfoot>
-              <tr className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+              <tr className={TABLE_FOOT}>
                 <td colSpan={4} className={`${cell} text-right font-bold`}>
                   In Total
                 </td>

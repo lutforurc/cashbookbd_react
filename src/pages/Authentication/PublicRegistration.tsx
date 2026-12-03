@@ -264,7 +264,7 @@ const PublicRegistration: React.FC = () => {
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Company Name *
                 </label>
                 <Input
@@ -278,7 +278,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               {/* <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Branch Name *
                 </label>
                 <Input
@@ -292,7 +292,7 @@ const PublicRegistration: React.FC = () => {
               </div> */}
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   User Name *
                 </label>
                 
@@ -307,7 +307,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Contact Person *
                 </label>
                 <Input
@@ -321,7 +321,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Mobile *
                 </label>
                 <Input
@@ -335,7 +335,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Email *
                 </label>
                 <Input
@@ -349,7 +349,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div className="">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Address *
                 </label>
                 <Input
@@ -368,7 +368,7 @@ const PublicRegistration: React.FC = () => {
                   Optional: left blank, the API writes the same default it
                   always wrote. */}
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Business Type
                 </label>
                 {/* Horizontal padding only. FIELD_SELECT already carries the
@@ -391,7 +391,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Password (Min 8 Characters) *
                 </label>
                 <div className="relative">
@@ -415,7 +415,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Confirm Password *
                 </label>
                 <div className="relative">
@@ -440,7 +440,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               {/* <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Notes
                 </label>
                 <Textarea

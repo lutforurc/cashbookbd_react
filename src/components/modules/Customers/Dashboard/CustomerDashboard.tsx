@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 // src/components/CustomerDashboard.tsx
 
 import React, { useState, useEffect } from 'react';
@@ -347,7 +348,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 onClick={() => setColorMode(isDark ? 'light' : 'dark')}
                 title="Toggle theme"
                 aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="flex w-9 items-center justify-center rounded-full border border-[rgb(var(--c-border))] text-gray-600 transition-colors hover:bg-gray-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-strokedark"
+                className={`${ICON_BUTTON_QUIET} w-9 rounded-full border border-[rgb(var(--c-border))]`}
               >
                 {isDark ? <FaSun /> : <FaMoon />}
               </Button>

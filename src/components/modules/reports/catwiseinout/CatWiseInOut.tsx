@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
@@ -356,12 +357,12 @@ const CatWiseInOut = (user: any) => {
           {useFilterMenuEnabled ? (
             <div className="ml-auto flex items-end gap-2">
               {selectedCategoryName ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedCategoryName}>{selectedCategoryName}</span>
                 </div>
               ) : null}
               {reportType ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedReportTypeName}>{selectedReportTypeName}</span>
                 </div>
               ) : null}

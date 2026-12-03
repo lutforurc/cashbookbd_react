@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
@@ -626,7 +627,7 @@ const GeneralBusinessSalesReturn = () => {
           </thead>
           <tbody>
             {formData.products.map((row, index) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                   {index + 1}
                 </td>
@@ -645,7 +646,7 @@ const GeneralBusinessSalesReturn = () => {
                   {thousandSeparator(row.price * row.qty)}
                 </td>
                 <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
-                  <Button onClick={() => handleDelete(row.id)} className="text-red-500 text-center text-xl">
+                  <Button onClick={() => handleDelete(row.id)} className="text-danger text-center text-xl">
                     <FiTrash2 className="cursor-pointer text-center" />
                   </Button>
                   <Button onClick={() => editProductItem(row.id)} className="text-green-500 text-center text-xl ml-4">
@@ -666,7 +667,7 @@ const GeneralBusinessSalesReturn = () => {
         </table>
       </div>
       {savedVoucher ? (
-        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
           <VoucherAudit
             variant="footer"
             createdBy={createdByOf(savedVoucher)}

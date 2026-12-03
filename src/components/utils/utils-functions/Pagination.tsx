@@ -68,7 +68,8 @@ const Pagination: React.FC<PaginationProps> = ({
         typeof page === 'number' ? (
           <Button
             key={index}
-            className={`px-3 py-1 rounded-xs text-white ${currentPage === page ? 'bg-blue-500' : 'bg-gray-700 hover:bg-blue-500 '}`}
+            variant={currentPage === page ? 'primary' : 'outline'}
+            className="px-3 py-1 rounded-xs"
             onClick={() => handlePageChange(page)}
           >
             {page}

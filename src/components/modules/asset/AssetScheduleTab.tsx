@@ -248,7 +248,7 @@ const AssetScheduleTab = ({
       />
 
       {total && schedule?.rows?.length ? (
-        <div className="mt-3 rounded border border-stroke p-3 text-sm dark:border-strokedark">
+        <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-4">
             <div className="flex justify-between">
               <span className="text-gray-500 dark:text-gray-400">Cost at {to}</span>

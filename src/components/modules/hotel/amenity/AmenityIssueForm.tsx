@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -9,7 +10,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import { FIELD_LABEL } from '../../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 
 import httpService from '../../../services/httpService';
 import {
@@ -334,7 +335,7 @@ const AmenityIssueForm = () => {
         />
       </div>
 
-      <p className="mb-3 rounded border border-stroke bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:bg-meta-4/40 dark:text-gray-300">
+      <p className="mb-3 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
         {isIssue ? (
           <>
             Nothing leaves the store until you press <strong>Save</strong>. Quantities loaded from
@@ -410,7 +411,7 @@ const AmenityIssueForm = () => {
 
       {/* ⚠️ It fills the form in; it issues nothing. */}
       {isIssue ? (
-        <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-4">
             <InputDatePicker
               id="dueFrom"
@@ -462,7 +463,7 @@ const AmenityIssueForm = () => {
         </div>
       ) : null}
 
-      <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-12">
           <div className="md:col-span-6">
             <label htmlFor="stockItem" className={`${FIELD_LABEL} text-left text-sm`}>
@@ -504,7 +505,7 @@ const AmenityIssueForm = () => {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-stroke text-left dark:border-strokedark">
+                <tr className="border-b border-[rgb(var(--c-border))] text-left">
                   <th className="py-1 pr-2">Item</th>
                   <th className="py-1 pr-2 text-right">On hand</th>
                   <th className="py-1 pr-2 text-right">{isAdjust ? 'Counted' : 'Quantity'}</th>
@@ -518,7 +519,7 @@ const AmenityIssueForm = () => {
                   const diff = Math.round((Number(row.quantity) - book) * 1000) / 1000;
 
                   return (
-                    <tr key={row.key} className="border-b border-stroke dark:border-strokedark">
+                    <tr key={row.key} className="border-b border-[rgb(var(--c-border))]">
                       <td className="py-1 pr-2">{row.itemName}</td>
                       <td className="py-1 pr-2 text-right tabular-nums text-gray-500 dark:text-gray-400">
                         {book} {row.unit}
@@ -536,7 +537,7 @@ const AmenityIssueForm = () => {
                               ),
                             )
                           }
-                          className="w-24 rounded border border-stroke bg-transparent px-2 py-1 text-right dark:border-strokedark"
+                          className={fieldClass('sm', `w-24 text-right ${FIELD_TRANSPARENT}`)}
                         />
                         <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">{row.unit}</span>
                       </td>
@@ -553,7 +554,7 @@ const AmenityIssueForm = () => {
                       <td className="py-1 text-center">
                         <button
                           type="button"
-                          className="text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                          className={iconButtonQuiet('danger')}
                           onClick={() => setLines((prev) => prev.filter((i) => i.key !== row.key))}
                           title="Take this line off"
                         >

@@ -277,6 +277,7 @@ import { hasMenuPermission } from './hasMenuPermission';
 import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
 import { Button } from '../../pages/UiElements/CustomButtons';
+import { useVarIsDark } from '../../theme/design';
 
 /**
  * The glyph each menu carries, declared once.
@@ -412,6 +413,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
     settings?.data?.env,
   );
   const [logoFailed, setLogoFailed] = useState(false);
+  // The menu is deep navy in the new design and white in the classic one; its
+  // labels follow the colour actually in force (see theme/design.ts).
+  const zone = useVarIsDark('--c-sidebar') ? ' dark-zone' : '';
   const showCompanyName = !companyLogo || logoFailed;
   // Stand-in mark for tenants with no logo: initials of the first two words,
   // so the name never sits against the sidebar edge on its own.
@@ -614,8 +618,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
       ref={sidebar}
       className={
         isTopbar
-          ? 'topbar-menu sticky top-0 isolate z-9998 w-full border-b border-stroke bg-[rgb(var(--c-sidebar))] dark:border-strokedark'
-          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-screen flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`
+          ? 'topbar-menu sticky top-0 isolate z-9998 w-full border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))]' + zone
+          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-screen flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}${zone}`
       }
     >
       {!isTopbar ? (
@@ -655,7 +659,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   />
                 </>
               )}
-              <span className="block truncate text-lg font-bold leading-tight text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <span className="block truncate text-lg font-bold leading-tight text-[rgb(var(--c-text))]">
                 {companyName}
               </span>
             </span>
@@ -745,7 +749,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             {entry.title}
                           </span>
                         ) : null}
-                        <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                        <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                       </li>
                     ) : null,
                   )
@@ -792,11 +796,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                         <li style={subSlot('dashboard', 'dashboard')}>
@@ -879,11 +883,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'cash.received.create') && showSeparateReceived && (
@@ -1110,11 +1114,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'purchase.create') && (
@@ -1305,11 +1309,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {tabsFor(BT_TRANSFER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
@@ -1402,11 +1406,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {tabsFor(REPORT_CASH_BANK_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
@@ -1513,11 +1517,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {tabsFor(FIN_PROFIT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
@@ -1623,11 +1627,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -1717,11 +1721,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'product.tracking.settings.view') && (
@@ -1806,11 +1810,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'company.scheme.view') && (
@@ -2060,10 +2064,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           {/* Reports: a heading (it takes the first report's slot and sits just above it), then one link per report. */}
                           {hasPermission(permissions, 'import.report') && (
                             <li style={{ ...subSlot('import', 'import_report_register'), gridColumn: '1 / -1' }} className="mt-2 flex items-center gap-2">
-                              <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                              <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                 {ml("Reports")}
                               </span>
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           )}
                           {hasPermission(permissions, 'import.report') && (
@@ -2187,11 +2191,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'requisition.view') && (
@@ -2277,11 +2281,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2390,11 +2394,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2469,11 +2473,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2612,11 +2616,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2701,11 +2705,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2780,11 +2784,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2942,11 +2946,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -3020,11 +3024,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'employee.view') && (
@@ -3168,11 +3172,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {tabsFor(PARTY_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
@@ -3247,11 +3251,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'analytics.comparison') && (

@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -363,14 +365,14 @@ const AppVersions = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('appVersion.searchPh')}
-                className="h-8 w-full rounded-md border border-[rgb(var(--c-border))] bg-transparent pl-8 pr-2 text-sm outline-none focus:border-primary"
+                className={fieldClass(undefined, 'w-full pl-8 pr-2 text-sm')}
               />
             </div>
             {!form && <ButtonLoading label={t('appVersion.newVersion')} icon={<FiPlus className="mr-1" />} onClick={() => setForm({ ...emptyForm })} />}
             <button
               type="button"
               onClick={load}
-              className="flex h-8 w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:border-primary hover:text-primary dark:text-slate-300"
+              className={buttonClass('outline', 'h-8! w-8 shrink-0')}
               aria-label={t('appVersion.refresh')}
               title={t('appVersion.refresh')}
             >
@@ -389,7 +391,7 @@ const AppVersions = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-sm">
-            <thead className="bg-slate-100 text-xs font-bold uppercase text-slate-600 dark:bg-meta-4 dark:text-slate-200">
+            <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <tr>
                 <th className="w-20 px-4 py-3 text-center">{label('slNo')}</th>
                 <th className="px-4 py-3 text-left">{label('versionCode')}</th>
@@ -435,7 +437,7 @@ const AppVersions = () => {
                         }}
                         title={t('appVersion.edit')}
                         aria-label={t('appVersion.edit')}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300"
+                        className={iconButtonQuiet('success')}
                       >
                         <FiEdit2 />
                       </button>

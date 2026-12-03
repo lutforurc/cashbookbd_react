@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
@@ -18,7 +19,7 @@ import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { excelFileSlug, exportExcel } from '../../../utils/utils-functions/exportExcel';
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
 const statusOptions = [
   { id: '', name: 'All Status' },

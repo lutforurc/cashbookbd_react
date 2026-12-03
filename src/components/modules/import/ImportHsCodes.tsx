@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -237,7 +238,7 @@ const ImportHsCodes = () => {
         <section className="mb-3 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">{t('importFile.pasteTitle')}</h3>
-            <button type="button" onClick={() => setPasting(false)} className="rounded p-1.5 transition hover:bg-[rgb(var(--c-page))]" aria-label={t('importFile.close')} title={t('importFile.close')}>
+            <button type="button" onClick={() => setPasting(false)} className={`${ICON_BUTTON_QUIET} rounded`} aria-label={t('importFile.close')} title={t('importFile.close')}>
               <FiX />
             </button>
           </div>
@@ -302,7 +303,7 @@ const ImportHsCodes = () => {
                       type="button"
                       disabled={!!busy}
                       onClick={() => remove(row)}
-                      className="rounded p-1.5 text-[rgb(var(--c-danger))] transition hover:bg-[rgb(var(--c-page))] disabled:opacity-50"
+                      className={iconButtonQuiet('danger', 'rounded')}
                       aria-label={t('importFile.removeRow')}
                       title={t('importFile.removeRow')}
                     >

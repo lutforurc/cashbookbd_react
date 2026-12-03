@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -135,7 +136,7 @@ const HrmDesignations = () => {
             onClick={() => navigate(`${ROUTES.hrms_designation_edit_base}/${row.id}`)}
             title="Edit"
             aria-label="Edit"
-            className="inline-flex items-center justify-center rounded p-1 text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            className={iconButtonQuiet('edit', 'rounded')}
           >
             <FiEdit2 className="text-xl" />
           </button>

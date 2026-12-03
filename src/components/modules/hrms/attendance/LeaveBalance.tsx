@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiRefreshCcw, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
@@ -17,7 +18,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
 /**
  * Leave Balance: per employee per leave type, the year's quota, the paid days
@@ -116,7 +117,7 @@ const LeaveBalance = ({ user }: any) => {
                 type="button"
                 title={t('leaveBalance.allEmployees')}
                 onClick={() => setFilters((prev: any) => ({ ...prev, employee_id: '', employee_name: '' }))}
-                className="inline-flex items-center justify-center rounded-none bg-slate-700 px-2 text-white hover:bg-slate-600"
+                className={buttonClass('default', 'px-2')}
               >
                 <FiX />
               </Button>

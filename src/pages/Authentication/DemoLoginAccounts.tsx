@@ -93,7 +93,7 @@ const DemoLoginAccounts: React.FC<DemoLoginAccountsProps> = ({ onUseLogin }) => 
 
   return (
     <div className="mt-6 rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default sm:p-6">
-      <h3 className="text-sm font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+      <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">
         Demo Login Accounts
       </h3>
       <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
@@ -103,7 +103,7 @@ const DemoLoginAccounts: React.FC<DemoLoginAccountsProps> = ({ onUseLogin }) => 
       {/* The card is narrow, so the grid scrolls sideways rather than crushing
           its columns on a phone. */}
       <div className="mt-3 overflow-x-auto">
-        <table className="min-w-full text-left text-xs text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] sm:text-sm">
+        <table className="min-w-full text-left text-xs text-[rgb(var(--c-text))] sm:text-sm">
           <thead className="bg-[rgb(var(--c-table-head))] text-[11px] uppercase sm:text-xs">
             <tr>
               <th className={`whitespace-nowrap text-center font-semibold ${cell}`}>Sl. No.</th>

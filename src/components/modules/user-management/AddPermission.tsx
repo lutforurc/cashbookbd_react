@@ -1,3 +1,4 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -251,12 +252,12 @@ const AddPermission: React.FC = () => {
                     placeholder: () => `text-gray-400 dark:text-gray-500 text-sm`,
                     input: () => `text-gray-900 dark:text-[rgb(var(--c-text))] text-sm`,
                     menu: () =>
-                      `rounded-xs! border border-gray-300 bg-white dark:bg-boxdark dark:border-gray-600 z-20`,
+                      `rounded-xs! border border-gray-300 ${SURFACE} dark:border-gray-600 z-20`,
                     option: (state) =>
                       `cursor-pointer text-sm ${
                         state.isFocused
                           ? "bg-gray-100 dark:bg-gray-700"
-                          : "bg-white dark:bg-boxdark"
+                          : SURFACE
                       } ${state.data.value === NEW_GROUP ? "font-medium text-primary" : ""}`,
                     singleValue: () => `text-gray-900 dark:text-[rgb(var(--c-text))] text-sm`,
                   }}

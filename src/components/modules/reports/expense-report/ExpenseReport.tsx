@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD, SURFACE, TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -614,12 +616,12 @@ const ExpenseReport = (user: any) => {
     if (Number(row.key) !== Number(expandedL3Id)) return null;
 
     return (
-      <div className="border-t border-[rgb(var(--c-border))] bg-slate-50 px-4 py-4 dark:bg-slate-900/30">
+      <div className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h4 className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
             {row.name} — Level 4 Details
           </h4>
-          <div className="rounded-sm bg-white px-3 py-2 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+          <div className={`rounded-sm ${SURFACE} px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200`}>
             Accounts: {detailLoading ? "Loading..." : selectedDetailRows.length}
           </div>
         </div>
@@ -651,7 +653,7 @@ const ExpenseReport = (user: any) => {
                   <th className="w-32 px-3 py-3 text-right">Closing Cr</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 bg-[rgb(var(--c-table-body))] dark:divide-slate-700">
+              <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 {selectedDetailRows.map((detailRow, index) => (
                   <tr key={detailRow.key}>
                     <td className="px-3 py-2 text-center">{index + 1}</td>
@@ -665,7 +667,7 @@ const ExpenseReport = (user: any) => {
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+              <tfoot className={TABLE_FOOT}>
                 <tr>
                   <td colSpan={2} className="px-3 py-3 text-right">Total</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(selectedDetailTotals.openingDebit)}</td>
@@ -694,9 +696,7 @@ const ExpenseReport = (user: any) => {
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -708,7 +708,7 @@ const ExpenseReport = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : "w-full"
                   }
                 >
@@ -937,7 +937,7 @@ const ExpenseReport = (user: any) => {
                       {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
                     Rows: {showingDetails ? detailTableData.length : rows.length}
                   </div>
                 </div>
@@ -1022,13 +1022,13 @@ const SummaryCard = ({
 }) => {
   const toneMap: Record<string, string> = {
     emerald:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     blue:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     amber:
       "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100",
     slate:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
   };
 
   return (

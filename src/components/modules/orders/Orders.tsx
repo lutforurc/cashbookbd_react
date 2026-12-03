@@ -1,3 +1,5 @@
+import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
@@ -938,7 +940,7 @@ const Orders = () => {
                   className={`shrink-0 rounded border px-1.5 py-1 text-left shadow-sm sm:px-2 xl:min-w-[140px] xl:px-3 xl:py-2 ${
  item.highlight
  ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/70 dark:bg-amber-400/10 dark:text-amber-200'
- : 'border-[rgb(var(--c-border))] bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+ : `border-[rgb(var(--c-border))] ${SURFACE} text-slate-700 dark:text-slate-200`
  }`}
                 >
                   <div className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-wide opacity-80 sm:text-[10px] xl:text-[11px]">
@@ -1438,7 +1440,7 @@ const Orders = () => {
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
  filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-[rgb(var(--c-border))] bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'}`}
+ ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':`border-[rgb(var(--c-border))] ${SURFACE} text-slate-600 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700`}`}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -1450,7 +1452,7 @@ const Orders = () => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
@@ -1788,7 +1790,7 @@ const Orders = () => {
           }}
         >
           <div className="w-full max-w-3xl border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
-            <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-white px-4 py-3 dark:bg-slate-700">
+            <div className={`flex items-center justify-between border-b border-[rgb(var(--c-border))] ${SURFACE} px-4 py-3`}>
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                   Linked Orders
@@ -1799,7 +1801,7 @@ const Orders = () => {
               </div>
               <Button
                 type="button"
-                className="rounded-md p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-red-200 dark:text-gray-300 dark:hover:bg-red-500/10 dark:hover:text-red-400 dark:focus:ring-red-500/30"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close linked orders modal"
                 onClick={closeLinkedOrdersModal}
               >
@@ -1816,9 +1818,9 @@ const Orders = () => {
                   0)}
               </div>
 
-              <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-900">
+              <div className={`overflow-x-auto ${CARD} shadow-sm`}>
                 <table className="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                  <thead className="bg-gray-200 text-xs uppercase dark:bg-gray-700">
+                  <thead className={`${TABLE_HEAD} text-xs uppercase`}>
                     <tr>
                       <th className="px-3 py-2 text-center">Sl. No.</th>
                       <th className="px-3 py-2">Company Name</th>
@@ -1834,7 +1836,7 @@ const Orders = () => {
                       selectedLinkedOrder.linked_orders.map((item: any, index: number) => (
                         <tr
                           key={item.id ?? index}
-                          className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                          className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                         >
                           <td className="px-3 py-2 text-center">
                             {item.serial ?? index + 1}

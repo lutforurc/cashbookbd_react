@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { tabPill } from '../../../utils/others/RouteTabs';
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
@@ -379,7 +381,7 @@ const ProjectCostReport = ({ user }: any) => {
                 `${routes.real_estate_project_expense}?vr_no=${encodeURIComponent(row.vr_no)}`,
               )
             }
-            className="text-blue-600 hover:text-blue-700"
+            className={iconButtonQuiet('edit')}
           >
             <FiEdit2 className="mx-auto" />
           </Button>
@@ -509,12 +511,7 @@ const ProjectCostReport = ({ user }: any) => {
               key={s.key}
               type="button"
               onClick={() => handleSection(s.key)}
-              className={
-                'rounded-sm border px-4 py-2 text-sm font-medium transition ' +
-                (section === s.key
-                  ? 'border-blue-500 bg-blue-500 text-white'
-                  : 'border-stroke bg-white text-slate-700 hover:border-blue-400 dark:border-strokedark dark:bg-boxdark dark:text-slate-200')
-              }
+              className={tabPill(section === s.key)}
             >
               {s.title}
               {s.key === 'untagged' && rows.untagged.length > 0 ? (

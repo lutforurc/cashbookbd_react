@@ -1,3 +1,4 @@
+import { TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
@@ -31,7 +32,7 @@ import Table from '../../../utils/others/Table';
 
 const toArray = (value: any) => (Array.isArray(value) ? value : []);
 
-const cell = 'border border-stroke px-2 py-2 align-top dark:border-strokedark';
+const cell = `border ${TABLE_LINE} px-2 py-2 align-top`;
 
 /** "CODE - NAME", and only the name where the product has no code. */
 const productLabel = (row: any) => {
@@ -512,7 +513,7 @@ const CustomerSalesReport = (user: any) => {
           </tbody>
 
           {built.rows.length ? (
-            <tfoot className="bg-slate-200 font-bold text-slate-900 dark:bg-slate-900/70 dark:text-slate-100">
+            <tfoot className={TABLE_FOOT}>
               <tr>
                 <td colSpan={5} className={`${cell} text-right`}>Grand Total</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(built.totalQuantity)}</td>

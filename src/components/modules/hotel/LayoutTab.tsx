@@ -195,7 +195,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
     // A sentence, not an empty grid. An empty grid reads as a hotel with
     // nothing in it rather than as a property nobody has described yet.
     return (
-      <div className="rounded border border-stroke p-8 text-center dark:border-strokedark">
+      <div className="rounded border border-[rgb(var(--c-border))] p-8 text-center">
         <p className="text-sm text-gray-500 dark:text-gray-400">
           Nothing to draw yet. Add a building on the <strong>Buildings</strong> tab, then its
           floors and rooms.
@@ -251,9 +251,9 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
           looking at the rooms.
 
           Printed too -- it is the first thing a guest asks at the desk. */}
-        <div className="mb-4 rounded-md border border-stroke bg-gray-50 dark:border-strokedark dark:bg-boxdark-2">
+        <div className="mb-4 rounded-md border border-[rgb(var(--c-border))] bg-gray-50 dark:bg-boxdark-2">
           {times ? (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-stroke px-3 py-2 text-xs text-gray-500 dark:border-strokedark dark:text-gray-400">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[rgb(var(--c-border))] px-3 py-2 text-xs text-gray-500 dark:text-gray-400">
               <span className="flex items-center gap-1.5">
                 <FiLogIn size={13} className="text-emerald-500" />
                 Check in
@@ -281,7 +281,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
             {legend.map((entry) => (
               <span
                 key={entry.badge + entry.label}
-                className="flex items-center gap-2 rounded-full border border-stroke bg-white py-0.5 pl-0.5 pr-3 text-xs dark:border-strokedark dark:bg-boxdark"
+                className="flex items-center gap-2 rounded-full border border-[rgb(var(--c-border))] bg-white py-0.5 pl-0.5 pr-3 text-xs dark:bg-boxdark"
               >
                 <span
                   className={`inline-flex h-5 min-w-9 items-center justify-center whitespace-nowrap rounded-full border px-1.5 text-[0.625rem] font-bold leading-none ${entry.className}`}
@@ -317,7 +317,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
         ) : (
           // Reachable only with the switch on: a property whose every room is
           // retired. An empty grid here would read as a hotel with no rooms.
-          <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+          <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
             Nothing on this property is in use. Untick <strong>Hide inactive</strong> to see the{' '}
             {inactiveCount} {inactiveCount === 1 ? 'room' : 'rooms'} that are switched off.
           </p>

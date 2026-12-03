@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -532,7 +533,7 @@ const StockBalance = () => {
       </div>
 
       {ledger ? (
-        <div className="mt-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-semibold text-black dark:text-white">
@@ -547,7 +548,7 @@ const StockBalance = () => {
               type="button"
               aria-label="Close the ledger"
               onClick={() => setLedger(null)}
-              className="text-gray-500 hover:text-black dark:hover:text-white"
+              className={ICON_BUTTON_QUIET}
             >
               <FiX size={18} />
             </button>

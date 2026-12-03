@@ -263,7 +263,7 @@ const HousekeepingBoard = () => {
           <Button
             type="button"
             onClick={load}
-            className="rounded border border-stroke px-3 dark:border-strokedark"
+            className="rounded border border-[rgb(var(--c-border))] px-3"
             title="Read the board again"
           >
             <FiRefreshCw size={14} />
@@ -274,13 +274,13 @@ const HousekeepingBoard = () => {
       {blocks.map((block) => (
         <div
           key={String(block.id)}
-          className="mb-4 rounded border border-stroke dark:border-strokedark"
+          className="mb-4 rounded border border-[rgb(var(--c-border))]"
         >
           {/* The block named the way the layout grid names it -- full name,
               code beside it -- and under it how many rooms are on show, so a
               filtered board says "3 rooms" rather than leaving somebody to
               count the cards. */}
-          <div className="border-b border-stroke px-3 py-2 dark:border-strokedark">
+          <div className="border-b border-[rgb(var(--c-border))] px-3 py-2">
             <div className="flex items-baseline gap-2">
               <span className="font-semibold text-black dark:text-white">{block.name}</span>
               {block.code ? <span className="text-xs text-gray-400">{block.code}</span> : null}
@@ -370,7 +370,7 @@ const HousekeepingBoard = () => {
       ))}
 
       {!rooms.length ? (
-        <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           {filter
             ? 'No rooms in that state.'
             : 'No rooms on this property yet. Set them up on the Hotel Setup screen first.'}
@@ -429,14 +429,14 @@ const HousekeepingBoard = () => {
         title={`${history?.room ?? 'Room'} — what has happened to it`}
         confirmLabel="Close"
         showCancelButton={false}
-        className="bg-slate-500 hover:bg-slate-600"
+        className="bg-button hover:bg-button-hover"
         onCancel={() => setHistory(null)}
         onConfirm={() => setHistory(null)}
         message={
           <span className="block max-h-80 overflow-y-auto text-left text-xs">
             {history?.rows?.length ? (
               history.rows.map((row: any, index: number) => (
-                <span key={index} className="block border-b border-stroke py-1 dark:border-strokedark">
+                <span key={index} className="block border-b border-[rgb(var(--c-border))] py-1">
                   <span className="text-gray-500 dark:text-gray-400">{row.at}</span>{' '}
                   <strong className="text-black dark:text-white">
                     {String(row.to).replace('_', ' ')}

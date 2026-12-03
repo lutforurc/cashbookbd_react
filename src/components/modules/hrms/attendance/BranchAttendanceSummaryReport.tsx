@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -26,7 +27,7 @@ const monthNames = [
   'December',
 ];
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 const numberValue = (value: any) => Number(value || 0);
 const summaryNumber = (value: any) => {
   const numericValue = numberValue(value);

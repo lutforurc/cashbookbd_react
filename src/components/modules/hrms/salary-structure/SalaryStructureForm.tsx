@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiArrowDown, FiArrowUp, FiHome, FiPlus, FiSave, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -369,7 +370,7 @@ const SalaryStructureForm = () => {
                         type="button"
                         onClick={() => addLine(component)}
                         title={`Add ${component.name}`}
-                        className="shrink-0 rounded-sm p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/20"
+                        className={iconButtonQuiet('edit', 'rounded-sm')}
                       >
                         <FiPlus />
                       </button>
@@ -451,7 +452,7 @@ const SalaryStructureForm = () => {
                               onClick={() => moveLine(index, -1)}
                               disabled={index === 0}
                               title="Move up"
-                              className="rounded-sm p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-700"
+                              className={`${ICON_BUTTON_QUIET} rounded-sm`}
                             >
                               <FiArrowUp />
                             </button>
@@ -460,7 +461,7 @@ const SalaryStructureForm = () => {
                               onClick={() => moveLine(index, 1)}
                               disabled={index === lines.length - 1}
                               title="Move down"
-                              className="rounded-sm p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-700"
+                              className={`${ICON_BUTTON_QUIET} rounded-sm`}
                             >
                               <FiArrowDown />
                             </button>
@@ -471,7 +472,7 @@ const SalaryStructureForm = () => {
                             type="button"
                             onClick={() => removeLine(line.component_id)}
                             title={`Remove ${line.name}`}
-                            className="rounded-sm p-1 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/20"
+                            className={iconButtonQuiet('danger', 'rounded-sm')}
                           >
                             <FiX />
                           </button>

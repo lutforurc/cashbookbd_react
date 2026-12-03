@@ -243,7 +243,7 @@ const ChargeTypesTab = () => {
   return (
     <div>
       {note ? (
-        <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
           {note}
         </p>
       ) : null}
@@ -257,7 +257,7 @@ const ChargeTypesTab = () => {
       </div>
 
       {form ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <InputElement
               id="charge_code"

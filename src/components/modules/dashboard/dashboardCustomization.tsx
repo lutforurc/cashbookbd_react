@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiSettings, FiX } from 'react-icons/fi';
 import { API_USER_DASHBOARD_PREFERENCES_URL } from '../../services/apiRoutes';
@@ -258,14 +259,15 @@ const DashboardCustomizeButton = ({
       <Button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex items-center gap-2 rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-primary hover:text-primary dark:bg-gray-800 dark:text-slate-100"
+        variant="outline"
+        className="inline-flex items-center gap-2 rounded-sm px-3 text-sm font-semibold shadow-sm"
       >
         <FiSettings className="text-base" />
         Customize
       </Button>
 
       {open ? (
-        <div className={`absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-white shadow-5 dark:bg-gray-800 ${panelClassName}`}>
+        <div className={`absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5 ${panelClassName}`}>
           <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
             <span className="text-sm font-bold text-slate-800 dark:text-[rgb(var(--c-text))]">
               Dashboard Widgets
@@ -273,7 +275,7 @@ const DashboardCustomizeButton = ({
             <Button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-slate-400 transition hover:text-danger"
+              className={ICON_BUTTON_QUIET}
               aria-label="Close dashboard customization"
             >
               <FiX />
@@ -333,7 +335,8 @@ const DashboardCustomizeButton = ({
                     type="button"
                     onClick={() => onMoveWidget(widget.id, 'up')}
                     disabled={index === 0}
-                    className="flex w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300"
+                    variant="outline"
+                    className="flex w-8 items-center justify-center rounded-sm disabled:opacity-40"
                     aria-label={`Move ${widget.title} up`}
                   >
                     <FiChevronUp />
@@ -342,7 +345,8 @@ const DashboardCustomizeButton = ({
                     type="button"
                     onClick={() => onMoveWidget(widget.id, 'down')}
                     disabled={index === widgets.length - 1}
-                    className="flex w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 dark:text-slate-300"
+                    variant="outline"
+                    className="flex w-8 items-center justify-center rounded-sm disabled:opacity-40"
                     aria-label={`Move ${widget.title} down`}
                   >
                     <FiChevronDown />
@@ -356,7 +360,8 @@ const DashboardCustomizeButton = ({
             <Button
               type="button"
               onClick={onReset}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-danger hover:text-danger dark:text-slate-300"
+              variant="outline"
+              className="w-full rounded-sm px-3 text-sm font-semibold"
             >
               Reset Layout
             </Button>

@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FIELD_FILE_BUTTON } from '../../../theme/fieldStyles';
 import { getVoucherForImage, uploadImage } from './imageUploadSlice';
@@ -461,12 +462,12 @@ export default function VoucherUpload(user: any): JSX.Element {
               className={`inline-flex h-full min-h-[46px] w-full items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-white transition ${
                 loading[voucherId]
                   ? 'bg-gray-400'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-primary hover:bg-primary/90'
               }`}
             >
               {loading[voucherId] ? (
                 <span className="flex items-center gap-1">
-                  <span className="animate-spin border-2 border-white border-t-transparent rounded-full h-4 w-4"></span>
+                  <LogoLoader size={16} className="text-white" />
                   Uploading...
                 </span>
               ) : hasExistingImage ? (

@@ -6,7 +6,7 @@ import UserOne from '../../images/user/user-demo.png';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../features/authReducer';
 import DarkModeSwitcher from './DarkModeSwitcher';
-import useColorMode from '../../hooks/useColorMode';
+import { useTranslation } from 'react-i18next';
 import routes from '../services/appRoutes';
 import { API_ALL_DDL_BRANCH_URL } from '../services/apiRoutes';
 import httpService from '../services/httpService';
@@ -30,7 +30,7 @@ const DropdownUser = () => {
   const settings = useSelector((s: any) => s.settings);
   const [trxDate, setTrxDate] = useState<string>('');
   const dayclose = useSelector((s: any) => s.dayclose);
-  const [colorMode] = useColorMode();
+  const { t } = useTranslation('common');
   const permissions = settings?.data?.permissions ?? [];
   const { pathname } = useLocation();
   /**
@@ -118,10 +118,10 @@ const DropdownUser = () => {
         to="#"
       >
         <span className="hidden text-right lg:block">
-          <span className="block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+          <span className="block text-sm font-medium text-[rgb(var(--c-text))]">
             {me.name}
           </span>
-          <span className="block text-xs text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Trx. Dt. {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
+          <span className="block text-xs text-[rgb(var(--c-text))]">Trx. Dt. {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
             My Tasks now lives behind a closed dropdown, and a badge nobody can
@@ -166,13 +166,13 @@ const DropdownUser = () => {
       {/* <!-- Dropdown Start --> */}
       {dropdownOpen && (
         <div
-          className={`absolute right-0 mt-4 flex w-62.5 flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default`}
+          className={`zone-reset absolute right-0 mt-4 flex w-62.5 flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default`}
         >
           <ul className="flex flex-col gap-5 border-b border-[rgb(var(--c-border))] px-6 py-7.5">
             <li>
               <Link
                 to={routes.dashboard}
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 <FiGrid size={22} />
                 Dashboard
@@ -184,7 +184,7 @@ const DropdownUser = () => {
               <Link
                 to={routes.my_tasks}
                 onClick={() => setDropdownOpen(false)}
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 {/* The same checklist-card glyph the mobile app draws for this
                     row (a page with two ticked items), in its 24px viewBox and
@@ -219,7 +219,7 @@ const DropdownUser = () => {
             <li>
               <Link
                 to="/profile"
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 <svg
                   className="fill-current"
@@ -246,27 +246,23 @@ const DropdownUser = () => {
                 <Link
                   to={routes.switch_branch}
                   onClick={() => setDropdownOpen(false)}
-                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
                 >
                   <FiGitBranch size={22} />
                   Switch Branch
                 </Link>
               </li>
             )}
+            {/* One control for the three looks: Light, Dark, Modern (theme/look.ts). */}
             <li>
-              <div className="flex items-center justify-end gap-3 rounded-sm bg-gray-50 px-3 py-2.5 text-sm font-medium dark:bg-meta-4 lg:text-base">
-                <div className="flex items-center gap-2.5">
-                  <span className="min-w-10 text-right text-xs font-medium text-[rgb(var(--c-text-muted))] dark:text-bodydark2">
-                    {colorMode === 'dark' ? 'Dark' : 'Light'}
-                  </span>
-                  <DarkModeSwitcher />
-                </div>
+              <div className="flex items-center justify-end rounded-sm bg-gray-50 px-3 py-1.5 dark:bg-meta-4">
+                <DarkModeSwitcher />
               </div>
             </li>
             <li>
               <Link
                 to="#"
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 <MdContacts size={24} />
                 My Contacts
@@ -278,7 +274,7 @@ const DropdownUser = () => {
             <li>
               <Link
                 to={routes.change_password}
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 <MdLock size={24} />
                 Change Password
@@ -287,7 +283,7 @@ const DropdownUser = () => {
             <li>
               <Link
                 to={routes.my_devices}
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 {/* The same monitor-and-phone glyph the mobile app draws for
                     this row, in its 24px viewBox and taking the row's colour. */}
@@ -315,7 +311,7 @@ const DropdownUser = () => {
               <li>
                 <Link
                   to={routes.my_subscription}
-                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
                 >
                   {/* The same Subscription glyph the mobile app draws, in its
                       own 24px viewBox and taking the row's colour, so the two
@@ -351,7 +347,7 @@ const DropdownUser = () => {
               <li>
                 <Link
                   to={routes.subscription_admin}
-                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
                 >
                   <MdHistory size={24} />
                   Subscription History
@@ -365,7 +361,7 @@ const DropdownUser = () => {
             <li>
               <Link
                 to={routes.account_deletion_request}
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
               >
                 {/* The trash glyph the mobile app shows on this row, taking the
                     row's colour. */}
@@ -386,7 +382,7 @@ const DropdownUser = () => {
               <li>
                 <Link
                   to={routes.account_deletion_admin}
-                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
                 >
                   <MdDelete size={24} />
                   Deletion Requests
@@ -397,7 +393,7 @@ const DropdownUser = () => {
               <li>
                 <Link
                   to={routes.subscription_plan_list}
-                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
                 >
                   <MdWorkspacePremium size={24} />
                   Subscription Plans
@@ -407,7 +403,7 @@ const DropdownUser = () => {
           </ul>
           <Button
             onClick={() => dispatch(logout())}
-            className="flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary lg:text-base"
+            className="flex items-center gap-3.5 px-6 py-4 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
           >
             <MdExitToApp size={24} />
             Log Out

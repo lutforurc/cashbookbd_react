@@ -130,7 +130,7 @@ const AssetCategoryForm = ({
   const pick = (field: string) => (value: string) => onChange({ ...form, [field]: value });
 
   return (
-    <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+    <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
         <InputElement
           id="asset_category_name"

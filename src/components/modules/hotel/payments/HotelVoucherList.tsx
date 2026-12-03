@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
@@ -6,7 +7,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import { FIELD_HEIGHT, FIELD_LABEL } from '../../../../theme/fieldStyles';
+import { FIELD_LABEL, fieldClass } from '../../../../theme/fieldStyles';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import httpService from '../../../services/httpService';
 import { API_HOTEL_VOUCHER_LIST_URL } from '../../../services/apiRoutes';
@@ -140,7 +141,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
           type="button"
           onClick={() => onPrint(row)}
           title={`Print ${row.vr_no}`}
-          className="inline-flex items-center rounded border border-stroke p-1.5 hover:bg-gray-100 dark:border-strokedark dark:hover:bg-meta-4"
+          className={`${ICON_BUTTON_QUIET} rounded border border-[rgb(var(--c-border))]`}
         >
           <FiPrinter size={14} />
         </button>
@@ -149,7 +150,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
   ];
 
   return (
-    <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+    <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-wrap items-end gap-3">
           <h2 className="text-base font-semibold text-black dark:text-white">{HEADING[kind]}</h2>
@@ -162,7 +163,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className={`w-full rounded border border-stroke bg-transparent px-2 dark:border-strokedark dark:bg-boxdark ${FIELD_HEIGHT}`}
+              className={fieldClass(undefined, 'w-full')}
             />
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -16,7 +17,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
-import { FIELD_HEIGHT, FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import httpService from '../../../services/httpService';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import HotelVoucherList from './HotelVoucherList';
@@ -186,7 +187,7 @@ const HotelReceivedEntry = () => {
             onClick={() => setListOpen((open) => !open)}
             label={listOpen ? 'Hide list' : 'List'}
             variant="ghost"
-            className="border border-stroke px-3 dark:border-strokedark"
+            className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiList size={16} />}
           />
           <ButtonLoading
@@ -197,7 +198,7 @@ const HotelReceivedEntry = () => {
             }
             label={lastVoucher ? `Print ${lastVoucher.vr_no}` : 'Print'}
             variant="ghost"
-            className="border border-stroke px-3 dark:border-strokedark"
+            className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiPrinter size={16} />}
           />
         </div>
@@ -212,7 +213,7 @@ const HotelReceivedEntry = () => {
       ) : null}
 
       {/* What came in, and how much -- one row per head, all on one voucher. */}
-      <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 className="text-base font-semibold text-black dark:text-white">Account Heads</h2>
           <ButtonLoading
@@ -220,7 +221,7 @@ const HotelReceivedEntry = () => {
             label="Add Row"
             variant="ghost"
             size="sm"
-            className="border border-stroke dark:border-strokedark"
+            className="border border-[rgb(var(--c-border))]"
             icon={<FiPlus size={15} />}
           />
         </div>
@@ -229,7 +230,7 @@ const HotelReceivedEntry = () => {
           {rows.map((row) => (
             <div
               key={row.id}
-              className="grid grid-cols-1 items-end gap-3 rounded border border-stroke p-2 md:grid-cols-12 dark:border-strokedark"
+              className="grid grid-cols-1 items-end gap-3 rounded border border-[rgb(var(--c-border))] p-2 md:grid-cols-12"
             >
               <div className="md:col-span-5">
                 <label htmlFor={`account-${row.id}`} className={FIELD_LABEL}>
@@ -291,7 +292,7 @@ const HotelReceivedEntry = () => {
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Where the money went. */}
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
             Received Details
           </h2>
@@ -299,7 +300,7 @@ const HotelReceivedEntry = () => {
           <div
             role="radiogroup"
             aria-label="Received into"
-            className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-stroke dark:border-strokedark"
+            className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
           >
             {[
               { value: CASH, label: 'Cash', icon: <FiDollarSign size={16} /> },
@@ -311,11 +312,7 @@ const HotelReceivedEntry = () => {
                 role="radio"
                 aria-checked={mode === item.value}
                 onClick={() => setMode(item.value)}
-                className={`${FIELD_HEIGHT} inline-flex items-center justify-center gap-2 text-sm font-medium ${
-                  mode === item.value
-                    ? 'bg-primary text-white'
-                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-meta-4'
-                }`}
+                className={buttonClass(mode === item.value ? 'primary' : 'ghost', 'gap-2 text-sm')}
               >
                 {item.icon}
                 {item.label}
@@ -355,7 +352,7 @@ const HotelReceivedEntry = () => {
         </div>
 
         {/* What it adds up to. */}
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
             Received Summary
           </h2>
@@ -381,7 +378,7 @@ const HotelReceivedEntry = () => {
             </span>
           </div>
 
-          <div className="my-1 border-t border-stroke dark:border-strokedark" />
+          <div className="my-1 border-t border-[rgb(var(--c-border))]" />
 
           {/* The two sides of the voucher. They come to the same figure by
               construction -- the debit is the sum of the rows -- and the
@@ -407,7 +404,7 @@ const HotelReceivedEntry = () => {
             </span>
           </div>
 
-          <div className="my-1 border-t border-stroke dark:border-strokedark" />
+          <div className="my-1 border-t border-[rgb(var(--c-border))]" />
 
           <div className="flex items-center justify-between py-1.5">
             <span className="text-base font-semibold text-black dark:text-white">
@@ -423,7 +420,7 @@ const HotelReceivedEntry = () => {
           onClick={reset}
           label="Reset"
           variant="ghost"
-          className="border border-stroke px-3 dark:border-strokedark"
+          className="border border-[rgb(var(--c-border))] px-3"
           icon={<FiRefreshCcw size={16} />}
         />
         <ButtonLoading

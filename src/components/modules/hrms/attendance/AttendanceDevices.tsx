@@ -1,3 +1,4 @@
+import { buttonClass, ICON_BUTTON, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FiActivity,
@@ -18,7 +19,7 @@ import {
 } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
+import { FIELD_HEIGHT, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
@@ -891,7 +892,7 @@ const AttendanceDevices = ({ user }: any) => {
             type="button"
             onClick={() => openPunches(row)}
             title="Punches and commands"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-slate-500 text-white hover:bg-slate-400"
+            className={`${ICON_BUTTON} rounded`}
           >
             <FiActivity size={14} />
           </button>
@@ -899,7 +900,7 @@ const AttendanceDevices = ({ user }: any) => {
             type="button"
             onClick={() => startEdit(row)}
             title="Edit device"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-slate-700 text-white hover:bg-slate-600"
+            className={`${ICON_BUTTON} rounded`}
           >
             <FiEdit2 size={14} />
           </button>
@@ -907,7 +908,7 @@ const AttendanceDevices = ({ user }: any) => {
             type="button"
             onClick={() => openMappings(row)}
             title="Employees on this device"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary text-white hover:opacity-90"
+            className={buttonClass('primary', 'h-8! w-8 shrink-0 rounded')}
           >
             <FiUsers size={14} />
           </button>
@@ -915,9 +916,10 @@ const AttendanceDevices = ({ user }: any) => {
             type="button"
             onClick={() => toggleStatus(row)}
             title={Number(row.status) === 1 ? 'Switch off' : 'Switch on'}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded text-white ${
-              Number(row.status) === 1 ? 'bg-danger hover:opacity-90' : 'bg-success hover:opacity-90'
-            }`}
+            className={buttonClass(
+              Number(row.status) === 1 ? 'danger' : 'success',
+              'h-8! w-8 shrink-0 rounded',
+            )}
           >
             <FiWifi size={14} />
           </button>
@@ -1093,14 +1095,14 @@ const AttendanceDevices = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => loadDevices()}
-              className="inline-flex items-center justify-center bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('default', 'px-5 text-sm')}
             >
               <FiRefreshCcw className="mr-2" /> Refresh
             </Button>
             <Button
               type="button"
               onClick={startNew}
-              className="inline-flex items-center justify-center bg-primary px-5 text-sm font-medium text-white hover:opacity-90"
+              className={buttonClass('primary', 'px-5 text-sm')}
             >
               <FiPlus className="mr-2" /> Register Device
             </Button>
@@ -1167,7 +1169,7 @@ const AttendanceDevices = ({ user }: any) => {
             <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
               {form.id ? 'Edit Device' : 'Register a Device'}
             </h3>
-            <button type="button" onClick={() => setFormOpen(false)} className="text-slate-500 hover:text-slate-700">
+            <button type="button" onClick={() => setFormOpen(false)} className={ICON_BUTTON_QUIET}>
               <FiX />
             </button>
           </div>
@@ -1263,7 +1265,7 @@ const AttendanceDevices = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="inline-flex items-center justify-center bg-slate-500 px-5 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('outline', 'px-5 text-sm')}
             >
               Cancel
             </Button>
@@ -1353,7 +1355,8 @@ const AttendanceDevices = ({ user }: any) => {
                 disabled={commandSaving === 'delete_left'}
                 label={`${t('attendanceDevice.removeLeft')} (${memberCounts.left})`}
                 icon={<FiX />}
-                className="bg-red-700 px-4 text-white hover:opacity-90"
+                variant="danger"
+                className="px-4"
               />
             </div>
           )}
@@ -1382,7 +1385,7 @@ const AttendanceDevices = ({ user }: any) => {
                       type="button"
                       onClick={() => loadDeviceUsers(mappingDevice.id)}
                       title={t('attendanceDevice.refresh')}
-                      className="inline-flex items-center justify-center bg-slate-700 px-3 text-white hover:bg-slate-600"
+                      className={buttonClass('default', 'px-3')}
                     >
                       <FiRefreshCcw />
                     </Button>
@@ -1500,7 +1503,7 @@ const AttendanceDevices = ({ user }: any) => {
                   cancelEditMapping();
                   setShowManual(false);
                 }}
-                className="inline-flex items-center justify-center bg-slate-500 px-4 text-sm font-medium text-white hover:bg-slate-600"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -1579,7 +1582,7 @@ const AttendanceDevices = ({ user }: any) => {
                     <input
                       value={rowCodes[r.pending.employee_id] ?? r.code}
                       onChange={(e) => setRowCodes((prev) => ({ ...prev, [r.pending.employee_id]: e.target.value }))}
-                      className="w-24 border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm"
+                      className={fieldClass('sm', `w-24 ${FIELD_TRANSPARENT}`)}
                       title={t('attendanceDevice.suggestedCodeTitle')}
                     />
                   ) : (
@@ -1644,8 +1647,6 @@ const AttendanceDevices = ({ user }: any) => {
                   // inline in the cell (a floating menu would be clipped by the table's scroll box).
                   const key = r.mapping ? `m${r.code}` : r.pending ? `e${r.pending.employee_id}` : `d${r.code}`;
                   const open = openRowMenu === key;
-                  const small =
-                    'inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50';
                   const primary =
                     r.status === 'removing' ? (
                       <span className="text-xs italic text-slate-500 dark:text-slate-400" title={t('attendanceDevice.removingTitle')}>
@@ -1656,7 +1657,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => queueCommand('delete_user', r.code)}
                         disabled={commandSaving === 'delete_user'}
-                        className={`${small} bg-red-700 hover:opacity-90`}
+                        className={rowActionClass('danger', 'rounded')}
                         title={t('attendanceDevice.removeLeftTitle')}
                       >
                         {t('attendanceDevice.remove')}
@@ -1666,7 +1667,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => mapRow(r.pending)}
                         disabled={commandSaving === `map_${r.pending.employee_id}`}
-                        className={`${small} bg-primary hover:opacity-90`}
+                        className={rowActionClass('primary', 'rounded')}
                         title={t('attendanceDevice.mapRowTitle')}
                       >
                         {t('attendanceDevice.useCode')}
@@ -1676,7 +1677,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => queueCommand('send_user', r.code)}
                         disabled={commandSaving === 'send_user'}
-                        className={`${small} bg-success hover:opacity-90`}
+                        className={rowActionClass('success', 'rounded')}
                         title={t('attendanceDevice.sendTitle')}
                       >
                         {t('attendanceDevice.send')}
@@ -1688,7 +1689,7 @@ const AttendanceDevices = ({ user }: any) => {
                           setMappingCode(r.code);
                           setShowManual(true);
                         }}
-                        className={`${small} bg-primary hover:opacity-90`}
+                        className={rowActionClass('primary', 'rounded')}
                         title={t('attendanceDevice.useCodeTitle')}
                       >
                         {t('attendanceDevice.useCode')}
@@ -1703,25 +1704,25 @@ const AttendanceDevices = ({ user }: any) => {
                   if (r.mapping) {
                     more.push(
                       <button key="edit" type="button" onClick={() => { startEditMapping(r.mapping); setShowManual(true); }}
-                        className={`${small} bg-slate-700 hover:bg-slate-600`} title="Correct this mapping — code or employee">Edit</button>,
+                        className={rowActionClass('default', 'rounded')} title="Correct this mapping — code or employee">Edit</button>,
                       <button key="copy" type="button" onClick={() => copyMapping(r.mapping)}
-                        className={`${small} bg-primary hover:opacity-90`} title="Copy this code and employee to the branch's other devices — each still enrols the face itself">Copy</button>,
+                        className={rowActionClass('primary', 'rounded')} title="Copy this code and employee to the branch's other devices — each still enrols the face itself">Copy</button>,
                     );
                     if (r.status === 'both') {
                       more.push(
                         <button key="resend" type="button" onClick={() => queueCommand('send_user', r.code)} disabled={commandSaving === 'send_user'}
-                          className={`${small} bg-success hover:opacity-90`} title={t('attendanceDevice.sendTitle')}>{t('attendanceDevice.sendAgain')}</button>,
+                          className={rowActionClass('success', 'rounded')} title={t('attendanceDevice.sendTitle')}>{t('attendanceDevice.sendAgain')}</button>,
                       );
                     }
                     more.push(
                       <button key="unmap" type="button" onClick={() => removeMapping(r.mapping)}
-                        className={`${small} bg-danger hover:opacity-90`} title="Remove the mapping in the software; the device keeps the face">Unmap</button>,
+                        className={rowActionClass('danger', 'rounded')} title="Remove the mapping in the software; the device keeps the face">Unmap</button>,
                     );
                   }
                   if (r.status === 'both' || r.status === 'device') {
                     more.push(
                       <button key="del" type="button" onClick={() => queueCommand('delete_user', r.code)} disabled={commandSaving === 'delete_user'}
-                        className={`${small} bg-slate-700 hover:bg-slate-600`} title="Delete the face from the terminal itself — attendance already recorded stays">Delete on Device</button>,
+                        className={rowActionClass('default', 'rounded')} title="Delete the face from the terminal itself — attendance already recorded stays">Delete on Device</button>,
                     );
                   }
 
@@ -1732,7 +1733,7 @@ const AttendanceDevices = ({ user }: any) => {
                         <button
                           type="button"
                           onClick={() => setOpenRowMenu(open ? '' : key)}
-                          className="inline-flex h-6 w-7 items-center justify-center rounded border border-[rgb(var(--c-border))] text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/40"
+                          className={`${ICON_BUTTON_QUIET} h-7 w-7 rounded border border-[rgb(var(--c-border))]`}
                           title={t('attendanceDevice.more')}
                         >
                           <FiMoreHorizontal />
@@ -1776,7 +1777,7 @@ const AttendanceDevices = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => loadPunches(punchDevice.id)}
-              className="inline-flex items-center justify-center bg-slate-700 px-4 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('default', 'px-4 text-sm')}
             >
               <FiRefreshCcw className="mr-2" /> Load
             </Button>

@@ -78,7 +78,7 @@ const BilingualInput = ({
   if (!localCode && rows) {
     return (
       <div className="text-left flex flex-col">
-        <label htmlFor={name} className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+        <label htmlFor={name} className="text-[rgb(var(--c-text))]">
           {label}
         </label>
         <Textarea
@@ -142,7 +142,7 @@ const BilingualInput = ({
     const fieldId = showLocal ? `${name}_local` : name;
     return (
       <div className="text-left flex flex-col">
-        <label htmlFor={fieldId} className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+        <label htmlFor={fieldId} className="text-[rgb(var(--c-text))]">
           {showLocal ? localTitle : label}
         </label>
         <div

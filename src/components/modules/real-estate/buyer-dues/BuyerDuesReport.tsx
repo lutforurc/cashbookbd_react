@@ -1,3 +1,4 @@
+import { TABLE_HEAD, TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -126,7 +127,7 @@ const BuyerDuesReport = () => {
       <div className="mt-4 overflow-x-auto rounded-lg border border-[rgb(var(--c-border))]">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-gray-50 text-left text-gray-600 dark:bg-white/5 dark:text-gray-300">
+            <tr className={`${TABLE_HEAD} text-left`}>
               <th className="p-2 text-center font-medium">#</th>
               <th className="p-2 font-medium">{t('buyerDues.unit')}</th>
               <th className="p-2 font-medium">{t('buyerDues.customer')}</th>
@@ -185,7 +186,7 @@ const BuyerDuesReport = () => {
           </tbody>
           {rows.length > 0 && (
             <tfoot>
-              <tr className="border-t-2 border-[rgb(var(--c-border))] bg-gray-50 font-semibold dark:bg-white/5">
+              <tr className={`border-t-2 border-[rgb(var(--c-border))] ${TABLE_FOOT}`}>
                 <td className="p-2" colSpan={3}>{t('handover.total')}</td>
                 <td className="p-2 text-right tabular-nums">{money(totals.total)}</td>
                 <td className="p-2 text-right tabular-nums text-emerald-700 dark:text-emerald-300">{money(totals.received)}</td>

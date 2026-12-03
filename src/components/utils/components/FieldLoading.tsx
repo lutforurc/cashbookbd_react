@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import { FIELD_BASE } from '../../../theme/fieldStyles';
 
 /**
@@ -14,11 +15,7 @@ import { FIELD_BASE } from '../../../theme/fieldStyles';
  */
 const FieldLoading = ({ className = 'w-full' }: { className?: string }) => (
   <div className={`${FIELD_BASE} ${className} flex items-center justify-center`}>
-    <span
-      className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-500/30 border-t-blue-500"
-      role="status"
-      aria-label="Loading"
-    />
+    <LogoLoader size={14} />
   </div>
 );
 

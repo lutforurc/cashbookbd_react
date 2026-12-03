@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiUpload } from 'react-icons/fi';
@@ -384,7 +385,7 @@ const AdminInAppMessageForm: React.FC = () => {
                   set('text_color', '');
                   set('button_color', '');
                 }}
-                className="w-full rounded border border-[rgb(var(--c-border))] text-sm"
+                className={buttonClass('outline', 'w-full text-sm')}
               >
                 Use app theme colours
               </Button>

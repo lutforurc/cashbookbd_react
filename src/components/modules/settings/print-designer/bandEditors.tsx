@@ -289,7 +289,7 @@ export const useRowDrag = () => {
       ? 'border-primary bg-gray-100 opacity-60 dark:bg-meta-4'
       : drag?.over === id && drag?.id
         ? 'border-primary bg-gray-100 dark:bg-meta-4'
-        : 'border-stroke dark:border-strokedark');
+        : 'border-[rgb(var(--c-border))]');
 
   return { handlers, rowClass, dragging: Boolean(drag) };
 };

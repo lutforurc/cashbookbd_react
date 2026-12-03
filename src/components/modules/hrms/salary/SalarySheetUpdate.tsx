@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -982,7 +983,8 @@ const SalarySheetUpdate = (user: any) => {
               })
             }
             label="Back"
-            className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 px-6 py-1"
+            variant="outline"
+            className="whitespace-nowrap px-6 py-1"
             icon={<FiArrowLeft className="mr-1" />}
           />
           <ButtonLoading
@@ -997,35 +999,35 @@ const SalarySheetUpdate = (user: any) => {
         </div>
       </div>
       <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-6">
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Basic</div>
           <div className="font-semibold">{thousandSeparator(totals.basic)}</div>
         </div>
         {isOvertimeSheet ? (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className={`${CARD} p-3`}>
             <div className="text-xs dark:text-slate-300 text-slate-700">OT Amount</div>
             <div className="font-semibold">{thousandSeparator(totals.overtime)}</div>
             <div className="text-xs text-slate-500">OT Hr. {formatOtHours(totals.overtimeMinutes)}</div>
           </div>
         ) : (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className={`${CARD} p-3`}>
             <div className="text-xs dark:text-slate-300 text-slate-700">Allowance</div>
             <div className="font-semibold">{thousandSeparator(totals.allowance)}</div>
           </div>
         )}
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Gross</div>
           <div className="font-semibold">{thousandSeparator(totals.gross)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Loan</div>
           <div className="font-semibold">{thousandSeparator(totals.loan)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Att. Ded</div>
           <div className="font-semibold">{thousandSeparator(totals.attendance)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Net</div>
           <div className="font-semibold">{thousandSeparator(totals.net)}</div>
         </div>
@@ -1080,7 +1082,7 @@ const SalarySheetUpdate = (user: any) => {
           setSelectedDeleteRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

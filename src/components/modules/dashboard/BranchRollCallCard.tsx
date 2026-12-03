@@ -129,7 +129,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[56rem] text-[12px]">
-          <thead className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:bg-gray-700/50">
+          <thead className="bg-[rgb(var(--c-table-head))] text-[10px] font-semibold uppercase tracking-wide text-[rgb(var(--c-text))]">
             <tr>
               {COLUMNS.map((column) => (
                 <th
@@ -206,7 +206,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
             ) : null}
           </tbody>
           {rows && rows.length > 1 ? (
-            <tfoot className="border-t border-[rgb(var(--c-border))] bg-slate-50 font-bold dark:bg-gray-700/50">
+            <tfoot className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-head))] font-bold text-[rgb(var(--c-text))]">
               <tr>
                 <td colSpan={2} className={`text-right ${rowClass}`}>
                   Total

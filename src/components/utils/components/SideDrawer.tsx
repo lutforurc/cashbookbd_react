@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 
 type Props = {
   open: boolean;
@@ -51,7 +52,7 @@ const SideDrawer = ({ open, onClose, title, children, footer, width = 'max-w-[50
       >
         <div className="flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded px-2 py-1 hover:bg-primary/10">
+          <button type="button" onClick={onClose} aria-label="Close" className={`${ICON_BUTTON_QUIET} rounded px-2`}>
             ✕
           </button>
         </div>

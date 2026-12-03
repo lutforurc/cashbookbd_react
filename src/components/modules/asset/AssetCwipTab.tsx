@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
@@ -352,7 +353,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
             onClick={() => openHeap(row)}
             aria-label="What has gone into it"
             title="What has gone into it"
-            className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+            className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
           >
             <FiList className="text-lg text-primary dark:text-secondary" />
           </button>
@@ -393,7 +394,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                     ? 'Finished — bring it into use as an asset'
                     : 'Choose the head its cost sits in and what it becomes first'
                 }
-                className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center disabled:opacity-40"
+                className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
               >
                 <FiCheckCircle className="text-lg text-success" />
               </button>
@@ -404,7 +405,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                   onClick={() => remove(row)}
                   aria-label="Remove"
                   title="Remove — nothing has been spent on it yet"
-                  className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+                  className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
                 >
                   <FiTrash2 className="text-lg text-red-600" />
                 </button>
@@ -420,7 +421,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
   return (
     <div>
-      <p className="mb-3 rounded border border-stroke p-2 text-xs leading-snug text-gray-500 dark:border-strokedark dark:text-gray-400">
+      <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
         A thing being built is not an asset yet — it wears out from the day it is finished, not from
         the day the first brick was paid for. Its cost gathers in a balance sheet head of its own,
         and the day it is finished the whole heap becomes one asset and starts to be depreciated.{' '}
@@ -438,7 +439,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
       </div>
 
       {form ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <InputElement
               id="cwip_code"
@@ -547,7 +548,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       {/* What the heap is made of — the reason for keeping the list at all. */}
       {heap ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="text-sm font-medium text-black dark:text-white">
               {heap.work.name} — what has gone into it
@@ -620,7 +621,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               heap.rows.map((row: any) => (
                 <div
                   key={row.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {onTheDay(String(row.on_date).slice(0, 10))} · {row.description}
@@ -657,7 +658,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       {/* ⚠️ SHOWN LEG BY LEG BEFORE IT IS DONE — the one act here that posts. */}
       {finishing ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="text-sm font-medium text-black dark:text-white">
               Finished — bring {finishing.name} into use
@@ -721,7 +722,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
           </div>
 
           {plan ? (
-            <div className="mt-3 rounded border border-stroke p-3 text-sm dark:border-strokedark">
+            <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
               <div className="mb-2 text-xs text-gray-500 dark:text-gray-400">
                 {plan.lines} line(s) of cost ·{' '}
                 <strong className="text-black dark:text-white">{money(plan.total)}</strong> becomes
@@ -731,7 +732,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               {(plan.legs ?? []).map((leg: any, index: number) => (
                 <div
                   key={`${leg.coa4_id}-${index}`}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {leg.head ?? leg.coa4_id}{' '}

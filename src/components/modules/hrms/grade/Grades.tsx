@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -93,7 +94,7 @@ const Grades = () => {
             onClick={() => navigate(`${ROUTES.hrms_grade_edit_base}/${row.id}`)}
             title={t('grade.edit')}
             aria-label={t('grade.edit')}
-            className="inline-flex items-center justify-center rounded p-1 text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            className={iconButtonQuiet('edit', 'rounded')}
           >
             <FiEdit2 className="text-xl" />
           </button>

@@ -16,6 +16,7 @@ import {
 import ROUTES from '../../../services/appRoutes';
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { FIELD_SELECT, fieldClass } from '../../../../theme/fieldStyles';
 
 const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', status: 1, structure_id: '' };
 
@@ -122,7 +123,7 @@ const AddGrade = () => {
           <select
             value={form.structure_id}
             onChange={(e) => setForm((f) => ({ ...f, structure_id: e.target.value }))}
-            className="h-[var(--control-height)] w-full border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
+            className={`${FIELD_SELECT} w-full px-2 text-sm`}
           >
             <option value="">{t('grade.noStructure')}</option>
             {structures.map((s: any) => (
@@ -157,7 +158,7 @@ const AddGrade = () => {
                   type="month"
                   value={applyMonth}
                   onChange={(e) => setApplyMonth(e.target.value)}
-                  className="h-[var(--control-height)] border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm"
+                  className={fieldClass(undefined, 'text-sm')}
                 />
               </div>
               <ButtonLoading

@@ -1,3 +1,5 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiArrowLeft, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -262,7 +264,7 @@ const SubscriptionPlanForm: React.FC = () => {
     <div className="space-y-4">
       <HelmetTitle title={isEdit ? 'Update Subscription Plan' : 'Entry Subscription Plan'} />
 
-      <div className="rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-gray-800">
+      <div className={`rounded ${CARD} p-4 shadow-sm`}>
         <h1 className="text-lg font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
           {isEdit ? 'Update Subscription Plan' : 'New Subscription Plan'}
         </h1>
@@ -273,7 +275,7 @@ const SubscriptionPlanForm: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-gray-800"
+        className={`rounded ${CARD} p-4 shadow-sm`}
       >
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           <InputElement id="name" name="name" label="Plan Name" value={form.name} onChange={handleChange as any} />
@@ -488,7 +490,7 @@ const SubscriptionPlanForm: React.FC = () => {
           />
           <Link
             to={routes.subscription_plan_list}
-            className="inline-flex items-center justify-center gap-2  bg-slate-600 px-4 text-sm font-medium text-white hover:bg-slate-500"
+            className={buttonClass('default', 'gap-2 px-4 text-sm')}
           >
             <FiArrowLeft />
             Back To List

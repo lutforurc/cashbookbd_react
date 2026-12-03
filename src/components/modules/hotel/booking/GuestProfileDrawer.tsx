@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -284,7 +285,7 @@ const GuestProfileDrawer = ({ guest, branchId, onClose }: Props) => {
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-black dark:hover:text-white"
+            className={ICON_BUTTON_QUIET}
             aria-label="Close"
           >
             <FiX size={20} />
@@ -342,7 +343,7 @@ const GuestProfileDrawer = ({ guest, branchId, onClose }: Props) => {
           {/* The notes: about the person, not a booking. Newest first, and a
               wrong one is removed rather than edited. */}
           {profile ? (
-            <div className="rounded border border-stroke p-3 dark:border-strokedark">
+            <div className="rounded border border-[rgb(var(--c-border))] p-3">
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
                 What the desk knows
               </div>
@@ -352,7 +353,7 @@ const GuestProfileDrawer = ({ guest, branchId, onClose }: Props) => {
                   {profile.notes.map((one: any) => (
                     <li
                       key={one.id}
-                      className="flex items-start justify-between gap-3 border-b border-dashed border-stroke pb-2 text-sm last:border-0 dark:border-strokedark"
+                      className="flex items-start justify-between gap-3 border-b border-dashed border-[rgb(var(--c-border))] pb-2 text-sm last:border-0"
                     >
                       <div>
                         <div className="text-black dark:text-white">{one.note}</div>
@@ -364,7 +365,7 @@ const GuestProfileDrawer = ({ guest, branchId, onClose }: Props) => {
                       <button
                         type="button"
                         onClick={() => removeNote(one.id)}
-                        className="mt-0.5 text-gray-400 hover:text-danger dark:hover:text-red-400"
+                        className={ICON_BUTTON_QUIET}
                         title="Remove this note"
                       >
                         <FiTrash2 size={14} />
@@ -408,7 +409,7 @@ const GuestProfileDrawer = ({ guest, branchId, onClose }: Props) => {
 };
 
 const Figure = ({ label, value, tone = '' }: { label: string; value: string; tone?: string }) => (
-  <div className="rounded border border-stroke p-2 dark:border-strokedark">
+  <div className="rounded border border-[rgb(var(--c-border))] p-2">
     <div className="text-[0.65rem] uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
     <div className={`text-base font-semibold ${tone || 'text-black dark:text-white'}`}>{value}</div>
   </div>

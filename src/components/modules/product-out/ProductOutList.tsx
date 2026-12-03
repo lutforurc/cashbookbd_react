@@ -405,8 +405,8 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
         onConfirm={handleApprovalConfirmed}
         className={
           approvalAsk?.action === 'remove'
-            ? 'bg-amber-600 hover:bg-amber-700'
-            : 'bg-green-600 hover:bg-green-700'
+            ? 'bg-warning hover:bg-warning/90'
+            : 'bg-success hover:bg-success/90'
         }
       />
 
@@ -423,7 +423,7 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
         loading={deleteRow !== null && busyId === deleteRow?.id}
         onCancel={() => setDeleteRow(null)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

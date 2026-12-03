@@ -1,4 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -411,7 +412,7 @@ const DateWiseInOut = ({ user }: any) => {
               <Button
                 type="button"
                 onClick={() => selectedProduct(null)}
-                className="text-slate-600 hover:text-blue-600 dark:text-slate-300"
+                className={ICON_BUTTON_QUIET}
                 title="Clear product"
               >
                 <FiRefreshCcw size={14} />

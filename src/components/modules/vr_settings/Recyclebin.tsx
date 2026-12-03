@@ -315,7 +315,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* Restore Modal */}
@@ -334,7 +334,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleRestoreConfirmed}
-        className="bg-green-600 hover:bg-green-700"
+        className="bg-success hover:bg-success/90"
       />
 
       <VoucherPrintRegistry

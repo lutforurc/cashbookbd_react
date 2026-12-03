@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
@@ -259,7 +260,7 @@ const AssetSetup = ({ user }: any) => {
         </div>
       ) : null}
 
-      <div className="mb-4 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className="mb-4 flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
         {TABS.map((one) => {
           const active = tab === one.key;
 
@@ -278,7 +279,7 @@ const AssetSetup = ({ user }: any) => {
               {one.label}
               {/* Chosen, still reading: the old tab is on screen meanwhile. */}
               {active && waiting ? (
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                <LogoLoader size={12} className="shrink-0" />
               ) : null}
               <span className="hidden text-[0.65rem] text-gray-400 md:inline">{one.hint}</span>
             </button>

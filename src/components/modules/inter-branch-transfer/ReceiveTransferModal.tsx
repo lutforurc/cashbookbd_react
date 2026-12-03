@@ -1,3 +1,6 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
+import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import { buttonClass, ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { FiCheckCircle, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
@@ -90,12 +93,12 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
             Receive Inter-Branch Transfer
           </h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <button type="button" onClick={onClose} className={ICON_BUTTON_QUIET}>
             <FiX />
           </button>
         </div>
@@ -134,7 +137,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
               disabled={loadingAccounts}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm text-slate-700 dark:bg-gray-900 dark:text-slate-200"
+              className={`${FIELD_SELECT} w-full px-3 text-sm`}
             >
               <option value="">{loadingAccounts ? 'Loading…' : 'Select account'}</option>
               {accounts.map((account) => (
@@ -150,7 +153,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            className={buttonClass('outline', 'px-4 text-sm')}
           >
             Cancel
           </button>

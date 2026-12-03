@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -310,7 +311,7 @@ const DeliveryDashboard = () => {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={routes.inv_delivery}
-            className="inline-flex items-center gap-2 rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-primary hover:text-primary dark:bg-gray-800 dark:text-slate-100"
+            className={buttonClass('outline', 'gap-2 px-3 text-sm')}
           >
             <FaTruckLoading className="text-base" />
             Open Delivery

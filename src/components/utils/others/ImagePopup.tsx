@@ -81,7 +81,7 @@ const ImagePopup = ({
   const isPDF = (img: string) => img.toLowerCase().endsWith('.pdf');
   const isExcel = (img: string) => /\.(xls|xlsx|csv)$/i.test(img);
   const removeButtonClass =
-    'inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-slate-200 bg-white px-1 text-[10px] font-bold leading-none text-slate-500 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:shadow-none dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300 dark:disabled:border-slate-700 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500';
+    'inline-flex h-4 min-w-4 items-center justify-center rounded-full border border-slate-200 bg-[rgb(var(--c-surface))] px-1 text-[10px] font-bold leading-none text-slate-500 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-300 dark:border-slate-600 dark:text-slate-300 dark:shadow-none dark:hover:border-red-500/40 dark:hover:bg-red-500/10 dark:hover:text-red-300 dark:disabled:border-slate-700 dark:disabled:bg-slate-800/60 dark:disabled:text-slate-500';
 
   let imageUrl = `${API_REMOTE_URL}/public/project_voucher/${branchPad}`;
   if (environment === 'local') {
@@ -99,7 +99,7 @@ const ImagePopup = ({
               target={openPdfInNewTab ? '_blank' : undefined}
               rel={openPdfInNewTab ? 'noopener noreferrer' : undefined}
               data-pdf="true"
-              className="inline-flex h-6 items-center rounded border border-[rgb(var(--c-border))] bg-white px-2 text-xs font-medium text-primary shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary dark:bg-slate-800 dark:text-blue-300 dark:shadow-none dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-200"
+              className="inline-flex h-6 items-center rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2 text-xs font-medium text-primary shadow-sm transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary dark:text-blue-300 dark:shadow-none dark:hover:border-blue-400/50 dark:hover:bg-blue-500/10 dark:hover:text-blue-200"
             >
               Doc {index + 1}
             </a>
@@ -122,7 +122,7 @@ const ImagePopup = ({
               title={title}
               download
               data-file="true"
-              className="inline-flex h-6 items-center rounded border border-emerald-200 bg-white px-2 text-xs font-medium text-emerald-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-700/60 dark:bg-slate-800 dark:text-emerald-300 dark:shadow-none dark:hover:border-emerald-500 dark:hover:bg-emerald-500/10"
+              className="inline-flex h-6 items-center rounded border border-emerald-200 bg-[rgb(var(--c-surface))] px-2 text-xs font-medium text-emerald-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 dark:border-emerald-700/60 dark:text-emerald-300 dark:shadow-none dark:hover:border-emerald-500 dark:hover:bg-emerald-500/10"
             >
               Excel {index + 1}
             </a>
@@ -149,7 +149,7 @@ const ImagePopup = ({
                 src={`${imageUrl}/thumbnail/${img}`}
                 alt={`Voucher ${index + 1}`}
                 width={30}
-                className="h-8 w-8 rounded-sm border border-[rgb(var(--c-border))] bg-white object-cover p-0.5 shadow-sm transition hover:border-primary/50 hover:shadow-md dark:bg-slate-800 dark:shadow-none dark:hover:border-blue-400/60"
+                className="h-8 w-8 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] object-cover p-0.5 shadow-sm transition hover:border-primary/50 hover:shadow-md dark:shadow-none dark:hover:border-blue-400/60"
               />
             </a>
             {onRemoveImage && (

@@ -576,7 +576,7 @@ const ProductOut = () => {
           </thead>
           <tbody>
             {formData.items.map((row, index) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {index + 1}
                 </td>
@@ -600,7 +600,7 @@ const ProductOut = () => {
               </tr>
             ))}
             {formData.items.length === 0 && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={5} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   No product added
                 </td>

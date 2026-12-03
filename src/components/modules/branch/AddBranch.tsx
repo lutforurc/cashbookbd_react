@@ -1,5 +1,6 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
-import { FIELD_FILE } from '../../../theme/fieldStyles';
+import { FIELD_FILE, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import RichTextEditor from '../../utils/fields/RichTextEditor';
@@ -1803,7 +1804,7 @@ const AddBranch = () => {
             {/* Viewport-tall column so the action bar lands in the same spot on
                 every step, however short that step's content is. */}
             <div className="flex min-h-[calc(100vh-7rem)] min-w-0 flex-col">
-              <div className="mb-4 rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent">
+              <div className={`mb-4 rounded ${CARD} p-4 shadow-sm`}>
                 {/* Ruled off, so the step's own heading reads apart from the
                   fields under it rather than as the first line of them. */}
                 <div className="mb-3 border-b border-[rgb(var(--c-border))] pb-1.5">
@@ -3747,7 +3748,7 @@ const AddBranch = () => {
                           setFormData((prev) => ({ ...prev, hotel_registration_terms: e.target.value }))
                         }
                         placeholder={'Check-out by 12 noon. Visitors are not allowed in rooms after 10 pm. ...'}
-                        className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
+                        className={`${FIELD_TEXTAREA} block w-full p-2 text-sm`}
                       />
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Printed under every guest's registration card, above the two signature lines.

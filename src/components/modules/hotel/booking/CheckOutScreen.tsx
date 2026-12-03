@@ -285,7 +285,7 @@ const CheckOutScreen = () => {
           </p>
         ) : null}
 
-        <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           {picked
             ? `The rooms you picked cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or go back to every room.`
             : `This stay cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or open the booking to extend it.`}
@@ -347,7 +347,7 @@ const CheckOutScreen = () => {
         </p>
       ) : null}
 
-      <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <div className="text-lg font-semibold text-black dark:text-white">
@@ -429,7 +429,7 @@ const CheckOutScreen = () => {
           desk decides WHO is leaving before it decides anything else. Shown
           only where there is a choice to make — one room needs no picker. */}
       {rooms.length > 1 ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Which rooms are leaving?
           </div>
@@ -448,10 +448,10 @@ const CheckOutScreen = () => {
                   key={roomId}
                   className={`flex items-start gap-2 rounded border p-2 text-sm ${
                     gone
-                      ? 'cursor-not-allowed border-stroke opacity-60 dark:border-strokedark'
+                      ? 'cursor-not-allowed border-[rgb(var(--c-border))] opacity-60'
                       : room.chosen
                         ? 'cursor-pointer border-primary bg-primary/5 dark:border-secondary'
-                        : 'cursor-pointer border-stroke dark:border-strokedark'
+                        : 'cursor-pointer border-[rgb(var(--c-border))]'
                   }`}
                 >
                   <input
@@ -564,7 +564,7 @@ const CheckOutScreen = () => {
           fill it in and put a paid stay on an account; one on a partial
           check-out invites them to bill a company for a stay still running. */}
       {closing && balance > 0 ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Who owes the {money(balance)}?
           </div>

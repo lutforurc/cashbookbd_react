@@ -32,7 +32,7 @@ const RangeCashCard = ({
   const day = (value: string) => dayjs(value).format(appDayjsFormat());
 
   return (
-    <div className="flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300 dark:bg-gray-800 dark:ring-gray-700">
+    <div className="flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] transition hover:shadow-md hover:ring-slate-300">
       <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
         <span className="min-w-0 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
           <CardTitle href={href}>Cash Book · Range</CardTitle>

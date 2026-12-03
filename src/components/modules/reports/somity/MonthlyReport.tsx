@@ -1,4 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -117,7 +118,7 @@ const MonthlyReport = (user: any) => {
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
 
   return (
-    <div className="min-h-screen bg-slate-100 px-2 py-3 text-slate-900 dark:bg-[rgb(var(--c-gray-900))] dark:text-[rgb(var(--c-text))]">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title="Monthly Report" />
       <div className="mb-3 grid grid-cols-1 items-end gap-2 md:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_minmax(150px,170px)_minmax(150px,170px)_minmax(390px,auto)]">
         <div>
@@ -184,10 +185,10 @@ const MonthlyReport = (user: any) => {
       {loading ? (
         <div className="py-12"><Loader /></div>
       ) : (
-        <div className="overflow-x-auto bg-white dark:bg-[rgb(var(--c-boxdark))]">
+        <div className={`overflow-x-auto ${SURFACE}`}>
           <table className="w-full min-w-[1080px] table-fixed border-collapse text-sm" style={{ fontSize }}>
             <thead>
-              <tr className="bg-slate-300 text-xs font-bold text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tr className={`${TABLE_HEAD} text-xs font-bold`}>
                 <th className="w-20 px-3 py-4 text-center">ক্রমিক</th>
                 <th className="w-40 px-3 py-4 text-center">তারিখ</th>
                 <th className="px-3 py-4 text-right">বিতরণ</th>
@@ -198,10 +199,10 @@ const MonthlyReport = (user: any) => {
                 <th className="w-36 px-3 py-4 text-left">মন্তব্য</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-900 dark:divide-[rgb(var(--c-strokedark))] dark:text-[rgb(var(--c-bodydark1))]">
+            <tbody className="divide-y divide-[rgb(var(--c-border))] text-slate-900 dark:text-[rgb(var(--c-bodydark1))]">
               {rows.length > 0 ? (
                 rows.map((row, index) => (
-                  <tr key={`${row.selected_date}-${index}`} className="bg-white transition hover:bg-slate-50 dark:bg-[rgb(var(--c-boxdark))] dark:hover:bg-[rgb(var(--c-strokedark))]">
+                  <tr key={`${row.selected_date}-${index}`} className={`${TABLE_BODY} transition hover:bg-slate-50 dark:hover:bg-[rgb(var(--c-strokedark))]`}>
                     <td className="px-3 py-4 text-center">{index + 1}</td>
                     <td className="px-3 py-4 text-center">{row.selected_date || '-'}</td>
                     <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.sales))}</td>
@@ -219,7 +220,7 @@ const MonthlyReport = (user: any) => {
               )}
             </tbody>
             {rows.length > 0 ? (
-              <tfoot className="bg-slate-300 font-bold text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tfoot className={TABLE_FOOT}>
                 <tr>
                   <td colSpan={2} className="px-3 py-3 text-right text-base">Grand Total</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(totals.sales)}</td>

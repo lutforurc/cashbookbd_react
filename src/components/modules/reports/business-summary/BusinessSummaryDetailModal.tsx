@@ -1,3 +1,6 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { SURFACE } from '../../../../theme/surfaceStyles';
+import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useEffect, useState } from "react";
 import { FiX } from "react-icons/fi";
 
@@ -78,7 +81,7 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="flex max-h-full w-full max-w-3xl flex-col rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`flex max-h-full w-full max-w-3xl flex-col rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -93,7 +96,7 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
             <select
               value={month}
               onChange={(e) => setMonth(e.target.value)}
-              className="rounded border border-[rgb(var(--c-border))] bg-white px-2 py-1 text-sm dark:bg-gray-700"
+              className={`${FIELD_SELECT} px-2 text-sm`}
               aria-label={rl("Month")}
             >
               {months.map((m) => (
@@ -105,7 +108,7 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
             <Button
               type="button"
               onClick={onClose}
-              className="rounded-sm p-1 text-gray-500 transition hover:bg-gray-100 hover:text-red-500 dark:text-gray-300 dark:hover:bg-gray-700"
+              className={`${ICON_BUTTON_QUIET} rounded-sm`}
             >
               <FiX className="text-lg" />
             </Button>

@@ -152,7 +152,7 @@ const TransactionChart: React.FC<{ branchId?: number | string | null }> = ({ bra
   }));
 
   return (
-    <div className="bg-white p-4 shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:ring-gray-700">
+    <div className="bg-[rgb(var(--c-surface))] p-4 shadow-sm ring-1 ring-[rgb(var(--c-border))]">
       <style>{`
         .apexcharts-tooltip.apexcharts-theme-light,
         .apexcharts-tooltip.apexcharts-theme-dark,
@@ -170,7 +170,7 @@ const TransactionChart: React.FC<{ branchId?: number | string | null }> = ({ bra
           background: rgb(var(--c-white));
           color: rgb(var(--c-slate-800));
           border: 1px solid rgb(var(--c-stroke));
-          box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+          box-shadow: 0 6px 16px rgb(var(--c-slate-900) / 0.14);
         }
         .cx-tip-title {
           padding: 6px 10px;

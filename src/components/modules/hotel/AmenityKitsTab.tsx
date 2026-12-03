@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
@@ -381,7 +382,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
               />
             </div>
 
-            <div className="mt-3 border-t border-stroke pt-3 dark:border-strokedark">
+            <div className="mt-3 border-t border-[rgb(var(--c-border))] pt-3">
               <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-12">
                 <div className="md:col-span-5">
                   {/* ⚠️ The one thing worth knowing about this box, and it is
@@ -466,7 +467,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-stroke text-left dark:border-strokedark">
+                      <tr className="border-b border-[rgb(var(--c-border))] text-left">
                         <th className="py-1 pr-2">Item</th>
                         <th className="py-1 pr-2 text-right">How many</th>
                         <th className="py-1 pr-2">Counted</th>
@@ -475,7 +476,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                     </thead>
                     <tbody>
                       {lines.map((row, index) => (
-                        <tr key={`${row.item_id}`} className="border-b border-stroke dark:border-strokedark">
+                        <tr key={`${row.item_id}`} className="border-b border-[rgb(var(--c-border))]">
                           <td className="py-1 pr-2">{row.item_name}</td>
                           <td className="py-1 pr-2 text-right">
                             {Number(row.quantity)} {row.unit_name ?? ''}
@@ -486,7 +487,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                           <td className="py-1 text-center">
                             <button
                               type="button"
-                              className="text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                              className={iconButtonQuiet('danger')}
                               onClick={() =>
                                 setLines((prev) => prev.filter((_, i) => i !== index))
                               }

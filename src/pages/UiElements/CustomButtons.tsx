@@ -1,3 +1,4 @@
+import LogoLoader from '../../common/Loader/LogoLoader';
 import React from 'react';
 import { FiArrowRightCircle, FiCheck, FiPrinter } from 'react-icons/fi';
 import { BUTTON_BASE, BUTTON_HEIGHT, BUTTON_VARIANT, ButtonVariant } from '../../theme/buttonStyles';
@@ -386,24 +387,5 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
 
 
 const Spinner = ({ small = false, className = 'mr-2' }: { small?: boolean; className?: string }) => (
-  <svg
-    className={`${small ? 'h-3.5 w-3.5' : 'h-5 w-5'} animate-spin text-white ${className}`}
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-  >
-    <circle
-      className="opacity-20"
-      cx="12"
-      cy="12"
-      r="10"
-      stroke="currentColor"
-      strokeWidth="4"
-    />
-    <path
-      className="opacity-80"
-      fill="currentColor"
-      d="M12 2a10 10 0 00-3.95.81l1.5 3.28A6 6 0 0118 12h4a10 10 0 00-10-10z"
-    />
-  </svg>
+  <LogoLoader size={small ? 14 : 20} className={`shrink-0 text-white ${className}`} />
 );

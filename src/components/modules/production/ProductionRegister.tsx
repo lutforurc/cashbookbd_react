@@ -176,7 +176,7 @@ const ProductionRegister = () => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+          <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
             <tr>
               <th className="px-2 py-2">{t('production.register.col.batch')}</th>
               <th className="px-2 py-2">{t('production.register.col.date')}</th>
@@ -198,7 +198,7 @@ const ProductionRegister = () => {
             {rows.map((row) => (
               <tr
                 key={row.id}
-                className={`border-b dark:border-gray-700 ${
+                className={`border-b border-[rgb(var(--c-border))] ${
                   row.flag || row.variance?.over
                     ? 'bg-red-50 dark:bg-red-500/10'
                     : 'bg-[rgb(var(--c-table-body))]'
@@ -286,7 +286,7 @@ const ProductionRegister = () => {
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={14} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   {t('production.register.empty')}
                 </td>

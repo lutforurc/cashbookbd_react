@@ -1633,7 +1633,7 @@ const TradingCombinedEntry = () => {
                 return (
                   <tr
                     key={row.id}
-                    className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                    className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                   >
                     <td className="px-2 py-2 text-center font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                       {index + 1}
@@ -1676,7 +1676,7 @@ const TradingCombinedEntry = () => {
                         </Button>
                         <Button
                           onClick={() => handleDelete(row.id)}
-                          className="px-1.5 text-red-500"
+                          className="px-1.5 text-danger"
                           type="button"
                           title="Delete"
                         >

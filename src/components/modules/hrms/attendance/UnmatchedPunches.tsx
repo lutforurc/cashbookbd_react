@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiLink2, FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -228,7 +229,7 @@ const UnmatchedPunches = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => loadRows()}
-              className="inline-flex items-center justify-center bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('default', 'px-5 text-sm')}
             >
               <FiRefreshCcw className="mr-2" /> Refresh
             </Button>

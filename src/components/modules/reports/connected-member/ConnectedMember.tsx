@@ -1,4 +1,5 @@
 ﻿import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { SURFACE, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -228,10 +229,10 @@ const ConnectedMember = (user: any) => {
       {loading ? (
         <div className="py-12"><Loader /></div>
       ) : (
-        <div className="overflow-x-auto bg-white dark:bg-[rgb(var(--c-boxdark))]">
+        <div className={`overflow-x-auto ${SURFACE}`}>
           <table className="w-full min-w-[1180px] table-fixed border-collapse text-sm" style={{ fontSize }}>
             <thead>
-              <tr className="bg-slate-300 text-xs font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
                 <th className="w-16 px-3 py-3 text-center">Sl. No.</th>
                 <th className="px-3 py-3 text-left">Area</th>
                 <th className="w-32 px-3 py-3 text-center">Pay Member</th>
@@ -244,7 +245,7 @@ const ConnectedMember = (user: any) => {
                 <th className="w-28 px-3 py-3 text-center">Overview</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-900 dark:divide-[rgb(var(--c-strokedark))] dark:text-[rgb(var(--c-bodydark1))]">
+            <tbody className="divide-y divide-[rgb(var(--c-border))] text-slate-900 dark:text-[rgb(var(--c-bodydark1))]">
               {groups.length > 0 ? (
                 groups.map((group, groupIndex) => {
                   const summary = summarizeRows(group.rows);
@@ -304,7 +305,7 @@ const ConnectedMember = (user: any) => {
               )}
             </tbody>
             {groups.length > 0 ? (
-              <tfoot className="bg-slate-300 font-bold text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tfoot className={TABLE_FOOT}>
                 <tr>
                   <td colSpan={2} className="px-3 py-3 text-right text-lg">Grand Total</td>
                   <td className="px-3 py-3 text-center">{grandTotal.connectedMember}</td>

@@ -1,4 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
@@ -26,7 +28,7 @@ import { placeOf, unitOf } from "./salesSummaryLines";
 import SalesSummaryPrint from "./SalesSummaryPrint";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
-const cell = "border border-stroke px-3 py-2 dark:border-strokedark";
+const cell = `border ${TABLE_LINE} px-3 py-2`;
 
 /**
  * The buyer, and under them what they bought — all in the one cell.
@@ -267,7 +269,7 @@ const SalesSummaryReport: React.FC = () => {
                       title="Payment ledger"
                       aria-label={`Payment ledger of ${customer.customer_name}`}
                       onClick={() => openLedger(customer)}
-                      className="text-emerald-600 dark:text-emerald-400"
+                      className={iconButtonQuiet('success')}
                     >
                       <FiClipboard />
                     </Button>
@@ -283,7 +285,7 @@ const SalesSummaryReport: React.FC = () => {
             )}
           </tbody>
           {customers.length ? (
-            <tfoot className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900/60 dark:text-slate-100">
+            <tfoot className={TABLE_FOOT}>
               <tr>
                 <td className={`${cell} text-right`} colSpan={2}>
                   Grand Total

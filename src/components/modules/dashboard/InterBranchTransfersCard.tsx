@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { FiArrowDownLeft, FiArrowUpRight, FiCheckCircle, FiCheckSquare, FiInbox, FiRotateCcw } from 'react-icons/fi';
@@ -240,7 +241,7 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
                     note: row.note,
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-sm bg-primary px-2 py-0.5 text-[11px] font-medium text-white"
+                className={buttonClass('primary', 'h-auto! gap-1 rounded-sm px-2 py-0.5 text-[11px]')}
               >
                 <FiCheckSquare /> Receive
               </button>
@@ -261,7 +262,7 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
                     scope: row.direction === 'outgoing' ? 'full' : 'receipt',
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-sm border border-rose-300 px-2 py-0.5 text-[11px] font-medium text-rose-600 dark:border-rose-800 dark:text-rose-300"
+                className={buttonClass('danger', 'h-auto! gap-1 rounded-sm px-2 py-0.5 text-[11px]')}
               >
                 <FiRotateCcw /> {row.direction === 'outgoing' ? 'Reverse Transfer' : 'Reverse Receipt'}
               </button>

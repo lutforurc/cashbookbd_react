@@ -93,7 +93,7 @@ const MenuArrangement = () => {
       ? 'border-primary bg-gray-100 opacity-60 dark:bg-meta-4'
       : isTarget
         ? 'border-primary bg-gray-100 dark:bg-meta-4'
-        : 'border-stroke dark:border-strokedark');
+        : 'border-[rgb(var(--c-border))]');
 
   return (
     <div className="p-2">
@@ -233,7 +233,7 @@ const MenuArrangement = () => {
                           e.stopPropagation();
                           removeDivider(menu.id);
                         }}
-                        className="rounded p-1 text-danger hover:bg-gray-100 dark:hover:bg-meta-4"
+                        className="rounded p-1 text-danger hover:bg-[rgb(var(--c-page))]"
                       >
                         <FiTrash2 />
                       </Button>
@@ -259,7 +259,7 @@ const MenuArrangement = () => {
                       e.stopPropagation();
                       moveMenu(menu.id, 'up');
                     }}
-                    className="rounded p-1 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-meta-4"
+                    className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
                   >
                     <FiChevronUp />
                   </Button>
@@ -272,7 +272,7 @@ const MenuArrangement = () => {
                       e.stopPropagation();
                       moveMenu(menu.id, 'down');
                     }}
-                    className="rounded p-1 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-meta-4"
+                    className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
                   >
                     <FiChevronDown />
                   </Button>
@@ -287,7 +287,7 @@ const MenuArrangement = () => {
                         e.stopPropagation();
                         toggleMenuHidden(menu.id);
                       }}
-                      className="rounded p-1 hover:bg-gray-100 dark:hover:bg-meta-4"
+                      className="rounded p-1 hover:bg-[rgb(var(--c-page))]"
                     >
                       {isMenuHidden(menu.id) ? <FiEyeOff /> : <FiEye />}
                     </Button>
@@ -418,7 +418,7 @@ const MenuArrangement = () => {
                           draggable={false}
                           title="Remove divider"
                           onClick={() => removeSubDivider(selectedMenu, declared, itemId)}
-                          className="rounded p-1 text-danger hover:bg-gray-100 dark:hover:bg-meta-4"
+                          className="rounded p-1 text-danger hover:bg-[rgb(var(--c-page))]"
                         >
                           <FiTrash2 />
                         </Button>
@@ -435,7 +435,7 @@ const MenuArrangement = () => {
                       title="Move up"
                       disabled={index === 0}
                       onClick={() => moveSub(selectedMenu, declared, itemId, 'up')}
-                      className="rounded p-1 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-meta-4"
+                      className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
                     >
                       <FiChevronUp />
                     </Button>
@@ -445,7 +445,7 @@ const MenuArrangement = () => {
                       title="Move down"
                       disabled={index === subOrder.length - 1}
                       onClick={() => moveSub(selectedMenu, declared, itemId, 'down')}
-                      className="rounded p-1 hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-meta-4"
+                      className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
                     >
                       <FiChevronDown />
                     </Button>
@@ -454,7 +454,7 @@ const MenuArrangement = () => {
                       draggable={false}
                       title={hidden ? 'Show' : 'Hide'}
                       onClick={() => toggleSubHidden(selectedMenu, itemId)}
-                      className="rounded p-1 hover:bg-gray-100 dark:hover:bg-meta-4"
+                      className="rounded p-1 hover:bg-[rgb(var(--c-page))]"
                     >
                       {hidden ? <FiEyeOff /> : <FiEye />}
                     </Button>

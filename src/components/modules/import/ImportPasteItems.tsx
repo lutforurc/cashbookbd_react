@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { useTranslation } from 'react-i18next';
@@ -130,7 +131,7 @@ const ImportPasteItems = ({ onAdd, onClose }: { onAdd: (items: ImportFileItem[])
     <section className="mb-3 rounded-md border border-[rgb(var(--c-border))] p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">{t('importFile.pasteTitle')}</h3>
-        <button type="button" onClick={onClose} className="rounded p-1.5 transition hover:bg-[rgb(var(--c-page))]" aria-label={t('importFile.close')} title={t('importFile.close')}>
+        <button type="button" onClick={onClose} className={`${ICON_BUTTON_QUIET} rounded`} aria-label={t('importFile.close')} title={t('importFile.close')}>
           <FiX />
         </button>
       </div>

@@ -1,3 +1,5 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -211,7 +213,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-[1000px] flex-col rounded-lg border border-[rgb(var(--c-border))] bg-white shadow-xl dark:bg-graydark"
+        className={`flex max-h-[85vh] w-full max-w-[1000px] flex-col rounded-lg ${CARD} shadow-xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-4 py-3">
@@ -242,7 +244,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
             <Button
               title="Close"
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
+              className={ICON_BUTTON_QUIET}
             >
               <FiX size={16} />
             </Button>

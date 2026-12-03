@@ -1,3 +1,4 @@
+import { FIELD_SELECT } from '../../../theme/fieldStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiBarChart2, FiSearch } from 'react-icons/fi';
@@ -235,7 +236,7 @@ const ProductOutReport = () => {
           <select
             value={reasonId}
             onChange={(e) => setReasonId(e.target.value)}
-            className="block w-full rounded border border-[rgb(var(--c-border))] bg-white p-2 text-sm dark:bg-[rgb(var(--c-boxdark))] dark:text-[rgb(var(--c-text))]"
+            className={`${FIELD_SELECT} block w-full px-2 text-sm`}
           >
             <option value="">Every reason</option>
             {reasons.map((r) => (

@@ -22,20 +22,20 @@ const InvoiceChangesTable = ({ changes }) => {
       */}
       <div className="mb-4 overflow-x-auto">
       <table className="w-full min-w-104 text-sm border border-[rgb(var(--c-border))]">
-        <thead className="bg-[rgb(var(--c-table-head))]">
+        <thead className="bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))]">
           <tr>
-            <th className="border px-2 py-1 dark:border-gray-700">Field</th>
-            <th className="border px-2 py-1 dark:border-gray-700">Before</th>
-            <th className="border px-2 py-1 dark:border-gray-700">After</th>
+            <th className="border px-2 py-1 border-[rgb(var(--c-border))]">Field</th>
+            <th className="border px-2 py-1 border-[rgb(var(--c-border))]">Before</th>
+            <th className="border px-2 py-1 border-[rgb(var(--c-border))]">After</th>
           </tr>
         </thead>
 
         <tbody>
           {changes.map((c, i) => (
             <tr key={i}>
-              <td className="border px-2 py-1 dark:border-gray-700">{c.field}</td>
-              <td className="border px-2 py-1 text-red-600 dark:border-gray-700">{ thousandSeparator( c.old)}</td>
-              <td className="border px-2 py-1 text-green-600 dark:border-gray-700">{thousandSeparator(c.new)}</td>
+              <td className="border px-2 py-1 border-[rgb(var(--c-border))]">{c.field}</td>
+              <td className="border px-2 py-1 text-red-600 border-[rgb(var(--c-border))]">{ thousandSeparator( c.old)}</td>
+              <td className="border px-2 py-1 text-green-600 border-[rgb(var(--c-border))]">{thousandSeparator(c.new)}</td>
             </tr>
           ))}
         </tbody>

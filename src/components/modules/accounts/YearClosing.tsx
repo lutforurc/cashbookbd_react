@@ -199,7 +199,7 @@ const YearClosing = ({ user }: any) => {
       {/* ⚠️ Why it is done, on the screen. The cost of skipping it does not
           appear until the following year, by which time there are two years of
           entries to unpick. */}
-      <p className="mb-3 rounded border border-stroke p-2 text-xs leading-snug text-gray-500 dark:border-strokedark dark:text-gray-400">
+      <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
         Income and expense heads tell the story of <strong>one</strong> year. Closing empties them
         into capital so the new year starts from nothing — without it, next year&rsquo;s profit and
         loss carries this year&rsquo;s inside it, and the trial balance stops meaning anything.{' '}
@@ -290,7 +290,7 @@ const YearClosing = ({ user }: any) => {
       </div>
 
       {plan ? (
-        <div className="mb-4 rounded border border-stroke p-3 text-sm dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="font-medium text-black dark:text-white">
               The year {onTheDay(plan.year_start)} to {onTheDay(plan.year_end)}
@@ -336,7 +336,7 @@ const YearClosing = ({ user }: any) => {
             {(plan.legs ?? []).map((leg: any, index: number) => (
               <div
                 key={`${leg.coa4_id}-${index}`}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {leg.head ?? leg.coa4_id}{' '}
@@ -389,12 +389,12 @@ const YearClosing = ({ user }: any) => {
 
       {/* The years already closed, newest first. */}
       {(data?.history ?? []).length ? (
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">Years closed</div>
           {(data.history ?? []).map((one: any) => (
             <div
               key={one.id}
-              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
             >
               <span className="text-gray-600 dark:text-gray-300">
                 {onTheDay(String(one.year_start).slice(0, 10))} to{' '}

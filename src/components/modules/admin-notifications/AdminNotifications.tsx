@@ -1,5 +1,7 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useState } from 'react';
-import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_OPTION, FIELD_SELECT, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
@@ -255,7 +257,7 @@ const AdminNotifications = () => {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="What do you want everyone to know?"
               rows={3}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm text-[rgb(var(--c-text))] outline-none focus:border-blue-500 dark:bg-transparent dark:text-[rgb(var(--c-text))]"
+              className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
             />
           </div>
 
@@ -363,7 +365,7 @@ const AdminNotifications = () => {
           <Button
             type="button"
             onClick={loadNotifications}
-            className="flex w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:border-primary hover:text-primary dark:text-slate-300"
+            className={buttonClass('outline', 'w-8 shrink-0')}
             aria-label="Refresh list"
           >
             <FiRefreshCw className={loadingList ? 'animate-spin' : ''} />
@@ -372,7 +374,7 @@ const AdminNotifications = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse text-sm">
-            <thead className="bg-slate-100 text-xs font-bold uppercase text-slate-600 dark:bg-meta-4 dark:text-slate-200">
+            <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <tr>
                 <th className="px-4 py-3 text-left">Title</th>
                 <th className="px-4 py-3 text-left">Tone</th>

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FiCheckSquare, FiGift, FiSave, FiSearch, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -311,7 +312,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
       {(loading || searchLoading) && <Loader />}
 
       <div ref={digitsRef} className="space-y-2">
-        <div className="border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-800">
+        <div className={`${CARD} shadow-sm`}>
           <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="w-full lg:max-w-xl">
               <div className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400">
@@ -349,17 +350,17 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
             </div>
             <div className="grid w-full grid-cols-1 gap-2 text-sm sm:grid-cols-3 lg:w-auto lg:min-w-[420px]">
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-indigo-500" />
                 <div className="text-xs text-slate-500 dark:text-slate-400">Total Basic Salary</div>
                 <div className="mt-1 truncate text-xl font-bold text-indigo-600 dark:text-indigo-400 lg:text-2xl">{thousandSeparator(totalBasic)}</div>
               </div>
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />
                 <div className="text-xs text-slate-500 dark:text-slate-400">Eligible Employees</div>
                 <div className="mt-1 truncate text-xl font-bold text-emerald-600 dark:text-emerald-400 lg:text-2xl">{totalEmployees}</div>
               </div>
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-blue-500" />
                 <div className="text-xs text-slate-500 dark:text-slate-400">Projected Bonus</div>
                 <div className="mt-1 truncate text-xl font-bold text-blue-600 dark:text-blue-400 lg:text-2xl">{thousandSeparator(totalBonus)}</div>
@@ -368,7 +369,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm sm:p-5 dark:bg-slate-800">
+        <div className={`${CARD} p-4 shadow-sm sm:p-5`}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
             <div className="rounded-sm border-[rgb(var(--c-border))]">
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Branch</label>
@@ -440,7 +441,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-200 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3 text-sm text-slate-700 dark:text-slate-200 md:grid-cols-3">
             <div>
               <span className="text-slate-500 dark:text-slate-400">Bonus Title</span>
               <div className="font-semibold text-slate-900 dark:text-slate-100">{resolvedBonusTitle || "Not selected"}</div>
@@ -473,7 +474,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
               </div> */}
             </div>
 
-            <div className="border border-[rgb(var(--c-border))] bg-white p-3 shadow-sm sm:p-5 dark:bg-slate-800">
+            <div className={`${CARD} p-3 shadow-sm sm:p-5`}>
               <Table columns={columns} data={employees} perPage={20} />
             </div>
           </>
@@ -495,7 +496,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
         loading={saveButtonLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleGenerate}
-        className="bg-blue-600 hover:bg-blue-700"
+        className="bg-primary hover:bg-primary/90"
       />
 
       <ConfirmModal
@@ -516,7 +517,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           setSelectedDeleteEmployee(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </>
   );

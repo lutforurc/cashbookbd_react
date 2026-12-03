@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteProduct, deleteProductOpening, deleteProductWithPurchase, getProduct, saveProductInlineFields, updateProductQtyRate } from './productSlice';
@@ -1394,7 +1395,8 @@ const Product = (user: any) => {
               type="button"
               title="Clear search, filters and page"
               onClick={handleReset}
-              className="whitespace-nowrap border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+              variant="outline"
+              className="whitespace-nowrap px-4 text-sm font-medium"
             >
               Reset
             </Button>
@@ -1467,15 +1469,15 @@ const Product = (user: any) => {
 
       {historyProduct && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
-          <div className="bg-white dark:bg-gray-800 rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
-            <div className="flex justify-between items-center px-4 py-3 bg-gray-300 dark:bg-gray-700 border-b border-[rgb(var(--c-border))]">
+          <div className="bg-[rgb(var(--c-surface))] rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
+            <div className="flex justify-between items-center px-4 py-3 bg-[rgb(var(--c-table-head))] border-b border-[rgb(var(--c-border))]">
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
                 Change Log — {historyProduct?.name}
               </h2>
 
               <Button
                 onClick={() => setHistoryProduct(null)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1483,7 +1485,7 @@ const Product = (user: any) => {
 
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                <thead className="text-xs uppercase bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-300 border-b border-[rgb(var(--c-border))]">
+                <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))] border-b border-[rgb(var(--c-border))]">
                   <tr>
                     <th className="px-3 py-2 w-44">When</th>
                     <th className="px-3 py-2 w-40">Who</th>
@@ -1585,7 +1587,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setOpeningDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -1627,7 +1630,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -1672,7 +1676,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setPurchaseDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>

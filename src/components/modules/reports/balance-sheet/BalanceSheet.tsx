@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { buttonClass } from '../../../../theme/buttonStyles';
+import { CARD, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -768,7 +770,7 @@ const BalanceSheet = (user: any) => {
                       {reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
                     {rl("As at")} {reportDates.asOn ? dayjs(reportDates.asOn).format(appDayjsFormat()) : "-"}
                   </div>
                 </div>
@@ -1020,13 +1022,13 @@ const SummaryCard = ({
 }) => {
   const toneMap: Record<string, string> = {
     emerald:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     blue:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     amber:
       "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100",
     slate:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
   };
 
   return (
@@ -1090,7 +1092,7 @@ const BalanceSheetTable = ({
     <div className="overflow-x-auto">
       <table className="w-full border-collapse" style={{ fontSize: `${fontSize}px` }}>
         <thead>
-          <tr className="bg-slate-100 dark:bg-slate-800">
+          <tr className={TABLE_HEAD}>
             <th rowSpan={2} className={`${headCell} w-16 text-center`}>
               {rl("Serial")}
             </th>
@@ -1107,7 +1109,7 @@ const BalanceSheetTable = ({
               {rl("Closing")}
             </th>
           </tr>
-          <tr className="bg-slate-100 dark:bg-slate-800">
+          <tr className={TABLE_HEAD}>
             {["Dr", "Cr", "Dr", "Cr", "Dr", "Cr"].map((label, index) => (
               <th key={`${label}-${index}`} className={moneyHeadCell}>
                 {rl(label)}
@@ -1170,7 +1172,7 @@ const BalanceSheetTable = ({
               return (
                 <tr
                   key={`${rl(line.label)}-${index}`}
-                  className={line.strong ? "bg-slate-100 dark:bg-slate-800" : ""}
+                  className={line.strong ? TABLE_FOOT : ""}
                 >
                   <td
                     colSpan={2}
@@ -1215,7 +1217,7 @@ const BalanceSheetTable = ({
         </tbody>
         {lines.length > 0 && (
           <tfoot>
-            <tr className="bg-slate-100 dark:bg-slate-800">
+            <tr className={TABLE_FOOT}>
               <td
                 colSpan={2}
                 className={`${cell} text-right font-bold text-slate-900 dark:text-[rgb(var(--c-text))]`}
@@ -1284,13 +1286,13 @@ const GroupDetailsModal = ({
             <Button
               type="button"
               onClick={onClose}
-              className="rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className={buttonClass('outline', 'rounded-sm px-3 text-sm')}
             >
               {rl("Close")}
             </Button>
           </div>
 
-          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 sm:px-5 sm:py-4 dark:bg-slate-900/40">
+          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3 sm:px-5 sm:py-4">
             <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
               <ModalStat label={rl("Opening")} value={toNum(group.opening)} />
               <ModalStat label={rl("Movement")} value={toNum(group.movement)} />

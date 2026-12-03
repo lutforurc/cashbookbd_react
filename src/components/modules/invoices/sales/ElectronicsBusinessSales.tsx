@@ -1,3 +1,4 @@
+import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
@@ -1048,7 +1049,7 @@ const ElectronicsBusinessSales = () => {
                 */}
                 {showInstallmentPopup && (
                   <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-50">
-                    <div className="bg-white dark:bg-black p-6 rounded border-solid border-2 border-black dark:border-white shadow-lg w-96 max-w-full">
+                    <div className={`${SURFACE} p-6 rounded border-solid border-2 border-[rgb(var(--c-border-strong))] shadow-lg w-96 max-w-full`}>
                       <h3 className="text-lg font-bold mb-4 text-gray-700 dark:text-[rgb(var(--c-text))]">
                         Installment Details
                       </h3>
@@ -1461,7 +1462,7 @@ const ElectronicsBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                     {++index}
@@ -1485,7 +1486,7 @@ const ElectronicsBusinessSales = () => {
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 text-center text-xl"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
@@ -1511,7 +1512,7 @@ const ElectronicsBusinessSales = () => {
       </div>
 
       {editedInstallments.length > 0 && (
-        <div className="space-y-1 w-100 shadow-lg mt-4 pt-1 pb-1 bg-white dark:bg-gray-800 rounded-lg">
+        <div className={`space-y-1 w-100 shadow-lg mt-4 pt-1 pb-1 ${SURFACE} rounded-lg`}>
           {/* Heading displayed only once */}
           {editedInstallments.length > 0 && (
             <div className="mt-4">
@@ -1644,7 +1645,7 @@ const ElectronicsBusinessSales = () => {
         </div>
       )}
       {(sales?.data?.transaction || sales?.data?.vr_no) ? (
-        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
           <VoucherAudit
             variant="footer"
             createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}

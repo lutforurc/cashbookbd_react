@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from "react";
 import dayjs from "dayjs";
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -592,11 +594,7 @@ const InvoiceWiseProfit = (user: any) => {
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
-                    filterOpen
-                      ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"
-                      : "border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"
-                  }`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -608,7 +606,7 @@ const InvoiceWiseProfit = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : "w-full"
                   }
                 >

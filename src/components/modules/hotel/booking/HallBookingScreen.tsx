@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -213,7 +215,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
         Back to bookings
       </button>
 
-      <div className="mb-4 flex flex-wrap items-end gap-3 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark p-4">
+      <div className={`mb-4 flex flex-wrap items-end gap-3 rounded-sm ${CARD} shadow-default p-4`}>
         <div className="w-60 max-w-full">
           <label className="text-sm text-black dark:text-white">Property</label>
           <BranchDropdown
@@ -247,11 +249,11 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
       {/* The same two columns as New Booking, read from this page's own width:
           picking on the left, what was picked and who takes it on the right. */}
       <div className="grid grid-cols-1 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="min-w-0 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark p-4">
+        <div className={`min-w-0 rounded-sm ${CARD} shadow-default p-4`}>
           {loading && !halls ? <Loader /> : null}
 
           {!loading && !halls ? (
-            <p className="rounded border border-dashed border-stroke p-10 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+            <p className="rounded border border-dashed border-[rgb(var(--c-border))] p-10 text-center text-sm text-gray-500 dark:text-gray-400">
               {error
                 || 'Nothing to show. Set a hall up on Hotel Setup, and the sittings it is let for.'}
             </p>
@@ -277,8 +279,8 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
           ) : null}
         </div>
 
-        <aside className="min-w-0 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col">
-          <div className="flex items-baseline justify-between gap-2 border-b border-stroke px-4 py-3 dark:border-strokedark">
+        <aside className={`min-w-0 rounded-sm ${CARD} shadow-default @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col`}>
+          <div className="flex items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
             <h3 className="text-base font-semibold text-black dark:text-white">Booking summary</h3>
 
             {picked.length ? (
@@ -299,7 +301,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                     evening of the 29th AND the morning of the 30th, and a screen
                     that forgot the first while the clerk looked for the second
                     could not take that booking at all. */}
-                <ul className="mb-3 divide-y divide-stroke text-sm dark:divide-strokedark">
+                <ul className="mb-3 divide-y divide-[rgb(var(--c-border))] text-sm">
                   {picked.map((one) => (
                     <li
                       key={key(one.resource_id, one.slot_id, one.date)}
@@ -326,7 +328,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                               ),
                             )
                           }
-                          className="self-center text-danger"
+                          className={iconButtonQuiet('danger', 'self-center')}
                         >
                           <FiX size={14} />
                         </button>
@@ -372,7 +374,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
           </div>
 
           {picked.length ? (
-            <div className="border-t border-stroke px-4 py-3 dark:border-strokedark">
+            <div className="border-t border-[rgb(var(--c-border))] px-4 py-3">
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <span className="text-sm text-gray-600 dark:text-gray-300">Total</span>
                 <span className="text-xl font-semibold text-black dark:text-white">{money(total)}</span>

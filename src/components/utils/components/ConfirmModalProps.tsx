@@ -53,8 +53,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     // blurred backdrop pushes the page away, and the divider under the title
     // gives the box a structure to be seen by.
     <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
-        <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+      <div className="w-full max-w-md overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark">
+        <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
           {title}
         </h3>
 
@@ -65,7 +65,8 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             <ButtonLoading
               onClick={onCancel}
               label={cancelLabel}
-              className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 dark:bg-gray-500 dark:hover:bg-gray-600"
+              variant="outline"
+              className="whitespace-nowrap"
               icon={<FiX className="text-lg mr-2" />}
               disabled={loading}
             />

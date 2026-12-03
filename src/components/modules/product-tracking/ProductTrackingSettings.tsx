@@ -373,7 +373,7 @@ const ProductTrackingSettings = () => {
                   {settings.map((row) => (
                     <tr
                       key={row.id}
-                      className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                      className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                     >
                       <td className="px-2 py-2">
                         {row.coa4_id === 0 ? (
@@ -451,7 +451,7 @@ const ProductTrackingSettings = () => {
         loading={saving}
         onCancel={() => setPendingDelete(null)}
         onConfirm={drop}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

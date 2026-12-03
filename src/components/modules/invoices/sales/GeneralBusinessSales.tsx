@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -975,7 +976,7 @@ const GeneralBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}
@@ -1010,7 +1011,7 @@ const GeneralBusinessSales = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 text-center text-xl"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
@@ -1035,7 +1036,7 @@ const GeneralBusinessSales = () => {
         </table>
       </div>
       {(sales?.data?.transaction || sales?.data?.vr_no) ? (
-        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
           <VoucherAudit
             variant="footer"
             createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}

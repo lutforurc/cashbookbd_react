@@ -767,7 +767,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
               font-size: 13px;
               font-weight: 800;
               line-height: 1;
-              box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+              box-shadow: 0 1px 3px rgb(var(--c-slate-900) / 0.3);
               transition: transform 0.12s ease;
             }
 
@@ -821,13 +821,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-100)); }
             .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-purple-100)); }
 
-            .dark .attendance-monthly-screen .cell-tint-present { background: rgba(34, 197, 94, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-late { background: rgba(236, 72, 153, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-absent { background: rgba(239, 68, 68, 0.22); }
-            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgba(148, 163, 184, 0.16); }
-            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgba(167, 139, 250, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-leave { background: rgba(234, 179, 8, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-half { background: rgba(139, 92, 246, 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-present { background: rgb(var(--c-green-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-late { background: rgb(var(--c-pink-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-absent { background: rgb(var(--c-red-500) / 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgb(var(--c-slate-400) / 0.16); }
+            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgb(var(--c-violet-400) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-violet-500) / 0.22); }
 
             .attendance-monthly-screen .legend-chip {
               display: inline-flex;

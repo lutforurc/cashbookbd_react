@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -184,7 +185,7 @@ const PaymentSubmit: React.FC = () => {
     <div>
       <HelmetTitle title="Submit Payment" />
 
-      <div className="mb-4 rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent">
+      <div className={`mb-4 rounded ${CARD} p-4 shadow-sm`}>
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
             Subscription Payment Submit
@@ -224,7 +225,7 @@ const PaymentSubmit: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent"
+        className={`rounded ${CARD} p-4 shadow-sm`}
       >
         <div className="mb-4">
           <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">

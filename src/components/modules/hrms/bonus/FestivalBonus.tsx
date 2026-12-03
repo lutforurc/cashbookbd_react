@@ -398,11 +398,11 @@ const FestivalBonus = ({ user }: any) => {
  onChange={(e) => setFontSize(Number(e.target.value) || 11)}
                 />
               </div>
-              <ButtonLoading onClick={handleSearch} label="Search" icon={<FiSearch size={15} />} className="px-6 bg-meta-4 hover:bg-graydark" />
+              <ButtonLoading onClick={handleSearch} label="Search" icon={<FiSearch size={15} />} className="px-6" />
               <PrintButton
                 onClick={handleHeaderPrint}
                 label="Print"
-                className="px-6 bg-meta-4 hover:bg-graydark"
+                className="px-6"
               />
             </div>
           </div>

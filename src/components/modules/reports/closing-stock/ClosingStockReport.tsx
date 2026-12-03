@@ -1,3 +1,6 @@
+import { CARD, TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
+import LogoLoader from '../../../../common/Loader/LogoLoader';
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
@@ -843,8 +846,7 @@ const ClosingStockReport = ({ user }: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
-                    ? "border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300" : "border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -856,7 +858,7 @@ const ClosingStockReport = ({ user }: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : "w-full"
                 }
               >
@@ -1106,7 +1108,7 @@ const ClosingStockReport = ({ user }: any) => {
       <div className="relative overflow-x-auto">
         {loading ? (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center py-2">
-            <span className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-t-transparent" />
+            <LogoLoader size={32} />
           </div>
         ) : null}
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
@@ -1128,13 +1130,13 @@ const ClosingStockReport = ({ user }: any) => {
               into a differently-shaped one. */}
           <tbody
             key={groupByBrand ? "brand-group-category-items" : "category-items"}
-            className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700"
+            className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
           >
             {renderRows.length ? (
               renderRows.map((line, index) => {
                 if (line.__type === "BAND_TOTAL") {
                   return (
-                    <tr key={`total-${index}`} className="bg-slate-50 font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+                    <tr key={`total-${index}`} className={TABLE_FOOT}>
                       <td colSpan={columnCount - 1} className={`px-3 py-3 text-right ${CELL}`}>{line.label} Total Tk.</td>
                       <td className={`px-3 py-3 text-right ${CELL}`}>{fmt(line.total)}</td>
                     </tr>
@@ -1205,7 +1207,7 @@ const ClosingStockReport = ({ user }: any) => {
                   return (
                     <tr
                       key={`summary-${index}`}
-                      className="bg-slate-50 font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100"
+                      className={TABLE_FOOT}
                     >
                       <td colSpan={3} className={`px-3 py-2 text-right ${CELL}`}>
                         {line.label}
@@ -1219,7 +1221,7 @@ const ClosingStockReport = ({ user }: any) => {
 
                 if (line.__type === "CAT") {
                   return (
-                    <tr key={`heading-${index}`} className="bg-slate-50 font-medium text-slate-700 dark:bg-slate-900/40 dark:text-slate-200">
+                    <tr key={`heading-${index}`} className="bg-[rgb(var(--c-page))] font-medium text-slate-700 dark:text-slate-200">
                       <td colSpan={columnCount} className={`px-3 py-2 ${CELL}`}>
                         <HeadingPath parts={[line.brand, line.group, line.category]} className="font-medium" />
                       </td>
@@ -1229,7 +1231,7 @@ const ClosingStockReport = ({ user }: any) => {
 
                 if (line.__type === "GROUP") {
                   return (
-                    <tr key={`heading-${index}`} className="bg-slate-50 font-medium text-slate-700 dark:bg-slate-900/40 dark:text-slate-200">
+                    <tr key={`heading-${index}`} className="bg-[rgb(var(--c-page))] font-medium text-slate-700 dark:text-slate-200">
                       <td colSpan={columnCount} className={`px-3 py-2 ${CELL}`}>
                         <HeadingPath parts={[line.brand, line.group]} className="font-medium" />
                       </td>
@@ -1259,7 +1261,7 @@ const ClosingStockReport = ({ user }: any) => {
             )}
           </tbody>
           {renderRows.length ? (
-            <tfoot className="bg-slate-50 text-sm font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+            <tfoot className={`${TABLE_FOOT} text-sm`}>
               {/* Grand Total: the label spans the name columns, then Stock Qty
                   carries every filtered product row's quantity, Rate stays
                   empty (nothing rates a whole report) and Total (Tk.) its

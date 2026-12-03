@@ -404,7 +404,8 @@ export const DashboardRangeBar: React.FC<{
       type="button"
       title="Refresh now"
       onClick={onRefresh}
-      className="rounded border border-[rgb(var(--c-border))] p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-gray-700"
+      variant="outline"
+      className="rounded p-2"
     >
       <FaSyncAlt className={`text-[11px] ${busy ? 'animate-spin' : ''}`} />
     </Button>

@@ -15,6 +15,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import httpService from '../../services/httpService';
 import { API_DELIVERY_REPORT_URL } from '../../services/apiRoutes';
 import DeliveryReportPrint, { deliveryDate, deliveryStatusLabel } from './DeliveryReportPrint';
+import { FIELD_SELECT } from '../../../theme/fieldStyles';
 
 /** 'YYYY-MM-DD' <-> Date, the translation the rest of the app makes. */
 const asDate = (value: string) => (value ? new Date(value) : null);
@@ -223,7 +224,7 @@ const DeliveryReport = () => {
         <div>
           <label className="block text-sm">Status</label>
           <select
-            className="mt-1 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 py-1.5 text-sm"
+            className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
@@ -236,7 +237,7 @@ const DeliveryReport = () => {
         <div>
           <label className="block text-sm">Invoices</label>
           <select
-            className="mt-1 w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-2 py-1.5 text-sm"
+            className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
             value={mode}
             onChange={(e) => setMode(e.target.value)}
           >

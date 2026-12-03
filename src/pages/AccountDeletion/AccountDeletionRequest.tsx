@@ -1,3 +1,5 @@
+import { FIELD_TEXTAREA, fieldClass } from '../../theme/fieldStyles';
+import { buttonClass, rowActionClass } from '../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Cookies from 'js-cookie';
@@ -228,11 +230,10 @@ const AccountDeletionRequest: React.FC = () => {
     }
   };
 
-  const field =
-    'w-full rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3.5 py-2.5 text-sm text-[rgb(var(--c-text))] outline-none focus:border-primary';
+  const field = fieldClass(undefined, 'w-full text-sm');
 
   return (
-    <div className="min-h-screen bg-[rgb(var(--c-bg,255_255_255))] px-4 py-10">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] px-4 py-10">
       <div className="mx-auto w-full max-w-3xl">
         <div className="mb-4 flex justify-end gap-2">
           {(['bn', 'en'] as Lang[]).map((l) => (
@@ -240,11 +241,7 @@ const AccountDeletionRequest: React.FC = () => {
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`rounded-md border px-3 py-1.5 text-xs font-medium ${
-                lang === l
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-[rgb(var(--c-border))] text-[rgb(var(--c-text))]'
-              }`}
+              className={rowActionClass(lang === l ? 'primary' : 'outline', 'rounded-md px-3')}
             >
               {l === 'bn' ? 'বাংলা' : 'English'}
             </button>
@@ -295,7 +292,7 @@ const AccountDeletionRequest: React.FC = () => {
                   setReference(null);
                   setForm((f) => ({ ...f, confirm: false, reason: '' }));
                 }}
-                className="mt-4 rounded-md border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-[rgb(var(--c-text))]"
+                className={buttonClass('ghost', 'mt-4 px-4 text-sm')}
               >
                 {t.another}
               </button>
@@ -375,7 +372,7 @@ const AccountDeletionRequest: React.FC = () => {
               <label className="mt-5 block">
                 <span className="mb-1.5 block text-sm font-medium text-[rgb(var(--c-text))]">{t.reason}</span>
                 <textarea
-                  className={field}
+                  className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
                   rows={3}
                   maxLength={2000}
                   value={form.reason}
@@ -398,7 +395,7 @@ const AccountDeletionRequest: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-5 w-full rounded-md bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
+                className={buttonClass('primary', 'mt-5 w-full px-5 text-sm sm:w-auto')}
               >
                 {submitting ? t.submitting : t.submit}
               </button>

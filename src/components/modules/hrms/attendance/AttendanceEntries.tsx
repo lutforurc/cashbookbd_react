@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUsers, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -36,10 +37,10 @@ import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../ut
 
 const today = new Date().toISOString().slice(0, 10);
 
-const iconButtonClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-primary text-white transition hover:bg-primary/90';
-const iconSuccessClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-success text-white transition hover:bg-success/90';
-const iconDangerClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-danger text-white transition hover:bg-danger/90';
-const iconNeutralClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-meta-3 text-white transition hover:bg-meta-3/90';
+const iconButtonClass = buttonClass('primary', 'h-8! w-8 rounded-md');
+const iconSuccessClass = buttonClass('success', 'h-8! w-8 rounded-md');
+const iconDangerClass = buttonClass('danger', 'h-8! w-8 rounded-md');
+const iconNeutralClass = buttonClass('success', 'h-8! w-8 rounded-md');
 const sectionLabelClass = `${FIELD_LABEL} text-sm`;
 
 const dateFromString = (value?: string | null) => {
@@ -1066,7 +1067,7 @@ const AttendanceEntries = ({ user }: any) => {
                   setAdvancedOpen(false);
                   setEntryOpen(true);
                 }}
-                className={`${iconButtonClass} disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400`}
+                className={iconButtonClass}
               >
                 <FiEdit2 />
               </Button>
@@ -1269,7 +1270,7 @@ const AttendanceEntries = ({ user }: any) => {
               buttonLoading={bulkApproveLoading}
               disabled={bulkApproveLoading || !rangeTo}
               label="Approve Range"
-              className="bg-emerald-600 hover:bg-emerald-700"
+              variant="success"
               icon={<FiCheck className="mr-2" />}
             />}
           </div>
@@ -1427,7 +1428,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Fill Range"
         onCancel={() => setRangeConfirm(false)}
         onConfirm={handleRangeSubmit}
-        className="bg-blue-600"
+        className="bg-primary hover:bg-primary/90"
       />
 
       {/* The same days as the fill above, approved as they stand: pending
@@ -1451,7 +1452,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Approve Range"
         onCancel={() => setRangeApproveConfirm(false)}
         onConfirm={handleRangeApprove}
-        className="bg-emerald-600 hover:bg-emerald-700"
+        className="bg-success hover:bg-success/90"
       />
 
       <ConfirmModal
@@ -1470,7 +1471,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Confirm"
         onCancel={() => setShowBulkClearConfirm(false)}
         onConfirm={handleBulkClearApprovedEntries}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
       <ConfirmModal
         show={Boolean(deleteConfirmRow)}
@@ -1491,7 +1492,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Confirm"
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* The API never overwrites a day silently: it says what is there. */}
@@ -1518,7 +1519,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel={t('attendanceEntry.replaceYes')}
         onCancel={() => setReplaceConfirm([])}
         onConfirm={handleReplaceConfirmed}
-        className="bg-blue-600"
+        className="bg-primary hover:bg-primary/90"
       />
     </div>
   );

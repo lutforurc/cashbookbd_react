@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -282,7 +283,7 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close"
               >
                 <FiX />
@@ -300,7 +301,8 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -340,7 +342,8 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>

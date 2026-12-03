@@ -1,3 +1,5 @@
+import { SURFACE, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,7 +13,7 @@ import { fetchHolidays, fetchWeeklyHolidays } from './attendanceSlice';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 const now = new Date();
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
 const monthNames = [
   'January',
@@ -305,7 +307,7 @@ const HolidayCalendarReport = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-[rgb(var(--c-border))] bg-slate-100 text-center text-xs font-semibold uppercase text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <div className={`grid grid-cols-7 border-b border-[rgb(var(--c-border))] ${TABLE_HEAD} text-center text-xs font-semibold uppercase`}>
           {dayOptions.map((day) => (
             <div key={day.id} className="border-r border-[rgb(var(--c-border))] px-2 py-2 last:border-r-0">
               {dayShortName(day.id)}
@@ -328,14 +330,14 @@ const HolidayCalendarReport = ({ user }: any) => {
                   : 'bg-emerald-50 dark:bg-emerald-950/30'
                 : hasWeekly
                   ? 'bg-blue-50 dark:bg-blue-950/30'
-                  : 'bg-white dark:bg-boxdark';
+                  : SURFACE;
             const dayBorderClass = hasHoliday
               ? hasOptional
                 ? 'border-amber-300 dark:border-amber-700'
                 : 'border-emerald-300 dark:border-emerald-700'
               : hasWeekly
                 ? 'border-blue-300 dark:border-blue-700'
-                : 'border-slate-200 dark:border-slate-700';
+                : TABLE_LINE;
 
             return (
               <div

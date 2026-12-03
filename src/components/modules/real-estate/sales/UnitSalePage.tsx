@@ -1,3 +1,5 @@
+import { SURFACE, TABLE_HEAD, TABLE_BODY } from '../../../../theme/surfaceStyles';
+import LogoLoader from '../../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 import {
@@ -9,7 +11,6 @@ import {
   FiTrash2,
   FiArrowLeft,
   FiSave,
-  FiLoader,
 } from "react-icons/fi";
 
 import DdlMultiline from "../../../utils/utils-functions/DdlMultiline";
@@ -811,7 +812,7 @@ export default function UnitSalePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* LEFT */}
         <div className="lg:col-span-4 space-y-1">
-          <div className="rounded  dark:bg-gray-800 py-3 px-4">
+          <div className={`rounded ${SURFACE} py-3 px-4`}>
             {/* Both are on papers the buyer already holds, so an edit shows them
                 and leaves them alone. Getting either wrong is a cancellation,
                 not a correction. */}
@@ -874,9 +875,10 @@ export default function UnitSalePage() {
 
             <Button
               onClick={addCustomCharge}
-              className="mt-2 inline-flex items-center gap-2  bg-gray-300 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-400 transition dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700"
+              variant="default"
+              className="mt-2 inline-flex items-center gap-2 px-3 text-sm font-medium"
             >
-              <FiPlus className="text-gray-900 dark:text-gray-100" />
+              <FiPlus />
               Add Charge
             </Button>
 
@@ -979,7 +981,7 @@ export default function UnitSalePage() {
               the sale is dated, a note, and the plain facts that decide whether
               the figure below may move at all. */}
           {isEdit ? (
-            <div className="rounded bg-white dark:bg-gray-800 pt-1 py-2 px-4">
+            <div className={`rounded ${SURFACE} pt-1 py-2 px-4`}>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                 <div>
                   <label className="block mt-1 text-sm font-semibold">Sale Date</label>
@@ -1050,7 +1052,7 @@ export default function UnitSalePage() {
               </div>
             </div>
           ) : (
-            <div className="rounded  bg-white dark:bg-gray-800 pt-1 py-2 px-4">
+            <div className={`rounded ${SURFACE} pt-1 py-2 px-4`}>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
                 <div>
                   <label className="block mt-1 text-sm ">Payment Mode</label>
@@ -1161,7 +1163,7 @@ export default function UnitSalePage() {
               label={isEdit ? "Update" : "Save"}
               icon={
                 loading ? (
-                  <FiLoader className="animate-spin text-white text-lg mr-2 " />
+                  <LogoLoader size={18} className="text-white mr-2" />
                 ) : (
                   <FiSave className="text-white text-lg mr-2 " />
                 )
@@ -1187,8 +1189,8 @@ export default function UnitSalePage() {
 
         {/* RIGHT */}
         <div className="lg:col-span-8">
-          <table className="w-full text-sm  bg-white dark:bg-gray-800">
-            <thead className="bg-gray-200 dark:bg-gray-700">
+          <table className={`w-full text-sm ${TABLE_BODY}`}>
+            <thead className={TABLE_HEAD}>
               <tr>
                 <th className="p-2 text-left">Item</th>
                 <th className="p-2 text-left">Linked</th>

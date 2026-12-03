@@ -102,7 +102,7 @@ const SetupShell: React.FC<SetupShellProps> = ({
     ) : null}
 
     {formOpen ? (
-      <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="mb-2 text-sm font-medium text-black dark:text-white">
           {editing ? `Edit ${noun}` : `New ${noun}`}
         </div>

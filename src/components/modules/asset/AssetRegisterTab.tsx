@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
@@ -577,7 +578,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               onClick={() => askDisposal(row)}
               aria-label="Sell or write off"
               title="Sell it, or write it off"
-              className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+              className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiLogOut className="text-lg text-amber-600" />
             </button>
@@ -591,7 +592,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             onClick={() => setCaring(row)}
             aria-label="Custody, counts and upkeep"
             title="Who has it, whether it was there, what it has cost to keep"
-            className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+            className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
           >
             <FiClipboard className="text-lg text-primary dark:text-secondary" />
           </button>
@@ -602,7 +603,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               onClick={() => remove(row)}
               aria-label="Remove this asset"
               title="Remove — nothing has been charged against it yet"
-              className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+              className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiTrash2 className="text-lg text-red-600" />
             </button>
@@ -715,7 +716,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           through the profit and loss. None of that is something to discover
           afterwards. */}
       {leaving ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="text-sm font-medium text-black dark:text-white">
               {leaving.status === 'written_off' ? 'Write off' : 'Sell'} — {leaving.name}{' '}
@@ -813,7 +814,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           </div>
 
           {plan ? (
-            <div className="mt-3 rounded border border-stroke p-3 text-sm dark:border-strokedark">
+            <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
               <div className="mb-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                 <span>
                   Cost <strong className="text-black dark:text-white">{money(plan.cost)}</strong>
@@ -841,7 +842,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               {(plan.legs ?? []).map((leg: any, index: number) => (
                 <div
                   key={`${leg.coa4_id}-${index}`}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {leg.head ?? leg.coa4_id}{' '}
@@ -890,7 +891,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       {/* Every year charged against one asset, as it was charged — opened from
           the "worth now" cell, which is where the question is asked. */}
       {history ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <div className="text-sm font-medium text-black dark:text-white">
               {history.asset.name} — every year charged
@@ -905,7 +906,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           </div>
 
           {Number(history.asset.opening_accum_dep) ? (
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs dark:border-strokedark">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs">
               <span className="text-gray-600 dark:text-gray-300">
                 Brought forward from the old books
               </span>
@@ -919,7 +920,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             history.rows.map((one: any) => (
               <div
                 key={one.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {onTheDay(String(one.year_ending).slice(0, 10))} · {Number(one.rate)}% ·{' '}

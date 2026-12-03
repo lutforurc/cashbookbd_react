@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -342,7 +343,7 @@ const Roles = () => {
           return (
             <div
               key={group}
-              className="mb-5 p-4 rounded-xl border shadow-sm bg-white dark:bg-gray-800 dark:border-gray-600"
+              className={`mb-5 p-4 rounded-xl ${CARD} shadow-sm`}
             >
               <div className="flex items-center justify-between mb-3 border-b pb-2 border-[rgb(var(--c-border))]">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">

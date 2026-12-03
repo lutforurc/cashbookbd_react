@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiSave, FiSearch } from "react-icons/fi";
 import dayjs from "dayjs";
@@ -562,7 +563,7 @@ export default function UnitSalePaymentEntry() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded border border-gray-300 p-3 mb-3">
+        <div className={`${CARD} rounded p-3 mb-3`}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <DropdownCommon
@@ -605,7 +606,7 @@ export default function UnitSalePaymentEntry() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded border border-gray-300 p-3 mb-3">
+        <div className={`${CARD} rounded p-3 mb-3`}>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
             <div className="rounded border border-[rgb(var(--c-border))] p-2">
               <div className="text-xs text-gray-500">Receipt No</div>
@@ -643,7 +644,7 @@ export default function UnitSalePaymentEntry() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded border border-gray-300 p-3">
+        <div className={`${CARD} rounded p-3`}>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 border-b border-[rgb(var(--c-border))] pb-3 mb-3">
             <div className="w-full">
               <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 block mb-1">

@@ -1,4 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +25,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 
 const today = new Date().toISOString().slice(0, 10);
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 const monthNames = [
   'January',
   'February',
@@ -810,7 +812,7 @@ const AttendanceReport = ({
                     {groupColumnHeaders.map((header, index) => (
                       <th
                         key={header}
-                        className={`border border-slate-200 bg-slate-100 px-2 py-1.5 font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${index === 0 ? 'text-left' : 'text-right'}`}
+                        className={`border ${TABLE_LINE} ${TABLE_HEAD} px-2 py-1.5 font-semibold ${index === 0 ? 'text-left' : 'text-right'}`}
                       >
                         {header}
                       </th>
@@ -820,9 +822,9 @@ const AttendanceReport = ({
                 <tbody>
                   {groupTotals.map((group) => (
                     <tr key={group.key || 'none'} className="text-slate-700 dark:text-slate-200">
-                      <td className="border border-slate-200 px-2 py-1 font-medium dark:border-slate-700">{group.label}</td>
+                      <td className="border border-[rgb(var(--c-border))] px-2 py-1 font-medium">{group.label}</td>
                       {groupCells(group.totals).map((value, index) => (
-                        <td key={index} className="border border-slate-200 px-2 py-1 text-right tabular-nums dark:border-slate-700">
+                        <td key={index} className="border border-[rgb(var(--c-border))] px-2 py-1 text-right tabular-nums">
                           {value || '-'}
                         </td>
                       ))}
@@ -830,10 +832,10 @@ const AttendanceReport = ({
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-slate-100 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                    <td className="border border-slate-200 px-2 py-1 dark:border-slate-700">{t('attendanceReport.total')}</td>
+                  <tr className={TABLE_FOOT}>
+                    <td className="border border-[rgb(var(--c-border))] px-2 py-1">{t('attendanceReport.total')}</td>
                     {groupCells(groupTotalRow).map((value, index) => (
-                      <td key={index} className="border border-slate-200 px-2 py-1 text-right tabular-nums dark:border-slate-700">
+                      <td key={index} className="border border-[rgb(var(--c-border))] px-2 py-1 text-right tabular-nums">
                         {value || '-'}
                       </td>
                     ))}

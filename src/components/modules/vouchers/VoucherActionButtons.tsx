@@ -332,8 +332,8 @@ const VoucherActionButtons = ({
             }
           }}
         >
-          <div className="relative bg-white dark:bg-gray-800 border border-[rgb(var(--c-border))] shadow-md rounded-md px-4 py-3">
-            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white dark:bg-gray-800 border-l border-t border-[rgb(var(--c-border))] rotate-45"></div>
+          <div className="relative bg-[rgb(var(--c-surface))] border border-[rgb(var(--c-border))] shadow-md rounded-md px-4 py-3">
+            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[rgb(var(--c-surface))] border-l border-t border-[rgb(var(--c-border))] rotate-45"></div>
             <p className="text-sm text-black-900 dark:text-gray-200 mb-3 text-center whitespace-nowrap">
               {pending === 'approve' ? 'Approve this voucher?' : 'Remove approval?'}
             </p>
@@ -342,18 +342,16 @@ const VoucherActionButtons = ({
                 type="button"
                 ref={yesRef}
                 onClick={confirmAction}
-                className={`px-4 py-1.5 text-sm text-white rounded ${
-                  pending === 'approve'
-                    ? 'bg-green-600 hover:bg-green-700'
-                    : 'bg-amber-600 hover:bg-amber-700'
-                }`}
+                variant={pending === 'approve' ? 'success' : 'warning'}
+                className="px-4 text-sm rounded"
               >
                 Yes
               </Button>
               <Button
                 type="button"
                 onClick={closeConfirm}
-                className="px-4 py-1.5 text-sm bg-gray-500 hover:bg-gray-600 text-white rounded"
+                variant="ghost"
+                className="px-4 text-sm rounded"
               >
                 No
               </Button>

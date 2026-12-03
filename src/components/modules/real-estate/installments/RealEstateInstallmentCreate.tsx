@@ -1,3 +1,4 @@
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -790,7 +791,7 @@ export default function RealEstateInstallmentCreate() {
           </div>
         </div>
 
-        <div className="rounded border border-gray-300 bg-white p-3 dark:bg-gray-800">
+        <div className={`rounded ${CARD} p-3`}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="md:col-span-5">
               <DropdownCommon
@@ -841,7 +842,7 @@ export default function RealEstateInstallmentCreate() {
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <div className="rounded border border-gray-300 bg-white p-3 dark:bg-gray-800 lg:col-span-5">
+          <div className={`rounded ${CARD} p-3 lg:col-span-5`}>
             <h3 className="mb-2 text-sm font-semibold">Sale Summary</h3>
             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <div className="rounded border border-[rgb(var(--c-border))] p-2">
@@ -873,7 +874,7 @@ export default function RealEstateInstallmentCreate() {
             </div>
           </div>
 
-          <div className={`rounded border border-gray-300 bg-white p-3 dark:bg-gray-800 lg:col-span-7 ${scheduleLocked ? 'opacity-70' : ''}`}>
+          <div className={`rounded ${CARD} p-3 lg:col-span-7 ${scheduleLocked ? 'opacity-70' : ''}`}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">Schedule</h3>
               {scheduleLocked ? (
@@ -973,9 +974,9 @@ export default function RealEstateInstallmentCreate() {
           </div>
         </div>
 
-        <div className="mt-3 overflow-x-auto rounded border border-gray-300 bg-white dark:bg-gray-800">
+        <div className={`mt-3 overflow-x-auto rounded ${CARD}`}>
           <table className="w-full text-sm">
-            <thead className="bg-gray-200 dark:bg-gray-700">
+            <thead className={TABLE_HEAD}>
               <tr>
                 <th className="p-2 text-center">Inst No</th>
                 <th className="p-2 text-left">Due Date</th>
@@ -1099,7 +1100,8 @@ export default function RealEstateInstallmentCreate() {
                               type="button"
                               onClick={cancelEditInstallment}
                               disabled={isUpdating}
-                              className="inline-flex items-center gap-1 border border-gray-500 px-3 text-xs font-semibold text-white hover:bg-gray-700 disabled:opacity-60"
+                              variant="outline"
+                              className="inline-flex items-center gap-1 px-3 text-xs font-semibold disabled:opacity-60"
                             >
                               <FiX />
                               Cancel

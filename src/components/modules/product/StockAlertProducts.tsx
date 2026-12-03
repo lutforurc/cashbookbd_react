@@ -524,7 +524,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             rows.map((row: any, index: number) => (
               <div
                 key={row?.id ?? row?.product_id ?? index}
-                className={`rounded-sm border bg-white p-3 shadow-sm dark:bg-gray-800 ${
+                className={`rounded-sm border bg-[rgb(var(--c-surface))] p-3 shadow-sm ${
  isHighlighted(row) ? meta.highlightClass : 'border-[rgb(var(--c-border))]'
  }`}
               >
@@ -606,7 +606,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
               </div>
             ))
           ) : (
-            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white px-4 py-8 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
               {meta.empty}
             </div>
           )}

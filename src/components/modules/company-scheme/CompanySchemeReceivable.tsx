@@ -681,7 +681,7 @@ const CompanySchemeReceivable = () => {
         <div className="mb-3 overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-stroke text-left dark:border-strokedark">
+              <tr className="border-b border-[rgb(var(--c-border))] text-left">
                 <th className="py-1 pr-2">Company</th>
                 <th className="py-1 pr-2 text-right">IMEIs</th>
                 <th className="py-1 pr-2 text-right">Open</th>
@@ -694,7 +694,7 @@ const CompanySchemeReceivable = () => {
               {summary.map((s) => (
                 <tr
                   key={s.party_coa4_id}
-                  className="cursor-pointer border-b border-stroke hover:bg-gray-50 dark:border-strokedark dark:hover:bg-meta-4"
+                  className="cursor-pointer border-b border-[rgb(var(--c-border))] hover:bg-gray-50 dark:hover:bg-meta-4"
                   title="Open this company"
                   onClick={() => {
                     setPartyId(s.party_coa4_id);

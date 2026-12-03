@@ -1,3 +1,5 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiSave, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -249,7 +251,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-2xl rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-2xl rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -262,7 +264,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
           <Button
             type="button"
             onClick={handleClose}
-            className="rounded-sm p-1 text-gray-500 transition hover:bg-gray-100 hover:text-red-500 dark:text-gray-300 dark:hover:bg-gray-700"
+            className={`${ICON_BUTTON_QUIET} rounded-sm`}
           >
             <FiX className="text-lg" />
           </Button>
@@ -368,7 +370,8 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
           <Button
             type="button"
             onClick={handleClose}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            variant="outline"
+            className="rounded-sm px-4 py-2 text-sm font-medium"
           >
             Cancel
           </Button>

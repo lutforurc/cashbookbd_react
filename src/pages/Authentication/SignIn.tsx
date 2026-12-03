@@ -271,12 +271,12 @@ const SignIn: React.FC = () => {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-meta-3 opacity-75" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-meta-3" />
                 </span>
-                <span className="text-sm font-semibold uppercase tracking-[0.18em] text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <span className="text-sm font-semibold uppercase tracking-[0.18em] text-[rgb(var(--c-text))]">
                   CashbookBD
                 </span>
               </div>
 
-              <h2 className="mb-2 text-center text-2xl font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] sm:text-title-xl2">
+              <h2 className="mb-2 text-center text-2xl font-bold text-[rgb(var(--c-text))] sm:text-title-xl2">
                 <HelmetTitle title={getSignInTitleByHost(hostname)} />
               </h2>
 

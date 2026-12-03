@@ -317,7 +317,7 @@ const AssetItemsTab = () => {
   return (
     <div>
       {form ? (
-        <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
           <h3 className="mb-2 text-base font-semibold text-black dark:text-white">
             {form.id ? `Editing ${form.name || 'an item'}` : 'New item'}
           </h3>
@@ -441,7 +441,7 @@ const AssetItemsTab = () => {
               onClick={() => setForm(null)}
               label="Cancel"
               variant="ghost"
-              className="border border-stroke px-3 dark:border-strokedark"
+              className="border border-[rgb(var(--c-border))] px-3"
               icon={<FiX size={16} />}
             />
           </div>

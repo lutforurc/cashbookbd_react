@@ -1,3 +1,4 @@
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiEdit2, FiPlus, FiRefreshCcw, FiSearch } from "react-icons/fi";
 import { useDispatch } from "react-redux";
@@ -527,7 +528,7 @@ export default function UnitSalePaymentList() {
       ) : null}
 
       {/* TABLE */}
-      <div className="bg-white dark:bg-gray-800">
+      <div className={SURFACE}>
         <Table columns={columns} data={filteredRows || []} className="" />
       </div>
 

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -517,7 +518,8 @@ const FestivalBonusUpdate = ({ user }: any) => {
               })
             }
             label="Back"
-            className="whitespace-nowrap bg-slate-500 px-6 py-1 hover:bg-slate-600"
+            variant="outline"
+            className="whitespace-nowrap px-6 py-1"
             icon={<FiArrowLeft className="mr-1" />}
           />
           <ButtonLoading
@@ -533,15 +535,15 @@ const FestivalBonusUpdate = ({ user }: any) => {
       </div>
 
       <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs text-slate-700 dark:text-slate-300">Basic</div>
           <div className="font-semibold">{thousandSeparator(totals.basic)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs text-slate-700 dark:text-slate-300">Bonus</div>
           <div className="font-semibold">{thousandSeparator(totals.bonus)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs text-slate-700 dark:text-slate-300">Paid</div>
           <div className="font-semibold">{thousandSeparator(totals.paid)}</div>
         </div>

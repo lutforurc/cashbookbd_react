@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { FiFileText, FiX } from 'react-icons/fi';
 
@@ -181,7 +182,7 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-500 hover:text-black dark:hover:text-white"
+            className={ICON_BUTTON_QUIET}
             aria-label="Close"
           >
             <FiX size={20} />
@@ -362,7 +363,7 @@ const Section = ({
   className?: string;
   children: React.ReactNode;
 }) => (
-  <div className={`rounded border border-stroke p-3 dark:border-strokedark ${className}`}>
+  <div className={`rounded border border-[rgb(var(--c-border))] p-3 ${className}`}>
     <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
       {title}
     </div>
@@ -380,7 +381,7 @@ const Row = ({ label, value }: { label: string; value?: string | null }) =>
   ) : null;
 
 const Figure = ({ label, value, tone = '' }: { label: string; value: string; tone?: string }) => (
-  <div className="rounded border border-stroke p-2 dark:border-strokedark">
+  <div className="rounded border border-[rgb(var(--c-border))] p-2">
     <div className="text-[0.65rem] uppercase tracking-wide text-gray-500 dark:text-gray-400">{label}</div>
     <div className={`text-base font-semibold ${tone || 'text-black dark:text-white'}`}>{value}</div>
   </div>
@@ -398,7 +399,7 @@ const MiniTable = ({
   <div className="overflow-x-auto">
     <table className="w-full text-xs">
       <thead>
-        <tr className="border-b border-stroke text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <tr className="border-b border-[rgb(var(--c-border))] text-gray-500 dark:text-gray-400">
           {head.map((h, i) => (
             <th key={h} className={`py-1 pr-2 font-medium ${alignRight.includes(i) ? 'text-right' : 'text-left'}`}>
               {h}
@@ -408,7 +409,7 @@ const MiniTable = ({
       </thead>
       <tbody>
         {rows.map((cells, r) => (
-          <tr key={r} className="border-b border-dashed border-stroke last:border-0 dark:border-strokedark">
+          <tr key={r} className="border-b border-dashed border-[rgb(var(--c-border))] last:border-0">
             {cells.map((cell, i) => (
               <td
                 key={i}

@@ -447,7 +447,7 @@ const ProductOpeningImport = () => {
 
         <div className="overflow-x-auto rounded border border-[rgb(var(--c-border))]">
           <table className="w-full min-w-300 text-left text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
+            <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
               <tr>
                 <th className="px-2 py-2 text-center">#</th>
                 {FIELDS.map((field) => (
