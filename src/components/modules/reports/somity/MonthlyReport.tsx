@@ -1,49 +1,48 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
+import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
-import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
-import { useReactToPrint } from 'react-to-print';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
-import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import httpService from '../../../services/httpService';
 import { API_SOMITY_MONTHLY_REPORT_DATA_URL } from '../../../services/apiRoutes';
 import MonthlyReportPrint, {
-  getMonthlyReportRows,
+  AMOUNT_FIELDS,
   MonthlyReportRow,
+  getMonthlyReportRows,
+  money,
   summarizeMonthlyRows,
-  toNumber,
 } from './MonthlyReportPrint';
-import { Select } from '../../../utils/fields/FormControls';
 
+// The branch's working date arrives as d/m/Y.
 const parseTransactionDate = (value?: string | null) => {
-  if (!value) return new Date();
-  const [day, month, year] = value.split('/').map((item) => Number(item.trim()));
-  if (!day || !month || !year) return new Date();
-  return new Date(year, month - 1, day);
+  const [day, month, year] = String(value ?? '').split('/').map((item) => Number(item.trim()));
+  return day && month && year ? new Date(year, month - 1, day) : new Date();
 };
 
-const getFirstDayOfMonth = (date: Date | null) => {
-  const source = date || new Date();
-  return new Date(source.getFullYear(), source.getMonth(), 1);
-};
+const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
 const MonthlyReport = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const printRef = useRef<HTMLDivElement>(null);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
+  const transactionDate = branchDdlData?.protectedData?.transactionDate;
 
   const [branchId, setBranchId] = useState('');
-  const [startDate, setStartDate] = useState<Date | null>(getFirstDayOfMonth(new Date()));
+  const [startDate, setStartDate] = useState<Date | null>(firstOfMonth(new Date()));
   const [endDate, setEndDate] = useState<Date | null>(new Date());
   const [rows, setRows] = useState<MonthlyReportRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -52,34 +51,25 @@ const MonthlyReport = (user: any) => {
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch() as any);
-    if (user?.user?.branch_id) {
-      setBranchId(String(user.user.branch_id));
-    }
+    if (user?.user?.branch_id) setBranchId(String(user.user.branch_id));
   }, [dispatch, user?.user?.branch_id]);
 
   useEffect(() => {
-    const transactionDate = branchDdlData?.protectedData?.transactionDate;
-    if (transactionDate) {
-      const parsedDate = parseTransactionDate(transactionDate);
-      setStartDate(getFirstDayOfMonth(parsedDate));
-      setEndDate(parsedDate);
-    }
-  }, [branchDdlData?.protectedData?.transactionDate]);
+    if (!transactionDate) return;
+    const working = parseTransactionDate(transactionDate);
+    setStartDate(firstOfMonth(working));
+    setEndDate(working);
+  }, [transactionDate]);
 
-  const branchOptions = branchDdlData?.protectedData?.data || [];
-  const branchName = useMemo(
-    () => branchOptions.find((branch: any) => String(branch.id) === String(branchId))?.name || 'Selected Project',
-    [branchOptions, branchId],
-  );
-  const totals = useMemo(() => summarizeMonthlyRows(rows), [rows]);
+  const total = useMemo(() => summarizeMonthlyRows(rows), [rows]);
 
   const handleLoad = async () => {
     if (!branchId) {
-      toast.info('Please select project.');
+      toast.info(t('monthlyReport.pickProject'));
       return;
     }
     if (!startDate || !endDate) {
-      toast.info('Please select start and end date.');
+      toast.info(t('monthlyReport.pickDates'));
       return;
     }
 
@@ -90,95 +80,98 @@ const MonthlyReport = (user: any) => {
         startdate: dayjs(startDate).format('DD/MM/YYYY'),
         enddate: dayjs(endDate).format('DD/MM/YYYY'),
       });
-
       setRows(getMonthlyReportRows(data));
     } catch (error: any) {
       setRows([]);
-      toast.error(error?.response?.data?.message || 'Monthly report data load failed.');
+      toast.error(error?.response?.data?.message || t('monthlyReport.loadFailed'));
     } finally {
       setLoading(false);
     }
   };
 
   const handleReset = () => {
-    const parsedDate = parseTransactionDate(branchDdlData?.protectedData?.transactionDate);
+    const working = parseTransactionDate(transactionDate);
     setBranchId(user?.user?.branch_id ? String(user.user.branch_id) : '');
-    setStartDate(getFirstDayOfMonth(parsedDate));
-    setEndDate(parsedDate);
+    setStartDate(firstOfMonth(working));
+    setEndDate(working);
     setRows([]);
   };
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Monthly Report',
+    documentTitle: t('monthlyReport.title'),
   });
 
-  const controlClass =
-    'h-9 w-full rounded-none border border-slate-600 bg-transparent px-3 text-sm font-bold text-slate-950 outline-none focus:border-slate-400 dark:border-[rgb(var(--c-gray-600))] dark:bg-[rgb(var(--c-boxdark))] dark:text-[rgb(var(--c-text))] dark:focus:border-slate-300';
-  const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
+  const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
 
   return (
-    <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
-      <HelmetTitle title="Monthly Report" />
-      <div className="mb-3 grid grid-cols-1 items-end gap-2 md:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_minmax(150px,170px)_minmax(150px,170px)_minmax(390px,auto)]">
-        <div>
-          <label className={labelClass}>Select Project</label>
-          <Select value={branchId} onChange={(event) => setBranchId(event.target.value)} className={controlClass}>
-            <option value="">Select Project</option>
-            {branchOptions.map((branch: any) => (
-              <option key={branch.id} value={branch.id}>{branch.name}</option>
-            ))}
-          </Select>
-        </div>
+    <div className="">
+      <HelmetTitle title={t('monthlyReport.title')} />
+      <div className="py-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 basis-full sm:min-w-[320px] sm:basis-auto flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
+              <div>
+                <label className={labelClass}>{t('monthlyReport.project')}</label>
+                {branchDdlData?.isLoading ? <Loader /> : null}
+                <BranchDropdown
+                  value={branchId}
+                  onChange={(event) => setBranchId(event.target.value)}
+                  className="w-full font-medium text-sm p-2"
+                  branchDdl={branchDdlData?.protectedData?.data || []}
+                />
+              </div>
 
-        <div>
-          <label className={labelClass}>Start Date</label>
-          <InputDatePicker
- selectedDate={startDate}
- setSelectedDate={setStartDate}
- setCurrentDate={setStartDate}
- className="border! border-slate-600! bg-transparent px-3 text-sm font-bold dark:border-[rgb(var(--c-gray-600))]! dark:bg-[rgb(var(--c-boxdark))]!"
-          />
-        </div>
+              <div>
+                <label className={labelClass}>{t('monthlyReport.startDate')}</label>
+                <InputDatePicker
+                  setCurrentDate={setStartDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={startDate}
+                  setSelectedDate={setStartDate}
+                />
+              </div>
 
-        <div>
-          <label className={labelClass}>End Date</label>
-          <InputDatePicker
- selectedDate={endDate}
- setSelectedDate={setEndDate}
- setCurrentDate={setEndDate}
- className="border! border-slate-600! bg-transparent px-3 text-sm font-bold dark:border-[rgb(var(--c-gray-600))]! dark:bg-[rgb(var(--c-boxdark))]!"
-          />
-        </div>
-
-        <div className="grid w-full grid-cols-2 items-end gap-2 md:col-span-2 lg:col-span-1 lg:grid-cols-[minmax(78px,1fr)_minmax(78px,1fr)_64px_64px_minmax(78px,1fr)]">
-          <ButtonLoading onClick={handleLoad} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="w-full px-2" />
-          <ButtonLoading onClick={handleReset} buttonLoading={false} label="Reset" icon={<FiRefreshCcw />} className="w-full px-2" />
-          <div>
-            <label htmlFor="monthly-report-rows" className={labelClass}>Rows</label>
-            <PrintRowsInput
-              id="monthly-report-rows"
-              name="monthly-report-rows"
-              label=""
-              value={String(rowsPerPage)}
-              onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)}
-              type="text"
-              className="w-full! rounded-none text-center text-sm font-bold"
-            />
+              <div>
+                <label className={labelClass}>{t('monthlyReport.endDate')}</label>
+                <InputDatePicker
+                  setCurrentDate={setEndDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={endDate}
+                  setSelectedDate={setEndDate}
+                />
+              </div>
+            </div>
           </div>
-          <div>
-            <label htmlFor="monthly-report-font" className={labelClass}>Font</label>
-            <PrintFontInput
-              id="monthly-report-font"
-              name="monthly-report-font"
-              label=""
-              value={String(fontSize)}
-              onChange={(event: any) => setFontSize(Number(event.target.value) || 12)}
-              type="text"
-              className="w-full! rounded-none text-center text-sm font-bold"
-            />
+
+          {/* Wraps instead of scrolling, so Print stays in reach on a phone. */}
+          <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
+            <ButtonLoading onClick={handleLoad} buttonLoading={loading} label={t('monthlyReport.apply')} icon={<FiCheckSquare />} className="px-6" />
+            <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('monthlyReport.reset')} icon={<FiRefreshCcw />} className="px-4" />
+            <div>
+              <PrintRowsInput
+                id="monthly-report-rows"
+                name="monthly-report-rows"
+                label=""
+                value={String(rowsPerPage)}
+                onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)}
+                type="text"
+                className="font-medium text-sm w-20! text-center"
+              />
+            </div>
+            <div>
+              <PrintFontInput
+                id="monthly-report-font"
+                name="monthly-report-font"
+                label=""
+                value={String(fontSize)}
+                onChange={(event: any) => setFontSize(Number(event.target.value) || 12)}
+                type="text"
+                className="font-medium text-sm w-20! text-center"
+              />
+            </div>
+            <PrintButton onClick={handlePrint} label={t('monthlyReport.print')} className="px-6" disabled={rows.length === 0} />
           </div>
-          <PrintButton onClick={handlePrint} label="Print" className="w-full px-2" disabled={rows.length === 0} />
         </div>
       </div>
 
@@ -186,49 +179,45 @@ const MonthlyReport = (user: any) => {
         <div className="py-12"><Loader /></div>
       ) : (
         <div className={`overflow-x-auto ${SURFACE}`}>
-          <table className="w-full min-w-[1080px] table-fixed border-collapse text-sm" style={{ fontSize }}>
+          <table className="w-full min-w-[760px] border-collapse text-sm" style={{ fontSize }}>
             <thead>
-              <tr className={`${TABLE_HEAD} text-xs font-bold`}>
-                <th className="w-20 px-3 py-4 text-center">ক্রমিক</th>
-                <th className="w-40 px-3 py-4 text-center">তারিখ</th>
-                <th className="px-3 py-4 text-right">বিতরণ</th>
-                <th className="px-3 py-4 text-right">ডাউন পেমেন্ট</th>
-                <th className="px-3 py-4 text-right">কিস্তি আদায়</th>
-                <th className="px-3 py-4 text-right">নগদ বিক্রয়</th>
-                <th className="px-3 py-4 text-right">খরচ</th>
-                <th className="w-36 px-3 py-4 text-left">মন্তব্য</th>
+              <tr className={`${TABLE_HEAD} text-sm font-bold`}>
+                <th className="w-10 px-2 py-3 text-center">#</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">{t('monthlyReport.date')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('monthlyReport.distribution')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('monthlyReport.downPayment')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('monthlyReport.installment')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('monthlyReport.cashSales')}</th>
+                <th className="px-3 py-3 text-right whitespace-nowrap">{t('monthlyReport.expense')}</th>
+                <th className="w-1/6 py-3 pl-6 pr-3 text-left whitespace-nowrap">{t('monthlyReport.remarks')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[rgb(var(--c-border))] text-slate-900 dark:text-[rgb(var(--c-bodydark1))]">
+            <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
               {rows.length > 0 ? (
                 rows.map((row, index) => (
-                  <tr key={`${row.selected_date}-${index}`} className={`${TABLE_BODY} transition hover:bg-slate-50 dark:hover:bg-[rgb(var(--c-strokedark))]`}>
-                    <td className="px-3 py-4 text-center">{index + 1}</td>
-                    <td className="px-3 py-4 text-center">{row.selected_date || '-'}</td>
-                    <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.sales))}</td>
-                    <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.downpayment))}</td>
-                    <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.kistyaday))}</td>
-                    <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.cashsales))}</td>
-                    <td className="px-3 py-4 text-right">{thousandSeparator(toNumber(row.expenditure))}</td>
-                    <td className="px-3 py-4 text-left">{row.comments || row.remarks || ''}</td>
+                  <tr key={`${row.selected_date}-${index}`} className={TABLE_BODY}>
+                    <td className="px-2 py-3 text-center">{index + 1}</td>
+                    <td className="px-3 py-3 text-center whitespace-nowrap">{formatAppDate(row.selected_date)}</td>
+                    {AMOUNT_FIELDS.map((field) => (
+                      <td key={field} className="px-3 py-3 text-right whitespace-nowrap">{money(row[field])}</td>
+                    ))}
+                    <td className="px-3 py-3"></td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={8} className="px-3 py-8 text-center text-slate-500 dark:text-slate-300">No data found</td>
+                  <td colSpan={8} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">{t('monthlyReport.noData')}</td>
                 </tr>
               )}
             </tbody>
             {rows.length > 0 ? (
               <tfoot className={TABLE_FOOT}>
                 <tr>
-                  <td colSpan={2} className="px-3 py-3 text-right text-base">Grand Total</td>
-                  <td className="px-3 py-3 text-right">{thousandSeparator(totals.sales)}</td>
-                  <td className="px-3 py-3 text-right">{thousandSeparator(totals.downpayment)}</td>
-                  <td className="px-3 py-3 text-right">{thousandSeparator(totals.kistyaday)}</td>
-                  <td className="px-3 py-3 text-right">{thousandSeparator(totals.cashsales)}</td>
-                  <td className="px-3 py-3 text-right">{thousandSeparator(totals.expenditure)}</td>
-                  <td className="px-3 py-3 text-left"></td>
+                  <td colSpan={2} className="px-3 py-3 text-right">{t('monthlyReport.grandTotal')}</td>
+                  {AMOUNT_FIELDS.map((field) => (
+                    <td key={field} className="px-3 py-3 text-right whitespace-nowrap">{money(total[field])}</td>
+                  ))}
+                  <td className="px-3 py-3"></td>
                 </tr>
               </tfoot>
             ) : null}
@@ -240,7 +229,6 @@ const MonthlyReport = (user: any) => {
         <MonthlyReportPrint
           ref={printRef}
           rows={rows}
-          branchName={branchName}
           startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
           endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
           rowsPerPage={rowsPerPage}

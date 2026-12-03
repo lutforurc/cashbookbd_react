@@ -147,7 +147,7 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                   )}
                 </tbody>
                 {isLastPage ? (
-                  <tfoot>
+                  <tbody>
                     <tr>
                       <td colSpan={2} style={styles.footerLabel}>Grand Total</td>
                       <td style={styles.centerFooter}>{grandTotal.connectedMember}</td>
@@ -159,11 +159,11 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                       <td style={styles.footerAmount}>{thousandSeparator(grandTotal.outstanding)}</td>
                       <td style={styles.centerFooter}>{grandTotal.overview}</td>
                     </tr>
-                  </tfoot>
+                  </tbody>
                 ) : null}
               </table>
 
-              <PrintFooter page={pageIndex + 1} total={pages.length} fontSize={fs} />
+              <PrintFooter fixed={pages.length === 1} page={pageIndex + 1} total={pages.length} fontSize={fs} />
               {pageIndex !== pages.length - 1 && <div className="page-break" />}
             </div>
           );
@@ -186,9 +186,9 @@ const baseHeader: React.CSSProperties = {
 };
 
 const styles: Record<string, React.CSSProperties> = {
-  centerHeader: { ...baseHeader, textAlign: 'center', whiteSpace: 'nowrap' },
+  centerHeader: { ...baseHeader, textAlign: 'center' },
   leftHeader: { ...baseHeader, textAlign: 'left' },
-  rightHeader: { ...baseHeader, textAlign: 'right', whiteSpace: 'nowrap' },
+  rightHeader: { ...baseHeader, textAlign: 'right' },
   centerCell: { ...baseCell, textAlign: 'center', whiteSpace: 'nowrap' },
   leftCell: { ...baseCell, textAlign: 'left' },
   rightCell: { ...baseCell, textAlign: 'right', whiteSpace: 'nowrap' },

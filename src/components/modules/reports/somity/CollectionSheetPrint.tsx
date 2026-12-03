@@ -159,7 +159,7 @@ const CollectionSheetPrint = forwardRef<HTMLDivElement, Props>(
                   })}
                 </tbody>
                 {isLastPage && rows.length > 0 ? (
-                  <tfoot>
+                  <tbody>
                     <tr style={{ fontWeight: 700 }}>
                       <td colSpan={2} style={styles.right}>{t('collectionSheet.grandTotal')}</td>
                       <td style={styles.right}>{money(total.sales)}</td>
@@ -169,11 +169,11 @@ const CollectionSheetPrint = forwardRef<HTMLDivElement, Props>(
                       <td style={styles.right}>{total.thisMonth ? money(total.thisMonth) : ''}</td>
                       <td style={styles.right}>{money(total.balance)}</td>
                     </tr>
-                  </tfoot>
+                  </tbody>
                 ) : null}
               </table>
 
-              <PrintFooter page={pageIndex + 1} total={pages.length} fontSize={fs} />
+              <PrintFooter fixed={pages.length === 1} page={pageIndex + 1} total={pages.length} fontSize={fs} />
               {!isLastPage && <div className="page-break" />}
             </div>
           );
