@@ -1,59 +1,51 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { FiCamera } from 'react-icons/fi';
-import Breadcrumb from '../components/Breadcrumbs/Breadcrumb';
-import CoverOne from '../images/cover/cover-01.png';
 import userSix from '../images/user/user-06.png';
 import { useDispatch, useSelector } from 'react-redux';
-import { uploadUserCover, uploadUserPhoto } from '../components/modules/user/userSlice';
+import { requestProfilePhoneOtp, updateProfile, uploadUserPhoto } from '../components/modules/user/userSlice';
 import { Input } from '../components/utils/fields/FormControls';
+import InputElement from '../components/utils/fields/InputElement';
+import { toast } from 'react-toastify';
 import HelmetTitle from '../components/utils/others/HelmetTitle';
-
-// ✅ IMPORTANT: path ঠিক করুন (এইটাই আপনার main issue)
-// উদাহরণ:
-// import { uploadUserPhoto, uploadUserCover } from '../redux/reducers/userReducer';
-// import { uploadUserPhoto, uploadUserCover } from '../store/user/userReducer';
-// import { uploadUserPhoto, uploadUserCover } from '../redux/reducers/userReducer';
+import { useTranslation } from 'react-i18next';
+import { CARD } from '../theme/surfaceStyles';
+import { buttonClass, ICON_BUTTON } from '../theme/buttonStyles';
 
 const Profile = () => {
   const dispatch: any = useDispatch();
+  const { t } = useTranslation('common');
 
   // ✅ auth me
   const { me } = useSelector((state: any) => state.auth || {});
+  const settings = useSelector((state: any) => state.settings);
 
   // ✅ user reducer state (safe)
   const userState = useSelector((state: any) => state.user || state.users || {});
   const {
     uploadLoading = false,
     photoUrl = null,
-    coverUrl = null,
     errors = null,
   } = userState;
 
   // ✅ preview states (default images)
-  const [coverPreview, setCoverPreview] = useState<string>(CoverOne);
   const [profilePreview, setProfilePreview] = useState<string>(userSix);
+  // The photo picked on this visit; it wins over the saved one so the change shows at once.
+  const [pickedPhoto, setPickedPhoto] = useState<string>('');
 
   // ✅ sync preview from reducer upload result
-  useEffect(() => {
-    if (coverUrl) setCoverPreview(coverUrl);
-  }, [coverUrl]);
-
   useEffect(() => {
     if (photoUrl) setProfilePreview(photoUrl);
   }, [photoUrl]);
 
   // ✅ sync preview from me (if backend returns these)
   useEffect(() => {
-    if (me?.profile_photo) setCoverPreview(me.profile_photo);
     if (me?.photo_url) setProfilePreview(me.photo_url);
   }, [me]);
 
   // ✅ cleanup blob URLs (prevent memory leak)
   useEffect(() => {
     return () => {
-      if (typeof coverPreview === 'string' && coverPreview.startsWith('blob:')) {
-        URL.revokeObjectURL(coverPreview);
-      }
       if (
         typeof profilePreview === 'string' &&
         profilePreview.startsWith('blob:')
@@ -61,7 +53,80 @@ const Profile = () => {
         URL.revokeObjectURL(profilePreview);
       }
     };
-  }, [coverPreview, profilePreview]);
+  }, [profilePreview]);
+
+  // Editing the user's own name and phone. Email is the login, and role and
+  // branch are permissions, so those stay with user management.
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ name: '', phone: '', otp: '' });
+  // The number a code was last sent to; the code box shows while it is still the one typed.
+  const [otpSentTo, setOtpSentTo] = useState('');
+
+  const digits = (v: any) => String(v ?? '').replace(/\D+/g, '');
+  const phoneChanged = digits(form.phone) !== digits(me?.phone);
+  const awaitingOtp = phoneChanged && otpSentTo !== '' && otpSentTo === digits(form.phone);
+
+  const startEdit = () => {
+    setForm({ name: me?.name ?? '', phone: me?.phone ?? '', otp: '' });
+    setOtpSentTo('');
+    setEditing(true);
+  };
+
+  // A new phone must be proven first: the server texts a code to it.
+  const sendOtp = () => {
+    setSaving(true);
+    dispatch(
+      requestProfilePhoneOtp(form.phone.trim(), (res: any) => {
+        setSaving(false);
+        if (!res?.success) {
+          toast.error(res?.message || 'Something went wrong.');
+          return;
+        }
+        setOtpSentTo(digits(form.phone));
+        setForm((f) => ({ ...f, otp: '' }));
+        toast.success(t('uiLabel.OTP sent to {{phone}}', { phone: form.phone.trim() }));
+      })
+    );
+  };
+
+  const saveProfile = (e: FormEvent) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    if (!name) {
+      toast.error(t('uiLabel.Name is required'));
+      return;
+    }
+    if (phoneChanged && !awaitingOtp) {
+      sendOtp();
+      return;
+    }
+    if (phoneChanged && !form.otp.trim()) {
+      toast.error(t('uiLabel.Enter OTP'));
+      return;
+    }
+    setSaving(true);
+    dispatch(
+      updateProfile(
+        { name, phone: form.phone.trim(), ...(phoneChanged ? { otp: form.otp.trim() } : {}) },
+        (res: any) => {
+          setSaving(false);
+          if (!res?.success) {
+            toast.error(res?.message || 'Something went wrong.');
+            return;
+          }
+          // The header and this page both read auth.me.
+          dispatch({
+            type: 'AUTH/login/success',
+            payload: { ...me, name: res?.data?.name ?? name, phone: res?.data?.phone ?? me?.phone ?? null },
+          });
+          toast.success(t('uiLabel.Profile updated'));
+          setOtpSentTo('');
+          setEditing(false);
+        }
+      )
+    );
+  };
 
   const validateImage = (file: File, maxMB = 3) => {
     if (!file) return { ok: false, msg: 'No file selected' };
@@ -74,36 +139,6 @@ const Profile = () => {
     }
     return { ok: true, msg: '' };
   };
-
-  // ✅ Cover upload
-  const handleCoverChange = (e: any) => {
-    const file: File | undefined = e.target.files?.[0];
-    if (!file) return;
-
-    const v = validateImage(file, 4);
-    if (!v.ok) {
-      alert(v.msg);
-      e.target.value = '';
-      return;
-    }
-
-    // ✅ instant preview
-    const localUrl = URL.createObjectURL(file);
-    setCoverPreview(localUrl);
-
-    // ✅ upload via redux action
-    dispatch(
-      uploadUserCover(file, (res: any) => {
-        if (res?.success) {
-          const url = res?.url || res?.data?.url || res?.data?.profile_photo;
-          if (url) setCoverPreview(url);
-        } else {
-          alert(res?.error?.message || res?.message || 'Cover upload failed');
-        }
-      })
-    );
-  };
- 
 
   // ✅ Profile photo upload
   const handleProfileChange = (e: any) => {
@@ -120,66 +155,52 @@ const Profile = () => {
     // ✅ instant preview
     const localUrl = URL.createObjectURL(file);
     setProfilePreview(localUrl);
+    setPickedPhoto(localUrl);
 
     // ✅ upload via redux action
     dispatch(
       uploadUserPhoto(file, (res: any) => {
         if (res?.success) {
           const url = res?.url || res?.data?.url || res?.data?.photo_url;
-          if (url) setProfilePreview(url);
+          if (url) {
+            setProfilePreview(url);
+            setPickedPhoto(url);
+          }
         } else {
+          setPickedPhoto('');
           alert(res?.error?.message || res?.message || 'Photo upload failed');
         }
       })
     );
   };
 
+  // /me sends company and branch as plain names; a fresh login may not, so the
+  // settings the app already holds stand in. Empty rows are not drawn.
+  const text = (v: any) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
+  const details = [
+    { label: t('uiLabel.Email'), value: text(me?.email) },
+    { label: t('uiLabel.Phone'), value: text(me?.phone) },
+    { label: t('uiLabel.Company'), value: text(me?.company) || text(settings?.data?.company?.name) },
+    { label: t('uiLabel.Branch'), value: text(me?.branch) || text(settings?.data?.branch?.name) },
+  ].filter((d) => d.value);
+
   return (
     <>
-      <Breadcrumb pageName="Profile" />
-      <HelmetTitle title="Profile" />
+      <HelmetTitle title={t('uiLabel.Profile')} />
 
-      <div className="overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
-        <div className="relative z-20 h-35 md:h-65">
-          {/* <img
-            src={me.profile_photo || coverPreview}
-            alt="profile cover"
-            className="h-full w-full rounded-tl-sm rounded-tr-sm object-cover object-center"
-          /> */}
-
-          <div className="absolute bottom-1 right-1 z-10 xsm:bottom-4 xsm:right-4">
-            <label
-              htmlFor="cover"
-              className="flex cursor-pointer items-center justify-center gap-2 rounded bg-primary py-1 px-2 text-sm font-medium text-white hover:bg-primary/90 xsm:px-4"
-            >
-              <Input
-                type="file"
-                name="cover"
-                id="cover"
-                className="sr-only"
-                accept="image/*"
-                onChange={handleCoverChange}
-                disabled={uploadLoading}
-              />
-              <span>{uploadLoading ? 'Uploading...' : 'Edit'}</span>
-            </label>
-          </div>
-        </div>
-
-        <div className="px-4 pb-6 text-center lg:pb-8 xl:pb-11.5">
-          <div className="relative z-30 mx-auto -mt-22 h-30 w-30 rounded-full bg-white/20 p-1 backdrop-blur sm:h-44 sm:w-44 sm:p-3">
-            <div className="relative h-full w-full overflow-hidden rounded-full">
-              <img
-                src={me.profile_photo || profilePreview}
-                alt="profile"
-                className="h-full w-full rounded-full object-cover"
-              />
-            </div>
+      <div className={`${CARD} mx-auto mt-4 max-w-3xl p-4 shadow-default sm:p-6`}>
+        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+          <div className="relative h-24 w-24 shrink-0">
+            <img
+              src={pickedPhoto || me?.profile_photo || profilePreview}
+              alt={t('uiLabel.Profile photo')}
+              className="h-full w-full rounded-full border border-[rgb(var(--c-border))] object-cover"
+            />
 
             <label
               htmlFor="profile"
-              className="absolute z-50 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-lg hover:bg-primary/90 bottom-[4px] right-[45px] sm:h-10 sm:w-10"
-              title="Change photo"
+              className={`${ICON_BUTTON} absolute -bottom-1 -right-1 cursor-pointer`}
+              title={t('uiLabel.Change Photo')}
             >
               <FiCamera />
               <Input
@@ -194,16 +215,96 @@ const Profile = () => {
             </label>
           </div>
 
-          <div className="mt-4">
-            <h3 className="mb-1.5 text-2xl font-semibold text-[rgb(var(--c-text))]">
-              {me?.name || 'User Name'}
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words text-xl font-semibold text-[rgb(var(--c-text))]">
+              {me?.name || t('uiLabel.User')}
             </h3>
-
-            {errors ? (
-              <p className="mt-3 text-sm text-red-600">{String(errors)}</p>
+            {me?.email ? (
+              <p className="break-all text-sm text-[rgb(var(--c-text-muted))]">{me.email}</p>
             ) : null}
           </div>
+
+          {editing ? null : (
+            <button
+              type="button"
+              onClick={startEdit}
+              className={buttonClass('outline', 'w-full px-4 text-sm sm:w-auto')}
+            >
+              {t('uiLabel.Edit')}
+            </button>
+          )}
         </div>
+
+        {errors ? <p className="mt-3 text-sm text-danger">{String(errors)}</p> : null}
+
+        {editing ? (
+          <form
+            onSubmit={saveProfile}
+            className="mt-6 border-t border-[rgb(var(--c-border))] pt-6"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <InputElement
+                id="profile-name"
+                name="name"
+                label={t('uiLabel.Name')}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              <InputElement
+                id="profile-phone"
+                name="phone"
+                label={t('uiLabel.Phone')}
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+              {awaitingOtp ? (
+                <div className="sm:col-start-2">
+                  <InputElement
+                    id="profile-otp"
+                    name="otp"
+                    label={t('uiLabel.OTP Code')}
+                    value={form.otp}
+                    onChange={(e) => setForm({ ...form, otp: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    onClick={sendOtp}
+                    disabled={saving}
+                    className="mt-1 text-xs text-[rgb(var(--c-text-muted))] underline hover:text-[rgb(var(--c-text))] disabled:opacity-60"
+                  >
+                    {t('uiLabel.Resend OTP')}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditing(false)}
+                disabled={saving}
+                className={buttonClass('outline', 'px-4 text-sm')}
+              >
+                {t('uiLabel.Cancel')}
+              </button>
+              <button type="submit" disabled={saving} className={buttonClass('default', 'px-4 text-sm')}>
+                {saving
+                  ? t('uiLabel.Saving…')
+                  : phoneChanged && !awaitingOtp
+                    ? t('uiLabel.Send OTP')
+                    : t('uiLabel.Save')}
+              </button>
+            </div>
+          </form>
+        ) : details.length > 0 ? (
+          <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-[rgb(var(--c-border))] pt-6 sm:grid-cols-2">
+            {details.map((d) => (
+              <div key={d.label} className="min-w-0">
+                <dt className="text-xs text-[rgb(var(--c-text-muted))]">{d.label}</dt>
+                <dd className="break-words text-sm text-[rgb(var(--c-text))]">{d.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
     </>
   );

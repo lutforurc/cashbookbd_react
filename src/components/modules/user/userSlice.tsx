@@ -26,6 +26,8 @@ import {
   // e.g. export const API_PROFILE_COVER_URL = '/api/profile/cover';
   API_PROFILE_PHOTO_URL,
   API_PROFILE_COVER_URL,
+  API_PROFILE_UPDATE_URL,
+  API_PROFILE_PHONE_OTP_URL,
 } from '../../services/apiRoutes';
 
 import httpService from '../../services/httpService';
@@ -242,6 +244,44 @@ export const storeUser = (data: any, callback: any) => (dispatch: any) => {
           },
         });
       }
+    });
+};
+
+/**
+ * The signed-in user's own name and phone. Answers the callback with
+ * `{ success, data?, message }`; the caller puts the new values into `auth.me`.
+ * A changed phone needs `otp`, the code requestProfilePhoneOtp had sent to it.
+ */
+export const updateProfile = (data: { name: string; phone: string; otp?: string }, callback: (res: any) => void) => () => {
+  httpService
+    .post(API_PROFILE_UPDATE_URL, data)
+    .then((res) => {
+      const _data = res.data;
+      callback({
+        success: !!_data?.success,
+        data: _data?.data?.data ?? _data?.data,
+        message: extractApiErrorMessage(_data, ''),
+      });
+    })
+    .catch((err) => {
+      callback({ success: false, message: extractApiErrorMessage(err?.response?.data) });
+    });
+};
+
+/** Ask the server to text a code to the new phone number. */
+export const requestProfilePhoneOtp = (phone: string, callback: (res: any) => void) => () => {
+  httpService
+    .post(API_PROFILE_PHONE_OTP_URL, { phone })
+    .then((res) => {
+      const _data = res.data;
+      callback({
+        success: !!_data?.success,
+        data: _data?.data?.data ?? _data?.data,
+        message: extractApiErrorMessage(_data, ''),
+      });
+    })
+    .catch((err) => {
+      callback({ success: false, message: extractApiErrorMessage(err?.response?.data) });
     });
 };
 

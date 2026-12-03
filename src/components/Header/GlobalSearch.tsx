@@ -52,6 +52,8 @@ const GlobalSearch = () => {
   const voucherRegistryRef = useRef<any>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  // Phones only: the box is hidden below `sm` until the magnifier in the bar is tapped.
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const permissions = useSelector((state: any) => state.settings?.data?.permissions ?? []);
   const settingsData = useSelector((state: any) => state.settings?.data);
@@ -121,6 +123,7 @@ const GlobalSearch = () => {
     const handleClickOutside = (event: MouseEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) {
         setOpen(false);
+        setMobileOpen(false);
       }
     };
 
@@ -152,8 +155,15 @@ const GlobalSearch = () => {
   const resetSearch = () => {
     setQuery('');
     setOpen(false);
+    setMobileOpen(false);
     setActiveIndex(0);
   };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    setOpen(true);
+    inputRef.current?.focus();
+  }, [mobileOpen]);
 
   const goToItem = (item: GlobalSearchItem | undefined) => {
     if (!item) return;
@@ -223,8 +233,17 @@ const GlobalSearch = () => {
   };
 
   return (
-    <div ref={wrapperRef} className="relative hidden w-full max-w-xl sm:block">
-      <form onSubmit={handleSubmit}>
+    <>
+    <div
+      ref={wrapperRef}
+      className={`w-full max-w-xl sm:relative sm:block ${
+        // On a phone the open box lies over the whole bar, in the bar's own colour.
+        mobileOpen
+          ? 'max-sm:absolute max-sm:inset-0 max-sm:z-[100000] max-sm:flex max-sm:max-w-none max-sm:items-center max-sm:bg-[rgb(var(--c-header))] max-sm:px-3'
+          : 'hidden'
+      }`}
+    >
+      <form onSubmit={handleSubmit} className="w-full">
         <div className="relative">
           <Button
             type="submit"
@@ -265,9 +284,19 @@ const GlobalSearch = () => {
               <FiX size={18} />
             </Button>
           ) : (
+            <>
+            <Button
+              type="button"
+              className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[rgb(var(--c-text-muted))] sm:hidden"
+              onClick={resetSearch}
+              aria-label="Close search"
+            >
+              <FiX size={20} />
+            </Button>
             <span className="pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 rounded border border-[rgb(var(--c-border))] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))] md:inline-flex">
               Ctrl K
             </span>
+            </>
           )}
         </div>
       </form>
@@ -345,6 +374,17 @@ const GlobalSearch = () => {
 
       <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={12} fontSize={12} />
     </div>
+    {mobileOpen ? null : (
+      <Button
+        type="button"
+        className="ml-auto mr-2 p-1.5 text-[rgb(var(--c-text))] sm:hidden"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open search"
+      >
+        <FiSearch size={22} />
+      </Button>
+    )}
+    </>
   );
 };
 

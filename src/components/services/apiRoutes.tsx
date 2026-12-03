@@ -234,6 +234,10 @@ export const API_USER_CHANGE_PASSWORD_URL = `${API_BASE_URL}/user/change-passwor
 export const API_USER_TOGGLE_STATUS_URL = `${API_BASE_URL}/user/toggle-status`;
 export const API_USER_CHECK = `${API_BASE_URL}/user/user-check`;
 export const API_PROFILE_PHOTO_URL = `${API_BASE_URL}/user/profile-photo`;
+// The signed-in user's own name and phone.
+export const API_PROFILE_UPDATE_URL = `${API_BASE_URL}/user/profile-update`;
+// Sends the code a new phone number must be proven with.
+export const API_PROFILE_PHONE_OTP_URL = `${API_BASE_URL}/user/profile-phone-otp`;
 export const API_PROFILE_COVER_URL = `${API_BASE_URL}/user/profile-cover`;
 
 // Admin Notifications (platform admin broadcasts)
