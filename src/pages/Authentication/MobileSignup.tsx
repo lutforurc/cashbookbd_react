@@ -26,6 +26,11 @@ export const BD_MOBILE = /^(01\d{9}|8801\d{9}|1\d{9})$/;
  * to prove the number, then straight in. Signing in afterwards is by password
  * -- a code is sent here and nowhere else.
  */
+// The logo's own teal and orange (the Android app's Color.kt). Fixed, not
+// theme tokens: a logo keeps its colours whichever design is on.
+const TEAL = '27 175 179'; // #1BAFB3
+const ORANGE = '229 106 53'; // #E56A35
+
 const MobileSignup: React.FC<{ planId?: number | null }> = ({
   planId,
 }) => {
@@ -135,9 +140,49 @@ const MobileSignup: React.FC<{ planId?: number | null }> = ({
   };
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
-      <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
-        <div className="w-full max-w-md rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
+    <div
+      className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-page))]"
+      style={{
+        // The brand's three colours, washed over the page from its corners.
+        backgroundImage: `radial-gradient(60rem 32rem at 0% 0%, rgb(var(--c-primary) / 0.22), transparent 60%),
+          radial-gradient(48rem 30rem at 100% 100%, rgb(${TEAL} / 0.22), transparent 60%),
+          radial-gradient(30rem 20rem at 100% 0%, rgb(${ORANGE} / 0.14), transparent 60%)`,
+      }}
+    >
+      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-8">
+        {/* The company's mark: a grid of ledger cells with one coin in it. */}
+        <div className="mb-5 flex items-center gap-3">
+          <svg viewBox="0 0 32 32" className="h-12 w-12" role="img" aria-label="CashbookBD">
+            {[0, 1, 2].flatMap((row) =>
+              [0, 1, 2].map((col) => {
+                if (row === 1 && col === 1) return null;
+                if (row === 1 && col === 2) return <circle key="coin" cx="24" cy="16" r="4.5" fill={`rgb(${ORANGE})`} />;
+                return (
+                  <rect
+                    key={`${row}-${col}`}
+                    x={2 + col * 10}
+                    y={2 + row * 10}
+                    width="8"
+                    height="8"
+                    rx="2"
+                    fill="rgb(var(--c-primary))"
+                  />
+                );
+              }),
+            )}
+          </svg>
+          <span className="text-2xl font-bold tracking-tight text-primary">CashbookBD</span>
+        </div>
+
+        <div
+          className="w-full max-w-md overflow-hidden rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl"
+          style={{ boxShadow: '0 24px 60px -28px rgb(var(--c-primary) / 0.5)' }}
+        >
+          <div
+            className="h-1.5"
+            style={{ background: `linear-gradient(90deg, rgb(var(--c-primary)), rgb(${TEAL}) 60%, rgb(${ORANGE}))` }}
+          />
+          <div className="p-6 sm:p-8">
           <HelmetTitle title={t('mobileSignup.title')} />
 
           {stage === 'mobile' ? (
@@ -261,6 +306,7 @@ const MobileSignup: React.FC<{ planId?: number | null }> = ({
               {t('mobileSignup.signIn')}
             </Link>
           </p>
+          </div>
         </div>
       </div>
     </div>

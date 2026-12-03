@@ -5313,6 +5313,7 @@
   "googleSignIn": {
     "or": "or continue with",
     "google": "Google",
+    "newCompany": "New Company",
     "failed": "Could not sign in with Google. Please try again.",
     "passwordPrompt": "An account with {{email}} already exists. Enter that account's password once to continue with Google.",
     "passwordPlaceholder": "Account password",

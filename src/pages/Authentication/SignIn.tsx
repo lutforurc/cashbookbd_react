@@ -7,7 +7,7 @@ import Loader from '../../common/Loader';
 import { login } from '../../features/authReducer';
 import HelmetTitle from '../../components/utils/others/HelmetTitle';
 import { getSettings } from '../../components/modules/settings/settingsSlice';
-import { FiEye, FiEyeOff, FiLogIn, FiBookOpen, FiShoppingCart, FiUsers, FiPieChart, FiSmartphone, FiMail, FiLock } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiLogIn, FiBookOpen, FiShoppingCart, FiUsers, FiPieChart, FiSmartphone, FiMail, FiLock, FiUserPlus } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../UiElements/CustomButtons';
 import { getSignInTitleByHost } from '../../components/services/tenantTitles';
 import DeviceLimitNotice from '../../components/modules/devices/DeviceLimitNotice';
@@ -16,6 +16,7 @@ import ToggleSwitch from '../../components/utils/fields/ToggleSwitch';
 import { Input } from '../../components/utils/fields/FormControls';
 import DemoLoginAccounts from './DemoLoginAccounts';
 import GoogleSignInButton from '../../components/modules/auth/GoogleSignInButton';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Forgot password and Register: the quiet way out of this screen, so they are
@@ -28,6 +29,7 @@ import GoogleSignInButton from '../../components/modules/auth/GoogleSignInButton
 const TEXT_LINK = 'text-sm font-medium text-[rgb(var(--c-text-muted))] hover:underline dark:text-[rgb(var(--c-text-muted))]';
 
 const SignIn: React.FC = () => {
+  const { t } = useTranslation();
   const { isLoading, errors, isLoggedIn, deviceLimit } = useSelector((state: any) => state.auth);
 
   const [checkPassword, setCheckPassword] = useState(true);
@@ -382,18 +384,21 @@ const SignIn: React.FC = () => {
                     />
                   </div>
 
-                    <GoogleSignInButton />
-
-                    {shouldShowCompanyRegistration && (
-                      <div>
-                        <p className="mt-4 text-center text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-                          New here?{' '}
-                          <Link to={ROUTES.public_register} className={TEXT_LINK}>
-                            Register your company
+                    {/* Register and Google stand side by side, as two equal
+                        pills: Google on the left, Register on the right. */}
+                    <GoogleSignInButton
+                      before={
+                        shouldShowCompanyRegistration ? (
+                          <Link
+                            to={ROUTES.public_register}
+                            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2.5 text-sm font-semibold text-[rgb(var(--c-text))] transition-colors hover:bg-[rgb(var(--c-page))]"
+                          >
+                            <FiUserPlus className="h-5 w-5 shrink-0 text-primary" />
+                            {t('googleSignIn.newCompany')}
                           </Link>
-                        </p>
-                      </div>
-                    )}
+                        ) : undefined
+                      }
+                    />
 
                 </form>
               </div>

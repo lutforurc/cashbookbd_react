@@ -92,54 +92,55 @@ const DemoLoginAccounts: React.FC<DemoLoginAccountsProps> = ({ onUseLogin }) => 
   const cell = 'border border-[rgb(var(--c-border))] px-2 py-1.5 sm:px-3 sm:py-2 align-middle';
 
   return (
-    <div className="mt-6 rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default sm:p-6">
-      <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">
-        Demo Login Accounts
-      </h3>
-      <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-        Pick a demo account below to fill the form, then press Sign In.
-      </p>
+    <></>
+    // <div className="mt-6 rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default sm:p-6">
+    //   <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">
+    //     Demo Login Accounts
+    //   </h3>
+    //   <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
+    //     Pick a demo account below to fill the form, then press Sign In.
+    //   </p>
 
-      {/* The card is narrow, so the grid scrolls sideways rather than crushing
-          its columns on a phone. */}
-      <div className="mt-3 overflow-x-auto">
-        <table className="min-w-full text-left text-xs text-[rgb(var(--c-text))] sm:text-sm">
-          <thead className="bg-[rgb(var(--c-table-head))] text-[11px] uppercase sm:text-xs">
-            <tr>
-              <th className={`whitespace-nowrap text-center font-semibold ${cell}`}>Sl. No.</th>
-              <th className={`font-semibold ${cell}`}>Business Type</th>
-              {/* <th className={`whitespace-nowrap font-semibold ${cell}`}>User</th>
-              <th className={`whitespace-nowrap font-semibold ${cell}`}>Password</th> */}
-              <th className={`whitespace-nowrap font-semibold ${cell}`}>Action</th>
-            </tr>
-          </thead>
-          <tbody className="bg-[rgb(var(--c-table-body))]">
-            {DEMO_LOGIN_ACCOUNTS.map((account, index) => (
-              <tr key={account.loginId}>
-                <td className={cell}>{index + 1}</td>
-                <td className={cell}>{account.businessType}</td>
-                {/* <td className={`whitespace-nowrap ${cell}`}>{account.loginId}</td>
-                <td className={`whitespace-nowrap ${cell}`}>
-                  <span className="font-mono">{account.password}</span>
-                </td> */}
-                <td className={`whitespace-nowrap ${cell}`}>
-                  <ButtonLoading
-                    type="button"
-                    label="Use Login"
-                    size="sm"
-                    variant="primary"
-                    icon={<FiLogIn className="h-4 w-4" />}
-                    title={`Fill the form with the ${account.businessType} demo account`}
-                    onClick={() => onUseLogin(account.loginId, account.password)}
-                    className="whitespace-nowrap"
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    //   {/* The card is narrow, so the grid scrolls sideways rather than crushing
+    //       its columns on a phone. */}
+    //   <div className="mt-3 overflow-x-auto">
+    //     <table className="min-w-full text-left text-xs text-[rgb(var(--c-text))] sm:text-sm">
+    //       <thead className="bg-[rgb(var(--c-table-head))] text-[11px] uppercase sm:text-xs">
+    //         <tr>
+    //           <th className={`whitespace-nowrap text-center font-semibold ${cell}`}>Sl. No.</th>
+    //           <th className={`font-semibold ${cell}`}>Business Type</th>
+    //           {/* <th className={`whitespace-nowrap font-semibold ${cell}`}>User</th>
+    //           <th className={`whitespace-nowrap font-semibold ${cell}`}>Password</th> */}
+    //           <th className={`whitespace-nowrap font-semibold ${cell}`}>Action</th>
+    //         </tr>
+    //       </thead>
+    //       <tbody className="bg-[rgb(var(--c-table-body))]">
+    //         {DEMO_LOGIN_ACCOUNTS.map((account, index) => (
+    //           <tr key={account.loginId}>
+    //             <td className={cell}>{index + 1}</td>
+    //             <td className={cell}>{account.businessType}</td>
+    //             {/* <td className={`whitespace-nowrap ${cell}`}>{account.loginId}</td>
+    //             <td className={`whitespace-nowrap ${cell}`}>
+    //               <span className="font-mono">{account.password}</span>
+    //             </td> */}
+    //             <td className={`whitespace-nowrap ${cell}`}>
+    //               <ButtonLoading
+    //                 type="button"
+    //                 label="Use Login"
+    //                 size="sm"
+    //                 variant="primary"
+    //                 icon={<FiLogIn className="h-4 w-4" />}
+    //                 title={`Fill the form with the ${account.businessType} demo account`}
+    //                 onClick={() => onUseLogin(account.loginId, account.password)}
+    //                 className="whitespace-nowrap"
+    //               />
+    //             </td>
+    //           </tr>
+    //         ))}
+    //       </tbody>
+    //     </table>
+    //   </div>
+    // </div>
   );
 };
 

@@ -73,7 +73,14 @@ const loadGsi = () =>
  * It sits inside the host's <form>, so nothing here is a <form> or a submit
  * button, and Enter in the password box is caught before it reaches the host.
  */
-const GoogleSignInButton: React.FC = () => {
+const GoogleSignInButton: React.FC<{
+  /**
+   * A second way in to stand on the Google button's right, at the same size --
+   * the sign-in page's "Register your company". It is drawn on its own, full
+   * width, where this installation has no Google sign-in.
+   */
+  before?: React.ReactNode;
+}> = ({ before }) => {
   const { t, i18n } = useTranslation();
   const [clientId, setClientId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -204,7 +211,8 @@ const GoogleSignInButton: React.FC = () => {
     });
   }, [ready, view, i18n.language]);
 
-  if (!clientId || !ready) return null;
+  const hasGoogle = !!clientId && ready;
+  if (!hasGoogle && !before) return null;
 
   const backToButton = () => {
     setView('button');
@@ -236,8 +244,10 @@ const GoogleSignInButton: React.FC = () => {
         <span className="h-px flex-1 bg-[rgb(var(--c-border))]" />
       </div>
 
-      {view === 'button' && (
-        <div className={`w-full ${busy !== '' ? 'pointer-events-none opacity-60' : ''}`} aria-busy={busy !== ''}>
+      {!hasGoogle && before}
+
+      {hasGoogle && view === 'button' && (
+        <div className={`w-full ${before ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : ''} ${busy !== '' ? 'pointer-events-none opacity-60' : ''}`} aria-busy={busy !== ''}>
           {/* What is seen is our own pill; what is pressed is Google's button,
               laid over it and made invisible. Google only signs a press on a
               button it drew itself, and that one cannot be restyled. */}
@@ -251,6 +261,7 @@ const GoogleSignInButton: React.FC = () => {
             </div>
             <div ref={buttonRef} className="absolute inset-0 flex scale-x-150 scale-y-125 justify-center opacity-0" />
           </div>
+          {before}
         </div>
       )}
 
