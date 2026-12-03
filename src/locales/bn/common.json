@@ -3512,6 +3512,9 @@
     "Fix": "ঠিক করুন",
     "This voucher will be fixed": "এই ভাউচার ঠিক হবে",
     "Cannot be fixed here": "এখানে ঠিক করা যাবে না",
+    "Set the cash line to this voucher's own lines so it balances": "ক্যাশ লাইনে এই ভাউচারের নিজের লাইনের যোগফল বসান, যাতে ভাউচার মেলে",
+    "The cash line of this voucher will be set to the total of its own lines, so the voucher balances:": "এই ভাউচারের ক্যাশ লাইনে এর নিজের লাইনগুলোর যোগফল বসবে, তাতে ভাউচার মিলে যাবে:",
+    "Only that one cash amount changes. The party lines, the other vouchers with this number, the date and the voucher number stay as they are.": "শুধু ওই একটি ক্যাশ অঙ্ক বদলাবে। পার্টির লাইন, এই নম্বরের অন্য ভাউচার, তারিখ ও ভাউচার নম্বর যেমন আছে তেমনই থাকবে।",
     "Delete Voucher": "ভাউচার মুছুন",
     "Continue": "চালিয়ে যান",
     "Branch whose data you want to delete": "যে শাখার ডেটা মুছতে চান",
@@ -5401,5 +5404,20 @@
     "openedOn": "খোলার তারিখ",
     "empty": "কোনো অসম্পূর্ণ অ্যাকাউন্ট পাওয়া যায়নি।",
     "loadFailed": "তালিকা আনা যায়নি। আবার চেষ্টা করুন।"
+  },
+  "reportMismatch": {
+    "adjust": "সমন্বয়",
+    "adjustTitle": "এই ভাউচারের ভুল লাইনটি বেছে নিন; শুধু সেই লাইন বদলাবে, ভাউচার মিলে যাবে",
+    "adjustIntro": "অন্য যেকোনো অসমান ভাউচারে সমন্বয় পাওয়া যায়। কাগজের ভাউচার দেখে ভুল লাইনটি বেছে নিন: শুধু সেই লাইন ঠিক পার্থক্যের সমান বদলাবে, ভাউচার মিলে যাবে। আগের অঙ্ক ভাউচারের ইতিহাসে থেকে যায়।",
+    "adjustDialogTitle": "এই ভাউচার সমন্বয় করুন",
+    "pickLine": "কোন লাইনটি ভুল? শুধু বেছে নেওয়া লাইন বদলাবে:",
+    "adjustNote": "অন্য সব লাইন, তারিখ ও ভাউচার নম্বর যেমন আছে তেমনই থাকবে। একাধিক লাইন বদলাতে হলে ভাউচারের নিজের স্ক্রিন থেকে এডিট করুন।",
+    "adjusted": "{{voucher}} সমন্বয় করা হয়েছে",
+    "adjustFailed": "সমন্বয় করা যায়নি",
+    "voucher": "ভাউচার",
+    "date": "তারিখ",
+    "debit": "ডেবিট",
+    "credit": "ক্রেডিট",
+    "cancel": "বাতিল"
   }
 }

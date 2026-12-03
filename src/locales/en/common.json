@@ -3512,6 +3512,9 @@
     "Fix": "Fix",
     "This voucher will be fixed": "This voucher will be fixed",
     "Cannot be fixed here": "Cannot be fixed here",
+    "Set the cash line to this voucher's own lines so it balances": "Set the cash line to this voucher's own lines so it balances",
+    "The cash line of this voucher will be set to the total of its own lines, so the voucher balances:": "The cash line of this voucher will be set to the total of its own lines, so the voucher balances:",
+    "Only that one cash amount changes. The party lines, the other vouchers with this number, the date and the voucher number stay as they are.": "Only that one cash amount changes. The party lines, the other vouchers with this number, the date and the voucher number stay as they are.",
     "Delete Voucher": "Delete Voucher",
     "Continue": "Continue",
     "Branch whose data you want to delete": "Branch whose data you want to delete",
@@ -5401,5 +5404,20 @@
     "openedOn": "Opened On",
     "empty": "No incomplete account found.",
     "loadFailed": "Could not load the list. Please try again."
+  },
+  "reportMismatch": {
+    "adjust": "Adjust",
+    "adjustTitle": "Pick the wrong line of this voucher; only that line changes so the voucher balances",
+    "adjustIntro": "Adjust is offered on any other unbalanced voucher. Check the paper voucher, then pick the line that is wrong: only that line changes, by exactly the difference, so the voucher balances. The old amount is kept in the voucher history.",
+    "adjustDialogTitle": "Adjust this voucher",
+    "pickLine": "Which line is wrong? Only the line you pick changes:",
+    "adjustNote": "Every other line, the date and the voucher number stay as they are. To change more than one line, edit the voucher from its own screen instead.",
+    "adjusted": "{{voucher}} has been adjusted",
+    "adjustFailed": "Could not be adjusted",
+    "voucher": "Voucher",
+    "date": "Date",
+    "debit": "Debit",
+    "credit": "Credit",
+    "cancel": "Cancel"
   }
 }
