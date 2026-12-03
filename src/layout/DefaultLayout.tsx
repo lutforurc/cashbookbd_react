@@ -5,6 +5,7 @@ import TopbarMenu from '../components/TopbarMenu';
 import { useDispatch, useSelector } from 'react-redux';
 import { Outlet, useLocation, Navigate } from 'react-router-dom';
 import ROUTES from '../components/services/appRoutes';
+import { needsBusiness } from '../features/authReducer';
 import { fetchCurrentSubscription } from '../components/modules/subscription/subscriptionSlice';
 import SubscriptionStatusBanner from '../components/modules/subscription/SubscriptionStatusBanner';
 import DayCloseReminder from '../components/modules/dayclose/DayCloseReminder';
@@ -46,6 +47,13 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
     if (subscription.loadingCurrent) return;
     dispatch(fetchCurrentSubscription());
   }, [dispatch, isLoading, isLoggedIn, subscription.initialized, subscription.loadingCurrent, user]);
+
+  // An account with no company yet opens nothing but the onboarding form. The
+  // API refuses everything else for it (409 / 10040), so drawing the layout
+  // would only be a screen full of failed requests.
+  if (isLoggedIn && needsBusiness(user)) {
+    return <Navigate to={ROUTES.onboarding_business} replace />;
+  }
 
   return isLoggedIn ? (
     <div className="bg-[rgb(var(--c-page))] dark:text-[rgb(var(--c-text-muted))]">

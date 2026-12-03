@@ -242,6 +242,7 @@
         "subscription-admin",
         "subscription-plans",
         "subscription-plan-form",
+        "subscription-onboarding-incomplete",
         "subscription-pricing",
         "subscription-my-plan",
         "subscription-payment-submit",

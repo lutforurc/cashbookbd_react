@@ -1,8 +1,11 @@
 const ROUTES = {
   login: '/login',
+  login_otp: '/login/otp',
   forgot_password: '/forgot-password',
   public_register: '/register',
   public_register_otp: '/register/otp',
+  // Where a signed-in account with no company yet is held until it has one.
+  onboarding_business: '/onboarding/business',
   logout: '/logout',
   subscription_pricing: '/subscription/pricing',
   my_subscription: '/subscription/my-plan',
@@ -12,6 +15,7 @@ const ROUTES = {
   subscription_plan_list: '/subscription/admin/plans',
   subscription_plan_entry: '/subscription/admin/plans/entry',
   subscription_plan_edit: '/subscription/admin/plans/edit/:id',
+  subscription_onboarding_incomplete: '/subscription/admin/onboarding-incomplete',
   reseller_admin: '/admin/resellers',
   admin_notifications: '/admin/notifications',
   admin_in_app_messages: '/admin/in-app-messages',

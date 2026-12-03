@@ -45,6 +45,18 @@ const DEVICE_LIMIT_CODE = 10010;
 
 export const getToken = () => Cookies.get('_trio_lead_token');
 
+/**
+ * Whether this signed-in user has no company yet -- someone who opened an
+ * account with a mobile number and has not filled in the business form.
+ *
+ * Two tests because `me` has two sources: GET /me carries `needs_business`,
+ * the login answer's user carries only the columns. `=== null` and not a
+ * falsy test: `me` starts as {} before anything has loaded, and that must not
+ * read as "no business".
+ */
+export const needsBusiness = (me: any): boolean =>
+  !!me && (me.needs_business === true || me.company_id === null);
+
 export const storeToken = (token: string, remember?: boolean | string) => {
   const rememberBool = remember === true || remember === 'true' || remember === '1';
   // Secure cookies are silently dropped by browsers on http origins (except
@@ -231,6 +243,9 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
 
     if (response.status === 200) {
       dispatch({ type: 'AUTH/login/success', payload: response.data });
+      // No company yet: there is no branch and there are no settings to load,
+      // and the API would refuse both.
+      if (needsBusiness(response.data)) return;
       dispatch(userCurrentBranch() as any);
       dispatch(getSettings() as any);
       return;

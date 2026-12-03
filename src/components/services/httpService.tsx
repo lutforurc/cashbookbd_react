@@ -85,6 +85,9 @@ let sessionExpiredHandled = false;
 // twelve toasts and twelve navigations.
 let subscriptionBlockHandled = false;
 
+// And for an account with no company yet (see 10040 below).
+let businessRequiredHandled = false;
+
 // Marks an error the interceptor has already put on screen, so a caller with a
 // catch of its own can stay quiet instead of repeating the same words.
 const markReported = (error: any) => {
@@ -162,6 +165,20 @@ httpService.interceptors.response.use(
                 setTimeout(() => {
                     window.location.href = '/no-access?reason=subscription';
                 }, 600);
+            }
+            return Promise.reject(markReported(error));
+        }
+
+        // 10040: EnsureBusiness refusing an account that has no company yet.
+        // DefaultLayout normally sends such a user to the onboarding form
+        // before any call is made; this catches the calls that slip out first
+        // (the ones the sign-in screen fires as it leaves). No toast: nothing
+        // went wrong, the user simply has a form to fill in.
+        if (status === 409 && error.response?.data?.error?.code === 10040) {
+            const onOnboarding = typeof window !== 'undefined' && window.location.pathname === '/onboarding/business';
+            if (!businessRequiredHandled && !onOnboarding) {
+                businessRequiredHandled = true;
+                window.location.href = '/onboarding/business';
             }
             return Promise.reject(markReported(error));
         }

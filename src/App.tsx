@@ -4,6 +4,8 @@ import SignIn from './pages/Authentication/SignIn';
 import ForgotPassword from './pages/Authentication/ForgotPassword';
 import PublicRegistration from './pages/Authentication/PublicRegistration';
 import PublicRegistrationOtp from './pages/Authentication/PublicRegistrationOtp';
+import OnboardingBusiness from './pages/Authentication/OnboardingBusiness';
+import MobileSignup from './pages/Authentication/MobileSignup';
 import Calendar from './pages/Calendar';
 import FormElements from './pages/Form/FormElements';
 import FormLayout from './pages/Form/FormLayout';
@@ -322,6 +324,7 @@ import MySubscription from './components/modules/subscription/MySubscription';
 import PaymentSubmit from './components/modules/subscription/PaymentSubmit';
 import BillingHistory from './components/modules/subscription/BillingHistory';
 import SubscriptionAdmin from './components/modules/subscription/SubscriptionAdmin';
+import OnboardingIncomplete from './components/modules/subscription/OnboardingIncomplete';
 import AdminNotifications from './components/modules/admin-notifications/AdminNotifications';
 import AdminInAppMessages from './components/modules/in-app-messages/AdminInAppMessages';
 import AdminInAppMessageForm from './components/modules/in-app-messages/AdminInAppMessageForm';
@@ -472,6 +475,7 @@ function App() {
               {/* Platform operator (company 1) admin tools — gated to match sidebar/dropdown menus */}
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['subscription.history']} loading={permissionsLoading} />}>
                 <Route path={routes.subscription_admin} element={<SubscriptionAdmin />} />
+                <Route path={routes.subscription_onboarding_incomplete} element={<OnboardingIncomplete />} />
               </Route>
               {/* Deletion requests, on their own key account.deletion.manage
                   (2026-11-11). The API's platform.admin is what actually
@@ -1953,6 +1957,11 @@ function App() {
           <Route path={routes.forgot_password} element={<ForgotPassword />} />
           <Route path={routes.public_register} element={<PublicRegistration />} />
           <Route path={routes.public_register_otp} element={<PublicRegistrationOtp />} />
+          {/* A signed-in account with no company yet. Outside DefaultLayout on
+              purpose: no sidebar, no header, nothing to open but this form.
+              The page checks the token itself. */}
+          <Route path={routes.onboarding_business} element={<OnboardingBusiness />} />
+          <Route path={routes.login_otp} element={<MobileSignup mode="login" />} />
           <Route path={routes.customerLogin} element={<CustomerLogin />} />
 
           {/* No Access Route */}

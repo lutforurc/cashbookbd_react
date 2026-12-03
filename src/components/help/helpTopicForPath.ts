@@ -196,6 +196,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/subscription/admin/plans': 'subscription-plans',
   '/subscription/admin/plans/entry': 'subscription-plan-form',
   '/subscription/admin/plans/edit/:id': 'subscription-plan-form',
+  '/subscription/admin/onboarding-incomplete': 'subscription-onboarding-incomplete',
   '/subscription/pricing': 'subscription-pricing',
   '/subscription/my-plan': 'subscription-my-plan',
   '/subscription/payment-submit': 'subscription-payment-submit',

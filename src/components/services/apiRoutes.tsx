@@ -144,6 +144,11 @@ export const API_FORGOT_PASSWORD_RESET_URL = `${API_BASE_URL}/forgot-password/re
 export const API_REGISTER_BUSINESS_TYPES_URL = `${API_BASE_URL}/register/business-types`;
 export const API_REGISTER_REQUEST_OTP_URL = `${API_BASE_URL}/register/request-otp`;
 export const API_REGISTER_VERIFY_OTP_URL = `${API_BASE_URL}/register/verify-otp`;
+// "Continue with mobile": sign-up and sign-in by a code sent to a number.
+export const API_AUTH_OTP_REQUEST_URL = `${API_BASE_URL}/auth/otp/request`;
+export const API_AUTH_OTP_VERIFY_URL = `${API_BASE_URL}/auth/otp/verify`;
+// The one form an account without a company may send.
+export const API_ONBOARDING_BUSINESS_URL = `${API_BASE_URL}/onboarding/business`;
 export const API_SUBSCRIPTION_PLANS_URL = `${API_BASE_URL}/subscription/plans`;
 export const API_SUBSCRIPTION_CURRENT_URL = `${API_BASE_URL}/subscription/current`;
 export const API_SUBSCRIPTION_PAYMENT_HISTORY_URL = `${API_BASE_URL}/subscription/payments`;
@@ -155,6 +160,7 @@ export const API_SUBSCRIPTION_ADMIN_PAYMENTS_URL = `${API_BASE_URL}/admin/subscr
 export const API_SUBSCRIPTION_ADMIN_APPROVE_PAYMENT_URL = `${API_BASE_URL}/admin/subscription/payments`;
 export const API_SUBSCRIPTION_ADMIN_ASSIGN_URL = `${API_BASE_URL}/admin/subscription/assign`;
 export const API_SUBSCRIPTION_ADMIN_PLANS_URL = `${API_BASE_URL}/admin/subscription/plans`;
+export const API_SUBSCRIPTION_ADMIN_ONBOARDING_INCOMPLETE_URL = `${API_BASE_URL}/admin/subscription/onboarding-incomplete`;
 export const API_RESELLER_ADMIN_BASE_URL = `${API_BASE_URL}/admin/resellers`;
 export const API_RESELLER_ADMIN_OVERVIEW_URL = `${API_RESELLER_ADMIN_BASE_URL}/overview`;
 export const API_RESELLER_ADMIN_COMPANIES_URL = `${API_RESELLER_ADMIN_BASE_URL}/companies`;

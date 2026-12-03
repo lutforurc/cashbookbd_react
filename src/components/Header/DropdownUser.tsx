@@ -19,6 +19,7 @@ import {
   MdWorkspacePremium,
   MdExitToApp,
   MdContacts,
+  MdPersonOff,
 } from 'react-icons/md';
 import { Button } from '../../pages/UiElements/CustomButtons';
 
@@ -351,6 +352,17 @@ const DropdownUser = () => {
                 >
                   <MdHistory size={24} />
                   Subscription History
+                </Link>
+              </li>
+            )}
+            {hasPermission(permissions, 'subscription.history') && (
+              <li>
+                <Link
+                  to={routes.subscription_onboarding_incomplete}
+                  className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
+                >
+                  <MdPersonOff size={24} />
+                  {t('onboardingIncomplete.title')}
                 </Link>
               </li>
             )}

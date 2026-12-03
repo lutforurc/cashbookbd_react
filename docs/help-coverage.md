@@ -8,8 +8,8 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **317**
-- done: **300**
+- মোট route: **318**
+- done: **301**
 - skipped: **17**
 - বাকি: **0**
 
@@ -220,6 +220,7 @@
 | legacy_old_record | Legacy → Older Version Records | `/legacy/old-records` | `legacy-records` | done |
 | legacy_record | Legacy → Old Records | `/legacy/records` | `legacy-records` | done |
 | login | — | `/login` | — | skipped: login page |
+| login_otp | — | `/login/otp` | — | skipped: login page (mobile code) |
 | my_devices | Users → My Devices | `/my-devices` | `my-devices` | done |
 | my_tasks | Users → My Tasks | `/my-tasks` | `my-tasks` | done |
 | order_list | Admin → Orders → Orders | `/order/order-list` | `order-list` | done |
@@ -276,6 +277,7 @@
 | real_estate_floor_unit_list | Real Estate → Unit → Unit List | `/real-estate/unit/list` | `realestate-unit-list` | done |
 | public_register | — | `/register` | — | skipped: public registration |
 | public_register_otp | — | `/register/otp` | — | skipped: public registration |
+| onboarding_business | — | `/onboarding/business` | — | skipped: first-time business form, before the software opens |
 | ageing_report | Reports → Ledger & Due → Ageing | `/reports/ageing` | `ageing` | done |
 | audit_trail | VR Settings → Audit → Audit Trail | `/reports/audit-trail` | `audit-trail` | done |
 | balance_sheet | Reports → Balance Sheet | `/reports/balance-sheet` | `balance-sheet` | done |
@@ -350,6 +352,7 @@
 | somity_monthly_report | Reports → Installment & Somity → Monthly Report | `/somity-report/monthly-report` | `somity-monthly-report` | done |
 | somity_stock_details | Reports → Stock → Stock Details | `/somity-report/stock-details` | `closing-stock` | done |
 | subscription_admin | Subscription → Subscription Admin | `/subscription/admin` | `subscription-admin` | done |
+| subscription_onboarding_incomplete | User menu → Onboarding Incomplete | `/subscription/admin/onboarding-incomplete` | `subscription-onboarding-incomplete` | done |
 | subscription_plan_list | Subscription → Subscription Admin → Plan List | `/subscription/admin/plans` | `subscription-plans` | done |
 | subscription_plan_edit | Subscription → Plans → Edit | `/subscription/admin/plans/edit/:id` | `subscription-plan-form` | done |
 | subscription_plan_entry | Subscription → Plans → New Plan | `/subscription/admin/plans/entry` | `subscription-plan-form` | done |

@@ -17,6 +17,7 @@ import { FIELD_BASE, FIELD_SELECT, FIELD_TEXTAREA } from '../../theme/fieldStyle
 import { Input, Select, Textarea } from '../../components/utils/fields/FormControls';
 import { displayName } from '../../i18n/displayName';
 import { getCurrentLanguage } from '../../i18n/currentLanguage';
+import MobileSignup from './MobileSignup';
 
 type RegistrationForm = {
   company_name: string;
@@ -66,6 +67,10 @@ const PublicRegistration: React.FC = () => {
   // whichever number it was compiled with.
   const [businessTypes, setBusinessTypes] = useState<{ id: number; name: string; name_local?: string | null }[]>([]);
 
+  // Which sign-up this installation offers: the short mobile-first one, or the
+  // long form below. 'loading' until the list answers, so the form never flashes.
+  const [signupMode, setSignupMode] = useState<'loading' | 'mobile' | 'form'>('loading');
+
   React.useEffect(() => {
     let alive = true;
 
@@ -74,11 +79,14 @@ const PublicRegistration: React.FC = () => {
       .then((response) => {
         if (!alive) return;
         setBusinessTypes(response?.data?.data?.business_types ?? []);
+        setSignupMode(response?.data?.data?.self_signup_enabled === true ? 'mobile' : 'form');
       })
       // Silent, and deliberately: the field is optional and the API falls back
       // to the default type on its own, so a list that will not load must not
       // stop somebody registering with a toast they can do nothing about.
-      .catch(() => undefined);
+      .catch(() => {
+        if (alive) setSignupMode('form');
+      });
 
     return () => {
       alive = false;
@@ -236,9 +244,15 @@ const PublicRegistration: React.FC = () => {
     }
   };
 
+  if (signupMode === 'loading') {
+    return <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]" />;
+  }
+
+  if (signupMode === 'mobile') return <MobileSignup planId={selectedPlanId} />;
+
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
-      
+
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-3xl rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
           <div className="mb-6">
