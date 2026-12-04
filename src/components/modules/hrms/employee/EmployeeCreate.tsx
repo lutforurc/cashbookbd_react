@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { FiList, FiSave } from 'react-icons/fi';
+import { FiArrowRight, FiList, FiSave } from 'react-icons/fi';
 import routes from '../../../services/appRoutes';
 import { toast } from 'react-toastify';
 import InputElement from '../../../utils/fields/InputElement';
@@ -11,7 +11,7 @@ import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import Loader from '../../../../common/Loader';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
-import { fetchEmployeeSettings, storeEmployee } from './employeeSlice';
+import { fetchEmployeeSettings, storeEmployee, updateEmployee } from './employeeSlice';
 import { fetchAttendancePolicies, fetchAttendanceShifts } from '../attendance/attendanceSlice';
 import dayjs from 'dayjs';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -107,6 +107,8 @@ const EmployeeCreate = ({ user }: any) => {
   const [isSelected, setIsSelected] = useState<number | string>('');
   const [saveLoading, setSaveLoading] = useState(false);
   const [step, setStep] = useState(0);
+  // Set once step 1 is saved: steps 2 and 3 update this same employee.
+  const [savedId, setSavedId] = useState<number | null>(null);
 
   const [formData, setFormData] = useState<any>(EmployeeFormModel.create());
   const { localCode, localName } = useLanguage();
@@ -179,126 +181,133 @@ const EmployeeCreate = ({ user }: any) => {
   };
 
   /* ================= SAVE ================= */
-  const handleSave = async () => {
+  // What each step must have before it is saved. Returns the message, or ''.
+  const stepProblem = (index: number): string => {
+    if (index === 0) {
+      if (!formData.name) return 'Please enter name';
+      if (!formData.father_name) return 'Please enter father name';
+      // "Enable Bangla" on: what English must have, Bangla must have too.
+      if (localCode && !String(formData.name_local || '').trim()) return t('data.localRequired', { field: 'Name', language: localName });
+      if (localCode && !String(formData.father_name_local || '').trim()) return t('data.localRequired', { field: "Father's Name", language: localName });
+      if (!formData.mobile) return 'Please enter mobile number';
+      if (!formData.dob) return 'Please enter date of birth';
+      // On step 1 because the employee row cannot be made without it.
+      if (!formData.joining_date) return 'Please enter date of joining';
+      if (!formData.sex) return 'Please select gender';
+    }
+    if (index === 1 && !formData.designation) return 'Please select designation';
+    return '';
+  };
+
+  const buildPayload = () => ({
+    name: formData.name,
+    father_name: formData.father_name,
+    nid: formData.nid,
+    card_no: formData.card_no || null,
+    department_id: formData.department_id || null,
+    grade_id: formData.grade_id || null,
+    designation: formData.designation,
+    qualification: formData.qualification,
+    date_of_birth: formData.dob,
+    joning_dt: formData.joining_date,
+    present_address: formData.present_address,
+    permanent_address: formData.permanent_address,
+    mobile: formData.mobile,
+    sex: formData.sex,
+    project_id: branchId,
+    status: formData.status === '' ? 0 : Number(formData.status),
+    basic_salary: formData.basic_salary || '0',
+    house_rent: formData.house_rent || '0',
+    // Save reads medical_allowance, Update reads medical: both sent.
+    medical_allowance: formData.medical || '0',
+    medical: formData.medical || '0',
+    others_allowance: formData.others_allowance || '0',
+    loan_deduction: formData.loan_deduction || '0',
+    others_deduction: formData.others_deduction || '0',
+    salary_payable: formData.salary_payable || '1',
+    employment_type: formData.employment_type || 'monthly',
+    attendance_policy_id: formData.attendance_policy_id || null,
+    default_shift_id: formData.default_shift_id || null,
+    attendance_shift_id: formData.default_shift_id || null,
+    overtime_eligible: Number(formData.overtime_eligible || 0),
+    manual_attendance: Number(formData.manual_attendance ?? 1),
+    daily_wage: formData.daily_wage || '0',
+    ot_rate: formData.ot_rate || '0',
+    standard_work_minutes: formData.standard_work_minutes || '480',
+    employee_serial: formData.employee_serial || '0',
+    device_employee_code: formData.device_employee_code || null,
+    // The Bangla copies, only where the company has a local language.
+    ...(localCode ? {
+      name_local: formData.name_local,
+      father_name_local: formData.father_name_local,
+      present_address_local: formData.present_address_local,
+      permanent_address_local: formData.permanent_address_local,
+      qualification_local: formData.qualification_local,
+    } : {}),
+  });
+
+  /**
+   * Saves the step on screen, then moves on (owner, 4 Dec 2026). Step 1 makes
+   * the employee; steps 2 and 3 update it -- always with the whole form, as
+   * Update writes every column it is given. The last step finishes and clears.
+   */
+  const handleSaveStep = async () => {
+    if (saveLoading) return;
+    const last = step === EMPLOYEE_STEPS.length - 1;
+    // The last step answers for all three: nothing half-checked is finished.
+    for (let i = 0; i <= (last ? EMPLOYEE_STEPS.length - 1 : step); i++) {
+      const problem = stepProblem(i);
+      if (problem) {
+        setStep(i);
+        return toast.error(problem);
+      }
+    }
+
     setSaveLoading(true);
-
-    // Validation
-    if (!formData.name) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error('Please enter name');
-    }
-    if (!formData.father_name) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error('Please enter father name');
-    }
-    // "Enable Bangla" on: what English must have, Bangla must have too.
-    if (localCode && !String(formData.name_local || '').trim()) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error(t('data.localRequired', { field: 'Name', language: localName }));
-    }
-    if (localCode && !String(formData.father_name_local || '').trim()) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error(t('data.localRequired', { field: "Father's Name", language: localName }));
-    }
-    if (!formData.mobile) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error('Please enter mobile number');
-    }
-    if (!formData.designation) {
-      setSaveLoading(false);
-      setStep(1);
-      return toast.error('Please select designation');
-    }
-    if (!formData.dob) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error('Please enter date of birth');
-    }
-    if (!formData.joining_date) {
-      setSaveLoading(false);
-      setStep(1);
-      return toast.error('Please enter date of joining');
-    }
-
-    if (!formData.sex) {
-      setSaveLoading(false);
-      setStep(0);
-      return toast.error('Please select gender');
-    }
-
-    const payload = {
-      name: formData.name,
-      father_name: formData.father_name,
-      nid: formData.nid,
-      card_no: formData.card_no || null,
-      department_id: formData.department_id || null,
-      grade_id: formData.grade_id || null,
-      designation: formData.designation,
-      qualification: formData.qualification,
-      date_of_birth: formData.dob,
-      joning_dt: formData.joining_date,
-      present_address: formData.present_address,
-      permanent_address: formData.permanent_address, // ✅ typo fix
-      mobile: formData.mobile,
-      sex: formData.sex,
-      project_id: branchId,
-      status: formData.status === '' ? 0 : Number(formData.status),
-      basic_salary: formData.basic_salary || '0',
-      house_rent: formData.house_rent || '0',
-      medical_allowance: formData.medical || '0',
-      others_allowance: formData.others_allowance || '0',
-      loan_deduction: formData.loan_deduction || '0',
-      others_deduction: formData.others_deduction || '0',
-      salary_payable: formData.salary_payable || '1',
-      employment_type: formData.employment_type || 'monthly',
-      attendance_policy_id: formData.attendance_policy_id || null,
-      default_shift_id: formData.default_shift_id || null,
-      attendance_shift_id: formData.default_shift_id || null,
-      overtime_eligible: Number(formData.overtime_eligible || 0),
-      manual_attendance: Number(formData.manual_attendance ?? 1),
-      daily_wage: formData.daily_wage || '0',
-      ot_rate: formData.ot_rate || '0',
-      standard_work_minutes: formData.standard_work_minutes || '480',
-      employee_serial: formData.employee_serial || '0',
-      device_employee_code: formData.device_employee_code || null,
-      // The Bangla copies, only where the company has a local language.
-      ...(localCode ? {
-        name_local: formData.name_local,
-        father_name_local: formData.father_name_local,
-        present_address_local: formData.present_address_local,
-        permanent_address_local: formData.permanent_address_local,
-        qualification_local: formData.qualification_local,
-      } : {}),
-    };
-
     try {
-      const response = await dispatch(storeEmployee(payload)).unwrap();
-      toast.success('Employee saved successfully');
-      setFormData(EmployeeFormModel.create());
-      setStep(0);
-      setStartDate(null);
-      setEndDate(null);
+      if (savedId) {
+        await dispatch(updateEmployee({ id: savedId, data: buildPayload() })).unwrap();
+      } else {
+        const response: any = await dispatch(storeEmployee(buildPayload())).unwrap();
+        const newId = Number(response?.data?.data?.id ?? response?.data?.id);
+        if (!newId) throw { message: 'Failed to save employee' };
+        setSavedId(newId);
+      }
+
+      if (last) {
+        toast.success(t('employeeSteps.finished'));
+        setFormData(EmployeeFormModel.create());
+        setSavedId(null);
+        setStep(0);
+        setStartDate(null);
+        setEndDate(null);
+      } else {
+        toast.success(t('employeeSteps.stepSaved'));
+        setStep(step + 1);
+      }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to save employee');
+      toast.error(err?.message || err || 'Failed to save employee');
     } finally {
-      setSaveLoading(false); // ✅ এটা সবশেষে execute হবে
+      setSaveLoading(false);
     }
   };
 
-
+  // Steps 2 and 3 have no employee to belong to until step 1 is saved.
+  const selectStep = (index: number) => {
+    if (index > 0 && !savedId) {
+      toast.info(t('employeeSteps.saveFirst'));
+      return;
+    }
+    setStep(index);
+  };
 
   return (
     <>
       <HelmetTitle title="Employee Entry" />
       <div className="p-4">
-        {/* Steps down the left, as on Branch Settings. */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <StepRail steps={EMPLOYEE_STEPS} current={step} onSelect={setStep} />
+        {/* Steps across the top, as on Employee Edit. */}
+        <div className="grid grid-cols-1 gap-4">
+        <StepRail steps={EMPLOYEE_STEPS} current={step} onSelect={selectStep} horizontal />
         <div className="min-w-0">
         <StepCard title={EMPLOYEE_STEPS[step]}>
         <div className={stepClass(0, step)}>
@@ -346,6 +355,16 @@ const EmployeeCreate = ({ user }: any) => {
                 className="font-medium text-sm w-full "
                 selectedDate={endDate}
                 setSelectedDate={setEndDate}
+              />
+            </div>
+            <div>
+              <label className={FIELD_LABEL}>Joining Date</label>
+              <InputDatePicker
+                placeholder="Joining Date"
+                setCurrentDate={handleStartDate}
+                className="font-medium text-sm w-full "
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
               />
             </div>
             <DropdownCommon
@@ -397,16 +416,6 @@ const EmployeeCreate = ({ user }: any) => {
             />
         </div>
         <div className={stepClass(1, step)}>
-            <div>
-              <label className={FIELD_LABEL}>Joining Date</label>
-              <InputDatePicker
-                placeholder="Joining Date"
-                setCurrentDate={handleStartDate}
-                className="font-medium text-sm w-full "
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
             <DropdownCommon
               id="designation"
               name="designation"
@@ -620,7 +629,19 @@ const EmployeeCreate = ({ user }: any) => {
         <StepFooter
           steps={EMPLOYEE_STEPS}
           current={step}
-          onChange={setStep}
+          onChange={selectStep}
+          next={
+            <ButtonLoading
+              type="button"
+              variant="primary"
+              onClick={handleSaveStep}
+              buttonLoading={saveLoading}
+              disabled={saveLoading}
+              label={savedId ? t('employeeSteps.updateNext') : t('employeeSteps.saveNext')}
+              className="whitespace-nowrap text-center mr-0"
+              icon={<FiArrowRight className="text-lg mr-2" />}
+            />
+          }
           extra={
             <ButtonLoading
               onClick={() => navigate(routes.hrms_employee_list)}
@@ -632,7 +653,7 @@ const EmployeeCreate = ({ user }: any) => {
           }
           finish={
             <ButtonLoading
-              onClick={handleSave}
+              onClick={handleSaveStep}
               buttonLoading={saveLoading}
               disabled={saveLoading}
               label="Save"

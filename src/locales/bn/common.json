@@ -4205,6 +4205,13 @@
   "companyLocal": {
     "notes": "নোট"
   },
+  "employeeSteps": {
+    "saveNext": "সেভ ও পরের ধাপ",
+    "updateNext": "আপডেট ও পরের ধাপ",
+    "saveFirst": "আগে Personal Information সেভ করুন।",
+    "stepSaved": "সেভ হয়েছে। পরের ধাপ।",
+    "finished": "কর্মচারী সেভ হয়েছে"
+  },
   "employeeLocal": {
     "father_name": "পিতার নাম",
     "present_address": "বর্তমান ঠিকানা",

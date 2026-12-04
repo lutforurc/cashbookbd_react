@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { FiSave, FiList } from 'react-icons/fi';
+import { FiArrowRight, FiSave, FiList } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import InputElement from '../../../utils/fields/InputElement';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
@@ -224,8 +224,10 @@ const EmployeeEdit = ({ user }: any) => {
   };
 
   /* ================= UPDATE ================= */
-  const handleUpdate = async (e) => {
-    e.preventDefault();
+  // Every step saves the whole form (owner, 4 Dec 2026): Update & Next on the
+  // first two, Update on the last, which goes back to the list.
+  const handleUpdate = async (goNext: boolean) => {
+    if (saveLoading) return;
     setSaveLoading(true);
 
     // "Enable Bangla" on: what English must have, Bangla must have too.
@@ -260,7 +262,8 @@ const EmployeeEdit = ({ user }: any) => {
 
       if (response?.success === true) {
         toast.success('Employee updated successfully');
-        setTimeout(() => navigate('/hrms/employees'), 300);
+        if (goNext) setStep((current) => current + 1);
+        else setTimeout(() => navigate('/hrms/employees'), 300);
       } else {
         toast.info('something went wrong');
       }
@@ -334,6 +337,16 @@ const EmployeeEdit = ({ user }: any) => {
                 setSelectedDate={setEndDate}
               />
             </div>
+            <div>
+              <label className={FIELD_LABEL}>Joining Date</label>
+              <InputDatePicker
+                placeholder="Joining Date"
+                setCurrentDate={handleStartDate}
+                className="font-medium text-sm w-full "
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+              />
+            </div>
             <DropdownCommon
               id="sex"
               name="sex"
@@ -383,16 +396,6 @@ const EmployeeEdit = ({ user }: any) => {
             />
           </div>
           <div className={stepClass(1, step)}>
-            <div>
-              <label className={FIELD_LABEL}>Joining Date</label>
-              <InputDatePicker
-                placeholder="Joining Date"
-                setCurrentDate={handleStartDate}
-                className="font-medium text-sm w-full "
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
             <DropdownCommon
               id="designation"
               name="designation"
@@ -606,34 +609,41 @@ const EmployeeEdit = ({ user }: any) => {
                 operator can use either while the old engine is still live. */}
             <SalaryTab employeeId={id ? Number(id) : null} />
           </div>
-          {/* শুধু Save button → Update */}
-          {/* Update stays on every step: changing one field should not mean
-            clicking through the other two. The list link is "Employee List"
-            so it is not mistaken for the step Back. */}
           <StepFooter
             steps={EMPLOYEE_STEPS}
             current={step}
             onChange={setStep}
-            finish={null}
+            next={
+              <ButtonLoading
+                type="button"
+                variant="primary"
+                onClick={() => handleUpdate(true)}
+                buttonLoading={saveLoading}
+                disabled={saveLoading}
+                label={t('employeeSteps.updateNext')}
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiArrowRight className="text-lg mr-2" />}
+              />
+            }
+            finish={
+              <ButtonLoading
+                type="button"
+                onClick={() => handleUpdate(false)}
+                buttonLoading={saveLoading}
+                disabled={saveLoading}
+                label="Update"
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiSave className="text-lg mr-2" />}
+              />
+            }
             extra={
-              <>
-                <ButtonLoading
-                  onClick={() => navigate('/hrms/employees')}
-                  buttonLoading={false}
-                  label="Employee List"
-                  className="whitespace-nowrap text-center mr-0"
-                  icon={<FiList className="text-lg mr-2" />}
-                />
-                <ButtonLoading
-                  type='button'
-                  onClick={handleUpdate}
-                  buttonLoading={saveLoading}
-                  disabled={saveLoading}
-                  label="Update"
-                  className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg mr-2" />}
-                />
-              </>
+              <ButtonLoading
+                onClick={() => navigate('/hrms/employees')}
+                buttonLoading={false}
+                label="Employee List"
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiList className="text-lg mr-2" />}
+              />
             }
           />
         </StepCard>

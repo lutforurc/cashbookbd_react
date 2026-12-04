@@ -87,10 +87,10 @@ export const StepCard = ({ title, children }: { title: string; children: ReactNo
 export const stepClass = (index: number, current: number) =>
   index === current ? 'grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3' : 'hidden';
 
-type FooterProps = { steps: string[]; current: number; onChange: (index: number) => void; finish: ReactNode; extra?: ReactNode };
+type FooterProps = { steps: string[]; current: number; onChange: (index: number) => void; finish: ReactNode; extra?: ReactNode; next?: ReactNode };
 
-/** Back on the left; Next, or the caller's Save on the last step, on the right. */
-export const StepFooter = ({ steps, current, onChange, finish, extra }: FooterProps) => (
+/** Back on the left; Next (or the caller's own `next`, e.g. Save & Next), or the caller's Save on the last step, on the right. */
+export const StepFooter = ({ steps, current, onChange, finish, extra, next }: FooterProps) => (
   <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--c-border))] pt-4">
     <div className={current === 0 ? 'invisible' : ''}>
       <ButtonLoading type="button" onClick={() => onChange(current - 1)} label="Back" className="whitespace-nowrap" icon={<FiArrowLeft className="mr-2" />} />
@@ -98,7 +98,7 @@ export const StepFooter = ({ steps, current, onChange, finish, extra }: FooterPr
     <div className="flex flex-wrap gap-2">
       {extra}
       {current < steps.length - 1 ? (
-        <ButtonLoading type="button" variant="primary" onClick={() => onChange(current + 1)} label="Next" className="whitespace-nowrap" icon={<FiArrowRight className="mr-2" />} />
+        next ?? <ButtonLoading type="button" variant="primary" onClick={() => onChange(current + 1)} label="Next" className="whitespace-nowrap" icon={<FiArrowRight className="mr-2" />} />
       ) : (
         finish
       )}

@@ -4205,6 +4205,13 @@
   "companyLocal": {
     "notes": "Notes"
   },
+  "employeeSteps": {
+    "saveNext": "Save & Next",
+    "updateNext": "Update & Next",
+    "saveFirst": "Save Personal Information first.",
+    "stepSaved": "Saved. Next step.",
+    "finished": "Employee saved successfully"
+  },
   "employeeLocal": {
     "father_name": "Father's Name",
     "present_address": "Present Address",
