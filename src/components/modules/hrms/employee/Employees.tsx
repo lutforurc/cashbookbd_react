@@ -19,7 +19,8 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import { FiCreditCard, FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 
 // The row checkboxes: the app's own checkbox, a size up for a long list.
@@ -53,6 +54,9 @@ const Employees = ({ user }: any) => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [assignDepartmentId, setAssignDepartmentId] = useState<string>('');
   const [assigning, setAssigning] = useState(false);
+  // ID card dialog: open for the list (null) or for one row's employee.
+  const [idCardOpen, setIdCardOpen] = useState(false);
+  const [idCardSingle, setIdCardSingle] = useState<{ id: number; name: string } | null>(null);
   const [designationLevelId, setDesignationLevelId] = useState<number | undefined>(undefined);
   const [designationLevels, setDesignationLevels] = useState<any[]>([]);
   const designationLevelOptions = designationLevel.map((d: any) => ({
@@ -383,7 +387,18 @@ const Employees = ({ user }: any) => {
       cellClass: 'text-center',
       render: (row: any) => (
         <>
-          <div>
+          <div className="flex items-center justify-center gap-1">
+            <button
+              type="button"
+              title={i18n.t('idCard.title', { ns: 'common' })}
+              className="text-primary"
+              onClick={() => {
+                setIdCardSingle({ id: Number(row.id), name: row.name });
+                setIdCardOpen(true);
+              }}
+            >
+              <FiCreditCard size={16} />
+            </button>
             <ActionButtons
               row={row}
               showEdit={true}
@@ -554,6 +569,16 @@ const Employees = ({ user }: any) => {
             className="ml-1 mr-1"
           />
           <ButtonLoading
+            onClick={() => {
+              setIdCardSingle(null);
+              setIdCardOpen(true);
+            }}
+            buttonLoading={false}
+            label={i18n.t('idCard.button', { ns: 'common' })}
+            icon={<FiCreditCard className="mr-1 text-lg" />}
+            className="whitespace-nowrap mr-1"
+          />
+          <ButtonLoading
             onClick={() => navigate('/hrms/employee/add')}
             buttonLoading={false}
             label="Employee"
@@ -608,6 +633,14 @@ const Employees = ({ user }: any) => {
         ) : (
           ''
         )}
+
+        <EmployeeIdCardDialog
+          open={idCardOpen}
+          onClose={() => setIdCardOpen(false)}
+          selectedIds={selectedIds}
+          single={idCardSingle}
+          filters={{ branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
+        />
 
         {/* === Hidden Print Component === */}
         <div className="hidden">

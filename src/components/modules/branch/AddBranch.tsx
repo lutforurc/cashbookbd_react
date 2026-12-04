@@ -60,6 +60,8 @@ import {
 import type { PadLogoConfig } from '../../utils/utils-functions/padLogoLayout';
 import { resolveAssetUrl } from '../../services/resolveAssetUrl';
 import LanguageSettings from '../settings/LanguageSettings';
+import EmployeeIdCardSettings from '../hrms/employee/EmployeeIdCardSettings';
+import { isModuleOn } from './branchModules';
 import { DATE_FORMATS, DEFAULT_DATE_FORMAT, formatDateAs, normalizeDateFormat } from '../../utils/utils-functions/appDateCore';
 
 const shouldStripPublicPrefix = /^(https?:\/\/)?(localhost|127\.0\.0\.1|cashbook_api\.test)(:\d+)?$/i.test(
@@ -4187,6 +4189,11 @@ const AddBranch = () => {
                         ) : null}
                       </div>
                     ) : null}
+
+                    {/* Employee ID cards: wording and the authority's signature,
+                      per branch, saved by their own button. Edit only (needs the
+                      branch id) and only where HRM is on. */}
+                    {formData?.id && isModuleOn(formData, 'hrm') ? <EmployeeIdCardSettings branchId={formData.id} /> : null}
 
                     {/* SMS used to flow on inside the grid above so no toggle sat
                       alone on a half-empty row. It reads better ruled off: these

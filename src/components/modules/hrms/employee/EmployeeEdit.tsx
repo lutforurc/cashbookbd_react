@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import StepRail from '../../../utils/others/StepRail';
 import { rl } from '../../../../i18n/reportLabel';
+import EmployeePhotoField, { bloodGroupOptions, uploadEmployeePhoto } from './EmployeePhotoField';
 
 const EMPLOYEE_STEPS = ['Personal Information', 'Employment & Attendance', 'Salary & Payroll'];
 
@@ -62,6 +63,7 @@ class EmployeeFormModel {
       permanent_address: '',
       nid: '',
       card_no: '',
+      blood_group: '',
       department_id: '',
       grade_id: '',
       mobile: '',
@@ -113,6 +115,8 @@ const EmployeeEdit = ({ user }: any) => {
   const [isSelected, setIsSelected] = useState<number | string>('');
   const [saveLoading, setSaveLoading] = useState(false);
   const [step, setStep] = useState(0);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<any>(EmployeeFormModel.create());
   const { localCode, localName } = useLanguage();
@@ -156,6 +160,7 @@ const EmployeeEdit = ({ user }: any) => {
       permanent_address: emp.permanent_address,
       nid: emp.nid,
       card_no: emp.card_no ?? '',
+      blood_group: emp.blood_group ?? '',
       department_id: emp.department_id ?? '',
       grade_id: emp.grade_id ?? '',
       mobile: emp.mobile,
@@ -184,6 +189,8 @@ const EmployeeEdit = ({ user }: any) => {
       device_employee_code: emp.device_employee_code || '',
     });
 
+    setPhotoPath(emp.photo_path ?? null);
+    setPhotoFile(null);
     setBranchId(emp.project_id);
     setIsSelected(emp.project_id);
 
@@ -261,6 +268,14 @@ const EmployeeEdit = ({ user }: any) => {
       const response = await dispatch(updateEmployee({ id: Number(id), data: payload })).unwrap();
 
       if (response?.success === true) {
+        if (photoFile) {
+          try {
+            setPhotoPath(await uploadEmployeePhoto(Number(id), photoFile));
+            setPhotoFile(null);
+          } catch {
+            toast.error(t('employeePhoto.uploadFailed'));
+          }
+        }
         toast.success('Employee updated successfully');
         if (goNext) setStep((current) => current + 1);
         else setTimeout(() => navigate('/hrms/employees'), 300);
@@ -327,6 +342,16 @@ const EmployeeEdit = ({ user }: any) => {
               value={formData.card_no || ''}
               onChange={handleChange}
             />
+            <DropdownCommon
+              id="blood_group"
+              name="blood_group"
+              label={t('employeePhoto.bloodGroup')}
+              onChange={handleOnSelectChange}
+              className="bg-transparent"
+              value={formData.blood_group || ''}
+              data={bloodGroupOptions(t('employeePhoto.selectBloodGroup'))}
+            />
+            <EmployeePhotoField photoPath={photoPath} file={photoFile} onChange={setPhotoFile} />
             <div>
               <label className={FIELD_LABEL}>Date of Birth</label>
               <InputDatePicker

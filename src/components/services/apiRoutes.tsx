@@ -893,6 +893,10 @@ export const API_EMPLOYEE_EDIT_URL = `${API_BASE_URL}/hrms/employee/edit/`;
 export const API_EMPLOYEE_UPDATE_URL = `${API_BASE_URL}/hrms/employee/update/`;
 export const API_EMPLOYEE_FROM_UI_URL = `${API_BASE_URL}/hrms/employee/update/ui/`;
 export const API_EMPLOYEE_ASSIGN_DEPARTMENT_URL = `${API_BASE_URL}/hrms/employee/assign-department`;
+// POST multipart `photo`, then the employee id: /hrms/employee/photo/{id}
+export const API_EMPLOYEE_PHOTO_URL = `${API_BASE_URL}/hrms/employee/photo/`;
+// GET reads, POST (multipart) saves the branch's ID card wording and signature.
+export const API_EMPLOYEE_ID_CARD_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/id-card/settings`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;

@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import StepRail from '../../../utils/others/StepRail';
 import { rl } from '../../../../i18n/reportLabel';
+import EmployeePhotoField, { bloodGroupOptions, uploadEmployeePhoto } from './EmployeePhotoField';
 
 const employmentTypes = [
   { id: 'monthly', name: 'Monthly Employee' },
@@ -52,6 +53,7 @@ class EmployeeFormModel {
       permanent_address: '',
       nid: '',
       card_no: '',
+      blood_group: '',
       department_id: '',
       grade_id: '',
       mobile: '',
@@ -109,6 +111,9 @@ const EmployeeCreate = ({ user }: any) => {
   const [step, setStep] = useState(0);
   // Set once step 1 is saved: steps 2 and 3 update this same employee.
   const [savedId, setSavedId] = useState<number | null>(null);
+  // Uploaded on its own once the employee has an id (it needs one).
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<any>(EmployeeFormModel.create());
   const { localCode, localName } = useLanguage();
@@ -204,6 +209,7 @@ const EmployeeCreate = ({ user }: any) => {
     father_name: formData.father_name,
     nid: formData.nid,
     card_no: formData.card_no || null,
+    blood_group: formData.blood_group || null,
     department_id: formData.department_id || null,
     grade_id: formData.grade_id || null,
     designation: formData.designation,
@@ -265,6 +271,7 @@ const EmployeeCreate = ({ user }: any) => {
 
     setSaveLoading(true);
     try {
+      let employeeId = savedId;
       if (savedId) {
         await dispatch(updateEmployee({ id: savedId, data: buildPayload() })).unwrap();
       } else {
@@ -272,12 +279,25 @@ const EmployeeCreate = ({ user }: any) => {
         const newId = Number(response?.data?.data?.id ?? response?.data?.id);
         if (!newId) throw { message: 'Failed to save employee' };
         setSavedId(newId);
+        employeeId = newId;
+      }
+
+      if (photoFile && employeeId) {
+        try {
+          setPhotoPath(await uploadEmployeePhoto(employeeId, photoFile));
+          setPhotoFile(null);
+        } catch {
+          // The employee is saved; the photo stays picked and goes up on the next save.
+          toast.error(t('employeePhoto.uploadFailed'));
+        }
       }
 
       if (last) {
         toast.success(t('employeeSteps.finished'));
         setFormData(EmployeeFormModel.create());
         setSavedId(null);
+        setPhotoFile(null);
+        setPhotoPath(null);
         setStep(0);
         setStartDate(null);
         setEndDate(null);
@@ -347,6 +367,16 @@ const EmployeeCreate = ({ user }: any) => {
               value={formData.card_no || ''}
               onChange={handleChange}
             />
+            <DropdownCommon
+              id="blood_group"
+              name="blood_group"
+              label={t('employeePhoto.bloodGroup')}
+              onChange={handleOnSelectChange}
+              className="bg-transparent"
+              value={formData.blood_group || ''}
+              data={bloodGroupOptions(t('employeePhoto.selectBloodGroup'))}
+            />
+            <EmployeePhotoField photoPath={photoPath} file={photoFile} onChange={setPhotoFile} />
             <div>
               <label className={FIELD_LABEL}>Date of Birth</label>
               <InputDatePicker
