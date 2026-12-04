@@ -312,6 +312,7 @@ interface branchItem {
   /** Invoices dated before this day may be deleted with their product. */
   delete_with_opening_invoice_date: string;
   company_scheme: boolean;
+  old_software_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
   company_scheme_due_weekday: string;
@@ -967,6 +968,7 @@ const AddBranch = () => {
     delete_with_opening_invoice: false,
     delete_with_opening_invoice_date: '',
     company_scheme: false,
+    old_software_module: false,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
     down_payment_percent: defaultDownPaymentPercent,
@@ -1286,6 +1288,7 @@ const AddBranch = () => {
         delete_with_opening_invoice: toBooleanFlag(b.delete_with_opening_invoice),
         delete_with_opening_invoice_date: metaTextOr(b.delete_with_opening_invoice_date, '').slice(0, 10),
         company_scheme: toBooleanFlag(b.company_scheme),
+        old_software_module: toBooleanFlag(b.old_software_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
         company_scheme_due_weekday: metaTextOr(b.company_scheme_due_weekday, ''),
@@ -3896,6 +3899,7 @@ const AddBranch = () => {
                         ['requisition_module', 'Requisition'],
                         ['asset_module', 'Assets'],
                         ['help_module', 'Help'],
+                        ['old_software_module', 'Old Software'],
                       ] as [keyof branchItem, string][]).map(([key, name]) => (
                         <FormToggleField
                           key={key}

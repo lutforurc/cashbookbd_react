@@ -96,7 +96,8 @@
       "Company Scheme": "Company Scheme",
       "Requisition": "Requisition",
       "Assets": "Assets",
-      "Help": "Help"
+      "Help": "Help",
+      "Old Software": "Old Software"
     },
     "hints": {
       "Import": "Shows the Import menu: import files from PI and LC to clearing, with landed cost.",
@@ -108,7 +109,8 @@
       "Company Scheme": "Shows the Company Scheme menu, and Invoice -> Sales opens the Company Scheme sale form on an electronics branch: the brand pays the balance later, tracked IMEI by IMEI.",
       "Requisition": "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
       "Assets": "Shows the Assets menu: asset categories and items.",
-      "Help": "Shows the Help menu: the user manual of every screen."
+      "Help": "Shows the Help menu: the user manual of every screen.",
+      "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP."
     }
   },
   "importFile": {

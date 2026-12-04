@@ -6,7 +6,7 @@ import { MENU_ROUTES } from '../../Sidebar/menuRoutes';
  * its screens show "module off" (DefaultLayout) -- on top of the role check,
  * never instead of it.
  *
- * Import, Manufacture, Product Tracking and Company Scheme read as off until
+ * Import, Manufacture, Product Tracking, Company Scheme and Old Software read as off until
  * saved on; the other six read as on (SettingsController settles them), so a
  * branch that used them before the switch existed keeps its menus.
  */
@@ -21,6 +21,7 @@ export const BRANCH_MODULES: { menu: string; key: string; title: string }[] = [
   { menu: 'requisition', key: 'requisition_module', title: 'Requisition' },
   { menu: 'asset', key: 'asset_module', title: 'Assets' },
   { menu: 'help', key: 'help_module', title: 'Help' },
+  { menu: 'legacy', key: 'old_software_module', title: 'Old Software' },
 ];
 
 /** Whether the branch has this sidebar group on. A group not listed is always on. */

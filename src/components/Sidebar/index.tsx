@@ -1585,7 +1585,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 rather than an accounts one: looking an old bill up at the
                 counter should not require the rights to write vouchers.
               */}
-              {hasMenuPermission(permissions, 'legacy') && (
+              {hasMenuPermission(permissions, 'legacy') && isModuleOn(settings?.data?.branch, 'legacy') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('legacy', pathname)}
                   menuId="legacy"
