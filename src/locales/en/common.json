@@ -4723,6 +4723,8 @@
     "createdBy": "Created by",
     "actions": "Actions",
     "edit": "Edit",
+    "copy": "Copy as a new version",
+    "copied": "Copied from {{name}} as a new Draft version: check the code and name, then Save.",
     "save": "Save",
     "update": "Update",
     "cancel": "Cancel",

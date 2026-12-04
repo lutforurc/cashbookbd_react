@@ -3,7 +3,7 @@ import { buttonClass, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiEdit2, FiPlus, FiRefreshCw, FiSave, FiSearch, FiX } from 'react-icons/fi';
+import { FiCopy, FiEdit2, FiPlus, FiRefreshCw, FiSave, FiSearch, FiX } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import InputElement from '../../utils/fields/InputElement';
@@ -185,6 +185,29 @@ const AppVersions = () => {
       notes_en: row.notes_en || '',
       store_url: row.store_url || '',
     });
+
+  /*
+   * Copy: a NEW row from this one -- its platform, type, notes and store link,
+   * the next free code and name, and Draft, so nothing reaches a phone until
+   * it is released on purpose. Editing an old row into a new version is what
+   * this saves people from (it drops the old row from the list).
+   */
+  const copy = (row: Row) => {
+    const same = rows.filter((r) => r.platform === row.platform);
+    const top = same.reduce((a, r) => (Number(r.version_code) > Number(a.version_code) ? r : a), row);
+    const bump = (name: string) => name.replace(/(\d+)(?!.*\d)/, (n) => String(Number(n) + 1));
+    setForm({
+      ...emptyForm,
+      platform: row.platform,
+      version_code: String(Number(top.version_code) + 1),
+      version_name: bump(top.version_name || ''),
+      update_type: row.update_type,
+      notes_bn: row.notes_bn || '',
+      notes_en: row.notes_en || '',
+      store_url: row.store_url || '',
+    });
+    toast.info(t('appVersion.copied', { name: row.version_name }));
+  };
 
   const save = async () => {
     if (!form) return;
@@ -444,6 +467,18 @@ const AppVersions = () => {
                         className={iconButtonQuiet('success')}
                       >
                         <FiEdit2 />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          copy(row);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        title={t('appVersion.copy')}
+                        aria-label={t('appVersion.copy')}
+                        className={iconButtonQuiet('edit')}
+                      >
+                        <FiCopy />
                       </button>
                     </td>
                   </tr>
