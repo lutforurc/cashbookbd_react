@@ -723,21 +723,15 @@ const AddBranch = () => {
   const settings = useSelector((state: any) => state.settings);
 
   /**
-   * The SaaS step belongs to whoever runs the platform, not to a branch.
+   * The Modules and SaaS steps: Super Administrator and Administrator only (owner, 4 Dec
+   * 2026) -- by role, as the API decides it (CompanyRoleScope::isAdministrator),
+   * not by permission, which had drifted onto other roles.
    *
-   * Listed rather than tested once, because this step is expected to grow: the
-   * next setting brings its own permission, and the step should appear for
-   * anyone who can reach at least one of the things on it.
-   *
-   * Hiding it is only tidiness — anyone reading the bundle can see the test.
-   * The permission is what decides: BranchController drops each platform
-   * setting from the save for a caller who lacks its permission, so a request
-   * posted straight at the endpoint changes nothing.
+   * Hiding it is only tidiness. BranchController drops every platform setting
+   * from the save for any other role, so a request posted straight at the
+   * endpoint changes nothing.
    */
-  const SAAS_PERMISSIONS = ['registration.alert.manage'];
-  const isPlatformOwner = SAAS_PERMISSIONS.some((permission) =>
-    hasPermission(settings?.data?.permissions || [], permission),
-  );
+  const isAdministrator = Boolean(settings?.data?.is_administrator);
 
   /**
    * The face terminals step is for whoever administers them -- the same key the
@@ -756,33 +750,6 @@ const AddBranch = () => {
   // Owner-level: which salary engine this branch's Salary Generate uses.
   const canManageSalaryEngine = hasPermission(settings?.data?.permissions || [], 'salary.engine.manage');
 
-  const steps = [
-    'Basic Info',
-    'Print Setup',
-    ...(canManageLanguage ? ['Language Settings'] : []),
-    'Invoice Setup',
-    'Forms Setup',
-    'Customer Setup',
-    'Product Setup',
-    'Dropdown',
-    'Real Estate Setup',
-    'Hotel Setup',
-    'Feature Controls',
-    'Modules',
-    ...(canManageTerminals ? ['Face Attendance'] : []),
-    ...(isPlatformOwner ? ['SaaS Setup'] : []),
-  ];
-
-  /**
-   * Which panel to show, asked by name.
-   *
-   * The panels used to be keyed by the number they happened to sit at, so
-   * inserting a step in the middle silently renamed every one after it --
-   * Real Estate's fields appearing under the Feature Controls heading and so
-   * on. Names do not shift when the list grows.
-   */
-  const stepIndex = (title: string) => steps.indexOf(title);
-  const SAAS_STEP = stepIndex('SaaS Setup');
 
   const paperSizeOptions = [
     { id: '', name: 'Select Invoice Page Size' },
@@ -1362,6 +1329,41 @@ const AddBranch = () => {
   }, [branchEditData?.editData?.branch]);
 
   const [formData, setFormData] = useState<branchItem>(initialBranch);
+
+  // business_type: 9 Real Estate; 10 Hotel & Motel, 11 Resort, 13 Hotel / Motel.
+  const isRealEstate = Number(formData?.business_type_id) === 9;
+  const isHotel = [10, 11, 13].includes(Number(formData?.business_type_id));
+
+  const steps = [
+    'Basic Info',
+    'Print Setup',
+    ...(canManageLanguage ? ['Language Settings'] : []),
+    'Invoice Setup',
+    'Forms Setup',
+    'Customer Setup',
+    'Product Setup',
+    'Dropdown',
+    // Shown by the business type chosen on Basic Info; an administrator sees
+    // both whatever the type (owner, 4 Dec 2026).
+    ...(isAdministrator || isRealEstate ? ['Real Estate Setup'] : []),
+    ...(isAdministrator || isHotel ? ['Hotel Setup'] : []),
+    'Feature Controls',
+    // Modules and SaaS Setup: Super Administrator and Administrator only.
+    ...(isAdministrator ? ['Modules'] : []),
+    ...(canManageTerminals ? ['Face Attendance'] : []),
+    ...(isAdministrator ? ['SaaS Setup'] : []),
+  ];
+
+  /**
+   * Which panel to show, asked by name.
+   *
+   * The panels used to be keyed by the number they happened to sit at, so
+   * inserting a step in the middle silently renamed every one after it --
+   * Real Estate's fields appearing under the Feature Controls heading and so
+   * on. Names do not shift when the list grows.
+   */
+  const stepIndex = (title: string) => steps.indexOf(title);
+  const SAAS_STEP = stepIndex('SaaS Setup');
   // The Language Settings step's save, called by Update (see LanguageSettings).
   const languageSave = useRef<(() => Promise<boolean>) | null>(null);
 
