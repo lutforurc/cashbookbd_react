@@ -7,7 +7,7 @@ import { MENU_ROUTES } from '../../Sidebar/menuRoutes';
  * never instead of it.
  *
  * Import, Manufacture, Product Tracking, Company Scheme and Old Software read as off until
- * saved on; the other six read as on (SettingsController settles them), so a
+ * saved on; the other seven read as on (SettingsController settles them), so a
  * branch that used them before the switch existed keeps its menus.
  */
 export const BRANCH_MODULES: { menu: string; key: string; title: string }[] = [
@@ -22,6 +22,7 @@ export const BRANCH_MODULES: { menu: string; key: string; title: string }[] = [
   { menu: 'asset', key: 'asset_module', title: 'Assets' },
   { menu: 'help', key: 'help_module', title: 'Help' },
   { menu: 'legacy', key: 'old_software_module', title: 'Old Software' },
+  { menu: 'reseller', key: 'reseller_dashboard_module', title: 'Reseller Dashboard' },
 ];
 
 /** Whether the branch has this sidebar group on. A group not listed is always on. */

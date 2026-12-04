@@ -102,7 +102,8 @@
       "Requisition": "রিকুইজিশন",
       "Assets": "অ্যাসেট",
       "Help": "সাহায্য",
-      "Old Software": "Old Software"
+      "Old Software": "Old Software",
+      "Reseller Dashboard": "Reseller Dashboard"
     },
     "hints": {
       "Import": "Import মেনু দেখায়: PI ও LC থেকে ক্লিয়ারিং পর্যন্ত ইমপোর্ট ফাইল, ল্যান্ডেড কস্টসহ।",
@@ -115,7 +116,8 @@
       "Requisition": "Requisition মেনু দেখায়: রিকুইজিশন তালিকা, নতুন রিকুইজিশন ও দাম তুলনা।",
       "Assets": "Assets মেনু দেখায়: অ্যাসেট ক্যাটাগরি ও আইটেম।",
       "Help": "Help মেনু দেখায়: প্রতিটি স্ক্রিনের ব্যবহার নির্দেশিকা।",
-      "Old Software": "Old Software মেনু দেখায়: পুরনো ERP থেকে আনা রেকর্ড ও হিসাব।"
+      "Old Software": "Old Software মেনু দেখায়: পুরনো ERP থেকে আনা রেকর্ড ও হিসাব।",
+      "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।"
     }
   },
   "importFile": {

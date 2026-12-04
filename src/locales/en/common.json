@@ -102,7 +102,8 @@
       "Requisition": "Requisition",
       "Assets": "Assets",
       "Help": "Help",
-      "Old Software": "Old Software"
+      "Old Software": "Old Software",
+      "Reseller Dashboard": "Reseller Dashboard"
     },
     "hints": {
       "Import": "Shows the Import menu: import files from PI and LC to clearing, with landed cost.",
@@ -115,7 +116,8 @@
       "Requisition": "Shows the Requisition menu: the requisition list, new requisition and price comparison.",
       "Assets": "Shows the Assets menu: asset categories and items.",
       "Help": "Shows the Help menu: the user manual of every screen.",
-      "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP."
+      "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
+      "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission."
     }
   },
   "importFile": {

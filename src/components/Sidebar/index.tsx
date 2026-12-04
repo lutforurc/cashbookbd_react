@@ -827,7 +827,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   )}
                 </SidebarLinkGroup>
               ) : null}
-              {hasMenuPermission(permissions, 'reseller') && (
+              {hasMenuPermission(permissions, 'reseller') && isModuleOn(settings?.data?.branch, 'reseller') && (
                 <li style={menuSlot('reseller')}>
                   <NavLink
                     to={routes.reseller_dashboard}

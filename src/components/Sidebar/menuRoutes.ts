@@ -130,6 +130,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.legacy_old_record,
     routes.legacy_accounts,
   ],
+  // One screen, not a group -- listed so Branch Settings -> Modules can close it.
+  'reseller': [
+    routes.reseller_dashboard,
+  ],
   'product_tracking': [
     routes.product_tracking_settings,
     routes.product_financial_statement,
