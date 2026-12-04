@@ -79,6 +79,11 @@
       "hint": "Average days, from the PI date, the first shipment date, the last arrival date and the day the file was marked Cleared."
     }
   },
+  "stepTimeline": {
+    "branchSettings": "Branch Settings",
+    "done": "{{done}} of {{total}} steps done",
+    "stepOf": "Step {{n}} of {{total}}"
+  },
   "branchModules": {
     "stepHint": "Which modules this branch uses. A module that is off leaves the menu, even for a role that has its permissions.",
     "toggle": "{{name}} Module?",

@@ -32,10 +32,14 @@ export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = fa
  */
 export const TAB_BAR = 'mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-1 pt-1 print:hidden';
 
+// The lit state on its own, for a control that is not a tab but must glow like one (StepTimeline).
+export const TAB_ACTIVE =
+  'border-blue-500/80 bg-linear-to-b from-blue-500/20 to-blue-500/5 font-semibold text-blue-600 shadow-[0_0_12px_rgb(var(--c-blue-500)/0.35)] dark:border-blue-400 dark:text-blue-300 dark:shadow-[0_0_18px_rgb(var(--c-blue-500)/0.6),inset_0_1px_0_rgb(var(--c-white)/0.12)] after:absolute after:-bottom-[6px] after:left-1/2 after:h-[3px] after:w-[90%] after:-translate-x-1/2 after:rounded-full after:bg-linear-to-r after:from-transparent after:via-blue-500 after:to-transparent after:shadow-[0_0_10px_rgb(var(--c-blue-500)/0.9)]';
+
 export const tabPill = (active: boolean) =>
   `relative inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
     active
-      ? 'border-blue-500/80 bg-linear-to-b from-blue-500/20 to-blue-500/5 font-semibold text-blue-600 shadow-[0_0_12px_rgb(var(--c-blue-500)/0.35)] dark:border-blue-400 dark:text-blue-300 dark:shadow-[0_0_18px_rgb(var(--c-blue-500)/0.6),inset_0_1px_0_rgb(var(--c-white)/0.12)] after:absolute after:-bottom-[6px] after:left-1/2 after:h-[3px] after:w-[90%] after:-translate-x-1/2 after:rounded-full after:bg-linear-to-r after:from-transparent after:via-blue-500 after:to-transparent after:shadow-[0_0_10px_rgb(var(--c-blue-500)/0.9)]'
+      ? TAB_ACTIVE
       : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'
   }`;
 

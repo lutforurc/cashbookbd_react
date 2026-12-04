@@ -17,7 +17,7 @@ import {
   status,
 } from '../../utils/fields/DataConstant';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
-import StepRail from '../../utils/others/StepRail';
+import StepTimeline from '../../utils/others/StepTimeline';
 import { FiArrowLeft, FiArrowRight, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { useParams, useNavigate } from 'react-router-dom';
 import { editBranch, storeBranch, updateBranch } from './branchSlice';
@@ -1809,8 +1809,8 @@ const AddBranch = () => {
         {branchEditData.isLoading == true ? <Loader /> : ''}
 
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-            <StepRail steps={steps} current={currentStep} onSelect={setCurrentStep} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[250px_minmax(0,1fr)]">
+            <StepTimeline title={t('stepTimeline.branchSettings')} steps={steps} current={currentStep} onSelect={setCurrentStep} />
 
             {/* Viewport-tall column so the action bar lands in the same spot on
                 every step, however short that step's content is. */}
@@ -4354,7 +4354,8 @@ const AddBranch = () => {
                       Step {currentStep + 1} of {steps.length}
                     </span>
                     <ButtonLoading
-                      onClick={() => navigate('/branch/branch-list')}
+                      // One step back; from the first step there is nowhere back but the list (owner, 4 Dec 2026).
+                      onClick={() => (currentStep === 0 ? navigate('/branch/branch-list') : goToPreviousStep())}
                       buttonLoading={false}
                       label="Back"
                       className="whitespace-nowrap text-center mr-0"
