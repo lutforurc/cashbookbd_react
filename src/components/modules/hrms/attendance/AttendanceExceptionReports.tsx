@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import { FiClock, FiLogOut, FiUserX } from 'react-icons/fi';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import routes from '../../../services/appRoutes';
 import AttendanceReport from './AttendanceReport';
-import { Button } from '../../../../pages/UiElements/CustomButtons';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 
 const reportTabs = [
@@ -49,23 +49,24 @@ const AttendanceExceptionReports = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle title={activeTab.title} />
-      <div className="mb-3 flex flex-wrap gap-2 border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         {reportTabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab.key === tab.key;
 
           return (
-            <Button
+            <button
               key={tab.key}
               type="button"
               onClick={() => navigate(tab.path)}
-              className={`inline-flex items-center border-b-2 px-3 text-sm font-medium transition-colors ${
- active
- ?'border-blue-500 text-blue-600 dark:text-blue-400':'border-transparent text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-400'}`}
+              className={tabPill(active)}
             >
-              <Icon className="mr-2" />
-              {tab.label}
-            </Button>
+              <Icon />
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}</span>
+                <span className="col-start-1 row-start-1 text-center">{tab.label}</span>
+              </span>
+            </button>
           );
         })}
       </div>

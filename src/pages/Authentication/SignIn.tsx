@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import ROUTES from '../../components/services/appRoutes';
 import Loader from '../../common/Loader';
-import { login } from '../../features/authReducer';
+import { authCheck, getToken, login } from '../../features/authReducer';
 import HelmetTitle from '../../components/utils/others/HelmetTitle';
 import { getSettings } from '../../components/modules/settings/settingsSlice';
 import { FiEye, FiEyeOff, FiLogIn, FiBookOpen, FiShoppingCart, FiUsers, FiPieChart, FiSmartphone, FiMail, FiLock, FiUserPlus } from 'react-icons/fi';
@@ -30,7 +30,7 @@ const TEXT_LINK = 'text-sm font-medium text-[rgb(var(--c-text-muted))] hover:und
 
 const SignIn: React.FC = () => {
   const { t } = useTranslation();
-  const { isLoading, errors, isLoggedIn, deviceLimit } = useSelector((state: any) => state.auth);
+  const { isLoading, errors, isLoggedIn, deviceLimit, checkFailed } = useSelector((state: any) => state.auth);
 
   const [checkPassword, setCheckPassword] = useState(true);
   const hostname = window.location.hostname;
@@ -294,6 +294,17 @@ const SignIn: React.FC = () => {
                   without a stroke it had no edge at all -- the shadow alone
                   disappears in dark mode. */}
               <div className="rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-default">
+                {/* The saved session could not be checked (server busy or
+                    down) -- it is still there, so offer to try again rather
+                    than make the user sign in afresh. */}
+                {checkFailed && getToken() && (
+                  <div className="mb-4 rounded-md border border-[rgb(var(--c-border))] p-3 text-sm">
+                    <p className="mb-2">{t('auth.sessionCheckFailed')}</p>
+                    <Button type="button" variant="primary" className="rounded-md px-4" onClick={() => dispatch(authCheck() as any)}>
+                      {t('auth.tryAgain')}
+                    </Button>
+                  </div>
+                )}
                 <form onSubmit={handleLogin}>
                   <div className="mb-4">
                     <label className={`mb-2.5 block font-medium ${FIELD_LABEL}`}>

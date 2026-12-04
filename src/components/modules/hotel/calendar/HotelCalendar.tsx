@@ -264,7 +264,10 @@ const HotelCalendar = () => {
             onClick={() => setView(item.id as 'month' | 'tape')}
             className={tabPill(view === item.id)}
           >
-            {item.name}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.name}</span>
+              <span className="col-start-1 row-start-1 text-center">{item.name}</span>
+            </span>
           </button>
         ))}
       </div>

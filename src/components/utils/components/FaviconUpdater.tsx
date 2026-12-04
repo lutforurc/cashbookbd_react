@@ -49,44 +49,37 @@ const FaviconUpdater = ({ companyName, companyLogo, companyLogoDark }: Props) =>
     // CashBookBD icon stays — never another tenant's logo.
     const fallbackFaviconUrl = '/favicon.ico';
 
+    // A fresh <link> each time: Chrome often ignores an href change on the
+    // tag it already has, and a stale second icon tag could win. index.html
+    // declares no type, so the browser sniffs PNG/SVG/ICO by itself.
     const updateFavicon = (url: string) => {
-      const timestamp = new Date().getTime(); // prevent caching
-      const finalUrl = `${url}?v=${timestamp}`;
-
-      let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
-
-      // index.html declares type="image/svg+xml"; reusing that tag for a PNG
-      // logo leaves the declared type contradicting the file, and browsers
-      // drop the icon. Let the browser sniff it instead.
-      link.removeAttribute('type');
-      link.href = finalUrl;
+      document.querySelectorAll("link[rel~='icon']").forEach((el) => el.remove());
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.href = url === fallbackFaviconUrl ? url : `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+      document.head.appendChild(link);
     };
 
-    if (logoFaviconUrl) {
-      updateFavicon(logoFaviconUrl);
-      return;
-    }
-
-    if (!dynamicFaviconUrl) {
-      updateFavicon(fallbackFaviconUrl);
-      return;
-    }
-
-    const img = new Image();
-    img.src = dynamicFaviconUrl;
-
-    img.onload = () => {
-      updateFavicon(dynamicFaviconUrl);
+    // Try the uploaded logo, then the old /public/backend/<slug>.png, then the
+    // CashBookBD mark; a candidate is used only once it has actually loaded,
+    // so a missing file never leaves the tab blank.
+    const candidates = [logoFaviconUrl, dynamicFaviconUrl].filter(Boolean);
+    // Probes are slow; when the logo arrives (or the branch changes) while one
+    // is in flight, its late answer must not overwrite the newer choice. It
+    // used to: a 404 on the slug probe landed after the logo and put the
+    // CashBookBD mark back — the "wrong icon" the tab kept showing.
+    let cancelled = false;
+    const tryNext = (i: number) => {
+      if (cancelled) return;
+      if (i >= candidates.length) return updateFavicon(fallbackFaviconUrl);
+      const img = new Image();
+      img.onload = () => !cancelled && updateFavicon(candidates[i]);
+      img.onerror = () => tryNext(i + 1);
+      img.src = candidates[i];
     };
-
-    img.onerror = () => {
-      console.warn('⚠️ Failed to load dynamic favicon. Falling back.');
-      updateFavicon(fallbackFaviconUrl);
+    tryNext(0);
+    return () => {
+      cancelled = true;
     };
   }, [companyName, companyLogo, companyLogoDark, environment, prefersDarkScheme]);
 

@@ -830,7 +830,9 @@ const ProductStockNormal = ({ user }: any) => {
                   </div>
 
                   {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
+                    // Rows and Font are one cell, so a full line moves them down
+                    // together and Font always stands right of Rows.
+                    <div className={`${COMPACT_CELL} flex items-end gap-2`}>
                       <PrintRowsInput
                         id="perPage"
                         name="perPage"
@@ -840,11 +842,6 @@ const ProductStockNormal = ({ user }: any) => {
                         type="text"
                         className="font-medium text-sm w-16! sm:w-20!"
                       />
-                    </div>
-                  )}
-
-                  {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
                       <PrintFontInput
                         id="fontSize"
                         name="fontSize"

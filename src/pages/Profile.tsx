@@ -212,6 +212,10 @@ const Profile = () => {
               src={pickedPhoto || me?.profile_photo || profilePreview}
               alt={t('uiLabel.Profile photo')}
               className="h-full w-full rounded-full border border-[rgb(var(--c-border))] object-cover"
+              // A saved photo whose file is gone shows the default picture.
+              onError={(e) => {
+                if (e.currentTarget.src !== new URL(userSix, location.href).href) e.currentTarget.src = userSix;
+              }}
             />
 
             <label

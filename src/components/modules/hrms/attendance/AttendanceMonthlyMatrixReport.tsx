@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
@@ -704,32 +705,22 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[rgb(var(--c-border))] bg-slate-100 p-1 dark:bg-slate-800/60">
-          <Button
-            type="button"
-            onClick={() => setActiveTab('summary')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'summary'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
+      <div>
+        <div className={TAB_BAR}>
+          <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            Monthly Attendance Summary
-          </Button>
-          <Button
-            type="button"
-            onClick={() => setActiveTab('matrix')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'matrix'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
+              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            Attendance for the Month of {monthNames[monthIndex]} {year}
-          </Button>
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+              <span className="col-start-1 row-start-1 text-center">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+            </span>
+          </button>
         </div>
       </div>
 

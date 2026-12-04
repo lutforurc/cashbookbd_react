@@ -297,10 +297,18 @@ const InterBranchTransfers = ({ user }: any) => {
 
       <div className={TAB_BAR}>
         <button type="button" className={tabClass('incoming')} onClick={() => setTab('incoming')}>
-          <FiInbox /> Incoming
+          <FiInbox />
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Incoming</span>
+            <span className="col-start-1 row-start-1 text-center">Incoming</span>
+          </span>
         </button>
         <button type="button" className={tabClass('outgoing')} onClick={() => setTab('outgoing')}>
-          <FiSend /> Outgoing
+          <FiSend />
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Outgoing</span>
+            <span className="col-start-1 row-start-1 text-center">Outgoing</span>
+          </span>
         </button>
       </div>
 

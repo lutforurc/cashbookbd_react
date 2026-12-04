@@ -227,7 +227,10 @@ const HotelSetup = ({ user }: any) => {
               className={tabPill(active)}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t.label}</span>
+                <span className="col-start-1 row-start-1 text-center">{t.label}</span>
+              </span>
               {/* <span className="hidden text-xs text-gray-400 sm:inline">· {t.hint}</span> */}
             </button>
           );

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { FIELD_CHECKBOX, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { useSearchParams } from 'react-router-dom';
 import { FiCheck, FiClock, FiRefreshCcw, FiRotateCcw, FiTrash2, FiX } from 'react-icons/fi';
@@ -360,21 +361,26 @@ const ApprovalCenter = ({ user }: any) => {
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='attendance'?'bg-primary text-white':'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]'}`}>
-              Attendance ({data?.counts?.attendance || 0})
-            </Button>
-            <Button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='voucher'?'bg-primary text-white':'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]'}`}>
-              Vouchers ({data?.counts?.voucher || 0})
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setAuditOpen(true)}
-              className={`flex h-9 items-center gap-2 px-4 text-sm font-semibold ${auditOpen ? 'bg-primary text-white' : 'text-slate-700 hover:text-primary dark:text-slate-200'}`}
-            >
+          <div className="flex min-h-10 flex-wrap items-center gap-2">
+            <button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'attendance')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance ({data?.counts?.attendance || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Attendance ({data?.counts?.attendance || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'voucher')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Vouchers ({data?.counts?.voucher || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Vouchers ({data?.counts?.voucher || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => setAuditOpen(true)} className={tabPill(auditOpen)}>
               <FiClock />
-              Audit History
-            </Button>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Audit History</span>
+                <span className="col-start-1 row-start-1 text-center">Audit History</span>
+              </span>
+            </button>
             {!auditOpen && activeTab === 'voucher' ? (
               <div className="flex items-center overflow-hidden rounded-sm border border-[rgb(var(--c-border))]">
                 <Button

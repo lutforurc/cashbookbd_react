@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { useDispatch, useSelector } from "react-redux";
 import {
   FieldArray,
@@ -953,23 +954,22 @@ const EditCustomerSupplier = () => {
           {(guarantorEnabled || nomineeEnabled) && (
             <div className="mt-4">
               {showDetailsTabs ? (
-                <div className="flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
+                <div className={TAB_BAR.replace('mb-3 ', '')}>
                   {[
                     { key: 'guarantor' as const, label: 'Guarantor Details', count: formik.values.guarantors.length },
                     { key: 'nominee' as const, label: 'Nominee Details', count: formik.values.nominees.length },
                   ].map((tab) => (
-                    <Button
+                    <button
                       key={tab.key}
                       type="button"
                       onClick={() => setDetailsTab(tab.key)}
-                      className={`-mb-px rounded-t border-b-2 px-4 py-2 text-sm transition ${activeDetailsTab === tab.key
-                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-700 dark:border-blue-500 dark:bg-blue-500/15 dark:text-[rgb(var(--c-text))]'
-                        : 'border-transparent font-medium text-gray-500 hover:border-gray-300 hover:text-blue-500 dark:text-gray-400'
-                        }`}
+                      className={tabPill(activeDetailsTab === tab.key)}
                     >
-                      {tab.label}
-                      {tab.count > 0 ? ` (${tab.count})` : ''}
-                    </Button>
+                      <span className="grid">
+                        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                        <span className="col-start-1 row-start-1 text-center">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                      </span>
+                    </button>
                   ))}
                 </div>
               ) : (

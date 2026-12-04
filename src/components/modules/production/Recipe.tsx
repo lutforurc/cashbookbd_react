@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   FiBookOpen,
@@ -14,7 +15,7 @@ import {
 import { toast } from 'react-toastify';
 import { Trans, useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
-import { ButtonLoading, TabButton } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
@@ -428,19 +429,23 @@ const Recipe = () => {
       {/* Two tabs, because the screen holds two jobs: writing this version, and
           reading back the versions already saved. The list used to sit under
           the form, found only by scrolling past a recipe's every material. */}
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label={t('production.recipe.title')}>
-        <TabButton
-          label={t('production.recipe.title')}
-          icon={<FiEdit2 />}
-          active={tab === 'recipe'}
-          onClick={() => setTab('recipe')}
-        />
-        <TabButton
-          label={`${t('production.recipe.recipeList')}${recipes.length ? ` (${recipes.length})` : ''}`}
-          icon={<FiList />}
-          active={tab === 'versions'}
-          onClick={() => setTab('versions')}
-        />
+      <div className={TAB_BAR} role="group" aria-label={t('production.recipe.title')}>
+        {[
+          { key: 'recipe' as const, label: t('production.recipe.title'), icon: <FiEdit2 /> },
+          {
+            key: 'versions' as const,
+            label: `${t('production.recipe.recipeList')}${recipes.length ? ` (${recipes.length})` : ''}`,
+            icon: <FiList />,
+          },
+        ].map((one) => (
+          <button key={one.key} type="button" aria-pressed={tab === one.key} onClick={() => setTab(one.key)} className={tabPill(tab === one.key)}>
+            {one.icon}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
+              <span className="col-start-1 row-start-1 text-center">{one.label}</span>
+            </span>
+          </button>
+        ))}
       </div>
 
       {tab === 'recipe' ? (

@@ -303,7 +303,9 @@ const BankInformation = ({ user }: any) => {
         </div>
       </div>
 
-      {loading ? (
+      {/* The loader only stands in for an empty table: on a re-Apply the old
+          rows stay up (the Apply button spins) until the new ones replace them. */}
+      {loading && rows.length === 0 ? (
         <div className="py-12">
           <Loader />
         </div>

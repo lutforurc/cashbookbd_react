@@ -52,7 +52,8 @@ const DropdownCommon: React.FC<SelectOptionProps> = ({
         id={id}
         name={name}
         value={value}                 // ✅ parent controls value
-        defaultValue={defaultValue}
+        // React refuses both on one <select>: a controlled one drops the default.
+        defaultValue={value === undefined ? defaultValue : undefined}
         disabled={disabled}
         onChange={onChange}
         onBlur={onBlur}

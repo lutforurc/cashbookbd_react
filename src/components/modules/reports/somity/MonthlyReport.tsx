@@ -175,7 +175,7 @@ const MonthlyReport = (user: any) => {
         </div>
       </div>
 
-      {loading ? (
+      {loading && rows.length === 0 ? (
         <div className="py-12"><Loader /></div>
       ) : (
         <div className={`overflow-x-auto ${SURFACE}`}>

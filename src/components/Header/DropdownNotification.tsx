@@ -228,7 +228,7 @@ const DropdownNotification = () => {
         <Button
           type="button"
           onClick={() => setDropdownOpen((current) => !current)}
-          className="relative flex w-8.5 items-center justify-center rounded-full border border-[rgb(var(--c-border))] bg-gray text-slate-600 transition hover:border-primary hover:text-primary dark:bg-meta-4 dark:text-[rgb(var(--c-text))]"
+          className="relative flex w-8.5 items-center justify-center rounded-full border border-[rgb(var(--c-border))] bg-gray text-slate-600 transition hover:border-primary hover:text-primary dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:border-white/40 dark:hover:bg-white/20 dark:hover:text-white"
           aria-label="Notification center"
         >
           <FiBell className="text-lg" />

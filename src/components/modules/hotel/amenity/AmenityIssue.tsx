@@ -73,7 +73,10 @@ const AmenityIssue = () => {
               onClick={() => setTab(key)}
               className={tabPill(tab === key)}
             >
-              {key === 'entries' ? 'Entries' : 'Stock Balance'}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
+                <span className="col-start-1 row-start-1 text-center">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
+              </span>
             </button>
           ))}
         </div>

@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import BranchDropdown from '../../utils/utils-functions/BranchDropdown';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 
@@ -260,7 +261,7 @@ const AssetSetup = ({ user }: any) => {
         </div>
       ) : null}
 
-      <div className="mb-4 flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         {TABS.map((one) => {
           const active = tab === one.key;
 
@@ -269,24 +270,28 @@ const AssetSetup = ({ user }: any) => {
               key={one.key}
               type="button"
               onClick={() => setTab(one.key)}
-              className={`flex items-center gap-2 rounded-t px-4 py-2 text-sm font-medium transition ${
-                active
-                  ? 'border-b-2 border-primary text-primary dark:border-secondary dark:text-secondary'
-                  : 'border-b-2 border-transparent text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
-              }`}
+              className={tabPill(active)}
             >
               {one.icon}
-              {one.label}
-              {/* Chosen, still reading: the old tab is on screen meanwhile. */}
-              {active && waiting ? (
-                <LogoLoader size={12} className="shrink-0" />
-              ) : null}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
+                <span className="col-start-1 row-start-1 text-center">{one.label}</span>
+              </span>
               <span className="hidden text-[0.65rem] text-gray-400 md:inline">{one.hint}</span>
             </button>
           );
         })}
       </div>
 
+      {/* Chosen, still reading: the loader sits in the page, over the dimmed
+          old tab, never in the tab bar -- a spinner there widened the chosen
+          tab and pushed its neighbours along. */}
+      <div className="relative">
+        {waiting ? (
+          <div className="pointer-events-none absolute inset-x-0 top-10 z-10 flex justify-center">
+            <LogoLoader />
+          </div>
+        ) : null}
       {pane('items', <AssetItemsTab />)}
       {pane('register', <AssetRegisterTab branchId={branchId} />)}
       {pane('handovers', <AssetHandoverTab branchId={branchId} />)}
@@ -296,6 +301,7 @@ const AssetSetup = ({ user }: any) => {
       {pane('schedule', <AssetScheduleTab branchId={branchId} branchName={branchName} />)}
       {pane('cwip', <AssetCwipTab branchId={branchId} />)}
       {pane('setup', <AssetChartSetupTab />)}
+      </div>
     </div>
   );
 };

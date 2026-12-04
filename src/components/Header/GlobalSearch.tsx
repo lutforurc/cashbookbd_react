@@ -247,7 +247,7 @@ const GlobalSearch = () => {
         <div className="relative">
           <Button
             type="submit"
-            className="absolute left-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-[rgb(var(--c-text-muted))] dark:hover:text-[rgb(var(--c-text))]"
+            className="absolute left-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-white/85 dark:hover:text-white"
             aria-label="Search"
           >
             <FiSearch size={20} />
@@ -263,7 +263,7 @@ const GlobalSearch = () => {
             // positioned against its own edges, so a border and a solid fill
             // put both of those on top of the frame and boxed in what used to
             // read as part of the bar. Only the colours are shared.
-            className="w-full bg-transparent pl-9 pr-16 text-[rgb(var(--c-text))] placeholder-gray-400 outline-none transition focus:outline-none dark:placeholder-gray-400 xl:w-125"
+            className="w-full bg-transparent pl-9 pr-16 text-[rgb(var(--c-text))] placeholder-gray-400 outline-none transition focus:outline-none dark:placeholder-white/75 xl:w-125"
             onChange={(event) => {
               setQuery(event.target.value);
               setOpen(true);

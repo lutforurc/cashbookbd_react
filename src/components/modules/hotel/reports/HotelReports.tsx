@@ -668,14 +668,20 @@ const HotelReports = () => {
           onClick={() => setTab('register')}
           className={tabPill(tab === 'register')}
         >
-          Guest register
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Guest register</span>
+            <span className="col-start-1 row-start-1 text-center">Guest register</span>
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
           className={tabPill(tab === 'collection')}
         >
-          Collection
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Collection</span>
+            <span className="col-start-1 row-start-1 text-center">Collection</span>
+          </span>
         </button>
 
         <button
@@ -683,7 +689,10 @@ const HotelReports = () => {
           onClick={() => setTab('vat')}
           className={tabPill(tab === 'vat')}
         >
-          VAT by rate
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">VAT by rate</span>
+            <span className="col-start-1 row-start-1 text-center">VAT by rate</span>
+          </span>
         </button>
 
         {/* Only on a property that lets rooms. The server refuses the figures
@@ -694,7 +703,10 @@ const HotelReports = () => {
             onClick={() => setTab('performance')}
             className={tabPill(tab === 'performance')}
           >
-            Performance
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Performance</span>
+              <span className="col-start-1 row-start-1 text-center">Performance</span>
+            </span>
           </button>
         ) : null}
 
@@ -706,7 +718,10 @@ const HotelReports = () => {
           onClick={() => setTab('amenity')}
           className={tabPill(tab === 'amenity')}
         >
-          Amenity &amp; issues
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Amenity &amp; issues</span>
+            <span className="col-start-1 row-start-1 text-center">Amenity &amp; issues</span>
+          </span>
         </button>
       </div>
 

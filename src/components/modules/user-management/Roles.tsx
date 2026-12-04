@@ -86,9 +86,13 @@ const Roles = () => {
   const [roleId, setRoleId] = useState<number>(0);
   const [updating, setUpdating] = useState(false);
   const [addingRole, setAddingRole] = useState(false);
-  const rolePermissions = Array.isArray(rolesPermissions.selectedPermissions?.data?.data)
-    ? rolesPermissions.selectedPermissions.data.data
-    : [];
+  // Memoised: a fresh [] on every render is a new dependency for the effect
+  // below, which sets state, which renders again -- "Maximum update depth".
+  const selectedPermissionsData = rolesPermissions.selectedPermissions?.data?.data;
+  const rolePermissions = useMemo(
+    () => (Array.isArray(selectedPermissionsData) ? selectedPermissionsData : []),
+    [selectedPermissionsData],
+  );
   const currentCompanyId = Number(auth?.me?.company_id || 0);
   const isSoftwareCompanyUser = currentCompanyId <= 1;
   const isCompanyBoundRoleView = roles.length === 1;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiSave, FiTool, FiUser } from 'react-icons/fi';
 
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -284,20 +285,19 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
         ) : null}
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         {SECTIONS.map((one) => (
           <button
             key={one.key}
             type="button"
             onClick={() => setSection(one.key)}
-            className={`flex items-center gap-1 rounded-t px-3 py-1 text-xs font-medium transition ${
-              section === one.key
-                ? 'border-b-2 border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-b-2 border-transparent text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
-            }`}
+            className={tabPill(section === one.key)}
           >
             {one.icon}
-            {one.label}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
+              <span className="col-start-1 row-start-1 text-center">{one.label}</span>
+            </span>
           </button>
         ))}
       </div>

@@ -38,6 +38,9 @@ type AuthState = {
   me: any;
   errors: AuthError;
   deviceLimit: DeviceLimitBlock;
+  // The stored token could not be checked (429, 5xx, network) -- the session
+  // is kept and the sign-in screen offers to try again.
+  checkFailed?: boolean;
 };
 
 // Server error code for "plan device limit reached".
@@ -257,11 +260,18 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
       payload: { message: 'Please login to continue.' },
     });
   } catch (error: any) {
-    removeData();
-    dispatch({
-      type: 'AUTH/login/error',
-      payload: { message: 'Please login to continue.' },
-    });
+    // Only a 401 says the token is no good. A 429, a 5xx or a dropped
+    // connection says nothing about it: throwing the token away there signed
+    // a busy user out for good.
+    if (error?.response?.status === 401) {
+      removeData();
+      dispatch({
+        type: 'AUTH/login/error',
+        payload: { message: 'Please login to continue.' },
+      });
+      return;
+    }
+    dispatch({ type: 'AUTH/check/failed' });
   }
 };
 
@@ -279,7 +289,9 @@ export const logout = () => (dispatch: any) => {
 
 // Reducer
 const initialState: AuthState = {
-  isLoading: false,
+  // A stored token means authCheck() is about to run: start in the loading
+  // state so the layout waits for it instead of bouncing through /login.
+  isLoading: !!getToken(),
   isLoggedIn: false,
   me: {},
   errors: null,
@@ -297,7 +309,10 @@ const normalizeError = (payload: any): AuthError => {
 const authReducer = (state = initialState, action: any): AuthState => {
   switch (action.type) {
     case 'AUTH/login/pending':
-      return { ...state, isLoading: true, errors: null, deviceLimit: null };
+      return { ...state, isLoading: true, errors: null, deviceLimit: null, checkFailed: false };
+
+    case 'AUTH/check/failed':
+      return { ...state, isLoading: false, isLoggedIn: false, me: {}, errors: null, deviceLimit: null, checkFailed: true };
 
     case 'AUTH/login/success':
       return { ...state, isLoading: false, isLoggedIn: true, me: action.payload, errors: null, deviceLimit: null };

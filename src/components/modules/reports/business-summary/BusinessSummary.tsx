@@ -61,7 +61,7 @@ const BusinessSummaryTable = ({
           {months.map((month, mi) => (
             // A later month is one column: its name and "Closing" share one
             // cell over both header rows, with no rule between them.
-            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className="px-3 py-3 text-center align-middle font-semibold">
+            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className="px-3 py-3 text-right align-middle font-semibold">
               {i18n.language !== 'en' ? toLocalMonth(month.month, i18n.language) : month.label}
               {mi > 0 && <div>{rl("Closing")}</div>}
             </th>
@@ -70,8 +70,8 @@ const BusinessSummaryTable = ({
         <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           {months.map((month, mi) => (
             <React.Fragment key={`${month.month}-subhead`}>
-              {mi === 0 && <th className="px-3 py-3 text-center font-semibold">{rl("Opening")}</th>}
-              {mi === 0 && <th className="px-3 py-3 text-center font-semibold">{rl("Closing")}</th>}
+              {mi === 0 && <th className="px-3 py-3 text-right font-semibold">{rl("Opening")}</th>}
+              {mi === 0 && <th className="px-3 py-3 text-right font-semibold">{rl("Closing")}</th>}
             </React.Fragment>
           ))}
         </tr>

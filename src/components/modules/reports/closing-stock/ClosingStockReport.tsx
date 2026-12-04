@@ -1004,7 +1004,9 @@ const ClosingStockReport = ({ user }: any) => {
                   </div>
 
                   {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
+                    // Rows and Font are one cell, so a full line moves them down
+                    // together and Font always stands right of Rows.
+                    <div className={`${COMPACT_CELL} flex items-end gap-2`}>
                       <PrintRowsInput
                         id="stockDetailsRows"
                         name="stockDetailsRows"
@@ -1014,11 +1016,6 @@ const ClosingStockReport = ({ user }: any) => {
                         type="text"
                         className="w-16! text-sm text-center sm:w-20!"
                       />
-                    </div>
-                  )}
-
-                  {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
                       <PrintFontInput
                         id="stockDetailsFont"
                         name="stockDetailsFont"

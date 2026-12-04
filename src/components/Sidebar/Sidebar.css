@@ -166,6 +166,12 @@ html:not(.dark) .dark-zone.app-sidebar-menu nav > div > ul > li > a > svg:first-
     flex-shrink: 0;
   }
 
+  /* The open/close chevron belongs to the full menu. Icons-only, the row is
+     too narrow for it and it sat on top of the icon. */
+  .app-sidebar-menu.app-sidebar-collapsed nav > div > ul > li > a > svg.absolute {
+    display: none;
+  }
+
   .app-sidebar-menu.app-sidebar-collapsed nav > div > ul > li > div {
     position: fixed;
     left: var(--sidebar-flyout-left, 5.75rem);

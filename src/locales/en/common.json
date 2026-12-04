@@ -5369,6 +5369,10 @@
     "reportDate": "Report Date",
     "printTime": "Print time"
   },
+  "auth": {
+    "sessionCheckFailed": "Could not reach the server to restore your session. You are still signed in.",
+    "tryAgain": "Try again"
+  },
   "googleSignIn": {
     "or": "or continue with",
     "google": "Google",

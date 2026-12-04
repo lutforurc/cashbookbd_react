@@ -134,6 +134,11 @@ const DropdownUser = () => {
               src={me.profile_photo || UserOne}
               alt="User"
               className="h-full w-full object-cover"
+              // A photo whose file is gone falls back to the default picture
+              // instead of a broken-image icon and the word "User".
+              onError={(e) => {
+                if (e.currentTarget.src !== new URL(UserOne, location.href).href) e.currentTarget.src = UserOne;
+              }}
             />
           </span>
 

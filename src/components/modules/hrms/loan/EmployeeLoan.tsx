@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { FiHome, FiSave } from 'react-icons/fi';
 import { useDispatch } from 'react-redux';
@@ -12,7 +12,6 @@ import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropd
 import {
   employeeLoan,
   employeeLoanDisbursement,
-  employeeLoanLedger,
   employeeLoanSearch,
   employeeLoanUpdate,
 } from './employeeLoanSlice';
@@ -55,16 +54,6 @@ const EmployeeLoan = () => {
     manualVoucherNo: '',
   });
 
-
-  useEffect(() => {
-    dispatch(
-      employeeLoanLedger({
-        ledger_id: 5,
-        startdate: '01/01/2015',
-        enddate: '31/12/2030',
-      })
-    );
-  }, [dispatch]);
 
   // Employee select -> tx update
   const transactionAccountHandler = (selectedOption: any) => {

@@ -1,4 +1,5 @@
 import { buttonClass, ICON_BUTTON, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FiActivity,
@@ -794,7 +795,8 @@ const AttendanceDevices = ({ user }: any) => {
 
   const columns = [
     {
-      key: 'serial_no',
+      // Not 'serial_no': the device's Serial No. column below has that key.
+      key: 'sl_no',
       header: 'Sl. No.',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -933,7 +935,7 @@ const AttendanceDevices = ({ user }: any) => {
       <HelmetTitle title="Attendance Devices" />
       {loading && <Loader />}
 
-      <div className="mb-3 flex gap-1 border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         {[
           { key: 'devices', label: 'Devices' },
           { key: 'analytics', label: t('attendanceDevice.an_tab') },
@@ -943,13 +945,12 @@ const AttendanceDevices = ({ user }: any) => {
             key={item.key}
             type="button"
             onClick={() => setTab(item.key as 'devices' | 'settings' | 'analytics')}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
-              tab === item.key
-                ? 'border-primary text-primary'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-            }`}
+            className={tabPill(tab === item.key)}
           >
-            {item.label}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.label}</span>
+              <span className="col-start-1 row-start-1 text-center">{item.label}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -1318,7 +1319,7 @@ const AttendanceDevices = ({ user }: any) => {
               </div>
             </div>
           </div>
-          <div className="flex gap-1 px-3">
+          <div className="flex flex-wrap gap-2 px-3 pb-2 pt-1">
             {(['employees', 'punches'] as const).map((key) => {
               const active = key === 'employees' ? !!mappingDevice : !!punchDevice;
               return (
@@ -1326,13 +1327,12 @@ const AttendanceDevices = ({ user }: any) => {
                   key={key}
                   type="button"
                   onClick={() => switchDeviceTab(key)}
-                  className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-                  }`}
+                  className={tabPill(active)}
                 >
-                  {t(`attendanceDevice.tab_${key}`)}
+                  <span className="grid">
+                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t(`attendanceDevice.tab_${key}`)}</span>
+                    <span className="col-start-1 row-start-1 text-center">{t(`attendanceDevice.tab_${key}`)}</span>
+                  </span>
                 </button>
               );
             })}

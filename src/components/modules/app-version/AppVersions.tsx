@@ -384,7 +384,10 @@ const AppVersions = () => {
         <div className="flex flex-wrap gap-2 border-b border-[rgb(var(--c-border))] px-4 pb-3">
           {[{ id: '', name: t('appVersion.all') }, ...platforms].map((p) => (
             <button key={p.id || 'all'} type="button" onClick={() => setTab(p.id)} className={tabPill(tab === p.id)}>
-              {p.name}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{p.name}</span>
+                <span className="col-start-1 row-start-1 text-center">{p.name}</span>
+              </span>
             </button>
           ))}
         </div>

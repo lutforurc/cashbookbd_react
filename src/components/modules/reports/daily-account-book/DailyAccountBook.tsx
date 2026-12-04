@@ -528,7 +528,7 @@ const DailyAccountBook = ({ user }: any) => {
 
       {report ? (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
             <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Opening Balance</span>
             <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.opening)}</span>
           </div>
@@ -544,7 +544,7 @@ const DailyAccountBook = ({ user }: any) => {
             <div className={`grid grid-cols-1 gap-4 ${showReceipt && showPayment ? 'xl:grid-cols-2' : ''}`}>
               {showReceipt ? (
                 <div>
-                  <div className={`mb-2 rounded ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
+                  <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
                     RECEIPT
                   </div>
                   {receiptSections.map((section: any) => (
@@ -555,7 +555,7 @@ const DailyAccountBook = ({ user }: any) => {
 
               {showPayment ? (
                 <div>
-                  <div className={`mb-2 rounded ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
+                  <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
                     PAYMENT
                   </div>
                   {paymentSections.map((section: any) => (
@@ -567,11 +567,11 @@ const DailyAccountBook = ({ user }: any) => {
           ) : null}
 
           <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Receipt Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.receipt)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Payment Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.payment)}</span>
             </div>
@@ -587,15 +587,15 @@ const DailyAccountBook = ({ user }: any) => {
           <BalanceTable title="Mobile Bank Balance" table={report.mobiles} />
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="flex items-center justify-between rounded border border-[rgb(var(--c-border-strong))] px-3 py-2">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Receivable Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_receivable)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-[rgb(var(--c-border-strong))] px-3 py-2">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Payable Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_payable)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-emerald-400 bg-emerald-50 px-3 py-2 dark:border-emerald-600 dark:bg-emerald-900/30">
+            <div className="flex items-center justify-between border border-emerald-400 bg-emerald-50 px-3 py-2 dark:border-emerald-600 dark:bg-emerald-900/30">
               <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Closing Balance</span>
               <span className="text-sm font-bold text-emerald-900 dark:text-emerald-100">{money(report.closing)}</span>
             </div>

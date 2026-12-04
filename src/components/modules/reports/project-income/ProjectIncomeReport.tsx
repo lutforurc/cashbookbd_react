@@ -589,7 +589,10 @@ const ProjectIncomeReport = ({ user }: any) => {
               onClick={() => handleSection(s.key)}
               className={tabPill(section === s.key)}
             >
-              {s.title}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{s.title}</span>
+                <span className="col-start-1 row-start-1 text-center">{s.title}</span>
+              </span>
               {s.key === 'untagged' && rows.untagged.length > 0 ? (
                 <span className="ml-2 rounded-full bg-slate-600 px-2 py-0.5 text-xs text-white">
                   {rows.untagged.length}

@@ -1,6 +1,10 @@
 import LogoLoader from '../../common/Loader/LogoLoader';
 import React from 'react';
-import { FiArrowRightCircle, FiCheck, FiPrinter } from 'react-icons/fi';
+import {
+  FiArrowLeft, FiArrowRight, FiCalendar, FiCheck, FiCheckCircle, FiCheckSquare, FiClock,
+  FiDownload, FiEdit2, FiEye, FiPlay, FiPlus, FiPrinter, FiRefreshCw, FiRotateCcw, FiSave,
+  FiSearch, FiSend, FiTool, FiTrash2, FiUpload, FiX,
+} from 'react-icons/fi';
 import { BUTTON_BASE, BUTTON_HEIGHT, BUTTON_VARIANT, ButtonVariant } from '../../theme/buttonStyles';
 
 /** The row width below which a responsive label gives way to its icon. */
@@ -188,6 +192,42 @@ export const TabButton: React.FC<TabButtonProps> = ({
   </button>
 );
 
+/**
+ * The icon a button gets when its caller names none, read off its label: the
+ * first word of the label that is listed here decides, English or Bangla, any
+ * case. A label nothing here knows gets a plain tick.
+ */
+const LABEL_ICONS: [React.ComponentType<{ className?: string }>, string[]][] = [
+  [FiPlay, ['run', 'process', 'generate', 'execute']],
+  [FiCheckSquare, ['apply', 'show', 'load', 'filter', 'প্রয়োগ']],
+  [FiEye, ['view', 'preview', 'দেখুন']],
+  [FiSearch, ['search', 'find', 'খুঁজুন']],
+  [FiSave, ['save', 'saving', 'update', 'submit', 'post', 'সেভ', 'সংরক্ষণ', 'আপডেট', 'হালনাগাদ', 'পোস্ট']],
+  [FiRotateCcw, ['reset', 'রিসেট']],
+  [FiRefreshCw, ['reload', 'refresh', 'রিফ্রেশ']],
+  [FiPrinter, ['print', 'প্রিন্ট']],
+  [FiPlus, ['add', 'new', 'যোগ']],
+  [FiTrash2, ['delete', 'remove', 'discard', 'মুছুন']],
+  [FiArrowLeft, ['back', 'ফিরে']],
+  [FiArrowRight, ['next', 'পরের']],
+  [FiCheckCircle, ['confirm', 'approve', 'receive', 'নিশ্চিত']],
+  [FiDownload, ['download', 'export', 'excel', 'pdf', 'ডাউনলোড']],
+  [FiUpload, ['upload', 'import', 'আপলোড']],
+  [FiSend, ['send', 'পাঠান']],
+  [FiEdit2, ['edit', 'editing', 'সম্পাদনা', 'এডিট']],
+  [FiTool, ['fix', 'adjust']],
+  [FiX, ['cancel', 'close', 'বাতিল', 'বন্ধ']],
+  [FiClock, ['history']],
+  [FiCalendar, ['date']],
+];
+const ICON_BY_WORD = new Map(LABEL_ICONS.flatMap(([Icon, words]) => words.map((w) => [w, Icon] as const)));
+
+const defaultIconFor = (label: string) => {
+  const word = label.toLowerCase().split(/[^\p{L}\p{M}]+/u).find((w) => ICON_BY_WORD.has(w));
+  const Icon = (word && ICON_BY_WORD.get(word)) || FiCheck;
+  return <Icon className="h-5 w-5" />;
+};
+
 // Button component definition
 
 export const ButtonLoading: React.FC<ButtonProps> = ({
@@ -208,7 +248,7 @@ export const ButtonLoading: React.FC<ButtonProps> = ({
 }) => {
   const safeLabel = typeof label === 'string' || typeof label === 'number' ? String(label) : '';
 
-  const resolvedIcon = icon ? icon : <FiArrowRightCircle className="h-5 w-5" />;
+  const resolvedIcon = icon ? icon : defaultIconFor(safeLabel);
   const hasLabel = safeLabel.trim().length > 0;
   const isSmall = size === 'sm';
 

@@ -369,8 +369,12 @@ function App() {
   const currentBranch = useSelector((s: any) => s.branchList);
   const companyName = currentBranch?.currentBranch?.company?.name;
   const settings = useSelector((s: any) => s.settings);
-  const companyLogo = settings?.data?.company?.company_logo;
-  const companyLogoDark = settings?.data?.company?.company_logo_dark;
+  // Same sources, same order as the sidebar logo, so the tab shows what it shows.
+  const companyLogo =
+    settings?.data?.company?.company_logo || currentBranch?.currentBranch?.company?.company_logo;
+  const companyLogoDark =
+    settings?.data?.company?.company_logo_dark ||
+    currentBranch?.currentBranch?.company?.company_logo_dark;
   const subscription = useSelector((s: any) => s.subscription);
 
   const userPermissions = settings?.data?.permissions ?? [];
