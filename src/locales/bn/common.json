@@ -93,7 +93,7 @@
     },
     "names": {
       "Import": "ইমপোর্ট",
-      "Production": "প্রোডাকশন",
+      "Manufacturing": "ম্যানুফ্যাকচারিং",
       "Branch Transfer": "ব্রাঞ্চ ট্রান্সফার",
       "Labour Items": "লেবার আইটেম",
       "HRM": "এইচআরএম",
@@ -103,11 +103,12 @@
       "Assets": "অ্যাসেট",
       "Help": "সাহায্য",
       "Old Software": "Old Software",
-      "Reseller Dashboard": "Reseller Dashboard"
+      "Reseller Dashboard": "Reseller Dashboard",
+      "Invoice": "ইনভয়েস"
     },
     "hints": {
       "Import": "Import মেনু দেখায়: PI ও LC থেকে ক্লিয়ারিং পর্যন্ত ইমপোর্ট ফাইল, ল্যান্ডেড কস্টসহ।",
-      "Production": "প্রোডাকশন চালু করে, যাতে কোনো আইটেম শুধু কেনাবেচা নয়, অন্য আইটেম দিয়ে তৈরিও করা যায়।",
+      "Manufacturing": "Production মেনু দেখায় ও প্রোডাকশন চালু করে, যাতে কোনো আইটেম শুধু কেনাবেচা নয়, অন্য আইটেম দিয়ে তৈরিও করা যায়।",
       "Branch Transfer": "Branch Transfer মেনু দেখায়: ট্রান্সফার, রিসিভ ও তাদের রিপোর্ট, সাথে Product Out ও Product In।",
       "Labour Items": "Labour Items মেনু দেখায়: লেবার বিলের ক্যাটাগরি ও আইটেম।",
       "HRM": "HRM মেনু দেখায়: কর্মচারী, হাজিরা, ছুটি, বেতন ও বোনাস।",
@@ -117,7 +118,8 @@
       "Assets": "Assets মেনু দেখায়: অ্যাসেট ক্যাটাগরি ও আইটেম।",
       "Help": "Help মেনু দেখায়: প্রতিটি স্ক্রিনের ব্যবহার নির্দেশিকা।",
       "Old Software": "Old Software মেনু দেখায়: পুরনো ERP থেকে আনা রেকর্ড ও হিসাব।",
-      "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।"
+      "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।",
+      "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।"
     }
   },
   "importFile": {

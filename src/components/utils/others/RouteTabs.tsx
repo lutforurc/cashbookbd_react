@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FiRotateCcw } from 'react-icons/fi';
 import { hasPermission } from '../permissionChecker';
+import { moduleOffFor } from '../../modules/branch/branchModules';
 import { API_USER_DASHBOARD_PREFERENCES_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 import { useTabLabel } from '../../../i18n/tabLabel';
@@ -16,10 +17,12 @@ export type RouteTab = {
   label: string; path: string; permission: string; also?: string[]; forms?: boolean; platformOnly?: boolean; businessType?: number;
 };
 
-export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = false, businessTypeId?: any) =>
+export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = false, businessTypeId?: any, branch?: any) =>
   tabs.filter(
     (tab) =>
       hasPermission(permissions, tab.permission) &&
+      // A tab of a module the branch switched off is not offered.
+      !(branch && moduleOffFor(branch, tab.path)) &&
       (!tab.platformOnly || isPlatformAdmin) &&
       (tab.businessType === undefined || Number(businessTypeId) === tab.businessType),
   );
@@ -141,6 +144,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
   const permissions = useSelector((s: any) => s.settings?.data?.permissions ?? []);
   const isPlatformAdmin = useSelector((s: any) => Boolean(s.settings?.data?.is_platform_admin));
   const businessTypeId = useSelector((s: any) => s.branchList?.currentBranch?.business_type_id);
+  const branch = useSelector((s: any) => s.settings?.data?.branch);
   const { sort, move, reset, arranged } = useTabOrder();
   // Tab names follow the screen's language; English reads back unchanged.
   const tl = useTabLabel();
@@ -152,7 +156,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
       {/* Active tab: a glowing pill with a short lit bar on the rule beneath.
           Drag a tab onto another to reorder; the order is the user's own. */}
       <nav className={TAB_BAR}>
-        {tabsFor(sort(tabs), permissions, isPlatformAdmin, businessTypeId).map((tab) => (
+        {tabsFor(sort(tabs), permissions, isPlatformAdmin, businessTypeId, branch).map((tab) => (
           <NavLink
             key={tab.path}
             to={tab.path}

@@ -8,6 +8,7 @@ import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedE
 import { getVoucherEditTarget } from '../utils/utils-functions/voucherEditNavigation';
 import { VoucherPrintRegistry } from '../modules/vouchers/VoucherPrintRegistry';
 import routes from '../services/appRoutes';
+import { moduleOffFor } from '../modules/branch/branchModules';
 import globalSearchItems, { GlobalSearchCondition, GlobalSearchItem } from './globalSearchItems';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { Input } from '../utils/fields/FormControls';
@@ -39,8 +40,11 @@ const canShowItem = (
   permissions: Permission[] | undefined,
   item: GlobalSearchItem,
   conditions: Record<GlobalSearchCondition, boolean>,
+  branch: any,
 ) => {
   if (item.when && !conditions[item.when]) return false;
+  // A module the branch switched off offers none of its screens.
+  if (moduleOffFor(branch, item.path)) return false;
   if (!item.permissions || item.permissions.length === 0) return true;
   return hasAnyPermission(permissions, item.permissions);
 };
@@ -89,8 +93,8 @@ const GlobalSearch = () => {
   );
 
   const availableItems = useMemo(
-    () => globalSearchItems.filter((item) => canShowItem(permissions, item, conditions)),
-    [permissions, conditions],
+    () => globalSearchItems.filter((item) => canShowItem(permissions, item, conditions, settingsData?.branch)),
+    [permissions, conditions, settingsData?.branch],
   );
 
   const quickActions = useMemo(() => {

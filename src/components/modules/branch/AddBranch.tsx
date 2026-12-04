@@ -314,6 +314,7 @@ interface branchItem {
   company_scheme: boolean;
   old_software_module: boolean;
   reseller_dashboard_module: boolean;
+  invoice_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
   company_scheme_due_weekday: string;
@@ -938,6 +939,7 @@ const AddBranch = () => {
     company_scheme: false,
     old_software_module: false,
     reseller_dashboard_module: true,
+    invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
     down_payment_percent: defaultDownPaymentPercent,
@@ -1259,6 +1261,7 @@ const AddBranch = () => {
         company_scheme: toBooleanFlag(b.company_scheme),
         old_software_module: toBooleanFlag(b.old_software_module),
         reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
+        invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
         company_scheme_due_weekday: metaTextOr(b.company_scheme_due_weekday, ''),
@@ -3894,8 +3897,9 @@ const AddBranch = () => {
                       (branchModules.ts) -- on top of the role, not instead. */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                       {([
+                        ['invoice_module', 'Invoice'],
                         ['import_module', 'Import'],
-                        ['manufactur_control', 'Production'],
+                        ['manufactur_control', 'Manufacturing'],
                         ['branch_transfer_module', 'Branch Transfer'],
                         ['labour_module', 'Labour Items'],
                         ['hrm_module', 'HRM'],

@@ -1,4 +1,5 @@
 import { MENU_ROUTES } from '../../Sidebar/menuRoutes';
+import routes from '../../services/appRoutes';
 
 /**
  * Branch Settings -> Modules: each sidebar group that a branch can switch off,
@@ -6,16 +7,22 @@ import { MENU_ROUTES } from '../../Sidebar/menuRoutes';
  * its screens show "module off" (DefaultLayout) -- on top of the role check,
  * never instead of it.
  *
- * Import, Manufacture, Product Tracking, Company Scheme and Old Software read as off until
- * saved on; the other seven read as on (SettingsController settles them), so a
+ * Import, Manufacturing, Product Tracking, Company Scheme and Old Software read as off until
+ * saved on; the other eight read as on (SettingsController settles them), so a
  * branch that used them before the switch existed keeps its menus.
  */
-export const BRANCH_MODULES: { menu: string; key: string; title: string }[] = [
+/*
+ * `extra`: screens that sit in another menu group but close with this module
+ * (owner, 4 Dec 2026). A screen may close with two modules: Labour Invoice
+ * needs both Invoice and Labour Items on.
+ */
+export const BRANCH_MODULES: { menu: string; key: string; title: string; extra?: string[] }[] = [
+  { menu: 'invoice', key: 'invoice_module', title: 'Invoice', extra: [routes.delivery_dashboard, routes.report_delivery] },
   { menu: 'import', key: 'import_module', title: 'Import' },
-  { menu: 'production', key: 'manufactur_control', title: 'Production' },
+  { menu: 'production', key: 'manufactur_control', title: 'Manufacturing' },
   { menu: 'branch-transfer', key: 'branch_transfer_module', title: 'Branch Transfer' },
-  { menu: 'labour_items', key: 'labour_module', title: 'Labour Items' },
-  { menu: 'hrm', key: 'hrm_module', title: 'HRM' },
+  { menu: 'labour_items', key: 'labour_module', title: 'Labour Items', extra: [routes.inv_labour, routes.report_labour_ledger] },
+  { menu: 'hrm', key: 'hrm_module', title: 'HRM', extra: [routes.employee_loan] },
   { menu: 'product_tracking', key: 'product_tracking', title: 'Product Tracking' },
   { menu: 'company_scheme', key: 'company_scheme', title: 'Company Scheme' },
   { menu: 'requisition', key: 'requisition_module', title: 'Requisition' },
@@ -36,7 +43,7 @@ export const moduleOffFor = (branch: any, pathname: string) =>
   BRANCH_MODULES.find(
     (m) =>
       !isModuleOn(branch, m.menu) &&
-      (MENU_ROUTES[m.menu] ?? []).some(
+      [...(MENU_ROUTES[m.menu] ?? []), ...(m.extra ?? [])].some(
         (path) => Boolean(path) && (pathname === path || pathname.startsWith(path + '/')),
       ),
   );

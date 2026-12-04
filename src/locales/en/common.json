@@ -93,7 +93,7 @@
     },
     "names": {
       "Import": "Import",
-      "Production": "Production",
+      "Manufacturing": "Manufacturing",
       "Branch Transfer": "Branch Transfer",
       "Labour Items": "Labour Items",
       "HRM": "HRM",
@@ -103,11 +103,12 @@
       "Assets": "Assets",
       "Help": "Help",
       "Old Software": "Old Software",
-      "Reseller Dashboard": "Reseller Dashboard"
+      "Reseller Dashboard": "Reseller Dashboard",
+      "Invoice": "Invoice"
     },
     "hints": {
       "Import": "Shows the Import menu: import files from PI and LC to clearing, with landed cost.",
-      "Production": "Opens the production side, so an item can be built from other items instead of only bought and sold.",
+      "Manufacturing": "Shows the Production menu and opens the production side, so an item can be built from other items instead of only bought and sold.",
       "Branch Transfer": "Shows the Branch Transfer menu: transfer, receive and their reports, with Product Out and Product In.",
       "Labour Items": "Shows the Labour Items menu: the labour categories and items a labour bill is made from.",
       "HRM": "Shows the HRM menu: employees, attendance, leave, salary and bonus.",
@@ -117,7 +118,8 @@
       "Assets": "Shows the Assets menu: asset categories and items.",
       "Help": "Shows the Help menu: the user manual of every screen.",
       "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
-      "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission."
+      "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission.",
+      "Invoice": "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice."
     }
   },
   "importFile": {

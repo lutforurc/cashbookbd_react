@@ -109,7 +109,7 @@ const SalesIndex = () => {
 
   if (preferred === 'tiles') return <TilesBusinessSales />;
   if (preferred === 'electronics') return <ElectronicsBusinessSales />;
-  if (preferred === 'company_scheme') return <CompanySchemeSales />;
+  if (preferred === 'company_scheme' && isBranchSettingOn(settings, 'company_scheme')) return <CompanySchemeSales />;
   if (preferred === 'trading') return <TradingBusinessSales />;
   if (preferred === 'general') return <GeneralBusinessSales />;
 

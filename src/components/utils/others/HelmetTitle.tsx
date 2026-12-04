@@ -1,5 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { isModuleOn } from '../../modules/branch/branchModules';
 import TutorialVideoLink, { deriveScreenKey } from './TutorialVideoLink';
 import HelpButton from '../../help/HelpButton';
 import { helpTopicForPath } from '../../help/helpTopicForPath';
@@ -48,6 +50,8 @@ const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, help
   const { pathname } = useLocation();
   const screenKey = screen || deriveScreenKey(pathname);
   const topic = helpTopic ?? helpTopicForPath(pathname);
+  // Help switched off for the branch: no "?" on any screen either (owner, 4 Dec 2026).
+  const helpOn = isModuleOn(useSelector((s: any) => s.settings?.data?.branch), 'help');
 
   return (
     <div>
@@ -60,7 +64,7 @@ const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, help
           <TutorialVideoLink screen={screenKey} title={String(title || '')} />
           {/* One help button for every screen, in the title row beside the
               video link. The dialog it opens is the layout's single modal. */}
-          {topic ? <HelpButton topic={topic} /> : null}
+          {topic && helpOn ? <HelpButton topic={topic} /> : null}
           {children}
         </div>)
       }
