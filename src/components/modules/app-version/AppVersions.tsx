@@ -251,6 +251,7 @@ const AppVersions = () => {
               name="version_code"
               type="number"
               min={1}
+              max={2100000000}
               label={label('versionCode')}
               placeholder={t('appVersion.versionCodePh')}
               value={form.version_code}
