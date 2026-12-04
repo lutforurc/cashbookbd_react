@@ -218,7 +218,7 @@ export const SIDEBAR_MENUS = [
   { id: 'invoice', title: 'Invoice' },
   { id: 'branch-transfer', title: 'Branch Transfer' },
   { id: 'reports', title: 'Reports' },
-  { id: 'financial_statement', title: 'Financial Statement' },
+  { id: 'financial_statement', title: 'Financial Report' },
   { id: 'product_tracking', title: 'Product Tracking' },
   { id: 'company_scheme', title: 'Company Scheme' },
   { id: 'requisition', title: 'Requisition' },
@@ -1498,7 +1498,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                         }}
                       >
                         <FiPieChart className="text-fuchsia-500" />
-                        {ml("Financial Statement")}
+                        {ml("Financial Report")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
                             }`}
