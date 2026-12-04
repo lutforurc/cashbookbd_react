@@ -41,6 +41,11 @@ type Props = {
   assetUrl: (path?: string | null) => string;
 };
 
+// A photo, logo or signature whose file is gone prints as blank space, not a broken-image icon.
+const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  e.currentTarget.style.visibility = 'hidden';
+};
+
 const BLUE = '#1d4ed8';
 
 const STYLES = (layout: CardLayout) => `
@@ -95,7 +100,7 @@ const STYLES = (layout: CardLayout) => `
     border: 0.2mm solid ${BLUE}; padding: 0.3mm 0.7mm; font-size: 7pt; line-height: 1.15; vertical-align: top;
   }
   .idc-table td.idc-k { width: 42%; }
-  .idc-v { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3;
+  .idc-v { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; min-height: 1.3em;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .idc-v1 { -webkit-line-clamp: 1; }
   .idc-v3 { -webkit-line-clamp: 3; }
@@ -135,11 +140,11 @@ const CardFront = ({ row, lang, issueDate, settings, assetUrl }: Omit<Props, 'ro
     <div className="idc-card">
       <div className="idc-frame">
         <div className="idc-head">
-          {logo ? <img className="idc-logo" src={logo} alt="" /> : null}
+          {logo ? <img className="idc-logo" src={logo} alt="" onError={hideBroken} /> : null}
           <div className="idc-company">{pick(company, 'name', lang)}</div>
         </div>
         <div className="idc-title">{L.title}</div>
-        {photo ? <img className="idc-photo" src={photo} alt="" /> : <div className="idc-photo" />}
+        {photo ? <img className="idc-photo" src={photo} alt="" onError={hideBroken} /> : <div className="idc-photo" />}
         <table className="idc-table">
           <tbody>
             {lines.map(([label, value, oneLine]) => (
@@ -158,7 +163,7 @@ const CardFront = ({ row, lang, issueDate, settings, assetUrl }: Omit<Props, 'ro
             <div className="idc-sign-line">{L.employeeSign}</div>
           </div>
           <div className="idc-sign">
-            <div className="idc-sign-img">{signature ? <img src={signature} alt="" /> : null}</div>
+            <div className="idc-sign-img">{signature ? <img src={signature} alt="" onError={hideBroken} /> : null}</div>
             <div className="idc-sign-line">{L.authoritySign}</div>
           </div>
         </div>
@@ -175,7 +180,8 @@ const CardBack = ({ row, lang, issueDate, settings }: Omit<Props, 'rows' | 'layo
   const rules = ruleLines(lang === 'bn' ? settings?.rules_bn : settings?.rules_en);
   const idNo = String(row.card_no || row.employee_serial || '');
   const expiry = cardDigits(cardDate(addYears(issueDate, years)), lang);
-  const validity = `${cardDigits(years, lang)} ${L.years} (${lang === 'bn' ? `${expiry} ${L.until}` : `${L.until} ${expiry}`})`;
+  // No issue date (left blank to write by hand) means no expiry date either.
+  const validity = `${cardDigits(years, lang)} ${L.years}${expiry ? ` (${lang === 'bn' ? `${expiry} ${L.until}` : `${L.until} ${expiry}`})` : ''}`;
   const contactName = pick(branch, 'name', lang) || pick(company, 'name', lang);
   const contactAddress = pick(branch, 'address', lang) || pick(company, 'address', lang);
 
