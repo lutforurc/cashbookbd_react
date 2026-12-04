@@ -371,6 +371,7 @@ const ROUTES = {
   // User Management Routes
   roles: '/user-management/roles',
   add_role: '/user-management/create-role',
+  role_dashboard_cards: '/user-management/roles/:id/dashboard-cards',
   add_permission: '/user-management/create-permission',
   user_management_list: '/user-management/user-list',
   user_management_add: '/user-management/add-user',

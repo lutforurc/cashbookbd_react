@@ -365,6 +365,7 @@
 | add_permission | Admin → Roles & Permissions → Add Permission | `/user-management/create-permission` | `add-permission` | done |
 | add_role | Admin → Roles & Permissions → Add Roles | `/user-management/create-role` | `add-role` | done |
 | roles | Admin → Roles & Permissions → Roles | `/user-management/roles` | `roles` | done |
+| role_dashboard_cards | Admin → Roles & Permissions → Roles → Dashboard Cards | `/user-management/roles/:id/dashboard-cards` | `role-dashboard-cards` | done |
 | user_add | Users → Add User | `/user/add-user` | `user-form` | done |
 | company_user_list | Admin → Users → Company User | `/user/company-users` | `company-users` | done |
 | user_login_log | Admin → Users → Login History | `/user/login-log` | `login-log` | done |

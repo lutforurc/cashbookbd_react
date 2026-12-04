@@ -1,5 +1,6 @@
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiSettings, FiX } from 'react-icons/fi';
 import { API_USER_DASHBOARD_PREFERENCES_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
@@ -59,11 +60,26 @@ const readPreferences = (storageKey: string): DashboardPreferences => {
   }
 };
 
+/**
+ * The cards the user's role may see on one dashboard, as the owner set them
+ * (settings.dashboard_cards). null = no rule, every card.
+ */
+const roleAllowedCards = (dashboardCards: any, dashboardKey?: string): Set<string> | null => {
+  if (!dashboardKey || !dashboardCards || typeof dashboardCards !== 'object') return null;
+  const ids = dashboardCards[dashboardKey];
+  return Array.isArray(ids) ? new Set(ids.map(String)) : null;
+};
+
 export const useDashboardCustomization = (
   storageKey: string,
-  widgets: DashboardWidget[],
+  allWidgets: DashboardWidget[],
   syncOptions: DashboardCustomizationSyncOptions = {},
 ) => {
+  const dashboardCards = useSelector((state: any) => state.settings?.data?.dashboard_cards);
+  const allowed = roleAllowedCards(dashboardCards, syncOptions.dashboardKey);
+  // Role filter comes first: a card the role may not see is not ordered,
+  // not listed in Customize, and isWidgetVisible answers false for it.
+  const widgets = allowed ? allWidgets.filter((widget) => allowed.has(widget.id)) : allWidgets;
   const [preferences, setPreferences] = useState<DashboardPreferences>(() =>
     readPreferences(storageKey),
   );
@@ -217,7 +233,8 @@ export const useDashboardCustomization = (
     setPreferences({ ...defaultPreferences });
   };
 
-  const isWidgetVisible = (id: string) => !preferences.hidden.includes(id);
+  const isWidgetVisible = (id: string) =>
+    (!allowed || allowed.has(id)) && !preferences.hidden.includes(id);
 
   return {
     density: preferences.density,

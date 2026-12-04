@@ -291,6 +291,7 @@
         "online-users",
         "login-log",
         "roles",
+        "role-dashboard-cards",
         "add-role",
         "add-permission",
         "company-list",

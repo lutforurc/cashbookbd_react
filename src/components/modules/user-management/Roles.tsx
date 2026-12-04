@@ -15,7 +15,8 @@ import CategoryDropdown from '../../utils/utils-functions/CategoryDropdown';
 import { formatRoleNameForCashBook } from '../../utils/utils-functions/formatRoleName';
 import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import { toast } from 'react-toastify';
-import { FiCheckSquare, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiLayout, FiPlus } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import { getSettings } from '../settings/settingsSlice';
 
 interface Permission {
@@ -65,6 +66,8 @@ const Roles = () => {
   const navigate = useNavigate();
   const rolesPermissions = useSelector((state: any) => state.userManagement);
   const auth = useSelector((state: any) => state.auth);
+  const { t } = useTranslation('common');
+  const canManageDashboardCards = useSelector((state: any) => state.settings?.data?.can_manage_dashboard_cards);
   const [roles, setRoles] = useState<Role[]>([]);
   // The themed Select wants {id, name}; the roles already carry both.
   const roleOptions = useMemo(
@@ -266,6 +269,14 @@ const Roles = () => {
       <div className="flex justify-end mb-1 gap-2">
         {!isReadonlyRole && (
           <ButtonLoading className="p-2 w-30" icon={<FiCheckSquare />} onClick={handleUpdatePermissions} buttonLoading={updating} label="Update" />
+        )}
+        {canManageDashboardCards && selectedRole && (
+          <ButtonLoading
+            className="p-2"
+            icon={<FiLayout size={16} />}
+            onClick={() => navigate(routes.role_dashboard_cards.replace(':id', String(selectedRole.id)))}
+            label={t('roleDashboardCards.button')}
+          />
         )}
         {!isCompanyBoundRoleView && (
           <ButtonLoading className="p-2 w-40" icon={<FiPlus size={16} className="mr-2" />} onClick={() => navigate(routes.add_role)} buttonLoading={addingRole} label="Add Role" />

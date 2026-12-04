@@ -5488,5 +5488,22 @@
     "debit": "Debit",
     "credit": "Credit",
     "cancel": "Cancel"
+  },
+  "roleDashboardCards": {
+    "button": "Dashboard Cards",
+    "title": "Dashboard Cards",
+    "forRole": "Dashboard Cards: {{role}}",
+    "hint": "Tick the cards this role sees. The same on every branch; the pages themselves stay.",
+    "notSet": "Not set yet: all cards are shown until you save.",
+    "selectAll": "Select all",
+    "clearAll": "Clear all",
+    "save": "Save",
+    "back": "Back to Roles",
+    "loading": "Loading...",
+    "none": "No dashboard found",
+    "saved": "Dashboard cards saved",
+    "loadFailed": "Could not load the dashboard cards",
+    "saveFailed": "Could not save the dashboard cards",
+    "notAllowed": "Only the company owner or an administrator can set dashboard cards."
   }
 }

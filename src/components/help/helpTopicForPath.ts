@@ -244,6 +244,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/user/online-users': 'online-users',
   '/user/login-log': 'login-log',
   '/user-management/roles': 'roles',
+  '/user-management/roles/:id/dashboard-cards': 'role-dashboard-cards',
   '/user-management/create-role': 'add-role',
   '/user-management/create-permission': 'add-permission',
   '/company/company-list': 'company-list',

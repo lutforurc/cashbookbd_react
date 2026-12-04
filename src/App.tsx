@@ -87,6 +87,7 @@ import MitchMatch from './components/modules/reports/mitchmatch/MitchMatch';
 import HrmMismatchPayment from './components/modules/reports/hrm-mismatch-payment/HrmMismatchPayment';
 import AddBranch from './components/modules/branch/AddBranch';
 import Roles from './components/modules/user-management/Roles';
+import RoleDashboardCards from './components/modules/user-management/RoleDashboardCards';
 import AddRole from './components/modules/user-management/AddRole';
 import AddPermission from './components/modules/user-management/AddPermission';
 import JumpDate from './components/modules/dayclose/JumpDate';
@@ -1606,6 +1607,8 @@ function App() {
               <Route element={<RouteTabs tabs={ROLE_TABS} />}>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['roles.view']} loading={permissionsLoading} />}>
                   <Route path={routes.roles} element={<Roles />} />
+                  {/* The page checks can_manage_dashboard_cards itself. */}
+                  <Route path={routes.role_dashboard_cards} element={<RoleDashboardCards />} />
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['roles.create']} loading={permissionsLoading} />}>
                   <Route path={routes.add_role} element={<AddRole />} />
