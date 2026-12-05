@@ -146,6 +146,15 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'company_scheme_receivable', title: "Receivable" },
     { id: 'company_scheme_receipts', title: "Receipts" },
   ],
+  'quotation': [
+    { id: 'quotation_list', title: "Quotation List" },
+    { id: 'quotation_new', title: "New Quotation" },
+    { id: 'quotation_report_register', title: "Quotation Register" },
+    { id: 'quotation_report_conversion', title: "Conversion Summary" },
+    { id: 'quotation_report_expiring', title: "Expiring Soon" },
+    { id: 'quotation_settings', title: "Quotation Settings" },
+    { id: 'quotation_print_designer', title: "Print Design" },
+  ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
     { id: 'requisition_create', title: "Create" },
@@ -221,6 +230,7 @@ export const SIDEBAR_MENUS = [
   { id: 'financial_statement', title: 'Financial Report' },
   { id: 'product_tracking', title: 'Product Tracking' },
   { id: 'company_scheme', title: 'Company Scheme' },
+  { id: 'quotation', title: 'Quotation' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -249,6 +259,7 @@ import {
   FiChevronUp,
   FiEye,
   FiEyeOff,
+  FiFileText,
   FiMenu,
   FiGrid,
   FiHelpCircle,
@@ -295,6 +306,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   financial_statement: <FiPieChart className="text-fuchsia-500" />,
   product_tracking: <ProductTrackingMenuIcon className="text-orange-500" />,
   company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
+  quotation: <FiFileText className="text-teal-600" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -1834,6 +1846,115 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                                 className={subMenuLinkClass}
                               >
                                 {ml("Receipts")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Quotation: its own main menu (owner, 5 Dec 2026), not under
+                  Sales. Two doors: a quotation.* key AND the branch's Quotation
+                  module switch. */}
+              {hasMenuPermission(permissions, 'quotation') &&
+                isModuleOn(settings?.data?.branch, 'quotation') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('quotation', pathname)}
+                  menuId="quotation"
+                  style={menuSlot('quotation')}
+                  open={openMenu === 'quotation'}
+                  handleClick={() => handleMenuClick('quotation')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('quotation', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiFileText className="text-teal-600" />
+                        {ml("Quotation")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('quotation').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {hasPermission(permissions, 'quotation.view') && (
+                            <li style={subSlot('quotation', 'quotation_list')}>
+                              <NavLink to={routes.quotation_list} className={subMenuLinkClass}>
+                                {ml("Quotation List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.create') && (
+                            <li style={subSlot('quotation', 'quotation_new')}>
+                              <NavLink to={routes.quotation_new} className={subMenuLinkClass}>
+                                {ml("New Quotation")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_register')}>
+                              <NavLink to={routes.quotation_report_register} className={subMenuLinkClass}>
+                                {ml("Quotation Register")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_conversion')}>
+                              <NavLink to={routes.quotation_report_conversion} className={subMenuLinkClass}>
+                                {ml("Conversion Summary")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_expiring')}>
+                              <NavLink to={routes.quotation_report_expiring} className={subMenuLinkClass}>
+                                {ml("Expiring Soon")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_settings')}>
+                              <NavLink to={routes.quotation_settings} className={subMenuLinkClass}>
+                                {ml("Quotation Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_print_designer')}>
+                              <NavLink to={routes.quotation_print_designer} className={subMenuLinkClass}>
+                                {ml("Print Design")}
                               </NavLink>
                             </li>
                           )}

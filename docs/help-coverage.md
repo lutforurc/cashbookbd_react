@@ -8,9 +8,9 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **318**
-- done: **301**
-- skipped: **17**
+- মোট route: **375**
+- done: **357**
+- skipped: **18**
 - বাকি: **0**
 
 | Screen | Menu path | Route | Topic | Status |
@@ -341,6 +341,15 @@
 | print_template_designer | Admin → Company & Branch → Paper Layout | `/settings/challan-layout` | `print-layout` | done |
 | menu_arrangement | Admin → Settings → Arrange Menu | `/settings/menu-arrangement` | `menu-arrangement` | done |
 | order_template_designer | Admin → Company & Branch → Paper Layout (Order paper) | `/settings/order-layout` | `print-layout` | done |
+| quotation_list | Quotation → Quotation List | `/quotation/list` | `quotation-list` | done |
+| quotation_new | Quotation → New Quotation | `/quotation/new` | `quotation-form` | done |
+| quotation_edit | Quotation → Quotation List → Edit | `/quotation/edit/:id` | `quotation-form` | done |
+| quotation_view | Quotation → Quotation List → open a quotation | `/quotation/view/:id` | `quotation-view` | done |
+| quotation_settings | Quotation → Quotation Settings | `/quotation/settings` | `quotation-settings` | done |
+| quotation_report_register | Quotation → Quotation Register | `/quotation/reports/register` | `quotation-register` | done |
+| quotation_report_conversion | Quotation → Conversion Summary | `/quotation/reports/conversion` | `quotation-conversion-summary` | done |
+| quotation_report_expiring | Quotation → Expiring Soon | `/quotation/reports/expiring` | `quotation-expiring` | done |
+| quotation_print_designer | Quotation → Print Designer | `/quotation/print-designer` | `print-layout` | done |
 | product_tracking_settings | Settings → Product Tracking | `/settings/product-tracking` | `product-tracking-settings` | done |
 | software_info | Admin → Company & Branch → Software Information | `/settings/software-info` | `software-info` | done |
 | sms_send | Admin → SMS → SMS Logs | `/sms/send` | `sms-log` | done |

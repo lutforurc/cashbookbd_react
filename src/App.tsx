@@ -197,7 +197,7 @@ import AttendanceSetup from './components/modules/hrms/attendance/AttendanceSetu
 import AttendanceEntries from './components/modules/hrms/attendance/AttendanceEntries';
 import AttendanceReport from './components/modules/hrms/attendance/AttendanceReport';
 import RouteTabs from './components/utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS } from './components/services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS } from './components/services/tabGroups';
 import AttendanceAuditHistory from './components/modules/hrms/attendance/AttendanceAuditHistory';
 import AttendanceDevices from './components/modules/hrms/attendance/AttendanceDevices';
 import UnmatchedPunches from './components/modules/hrms/attendance/UnmatchedPunches';
@@ -314,6 +314,13 @@ import ImportLcStatusReport from './components/modules/import/reports/ImportLcSt
 import ImportEstimateVsActualReport from './components/modules/import/reports/ImportEstimateVsActualReport';
 import ImportProductHistoryReport from './components/modules/import/reports/ImportProductHistoryReport';
 import ImportSupplierLeadTimeReport from './components/modules/import/reports/ImportSupplierLeadTimeReport';
+import QuotationList from './components/modules/quotation/QuotationList';
+import QuotationForm from './components/modules/quotation/QuotationForm';
+import QuotationView from './components/modules/quotation/QuotationView';
+import QuotationSettings from './components/modules/quotation/QuotationSettings';
+import QuotationRegister from './components/modules/quotation/reports/QuotationRegister';
+import ConversionSummary from './components/modules/quotation/reports/ConversionSummary';
+import ExpiringSoon from './components/modules/quotation/reports/ExpiringSoon';
 import SendSms from './components/modules/sms/SendSms';
 import SmsTemplateList from './components/modules/sms/SmsTemplateList';
 import SmsTemplateCreate from './components/modules/sms/SmsTemplateCreate';
@@ -1200,6 +1207,28 @@ function App() {
               <Route path={routes.import_report_estimate_vs_actual} element={<ImportEstimateVsActualReport />} />
               <Route path={routes.import_report_product_history} element={<ImportProductHistoryReport />} />
               <Route path={routes.import_report_supplier_lead_time} element={<ImportSupplierLeadTimeReport />} />
+            </Route>
+
+            {/* Quotation: its own menu. Gated by the branch's Quotation module
+                switch too (DefaultLayout via MENU_ROUTES; the API refuses it). */}
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['quotation.view']} loading={permissionsLoading} />}>
+              <Route path={routes.quotation_list} element={<QuotationList />} />
+              <Route path={routes.quotation_view} element={<QuotationView />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['quotation.create']} loading={permissionsLoading} />}>
+              <Route path={routes.quotation_new} element={<QuotationForm />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['quotation.edit']} loading={permissionsLoading} />}>
+              <Route path={routes.quotation_edit} element={<QuotationForm />} />
+              <Route path={routes.quotation_settings} element={<QuotationSettings />} />
+              <Route path={routes.quotation_print_designer} element={<PrintTemplateDesigner key="quotation" paper="quotation" />} />
+            </Route>
+            <Route element={<RouteTabs tabs={QUOTATION_REPORT_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['quotation.report']} loading={permissionsLoading} />}>
+                <Route path={routes.quotation_report_register} element={<QuotationRegister />} />
+                <Route path={routes.quotation_report_conversion} element={<ConversionSummary />} />
+                <Route path={routes.quotation_report_expiring} element={<ExpiringSoon />} />
+              </Route>
             </Route>
 
             {/* Branch Transfer as four tab groups. */}

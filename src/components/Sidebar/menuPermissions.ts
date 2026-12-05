@@ -122,6 +122,9 @@ export const MENU_PERMISSIONS = {
   ],
   // Company scheme: the receivable lists. The sale itself is Invoice -> Sales.
   company_scheme: ['company.scheme.view', 'company.scheme.receipts.view'],
+  // Quotation. The group also needs the branch's Quotation module switch on
+  // (quotation_module) -- see the sidebar.
+  quotation: ['quotation.view', 'quotation.create', 'quotation.edit', 'quotation.convert', 'quotation.report'],
   products: [
     'brand.list',
     'category.view',

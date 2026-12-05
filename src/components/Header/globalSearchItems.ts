@@ -141,6 +141,14 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Create Requisition', path: routes.requisition_create, group: 'Requisition', permissions: ['requisition.create'] },
   { title: 'Requisition Comparison', path: routes.requisition_comparison, group: 'Requisition', permissions: ['requisition.comparison'] },
 
+  { title: 'Quotation List', path: routes.quotation_list, group: 'Quotation', keywords: ['quote', 'estimate', 'proposal'], permissions: ['quotation.view'] },
+  { title: 'New Quotation', path: routes.quotation_new, group: 'Quotation', keywords: ['quote', 'estimate'], permissions: ['quotation.create'] },
+  { title: 'Quotation Register', path: routes.quotation_report_register, group: 'Quotation', permissions: ['quotation.report'] },
+  { title: 'Quotation Conversion Summary', path: routes.quotation_report_conversion, group: 'Quotation', permissions: ['quotation.report'] },
+  { title: 'Quotations Expiring Soon', path: routes.quotation_report_expiring, group: 'Quotation', permissions: ['quotation.report'] },
+  { title: 'Quotation Settings', path: routes.quotation_settings, group: 'Quotation', permissions: ['quotation.edit'] },
+  { title: 'Quotation Print Design', path: routes.quotation_print_designer, group: 'Quotation', permissions: ['quotation.edit'] },
+
   { title: 'Voucher Delete', path: routes.voucher_delete, group: 'VR Settings', permissions: ['voucher.delete'] },
   { title: 'Installment Delete', path: routes.installment_delete, group: 'VR Settings', permissions: ['installment.delete'] },
   { title: 'Recycle Bin', path: routes.recyclebin, group: 'VR Settings', permissions: ['voucher.recycle'] },

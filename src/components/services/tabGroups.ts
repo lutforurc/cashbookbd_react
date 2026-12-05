@@ -351,3 +351,10 @@ export const BT_PRODUCT_IN_TABS: RouteTab[] = [
   { label: 'Stock In Register', path: routes.product_in_report, permission: 'product.in.report.view' },
   { label: 'In Reasons', path: routes.product_in_reason, permission: 'product.in.reason.manage' },
 ];
+
+// ---- Quotation: the three reports as tabs; the sidebar also lists each one.
+export const QUOTATION_REPORT_TABS: RouteTab[] = [
+  { label: 'Quotation Register', path: routes.quotation_report_register, permission: 'quotation.report' },
+  { label: 'Conversion Summary', path: routes.quotation_report_conversion, permission: 'quotation.report' },
+  { label: 'Expiring Soon', path: routes.quotation_report_expiring, permission: 'quotation.report' },
+];

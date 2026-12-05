@@ -144,6 +144,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.company_scheme_receivable,
     routes.company_scheme_receipts,
   ],
+  // One prefix: list, new, edit, view, settings, reports and the paper layout.
+  'quotation': [
+    '/quotation',
+  ],
   'requisition': [
     routes.requisition,
     routes.requisition_create,

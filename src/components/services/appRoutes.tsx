@@ -136,6 +136,16 @@ const ROUTES = {
   import_report_estimate_vs_actual: '/import/report/estimate-vs-actual',
   import_report_product_history: '/import/report/product-history',
   import_report_supplier_lead_time: '/import/report/supplier-lead-time',
+  // Quotation (own menu; the branch's Quotation module switch hides it).
+  quotation_list: '/quotation/list',
+  quotation_new: '/quotation/new',
+  quotation_edit: '/quotation/edit/:id',
+  quotation_view: '/quotation/view/:id',
+  quotation_settings: '/quotation/settings',
+  quotation_report_register: '/quotation/reports/register',
+  quotation_report_conversion: '/quotation/reports/conversion',
+  quotation_report_expiring: '/quotation/reports/expiring',
+  quotation_print_designer: '/quotation/print-designer',
 
   journal: '/accounts/journal',
 

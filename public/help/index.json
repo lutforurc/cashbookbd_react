@@ -454,6 +454,20 @@
         "production-expiry",
         "production-costing"
       ]
+    },
+    {
+      "id": "quotation",
+      "title": "Quotation",
+      "file": "quotation.json",
+      "topics": [
+        "quotation-list",
+        "quotation-form",
+        "quotation-view",
+        "quotation-settings",
+        "quotation-register",
+        "quotation-conversion-summary",
+        "quotation-expiring"
+      ]
     }
   ]
 }

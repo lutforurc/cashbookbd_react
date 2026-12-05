@@ -897,6 +897,21 @@ export const API_EMPLOYEE_ASSIGN_DEPARTMENT_URL = `${API_BASE_URL}/hrms/employee
 export const API_EMPLOYEE_PHOTO_URL = `${API_BASE_URL}/hrms/employee/photo/`;
 // GET reads, POST (multipart) saves the branch's ID card wording and signature.
 export const API_EMPLOYEE_ID_CARD_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/id-card/settings`;
+
+// Quotation module (own main menu). {id} goes at the end where the URL ends in '/'.
+export const API_QUOTATION_LIST_URL = `${API_BASE_URL}/quotation/list`;
+export const API_QUOTATION_SHOW_URL = `${API_BASE_URL}/quotation/show/`;
+export const API_QUOTATION_STORE_URL = `${API_BASE_URL}/quotation/store`;
+export const API_QUOTATION_UPDATE_URL = `${API_BASE_URL}/quotation/update/`;
+export const API_QUOTATION_STATUS_URL = `${API_BASE_URL}/quotation/status/`;
+export const API_QUOTATION_REVISE_URL = `${API_BASE_URL}/quotation/revise/`;
+export const API_QUOTATION_COPY_URL = `${API_BASE_URL}/quotation/copy/`;
+export const API_QUOTATION_PREFILL_URL = `${API_BASE_URL}/quotation/prefill/`;
+export const API_QUOTATION_CUSTOMER_MATCH_URL = `${API_BASE_URL}/quotation/customer-match`;
+export const API_QUOTATION_SETTINGS_URL = `${API_BASE_URL}/quotation/settings`;
+export const API_QUOTATION_REPORT_REGISTER_URL = `${API_BASE_URL}/quotation/reports/register`;
+export const API_QUOTATION_REPORT_CONVERSION_URL = `${API_BASE_URL}/quotation/reports/conversion`;
+export const API_QUOTATION_REPORT_EXPIRING_URL = `${API_BASE_URL}/quotation/reports/expiring`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;
