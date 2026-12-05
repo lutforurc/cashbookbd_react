@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { FIELD_CHECKBOX, FIELD_SELECT } from '../../../theme/fieldStyles';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  buildVoucherAutoEditStateForRow,
+  getVoucherEditRouteForRow,
+  getVoucherEditTargetForRow,
+} from '../../utils/utils-functions/voucherEditNavigation';
 import { FiCheck, FiClock, FiRefreshCcw, FiRotateCcw, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -48,6 +54,8 @@ const statusText = (value?: string) => String(value || '-').replace(/_/g, ' ').r
 
 const ApprovalCenter = ({ user }: any) => {
   const dispatch = useDispatch<any>();
+  const navigate = useNavigate();
+  const { t } = useTranslation('common');
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const branches = branchDdlData?.protectedData?.data || [];
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
@@ -262,9 +270,34 @@ const ApprovalCenter = ({ user }: any) => {
     { key: 'status', header: 'Status', render: (row: any) => statusText(row.status) },
   ];
 
+  // Opens the voucher on its own screen, in this tab, as the General Ledger does.
+  const openVoucher = (row: any) => {
+    const options = { bank: Boolean(row.is_bank_voucher) };
+    const target = getVoucherEditTargetForRow(row, options);
+    const state = buildVoucherAutoEditStateForRow(row, options);
+    if (!target || !state) return;
+    navigate(getVoucherEditRouteForRow(row, target), { state });
+  };
+
   const voucherColumns = [
     selectionColumn('voucher'),
-    { key: 'vr_no', header: 'Voucher No', render: (row: any) => <span className="font-semibold">{row.vr_no}</span> },
+    {
+      key: 'vr_no',
+      header: 'Voucher No',
+      render: (row: any) =>
+        getVoucherEditTargetForRow(row, { bank: Boolean(row.is_bank_voucher) }) ? (
+          <button
+            type="button"
+            onClick={() => openVoucher(row)}
+            className="font-semibold text-left text-blue-600 underline-offset-2 hover:underline dark:text-blue-300"
+            title={t('uiLabel.Open this voucher')}
+          >
+            {row.vr_no}
+          </button>
+        ) : (
+          <span className="font-semibold">{row.vr_no}</span>
+        ),
+    },
     { key: 'vr_date', header: 'Date', render: (row: any) => chartDate(row.vr_date) },
     { key: 'branch_name', header: 'Branch/Project', render: (row: any) => row.branch_name || '-' },
     { key: 'transaction_type', header: 'Type', render: (row: any) => row.transaction_type || '-' },

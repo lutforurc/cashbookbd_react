@@ -162,13 +162,13 @@
   "approval-center": {
     "title": "অনুমোদন কেন্দ্র",
     "module": "Approval",
-    "updated": "11/11/2026",
+    "updated": "05/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "উপস্থিতি ও ভাউচার এক জায়গায় দেখে দল বেঁধে অনুমোদন বা বাতিল করা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ approval.center permission থাকলে।"] },
-      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।"] },
+      { "heading": "অনুমোদন", "menu": "Admin → Daily Control → Approval Center", "steps": ["From, To, Branch/Project ও Search দিন; Load চাপুন।", "Attendance বা Vouchers ট্যাব নির্বাচন করুন; Pending / Approved দেখুন।", "সারি বেছে Approve, Remove Approval, Reject বা Clear করুন; Confirm Approval Action-এ Remarks লিখুন।", "Vouchers ট্যাবে Voucher No-তে ক্লিক করলে ভাউচার বা ইনভয়েসটি তার নিজের ফর্মে একই ট্যাবে খোলে; Back চাপলে Approval Center-এ ফিরবেন।"] },
       { "heading": "সতর্কতা", "warning": "Reject ও Clear শুধু Attendance-এ কাজ করে, ভাউচারে নয়। অনুমোদনের আগে তারিখ ও শাখা মিলিয়ে নিন।" }
     ]
   },
