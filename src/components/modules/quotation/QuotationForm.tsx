@@ -3,16 +3,18 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
-import { FiArrowDown, FiArrowUp, FiPlus, FiPrinter, FiSave, FiSend, FiTrash2, FiX } from 'react-icons/fi';
+import { FiArrowDown, FiArrowUp, FiCheck, FiPlus, FiPrinter, FiSave, FiSend, FiTrash2, FiX } from 'react-icons/fi';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import InputElement from '../../utils/fields/InputElement';
 import { Textarea } from '../../utils/fields/FormControls';
+import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
-import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
+import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
+import { FIELD_LABEL, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import {
   API_QUOTATION_CUSTOMER_MATCH_URL,
@@ -23,7 +25,7 @@ import {
 } from '../../services/apiRoutes';
 import routes from '../../services/appRoutes';
 import QuotationView from './QuotationView';
-import { failToast, isEditable, lineTotal, money, quotationNo, quotationTotals, unwrap } from './quotationShared';
+import { ROW_ICON_CHIP, failToast, isEditable, lineTotal, money, percentOf, quotationNo, quotationTotals, unwrap } from './quotationShared';
 
 type Line = {
   key: number;
@@ -54,6 +56,9 @@ const iso = (d: Date | null) => (d ? dayjs(d).format('YYYY-MM-DD') : null);
 const asDate = (value: any) => (value ? dayjs(value).toDate() : null);
 const str = (value: any) => (value === null || value === undefined ? '' : String(value));
 
+/** VAT and discount are each typed as a Fixed amount or a percent of the subtotal. */
+type ValueMode = 'fixed' | 'percent';
+
 /** New and Edit Quotation. Edit is refused (read-only) once the quote is Rejected, Converted, Superseded or Partly Invoiced. */
 const QuotationForm = () => {
   const { t } = useTranslation('common');
@@ -69,8 +74,11 @@ const QuotationForm = () => {
   const [prospect, setProspect] = useState({ name: '', mobile: '', address: '' });
   const [quotationDate, setQuotationDate] = useState<Date | null>(new Date());
   const [validUntil, setValidUntil] = useState<Date | null>(null);
+  // What the box holds: the amount when Fixed, the percent when Percentage.
   const [discount, setDiscount] = useState('');
+  const [discountMode, setDiscountMode] = useState<ValueMode>('fixed');
   const [vat, setVat] = useState('');
+  const [vatMode, setVatMode] = useState<ValueMode>('fixed');
   const [terms, setTerms] = useState('');
   const [notes, setNotes] = useState('');
   const [lines, setLines] = useState<Line[]>([blankLine()]);
@@ -91,8 +99,12 @@ const QuotationForm = () => {
           setProspect({ name: str(q?.prospect_name), mobile: str(q?.prospect_mobile), address: str(q?.prospect_address) });
           setQuotationDate(asDate(q?.quotation_date));
           setValidUntil(asDate(q?.valid_until));
-          setDiscount(Number(q?.discount) ? str(q.discount) : '');
-          setVat(Number(q?.vat) ? str(q.vat) : '');
+          const discountPct = q?.discount_percent ?? null;
+          setDiscountMode(discountPct === null ? 'fixed' : 'percent');
+          setDiscount(discountPct !== null ? str(discountPct) : Number(q?.discount) ? str(q.discount) : '');
+          const vatPct = q?.vat_percent ?? null;
+          setVatMode(vatPct === null ? 'fixed' : 'percent');
+          setVat(vatPct !== null ? str(vatPct) : Number(q?.vat) ? str(q.vat) : '');
           setTerms(str(q?.terms));
           setNotes(str(q?.notes));
           const items = Array.isArray(q?.items) ? q.items : [];
@@ -166,7 +178,10 @@ const QuotationForm = () => {
       return next;
     });
 
-  const totals = quotationTotals(lines, discount, vat);
+  const subtotal = lines.reduce((sum, line) => sum + lineTotal(line), 0);
+  const vatAmount = vatMode === 'percent' ? percentOf(subtotal, vat) : Number(vat) || 0;
+  const discountAmount = discountMode === 'percent' ? percentOf(subtotal, discount) : Number(discount) || 0;
+  const totals = quotationTotals(lines, discountAmount, vatAmount);
 
   const save = async (mode: 'draft' | 'sent' | 'print') => {
     const items = lines.filter((line) => line.product_id);
@@ -182,6 +197,10 @@ const QuotationForm = () => {
       toast.error(t('quotation.needItems'));
       return;
     }
+    if ((vatMode === 'percent' && Number(vat) > 100) || (discountMode === 'percent' && Number(discount) > 100)) {
+      toast.error(t('quotation.percentOver'));
+      return;
+    }
 
     const body = {
       customer_id: customer?.value || null,
@@ -190,8 +209,11 @@ const QuotationForm = () => {
       prospect_address: customer ? null : prospect.address.trim() || null,
       quotation_date: iso(quotationDate),
       valid_until: iso(validUntil),
-      discount: Number(discount) || 0,
-      vat: Number(vat) || 0,
+      // The server works the amount out again from the percent.
+      discount: discountAmount,
+      discount_percent: discountMode === 'percent' ? Number(discount) || 0 : null,
+      vat: vatAmount,
+      vat_percent: vatMode === 'percent' ? Number(vat) || 0 : null,
       terms,
       notes,
       // Save & Mark Sent sends it as Sent; the other two keep the status it has (Draft when new).
@@ -224,6 +246,55 @@ const QuotationForm = () => {
     return <QuotationView notice={t('quotation.editRefused')} />;
   }
 
+  // One totals-box row: label, Fixed/% choice, the value, and the worked-out amount when %.
+  // Enter walks VAT type → VAT value → Discount type → Discount value → Save.
+  const valueRow = (
+    name: 'Vat' | 'Discount',
+    label: string,
+    mode: ValueMode,
+    setMode: (mode: ValueMode) => void,
+    value: string,
+    setValue: (value: string) => void,
+    amount: number,
+    nextId: string,
+  ) => (
+    <div className="py-1">
+      <div className="flex items-center justify-between gap-2">
+        <span>{label}</span>
+        <div className="flex items-center gap-1">
+          <div className="w-36">
+            <DropdownCommon
+              id={`quotation${name}Type`}
+              name={`${name.toLowerCase()}_type`}
+              value={mode}
+              onChange={(e) => setMode(e.target.value as ValueMode)}
+              onKeyDown={(e) => handleInputKeyDown(e, `quotation${name}`)}
+              data={[
+                { id: 'fixed', name: t('quotation.fixed') },
+                { id: 'percent', name: t('quotation.percent') },
+              ]}
+            />
+          </div>
+          <div className="w-28">
+            <InputElement
+              id={`quotation${name}`}
+              name={name.toLowerCase()}
+              type="number"
+              min={0}
+              max={mode === 'percent' ? 100 : undefined}
+              value={value}
+              placeholder={mode === 'percent' ? '0 %' : '0.00'}
+              className="text-right"
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => handleInputKeyDown(e, nextId)}
+            />
+          </div>
+        </div>
+      </div>
+      {mode === 'percent' ? <div className="text-right text-xs text-[rgb(var(--c-text-muted))]">= {money(amount)}</div> : null}
+    </div>
+  );
+
   const th = 'px-2 py-2 font-medium whitespace-nowrap';
   const td = 'px-2 py-1.5 align-top';
   const section = 'rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3';
@@ -235,7 +306,7 @@ const QuotationForm = () => {
 
       <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
         <div className={`${section} lg:col-span-2`}>
-          <label className="mb-1 block text-sm">{t('quotation.customer')}</label>
+          <label className={`${FIELD_LABEL} mb-1 block text-sm`}>{t('quotation.customer')}</label>
           <div className="flex items-start gap-1">
             <div className="min-w-0 flex-1">
               <DdlMultiline
@@ -248,9 +319,7 @@ const QuotationForm = () => {
               />
             </div>
             {customer ? (
-              <Button type="button" variant="outline" className="inline-flex items-center gap-1 px-2" onClick={() => setCustomer(null)} title={t('quotation.clearCustomer')}>
-                <FiX className="h-4 w-4" />
-              </Button>
+              <ButtonLoading variant="outline" onClick={() => setCustomer(null)} title={t('quotation.clearCustomer')} icon={<FiX className="text-lg" />} />
             ) : null}
           </div>
 
@@ -285,13 +354,13 @@ const QuotationForm = () => {
                 <div className="mt-2 rounded-md border border-amber-400 bg-amber-50 p-2 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
                   <div className="mb-1 flex items-center justify-between gap-2">
                     <span className="font-medium">{t('quotation.matchTitle')}</span>
-                    <button
-                      type="button"
-                      className="text-xs underline"
+                    <ButtonLoading
+                      size="sm"
+                      variant="outline"
+                      icon={<FiX className="text-sm" />}
+                      label={t('quotation.matchKeepNew')}
                       onClick={() => setMatchDismissed(`${prospect.mobile.replace(/\D/g, '')}|${prospect.name.trim().toLowerCase()}`)}
-                    >
-                      {t('quotation.matchKeepNew')}
-                    </button>
+                    />
                   </div>
                   <ul className="flex flex-col gap-1">
                     {matches.map((match) => (
@@ -304,9 +373,7 @@ const QuotationForm = () => {
                             <span className="ml-1 text-xs opacity-75">({t(`quotation.matchBy.${match.match}`, match.match)})</span>
                           ) : null}
                         </span>
-                        <Button type="button" variant="primary" className="px-3 text-xs" onClick={() => pickMatch(match)}>
-                          {t('quotation.matchUse')}
-                        </Button>
+                        <ButtonLoading size="sm" variant="primary" onClick={() => pickMatch(match)} label={t('quotation.matchUse')} icon={<FiCheck className="text-sm" />} />
                       </li>
                     ))}
                   </ul>
@@ -361,6 +428,8 @@ const QuotationForm = () => {
                   <ProductDropdown
                     id={`product-${line.key}`}
                     name="product"
+                    // Enter walks Product → Description → Qty → Rate → Add Line → the new line's Product.
+                    onKeyDown={(e) => handleInputKeyDown(e, `description-${line.key}`)}
                     value={line.product_id ? { value: line.product_id, label: line.product_name } : null}
                     onSelect={(option: any) =>
                       setLine(line.key, {
@@ -380,6 +449,7 @@ const QuotationForm = () => {
                     name="description"
                     value={line.description}
                     onChange={(e) => setLine(line.key, { description: e.target.value })}
+                    onKeyDown={(e) => handleInputKeyDown(e, `qty-${line.key}`)}
                   />
                 </td>
                 <td className={`${td} w-24`}>
@@ -391,6 +461,7 @@ const QuotationForm = () => {
                     value={line.qty}
                     className="text-right"
                     onChange={(e) => setLine(line.key, { qty: e.target.value })}
+                    onKeyDown={(e) => handleInputKeyDown(e, `rate-${line.key}`)}
                   />
                 </td>
                 <td className={`${td} pt-3 whitespace-nowrap`}>{line.unit_name || '-'}</td>
@@ -403,33 +474,27 @@ const QuotationForm = () => {
                     value={line.rate}
                     className="text-right"
                     onChange={(e) => setLine(line.key, { rate: e.target.value })}
+                    onKeyDown={(e) => handleInputKeyDown(e, 'quotation-add-line')}
                   />
                 </td>
                 <td className={`${td} pt-3 text-right font-medium whitespace-nowrap`}>{money(lineTotal(line))}</td>
                 <td className={`${td} whitespace-nowrap`}>
-                  <div className="flex gap-1">
-                    <Button type="button" variant="ghost" className="px-1" title={t('quotation.moveUp')} disabled={index === 0} onClick={() => moveLine(index, -1)}>
-                      <FiArrowUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      className="px-1"
+                  <div className="flex items-center gap-1">
+                    <IconButton icon={<FiArrowUp className="h-4 w-4" />} className={ROW_ICON_CHIP} title={t('quotation.moveUp')} disabled={index === 0} onClick={() => moveLine(index, -1)} />
+                    <IconButton
+                      icon={<FiArrowDown className="h-4 w-4" />}
+                      className={ROW_ICON_CHIP}
                       title={t('quotation.moveDown')}
                       disabled={index === lines.length - 1}
                       onClick={() => moveLine(index, 1)}
-                    >
-                      <FiArrowDown className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="danger"
-                      className="px-1"
+                    />
+                    <IconButton
+                      icon={<FiTrash2 className="h-4 w-4" />}
+                      tone="danger"
+                      className={ROW_ICON_CHIP}
                       title={t('quotation.removeLine')}
                       onClick={() => setLines((list) => (list.length > 1 ? list.filter((one) => one.key !== line.key) : [blankLine()]))}
-                    >
-                      <FiTrash2 className="h-4 w-4" />
-                    </Button>
+                    />
                   </div>
                 </td>
               </tr>
@@ -437,16 +502,24 @@ const QuotationForm = () => {
           </tbody>
         </table>
         <div className="border-t border-[rgb(var(--c-border))] p-2">
-          <Button type="button" variant="outline" className="inline-flex items-center gap-1 px-3" onClick={() => setLines((list) => [...list, blankLine()])}>
-            <FiPlus className="h-4 w-4" />
-            {t('quotation.addLine')}
-          </Button>
+          <ButtonLoading
+            id="quotation-add-line"
+            variant="outline"
+            label={t('quotation.addLine')}
+            icon={<FiPlus className="text-lg" />}
+            onClick={() => {
+              const next = blankLine();
+              setLines((list) => [...list, next]);
+              // The new line's product box takes the cursor, so Enter keeps the cycle going.
+              window.setTimeout(() => document.getElementById(`product-${next.key}`)?.focus(), 100);
+            }}
+          />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className={`${section} grid grid-cols-1 gap-2 lg:col-span-2`}>
-          <label className="text-sm" htmlFor="quotationTerms">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <div className={`${section} grid grid-cols-1 gap-2`}>
+          <label className={`${FIELD_LABEL} text-sm`} htmlFor="quotationTerms">
             {t('quotation.terms')}
           </label>
           <Textarea
@@ -456,7 +529,7 @@ const QuotationForm = () => {
             value={terms}
             onChange={(e) => setTerms(e.target.value)}
           />
-          <label className="text-sm" htmlFor="quotationNotes">
+          <label className={`${FIELD_LABEL} text-sm`} htmlFor="quotationNotes">
             {t('quotation.notes')}
           </label>
           <Textarea
@@ -473,47 +546,25 @@ const QuotationForm = () => {
             <span>{t('quotation.subtotal')}</span>
             <span>{money(totals.subtotal)}</span>
           </div>
-          <div className="flex items-center justify-between gap-2 py-1">
-            <span>{t('uiLabel.TDS / VAT')}</span>
-            <div className="w-32">
-              <InputElement
-                id="quotationVat"
-                name="vat"
-                type="number"
-                min={0}
-                value={vat}
-                className="text-right"
-                onChange={(e) => setVat(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 py-1">
-            <span>{t('quotation.extraDiscount')}</span>
-            <div className="w-32">
-              <InputElement
-                id="quotationDiscount"
-                name="discount"
-                type="number"
-                min={0}
-                value={discount}
-                className="text-right"
-                onChange={(e) => setDiscount(e.target.value)}
-              />
-            </div>
-          </div>
+          {valueRow('Vat', t('uiLabel.TDS / VAT'), vatMode, setVatMode, vat, setVat, vatAmount, 'quotationDiscountType')}
+          {valueRow('Discount', t('quotation.discount'), discountMode, setDiscountMode, discount, setDiscount, discountAmount, 'quotationSave')}
           <div className="mt-1 flex justify-between border-t border-[rgb(var(--c-border))] pt-2 text-base font-semibold">
             <span>{t('quotation.total')}</span>
             <span>{money(totals.total)}</span>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          {/* One line, never wrapping: small buttons, and the labels give way to icons on a narrow card. */}
+          <div className="@container mt-4 flex flex-nowrap gap-1.5">
             <ButtonLoading
+              id="quotationSave"
               onClick={() => void save('draft')}
               buttonLoading={saving === 'draft'}
               disabled={Boolean(saving) || loading}
               label={editing ? t('quotation.save') : t('quotation.saveDraft')}
+              size="sm"
+              responsiveLabel="sm"
               className="whitespace-nowrap mr-0"
-              icon={<FiSave className="text-lg" />}
+              icon={<FiSave className="text-base" />}
             />
             {(!editing || Number(loaded?.status) === 1) && (
               <ButtonLoading
@@ -521,8 +572,10 @@ const QuotationForm = () => {
                 buttonLoading={saving === 'sent'}
                 disabled={Boolean(saving) || loading}
                 label={t('quotation.saveSent')}
-                className="whitespace-nowrap mr-0"
-                icon={<FiSend className="text-lg" />}
+                size="sm"
+              responsiveLabel="sm"
+              className="whitespace-nowrap mr-0"
+                icon={<FiSend className="text-base" />}
               />
             )}
             <ButtonLoading
@@ -531,8 +584,10 @@ const QuotationForm = () => {
               disabled={Boolean(saving) || loading}
               label={t('quotation.savePrint')}
               variant="primary"
+              size="sm"
+              responsiveLabel="sm"
               className="whitespace-nowrap mr-0"
-              icon={<FiPrinter className="text-lg" />}
+              icon={<FiPrinter className="text-base" />}
             />
           </div>
         </div>

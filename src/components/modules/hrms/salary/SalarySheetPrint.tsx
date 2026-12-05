@@ -10,6 +10,7 @@ import { toLocalMonth } from '../../../../i18n/mapper';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import i18n from '../../../../i18n';
 import { FIXED_DEDUCTION_CODES } from './salarySheetDocumentData';
+import { useTranslation } from 'react-i18next';
 
 /* =======================
    Types
@@ -409,6 +410,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const digitsRef = React.useRef<HTMLDivElement>(null);
     useLocalDigits(digitsRef, (i18n.language || 'en') !== 'en');
     const safeRows: EmployeeRow[] = Array.isArray(rows) ? rows : [];
@@ -577,7 +579,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                        priced, in its own order, then the totals the old sheet
                        also carried. */
                     <tr>
-                      <th style={{ fontSize: fs }}>SL</th>
+                      <th style={{ fontSize: fs }}>{rl('Sl')}</th>
                       <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
@@ -595,7 +597,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     </tr>
                   ) : (
                     <tr>
-                      <th style={{ fontSize: fs }}>SL</th>
+                      <th style={{ fontSize: fs }}>{rl('Sl')}</th>
                       <th className='text-left' style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Card No')}</th>
                       <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
@@ -718,7 +720,7 @@ const SalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                   {/* ===== Totals ===== */}
                   {!isLastPage && (
                     <tr style={{ fontSize: fs, fontWeight: 600, background: '#f3f3f3' }}>
-                      <td colSpan={5}>Subtotal (Page {pageIndex + 1})</td>
+                      <td colSpan={5}>{t('hrmSalary.pageSubtotal', { page: pageIndex + 1 })}</td>
                       {hasComponentColumns ? (
                         <>
                           {/* One subtotal per pay head, then the page's gross. */}

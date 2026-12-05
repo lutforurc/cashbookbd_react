@@ -19,7 +19,7 @@ import { toQuotationDocumentData } from './quotationDocument';
  * the click, the sheet is drawn hidden, then printed. No saved layout (or a
  * server a patch behind) prints the built-in default layout.
  */
-export default function QuotationPrintButton({ id, label }: { id: number; label?: string }) {
+export default function QuotationPrintButton({ id, label, className }: { id: number; label?: string; className?: string }) {
   const { t } = useTranslation('common');
   const settings = useSelector((state: any) => state.settings);
   const printRef = useRef<HTMLDivElement>(null);
@@ -82,6 +82,7 @@ export default function QuotationPrintButton({ id, label }: { id: number; label?
           title={title}
           tone="primary"
           disabled={loading}
+          className={className}
         />
       )}
       {sheet ? (

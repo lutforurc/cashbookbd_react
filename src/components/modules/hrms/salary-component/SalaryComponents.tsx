@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import ActionButtons from '../../../utils/fields/ActionButton';
@@ -15,29 +16,33 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { fetchSalaryComponents, setSalaryComponentStatus } from './salaryComponentSlice';
 
-const typeLabel = (type?: string) =>
+const typeLabel = (t: any, type?: string) =>
   type === 'deduction'
-    ? 'Deduction'
+    ? t('hrmSalaryComp.typeDeduction')
     : type === 'employer_contribution'
-      ? 'Employer'
-      : 'Earning';
+      ? t('hrmSalaryComp.typeEmployer')
+      : t('hrmSalaryComp.typeEarning');
 
-const calculationLabel = (row: any) => {
+const calculationLabel = (t: any, row: any) => {
   const type = String(row?.calculation_type || 'fixed');
 
   if (type === 'percent') {
-    return `${row?.default_percent ?? 0}% of ${row?.percent_base === 'gross' ? 'Gross' : 'Basic'}`;
+    return t('hrmSalaryComp.calcPercentOf', {
+      percent: row?.default_percent ?? 0,
+      base: row?.percent_base === 'gross' ? t('hrmSalaryComp.baseGross') : t('hrmSalaryComp.baseBasic'),
+    });
   }
 
-  if (type === 'per_day') return `Per day (${Number(row?.default_amount) || 0}/day)`;
-  if (type === 'formula') return 'Formula';
-  if (type === 'system') return 'System';
+  if (type === 'per_day') return t('hrmSalaryComp.calcPerDayAmount', { amount: Number(row?.default_amount) || 0 });
+  if (type === 'formula') return t('hrmSalaryComp.calcFormula');
+  if (type === 'system') return t('hrmSalaryComp.calcSystem');
 
-  return 'Fixed';
+  return t('hrmSalaryComp.calcFixed');
 };
 
 const SalaryComponents = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const componentState = useSelector((state: any) => state.salaryComponent);
 
@@ -100,23 +105,23 @@ const SalaryComponents = () => {
 
     try {
       await dispatch(setSalaryComponentStatus({ id: row.id, status: nextStatus })).unwrap();
-      toast.success(nextStatus ? 'Pay head enabled' : 'Pay head disabled');
+      toast.success(nextStatus ? t('hrmSalaryComp.enabled') : t('hrmSalaryComp.disabled'));
       await dispatch(fetchSalaryComponents({ search, page: currentPage, per_page: perPage })).unwrap();
     } catch (err: any) {
-      toast.error(err || 'Failed to change status');
+      toast.error(err || t('hrmSalaryComp.statusFailed'));
     }
   };
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: t('hrmSalaryComp.sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Pay Head',
+      header: t('hrmSalaryComp.payHead'),
       render: (row: any) => (
         <>
           <div className="font-semibold">{row.name}</div>
@@ -128,37 +133,37 @@ const SalaryComponents = () => {
     },
     {
       key: 'code',
-      header: 'Code',
+      header: t('hrmSalaryComp.code'),
       render: (row: any) => (
         <span className="font-mono text-xs text-slate-600 dark:text-slate-300">{row.code}</span>
       ),
     },
     {
       key: 'component_type',
-      header: 'Type',
-      render: (row: any) => typeLabel(row.component_type),
+      header: t('hrmSalaryComp.type'),
+      render: (row: any) => typeLabel(t, row.component_type),
     },
     {
       key: 'calculation_type',
-      header: 'Calculation',
-      render: (row: any) => calculationLabel(row),
+      header: t('hrmSalaryComp.calculation'),
+      render: (row: any) => calculationLabel(t, row),
     },
     {
       key: 'prorate',
-      header: 'Prorate',
+      header: t('hrmSalaryComp.prorate'),
       headerClass: 'text-center',
       cellClass: 'text-center',
-      render: (row: any) => (Number(row.prorate) === 1 ? 'Yes' : '-'),
+      render: (row: any) => (Number(row.prorate) === 1 ? t('hrmSalaryComp.yes') : '-'),
     },
     {
       key: 'sort_order',
-      header: 'Order',
+      header: t('hrmSalaryComp.order'),
       headerClass: 'text-right',
       cellClass: 'text-right',
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('hrmSalaryComp.status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -167,13 +172,13 @@ const SalaryComponents = () => {
             Number(row.status) === 1 ? 'text-green-700' : 'text-red-700'
           }`}
         >
-          {Number(row.status) === 1 ? 'Active' : 'Inactive'}
+          {Number(row.status) === 1 ? t('hrmSalaryComp.active') : t('hrmSalaryComp.inactive')}
         </span>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSalaryComp.action'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list.
@@ -191,7 +196,7 @@ const SalaryComponents = () => {
 
   return (
     <div>
-      <HelmetTitle title="Salary Components" />
+      <HelmetTitle title={t('hrmSalaryComp.listTitle')} />
 
       <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
         <div className="flex">
@@ -200,7 +205,7 @@ const SalaryComponents = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('hrmSalaryComp.search')}
             className="whitespace-nowrap"
             icon={<FiSearch size={15} />}
           />
@@ -209,7 +214,7 @@ const SalaryComponents = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.hrms_salary_component_create)}
           buttonLoading={false}
-          label="New Pay Head"
+          label={t('hrmSalaryComp.newPayHead')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-lg mr-2" />}
         />

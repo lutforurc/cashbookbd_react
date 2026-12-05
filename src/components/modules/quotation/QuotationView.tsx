@@ -17,6 +17,7 @@ import {
   money,
   quotationNo,
   unwrap,
+  withPercent,
 } from './quotationShared';
 
 /** One quotation, read-only: items, totals, revisions and the invoices made from it. */
@@ -137,7 +138,8 @@ const QuotationView = ({ notice }: { notice?: string }) => {
                 ))}
                 <tr className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-head))]">
                   <td className={td} colSpan={4}>
-                    {t('quotation.subtotal')} {money(q.subtotal)} · {t('uiLabel.TDS / VAT')} {money(q.vat)} · {t('quotation.extraDiscount')} {money(q.discount)}
+                    {t('quotation.subtotal')} {money(q.subtotal)} · {withPercent(t('uiLabel.TDS / VAT'), q.vat_percent)} {money(q.vat)} ·{' '}
+                    {withPercent(t('quotation.discount'), q.discount_percent)} {money(q.discount)}
                   </td>
                   <td className={`${td} text-right font-semibold`}>{money(q.total)}</td>
                   <td className={td} />

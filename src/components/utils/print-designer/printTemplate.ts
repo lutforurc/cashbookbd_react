@@ -1566,6 +1566,10 @@ export const QUOTATION_FIELD_CATALOG: FieldDef[] = [
   { key: 'subtotal', name: 'Subtotal', group: 'total', numeric: true, format: 'money' },
   { key: 'discount_amount', name: 'Discount', group: 'total', numeric: true, format: 'money' },
   { key: 'vat_amount', name: 'TDS / VAT', group: 'total', numeric: true, format: 'money' },
+  // "(5%)" when the VAT / discount was typed as a percent, blank when Fixed --
+  // a token in a totals label: "TDS / VAT {vat_percent_text} Tk.".
+  { key: 'vat_percent_text', name: 'VAT %', group: 'total' },
+  { key: 'discount_percent_text', name: 'Discount %', group: 'total' },
   { key: 'net_amount', name: 'Total', group: 'total', numeric: true, format: 'money' },
   { key: 'amount_words', name: 'Amount In Words', group: 'total', format: 'words', from: 'net_amount' },
   { key: 'line_count', name: 'Number of Items', group: 'total', numeric: true },
@@ -3610,8 +3614,8 @@ const quotationPaper = (): PrintTemplate => ({
       layout: 'rows',
       items: [
         { field: 'subtotal', label: 'Subtotal Tk.' },
-        { field: 'vat_amount', label: 'TDS / VAT Tk.', hideIfEmpty: true },
-        { field: 'discount_amount', label: 'Discount Tk.', hideIfEmpty: true },
+        { field: 'vat_amount', label: 'TDS / VAT {vat_percent_text} Tk.', hideIfEmpty: true },
+        { field: 'discount_amount', label: 'Discount {discount_percent_text} Tk.', hideIfEmpty: true },
         { field: 'net_amount', label: 'Total Tk.', ruleAbove: true },
       ],
     }),

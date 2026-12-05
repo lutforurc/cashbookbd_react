@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 
-import { Select } from '../../../utils/fields/FormControls';
-import { FIELD_SELECT } from '../../../../theme/fieldStyles';
+import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import Table from '../../../utils/others/Table';
@@ -86,15 +85,15 @@ export default function ExpiringSoon() {
       <HelmetTitle title={t('quotationReport.expiring.title')} />
 
       <div className="mb-3 flex items-end gap-3">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-            {t('quotationReport.expiring.within')}
-          </label>
-          <Select className={`${FIELD_SELECT} block p-2 text-sm`} value={days} onChange={(e) => setDays(Number(e.target.value))}>
-            {DAY_CHOICES.map((n) => (
-              <option key={n} value={n}>{t('quotationReport.expiring.days', { count: n })}</option>
-            ))}
-          </Select>
+        <div className="w-48">
+          <DropdownCommon
+            id="quotationExpiringDays"
+            name="days"
+            label={t('quotationReport.expiring.within')}
+            value={String(days)}
+            onChange={(e) => setDays(Number(e.target.value))}
+            data={DAY_CHOICES.map((n) => ({ id: String(n), name: t('quotationReport.expiring.days', { count: n }) }))}
+          />
         </div>
       </div>
 

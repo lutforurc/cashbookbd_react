@@ -15,6 +15,8 @@ import { useTabLabel } from '../../../i18n/tabLabel';
 // `businessType`: shown only when the current branch is of that business_type_id.
 export type RouteTab = {
   label: string; path: string; permission: string; also?: string[]; forms?: boolean; platformOnly?: boolean; businessType?: number;
+  /** Shown only on a branch with "Deduct stock on delivery" on, as the sidebar's Delivery entries are. */
+  deliveryStock?: boolean;
 };
 
 export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = false, businessTypeId?: any, branch?: any) =>
@@ -24,6 +26,7 @@ export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = fa
       // A tab of a module the branch switched off is not offered.
       !(branch && moduleOffFor(branch, tab.path)) &&
       (!tab.platformOnly || isPlatformAdmin) &&
+      (!tab.deliveryStock || Number(branch?.deduct_stock_on_delivery) === 1) &&
       (tab.businessType === undefined || Number(businessTypeId) === tab.businessType),
   );
 

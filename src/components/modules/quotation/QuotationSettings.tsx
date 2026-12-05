@@ -6,7 +6,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
 import { Textarea } from '../../utils/fields/FormControls';
-import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
+import { FIELD_TEXTAREA, FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import { API_QUOTATION_SETTINGS_URL } from '../../services/apiRoutes';
 import { failToast, unwrap } from './quotationShared';
@@ -68,7 +68,7 @@ const QuotationSettings = () => {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm" htmlFor="quotationDefaultTerms">
+          <label className={`${FIELD_LABEL} mb-1 block text-sm`} htmlFor="quotationDefaultTerms">
             {t('quotation.settings.terms')}
           </label>
           <Textarea

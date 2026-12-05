@@ -5,6 +5,7 @@ import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import dayjs from 'dayjs';
 import { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { useTranslation } from 'react-i18next';
 
 export type EmployeeData = {
   id?: number | string;
@@ -20,6 +21,7 @@ export type LoanLedgerRow = {
   remarks?: string;
   received_amt?: number | string;
   payment_amt?: number | string;
+  installment?: number | string;
   branch_name?: string;
 };
 
@@ -60,6 +62,7 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const rowsArr: LoanLedgerRow[] = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 9;
@@ -102,14 +105,14 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <div>
                     <span className="block ">
-                      <span className='block'>Name: Mr. {employeeData?.name ?? ''}</span>
-                      <span className='block'>Designation: {employeeData?.designation_name ?? ''}</span>
+                      <span className='block'>{t('hrmLoan.printName', { name: employeeData?.name ?? '' })}</span>
+                      <span className='block'>{t('hrmLoan.printDesignation', { designation: employeeData?.designation_name ?? '' })}</span>
                     </span>
                   </div>
 
                   {/* Right */}
                   <div className="text-right">
-                    <span className="font-semibold">Report Date:</span>{' '}
+                    <span className="font-semibold">{t('hrmLoan.reportDate')}</span>{' '}
                     {startDate || '-'} — {endDate || '-'}
                   </div>
                 </div>
@@ -123,16 +126,16 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                         #
                       </th>
                       <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-32 text-center">
-                        Vr No
+                        {t('uiLabel.Vr No')}
                       </th>
                       <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2">
-                        Remarks
+                        {t('uiLabel.Remarks')}
                       </th>
                       <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-28 text-right">
-                        Received
+                        {t('uiLabel.Received')}
                       </th>
                       <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-28 text-right">
-                        Payment
+                        {t('uiLabel.Payment')}
                       </th>
                     </tr>
                   </thead>
@@ -173,6 +176,9 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
 
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right align-middle">
                               {thousandSeparator(Number(row?.received_amt ?? 0))}
+                              {Number(row?.installment) > 0 ? (
+                                <div className="text-[0.85em]">{t('uiLabel.Installment')}: {thousandSeparator(Number(row.installment))}</div>
+                              ) : null}
                             </td>
 
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right align-middle">
@@ -184,7 +190,7 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                     ) : (
                       <tr>
                         <td colSpan={5} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}
@@ -193,7 +199,7 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                     {pageRows.length > 0 && pIdx !== pages.length - 1 && (
                       <tr className="font-semibold bg-gray-50">
                         <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right" colSpan={3}>
-                          Subtotal (Page {pIdx + 1})
+                          {t('hrmLoan.pageSubtotal', { page: pIdx + 1 })}
                         </td>
                         <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
                           {thousandSeparator(pageReceived)}

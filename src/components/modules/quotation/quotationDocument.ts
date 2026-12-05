@@ -66,6 +66,9 @@ export const toQuotationDocumentData = (payload: any): DocumentData => {
       subtotal: num(q?.subtotal),
       discount_amount: num(q?.discount),
       vat_amount: num(q?.vat),
+      // "(5%)" for a percent, blank for a Fixed amount: tokens in the totals labels.
+      vat_percent_text: q?.vat_percent != null ? `(${num(q.vat_percent)}%)` : '',
+      discount_percent_text: q?.discount_percent != null ? `(${num(q.discount_percent)}%)` : '',
       net_amount: total,
       amount_words: total ? numberToWords(total) : '',
     },

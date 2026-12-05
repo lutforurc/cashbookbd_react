@@ -225,7 +225,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Purchase Return', path: routes.purchase_return_ledger, group: 'Reports', permissions: ['purchase.return.ledger'] },
   { title: 'Tiles Purchase', path: routes.report_tiles_purchase, group: 'Reports', permissions: ['tiles.purchase.report'] },
   { title: 'Sales Return', path: routes.sales_return_ledger, group: 'Reports', permissions: ['sales.return.ledger'] },
-  { title: 'Delivery Report', path: routes.report_delivery, group: 'Reports', keywords: ['delivery list', 'challan report'], permissions: ['delivery.report.view'] },
+  { title: 'Delivery Report', path: routes.report_delivery, group: 'Reports', keywords: ['delivery list', 'challan report'], permissions: ['delivery.report.view'], when: 'deliveryStock' },
   { title: 'Customer Sales', path: routes.report_customer_sales, group: 'Reports', permissions: ['customer.sales.report'] },
 
   { title: 'Old ERP Record', path: routes.legacy_record, group: 'Old Software', permissions: ['legacy.record.view'] },

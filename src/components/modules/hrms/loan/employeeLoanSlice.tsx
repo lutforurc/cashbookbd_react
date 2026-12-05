@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import {
   API_EMPLOYEE_DDL_SEARCH_URL,
   API_EMPLOYEE_LOAN_BALANCE_URL,
@@ -29,6 +30,8 @@ export type LoanDisbursementPayload = {
   disbursement_date?: string; // "YYYY-MM-DD"
   remarks?: string;
   manual_voucher_no?: string;
+  /** Monthly installment; null/0 = the salary sheet takes the whole balance. */
+  installment?: number | null;
 };
 
 export type LoanDisbursementResponse = {
@@ -176,7 +179,7 @@ export const employeeLoanDisbursement = createAsyncThunk<LoanDisbursementRespons
     const message =
       error?.response?.data?.message ||
       error?.message ||
-      'Failed to create loan disbursement';
+      i18n.t('hrmLoan.createFailed');
     return thunkAPI.rejectWithValue(message);
   }
 });
@@ -195,6 +198,8 @@ export type LoanEditData = {
   amount: number;
   /** The number on the paper voucher; '' where none was written. */
   manual_voucher_no?: string;
+  /** Monthly installment; null/0 = the salary sheet takes the whole balance. */
+  installment?: number | null;
 };
 
 // ===== Thunk: Loan Search by voucher number (edit lookup) =====
@@ -208,18 +213,18 @@ export const employeeLoanSearch = createAsyncThunk<
     const raw = response.data;
 
     if (raw?.success === false) {
-      return thunkAPI.rejectWithValue(raw?.message || 'No employee loan found.');
+      return thunkAPI.rejectWithValue(raw?.message || i18n.t('hrmLoan.notFound'));
     }
 
     const data = raw?.data?.data ?? null;
     if (!data) {
-      return thunkAPI.rejectWithValue('No employee loan found for this voucher number.');
+      return thunkAPI.rejectWithValue(i18n.t('hrmLoan.notFoundForVoucher'));
     }
 
     return data as LoanEditData;
   } catch (error: any) {
     const message =
-      error?.response?.data?.message || error?.message || 'Failed to search employee loan';
+      error?.response?.data?.message || error?.message || i18n.t('hrmLoan.searchFailed');
     return thunkAPI.rejectWithValue(message);
   }
 });
@@ -235,6 +240,7 @@ export const employeeLoanUpdate = createAsyncThunk<
     remarks: string;
     amount: number;
     manual_voucher_no?: string;
+    installment?: number | null;
   },
   { rejectValue: string }
 >('employeeLoan/employeeLoanUpdate', async (payload, thunkAPI) => {
@@ -243,16 +249,16 @@ export const employeeLoanUpdate = createAsyncThunk<
     const raw = response.data;
 
     if (raw?.success === false) {
-      return thunkAPI.rejectWithValue(raw?.message || 'Failed to update employee loan.');
+      return thunkAPI.rejectWithValue(raw?.message || i18n.t('hrmLoan.updateFailed'));
     }
 
     return {
-      message: raw?.message || 'Loan updated successfully.',
+      message: raw?.message || i18n.t('hrmLoan.updated'),
       vr_no: raw?.data?.data?.vr_no,
     };
   } catch (error: any) {
     const message =
-      error?.response?.data?.message || error?.message || 'Failed to update employee loan';
+      error?.response?.data?.message || error?.message || i18n.t('hrmLoan.updateFailed');
     return thunkAPI.rejectWithValue(message);
   }
 });
@@ -268,7 +274,7 @@ export const employeeLoanLedger = createAsyncThunk<LoanLedgerData,LoanLedgerPayl
     return (data ?? {}) as LoanLedgerData;
   } catch (error: any) {
     const message =
-      error?.response?.data?.message || error?.message || 'Failed to fetch loan ledger';
+      error?.response?.data?.message || error?.message || i18n.t('hrmLoan.ledgerFailed');
     return thunkAPI.rejectWithValue(message);
   }
 });
@@ -293,7 +299,7 @@ export const employeeLoanBalance = createAsyncThunk<
       return Array.isArray(data) ? data : [];
     } catch (error: any) {
       const message =
-        error?.response?.data?.message || error?.message || 'Failed to fetch loan balance';
+        error?.response?.data?.message || error?.message || i18n.t('hrmLoan.balanceFailed');
       return thunkAPI.rejectWithValue(message);
     }
   }
@@ -368,7 +374,7 @@ const employeeLoanSlice = createSlice({name: 'employeeLoan',initialState,reducer
         state.disbursementSuccess = false;
         state.disbursementData = null;
         state.disbursementError =
-          (action.payload as string) || 'Failed to create loan disbursement';
+          (action.payload as string) || i18n.t('hrmLoan.createFailed');
       })
 
       // ✅ ===== Loan Ledger =====
@@ -384,7 +390,7 @@ const employeeLoanSlice = createSlice({name: 'employeeLoan',initialState,reducer
       .addCase(employeeLoanLedger.rejected, (state, action) => {
         state.ledgerLoading = false;
         state.ledgerData = null;
-        state.ledgerError = (action.payload as string) || 'Failed to fetch loan ledger';
+        state.ledgerError = (action.payload as string) || i18n.t('hrmLoan.ledgerFailed');
       })
 
       // ===== Loan Balance =====
@@ -399,7 +405,7 @@ const employeeLoanSlice = createSlice({name: 'employeeLoan',initialState,reducer
       .addCase(employeeLoanBalance.rejected, (state, action) => {
         state.loanBalanceLoading = false;
         state.loanBalanceData = [];
-        state.loanBalanceError = (action.payload as string) || 'Failed to fetch loan balance';
+        state.loanBalanceError = (action.payload as string) || i18n.t('hrmLoan.balanceFailed');
       });
   },
 });

@@ -70,7 +70,9 @@ const useRemembered = <T,>(key: string, fallback: T): [T, (next: T) => void] => 
   return [value, remember];
 };
 
-export const useDashboardRange = () => {
+// `today` lets a dashboard count months from the branch's transaction date
+// instead of the computer clock; leave it out to keep the clock.
+export const useDashboardRange = (today?: Date | null) => {
   // Remembered across reloads and page swaps, for this user.
   const [saved, remember] = useRemembered<{ preset: RangePreset; custom: { from: string; to: string } }>('range', {
     preset: 'this-month',
@@ -81,7 +83,7 @@ export const useDashboardRange = () => {
   const setCustom = (update: (c: { from: string; to: string }) => { from: string; to: string }) =>
     remember({ ...saved, custom: update(saved.custom) });
 
-  const now = new Date();
+  const now = today ?? new Date();
   const range =
     preset === 'last-month'
       ? {

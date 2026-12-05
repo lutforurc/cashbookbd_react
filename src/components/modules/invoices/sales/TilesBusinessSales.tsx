@@ -145,7 +145,7 @@ const TilesBusinessSales = () => {
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   // The invoice waiting on an answer, held with the question so Continue can
   // send exactly what was refused rather than whatever the form holds by then.
-  const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any }) | null>(null);
+  const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any; isUpdate?: boolean }) | null>(null);
   const [warehouseDdlData, setWarehouseDdlData] = useState<any[]>([]);
   const [salesType, setSalesType] = useState('1');
   const [unit, setUnit] = useState<string | null>(null);
@@ -1041,9 +1041,32 @@ const TilesBusinessSales = () => {
       quotation_id: formData.quotation_id || undefined,
       invoice_workflow: INVOICE_WORKFLOW_TILES,
     };
-    // try{
+    sendUpdate(payload);
+  };
+
+  /**
+   * The update itself, apart from the validation so the shortage question can
+   * send the same edit again with allow_negative, as the save does.
+   */
+  const sendUpdate = (payload: any, allowNegative = false) => {
+    const finalPayload = allowNegative ? { ...payload, allow_negative: true } : payload;
+
     dispatch(
-      electronicsSalesUpdate(payload, (message, saved) => {
+      electronicsSalesUpdate(finalPayload, (message, saved, refused) => {
+        // Not enough stock: nothing saved. Hold the invoice on screen and put
+        // the question instead of clearing the form.
+        if (refused?.stock_shortage) {
+          setStockWarning({
+            rows: Array.isArray(refused?.shortage_rows) ? refused.shortage_rows : [],
+            shortages: Array.isArray(refused?.shortages) ? refused.shortages : [],
+            message: refused?.message || 'Not enough stock.',
+            blocked: Boolean(refused?.stock_blocked),
+            payload,
+            isUpdate: true,
+          });
+          return;
+        }
+
         if (message) {
           toast.info(message);
         }
@@ -1055,14 +1078,14 @@ const TilesBusinessSales = () => {
           setSearch(saved.vr_no);
           setFormData((prevState: any) => ({ ...prevState, searchInvoice: saved.vr_no }));
         }
+
+        setTimeout(() => {
+          resetProducts();
+          setUpdateButtonLoading(false);
+          setIsUpdateButton(false);
+        }, 2000);
       }),
     );
-    setTimeout(() => {
-      resetProducts();
-      setUpdateButtonLoading(false);
-      setIsUpdateButton(false);
-    }, 2000);
-
 
     setIsUpdating(false);
   };
@@ -1451,11 +1474,11 @@ const TilesBusinessSales = () => {
               formData.invoice_deducts_stock === '0') && (
               <div className="mt-2">
                 <FormToggleField
-                  label="Deduct stock on delivery"
+                  label={t('delivery.toggle.label')}
                   description={
                     formData.delivery_locked
-                      ? 'A delivery has already gone out for this invoice, so its stock mode is fixed.'
-                      : 'On: the stock leaves the godown when the delivery is posted. Off: this invoice takes the stock now, as it always has.'
+                      ? t('delivery.toggle.locked')
+                      : t('delivery.toggle.description')
                   }
                   checked={formData.invoice_deducts_stock === '0'}
                   disabled={formData.delivery_locked}
@@ -1744,9 +1767,7 @@ const TilesBusinessSales = () => {
                     <Button
                       onClick={() => {
                         if (formData.delivery_locked) {
-                          toast.info(
-                            'This invoice has a delivery; a delivered line cannot be removed. Post a sales return instead.',
-                          );
+                          toast.info(t('delivery.toggle.lineLocked'));
                           return;
                         }
                         handleDelete(row.id);
@@ -1828,7 +1849,8 @@ const TilesBusinessSales = () => {
         onContinue={() => {
           const pending = stockWarning;
           setStockWarning(null);
-          if (pending) sendInvoice(pending.payload, true);
+          if (pending?.isUpdate) sendUpdate(pending.payload, true);
+          else if (pending) sendInvoice(pending.payload, true);
         }}
       />
 

@@ -1,11 +1,14 @@
 import { FiAlertCircle, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../utils-functions/thousandSeparator';
+import { useTranslation } from 'react-i18next';
 
 export type StockShortageRow = {
   name: string;
   available: number;
   requested: number;
+  /** Already sold on undelivered invoices, and taken off `available`. */
+  committed?: number;
 };
 
 export type StockShortage = {
@@ -53,6 +56,8 @@ const StockShortageModal = ({
   onCancel,
   onContinue,
 }: Props) => {
+  const { t } = useTranslation('common');
+
   if (!warning) return null;
 
   const hasRows = warning.rows?.length > 0;
@@ -88,6 +93,9 @@ const StockShortageModal = ({
                     <span className="font-semibold text-danger">
                       Available {thousandSeparator(Number(row.available))}
                     </span>
+                    {Number(row.committed) > 0
+                      ? ` (${t('stockCommitted.row', { qty: thousandSeparator(Number(row.committed)) })})`
+                      : ''}
                     {', '}
                     <span className="font-semibold text-warning">
                       Requested {thousandSeparator(Number(row.requested))}

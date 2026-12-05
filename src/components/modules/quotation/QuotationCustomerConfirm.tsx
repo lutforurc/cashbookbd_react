@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiUserPlus, FiX } from 'react-icons/fi';
-import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
+import { FiCheck, FiClock, FiUserPlus, FiX } from 'react-icons/fi';
 import { SURFACE } from '../../../theme/surfaceStyles';
-import { Button } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
 import httpService from '../../services/httpService';
 import {
   API_QUOTATION_CUSTOMER_MATCH_URL,
@@ -96,9 +95,7 @@ const QuotationCustomerConfirm = ({ isOpen, quotation, onPick, onAddNew, onClose
           <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
             {t('quotationConvert.confirmTitle')}
           </h3>
-          <Button type="button" onClick={onClose} className={`${ICON_BUTTON_QUIET} rounded-sm`}>
-            <FiX className="text-lg" />
-          </Button>
+          <IconButton icon={<FiX className="text-lg" />} title={t('quotationConvert.later')} onClick={onClose} />
         </div>
 
         <div className="p-4 text-sm">
@@ -142,27 +139,21 @@ const QuotationCustomerConfirm = ({ isOpen, quotation, onPick, onAddNew, onClose
                     {[row.mobile, row.address].filter(Boolean).join(' · ')}
                   </div>
                 </div>
-                <Button
-                  type="button"
-                  variant="default"
+                <ButtonLoading
+                  size="sm"
                   onClick={() => onPick({ id: String(row.id), name: row.name })}
-                  className="shrink-0 rounded-sm px-3 py-1 text-sm"
-                >
-                  {t('quotationConvert.select')}
-                </Button>
+                  label={t('quotationConvert.select')}
+                  icon={<FiCheck className="text-sm" />}
+                  className="shrink-0"
+                />
               </div>
             ))}
           </div>
         </div>
 
         <div className="flex flex-col gap-2 border-t border-[rgb(var(--c-border))] px-4 py-3 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={onClose} className="rounded-sm px-4 py-2 text-sm">
-            {t('quotationConvert.later')}
-          </Button>
-          <Button type="button" variant="default" onClick={onAddNew} className="rounded-sm px-4 py-2 text-sm">
-            <FiUserPlus className="mr-2 inline text-lg" />
-            {t('quotationConvert.addCustomer')}
-          </Button>
+          <ButtonLoading variant="outline" onClick={onClose} label={t('quotationConvert.later')} icon={<FiClock className="text-lg" />} />
+          <ButtonLoading onClick={onAddNew} label={t('quotationConvert.addCustomer')} icon={<FiUserPlus className="text-lg" />} />
         </div>
       </div>
     </div>

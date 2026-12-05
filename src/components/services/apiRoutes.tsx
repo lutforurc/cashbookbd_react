@@ -757,10 +757,14 @@ export const API_ELECTRONICS_SALES_INVOICE_PRINT_URL = `${API_BASE_URL}/electron
 export const API_DELIVERY_PENDING_URL = `${API_BASE_URL}/delivery/pending`;
 export const API_DELIVERY_STORE_URL = `${API_BASE_URL}/delivery/store`;
 export const API_DELIVERY_EDIT_URL = `${API_BASE_URL}/delivery/edit`;
+export const API_DELIVERY_UPDATE_URL = `${API_BASE_URL}/delivery/update`;
 export const API_DELIVERY_CANCEL_URL = `${API_BASE_URL}/delivery/cancel`;
 export const API_DELIVERY_LIST_URL = `${API_BASE_URL}/delivery/list`;
 export const API_DELIVERY_REPORT_URL = `${API_BASE_URL}/delivery/report`;
 export const API_DELIVERY_PRINT_DATA_URL = `${API_BASE_URL}/delivery/print-data`;
+export const API_DELIVERY_CANCEL_REMAINING_URL = `${API_BASE_URL}/delivery/cancel-remaining`;
+export const API_DELIVERY_CANCEL_REMAINING_REVERSE_URL = `${API_BASE_URL}/delivery/cancel-remaining/reverse`;
+export const API_DELIVERY_CANCEL_REMAINING_PRINT_URL = `${API_BASE_URL}/delivery/cancel-remaining/print-data`;
 
 //
 export const API_CONSTRUCTION_DDL_LABOUR_URL = `${API_BASE_URL}/construction/ddl/labour-list`;

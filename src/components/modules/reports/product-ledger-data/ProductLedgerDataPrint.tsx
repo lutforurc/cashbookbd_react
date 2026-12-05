@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -11,6 +12,7 @@ export type ProductLedgerPrintRow = {
   invoice_no?: string;
   invoice?: string;
   vr_no?: string;
+  invoice_ref?: string | null;
   vr_date?: string;
   date?: string;
   trx_date?: string;
@@ -93,6 +95,7 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation('common');
     const safeRows = Array.isArray(rows) ? rows : [];
     const fs = Number.isFinite(fontSize) ? Number(fontSize) : 10;
 
@@ -139,6 +142,7 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
         rowType: 'detail',
         sl: row.sl,
         invoice_no: getValue(row, ['invoice_no', 'invoice', 'vr_no', 'label'], '-'),
+        invoice_ref: row.invoice_ref ?? null,
         vr_date: getValue(row, ['vr_date', 'date', 'trx_date'], '-'),
         opening: '-',
         purchase: getValue(row, ['purchase', 'purchase_qty'], '-'),
@@ -230,6 +234,9 @@ const ProductLedgerDataPrint = React.forwardRef<HTMLDivElement, Props>(
                       </td>
                       <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1">
                         {row?.invoice_no || '-'}
+                        {row?.invoice_ref ? (
+                          <div style={{ fontSize: '0.85em' }} className="text-gray-600">{t('deliveryInvoiceRef', { no: row.invoice_ref })}</div>
+                        ) : null}
                       </td>
                       <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center">
                         {row?.vr_date || ''}

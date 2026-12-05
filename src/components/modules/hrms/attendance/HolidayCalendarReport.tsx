@@ -3,6 +3,8 @@ import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 
 import Loader from '../../../../common/Loader';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -41,9 +43,9 @@ const dayOptions = [
 ];
 
 const typeOptions = [
-  { id: '', name: 'All Types' },
-  { id: 'holiday', name: 'Holiday' },
-  { id: 'weekly', name: 'Weekly Holiday' },
+  { id: '', name: 'All Types', labelKey: 'attendanceReport.allTypes' },
+  { id: 'holiday', name: 'Holiday', labelKey: 'uiLabel.Holiday' },
+  { id: 'weekly', name: 'Weekly Holiday', labelKey: 'hrmHolidayCal.weeklyHoliday' },
 ];
 
 const dateToString = (date: Date | null) => {
@@ -61,9 +63,15 @@ const dateFromString = (value?: string | null) => {
   return new Date(year, month - 1, day);
 };
 
-const branchNameFromId = (branches: any[], branchId: any) => branches.find((branch) => String(branch.id) === String(branchId))?.name || 'All Branches';
-const dayName = (day: any) => dayOptions.find((option) => String(option.id) === String(day))?.name || '-';
-const dayShortName = (day: any) => dayName(day).slice(0, 3);
+const branchNameFromId = (branches: any[], branchId: any) => branches.find((branch) => String(branch.id) === String(branchId))?.name || i18n.t('uiLabel.All Branches');
+const dayName = (day: any) => {
+  const name = dayOptions.find((option) => String(option.id) === String(day))?.name;
+  return name ? i18n.t(`hrmHolidayCal.day${name}`) : '-';
+};
+const dayShortName = (day: any) => {
+  const name = dayOptions.find((option) => String(option.id) === String(day))?.name;
+  return name ? i18n.t(`hrmHolidayCal.short${name}`) : '-';
+};
 
 const cardTone = (label: string) => {
   const map: Record<string, { bar: string; value: string; dot: string }> = {
@@ -78,6 +86,7 @@ const cardTone = (label: string) => {
 
 const HolidayCalendarReport = ({ user }: any) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const branches = branchDdlData?.protectedData?.data || [];
@@ -105,7 +114,7 @@ const HolidayCalendarReport = ({ user }: any) => {
   const trailingSlots = (7 - (calendarSlots.length % 7)) % 7;
   const calendarDays = [...calendarSlots, ...Array.from({ length: trailingSlots }, () => null)];
 
-  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name }));
+  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name: t(`uiLabel.${name}`) }));
   const yearOptions = Array.from({ length: 5 }, (_, index) => {
     const optionYear = now.getFullYear() - index;
     return { id: String(optionYear), name: String(optionYear) };
@@ -177,7 +186,7 @@ const HolidayCalendarReport = ({ user }: any) => {
         day_of_week: 5,
         branch_id: filters.branch_id,
         branch_name: branchNameFromId(branches, filters.branch_id),
-        remarks: 'Default weekly holiday',
+        remarks: t('hrmHolidayCal.defaultWeekly'),
       }];
 
     const weeklyRows = weeklyPolicies
@@ -194,7 +203,7 @@ const HolidayCalendarReport = ({ user }: any) => {
             rows.push({
               id: `weekly-${weekly.id || weekly.day_of_week}-${dateKey}-${weekly.branch_id || 'all'}`,
               calendar_date: dateKey,
-              title: `${dayName(weekly.day_of_week)} Weekly Holiday`,
+              title: t('hrmHolidayCal.dayWeeklyHoliday', { day: dayName(weekly.day_of_week) }),
               type: 'Weekly Holiday',
               sub_type: dayName(weekly.day_of_week),
               branch_name: weekly.branch_name || branchNameFromId(branches, weekly.branch_id),
@@ -216,7 +225,7 @@ const HolidayCalendarReport = ({ user }: any) => {
         return true;
       })
       .sort((a: any, b: any) => String(a.calendar_date || '').localeCompare(String(b.calendar_date || '')) || String(a.type || '').localeCompare(String(b.type || '')));
-  }, [branches, filters.branch_id, filters.type, holidays, monthEnd, monthStart, weeklyHolidays]);
+  }, [branches, filters.branch_id, filters.type, holidays, monthEnd, monthStart, weeklyHolidays, t]);
 
   const eventsByDate = useMemo(() => {
     const map = new Map<string, any[]>();
@@ -228,38 +237,38 @@ const HolidayCalendarReport = ({ user }: any) => {
   }, [calendarRows]);
 
   const cards = [
-    { label: 'Total Days', value: calendarRows.length },
-    { label: 'Holiday', value: calendarRows.filter((row: any) => row.type === 'Holiday').length },
-    { label: 'Weekly Holiday', value: calendarRows.filter((row: any) => row.type === 'Weekly Holiday').length },
-    { label: 'Paid', value: calendarRows.filter((row: any) => row.paid === 'Yes').length },
-    { label: 'Optional', value: calendarRows.filter((row: any) => row.optional === 'Yes').length },
+    { label: 'Total Days', text: t('hrmHolidayCal.totalDays'), value: calendarRows.length },
+    { label: 'Holiday', text: t('uiLabel.Holiday'), value: calendarRows.filter((row: any) => row.type === 'Holiday').length },
+    { label: 'Weekly Holiday', text: t('hrmHolidayCal.weeklyHoliday'), value: calendarRows.filter((row: any) => row.type === 'Weekly Holiday').length },
+    { label: 'Paid', text: t('uiLabel.Paid'), value: calendarRows.filter((row: any) => row.paid === 'Yes').length },
+    { label: 'Optional', text: t('uiLabel.Optional'), value: calendarRows.filter((row: any) => row.optional === 'Yes').length },
   ];
 
   return (
     <div>
-      <HelmetTitle title="Holiday Calendar Report" />
+      <HelmetTitle title={t('hrmHolidayCal.title')} />
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
-        <DropdownCommon id="month" name="month" label="Month" value={filters.month} data={monthOptions} onChange={handleChange} className="" />
-        <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="" />
+        <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="" />
+        <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="" />
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch/Project</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch/Project')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
- branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+ branchDdl={[{ id: '', name: t('uiLabel.All Branches') }, ...branches]}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
  className="w-full font-medium text-sm p-1.5"
           />
         </div>
-        <DropdownCommon id="type" name="type" label="Type" value={filters.type} data={typeOptions} onChange={handleChange} className="" />
+        <DropdownCommon id="type" name="type" label={t('uiLabel.Type')} value={filters.type} data={typeOptions.map((o) => ({ ...o, name: t(o.labelKey) }))} onChange={handleChange} className="" />
         <div className="flex items-end">
           <Button type="button" onClick={() => loadReport()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
-            Load
+            {t('uiLabel.Load')}
           </Button>
         </div>
       </div>
@@ -273,7 +282,7 @@ const HolidayCalendarReport = ({ user }: any) => {
               <span className={`absolute inset-y-0 left-0 w-1 ${tone.bar}`} />
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
                 <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
-                {card.label}
+                {card.text}
               </div>
               <div className={`mt-1 text-xl font-bold ${tone.value}`}>{card.value}</div>
             </div>
@@ -285,7 +294,7 @@ const HolidayCalendarReport = ({ user }: any) => {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-3 py-3">
           <div>
             <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-              {monthNames[monthIndex]} {year}
+              {t(`uiLabel.${monthNames[monthIndex]}`)} {year}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-300">
               {branchNameFromId(branches, filters.branch_id)}
@@ -294,15 +303,15 @@ const HolidayCalendarReport = ({ user }: any) => {
           <div className="flex flex-wrap gap-3 text-sm font-medium">
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
               <span className="h-4 w-4 rounded border-2 border-emerald-400 bg-emerald-100" />
-              Holiday
+              {t('uiLabel.Holiday')}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
               <span className="h-4 w-4 rounded border-2 border-blue-400 bg-blue-100" />
-              Weekly
+              {t('uiLabel.Weekly')}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-3 py-1 text-slate-700 dark:border-slate-600 dark:text-slate-200">
               <span className="h-4 w-4 rounded border-2 border-amber-400 bg-amber-100" />
-              Optional
+              {t('uiLabel.Optional')}
             </span>
           </div>
         </div>
@@ -373,7 +382,7 @@ const HolidayCalendarReport = ({ user }: any) => {
                       ))}
                       {events.length > 3 && (
                         <div className="text-[11px] font-medium text-slate-500 dark:text-slate-300">
-                          +{events.length - 3} more
+                          {t('hrmHolidayCal.more', { count: events.length - 3 })}
                         </div>
                       )}
                     </div>

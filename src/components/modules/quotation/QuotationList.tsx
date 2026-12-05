@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FiPlus, FiSearch } from 'react-icons/fi';
+import { FiPlus, FiRotateCcw, FiSearch } from 'react-icons/fi';
 import dayjs from 'dayjs';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -45,6 +45,16 @@ const QuotationList = () => {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<{ rows: any[]; lastPage: number; total: number }>({ rows: [], lastPage: 1, total: 0 });
   const [loading, setLoading] = useState(false);
+  const [resetTick, setResetTick] = useState(0);
+
+  // Reset clears every filter; the effect below reloads once the cleared values are in state.
+  const reset = () => {
+    setFrom(null);
+    setTo(null);
+    setCustomer(null);
+    setSearch('');
+    setResetTick((n) => n + 1);
+  };
 
   const load = async (nextPage = page, status = tab) => {
     setLoading(true);
@@ -79,7 +89,7 @@ const QuotationList = () => {
   useEffect(() => {
     void load(1, tab);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }, [tab, resetTick]);
 
   const th = 'px-3 py-2 font-medium whitespace-nowrap';
   const td = 'px-3 py-2 align-top text-[rgb(var(--c-text))]';
@@ -131,11 +141,6 @@ const QuotationList = () => {
             value={customer}
             onSelect={(option: any) => setCustomer(option?.value ? { value: option.value, label: option.label } : null)}
           />
-          {customer ? (
-            <button type="button" className="mt-0.5 text-xs underline" onClick={() => setCustomer(null)}>
-              {t('quotation.clearCustomer')}
-            </button>
-          ) : null}
         </div>
         <div className="w-full md:w-60">
           <InputElement
@@ -166,6 +171,13 @@ const QuotationList = () => {
             icon={<FiPlus className="text-lg" />}
           />
         )}
+        <ButtonLoading
+          onClick={reset}
+          buttonLoading={false}
+          label={t('quotation.reset')}
+          className="whitespace-nowrap text-center mr-0"
+          icon={<FiRotateCcw className="text-lg" />}
+        />
       </div>
 
       <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
@@ -209,7 +221,7 @@ const QuotationList = () => {
                 </td>
                 <td className={td}>{row.invoiced ? t('quotation.invoicedYes') : '-'}</td>
                 <td className={td}>
-                  <QuotationActions row={row} onChanged={() => void load(page)} />
+                  <QuotationActions row={row} compact onChanged={() => void load(page)} />
                 </td>
               </tr>
             ))}

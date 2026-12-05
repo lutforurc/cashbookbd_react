@@ -7,8 +7,8 @@ import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
-import { Select } from '../../../utils/fields/FormControls';
-import { FIELD_SELECT } from '../../../../theme/fieldStyles';
+import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
+import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -114,7 +114,8 @@ export default function QuotationRegister() {
       ]]
     : [];
 
-  const label = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
+  // The same label the date pickers and the status dropdown draw.
+  const label = `${FIELD_LABEL} block text-sm`;
 
   return (
     <div>
@@ -122,21 +123,23 @@ export default function QuotationRegister() {
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div>
-          <label className={label}>{t('quotationReport.from')}</label>
-          <InputDatePicker className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
+          <InputDatePicker label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
         </div>
         <div>
-          <label className={label}>{t('quotationReport.to')}</label>
-          <InputDatePicker className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
+          <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
         </div>
-        <div>
-          <label className={label}>{t('quotationReport.col.status')}</label>
-          <Select className={`${FIELD_SELECT} block p-2 text-sm`} value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">{t('quotationReport.allStatus')}</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>{t(`quotationReport.status.${s}`)}</option>
-            ))}
-          </Select>
+        <div className="w-44">
+          <DropdownCommon
+            id="quotationRegisterStatus"
+            name="status"
+            label={t('quotationReport.col.status')}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            data={[
+              { id: '', name: t('quotationReport.allStatus') },
+              ...STATUSES.map((s) => ({ id: s, name: t(`quotationReport.status.${s}`) })),
+            ]}
+          />
         </div>
         <div className="min-w-[240px] flex-1">
           <label className={label}>{t('quotationReport.col.customer')}</label>

@@ -13,7 +13,7 @@ import {
 } from '../../services/apiRoutes';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
-import { Button } from '../../../pages/UiElements/CustomButtons';
+import { Button, IconButton, type IconButtonTone } from '../../../pages/UiElements/CustomButtons';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import QuotationPrintButton from './QuotationPrintButton';
 
@@ -68,6 +68,14 @@ export const quotationTotals = (lines: QuotationLine[], headerDiscount: number |
   return { subtotal, vat, discount, total: subtotal + vat - discount };
 };
 
+/** A percent of the subtotal, rounded to 2 decimals as the server rounds it. */
+export const percentOf = (base: number, percent: number | string) =>
+  Math.round(Number((base * (Number(percent) || 0)).toPrecision(12))) / 100;
+
+/** "VAT (5%)" when the quotation's VAT/discount was typed as a percent; the label alone when Fixed. */
+export const withPercent = (label: string, percent: any) =>
+  percent === null || percent === undefined || percent === '' ? label : `${label} (${Number(percent)}%)`;
+
 export const money = (value: any) =>
   (Number(value) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -91,6 +99,9 @@ export const quotationNo = (row: any) =>
 /** Editable statuses: Draft, Sent, Accepted. */
 export const isEditable = (status: any) => [1, 2, 3].includes(Number(status));
 
+/** A small bordered chip around a row's IconButton -- the list's row actions and the form's line buttons. */
+export const ROW_ICON_CHIP = 'h-8 w-8 rounded-md border border-[rgb(var(--c-border))] hover:bg-black/5 dark:hover:bg-white/10';
+
 type ConfirmKind = 'revise' | 'reject' | 'expiredInvoice' | null;
 
 /**
@@ -101,10 +112,13 @@ export const QuotationActions = ({
   row,
   onChanged,
   showView = true,
+  compact = false,
 }: {
   row: any;
   onChanged: (next?: any) => void;
   showView?: boolean;
+  /** Icons only (names on hover), for the list's one-line rows. */
+  compact?: boolean;
 }) => {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
@@ -150,7 +164,10 @@ export const QuotationActions = ({
   const toInvoice = () => navigate(`${routes.inv_sales}?quotation=${id}`);
 
   const icon = 'h-4 w-4';
-  const btn = 'inline-flex items-center gap-1 px-2';
+  const btn = 'inline-flex items-center gap-1 px-2 whitespace-nowrap';
+  // In the list every action but Create Invoice is a tinted icon with its name
+  // on hover, so a row stays one line; the View page keeps the words.
+  const chip = ROW_ICON_CHIP;
   const act = (
     show: boolean,
     key: string,
@@ -158,34 +175,48 @@ export const QuotationActions = ({
     node: ReactElement,
     onClick: () => void,
     variant?: 'primary' | 'danger' | 'success',
-  ) =>
-    show ? (
+    tone: IconButtonTone = 'default',
+  ) => {
+    if (!show) return null;
+    if (compact && variant !== 'primary') {
+      return <IconButton key={key} icon={node} title={label} tone={tone} disabled={busy} onClick={onClick} className={chip} />;
+    }
+    if (compact) {
+      // The main action stays filled blue so it still stands out among the icons.
+      return (
+        <Button key={key} type="button" variant={variant} disabled={busy} onClick={onClick} title={label} className="inline-flex h-8 w-8 items-center justify-center rounded-md p-0">
+          {node}
+        </Button>
+      );
+    }
+    return (
       <Button key={key} type="button" variant={variant} disabled={busy} onClick={onClick} className={btn} title={label}>
         {node}
         <span className="text-xs">{label}</span>
       </Button>
-    ) : null;
+    );
+  };
 
   return (
-    <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+    <div className={`flex items-center gap-1 ${compact ? 'flex-nowrap' : 'flex-wrap'}`} onClick={(e) => e.stopPropagation()}>
       {act(showView && can('quotation.view'), 'view', t('quotation.actions.view'), <FiEye className={icon} />, () =>
-        navigate(routes.quotation_view.replace(':id', String(id))),
+        navigate(routes.quotation_view.replace(':id', String(id))), undefined, 'primary',
       )}
       {act(isEditable(status) && can('quotation.edit'), 'edit', t('quotation.actions.edit'), <FiEdit2 className={icon} />, () =>
-        navigate(routes.quotation_edit.replace(':id', String(id))),
+        navigate(routes.quotation_edit.replace(':id', String(id))), undefined, 'warning',
       )}
       {act([1, 2, 3, 4].includes(status) && can('quotation.edit'), 'revise', t('quotation.actions.revise'), <FiRefreshCw className={icon} />, () =>
-        setConfirm('revise'),
+        setConfirm('revise'), undefined, 'primary',
       )}
       {act(can('quotation.create'), 'copy', t('quotation.actions.copy'), <FiCopy className={icon} />, copy)}
-      {act(status === 1 && can('quotation.edit'), 'sent', t('quotation.actions.markSent'), <FiSend className={icon} />, () => setStatus(2))}
+      {act(status === 1 && can('quotation.edit'), 'sent', t('quotation.actions.markSent'), <FiSend className={icon} />, () => setStatus(2), undefined, 'primary')}
       {act([1, 2, 4].includes(status) && can('quotation.edit'), 'accepted', t('quotation.actions.markAccepted'), <FiCheck className={icon} />, () =>
-        setStatus(3),
+        setStatus(3), undefined, 'success',
       )}
       {act([1, 2, 3].includes(status) && can('quotation.edit'), 'rejected', t('quotation.actions.markRejected'), <FiX className={icon} />, () =>
-        setConfirm('reject'),
+        setConfirm('reject'), undefined, 'danger',
       )}
-      {can('quotation.view') ? <QuotationPrintButton id={id} /> : null}
+      {can('quotation.view') ? <QuotationPrintButton id={id} className={compact ? chip : undefined} /> : null}
       {act(
         [1, 2, 3, 7].includes(status) && can('quotation.convert'),
         'invoice',

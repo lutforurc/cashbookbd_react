@@ -7,6 +7,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 import { electronicsSalesPrint } from '../invoices/sales/electronicsSalesSlice';
 import httpService from '../../services/httpService';
@@ -14,6 +15,10 @@ import {
   API_PRODUCT_IN_DETAILS_URL,
   API_PRODUCT_OUT_DETAILS_URL,
   API_PRODUCTION_VOUCHER_TYPES_URL,
+  API_VOUCHER_TYPE_URL,
+  API_DELIVERY_LIST_URL,
+  API_DELIVERY_PRINT_DATA_URL,
+  API_DELIVERY_CANCEL_REMAINING_PRINT_URL,
 } from '../../services/apiRoutes';
 
 /**
@@ -39,6 +44,30 @@ const productionVoucherKind = async (prefix: string): Promise<string | undefined
   return productionTypeIds[prefix];
 };
 
+/**
+ * Which voucher type NAME a number prefix is -- for the Delivery and the
+ * Credit Note vouchers.
+ *
+ * ⚠️ SAME REASON AS THE PRODUCTION TYPES ABOVE. The "Delivery" and "Credit
+ * Note" acc_vr_type rows are created by name by the patch command, so their ids
+ * differ per database (Delivery 24 and Credit Note 31 on one). The voucher-type
+ * list is read once per session and the prefix answered by name.
+ */
+let voucherTypeNames: Record<string, string> | null = null;
+
+const voucherTypeName = async (prefix: string): Promise<string> => {
+  if (voucherTypeNames === null) {
+    const res = await httpService.post(API_VOUCHER_TYPE_URL, {});
+    const types = res?.data?.data?.data ?? res?.data?.data ?? [];
+    voucherTypeNames = Object.fromEntries(
+      (Array.isArray(types) ? types : [])
+        .filter((type: any) => type?.id != null)
+        .map((type: any) => [String(type.id), String(type?.name ?? '').trim().toLowerCase()]),
+    );
+  }
+  return voucherTypeNames[prefix] ?? '';
+};
+
 import ElectronicsSalesInvoicePrint from '../invoices/sales/ElectronicsSalesInvoicePrint';
 import PurchaseInvoicePrint from './print_items/PurchaseInvoicePrint';
 import CashPaymentPrint from './print_items/CashPaymentPrint';
@@ -48,6 +77,8 @@ import JournalVoucherPrint from './print_items/JournalVoucherPrint';
 import ItemPurchasePrint from './print_items/ItemPurchasePrint';
 import ProductInSlipPrint from '../product-in/ProductInSlipPrint';
 import ProductOutSlipPrint from '../product-out/ProductOutSlipPrint';
+import DeliveryPrint from '../delivery/DeliveryPrint';
+import CreditNotePrint from '../delivery/CreditNotePrint';
 
 type Props = {
   rowsPerPage: number;
@@ -123,6 +154,7 @@ const buildPrintPayload = (mtmId: any, row: any): PrintPayload => {
 export const VoucherPrintRegistry = forwardRef(
   ({ rowsPerPage, fontSize }: Props, ref: any) => {
     const dispatch = useDispatch();
+    const { t } = useTranslation('common');
 
     /* ================= STORE DATA ================= */
     const voucherData = useSelector(
@@ -206,6 +238,83 @@ export const VoucherPrintRegistry = forwardRef(
         setTimeout(printActive, 300);
       } catch (error: any) {
         toast.error(error?.response?.data?.message || 'Failed to load the voucher');
+      }
+    };
+
+    /* ================= THE DELIVERY CHALLAN ================= */
+    /**
+     * A delivery prints its own challan (DeliveryPrint). A ledger row carries
+     * the voucher's own id, and print-data finds the delivery by it directly,
+     * however old. A row without a usable id falls back to looking the number
+     * up in the delivery list (narrowed to the row's date when it has one).
+     */
+    const deliveryRef = useRef<HTMLDivElement | null>(null);
+    const [deliverySlip, setDeliverySlip] = useState<any>(null);
+
+    const findDeliveryHash = async (row: any) => {
+      const dateText = String(row?.vr_date ?? row?.trx_date ?? row?.date ?? '');
+      const day = /^\d{4}-\d{2}-\d{2}/.test(dateText) ? dateText.slice(0, 10) : '';
+      const listRes = await httpService.post(API_DELIVERY_LIST_URL, day ? { from: day, to: day } : {});
+      const rows = listRes?.data?.data?.data;
+      const match = (Array.isArray(rows) ? rows : []).find(
+        (delivery: any) => String(delivery?.main_transaction?.vr_no ?? '') === String(row?.vr_no ?? ''),
+      );
+      return match?.id_hashed || null;
+    };
+
+    const printDeliverySlip = async (row: any, mtmId: any) => {
+      try {
+        let payload: any = isValidMtmId(mtmId) ? { main_trx_id: Number(mtmId) } : null;
+        if (!payload) {
+          const hash = await findDeliveryHash(row);
+          if (!hash) {
+            toast.error(t('delivery.registry.notFound'));
+            return;
+          }
+          payload = { id: hash };
+        }
+
+        const res = await httpService.post(API_DELIVERY_PRINT_DATA_URL, payload);
+        const data = res?.data?.data?.data;
+        if (!data) {
+          toast.error(res?.data?.message || t('delivery.printNotFound'));
+          return;
+        }
+
+        setDeliverySlip(data);
+        activeRef.current = deliveryRef;
+        setTimeout(printActive, 300);
+      } catch (error: any) {
+        toast.error(error?.response?.data?.message || t('delivery.printLoadFailed'));
+      }
+    };
+
+    /* ================= THE CREDIT NOTE ================= */
+    /**
+     * A Credit Note (Cancel Undelivered Quantity) prints its own paper. Its
+     * print-data is found by the voucher's own id -- every ledger row that
+     * shows the number carries it.
+     */
+    const creditNoteRef = useRef<HTMLDivElement | null>(null);
+    const [creditNote, setCreditNote] = useState<any>(null);
+
+    const printCreditNote = async (mtmId: any) => {
+      if (!isValidMtmId(mtmId)) {
+        toast.error(t('delivery.cancelRemaining.printNotFound'));
+        return;
+      }
+      try {
+        const res = await httpService.post(API_DELIVERY_CANCEL_REMAINING_PRINT_URL, { main_trx_id: Number(mtmId) });
+        const data = res?.data?.data?.data;
+        if (!data) {
+          toast.error(res?.data?.message || t('delivery.cancelRemaining.printNotFound'));
+          return;
+        }
+        setCreditNote(data);
+        activeRef.current = creditNoteRef;
+        setTimeout(printActive, 300);
+      } catch (error: any) {
+        toast.error(error?.response?.data?.message || t('delivery.cancelRemaining.printNotFound'));
       }
     };
 
@@ -413,9 +522,19 @@ export const VoucherPrintRegistry = forwardRef(
            * Production batch has no paper; its sheet is Batch Costing.
            */
           default:
-            productionVoucherKind(voucherType)
-              .then((kind) => {
-                if (kind === 'production_sales') {
+            Promise.all([
+              productionVoucherKind(voucherType).catch(() => undefined),
+              voucherTypeName(voucherType).catch(() => ''),
+            ])
+              .then(([kind, typeName]) => {
+                if (typeName === 'credit note') {
+                  // The Credit Note voucher: per-database id, matched by name.
+                  printCreditNote(mtmId);
+                } else if (typeName === 'delivery') {
+                  // The Delivery voucher: its id is per database, so it is
+                  // matched by name here rather than as a case above.
+                  printDeliverySlip(row, mtmId);
+                } else if (kind === 'production_sales') {
                   printAs(salesRef);
                 } else if (kind === 'production_sales_return') {
                   printAs(salesReturnRef);
@@ -496,6 +615,12 @@ export const VoucherPrintRegistry = forwardRef(
             they fetch nothing and cost nothing the rest of the time. */}
         {stockSlip?.kind === 'in' && <ProductInSlipPrint ref={inSlipRef} data={stockSlip.data} />}
         {stockSlip?.kind === 'out' && <ProductOutSlipPrint ref={outSlipRef} data={stockSlip.data} />}
+
+        {/* THE DELIVERY CHALLAN -- mounted only once one has been asked for. */}
+        {deliverySlip && <DeliveryPrint ref={deliveryRef} data={deliverySlip} />}
+
+        {/* THE CREDIT NOTE -- mounted only once one has been asked for. */}
+        {creditNote && <CreditNotePrint ref={creditNoteRef} data={creditNote} />}
       </div>
     );
   }

@@ -62,7 +62,6 @@ export default function ConversionSummary() {
     { key: 'amount', header: t('quotationReport.col.total'), headerClass: right, cellClass: right, render: (r: any) => money(r.amount) },
   ];
 
-  const label = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
 
   return (
     <div>
@@ -70,12 +69,10 @@ export default function ConversionSummary() {
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div>
-          <label className={label}>{t('quotationReport.from')}</label>
-          <InputDatePicker className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
+          <InputDatePicker label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
         </div>
         <div>
-          <label className={label}>{t('quotationReport.to')}</label>
-          <InputDatePicker className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
+          <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
       </div>

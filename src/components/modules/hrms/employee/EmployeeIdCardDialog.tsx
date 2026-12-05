@@ -67,7 +67,17 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
       .catch(() => setSettings(null));
   }, [open]);
 
-  const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: 'ID Cards' });
+  // Escape closes the dialog, as the X does.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('hrmIdCardDlg.printTitle') });
 
   // Print once the fetched rows are on the page and their pictures are in.
   useEffect(() => {
@@ -110,7 +120,7 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
 
   const missingSetup = settings && (!settings.signature_path || !(lang === 'bn' ? settings.rules_bn : settings.rules_en));
   const layouts: [CardLayout, string, string][] = [
-    ['duplex', t('idCard.layoutDuplex'), t('idCard.layoutDuplexHint')],
+    ['duplex', t('idCard.layoutDuplex'), t('hrmIdCardDlg.layoutDuplexHint')],
     ['side', t('idCard.layoutSide'), t('idCard.layoutSideHint')],
     ['pvc', t('idCard.layoutPvc'), t('idCard.layoutPvcHint')],
   ];
@@ -178,7 +188,7 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
             />
           </div>
 
-          {missingSetup ? <p className="text-xs text-amber-600">{t('idCard.setupHint')}</p> : null}
+          {missingSetup ? <p className="text-xs text-amber-600">{t('hrmIdCardDlg.setupHint')}</p> : null}
         </div>
 
         <div className="mt-5 flex justify-end gap-2">

@@ -221,7 +221,7 @@ export const REPORT_SALES_TABS: RouteTab[] = [
   { label: 'Purchase Return', path: routes.purchase_return_ledger, permission: 'purchase.return.ledger' },
   { label: 'Sales Return', path: routes.sales_return_ledger, permission: 'sales.return.ledger' },
   { label: 'Customer Sales', path: routes.report_customer_sales, permission: 'customer.sales.report' },
-  { label: 'Delivery Report', path: routes.report_delivery, permission: 'delivery.report.view' },
+  { label: 'Delivery Report', path: routes.report_delivery, permission: 'delivery.report.view', deliveryStock: true },
   { label: 'Referer', path: routes.report_referrer, permission: 'sales.referrer' },
 ];
 
