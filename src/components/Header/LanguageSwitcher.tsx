@@ -18,7 +18,9 @@ const LanguageSwitcher = () => {
     <div
       role="group"
       aria-label={t('language.label')}
-      className="inline-flex items-center rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-0.5"
+      // Modern: the header is the same navy as the primary colour, so the lit
+      // pill is white with navy ink on a frosted track (owner, 7 Dec 2026).
+      className="inline-flex items-center rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-0.5 modern:border-white/30 modern:bg-white/15 modern:backdrop-blur-sm"
     >
       {options.map((option) => {
         const active = option.code === code;
@@ -32,8 +34,8 @@ const LanguageSwitcher = () => {
             onClick={() => setLanguage(option.choice)}
             className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
               active
-                ? 'bg-[rgb(var(--c-primary))] text-white'
-                : 'text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-text))]'
+                ? 'bg-[rgb(var(--c-primary))] text-white modern:bg-white modern:text-[rgb(var(--c-header))] modern:shadow-sm'
+                : 'text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-text))] modern:text-white/75 modern:hover:text-white'
             }`}
           >
             {option.label}
