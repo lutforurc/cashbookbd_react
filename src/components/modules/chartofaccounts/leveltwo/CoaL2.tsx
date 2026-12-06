@@ -4,7 +4,8 @@ import { FiBook, FiEdit2, FiSearch, FiTrash2, FiPlus } from 'react-icons/fi';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
 import { getCoal2 } from './coal2Sliders';
@@ -125,20 +126,15 @@ const CoaL2 = () => {
         },
         {
             key: 'action',
-            header: 'Action', 
+            header: 'Action',
+            width: '140px',
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => (
-                <div className="flex justify-center items-center">
-                    <Button onClick={() => { }} className="text-blue-500">
-                        <FiBook className="cursor-pointer" />
-                    </Button>
-                    <Button onClick={() => { }} className="text-blue-500">
-                        <FiEdit2 className="cursor-pointer" />
-                    </Button>
-                    <Button onClick={() => { }} className="text-red-500">
-                        <FiTrash2 className="cursor-pointer" />
-                    </Button>
+                <div className="flex flex-nowrap items-center justify-center gap-2">
+                    <IconButton icon={<FiBook className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} onClick={() => { }} />
+                    <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} onClick={() => { }} />
+                    <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} onClick={() => { }} />
                 </div>
             ),
         },

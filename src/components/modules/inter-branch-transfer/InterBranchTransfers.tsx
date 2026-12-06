@@ -213,6 +213,7 @@ const InterBranchTransfers = ({ user }: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '170px',
       render: (row: any) => {
         const isPending = Number(row.status) === 1;
         const isReceived = Number(row.status) === 2;

@@ -1,12 +1,13 @@
 import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiCreditCard, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
+import { FiCreditCard, FiEdit2, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -91,10 +92,13 @@ const ResellerAdmin: React.FC = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '80px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (reseller: Reseller) => (
-        <Button type="button" className="text-primary hover:underline" onClick={() => editReseller(reseller)}>
-          Edit
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => editReseller(reseller)} />
+        </div>
       ),
     },
   ];
@@ -117,6 +121,9 @@ const ResellerAdmin: React.FC = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '110px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (company: any) => (
         <Button
           type="button"

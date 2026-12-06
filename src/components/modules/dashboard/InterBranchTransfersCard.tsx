@@ -201,6 +201,7 @@ const InterBranchTransfersCard = ({ branchId, tick = 0, href, canAct = true, row
     {
       key: 'action',
       header: '',
+      width: '150px',
       render: (row: any) => {
         const status = Number(row.status);
         const isIncoming = row.direction === 'incoming';

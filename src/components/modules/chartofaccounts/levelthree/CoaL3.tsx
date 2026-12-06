@@ -5,6 +5,7 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import Table from '../../../utils/others/Table';
 import Loader from '../../../../common/Loader';
 import { getCoal3 } from './coal3Sliders';
@@ -192,7 +193,8 @@ const CoaL3: React.FC = () => {
         },
         {
             key: 'action',
-            header: 'Action', 
+            header: 'Action',
+            width: '140px',
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => {
@@ -202,18 +204,20 @@ const CoaL3: React.FC = () => {
                 const isShared = Boolean(data?.is_global ?? !data?.company_id);
 
                 return (
-                    <div className="flex justify-center items-center gap-2">
+                    <div className="flex flex-nowrap items-center justify-center gap-2">
                         <IconButton
                             title="Ledger"
                             tone="primary"
-                            icon={<FiBook />}
+                            className={ROW_ICON_CHIP}
+                            icon={<FiBook className="h-4 w-4" />}
                             onClick={() => { }}
                         />
                         {!isShared ? (
                             <IconButton
                                 title="Edit"
-                                tone="primary"
-                                icon={<FiEdit2 />}
+                                tone="warning"
+                                className={ROW_ICON_CHIP}
+                                icon={<FiEdit2 className="h-4 w-4" />}
                                 onClick={() => navigate(`/coal3/edit-coal3/${data.id}`)}
                             />
                         ) : null}
@@ -221,7 +225,8 @@ const CoaL3: React.FC = () => {
                             <IconButton
                                 title="Delete"
                                 tone="danger"
-                                icon={<FiTrash2 />}
+                                className={ROW_ICON_CHIP}
+                                icon={<FiTrash2 className="h-4 w-4" />}
                                 onClick={() => { }}
                             />
                         ) : null}
