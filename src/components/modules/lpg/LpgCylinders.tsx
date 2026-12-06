@@ -70,7 +70,7 @@ const nameOf = (row: any) => row?.name ?? row?.title ?? '';
  * list does not hold is created. Prices change monthly, so they are edited here.
  */
 export default function LpgCylinders() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [reload, setReload] = useState(0);
   const { list, loading } = useLpgCylinderList(reload);
   const [brands, setBrands] = useState<any[]>([]);
@@ -241,6 +241,15 @@ export default function LpgCylinders() {
       (parseFloat(a.size_name) || 0) - (parseFloat(b.size_name) || 0),
   );
 
+  // One name per screen language: on a Bangla screen "বসুন্ধরা ১২ কেজি" splits into brand and size.
+  const bangla = String(i18n.language ?? '').startsWith('bn');
+  const shown = (r: any) => {
+    const bn = String(r.bangla_name ?? '').trim();
+    if (!bangla || !bn) return { brand: r.brand_name, size: r.size_name };
+    const m = bn.match(/^(.*?)\s*([০-৯0-9.]+\s*কেজি)$/);
+    return m && m[1] ? { brand: m[1], size: m[2] } : { brand: bn, size: r.size_name };
+  };
+
   const columns = [
     {
       key: 'sl',
@@ -251,14 +260,9 @@ export default function LpgCylinders() {
     {
       key: 'brand',
       header: t('lpg:col.brand'),
-      render: (r: any) => (
-        <div>
-          <div>{r.brand_name}</div>
-          {r.bangla_name ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.bangla_name}</div> : null}
-        </div>
-      ),
+      render: (r: any) => shown(r).brand,
     },
-    { key: 'size', header: t('lpg:col.size'), render: (r: any) => r.size_name },
+    { key: 'size', header: t('lpg:col.size'), render: (r: any) => shown(r).size },
     ...PRICES.map((k) => ({
       key: k,
       header: t(`lpg:col.${k}`),

@@ -1,5 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import Select, { type StylesConfig } from 'react-select';
+import i18n from 'i18next';
 import { API_BASE_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 import routes from '../../services/appRoutes';
@@ -76,9 +77,12 @@ export const lpgList = (data: any): any[] => (Array.isArray(data) ? data : Array
 
 export const cylName = (c?: Partial<LpgCylinder> | null) => (c ? `${c.brand_name ?? ''} ${c.size_name ?? ''}`.trim() : '');
 
-/** Picker label: "Bashundhara 12 Kg · বসুন্ধরা ১২ কেজি", so typing either language finds it. */
+/** One name, in the screen's language: the Bangla name on a Bangla screen (when set), else English. */
 export const withBangla = (name: string, c?: { bangla_name?: string | null } | null) =>
-  c?.bangla_name ? `${name} · ${c.bangla_name}` : name;
+  String(i18n.language ?? '').startsWith('bn') && c?.bangla_name ? c.bangla_name : name;
+
+/** Both names, so typing either language finds a cylinder whichever one is shown. */
+export const cylSearchText = (c: Partial<LpgCylinder>) => `${cylName(c)} ${c.bangla_name ?? ''}`;
 
 /** The branch's cylinders with full / empty stock and exchange rule, loaded once per form. */
 export const useLpgCylinders = (errorText: string) => {
@@ -109,7 +113,7 @@ export const cylOptionsOf = (cylinders: LpgCylinder[], t: (k: string, o?: any) =
   [...cylinders]
     .sort(byBrandThenSize)
     .filter((c) => (Number(c.status) !== 0 && (!gasOnly || Number(c.sells_gas) !== 0)) || String(c.id) === String(keep))
-    .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: withBangla(cylName(c), c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }) }));
+    .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: withBangla(cylName(c), c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }), search: cylSearchText(c) }));
 
 /**
  * The cylinder picker: DropdownCommon's props (data with a '' placeholder row,
@@ -131,14 +135,14 @@ export const CylinderSelect = ({
   value?: string;
   onChange?: (e: { target: { value: string } }) => void;
   onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
-  data: { id: string | number; name: string }[];
+  data: { id: string | number; name: string; search?: string }[];
 }) => {
   const [themeMode] = useLocalStorage('color-theme', 'light');
   const dark = themeMode === 'dark';
   const [menuOpen, setMenuOpen] = useState(false);
 
   const placeholder = data.find((d) => String(d.id) === '')?.name;
-  const options = data.filter((d) => String(d.id) !== '').map((d) => ({ value: String(d.id), label: d.name }));
+  const options = data.filter((d) => String(d.id) !== '').map((d) => ({ value: String(d.id), label: d.name, search: d.search ?? '' }));
   const selected = options.find((o) => o.value === String(value ?? '')) ?? null;
 
   const styles: StylesConfig<any> = {
@@ -178,7 +182,7 @@ export const CylinderSelect = ({
           else onKeyDown?.(e);
         }}
         filterOption={(option: any, input: string) => {
-          const text = String(option.label ?? '').toLowerCase();
+          const text = `${option.label ?? ''} ${option.data?.search ?? ''}`.toLowerCase();
           return input.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
         }}
         styles={withFieldHeight(styles)}
