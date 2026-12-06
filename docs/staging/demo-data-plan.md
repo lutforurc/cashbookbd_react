@@ -126,7 +126,7 @@
 - ইউজার তৈরি, ব্রাঞ্চ সেটিংস, Admin মেনু ও ডেমো লোড বোতাম দেখবে না।
 - সাবস্ক্রিপশন ও ইউজার-সংখ্যার সীমা ডেমো ব্রাঞ্চে বাধা দেবে না।
 - Chart of Accounts-এ CoA L1, L2, L3 দেখবে না (`coa.l1.`/`l2.`/`l3.` রোলে নেই); Accounts Head List ও Bank Opening থাকবে।
-- বাম মেনুতে নিজের ব্যবসার মেনু Transaction-এর ঠিক পরে (রেসিপির `businessMenus()`; ইউজারের `dashboard_preferences:sidebar` meta-তে লেখা হয়, প্রতিদিনের রিফ্রেশে আবার বসে)। General, Trading, Electronics-এ সাধারণ ক্রম।
+- বাম মেনুতে নিজের ব্যবসার মেনু Transaction-এর ঠিক পরে (রেসিপির `businessMenus()`; ইউজারের `dashboard_preferences:sidebar` meta-তে লেখা হয়, প্রতিদিনের রিফ্রেশে আবার বসে)। General, Trading, Electronics-এ সাধারণ ক্রম।
 
 ---
 
@@ -197,6 +197,7 @@
 | hrm | Nirman Garments Ltd. | demo.hrm@cashbookbd.com | ১১ জন কর্মচারী, ৩টি বিভাগ, গ্রেড ও বেতন কাঠামো, ১ মাসের হাজিরা, ওভারটাইম, লোন, বেতন শিট ও প্রদান |
 | construction | Nirmaan Builders & Contractors | demo.construction@cashbookbd.com | ২টি প্রজেক্ট, প্রজেক্টের ক্রয়, রিকুইজিশন থেকে Material Issue, লেবার সেটআপ, লেবার বিল ও পেমেন্ট, সাইট খরচ, প্রজেক্ট আয়, প্রজেক্ট খরচ |
 | resort | Lakeshore Eco Resort | demo.resort@cashbookbd.com | কটেজ ও ভিলা, কনফারেন্স হল, বুকিং, চেক-ইন/আউট, ফোলিওতে নৌকা/কায়াক টিকিট ও খাবার, কর্পোরেট বিল, নো-শো |
+| import | Bengal Auto Parts Importers | demo.import@cashbookbd.com | গাড়ির যন্ত্রাংশ আমদানি: ৭টি আমদানি ফাইল (চীন থেকে LC, থাইল্যান্ড থেকে TT), PI থেকে LC, শিপমেন্ট, পৌঁছানো, কাস্টমস ক্লিয়ারেন্স ও Post; আসল ভাড়া, শুল্ক, C&F বিল, VAT/AIT/AT; LC মার্জিন, মার্জিন সমন্বয়, LC ও TT পেমেন্ট (বিনিময় হারের লাভ-ক্ষতি), পরে আসা ডেমারেজ খরচ, বিক্রয়মূল্য হালনাগাদ, ২টি বন্ধ ফাইল; ড্যাশবোর্ডে পথে থাকা মাল, বন্দরে আটকে থাকা মাল (demurrage ঝুঁকি), LC মেয়াদ শেষের সতর্কতা ও একটি Clone খসড়া; গ্যারেজ ও দোকানে বিক্রি |
 
 **তৈরি হয়নি (স্ক্রিন নেই):**
 
