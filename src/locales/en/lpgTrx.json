@@ -140,5 +140,6 @@
   "cylinderNotItem": "LPG cylinders go on the cylinder lines above.",
   "description": "Description",
   "newCylinder": "New cylinder",
-  "gas": "Gas"
+  "gas": "Gas",
+  "addNewCustomer": "+ Add New Customer"
 }

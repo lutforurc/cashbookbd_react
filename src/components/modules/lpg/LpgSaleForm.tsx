@@ -9,6 +9,7 @@ import { ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButto
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
+import QuickCustomerModal from '../invoices/sales/QuickCustomerModal';
 import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
@@ -99,6 +100,8 @@ const LpgSaleForm = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState<'' | 'save' | 'print'>('');
   const [party, setParty] = useState<{ value: any; label: string } | null>(null);
+  const [showNewCustomer, setShowNewCustomer] = useState(false);
+  const [newCustomerName, setNewCustomerName] = useState('');
   const [owed, setOwed] = useState<any[]>([]);
   const [lines, setLines] = useState<Line[]>([blankLine()]);
   const [items, setItems] = useState<LpgItemLine[]>([blankItem()]);
@@ -268,6 +271,18 @@ const LpgSaleForm = () => {
             value={party}
             onSelect={(o: any) => setParty(o?.value ? { value: o.value, label: o.label } : null)}
             onKeyDown={(e) => handleInputKeyDown(e, `cyl-${lines[0]?.key}`)}
+            actionOptionLabel={t('lpgTrx:addNewCustomer')}
+            onActionSelect={(typed: string = '') => {
+              setNewCustomerName(typed);
+              setShowNewCustomer(true);
+            }}
+          />
+          {/* The sales invoice's own quick-add popup: the new customer is picked as soon as it is saved. */}
+          <QuickCustomerModal
+            isOpen={showNewCustomer}
+            onClose={() => setShowNewCustomer(false)}
+            initialName={newCustomerName}
+            onCustomerSaved={({ id, name }) => setParty({ value: id, label: name })}
           />
           {party && !isCash ? (
             <p className="mt-2 text-sm">
