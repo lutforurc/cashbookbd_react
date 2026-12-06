@@ -1,6 +1,7 @@
 import { useSelector } from 'react-redux';
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../utils-functions/appDate';
 import PadPrinting from '../utils-functions/PadPrinting';
 import PrintFooter from '../utils-functions/PrintFooter';
 import PrintStyles from '../utils-functions/PrintStyles';
@@ -8,6 +9,8 @@ import thousandSeparator from '../utils-functions/thousandSeparator';
 import numberToWords from '../utils-functions/numberToWords';
 import { formatMobile, useMobileFormat } from '../utils-functions/mobileFormat';
 import { formatTransportationNumber } from '../utils-functions/formatRoleName';
+import { useLocalDigits } from '../../../i18n/useLocalDigits';
+import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 import type { PrintBranch } from '../utils-functions/printBranch';
 import {
   Align,
@@ -33,6 +36,7 @@ import {
   fieldName,
   isNumericField,
   isNumericLineField,
+  sourceKeyFor,
 } from './printTemplate';
 
 /**
@@ -68,6 +72,16 @@ const num = (value: any) => {
 
 const blank = (value: any) =>
   value === null || value === undefined || String(value).trim() === '';
+
+/**
+ * The ledger columns that hold one figure per product line.
+ *
+ * ⚠️ ONLY THE TWO LEDGERS STACK THESE. A voucher's table has one row per
+ * product, so every cell holds one value; a ledger row is one voucher, and
+ * these three hold its figures as a LIST. The rules below have to know which
+ * cells they may pad, hence the list.
+ */
+const LEDGER_LINE_LIST_FIELDS = new Set(['qty_lines', 'rate_lines', 'amount_lines']);
 
 /**
  * A registration number as it should appear on paper.
@@ -137,6 +151,16 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
  * widens one leaves them summing to 140. Scaled here so the table always fills
  * its width and nothing has to be corrected as it is edited.
  */
+/** A cell's text turned 90 degrees, read bottom to top, when the column asks. */
+const Turned: React.FC<{ on?: boolean; children?: React.ReactNode }> = ({ on, children }) =>
+  on ? (
+    <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+      {children}
+    </span>
+  ) : (
+    <>{children}</>
+  );
+
 const columnWidths = (columns: TableColumn[]) => {
   const raw = columns.map((column) => Math.max(3, num(column.width) || 10));
   const total = raw.reduce((sum, width) => sum + width, 0) || 1;
@@ -166,7 +190,8 @@ const declared = (key: string, raw: any, source: any): string => {
     const figure = num(source?.[field.from ?? key]);
     // ⚠️ Zero spells nothing. "Zero Only" on a receipt is a receipt for no
     // money, and printing it is worse than leaving the line blank.
-    return figure ? `${numberToWords(figure)} Only` : '';
+    // numberToWords already writes the branch's own money format, Only included.
+    return figure ? numberToWords(figure) : '';
   }
 
   if (blank(raw)) return '';
@@ -177,15 +202,24 @@ const declared = (key: string, raw: any, source: any): string => {
     return thousandSeparator(num(raw));
   }
 
-  if (field?.format === 'date') {
-    return dayjs(raw).isValid() ? dayjs(raw).format('DD/MM/YYYY') : String(raw);
+  if (field?.format === 'money2') {
+    const figure = num(raw);
+    // Nothing still reads as a dash, like `money`; everything else keeps both
+    // decimals, so a gross of 1,200 prints as 1,200.00.
+    return Math.round(figure * 100) === 0
+      ? '-'
+      : figure.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  // "15%" and "7.5%" -- a rate as somebody says it. The trailing noughts go:
-  // "15.00%" beside "7.50%" reads as two kinds of thing, and a bill is read by
-  // people rather than parsed.
+  if (field?.format === 'date') {
+    // Some fields arrive Y-m-d, some d/m/Y; formatAppDate reads both day-first.
+    return formatAppDate(raw) || (dayjs(raw).isValid() ? dayjs(raw).format(appDayjsFormat()) : String(raw));
+  }
+
+  // "15.00%" and "7.50%" -- always two decimals, so a column of rates lines up
+  // with the money beside it (owner, 2026-10-27).
   if (field?.format === 'percent') {
-    return `${Number(raw).toFixed(2).replace(/\.?0+$/, '')}%`;
+    return `${Number(raw).toFixed(2)}%`;
   }
 
   return String(raw);
@@ -204,6 +238,13 @@ const MONEY_ROW_MERGE_FIELDS = ['vehicle_no', 'qty', 'unit', 'qty_unit', 'price'
 const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ template, data, preview = false }, ref) => {
     const mobileFormat = useMobileFormat();
+
+    // Every figure on the paper -- amounts, dates, phone, voucher no -- reads in
+    // Bangla digits when a local language is on. Done here, on the one root
+    // every printed document shares, rather than in each formatter.
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
+    useLocalDigits(rootRef, getCurrentLanguage() !== 'en');
 
     /**
      * Who is at the printer.
@@ -303,6 +344,16 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
        * other catalogue offers a column of either name, so no other paper can
        * ask for these totals, and no paper's data carries the keys.
        */
+      // The Salary Sheet's money columns, for its Grand Total row -- every
+      // figure a column of it can name. Days are not summed.
+      ...Object.fromEntries(
+        ['basic', 'house_rent', 'medical_allowance', 'conveyance', 'lunch_bill', 'mobile_bill',
+          'attendance_bonus', 'ot_hours', 'overtime', 'gross', 'loan_deduction', 'attendance_deduction',
+          'revenue_stamp', 'total_deduction', 'net_salary', 'paid'].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
       total_discount: rows.reduce((sum, row) => sum + num(row?.discount), 0),
       total_balance: rows.reduce((sum, row) => sum + num(row?.balance), 0),
 
@@ -325,8 +376,15 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       total_sal_qty: rows.reduce((sum, row) => sum + num(row?.sal_qty), 0),
       total_pur_total: rows.reduce((sum, row) => sum + num(row?.pur_total), 0),
       total_sal_total: rows.reduce((sum, row) => sum + num(row?.sal_total), 0),
-      total_debit: rows.reduce((sum, row) => sum + num(row?.debit), 0),
-      total_credit: rows.reduce((sum, row) => sum + num(row?.credit), 0),
+      total_inv_amt: rows.reduce((sum, row) => sum + num(row?.inv_amt), 0),
+      total_debit: rows.reduce(
+        (sum, row) => sum + num(row?.debit_full ?? row?.debit),
+        0,
+      ),
+      total_credit: rows.reduce(
+        (sum, row) => sum + num(row?.credit_full ?? row?.credit),
+        0,
+      ),
 
       // The Due List's four ages, here for the same reason as the six above:
       // the Grand Total row reads this map and nothing else.
@@ -415,7 +473,40 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       return seen.join(', ');
     };
 
+    /**
+     * Two facts on one line for a pad with no room for two rows --
+     * "3-260900001, 13/10/2026". A part with nothing in it drops out rather
+     * than leaving a dangling separator: a memo with no date, or a date with no
+     * memo, prints the one it has; both empty prints nothing at all.
+     */
+    const onOneLine = (...parts: string[]): string =>
+      parts.filter((part) => !blank(part)).join(', ');
+
+    /**
+     * A local-language value, when this paper prints in the local language.
+     *
+     * `party_name` reads `party_name_local`, `product_name` reads
+     * `product_name_local`, and so on -- the adapters put the Unicode names
+     * under those keys. A row with no local value falls back to the English
+     * one at the call site, so a half-translated book still prints.
+     */
+    const localOf = (source: any, key: string): any => {
+      // The paper prints local names when its own language says so, or when the
+      // screen is in Bangla -- a branch that has filled in Bangla names expects
+      // them on the paper, not only after a separate print-language setting.
+      const localPaper = template?.language === 'local' || getCurrentLanguage() !== 'en';
+      if (!localPaper || !source) return undefined;
+
+      const local = source[`${key}_local`];
+
+      return blank(local) ? undefined : local;
+    };
+
     const value = (key: string): string => {
+      // Any field the books have a local version of prints that one.
+      const localValue = localOf(basic, key);
+      if (localValue !== undefined) return String(localValue);
+
       switch (key) {
         // A label the software has no answer for, and is not meant to have --
         // it is a rule for somebody to write on. See FIELD_CATALOG.
@@ -426,9 +517,9 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         case 'rule':
           return '';
         case 'product_names':
-          return listOf((row) => row?.product_name);
+          return listOf((row) => localOf(row, 'product_name') ?? row?.product_name);
         case 'product_categories':
-          return listOf((row) => row?.category);
+          return listOf((row) => localOf(row, 'category') ?? row?.category);
         case 'product_qty_list':
           return listOf((row) => {
             const quantity = thousandSeparator(num(row?.qty));
@@ -440,17 +531,37 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           return listOf((row) => row?.serial_no);
         case 'vr_date': {
           const raw = basic?.vr_date;
-          return raw ? dayjs(raw).format('DD/MM/YYYY') : '';
+          return raw ? formatAppDate(raw) || dayjs(raw).format(appDayjsFormat()) : '';
         }
+        // ⚠️ THE THREE COMPACT PAIRS -- a number and its own date on one line.
+        // They read the SAME keys the separate fields do, so the two can never
+        // disagree, and the date comes through `value()` like any other field,
+        // so it is the app's one date format. Offered beside the separate
+        // fields, never in place of them.
+        case 'invoice_no_date':
+          return onOneLine(value('vr_no'), value('vr_date'));
+        case 'memo_no_date':
+          return onOneLine(value('manual_voucher_no'), value('manual_voucher_date'));
+        case 'challan_no_date':
+          return onOneLine(value('manual_challan_no'), value('manual_challan_date'));
         case 'printed_at':
-          return dayjs().format('DD/MM/YYYY hh:mm A');
+          return dayjs().format(`${appDayjsFormat()} hh:mm A`);
         // The day the bill is made, date and no hour: the hour is what
         // printed_at is for, and a paper carrying both would say the same thing
         // twice. See the note beside bill_date in HOTEL_BILL_FIELDS.
         case 'bill_date':
-          return dayjs().format('DD/MM/YYYY');
-        case 'branch_name':
-          return String(data?.branch?.name ?? basic?.branch_name ?? '');
+          return dayjs().format(appDayjsFormat());
+        // The legacy "Party Name (Bangla)" field. On a local-language paper it
+        // prints the Unicode local name the books now hold; a database with
+        // only the old Bijoy column keeps printing that instead.
+        case 'bangla_name':
+          return String(localOf(basic, 'party_name') ?? basic?.bangla_name ?? '');
+        case 'branch_name': {
+          const branchNode = data?.branch;
+          const localBranch = branchNode?.name_local;
+          const localPaper = template?.language === 'local' || getCurrentLanguage() !== 'en';
+          return String(localPaper && localBranch ? localBranch : (branchNode?.name ?? basic?.branch_name ?? ''));
+        }
         case 'branch_address':
           return String(data?.branch?.address ?? basic?.branch_address ?? '');
         case 'mobile':
@@ -482,14 +593,24 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
             : thousandSeparator(num(basic.truck_fare)) || '0';
         case 'line_count':
           return String(totals.line_count);
-        case 'amount_words':
+        case 'amount_words': {
           // ⚠️ An invoice spells its NET -- after the installment charge, the
           // other charges and the discount -- and only its own adapter knows
           // that figure, so it sends the words ready-made. Spelling the lines
           // here printed 19,460 in words under a Net of 21,350. A challan or an
           // order sends none and spells the sum of its lines, as before.
+          //
+          // ⚠️ THE FIGURE IS SPELLED HERE where the catalogue names one, so the
+          // branch's money format applies to a ready-made string an adapter or a
+          // sample sent. `from` resolves through the flat catalogue map, so a
+          // paper with no such figure (a challan, an order) falls through below.
+          const spelled = fieldFormat('amount_words');
+          const figure = num(basic?.[spelled?.from ?? '']);
+          if (spelled?.from && figure) return numberToWords(figure);
+
           if (!blank(basic?.amount_words)) return String(basic.amount_words);
-          return totals.total_amount ? `${numberToWords(totals.total_amount)} Only` : '';
+          return totals.total_amount ? numberToWords(totals.total_amount) : '';
+        }
         default: {
           // A total, if the key names one -- total_qty and total_bag as before,
           // and total_received or any other numeric column of the table.
@@ -552,6 +673,11 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
 
     /** One cell of the product table. */
     const cell = (row: any, index: number, key: string): string => {
+      // Any column the line has a local version of prints that one -- a
+      // product_name cell reads product_name_local on a Bangla paper.
+      const localValue = localOf(row, key);
+      if (localValue !== undefined) return String(localValue);
+
       switch (key) {
         case 'sl':
           return String(index + 1);
@@ -559,9 +685,53 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           const quantity = thousandSeparator(num(row?.qty));
           return blank(row?.unit) ? quantity : `${quantity} ${row.unit}`;
         }
+        /**
+         * ⚠️ THE "Meas." COLUMN: the measured figure and the unit it is measured
+         * in, in ONE cell -- "256.06 sqf".
+         *
+         * Two decimals, which is the precision the server works the figure out
+         * at. The unit is the line's own MEASUREMENT unit (the snapshot's
+         * `measurement_unit`), never the product's base unit and never the
+         * package type: a product sold by the piece but measured by area reads
+         * "256.06 sqf" here and "20 Pcs" in the quantity column.
+         *
+         * Empty when the line carries no measurement at all -- a product nobody
+         * measured leaves the cell blank rather than printing "0.00" or the
+         * word undefined. The figure is the DELIVERED quantity's on a delivery
+         * slip, because the server computed `measurement_qty` from that.
+         */
+        case 'measurement_qty_unit': {
+          if (blank(row?.measurement_qty)) return '';
+          const measured = Number(row.measurement_qty);
+          if (!Number.isFinite(measured)) return '';
+
+          const figure = measured.toFixed(2);
+          return blank(row?.measurement_unit) ? figure : `${figure} ${row.measurement_unit}`;
+        }
         case 'amount':
           return thousandSeparator(lineAmount(row));
-        case 'qty':
+        /**
+         * ⚠️ ON THE DELIVERY CHALLAN THE QUANTITY CARRIES ITS OWN UNIT.
+         *
+         * "20 Bag", not a bare 20 in one column and the unit in another. The
+         * figure is formatted exactly as it always was and the unit is appended
+         * only when the row actually carries one, so a product with no unit
+         * still prints the bare quantity and nothing is ever repeated inside
+         * the cell.
+         *
+         * EVERY OTHER PAPER KEEPS THE PLAIN NUMBER. This was asked of the
+         * challan alone, and `qty` is shared with the invoice, the purchase and
+         * the order sheet -- changing it everywhere would put units on three
+         * papers nobody asked about. Scoping by the template's own docType also
+         * means a clerk's saved challan layout naming `qty` prints this way
+         * without being migrated.
+         */
+        case 'qty': {
+          const quantity = thousandSeparator(num(row?.qty));
+          return template?.docType === 'sales_challan' && !blank(row?.unit)
+            ? `${quantity} ${row.unit}`
+            : quantity;
+        }
         case 'bag':
         case 'price':
           return thousandSeparator(num(row?.[key]));
@@ -578,9 +748,12 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         default: {
           // The same union as the info band above: a declared format first,
           // then the plain numeric columns.
-          if (fieldFormat(key)?.format) return declared(key, row?.[key], row);
+          // A field offered under an alias (`product_description`) reads the
+          // one row key that holds the fact -- see sourceKeyFor.
+          const source = sourceKeyFor(key);
+          if (fieldFormat(key)?.format) return declared(key, row?.[source], row);
 
-          const raw = row?.[key];
+          const raw = row?.[source];
 
           if (blank(raw)) return '';
 
@@ -1045,7 +1218,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       const cellValue = (column: TableColumn, row: any, index: number) => {
         if (column.field === 'sl') return index + 1;
         if (column.field === 'due_date') {
-          return dayjs(row?.due_date).isValid() ? dayjs(row.due_date).format('DD/MM/YYYY') : '';
+          return dayjs(row?.due_date).isValid() ? dayjs(row.due_date).format(appDayjsFormat()) : '';
         }
         if (column.field === 'amount') return thousandSeparator(num(row?.amount));
         return '';
@@ -1181,18 +1354,61 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
     const TableBlock: React.FC<{
       band: TableBand;
       pageRows: any[];
+      /** Every row of the table across all pages, so a column that happens to be
+          empty on this page but filled on another is not dropped mid-paper. */
+      allRows: any[];
       startIndex: number;
       fillers: number;
       /** Off on later pages when the template says not to repeat the headings. */
       withHeader: boolean;
       /** The footing row, on the last page only -- a total per page is not one. */
       withTotal: boolean;
-    }> = ({ band, pageRows, startIndex, fillers, withHeader, withTotal }) => {
-      const columns = band.columns.length
+    }> = ({ band, pageRows, allRows, startIndex, fillers, withHeader, withTotal }) => {
+      const templateColumns = band.columns.length
         ? band.columns
         : ([{ field: 'product_name', width: 100, align: 'left' }] as TableColumn[]);
+
+      // ⚠️ An optional line column that NO line on this paper carries is left
+      // out entirely -- no empty heading, no empty cell. This is what keeps a
+      // bill of products without measurement or packaging printing exactly as
+      // it always did, while one that does carry them shows the columns. Asked
+      // over ALL rows, not just this page, so the columns cannot appear on one
+      // page and vanish on the next. A template saved before these fields
+      // existed names none of them, so it is untouched.
+      // The value a column is judged by: the combined Meas. cell is carried by
+      // the measured FIGURE, which is what the data holds -- the row has no
+      // `measurement_qty_unit` key of its own, so asking for that name would
+      // drop the column on every paper.
+      const optionalLineFields = new Map<string, string>([
+        ['measurement_qty', 'measurement_qty'],
+        ['measurement_unit', 'measurement_unit'],
+        ['measurement_qty_unit', 'measurement_qty'],
+        ['packaging_text', 'packaging_text'],
+      ]);
+      const columns = templateColumns.filter((column) => {
+        // ⚠️ A COLUMN THE LAYOUT NAMED IS NOT OURS TO WITHDRAW. The hide below
+        // is for a paper nobody has drawn -- the built-in default, where an
+        // all-blank "Meas." or "Packaging" column is noise. Where a tenant put
+        // the column on their own sheet, a this-month's-empty bill must draw it
+        // (blank cells and all) rather than silently delete it; see
+        // TableColumn.explicit, set on read from a saved layout.
+        if (column.explicit) return true;
+
+        const source = optionalLineFields.get(column.field);
+        if (!source) return true;
+
+        return allRows.some((row) => {
+          const value = row?.[source];
+          return value !== null && value !== undefined && String(value).trim() !== '';
+        });
+      });
+
       const widths = columnWidths(columns);
       const border = band.bordered ? 'border border-gray-800' : '';
+      // The two report papers whose cells stack one line per product -- see
+      // LEDGER_LINE_LIST_FIELDS and the rules drawn in each row below.
+      const isLedgerPaper =
+        template.docType === 'sales_ledger' || template.docType === 'purchase_ledger';
 
       /**
        * The footing row.
@@ -1243,11 +1459,36 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 key={`foot-${column.field}-${index}`}
                 className={`${border} px-1 py-0.5 ${alignClass[column.align ?? 'left']}`}
               >
-                {footOf(column.field) ?? ''}
+                <Turned on={column.verticalText}>{footOf(column.field) ?? ''}</Turned>
               </td>
             ))}
           </tr>
         );
+
+      const grouped = columns.some((column) => Boolean(column.group));
+      const groupRuns: { group: string; start: number; count: number }[] = [];
+      columns.forEach((column, index) => {
+        const group = column.group ?? '';
+        const last = groupRuns[groupRuns.length - 1];
+        if (group && last && last.group === group) last.count += 1;
+        else groupRuns.push({ group, start: index, count: 1 });
+      });
+      const headCell = (column: TableColumn, index: number, rowSpan: number) => (
+        <th
+          key={`${column.field}-${index}`}
+          rowSpan={rowSpan > 1 ? rowSpan : undefined}
+          className={`${border} px-1 py-1 font-semibold ${column.vertical ? 'text-center' : alignClass[column.align ?? 'left']}`}
+          style={column.vertical ? { verticalAlign: 'bottom' } : undefined}
+        >
+          {column.vertical ? (
+            <span style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', whiteSpace: 'nowrap', display: 'inline-block' }}>
+              {caption(column.label, fieldName(column.field))}
+            </span>
+          ) : (
+            caption(column.label, fieldName(column.field))
+          )}
+        </th>
+      );
 
       const table = (
         <table className="mb-2 w-full table-fixed border-collapse">
@@ -1258,15 +1499,24 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           </colgroup>
           {withHeader ? (
             <thead>
+              {/* Group headings over runs of columns, where the layout names any. */}
+              {grouped ? (
+                <tr>
+                  {groupRuns.map((run, runIndex) =>
+                    run.group ? (
+                      <th key={`g-${runIndex}`} colSpan={run.count} className={`${border} px-1 py-1 text-center font-semibold`}>
+                        {caption(run.group, run.group)}
+                      </th>
+                    ) : (
+                      headCell(columns[run.start], run.start, 2)
+                    ),
+                  )}
+                </tr>
+              ) : null}
               <tr>
-                {columns.map((column, index) => (
-                  <th
-                    key={`${column.field}-${index}`}
-                    className={`${border} px-1 py-1 font-semibold ${alignClass[column.align ?? 'left']}`}
-                  >
-                    {caption(column.label, fieldName(column.field))}
-                  </th>
-                ))}
+                {columns.map((column, index) =>
+                  grouped && !column.group ? null : headCell(column, index, 1),
+                )}
               </tr>
             </thead>
           ) : null}
@@ -1427,6 +1677,40 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                         : null
                       : lines(row, column.field);
 
+                  /**
+                   * A ledger row's rules, carried across the cells that stack
+                   * products.
+                   *
+                   * ⚠️ THE PRODUCT CELL HAS LINES ITS NEIGHBOURS HAVE NOT: the
+                   * account above the products and the note below them. Every
+                   * other stacked cell is exactly one line per product, so
+                   * without standing those lines in -- a blank line of the same
+                   * height -- a rule under the products sits half a line off in
+                   * the figures beside it. With the cells holding the same
+                   * number of lines, every cell draws its rule in the same
+                   * place: under every line but the last.
+                   *
+                   * Scoped to the two ledgers, and to a row that carries
+                   * products: no other paper stacks per-product figures, and a
+                   * branch that has switched product information off has
+                   * nothing to rule.
+                   */
+                  const ledgerProductCount =
+                    isLedgerPaper && Array.isArray(row?.products)
+                      ? row.products.length
+                      : 0;
+
+                  const ruledLines: Array<string | null> | null =
+                    stacked && ledgerProductCount > 0
+                      ? LEDGER_LINE_LIST_FIELDS.has(String(column.field))
+                        ? [
+                            ...(blank(row?.coa_name) ? [] : [null]),
+                            ...stacked,
+                            ...(blank(row?.notes) ? [] : [null]),
+                          ]
+                        : stacked
+                      : stacked;
+
                   return (
                     <td
                       key={`${column.field}-${index}`}
@@ -1450,12 +1734,27 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                         (marked ? 'font-bold' : '')
                       }
                     >
-                      {stacked
-                        ? stacked.map((line, lineIndex) => (
-                            <div key={lineIndex} className="leading-snug">
-                              {line}
-                            </div>
-                          ))
+                      <Turned on={column.verticalText}>
+                      {ruledLines
+                        ? ruledLines.map((line, lineIndex) => {
+                            // null is a stand-in line -- the account or the note
+                            // a neighbouring cell carries and this one has not.
+                            const spacer = line === null;
+                            const ruled =
+                              ledgerProductCount > 0 && lineIndex < ruledLines.length - 1;
+
+                            return (
+                              <div
+                                key={lineIndex}
+                                className={
+                                  `leading-snug${spacer ? ' invisible' : ''}` +
+                                  (ruled ? ' -mx-1 border-b border-gray-800 px-1' : '')
+                                }
+                              >
+                                {spacer ? '\u00a0' : line}
+                              </div>
+                            );
+                          })
                         : composed
                           ? composed.join(' ')
                           : cell(row, startIndex + rowIndex, column.field)}
@@ -1466,6 +1765,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                           {column.subInBrackets ? `(${sub})` : sub}
                         </div>
                       ) : null}
+                      </Turned>
                     </td>
                   );
                 })}
@@ -1597,7 +1897,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
     // paints the white sheet behind this instead, which is where a sheet of
     // paper belongs.
     return (
-      <div ref={ref} className="print-root text-black">
+      <div ref={rootRef} className="print-root text-black">
         <PrintStyles orientation={template.orientation} pageSize={template.pageSize} />
 
         {/*
@@ -1678,6 +1978,7 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 <TableBlock
                   band={tableBand}
                   pageRows={pageRows}
+                  allRows={rows}
                   startIndex={startIndex}
                   // Filler lines belong under the last product, not under every
                   // page's worth of them.

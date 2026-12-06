@@ -1,9 +1,11 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { forwardRef, useMemo } from "react";
 import dayjs from "dayjs";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import PurchaseLedgerCalculator from "../../../utils/calculators/PurchaseLedgerCalculator";
 import { getRelevantCoaName } from "../utils/ledgerNameResolver";
 import { ledgerProductLabel } from "../utils/ledgerProductLabel";
+import { purchaseInvoiceTotal } from "../utils/purchaseInvoiceTotal";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
@@ -30,6 +32,18 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
   for (let i = 0; i < data.length; i += size) out.push(data.slice(i, i + size));
   return out;
 };
+
+/**
+ * The rule under one product line on the printed sheet -- the screen's rule in
+ * the paper's own ink. -mx-2/px-2 runs it to the cell edges, since the print
+ * table's cells are px-2, and border-gray-900 is the colour of every other rule
+ * on this sheet.
+ */
+const printDetailLineClass = '-mx-2 border-b border-gray-900 px-2';
+
+/** ...and the row's last line is left to the cell's own border to close. */
+const printDetailRule = (hasNote: boolean, index: number, length: number) =>
+  index < length - 1 || hasNote ? printDetailLineClass : '';
 
 const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
   (
@@ -187,11 +201,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                         const details = row?.purchase_master?.details || [];
                         // The invoice's own total, for the one summary line the
                         // Total column reads when product information is off.
-                        const invoiceTotal = details.reduce(
-                          (s: number, d: any) =>
-                            s + (Number(d?.purchase_price) || 0) * (Number(d?.quantity) || 0),
-                          0,
-                        );
+                        const invoiceTotal = purchaseInvoiceTotal(row);
 
                         return (
                           <tr
@@ -213,7 +223,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                                 {row?.challan_no || ""}
                               </div>
                               <div className={`text-[${fs}px]`}>
-                                {row?.challan_date || ""}
+                                {formatAppDate(row?.challan_date) || row?.challan_date || ""}
                               </div>
                             </td>
 
@@ -239,7 +249,7 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                                       
                                         <div
                                           key={detail?.id ?? i}
-                                          className="leading-normal whitespace-nowrap"
+                                          className={`leading-normal whitespace-nowrap ${printDetailRule(Boolean(row?.purchase_master?.notes), i, details.length)}`}
                                           style={{ fontSize: getProductFs(label, fs) }}
                                         >
                                           {label}
@@ -259,64 +269,100 @@ const PurchaseLedgerPrint = forwardRef<HTMLDivElement, Props>(
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-right align-top"
                             >
-                              {showProductDetails && details.length
-                                ? details.map((detail: any, i: number) => {
-                                  const label = ledgerProductLabel(detail, String(stockReportType) === "1");
-
-                                  return (
+                              {showProductDetails && details.length ? (
+                                <>
+                                  {/* The account line the product cell draws above
+                                      its products, stood in for here so the rules
+                                      below it land level across the row. */}
+                                  {coaName ? (
                                     <div
-                                      key={detail?.id ?? i}
-                                      className="leading-normal"
-                                      style={{ fontSize: getProductFs(label, fs) }}
+                                      className="leading-normal invisible select-none"
+                                      style={{ fontSize: fs }}
+                                      aria-hidden="true"
                                     >
-                                      { thousandSeparator(detail?.quantity ?? 0) }
+                                      &nbsp;
                                     </div>
-                                  );
-                                })
-                                : "-"}
+                                  ) : null}
+                                  {details.map((detail: any, i: number) => {
+                                    const label = ledgerProductLabel(detail, String(stockReportType) === "1");
+
+                                    return (
+                                      <div
+                                        key={detail?.id ?? i}
+                                        className={`leading-normal ${printDetailRule(Boolean(row?.purchase_master?.notes), i, details.length)}`}
+                                        style={{ fontSize: getProductFs(label, fs) }}
+                                      >
+                                        { thousandSeparator(detail?.quantity ?? 0) }
+                                      </div>
+                                    );
+                                  })}
+                                </>
+                              ) : "-"}
                             </td>
                             <td
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-right align-top"
                             >
-                              {showProductDetails && details.length
-                                ? details.map((detail: any, i: number) => {
-                                  const label = ledgerProductLabel(detail, String(stockReportType) === "1");
-
-                                  return (
+                              {showProductDetails && details.length ? (
+                                <>
+                                  {coaName ? (
                                     <div
-                                      key={detail?.id ?? i}
-                                      className="leading-normal"
-                                      style={{ fontSize: getProductFs(label, fs) }}
+                                      className="leading-normal invisible select-none"
+                                      style={{ fontSize: fs }}
+                                      aria-hidden="true"
                                     >
-                                      {thousandSeparator(
-                                        (detail?.purchase_price || 0) )}
+                                      &nbsp;
                                     </div>
-                                  );
-                                })
-                                : "-"}
+                                  ) : null}
+                                  {details.map((detail: any, i: number) => {
+                                    const label = ledgerProductLabel(detail, String(stockReportType) === "1");
+
+                                    return (
+                                      <div
+                                        key={detail?.id ?? i}
+                                        className={`leading-normal ${printDetailRule(Boolean(row?.purchase_master?.notes), i, details.length)}`}
+                                        style={{ fontSize: getProductFs(label, fs) }}
+                                      >
+                                        {thousandSeparator(
+                                          (detail?.purchase_price || 0) )}
+                                      </div>
+                                    );
+                                  })}
+                                </>
+                              ) : "-"}
                             </td>
 
                             <td
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-right align-top"
                             >
-                              {showProductDetails && details.length
-                                ? details.map((detail: any, i: number) => {
-                                  const label = ledgerProductLabel(detail, String(stockReportType) === "1");
-
-                                  return (
+                              {showProductDetails && details.length ? (
+                                <>
+                                  {coaName ? (
                                     <div
-                                      key={detail?.id ?? i}
-                                      className="leading-normal"
-                                      style={{ fontSize: getProductFs(label, fs) }}
+                                      className="leading-normal invisible select-none"
+                                      style={{ fontSize: fs }}
+                                      aria-hidden="true"
                                     >
-                                      {thousandSeparator(
-                                        (detail?.purchase_price || 0) * (detail?.quantity || 0))}
+                                      &nbsp;
                                     </div>
-                                  );
-                                })
-                                : (invoiceTotal ? thousandSeparator(invoiceTotal) : "-")}
+                                  ) : null}
+                                  {details.map((detail: any, i: number) => {
+                                    const label = ledgerProductLabel(detail, String(stockReportType) === "1");
+
+                                    return (
+                                      <div
+                                        key={detail?.id ?? i}
+                                        className={`leading-normal ${printDetailRule(Boolean(row?.purchase_master?.notes), i, details.length)}`}
+                                        style={{ fontSize: getProductFs(label, fs) }}
+                                      >
+                                        {thousandSeparator(
+                                          (detail?.purchase_price || 0) * (detail?.quantity || 0))}
+                                      </div>
+                                    );
+                                  })}
+                                </>
+                              ) : (invoiceTotal ? thousandSeparator(invoiceTotal) : "-")}
                             </td>
 
                             <td

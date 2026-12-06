@@ -226,6 +226,7 @@ const AccountOpeningBalance = () => {
             type="number"
             step="0.01"
             placeholder="Opening"
+            allowNegative
             disabled={!canEdit || !row.is_active}
             value={draftOf(row)}
             className="text-right w-32"
@@ -339,7 +340,7 @@ const AccountOpeningBalance = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <SearchInput
               search={search}
               setSearchValue={setSearchValue}

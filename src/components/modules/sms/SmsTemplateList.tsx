@@ -271,7 +271,7 @@ const SmsTemplateList = () => {
             buttonLoading={false}
             label="New Template"
             className="whitespace-nowrap text-center mr-0"
-            icon={<FiPlus className="text-lg ml-2 mr-2" />}
+            icon={<FiPlus className="text-lg mr-2" />}
           />
         ) : null}
       </div>
@@ -298,7 +298,7 @@ const SmsTemplateList = () => {
         loading={deleteLoading}
         onConfirm={handleDeleteConfirm}
         onCancel={() => setDeleteModal({ show: false })}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       <SmsTemplatePreviewModal

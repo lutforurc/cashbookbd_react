@@ -1,3 +1,5 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiEdit2, FiX } from 'react-icons/fi';
@@ -56,7 +58,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
   const isHall = summary.kind === 'hall' || summary.kind === 'community_centre';
 
   const saleLabel = isHall
-    ? 'Let by the sitting'
+    ? 'Let by the shift'
     : SALE_MODE_OPTIONS.find((o) => o.id === summary.sale_mode)?.name ?? summary.sale_mode;
 
   const switchedOff = Math.max(0, (summary.beds ?? 0) - (summary.active_beds ?? 0));
@@ -72,13 +74,13 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
   const facts: { label: string; value: React.ReactNode }[] = [
     { label: 'Sold', value: saleLabel },
     {
-      label: isHall ? 'Per sitting' : 'Whole room',
+      label: isHall ? 'Per shift' : 'Whole room',
       // A dash, not 0.00. A room sold only by the bed has no whole-room price,
       // and a zero would read as free. The same for a hall with no rate.
       value:
         summary.rent === null
           ? '—'
-          : `${money(summary.rent)} / ${isHall ? 'sitting' : 'night'}`,
+          : `${money(summary.rent)} / ${isHall ? 'shift' : 'night'}`,
     },
     ...(summary.seat_rent_min !== null
       ? [
@@ -147,7 +149,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
         role="dialog"
         aria-modal="true"
         onClick={(event) => event.stopPropagation()}
-        className="max-h-full w-full max-w-2xl overflow-y-auto rounded-sm bg-white shadow-xl dark:bg-gray-800"
+        className={`max-h-full w-full max-w-2xl overflow-y-auto rounded-sm ${SURFACE} shadow-xl`}
       >
         <div className="flex items-start justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
@@ -161,7 +163,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
           <Button
             type="button"
             onClick={onClose}
-            className="rounded-sm p-1 text-gray-500 transition hover:bg-gray-100 hover:text-red-500 dark:text-gray-300 dark:hover:bg-gray-700"
+            className={`${ICON_BUTTON_QUIET} rounded-sm`}
           >
             <FiX className="text-lg" />
           </Button>
@@ -192,7 +194,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
                 className={
                   index === 0
                     ? ''
-                    : 'sm:border-l sm:border-stroke sm:pl-6 sm:dark:border-strokedark'
+                    : 'sm:border-l sm:border-[rgb(var(--c-border))] sm:pl-6'
                 }
               >
                 {column.map((fact) => (
@@ -250,7 +252,7 @@ const factColumns = <T,>(facts: T[]): [T[], T[]] => {
 };
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex items-baseline justify-between gap-2 border-b border-stroke/50 pb-1 last:border-b-0 dark:border-strokedark/50">
+  <div className="flex items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border)/0.5)] pb-1 last:border-b-0">
     <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>
     <dd className="text-right text-sm text-black dark:text-white">{value}</dd>
   </div>

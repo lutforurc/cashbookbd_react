@@ -20,6 +20,9 @@ type Props = {
   warning: StockShortage | null;
   /** What the operator is about to do: "sell", "transfer". */
   action?: string;
+  /** What a blocking branch refuses, for the sentence under the figures.
+      Every screen but the delivery is a sale, hence the default. */
+  blockedAction?: string;
   saving?: boolean;
   onCancel: () => void;
   onContinue: () => void;
@@ -45,6 +48,7 @@ type Props = {
 const StockShortageModal = ({
   warning,
   action = 'save',
+  blockedAction = 'selling',
   saving = false,
   onCancel,
   onContinue,
@@ -59,12 +63,12 @@ const StockShortageModal = ({
   // product, how much is there, how much was asked for. What changes is the
   // sentence under them and whether there is a way forward.
   const closing = blocked
-    ? 'This branch does not allow selling below stock.'
+    ? `This branch does not allow ${blockedAction} below stock.`
     : `You can ${action} anyway.`;
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
           <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
@@ -72,7 +76,7 @@ const StockShortageModal = ({
           </h3>
         </div>
 
-        <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
+        <div className="px-4 py-4 text-sm text-[rgb(var(--c-text))]">
           {hasRows ? (
             <>
               <p>Not enough stock for</p>
@@ -116,7 +120,8 @@ const StockShortageModal = ({
           <Button
             type="button"
             onClick={onCancel}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            variant="outline"
+            className="rounded-sm px-4 text-sm font-medium"
           >
             {blocked ? 'Close' : 'Cancel'}
           </Button>
@@ -130,7 +135,7 @@ const StockShortageModal = ({
               buttonLoading={saving}
               label="Continue Save"
               className="whitespace-nowrap px-4 py-2"
-              icon={<FiSave className="text-lg ml-2 mr-2" />}
+              icon={<FiSave className="text-lg mr-2" />}
               disabled={saving}
             />
           )}

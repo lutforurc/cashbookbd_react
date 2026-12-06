@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';   
 import { useReactToPrint } from 'react-to-print';
 import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch'; 
@@ -123,7 +124,7 @@ const LoanLedger = (user: any) => {
       render: (row: any) => (
         <div className=""> 
           <div>{row.vr_no ? row.vr_no : ''}</div>
-          <div>{row.vr_date ? dayjs(row.vr_date).format('DD/MM/YYYY') : ''}</div> 
+          <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div> 
         </div>
       ),
     }, 
@@ -324,8 +325,8 @@ const LoanLedger = (user: any) => {
           <LoanLedgerPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Loan Ledger"
             coal4={coal4.coal4ById || undefined}
             rowsPerPage={Number(perPage)}

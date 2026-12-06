@@ -3,6 +3,8 @@ const ROUTES = {
   forgot_password: '/forgot-password',
   public_register: '/register',
   public_register_otp: '/register/otp',
+  // Where a signed-in account with no company yet is held until it has one.
+  onboarding_business: '/onboarding/business',
   logout: '/logout',
   subscription_pricing: '/subscription/pricing',
   my_subscription: '/subscription/my-plan',
@@ -12,6 +14,7 @@ const ROUTES = {
   subscription_plan_list: '/subscription/admin/plans',
   subscription_plan_entry: '/subscription/admin/plans/entry',
   subscription_plan_edit: '/subscription/admin/plans/edit/:id',
+  subscription_onboarding_incomplete: '/subscription/admin/onboarding-incomplete',
   reseller_admin: '/admin/resellers',
   admin_notifications: '/admin/notifications',
   admin_in_app_messages: '/admin/in-app-messages',
@@ -24,8 +27,20 @@ const ROUTES = {
   // templates. Platform admins only (enforced by platform.admin on the API).
   website_templates: '/admin/website-templates',
   website_template_editor: '/admin/website-templates/:id',
+  // The mobile app's release list (platform admin, platform.admin on the API).
+  app_versions: '/admin/app-versions',
   highlight_rules: '/admin/highlight-rules',
   reseller_dashboard: '/reseller/dashboard',
+
+  // The product's own manual. Every signed-in user, no permission; the topic
+  // lives in the address (`/help?topic=asset-category`).
+  help: '/help',
+
+  // Account / company deletion. The request page is public (a root route); the
+  // review console is a platform-operator screen.
+  account_deletion_request: '/account-deletion',
+  account_deletion_admin: '/admin/account-deletions',
+  account_deletion_admin_detail: '/admin/account-deletions/:id',
 
   // Customer Login
   customerLogin: '/customer/login',
@@ -72,6 +87,7 @@ const ROUTES = {
   bank_payment: '/accounts/bank/payment',
 
   employee_loan: '/accounts/employee-loan', 
+  purchase_advance: '/accounts/purchase-advance',
   employee_loan_ledger: '/accounts/employee-loan/ledger', 
   employee_loan_balance: '/accounts/employee-loan/balance',
   labour_category: '/labour-items/category',
@@ -83,11 +99,49 @@ const ROUTES = {
   branch_transfer: '/inventory/branch-transfer',
   branch_received: '/inventory/branch-received',
   material_issue: '/inventory/material-issue',
+  material_issue_list: '/inventory/material-issue-list',
+  material_issue_product_wise_report: '/inventory/material-issue/report/product-wise',
+  material_issue_summary_report: '/inventory/material-issue/report/summary',
   product_out: '/inventory/product-out',
   product_out_reason: '/inventory/product-out/reasons',
   product_out_report: '/inventory/product-out/register',
+  product_in: '/inventory/product-in',
+  product_in_reason: '/inventory/product-in/reasons',
+  product_in_report: '/inventory/product-in/register',
+
+  // Production (Manufacturing). The batch, the return, and the two reports the
+  // feature owns. Only reachable on a branch whose Manufacture switch is on.
+  production_entry: '/production/entry',
+  production_sales: '/production/sales',
+  production_sales_return: '/production/sales-return',
+  production_purchase: '/production/purchase',
+  production_scheme: '/production/scheme',
+  production_recipe: '/production/recipe',
+  production_register: '/production/register',
+  production_free_goods: '/production/free-goods',
+  production_expiry: '/production/expiry',
+  production_costing: '/production/costing/:id',
+
+  // Import Management. Only reachable on a branch whose Import Module switch is on.
+  import_file_list: '/import/file',
+  import_file_new: '/import/file/new',
+  import_file_edit: '/import/file/:id',
+  import_dashboard: '/import/dashboard',
+  import_hs_code: '/import/hs-code',
+  import_settings: '/import/settings',
+  import_report_register: '/import/report/register',
+  import_report_landed_cost: '/import/report/landed-cost',
+  import_report_due: '/import/report/due',
+  import_report_lc_status: '/import/report/lc-status',
+  import_report_estimate_vs_actual: '/import/report/estimate-vs-actual',
+  import_report_product_history: '/import/report/product-history',
+  import_report_supplier_lead_time: '/import/report/supplier-lead-time',
 
   journal: '/accounts/journal',
+
+  // Inter-Branch money transfers: the Incoming / Outgoing views. There is no
+  // sending route -- a transfer is opened by a payment voucher, not a screen.
+  inter_branch: '/accounts/inter-branch',
 
   // Role Routes
   role_list: '/role/role-list',
@@ -157,13 +211,26 @@ const ROUTES = {
   report_bankbook: '/reports/bankbook',
   cash_bank_received_payment: '/reports/cash-bank-received-payment',
   profit_loss: '/reports/profit-loss',
+  // The same trading account a day at a time, under the report it belongs beside.
+  profit_loss_date_wise: '/reports/profit-loss-date-wise',
+  monthly_statement: '/reports/monthly-statement',
   product_profit_loss: '/reports/product-profit-loss',
+  product_profit_summary: '/reports/product-profit-summary',
+  invoice_wise_profit: '/reports/invoice-wise-profit',
+  business_summary: '/reports/business-summary',
   product_ledger_data: '/reports/product-ledger-data',
+  product_statement: '/product/product-statement',
   bank_information: '/reports/bank-information',
   connected_member: '/reports/connected-member',
   balance_sheet: '/reports/balance-sheet',
   trial_balance_level3: '/reports/trialbalance-level3',
   trial_balance_level4: '/reports/trialbalance-level4',
+  // The standard Trial Balance URL the legacy screens have always used. It
+  // reads the same posted ledger and the same component as the Details entry.
+  trial_balance: '/reports/trialbalance',
+  // The two statements that sit below Trial Balance Details in the menu.
+  cash_flow_statement: '/reports/cash-flow-statement',
+  general_ledger: '/reports/general-ledger',
   expense_report: '/reports/expense-report',
   customer_supplier_statement: '/reports/ledger-with-product',
   report_due_list: '/reports/due-list',
@@ -184,6 +251,7 @@ const ROUTES = {
   report_sales_summary: '/reports/sales-summary',
   cat_wise_in_out: '/reports/cat-wise/in-out',
   purchase_ledger: '/reports/purchase-ledger',
+  report_tiles_purchase: '/reports/tiles-purchase',
   sales_ledger: '/reports/sales-ledger',
   purchase_return_ledger: '/reports/purchase-return-ledger',
   sales_return_ledger: '/reports/sales-return-ledger',
@@ -261,6 +329,10 @@ const ROUTES = {
   inv_purchase: '/invoice/purchase',
   inv_purchase_import: '/invoice/purchase-import',
   inv_trading_combined: '/invoice/trading-combined',
+  // The same one-form-buys-and-sells screen for a Tiles and Sanitary branch,
+  // whose two money boxes replace Trading's single amount. Its own route so the
+  // menu, the search and the report Edit buttons can point at the right one.
+  inv_tiles_combined: '/invoice/tiles-combined',
   inv_purchase_return: '/invoice/purchase-return',
   // Sales
   inv_sales: '/invoice/sales',
@@ -293,10 +365,13 @@ const ROUTES = {
   order_edit: '/orders/edit/:id',
   order_avg_price: '/orders/avg-price',
   order_with_transaction: '/orders/with-transaction',
+  order_undelivery: '/orders/undelivery',
+  order_delivery_history: '/orders/delivery-history',
 
   // User Management Routes
   roles: '/user-management/roles',
   add_role: '/user-management/create-role',
+  role_dashboard_cards: '/user-management/roles/:id/dashboard-cards',
   add_permission: '/user-management/create-permission',
   user_management_list: '/user-management/user-list',
   user_management_add: '/user-management/add-user',
@@ -351,7 +426,12 @@ const ROUTES = {
   real_estate_unit_sale_edit: '/real-estate/unit-sales/edit/:id',
   real_estate_sold_units: '/real-estate/sold-units',
   real_estate_installment_create: '/real-estate/installment-create',
+  real_estate_unit_handover: '/real-estate/unit-handover',
+  real_estate_fittings: '/real-estate/fittings',
+  real_estate_unit_fittings: '/real-estate/unit-fittings',
+  real_estate_buyer_dues: '/real-estate/buyer-dues',
   real_estate_project_expense: '/real-estate/project-expense',
+  real_estate_project_bank_expense: '/real-estate/project-bank-expense',
   real_estate_project_income: '/real-estate/project-income',
   real_estate_project_purchase: '/real-estate/project-purchase',
   real_estate_project_labour: '/real-estate/project-labour',
@@ -367,6 +447,22 @@ const ROUTES = {
   hrms_designation_level_create: '/hrms/designation-levels/create',
   hrms_designation_level_edit: '/hrms/designation-levels/edit/:id',
   hrms_designation_level_edit_base: '/hrms/designation-levels/edit',
+  hrms_department_list: '/hrms/departments',
+  hrms_department_create: '/hrms/departments/create',
+  hrms_department_edit: '/hrms/departments/edit/:id',
+  hrms_department_edit_base: '/hrms/departments/edit',
+  hrms_grade_list: '/hrms/grades',
+  hrms_grade_create: '/hrms/grades/create',
+  hrms_grade_edit: '/hrms/grades/edit/:id',
+  hrms_grade_edit_base: '/hrms/grades/edit',
+  hrms_salary_component_list: '/hrms/salary-components',
+  hrms_salary_component_create: '/hrms/salary-components/create',
+  hrms_salary_component_edit: '/hrms/salary-components/edit/:id',
+  hrms_salary_component_edit_base: '/hrms/salary-components/edit',
+  hrms_salary_structure_list: '/hrms/salary-structures',
+  hrms_salary_structure_create: '/hrms/salary-structures/create',
+  hrms_salary_structure_edit: '/hrms/salary-structures/edit/:id',
+  hrms_salary_structure_edit_base: '/hrms/salary-structures/edit',
   hrms_designation_list: '/hrms/designations',
   hrms_designation_create: '/hrms/designations/create',
   hrms_designation_edit: '/hrms/designations/edit/:id',
@@ -384,9 +480,13 @@ const ROUTES = {
   hrms_holiday_calendar_report: '/hrms/attendance/holiday-calendar',
   hrms_attendance_monthly_report: '/hrms/attendance/monthly-report',
   hrms_leave_applications: '/hrms/attendance/leaves',
+  hrms_leave_balance: '/hrms/attendance/leave-balance',
   hrms_attendance_setup: '/hrms/attendance/setup',
+  hrms_attendance_devices: '/hrms/attendance/devices',
+  hrms_attendance_unmatched: '/hrms/attendance/unmatched-punches',
   
   hrms_salary_sheet_list: '/hrms/salary-sheet',
+  hrms_salary_department_cost: '/hrms/salary-department-cost',
   hrms_salary_generate: '/hrms/salary/salary-generate',
   hrms_salary_sheet_update: '/hrms/salary-sheet/update',
   hrms_festival_bonus_generate: '/hrms/festival-bonus/generate',
@@ -430,6 +530,8 @@ const ROUTES = {
   // Bookings are a screen of their own, not a sixth tab: setup is done once
   // and this is opened every day.
   hotel_bookings: '/hotel/bookings',
+  // Checked out with nothing owed -- off the Bookings list, kept here.
+  hotel_settled_bookings: '/hotel/bookings/settled',
   hotel_hall_bookings: '/hotel/hall-bookings',
   // Taking a booking, and changing one -- its own page rather than a panel
   // folded out above the list. The form carries a whole property's
@@ -457,6 +559,9 @@ const ROUTES = {
   // two tabs, because both are asked at the same moment of the morning and a
   // second screen would be a second place to pick a branch and a date.
   hotel_reports: '/hotel/reports',
+  // Ended stays that still owe -- bill-wise due. Its own screen and menu entry:
+  // it is the list somebody works down, not a tab of figures to read.
+  hotel_booking_due: '/hotel/booking-due',
   // The property over time -- the month at a glance, and the tape chart the
   // desk reads for gaps. Its own screen: the availability grid answers a
   // question about two dates, and neither of these could be asked of it.
@@ -465,15 +570,26 @@ const ROUTES = {
   // sitting done once, and this is opened every morning by somebody who does
   // nothing else in the system.
   hotel_housekeeping: '/hotel/housekeeping',
-  // Soap, towels and kitchen material leaving the store. A screen of the
-  // hotel's own rather than two fields on the construction issue form: a site
-  // issues against a project and writes a work item per line; a hotel issues
-  // against a building, sometimes for an event, and works its quantities out
-  // from the amenity kits. It saves an ordinary material issue either way.
+  // Soap, towels and kitchen material leaving the store, and what is left --
+  // the expense items (Assets → Items, kind Expense) bought on Accounts
+  // Transaction. Issues go to a building, sometimes for an event, and work
+  // their quantities out from the amenity kits. Quantity only; nothing posts.
+  // Two tabs: the entries, and the Stock Balance.
   hotel_amenity_issue: '/hotel/amenity-issue',
   // The form is a page of its own: the list is what somebody opens, and a form
   // above it made the first thing on screen the one thing nobody came to read.
+  // ?kind=issue | opening | adjust picks which entry it makes.
   hotel_amenity_issue_new: '/hotel/amenity-issue/new',
+  // Buying what the hotel is furnished with -- beds, chairs, a generator. It
+  // saves an ordinary cash payment voucher (see AssetPurchaseController).
+  hotel_asset_purchase: '/hotel/assets/purchase',
+  // Paying a supplier or a person from cash or bank, and its mirror. They keep
+  // their hotel URLs but are general Transaction features now, each behind its
+  // own key -- payment.entry.create / received.entry.create. No
+  // Hotel permission is asked for, so a shop that never ran a hotel can still be
+  // given the receipt and payment books.
+  hotel_payment_entry: '/hotel/payment-entry',
+  hotel_received_entry: '/hotel/received-entry',
 
   notFound: '*',
 };

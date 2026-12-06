@@ -1,8 +1,10 @@
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiEdit2, FiPlus, FiRefreshCcw, FiSearch } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -273,7 +275,7 @@ export default function UnitSalePaymentList() {
       render: (row: any) => (
         <div>
 
-          <div>{row?.payment_date ? dayjs(row.payment_date).format("DD/MM/YYYY") : "-"}</div>
+          <div>{row?.payment_date ? dayjs(row.payment_date).format(appDayjsFormat()) : "-"}</div>
           <div>{row?.receipt_no ? row.receipt_no : "-"}</div>
         </div>
       ),
@@ -473,7 +475,7 @@ export default function UnitSalePaymentList() {
           buttonLoading={false}
           label="Search"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiSearch className="text-lg ml-2 mr-2" />}
+          icon={<FiSearch className="text-lg mr-2" />}
         />
 
         <ButtonLoading
@@ -481,7 +483,7 @@ export default function UnitSalePaymentList() {
           buttonLoading={false}
           label="Reset"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+          icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
 
 
@@ -491,7 +493,7 @@ export default function UnitSalePaymentList() {
             buttonLoading={false}
             label="Add New"
             className="whitespace-nowrap text-center mr-0 w-full"
-            icon={<FiPlus className="text-lg ml-2 mr-2" />}
+            icon={<FiPlus className="text-lg mr-2" />}
           />
 
           <ButtonLoading
@@ -499,7 +501,7 @@ export default function UnitSalePaymentList() {
             buttonLoading={false}
             label="Home"
             className="whitespace-nowrap text-center mr-0 w-full"
-            icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+            icon={<FiArrowLeft className="text-lg mr-2" />}
           />
       
       </div>
@@ -526,7 +528,7 @@ export default function UnitSalePaymentList() {
       ) : null}
 
       {/* TABLE */}
-      <div className="bg-white dark:bg-gray-800">
+      <div className={SURFACE}>
         <Table columns={columns} data={filteredRows || []} className="" />
       </div>
 

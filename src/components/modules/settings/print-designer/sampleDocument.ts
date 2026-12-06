@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 
 /**
@@ -13,6 +14,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 export const SAMPLE_DOCUMENT: DocumentData = {
   basic: {
     party_name: 'Sample Traders Ltd.',
+    party_name_local: 'স্যাম্পল ট্রেডার্স লিমিটেড',
     bangla_name: 'স্যাম্পল ট্রেডার্স লিমিটেড',
     idfr_code: 'C-0142',
     manual_address: '12 Station Road, Sample Bazar, Dhaka',
@@ -23,6 +25,15 @@ export const SAMPLE_DOCUMENT: DocumentData = {
     vr_no: '3-260800142',
     vr_date: dayjs().format('YYYY-MM-DD'),
     order_no: 'PO-1100025951',
+    // The source invoice's handwritten memo pair, carried onto the challan.
+    // Filled here so a tenant who drags them onto the paper sees a value in the
+    // preview rather than a blank they would design around.
+    manual_voucher_no: 'MV-2609-0114',
+    manual_voucher_date: '2026-09-11',
+    // The handwritten paper challan's pair, so the compact "Challan no & Date"
+    // field shows a value in the preview too.
+    manual_challan_no: 'CH-M-9087',
+    manual_challan_date: '2026-09-11',
     created_by: 'Sample User',
     notes: 'Handle with care.',
     vehicle_no: 'DHAKA METRO TA-11-2233',
@@ -33,6 +44,7 @@ export const SAMPLE_DOCUMENT: DocumentData = {
     {
       id: 1,
       product_name: 'Deshi Atta 50 Kg',
+      product_name_local: 'দেশি আটা ৫০ কেজি',
       category: 'Flour',
       description: 'Premium grade',
       qty: 320,
@@ -41,10 +53,14 @@ export const SAMPLE_DOCUMENT: DocumentData = {
       price: 2450,
       serial_no: '',
       warranty_days: 0,
+      measurement_qty: 214.4,
+      measurement_unit: 'Sqft',
+      packaging_text: '6 Box 20 Kg',
     },
     {
       id: 2,
       product_name: 'Maida 50 Kg',
+      product_name_local: 'ময়দা ৫০ কেজি',
       category: 'Flour',
       description: 'Fine milled',
       qty: 120,
@@ -57,6 +73,7 @@ export const SAMPLE_DOCUMENT: DocumentData = {
     {
       id: 3,
       product_name: 'Soyabean Oil 5 Ltr',
+      product_name_local: 'সয়াবিন তেল ৫ লিটার',
       category: 'Edible Oil',
       description: 'Refined',
       qty: 40,
@@ -89,19 +106,21 @@ export const SAMPLE_ORDER_DOCUMENT: DocumentData = {
     party_label: 'Customer Name',
     received_label: 'Received',
     order_for: 'Sample Poultry Group',
+    order_for_local: 'স্যাম্পল পোল্ট্রি গ্রুপ',
     address: 'Sample House, Mohakhali CA, Dhaka',
     mobile: '01700000000',
     order_number: 'ORD-001/PO-72',
-    order_date: dayjs().format('DD/MM/YYYY'),
-    duration: `${dayjs().subtract(1, 'day').format('DD/MM/YYYY')} to ${dayjs().format('DD/MM/YYYY')}`,
+    order_date: dayjs().format(appDayjsFormat()),
+    duration: `${dayjs().subtract(1, 'day').format(appDayjsFormat())} to ${dayjs().format(appDayjsFormat())}`,
     delivery_location: 'Sample Poultry Division, Baniarchala',
     transaction_account: 'City Bank - CD-1102',
     product_name: 'DORB',
+    product_name_local: 'ডিওআরবি',
     order_rate: 26,
     total_order: 100000,
     order_amount: 2600000,
     unit: 'Kg',
-    last_delivery_date: dayjs().format('DD/MM/YYYY'),
+    last_delivery_date: dayjs().format(appDayjsFormat()),
     contract_order_qty: 100000,
     trx_quantity: 95685,
     notes: '',
@@ -169,6 +188,7 @@ export const HOTEL_BILL_SAMPLE: DocumentData = {
     bill_rounding: 0.5,
     bill_rounded: 21602,
     bill_paid: 10000,
+    bill_written_off: 0,
     bill_due: 11602,
     line_count: 5,
   },
@@ -306,11 +326,18 @@ export const HOTEL_RECEIPT_SAMPLE: DocumentData = {
 export const SALES_INVOICE_SAMPLE: DocumentData = {
   basic: {
     party_name: 'MD. Sample Islam',
+    party_name_local: 'মোঃ স্যাম্পল ইসলাম',
     mobile: '01700000000',
     manual_address: 'Sample Bazar, Sample Sadar, Sample District',
     notes: 'Sales By Installments.',
     vr_no: '3-260900038',
     vr_date: dayjs().format('YYYY-MM-DD'),
+    // The two handwritten pairs the compact fields combine -- filled so the
+    // preview shows "Memo no & Date" and "Challan no & Date" with values.
+    manual_voucher_no: 'MV-2609-0114',
+    manual_voucher_date: '2026-09-11',
+    manual_challan_no: 'CH-M-9087',
+    manual_challan_date: '2026-09-11',
     grand_total: 32520,
     tds_name: 'Installment Charge',
     tds_amount: 3600,
@@ -337,6 +364,7 @@ export const SALES_INVOICE_SAMPLE: DocumentData = {
     {
       sl: 1,
       product_name: 'Xiaomi Redmi Note 15 6/128GB Variant',
+      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
       brand: 'Xiaomi',
       category: 'Mobile',
       group: 'Smartphone',
@@ -348,10 +376,14 @@ export const SALES_INVOICE_SAMPLE: DocumentData = {
       amount: 28000,
       serial_no: '862795086755008',
       warranty: '365 day',
+      measurement_qty: 0.67,
+      measurement_unit: 'Sqft',
+      packaging_text: '',
     },
     {
       sl: 2,
       product_name: 'Sample Mobile Shop Service Charge (Stamp with Locker)',
+      product_name_local: 'স্যাম্পল মোবাইল সার্ভিস চার্জ',
       brand: '',
       category: 'Service',
       group: '',
@@ -384,22 +416,38 @@ export const SALES_INVOICE_SAMPLE: DocumentData = {
 export const PURCHASE_INVOICE_SAMPLE: DocumentData = {
   basic: {
     party_name: 'Sample Wholesale Traders',
+    party_name_local: 'স্যাম্পল হোলসেল ট্রেডার্স',
     mobile: '01700000000',
     manual_address: 'Sample Bazar, Sample Sadar',
     notes: 'Purchased against PO-1100025951.',
     vr_no: '4-260900021',
     vr_date: dayjs().format('YYYY-MM-DD'),
+    // As on the sales sample: the supplier's own khata number and the challan
+    // the goods came in under, so the compact fields preview with values.
+    manual_voucher_no: 'PV-2609-0011',
+    manual_voucher_date: '2026-09-12',
+    manual_challan_no: 'CH-P-4471',
+    manual_challan_date: '2026-09-12',
     total_amount: 84000,
+    // The three charges a tiles purchase bill can carry, with the account names
+    // a branch would give them -- the labels on the paper read these.
+    tds_name: 'TDS / VAT',
+    tds_amount: 1100,
+    service_charge_name: 'Service Charge',
+    service_charge_amount: 500,
+    carrying_inward_name: 'Carrying Inward',
+    carrying_inward_amount: 300,
     discount_amount: 2000,
-    net_amount: 82000,
+    net_amount: 83900,
     paid_amount: 50000,
-    due_amount: 32000,
-    amount_words: 'Eighty Two Thousand Taka Only',
+    due_amount: 33900,
+    amount_words: 'Eighty Three Thousand Nine Hundred Taka Only',
   },
   products: [
     {
       sl: 1,
       product_name: 'Xiaomi Redmi Note 15 6/128GB Variant',
+      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
       brand: 'Xiaomi',
       category: 'Mobile',
       group: 'Smartphone',
@@ -407,6 +455,11 @@ export const PURCHASE_INVOICE_SAMPLE: DocumentData = {
       description: '6 GB RAM, 128 GB storage',
       qty: 3,
       unit: 'pc',
+      // The measured figure and its unit, in the "Meas." cell's own shape. The
+      // second line below has none, so the preview shows the empty case too.
+      measurement_qty: 256.06,
+      measurement_unit: 'Sqft',
+      packaging_text: '2 Box',
       price: 24000,
       amount: 72000,
       serial_no: '',
@@ -415,6 +468,7 @@ export const PURCHASE_INVOICE_SAMPLE: DocumentData = {
     {
       sl: 2,
       product_name: 'Screen Guard (Pack of 10)',
+      product_name_local: 'স্ক্রিন গার্ড (১০টির প্যাক)',
       brand: '',
       category: 'Accessories',
       group: '',
@@ -544,6 +598,7 @@ export const LEDGER_DETAILS_SAMPLE: DocumentData = {
     // against the rows, so leaving them out hides the line from the preview.
     total_debit: 32100,
     total_credit: 29400,
+    total_inv_amt: 4300,
     branch_name: 'Head Office',
   },
   products: [
@@ -559,8 +614,11 @@ export const LEDGER_DETAILS_SAMPLE: DocumentData = {
       rate: 65,
       pur_total: 19500,
       sal_total: 0,
-      debit: 19500,
+      inv_amt: 2500,
+      debit: 0,
       credit: 0,
+      debit_full: 19500,
+      credit_full: 0,
       running_balance: 31500,
     },
     {
@@ -575,8 +633,11 @@ export const LEDGER_DETAILS_SAMPLE: DocumentData = {
       rate: 130,
       pur_total: 0,
       sal_total: 23400,
+      inv_amt: 0,
       debit: 0,
-      credit: 23400,
+      credit: 0,
+      debit_full: 0,
+      credit_full: 23400,
       running_balance: 8100,
     },
     {
@@ -591,8 +652,11 @@ export const LEDGER_DETAILS_SAMPLE: DocumentData = {
       rate: 0,
       pur_total: 0,
       sal_total: 0,
+      inv_amt: 0,
       debit: 0,
       credit: 6000,
+      debit_full: 0,
+      credit_full: 6000,
       running_balance: 2100,
     },
     {
@@ -607,8 +671,11 @@ export const LEDGER_DETAILS_SAMPLE: DocumentData = {
       rate: 63,
       pur_total: 12600,
       sal_total: 0,
-      debit: 12600,
+      inv_amt: 1800,
+      debit: 0,
       credit: 0,
+      debit_full: 12600,
+      credit_full: 0,
       running_balance: 14700,
     },
   ],
@@ -965,6 +1032,14 @@ export const COMPANY_SCHEME_RECEIVABLE_SAMPLE: DocumentData = {
 };
 
 /** Company Scheme Receipts: one bank receipt over two IMEIs, one cash over one. */
+export const SALARY_SHEET_SAMPLE: DocumentData = {
+  basic: { salary_month: 'November 2026', vr_no: '5-261100004', vr_date: '30/11/2026', employee_count: 2, total_gross: 49300, total_net: 46880, branch_name: 'Head Office' },
+  products: [
+    { sl: 1, name_designation: ['Labonno Rahman', 'Project Manager'], name: 'Labonno Rahman', designation: 'Project Manager', card_no: '2650', grade: '10th Grade', month_days: 30, working_days: 29, present_days: 24, absent_days: 1, leave_days: 0, holiday_days: 5, basic: 15470, house_rent: 7250, medical_allowance: 440, conveyance: 0, lunch_bill: 2900, mobile_bill: 0, attendance_bonus: 0, ot_hours: 0, ot_rate: 0, overtime: 0, gross: 26060, loan_deduction: 0, attendance_deduction: 2290, revenue_stamp: 20, total_deduction: 2310, net_salary: 23750, paid: 0, payment_vr_no: '', signature: '' },
+    { sl: 2, name_designation: ['Anuar Hossen', 'Cook'], name: 'Anuar Hossen', designation: 'Cook', card_no: '', grade: '12th Grade', month_days: 30, working_days: 30, present_days: 24, absent_days: 0, leave_days: 1, holiday_days: 5, basic: 10200, house_rent: 6000, medical_allowance: 2000, conveyance: 0, lunch_bill: 4000, mobile_bill: 0, attendance_bonus: 1040, ot_hours: 0, ot_rate: 0, overtime: 0, gross: 23240, loan_deduction: 0, attendance_deduction: 0, revenue_stamp: 20, total_deduction: 20, net_salary: 23130, paid: 0, payment_vr_no: '', signature: '' },
+  ],
+};
+
 export const COMPANY_SCHEME_RECEIPTS_SAMPLE: DocumentData = {
   basic: {
     report_period: '01/09/2026 to 23/09/2026',
@@ -1244,6 +1319,7 @@ export const sampleFor = (docType: string): DocumentData => {
   if (docType === 'due_list') return DUE_LIST_SAMPLE;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_SAMPLE;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_SAMPLE;
+  if (docType === 'salary_sheet') return SALARY_SHEET_SAMPLE;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_SAMPLE;
   return SAMPLE_DOCUMENT;
 };

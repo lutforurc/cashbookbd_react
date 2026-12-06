@@ -32,9 +32,9 @@ export const STATUS_OPTIONS = [
  * January, and "Either" is what that room is.
  */
 export const SALE_MODE_OPTIONS = [
-  { id: 'whole', name: 'Whole room only' },
-  { id: 'seat', name: 'By the seat only' },
-  { id: 'both', name: 'Either — whole or by the seat' },
+  { id: 'whole', name: 'Room' },
+  { id: 'seat', name: 'Dorm or Seat' },
+  { id: 'both', name: 'Room or seat' },
 ];
 
 /** Which rent a way of selling actually needs. */
@@ -236,4 +236,56 @@ export const clockTime = (value?: string | null): string => {
   const hour = h % 12 === 0 ? 12 : h % 12;
 
   return `${hour}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+
+/**
+ * ⚠️ Every building leaves here with both lists, even where the server sent
+ * neither. A dozen places spread `floors` and `unfloored` without asking, and
+ * one answer missing either was a white screen.
+ */
+export const wholeBuildings = (buildings: any): any[] =>
+  (Array.isArray(buildings) ? buildings : []).map((building: any) => ({
+    ...building,
+    floors: (building?.floors ?? []).map((floor: any) => ({ ...floor, rooms: floor?.rooms ?? [] })),
+    unfloored: building?.unfloored ?? [],
+  }));
+
+/**
+ * What a booking may be taken on: switched-off buildings, floors and rooms
+ * dropped, then any building left with no room at all. The layout grid keeps
+ * wholeBuildings() -- it draws the property as it stands, this sells it.
+ */
+const isOn = (row: any) => Number(row?.status ?? 1) === 1;
+
+export const bookableBuildings = (buildings: any): any[] =>
+  wholeBuildings(buildings)
+    .filter(isOn)
+    .map((building: any) => ({
+      ...building,
+      floors: building.floors
+        .filter(isOn)
+        .map((floor: any) => ({ ...floor, rooms: floor.rooms.filter(isOn) }))
+        .filter((floor: any) => floor.rooms.length),
+      unfloored: building.unfloored.filter(isOn),
+    }))
+    .filter((building: any) => building.floors.length || building.unfloored.length);
+
+/**
+ * A 'YYYY-MM-DD' (optionally followed by a time) as LOCAL midnight of that day.
+ *
+ * ⚠️ Never `new Date('2026-11-10')`: a bare date is read as UTC midnight, which
+ * is the evening before anywhere west of Greenwich and a 6 a.m. that
+ * getDay()/date pickers then disagree about. Read by parts, it is the day the
+ * text says on every clock. Anything else is left to Date, and nonsense is null.
+ */
+export const localDate = (value?: string | null): Date | null => {
+  const text = String(value ?? '');
+  const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+
+  if (parts) return new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
+  if (!text) return null;
+
+  const at = new Date(text);
+
+  return Number.isNaN(at.getTime()) ? null : at;
 };

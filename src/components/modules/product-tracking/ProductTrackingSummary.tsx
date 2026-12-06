@@ -1,3 +1,4 @@
+import { TABLE_FOOT } from '../../../theme/surfaceStyles';
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_CHECKBOX } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
@@ -93,7 +94,8 @@ const ProductTrackingSummary = () => {
   const branchOptions = useMemo(
     () => [
       { id: '0', name: 'All Branch' },
-      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string }>).map((b) => ({
+      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
+        ...b,
         id: String(b.id),
         name: b.name,
       })),
@@ -198,7 +200,7 @@ const ProductTrackingSummary = () => {
             buttonLoading={loading}
             label="Apply"
             className="whitespace-nowrap"
-            icon={<FiSearch className="text-lg ml-2 mr-2" />}
+            icon={<FiSearch className="text-lg mr-2" />}
           />
           {data ? (
             <ButtonLoading
@@ -206,7 +208,7 @@ const ProductTrackingSummary = () => {
               buttonLoading={false}
               label="Print"
               className="whitespace-nowrap"
-              icon={<FiPrinter className="text-lg ml-2 mr-2" />}
+              icon={<FiPrinter className="text-lg mr-2" />}
             />
           ) : null}
         </div>
@@ -299,7 +301,7 @@ const ProductTrackingSummary = () => {
                 {data.rows.map((row) => (
                   <tr
                     key={row.product_id}
-                    className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                    className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                   >
                     <td className="whitespace-nowrap px-2 py-1 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                       <Link to={statementLink(row.product_id)} className="hover:underline">
@@ -326,7 +328,7 @@ const ProductTrackingSummary = () => {
 
               {data.totals ? (
                 <tfoot>
-                  <tr className="bg-gray-200 font-semibold text-gray-900 dark:bg-gray-700 dark:text-[rgb(var(--c-text))]">
+                  <tr className={TABLE_FOOT}>
                     <td className="px-2 py-2">Total</td>
                     <td className="border-l px-2 py-2 text-right tabular-nums">{money(data.totals.opening_receivable)}</td>
                     <td className="px-2 py-2 text-right tabular-nums">{money(data.totals.sales_bill)}</td>

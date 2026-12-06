@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -130,14 +131,15 @@ const DesignationLevels = () => {
       cellClass: 'text-center',
       render: (row: any) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLoading
+          <button
+            type="button"
             onClick={() => navigate(`${ROUTES.hrms_designation_level_edit_base}/${row.id}`)}
-            buttonLoading={false}
-            label="Edit"
-            size="sm"
-            className="h-7! whitespace-nowrap text-center mr-0"
-            icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
-          />
+            title="Edit"
+            aria-label="Edit"
+            className={iconButtonQuiet('edit', 'rounded')}
+          >
+            <FiEdit2 className="text-xl" />
+          </button>
           <ActionButtons
             row={row}
             showDelete={true}
@@ -172,7 +174,7 @@ const DesignationLevels = () => {
           buttonLoading={false}
           label="New Level"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg ml-2 mr-2" />}
+          icon={<FiPlus className="text-lg mr-2" />}
         />
       </div>
 

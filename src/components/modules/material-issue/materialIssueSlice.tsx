@@ -2,7 +2,10 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
   API_MATERIAL_ISSUE_DETAILS_URL,
   API_MATERIAL_ISSUE_LIST_URL,
+  API_MATERIAL_ISSUE_PRODUCT_WISE_REPORT_URL,
   API_MATERIAL_ISSUE_STORE_URL,
+  API_MATERIAL_ISSUE_SUMMARY_REPORT_URL,
+  API_MATERIAL_ISSUE_UPDATE_URL,
 } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 
@@ -17,6 +20,10 @@ interface MaterialIssueState {
     currentPage: number;
   };
   storeData: any;
+  productWiseReport: any;
+  summaryReport: any;
+  reportLoading: boolean;
+  reportError: string | null;
 }
 
 interface MaterialIssueListPayload {
@@ -29,6 +36,8 @@ interface MaterialIssueListPayload {
 interface MaterialIssueStorePayload {
   data: any;
   callback?: (response: any) => void;
+  /** Sent for an existing issue: the save then corrects it instead of raising a second one. */
+  id?: number | string;
 }
 
 const initialState: MaterialIssueState = {
@@ -42,6 +51,10 @@ const initialState: MaterialIssueState = {
     currentPage: 1,
   },
   storeData: {},
+  productWiseReport: null,
+  summaryReport: null,
+  reportLoading: false,
+  reportError: null,
 };
 
 const normalizeListPayload = (payload: any): MaterialIssueListPayload => {
@@ -70,7 +83,11 @@ export const getMaterialIssues = createAsyncThunk<
   { rejectValue: string }
 >('materialIssue/getMaterialIssues', async (params = {}, thunkAPI) => {
   try {
-    const res = await httpService.get(API_MATERIAL_ISSUE_LIST_URL, params);
+    // ⚠️ `{ params }`, not the object itself. Axios reads the second argument
+    // as request CONFIG, so a bare `{ page, perPage, search }` was accepted and
+    // silently ignored -- no query string was ever built, the server answered
+    // its default first page, and the Search button looked broken.
+    const res = await httpService.get(API_MATERIAL_ISSUE_LIST_URL, { params });
     const responseData = res.data;
 
     if (responseData?.success) {
@@ -131,9 +148,14 @@ const storeMaterialIssueThunk = createAsyncThunk<
   any,
   MaterialIssueStorePayload,
   { rejectValue: string }
->('materialIssue/storeMaterialIssue', async ({ data, callback }, thunkAPI) => {
+>('materialIssue/storeMaterialIssue', async ({ data, callback, id }, thunkAPI) => {
   try {
-    const res = await httpService.post(API_MATERIAL_ISSUE_STORE_URL, data);
+    // An id turns the same save into a correction of that issue -- the pattern
+    // the branch transfer form already uses.
+    const url = id
+      ? `${API_MATERIAL_ISSUE_UPDATE_URL}${id}`
+      : API_MATERIAL_ISSUE_STORE_URL;
+    const res = await httpService.post(url, data);
     const responseData = res.data;
 
     if (typeof callback === 'function') {
@@ -162,13 +184,77 @@ const storeMaterialIssueThunk = createAsyncThunk<
 });
 
 export const storeMaterialIssue =
-  (data: any, callback?: (response: any) => void) => (dispatch: any) =>
-    dispatch(storeMaterialIssueThunk({ data, callback }));
+  (data: any, callback?: (response: any) => void, id?: number | string) => (dispatch: any) =>
+    dispatch(storeMaterialIssueThunk({ data, callback, id }));
+
+/**
+ * Shared loader for the two report endpoints. Same callback shape as
+ * getMaterialIssueDetails(): the screen is told whether the call succeeded and
+ * gets the unwrapped payload, while state is filled by the reducers below.
+ */
+const loadReport = async (
+  url: string,
+  params: any,
+  callback: ((response: any) => void) | undefined,
+  thunkAPI: any,
+) => {
+  try {
+    const res = await httpService.get(url, { params });
+    const responseData = res.data;
+
+    if (responseData?.success) {
+      const payload = responseData?.data?.data ?? responseData?.data ?? {};
+      if (typeof callback === 'function') callback({ success: true, data: payload });
+      return payload;
+    }
+
+    const message =
+      responseData?.error?.message ||
+      responseData?.message ||
+      'Failed to load the report';
+    if (typeof callback === 'function') callback({ success: false, message });
+    return thunkAPI.rejectWithValue(message);
+  } catch (err: any) {
+    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    if (typeof callback === 'function') callback({ success: false, message });
+    return thunkAPI.rejectWithValue(message);
+  }
+};
+
+const getMaterialIssueProductWiseReportThunk = createAsyncThunk<
+  any,
+  { params: any; callback?: (response: any) => void },
+  { rejectValue: string }
+>('materialIssue/getMaterialIssueProductWiseReport', ({ params, callback }, thunkAPI) =>
+  loadReport(API_MATERIAL_ISSUE_PRODUCT_WISE_REPORT_URL, params, callback, thunkAPI),
+);
+
+export const getMaterialIssueProductWiseReport =
+  (params: any, callback?: (response: any) => void) => (dispatch: any) =>
+    dispatch(getMaterialIssueProductWiseReportThunk({ params, callback }));
+
+const getMaterialIssueSummaryReportThunk = createAsyncThunk<
+  any,
+  { params: any; callback?: (response: any) => void },
+  { rejectValue: string }
+>('materialIssue/getMaterialIssueSummaryReport', ({ params, callback }, thunkAPI) =>
+  loadReport(API_MATERIAL_ISSUE_SUMMARY_REPORT_URL, params, callback, thunkAPI),
+);
+
+export const getMaterialIssueSummaryReport =
+  (params: any, callback?: (response: any) => void) => (dispatch: any) =>
+    dispatch(getMaterialIssueSummaryReportThunk({ params, callback }));
 
 const materialIssueSlice = createSlice({
   name: 'materialIssue',
   initialState,
-  reducers: {},
+  reducers: {
+    clearMaterialIssueReports(state) {
+      state.productWiseReport = null;
+      state.summaryReport = null;
+      state.reportError = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(getMaterialIssues.pending, (state) => {
@@ -199,8 +285,34 @@ const materialIssueSlice = createSlice({
       .addCase(storeMaterialIssueThunk.rejected, (state, action) => {
         state.isSaving = false;
         state.errors = action.payload || 'Failed to save material issue';
+      })
+      .addCase(getMaterialIssueProductWiseReportThunk.pending, (state) => {
+        state.reportLoading = true;
+        state.reportError = null;
+      })
+      .addCase(getMaterialIssueProductWiseReportThunk.fulfilled, (state, action) => {
+        state.reportLoading = false;
+        state.productWiseReport = action.payload;
+      })
+      .addCase(getMaterialIssueProductWiseReportThunk.rejected, (state, action) => {
+        state.reportLoading = false;
+        state.reportError = action.payload || 'Failed to load the report';
+      })
+      .addCase(getMaterialIssueSummaryReportThunk.pending, (state) => {
+        state.reportLoading = true;
+        state.reportError = null;
+      })
+      .addCase(getMaterialIssueSummaryReportThunk.fulfilled, (state, action) => {
+        state.reportLoading = false;
+        state.summaryReport = action.payload;
+      })
+      .addCase(getMaterialIssueSummaryReportThunk.rejected, (state, action) => {
+        state.reportLoading = false;
+        state.reportError = action.payload || 'Failed to load the report';
       });
   },
 });
+
+export const { clearMaterialIssueReports } = materialIssueSlice.actions;
 
 export default materialIssueSlice.reducer;

@@ -1,3 +1,5 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_HEIGHT, FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -7,6 +9,7 @@ import { FiEdit2, FiHome, FiPlus, FiSave, FiSearch, FiTrash2, FiX } from 'react-
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
 import InputOnly from '../../../utils/fields/InputOnly';
+import RemarkAutocomplete from '../../../utils/fields/RemarkAutocomplete';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -16,6 +19,7 @@ import {
   API_PROJECT_INCOME_BUILDINGS_DDL_URL,
   API_PROJECT_INCOME_EDIT_URL,
   API_PROJECT_INCOME_PROJECTS_DDL_URL,
+  API_PROJECT_INCOME_REMARKS_SUGGESTIONS_URL,
   API_PROJECT_INCOME_STORE_URL,
   API_PROJECT_INCOME_UPDATE_URL,
 } from '../../../services/apiRoutes';
@@ -246,6 +250,14 @@ const ProjectIncome = () => {
     }));
   };
 
+  const fetchRemarkSuggestions = useCallback(async (query: string): Promise<string[]> => {
+    const response = await httpService.get(API_PROJECT_INCOME_REMARKS_SUGGESTIONS_URL, {
+      params: { q: query },
+    });
+
+    return payloadOf(response) || [];
+  }, []);
+
   const handleProjectChange = (value: string) => {
     const id = value ? Number(value) : '';
     const project = projects.find((p) => Number(p.value) === Number(value));
@@ -279,10 +291,8 @@ const ProjectIncome = () => {
       account: selected ? Number(selected.value) : '',
       accountName: selected?.label || '',
       isIncome,
-      projectId: isIncome ? prev.projectId : '',
-      projectName: isIncome ? prev.projectName : '',
-      buildingId: isIncome ? prev.buildingId : '',
-      buildingName: isIncome ? prev.buildingName : '',
+      // Project and building stay picked even for a non-income line, so the
+      // next income line still has them; handleAdd drops them from the row.
     }));
 
     if (selected) {
@@ -301,18 +311,23 @@ const ProjectIncome = () => {
       return;
     }
 
+    // A non-income line is never project-tracked, whatever the form still shows.
+    const line = form.isIncome
+      ? form
+      : { ...form, projectId: '' as const, projectName: '', buildingId: '' as const, buildingName: '' };
+
     if (editingRowKey) {
       // Put it back where it was rather than on the end. A voucher is read in
       // the order it was entered, and a corrected line jumping to the bottom
       // makes the reader hunt for what changed.
       setRows((prev) =>
-        prev.map((row) => (row.key === editingRowKey ? { ...form, key: row.key } : row)),
+        prev.map((row) => (row.key === editingRowKey ? { ...line, key: row.key } : row)),
       );
       setEditingRowKey(null);
     } else {
       setRows((prev) => [
         ...prev,
-        { ...form, key: `${Date.now()}-${prev.length}`, projectId: form.projectId },
+        { ...line, key: `${Date.now()}-${prev.length}` },
       ]);
     }
 
@@ -378,7 +393,14 @@ const ProjectIncome = () => {
     setEditingRowKey(null);
     setNote('');
     setReceivedIn({ id: null, name: '' });
-    setForm(emptyRow());
+    // Project and building outlive the voucher, as they outlive each line.
+    setForm((prev) => ({
+      ...emptyRow(),
+      projectId: prev.projectId,
+      projectName: prev.projectName,
+      buildingId: prev.buildingId,
+      buildingName: prev.buildingName,
+    }));
   };
 
   const payload = () => ({
@@ -540,7 +562,7 @@ const ProjectIncome = () => {
                   buttonLoading={searching}
                   label=" "
                   className={`-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20`}
-                  icon={<FiSearch className="ml-2 text-lg" />}
+                  icon={<FiSearch className="text-lg" />}
                 />
               </div>
             </div>
@@ -570,7 +592,9 @@ const ProjectIncome = () => {
                 name="project_id"
                 className={SELECT_CLASS}
                 value={form.projectId}
-                disabled={!form.isIncome}
+                // Open while no account is picked, so the carried-over site can
+                // be changed before the next line.
+                disabled={Boolean(form.account) && !form.isIncome}
                 onChange={(e) => handleProjectChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -595,7 +619,7 @@ const ProjectIncome = () => {
                 name="building_id"
                 className={SELECT_CLASS}
                 value={form.buildingId}
-                disabled={!form.isIncome || !form.projectId}
+                disabled={(Boolean(form.account) && !form.isIncome) || !form.projectId}
                 onChange={(e) => handleBuildingChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -613,21 +637,16 @@ const ProjectIncome = () => {
               </FormSelect>
             </div>
 
-            <InputElement
+            <RemarkAutocomplete
               id="remarks"
               name="remarks"
               label="Enter Remarks"
               placeholder="Enter Remarks"
               className={FIELD_HEIGHT}
-              autoComplete="off"
               value={form.remarks}
-              onChange={(e) => setForm((prev) => ({ ...prev, remarks: e.target.value }))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  focusField('amount');
-                }
-              }}
+              onChange={(value) => setForm((prev) => ({ ...prev, remarks: value }))}
+              onEnter={() => focusField('amount')}
+              fetchSuggestions={fetchRemarkSuggestions}
             />
 
             <InputElement
@@ -668,9 +687,9 @@ const ProjectIncome = () => {
                 className="mr-0 whitespace-nowrap text-center"
                 icon={
                   editingRowKey ? (
-                    <FiEdit2 className="ml-2 mr-2 h-6 text-lg text-white" />
+                    <FiEdit2 className="mr-2 h-6 text-lg text-white" />
                   ) : (
-                    <FiPlus className="ml-2 mr-2 h-6 text-lg text-white" />
+                    <FiPlus className="mr-2 h-6 text-lg text-white" />
                   )
                 }
               />
@@ -679,7 +698,7 @@ const ProjectIncome = () => {
                   onClick={handleCancelRowEdit}
                   label="Cancel"
                   className="mr-0 whitespace-nowrap text-center"
-                  icon={<FiX className="ml-2 mr-2 h-6 text-lg" />}
+                  icon={<FiX className="mr-2 h-6 text-lg" />}
                 />
               ) : (
                 <ButtonLoading
@@ -688,14 +707,14 @@ const ProjectIncome = () => {
                   buttonLoading={saving}
                   label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
                   className="mr-0 whitespace-nowrap text-center"
-                  icon={<FiSave className="ml-2 mr-2 h-6 text-lg" />}
+                  icon={<FiSave className="mr-2 h-6 text-lg" />}
                 />
               )}
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 label="Home"
                 className="mr-0 whitespace-nowrap p-2 text-center"
-                icon={<FiHome className="ml-2 mr-2 text-lg h-6" />}
+                icon={<FiHome className="mr-2 text-lg h-6" />}
               />
             </div>
           </div>
@@ -722,10 +741,10 @@ const ProjectIncome = () => {
                   // The line being corrected stays in place and is marked, so
                   // the voucher on screen is still the whole voucher.
                   className={
-                    'border-b dark:border-gray-700 ' +
+                    `border-b ${TABLE_LINE} ` +
                     (editingRowKey === row.key
                       ? 'bg-blue-50 dark:bg-blue-950'
-                      : 'bg-white dark:bg-gray-800')
+                      : TABLE_BODY)
                   }
                 >
                   <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -752,7 +771,7 @@ const ProjectIncome = () => {
                         aria-label="Edit line"
                         title="Edit this line"
                         onClick={() => handleEditRow(row.key)}
-                        className="text-blue-600 hover:text-blue-700"
+                        className={iconButtonQuiet('edit')}
                       >
                         <FiEdit2 />
                       </Button>
@@ -761,7 +780,7 @@ const ProjectIncome = () => {
                         aria-label="Remove line"
                         title="Remove this line"
                         onClick={() => handleRemove(row.key)}
-                        className="text-red-600 hover:text-red-700"
+                        className={iconButtonQuiet('danger')}
                       >
                         <FiTrash2 />
                       </Button>
@@ -771,7 +790,7 @@ const ProjectIncome = () => {
               ))}
             </tbody>
             <tfoot>
-              <tr className="bg-gray-200 font-semibold text-gray-900 dark:bg-gray-700 dark:text-[rgb(var(--c-text))]">
+              <tr className={TABLE_FOOT}>
                 <td className="px-2 py-2" colSpan={3}>
                   Receipt Total
                 </td>

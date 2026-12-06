@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiSave } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -489,13 +490,13 @@ export default function UnitSalePaymentEdit() {
               buttonLoading={false}
               label="Back"
               className="whitespace-nowrap text-center mr-0"
-              icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+              icon={<FiArrowLeft className="text-lg mr-2" />}
             />
           </div>
         </div>
 
         {/* Read-only summary */}
-        <div className="bg-white dark:bg-gray-800 rounded border border-gray-400 p-3 mb-3">
+        <div className={`${CARD} rounded p-3 mb-3`}>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 text-sm">
             <div>
               <div className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900">Receipt No</div>
@@ -530,7 +531,7 @@ export default function UnitSalePaymentEdit() {
         </div>
 
         {/* Main form */}
-        <div className="bg-white dark:bg-gray-800 rounded border border-gray-400 p-3">
+        <div className={`${CARD} rounded p-3`}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Payment Date */}
             <div className="w-full">
@@ -660,7 +661,7 @@ export default function UnitSalePaymentEdit() {
 
           {/* Cheque-specific fields (shown for CHEQUE and BANK_TRANSFER) */}
           {showChequeDetails ? (
-            <div className="mt-4 border-t border-gray-400 pt-3">
+            <div className="mt-4 border-t border-[rgb(var(--c-border))] pt-3">
               <h3 className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 font-semibold">
                 Cheque Details
               </h3>
@@ -792,7 +793,7 @@ export default function UnitSalePaymentEdit() {
               buttonLoading={isSubmitting}
               label="Update"
               className=""
-              icon={<FiSave className="text-lg ml-2 mr-2" />}
+              icon={<FiSave className="text-lg mr-2" />}
             />
 
             <ButtonLoading
@@ -800,7 +801,7 @@ export default function UnitSalePaymentEdit() {
               buttonLoading={false}
               label="Cancel"
               className="whitespace-nowrap text-center mr-0"
-              icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+              icon={<FiArrowLeft className="text-lg mr-2" />}
             />
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
 
 import { FiChevronRight } from 'react-icons/fi';
@@ -60,9 +61,14 @@ const onTheDay = (value?: string | null): string => {
 const today = () => asText(new Date());
 
 const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
+  // False while this tab sits behind another one -- see assetTabActive.
+  const active = useAssetTabActive();
+
   const [asOf, setAsOf] = useState<string>(today());
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  // Tells the screen this tab has something to show -- see assetTabActive.
+  useAssetTabLoaded(loading);
   const [search, setSearch] = useState('');
 
   /** The asset whose own panel is open, if any. */
@@ -85,8 +91,10 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
   }, [branchId, asOf]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    // Not while hidden, and again on every return to the front: the tab
+    // stays mounted, and another tab may have changed what it shows.
+    if (active) load();
+  }, [load, active]);
 
   if (loading && !data) return <Loader />;
 
@@ -130,7 +138,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
 
       {/* ⚠️ What is out comes first and in words. It is the number the register
           is opened for; how many movements were recorded is background. */}
-      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-stroke p-2 text-sm dark:border-strokedark">
+      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-[rgb(var(--c-border))] p-2 text-sm">
         <span className="text-black dark:text-white">
           <strong>{summary.out}</strong> of {summary.assets} out with somebody
         </span>
@@ -141,7 +149,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className="bg-[rgb(var(--c-table-head))] text-left">
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Asset</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">With</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">At</th>
@@ -166,7 +174,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
                   key={row.asset_id}
                   onClick={() => setCaring(row)}
                   title={`Open ${row.name}`}
-                  className="cursor-pointer border-b border-stroke transition-colors hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
+                  className="cursor-pointer border-b border-[rgb(var(--c-border))] transition-colors hover:bg-gray-2 dark:hover:bg-meta-4"
                 >
                   <td className="px-3 py-2">
                     <p className="text-black dark:text-white">{row.name}</p>

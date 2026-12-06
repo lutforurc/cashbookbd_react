@@ -20,6 +20,8 @@ interface Props {
   className?: string;
   selectionLabel?: string;
   isDisabled?: boolean;
+  /** Open the list on <body>, for a dropdown inside a scrolling table or a SideDrawer. */
+  menuPortal?: boolean;
 }
 
 /* ===== Option with ✔ ===== */
@@ -65,6 +67,7 @@ const MultiSelectDropdown = ({
   className,
   selectionLabel = 'item',
   isDisabled = false,
+  menuPortal = false,
 }: Props) => {
   const themeMode = useLocalStorage('color-theme', 'light');
   const darkMode = themeMode[0] === 'dark';
@@ -169,7 +172,12 @@ const MultiSelectDropdown = ({
       onChange={(selected) => onChange(selected as Option[])}
       isDisabled={isDisabled}
       placeholder={placeholder}
-      styles={withFieldHeight(styles)}
+      styles={withFieldHeight(
+        menuPortal ? { ...styles, menuPortal: (base: any) => ({ ...base, zIndex: 99999 }) } : styles,
+      )}
+      // Inside a scrolling table or a SideDrawer (z-10000) the list would be
+      // clipped or hidden; on request it opens on <body>, above both.
+      menuPortalTarget={menuPortal ? document.body : undefined}
       className={className}
       classNamePrefix="react-select"
       closeMenuOnSelect={false}

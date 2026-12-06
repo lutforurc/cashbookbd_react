@@ -1,9 +1,11 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
-import { FiArrowLeft, FiPlus, FiPrinter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import { FiArrowLeft, FiLogOut, FiPlus, FiPrinter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
@@ -79,6 +81,7 @@ const blankGuest = (): Guest => ({
 });
 
 const AllotmentScreen = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -86,6 +89,8 @@ const AllotmentScreen = () => {
   const bookingId = Number(id);
 
   const allotment = useSelector((state: any) => state.hotelBooking.allotment);
+  /** Why the booking could not be read, where it could not. */
+  const [failed, setFailed] = useState<string | null>(null);
   const saving = useSelector((state: any) => state.hotelBooking.saving);
 
   // Which room's form is open. One at a time: five rooms of five guests each
@@ -159,7 +164,10 @@ const AllotmentScreen = () => {
   useEffect(() => {
     if (!bookingId) return;
 
-    dispatch(allotmentRead(bookingId));
+    setFailed(null);
+    dispatch(allotmentRead(bookingId))
+      .unwrap()
+      .catch((error: any) => setFailed(String(error || 'Could not open this booking')));
 
     return () => {
       dispatch(clearAllotment());
@@ -423,6 +431,20 @@ const AllotmentScreen = () => {
     }
   };
 
+  // ⚠️ A read that failed is said, with a way back. The spinner below used to
+  // turn for ever on a booking that was never going to arrive.
+  if (!allotment && failed) {
+    return (
+      <div className="min-h-60">
+        <HelmetTitle title="Check in" />
+        <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+          {failed}
+        </p>
+        <ButtonLoading onClick={back} label="Back" icon={<FiArrowLeft size={16} />} />
+      </div>
+    );
+  }
+
   if (!allotment) {
     return (
       <div className="relative min-h-60">
@@ -444,12 +466,12 @@ const AllotmentScreen = () => {
       <button
         type="button"
         onClick={back}
-        className="mb-3 flex items-center gap-1.5 text-sm text-primary hover:underline dark:text-secondary"
+        className="mb-3 flex items-center gap-1.5 text-base text-primary hover:underline dark:text-secondary"
       >
         <FiArrowLeft size={15} /> All bookings
       </button>
 
-      <div className="mb-4 rounded border border-stroke p-4 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-black dark:text-white">
@@ -476,6 +498,23 @@ const AllotmentScreen = () => {
                 buttonLoading={fetchingCards}
                 label="Print registration cards"
                 icon={<FiPrinter size={16} />}
+              />
+            ) : null}
+
+            {/* ⚠️ THE SAME DAY THEY CAME IN is a real departure, and this is
+                where it starts: a guest with a problem at home is checked in
+                and turned round at one desk, and hunting for the icon in the
+                list's action column while they wait is the wrong order.
+                Offered the moment the status says checked in -- which the
+                server sets on the first room recorded, and this page re-reads.
+
+                ⚠️ The stay is NOT cancelled by it. The one night the room was
+                taken for goes on the bill; see CheckOutController. */}
+            {booking?.status === 'checked_in' ? (
+              <ButtonLoading
+                onClick={() => navigate(`${routes.hotel_booking_check_out}/${bookingId}`)}
+                label="Check out"
+                icon={<FiLogOut size={16} />}
               />
             ) : null}
             <span className="text-gray-500 dark:text-gray-400">
@@ -505,7 +544,7 @@ const AllotmentScreen = () => {
 
       <div className="flex flex-col gap-3">
         {rooms.map((room) => (
-          <div key={room.room_id} className="rounded border border-stroke dark:border-strokedark">
+          <div key={room.room_id} className="rounded border border-[rgb(var(--c-border))]">
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 <span className="text-base font-semibold text-black dark:text-white">
@@ -528,6 +567,9 @@ const AllotmentScreen = () => {
                   <span className="text-xs text-success">done</span>
                 )}
 
+                {booking?.status === 'checked_out' ? (
+                  <span className="text-sm text-gray-500 dark:text-gray-400">{t('uiLabel.Checked out')}</span>
+                ) : (
                 <button
                   type="button"
                   onClick={() => (openRoom === room.room_id ? close() : open(room))}
@@ -539,15 +581,16 @@ const AllotmentScreen = () => {
                       ? 'Edit guests'
                       : 'Check in'}
                 </button>
+                )}
               </div>
             </div>
 
             {openRoom === room.room_id ? (
-              <div className="border-t border-stroke p-4 dark:border-strokedark">
+              <div className="border-t border-[rgb(var(--c-border))] p-4">
                 {draft.map((guest, index) => (
                   <div
                     key={index}
-                    className="mb-3 grid grid-cols-1 gap-2 border-b border-stroke pb-3 last:mb-0 last:border-0 last:pb-0 dark:border-strokedark md:grid-cols-12"
+                    className="mb-3 grid grid-cols-1 gap-2 border-b border-[rgb(var(--c-border))] pb-3 last:mb-0 last:border-0 last:pb-0 md:grid-cols-12"
                   >
                     <div className="md:col-span-3">
                       <InputElement
@@ -631,7 +674,7 @@ const AllotmentScreen = () => {
                         <button
                           type="button"
                           onClick={() => setDraft((prev) => prev.filter((_, i) => i !== index))}
-                          className="text-gray-400 hover:text-danger dark:hover:text-red-400"
+                          className={ICON_BUTTON_QUIET}
                           title="Remove this line"
                         >
                           <FiTrash2 size={14} />
@@ -676,7 +719,7 @@ const AllotmentScreen = () => {
                 </div>
               </div>
             ) : room.guests.length ? (
-              <div className="border-t border-stroke px-4 py-2 text-xs text-gray-600 dark:border-strokedark dark:text-gray-300">
+              <div className="border-t border-[rgb(var(--c-border))] px-4 py-2 text-xs text-gray-600 dark:text-gray-300">
                 {room.guests.map((guest) => (
                   <span key={guest.id} className="mr-4 inline-block">
                     {/* The name opens the history where there is a key to

@@ -11,13 +11,13 @@ const JournalTable = ({ details, coaNameMap, tableKey }) => {
     <div className="mb-3 overflow-x-auto">
     <table
       key={tableKey}
-      className="w-full min-w-88 text-sm border border-[rgb(var(--c-border))] bg-white dark:bg-gray-900"
+      className="w-full min-w-88 text-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
     >
-      <thead className="bg-[rgb(var(--c-table-head))]">
+      <thead className="bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))]">
         <tr>
-          <th className="border px-2 py-1 dark:border-gray-700 text-left">COA</th>
-          <th className="border px-2 py-1 dark:border-gray-700 text-right">Debit</th>
-          <th className="border px-2 py-1 dark:border-gray-700 text-right">Credit</th>
+          <th className="border px-2 py-1 border-[rgb(var(--c-border))] text-left">COA</th>
+          <th className="border px-2 py-1 border-[rgb(var(--c-border))] text-right">Debit</th>
+          <th className="border px-2 py-1 border-[rgb(var(--c-border))] text-right">Credit</th>
         </tr>
       </thead>
 
@@ -31,11 +31,11 @@ const JournalTable = ({ details, coaNameMap, tableKey }) => {
 
           return (
             <tr key={d?.id ?? `${tableKey}-${di}`}>
-              <td className="border px-2 py-1 dark:border-gray-700">{coaTitle}</td>
-              <td className="border px-2 py-1 text-right dark:border-gray-700">
+              <td className="border px-2 py-1 border-[rgb(var(--c-border))]">{coaTitle}</td>
+              <td className="border px-2 py-1 text-right border-[rgb(var(--c-border))]">
                 { thousandSeparator(d.debit) }
               </td>
-              <td className="border px-2 py-1 text-right dark:border-gray-700">
+              <td className="border px-2 py-1 text-right border-[rgb(var(--c-border))]">
                 { thousandSeparator(d.credit) }
               </td>
             </tr>

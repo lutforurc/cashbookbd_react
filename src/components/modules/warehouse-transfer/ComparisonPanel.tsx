@@ -1,3 +1,4 @@
+import { TABLE_FOOT, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import React from 'react';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -52,7 +53,7 @@ const ComparisonPanel = ({
     );
   };
 
-  const cell = 'border border-stroke px-2 py-1.5 dark:border-strokedark';
+  const cell = 'border border-[rgb(var(--c-border))] px-2 py-1.5';
   const columnCount = hasCost ? 8 : 6;
 
   return (
@@ -78,7 +79,7 @@ const ComparisonPanel = ({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
-            <tr className="bg-gray-3 text-left dark:bg-boxdark">
+            <tr className={`${TABLE_HEAD} text-left`}>
               <th className={cell}>Product</th>
               <th className={`${cell} w-28 text-right`}>Issued</th>
               <th className={`${cell} w-28 text-right`}>Received</th>
@@ -174,7 +175,7 @@ const ComparisonPanel = ({
           </tbody>
           {rows.length > 0 && (
             <tfoot>
-              <tr className="bg-gray-3 font-semibold dark:bg-boxdark">
+              <tr className={TABLE_FOOT}>
                 <td className={`${cell} text-right`}>Total</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(totals.issued_qty)}</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(totals.received_qty)}</td>

@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
+import { CARD, TABLE_HEAD, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import {
   FiClipboard,
@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -51,14 +52,19 @@ import {
 import SoldUnitListPrint from "./SoldUnitListPrint";
 import SaleNomineeModal from "./SaleNomineeModal";
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
+import Pagination from "../../../utils/utils-functions/Pagination";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { Input } from '../../../utils/fields/FormControls';
+import ToggleSwitch from '../../../utils/fields/ToggleSwitch';
 
 
-const cellBase = "border border-stroke px-2 py-1.5 dark:border-strokedark";
+const cellBase = `border ${TABLE_LINE} px-2 py-1.5`;
 
 /** 1.5 MB, the same ceiling SaleDocumentController enforces. */
 const MAX_DOCUMENT_BYTES = 1.5 * 1024 * 1024;
+
+/** Five buyers a page, as the report is asked to read. */
+const CUSTOMERS_PER_PAGE = 5;
 
 const SoldUnitList: React.FC = () => {
   const dispatch = useDispatch<any>();
@@ -151,6 +157,31 @@ const SoldUnitList: React.FC = () => {
     [customers, soldUnits?.totals]
   );
 
+  /*
+   * Five buyers a page, oldest purchase first.
+   *
+   * ⚠️ THE PAGE IS cut HERE, NOT FETCHED. The report is read whole on purpose:
+   * the summary cards, the grand total on the foot of the table and the printed
+   * sheet all need every buyer the filters matched, and asking the server for one
+   * page would leave the sheet printing five buyers and a total covering all of
+   * them. So the list is sliced for the table only, and the page numbers run over
+   * the order the server sent -- the buyer's earliest purchase, oldest first --
+   * which is the same order on every page.
+   */
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(customers.length / CUSTOMERS_PER_PAGE));
+  const firstCustomerIndex = (page - 1) * CUSTOMERS_PER_PAGE;
+  const pageCustomers = customers.slice(
+    firstCustomerIndex,
+    firstCustomerIndex + CUSTOMERS_PER_PAGE
+  );
+
+  // A search or a reset can leave fewer buyers than the page being looked at;
+  // without this the table would sit empty on a page that no longer exists.
+  useEffect(() => {
+    if (page > totalPages) setPage(1);
+  }, [page, totalPages]);
+
   const projectOptions = useMemo(
     () => [
       { id: "", name: "All Projects" },
@@ -201,6 +232,8 @@ const SoldUnitList: React.FC = () => {
     setDateTo(null);
     setQ("");
     setDueOnly(false);
+    // Back to the first page: the reload will answer with a different set.
+    setPage(1);
     loadData({
       project_id: undefined,
       building_id: undefined,
@@ -595,8 +628,8 @@ const SoldUnitList: React.FC = () => {
 
   const periodLabel = useMemo(() => {
     if (!dateFrom && !dateTo) return "All dates";
-    const from = dateFrom ? dayjs(dateFrom).format("DD/MM/YYYY") : "Beginning";
-    const to = dateTo ? dayjs(dateTo).format("DD/MM/YYYY") : "Till date";
+    const from = dateFrom ? dayjs(dateFrom).format(appDayjsFormat()) : "Beginning";
+    const to = dateTo ? dayjs(dateTo).format(appDayjsFormat()) : "Till date";
     return `${from} to ${to}`;
   }, [dateFrom, dateTo]);
 
@@ -630,54 +663,59 @@ const SoldUnitList: React.FC = () => {
 
         <div className="mt-1">
           <InputElement
- id="q"
- name="q"
- label="Search (Customer, Mobile, Unit)"
- placeholder="Type customer name, mobile or unit no"
- className=""
- value={q}
- onChange={(e: any) => setQ(e.target.value)}
+            id="q"
+            name="q"
+            label="Search"
+            placeholder="Type customer name, mobile or unit no"
+            className=""
+            value={q}
+            onChange={(e: any) => setQ(e.target.value)}
           />
         </div>
 
         <div className="mt-0 w-full md:mt-2">
           <label className="block text-sm">Sale Date From</label>
           <InputDatePicker
- setCurrentDate={setDateFrom}
- className="w-full text-sm font-medium"
- selectedDate={dateFrom}
- setSelectedDate={setDateFrom}
+            setCurrentDate={setDateFrom}
+            className="w-full text-sm font-medium"
+            selectedDate={dateFrom}
+            setSelectedDate={setDateFrom}
           />
         </div>
 
         <div className="mt-0 w-full md:mt-2">
           <label className="block text-sm">Sale Date To</label>
           <InputDatePicker
- setCurrentDate={setDateTo}
- className="w-full text-sm font-medium"
- selectedDate={dateTo}
- setSelectedDate={setDateTo}
+            setCurrentDate={setDateTo}
+            className="w-full text-sm font-medium"
+            selectedDate={dateTo}
+            setSelectedDate={setDateTo}
           />
         </div>
       </div>
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-5">
-        <label className="flex h-8.5 items-center gap-2 text-sm">
-          <Input
-            type="checkbox"
+        <div className="flex h-8.5 items-center">
+          <ToggleSwitch
+            id="due_only"
+            name="due_only"
             checked={dueOnly}
             onChange={(e) => setDueOnly(e.target.checked)}
-            className={FIELD_CHECKBOX}
+            label="Only units having due"
+            labelClassName="text-sm"
           />
-          Only units having due
-        </label>
+        </div>
 
         <ButtonLoading
-          onClick={() => loadData()}
+          onClick={() => {
+            // A new search starts at the first page of its own results.
+            setPage(1);
+            loadData();
+          }}
           buttonLoading={false}
           label="Search"
           className="mr-0 whitespace-nowrap text-center"
-          icon={<FiSearch className="ml-2 mr-2 text-lg" />}
+          icon={<FiSearch className="mr-2 text-lg" />}
         />
 
         <ButtonLoading
@@ -685,7 +723,7 @@ const SoldUnitList: React.FC = () => {
           buttonLoading={false}
           label="Reset"
           className="mr-0 whitespace-nowrap text-center"
-          icon={<FiRefreshCcw className="ml-2 mr-2 text-lg" />}
+          icon={<FiRefreshCcw className="mr-2 text-lg" />}
         />
 
         <ButtonLoading
@@ -693,7 +731,7 @@ const SoldUnitList: React.FC = () => {
           buttonLoading={false}
           label="Print"
           className="mr-0 whitespace-nowrap text-center"
-          icon={<FiPrinter className="ml-2 mr-2 text-lg" />}
+          icon={<FiPrinter className="mr-2 text-lg" />}
         />
       </div>
 
@@ -726,7 +764,7 @@ const SoldUnitList: React.FC = () => {
       <div className="overflow-x-auto bg-[rgb(var(--c-surface))]">
         <table className="w-full min-w-[960px] border-collapse">
           <thead>
-            <tr className="bg-gray-2 text-left text-sm dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left text-sm`}>
               <th className={`${cellBase} w-12 text-center`}>Sl</th>
               <th className={`${cellBase} w-64`}>Customer</th>
               <th className={cellBase}>Unit / Parking</th>
@@ -750,7 +788,11 @@ const SoldUnitList: React.FC = () => {
               </tr>
             )}
 
-            {customers.map((customer, customerIndex) => {
+            {pageCustomers.map((customer, index) => {
+              // The buyer's number ON THE REPORT, not on the page: with five a
+              // page the serial carries on from 6, and the colour a buyer is
+              // given is theirs on the printed sheet too.
+              const customerIndex = firstCustomerIndex + index;
               const color = customerColor(customerIndex).border;
               const tint = customerColor(customerIndex).tint;
               const sales = customer.units.map((unit) => ({
@@ -853,7 +895,7 @@ const SoldUnitList: React.FC = () => {
                                 <div>{money(unit.total_amount)}</div>
                                 <div className="text-[10px] text-gray-500 dark:text-gray-400">
                                   {unit.sale_date
-                                    ? dayjs(unit.sale_date).format("DD/MM/YYYY")
+                                    ? dayjs(unit.sale_date).format(appDayjsFormat())
                                     : ""}
                                 </div>
                               </td>
@@ -875,11 +917,19 @@ const SoldUnitList: React.FC = () => {
                                     className="text-[10px] text-gray-500 dark:text-gray-400"
                                   >
                                     {receipt.payment_date
-                                      ? dayjs(receipt.payment_date).format("DD/MM/YYYY")
+                                      ? dayjs(receipt.payment_date).format(appDayjsFormat())
                                       : ""}
                                     {receipt.receipt_no ? ` | ${receipt.receipt_no}` : ""}
                                   </div>
                                 ))}
+                                {/* Installment money, apart from the booking lines above: a
+                                    receipt here is an allocation, not a booking receipt. */}
+                                {Number(unit.installment_received || 0) > 0 ? (
+                                  <div className="mt-1">
+                                    <div>Installment</div>
+                                    <div className="border-t border-[rgb(var(--c-border))]">{money(unit.installment_received)}</div>
+                                  </div>
+                                ) : null}
                               </td>
                               <td
                                 rowSpan={lines.length}
@@ -963,14 +1013,14 @@ const SoldUnitList: React.FC = () => {
                                       (version) => (
                                         <span
                                           key={version}
-                                          className="inline-flex items-stretch overflow-hidden rounded border border-[rgb(var(--c-border))] bg-white dark:bg-meta-4"
+                                          className={`inline-flex items-stretch overflow-hidden rounded ${CARD}`}
                                         >
                                           <Button
                                             type="button"
                                             title={`Print letter L-${version} as it was issued`}
                                             disabled={busySaleId === unit.sale_id}
                                             onClick={() => handlePrintLetter(unit.sale_id, version)}
-                                            className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-gray-2 disabled:opacity-50 dark:text-secondary dark:hover:bg-form-strokedark"
+                                            className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-[rgb(var(--c-page))] disabled:opacity-50 dark:text-secondary"
                                           >
                                             L-{version}
                                           </Button>
@@ -982,7 +1032,7 @@ const SoldUnitList: React.FC = () => {
                                               onClick={() =>
                                                 setConfirmWithdraw({ unit, kind: "LETTER", version })
                                               }
-                                              className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-gray-2 disabled:opacity-50 dark:hover:bg-form-strokedark"
+                                              className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-[rgb(var(--c-page))] disabled:opacity-50"
                                             >
                                               <FiX />
                                             </Button>
@@ -1016,18 +1066,16 @@ const SoldUnitList: React.FC = () => {
                                       type="button"
                                       title={
                                         unit.nominee_count
-                                          ? `${unit.nominee_count} nominee${
-                                              unit.nominee_count > 1 ? "s" : ""
-                                            } named — change them`
+                                          ? `${unit.nominee_count} nominee${unit.nominee_count > 1 ? "s" : ""
+                                          } named — change them`
                                           : "Name who this property is left to"
                                       }
                                       disabled={busySaleId === unit.sale_id}
                                       onClick={() => setNomineeUnit(unit)}
-                                      className={`flex items-center gap-1 text-xs disabled:opacity-50 ${
-                                        unit.nominee_count
+                                      className={`flex items-center gap-1 text-xs disabled:opacity-50 ${unit.nominee_count
                                           ? "text-meta-3 hover:opacity-80"
                                           : "text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-[rgb(var(--c-text-muted))] dark:hover:text-secondary"
-                                      }`}
+                                        }`}
                                     >
                                       <FiUsers />
                                       {unit.nominee_count ? unit.nominee_count : "+"}
@@ -1037,9 +1085,8 @@ const SoldUnitList: React.FC = () => {
                                       type="button"
                                       title={
                                         unit.nominee_count
-                                          ? `Issue a booking form (${unit.nominee_count} nominee${
-                                              unit.nominee_count > 1 ? "s" : ""
-                                            })`
+                                          ? `Issue a booking form (${unit.nominee_count} nominee${unit.nominee_count > 1 ? "s" : ""
+                                          })`
                                           : "Issue a booking form — no nominee named yet"
                                       }
                                       disabled={busySaleId === unit.sale_id}
@@ -1055,7 +1102,7 @@ const SoldUnitList: React.FC = () => {
                                     ).map((version) => (
                                       <span
                                         key={version}
-                                        className="inline-flex items-stretch overflow-hidden rounded border border-[rgb(var(--c-border))] bg-white dark:bg-meta-4"
+                                        className={`inline-flex items-stretch overflow-hidden rounded ${CARD}`}
                                       >
                                         <Button
                                           type="button"
@@ -1064,7 +1111,7 @@ const SoldUnitList: React.FC = () => {
                                           onClick={() =>
                                             handlePrintBookingForm(unit.sale_id, version)
                                           }
-                                          className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-gray-2 disabled:opacity-50 dark:text-secondary dark:hover:bg-form-strokedark"
+                                          className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-[rgb(var(--c-page))] disabled:opacity-50 dark:text-secondary"
                                         >
                                           B-{version}
                                         </Button>
@@ -1076,7 +1123,7 @@ const SoldUnitList: React.FC = () => {
                                             onClick={() =>
                                               setConfirmWithdraw({ unit, kind: "BOOKING", version })
                                             }
-                                            className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-gray-2 disabled:opacity-50 dark:hover:bg-form-strokedark"
+                                            className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-[rgb(var(--c-page))] disabled:opacity-50"
                                           >
                                             <FiX />
                                           </Button>
@@ -1152,7 +1199,7 @@ const SoldUnitList: React.FC = () => {
 
           {customers.length > 0 && (
             <tfoot>
-              <tr className="bg-gray-2 text-sm font-bold dark:bg-meta-4">
+              <tr className={`${TABLE_FOOT} text-sm font-bold`}>
                 <td colSpan={4} className={`${cellBase} text-right`}>
                   Grand Total ({totals?.customer_count ?? 0} customer,{" "}
                   {totals?.unit_count ?? 0} unit, {totals?.parking_count ?? 0}{" "}
@@ -1173,6 +1220,16 @@ const SoldUnitList: React.FC = () => {
           )}
         </table>
       </div>
+
+      {/* Five buyers a page. The grand total above stays over the whole set --
+          the pager moves the table, not the report. */}
+      {totalPages > 1 ? (
+        <Pagination
+          currentPage={page}
+          totalPages={totalPages}
+          handlePageChange={setPage}
+        />
+      ) : null}
 
       {/* PRINT */}
       <div className="hidden">
@@ -1233,28 +1290,28 @@ const SoldUnitList: React.FC = () => {
                 derived, because only the office knows what its register says
                 and which day the letter is going out on. */}
             {(confirmKind === "BOOKING" || printLetterRef) && (
-            <span className="mt-3 block">
-              <label className="block text-sm" htmlFor="letter_ref_no">
-                Reference No
-              </label>
-              <InputElement
- id="letter_ref_no"
- name="letter_ref_no"
- type="text"
- value={refNo}
- placeholder={
- confirmKind === "BOOKING"
-                    ? "Left blank, the form numbers itself"
-                    : letterRefPrefix
-                      ? ""
-                      : "Left blank, the letter numbers itself"
-                }
- className="w-full text-sm"
- onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setRefNo(e.target.value)
-                }
-              />
-            </span>
+              <span className="mt-3 block">
+                <label className="block text-sm" htmlFor="letter_ref_no">
+                  Reference No
+                </label>
+                <InputElement
+                  id="letter_ref_no"
+                  name="letter_ref_no"
+                  type="text"
+                  value={refNo}
+                  placeholder={
+                    confirmKind === "BOOKING"
+                      ? "Left blank, the form numbers itself"
+                      : letterRefPrefix
+                        ? ""
+                        : "Left blank, the letter numbers itself"
+                  }
+                  className="w-full text-sm"
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setRefNo(e.target.value)
+                  }
+                />
+              </span>
             )}
 
             <span className="mt-2 block">
@@ -1267,10 +1324,10 @@ const SoldUnitList: React.FC = () => {
                 ) : null}
               </label>
               <InputDatePicker
- setCurrentDate={setRefDate}
- className="w-full text-sm font-medium"
- selectedDate={refDate}
- setSelectedDate={setRefDate}
+                setCurrentDate={setRefDate}
+                className="w-full text-sm font-medium"
+                selectedDate={refDate}
+                setSelectedDate={setRefDate}
               />
             </span>
           </>
@@ -1278,7 +1335,7 @@ const SoldUnitList: React.FC = () => {
         confirmLabel="Generate"
         // DeleteButton carries no colour of its own, so an unstyled confirm
         // renders white on white. Green because this creates, not destroys.
-        className="bg-green-600 hover:bg-green-700"
+        className="bg-success hover:bg-success/90"
         loading={busySaleId === confirmUnit?.sale_id}
         onCancel={() => setConfirmUnit(null)}
         onConfirm={
@@ -1314,7 +1371,7 @@ const SoldUnitList: React.FC = () => {
           </>
         }
         confirmLabel="Withdraw"
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
         loading={busySaleId === confirmWithdraw?.unit.sale_id}
         onCancel={() => setConfirmWithdraw(null)}
         onConfirm={handleWithdraw}
@@ -1339,7 +1396,7 @@ const SoldUnitList: React.FC = () => {
         confirmLabel="Remove"
         // Red, for the same reason the letter's confirm is green: the button
         // carries no colour of its own, and this one destroys.
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
         loading={busySaleId === confirmDeleteUnit?.sale_id}
         onCancel={() => setConfirmDeleteUnit(null)}
         onConfirm={handleDeleteDocument}
@@ -1386,7 +1443,7 @@ const SoldUnitList: React.FC = () => {
         }
         confirmLabel="Cancel Sale"
         // The button carries no colour of its own, and this one frees a flat.
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         cancelLabel="Keep"
         loading={cancelling}
         onCancel={() => {

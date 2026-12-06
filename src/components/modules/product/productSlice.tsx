@@ -22,6 +22,7 @@ import httpService from '../../services/httpService';
 import {
   API_PRODUCT_DDL_LIST_URL,
   API_PRODUCT_DELETE_URL,
+  API_PRODUCT_DELETE_WITH_PURCHASE_URL,
   API_PRODUCT_EDIT_URL,
   API_PRODUCT_LIST_URL,
   API_PRODUCT_STORE_URL,
@@ -38,6 +39,14 @@ interface productParam {
   brandId: number | string | null;
   groupId: number | string | null;
   search: string;
+  /**
+   * The column the list is ordered by, named the way the API names it, and
+   * which way. Optional and empty by default, so every caller that has no sort
+   * -- and the list on first open -- asks for exactly the request it always
+   * asked for.
+   */
+  sortBy?: string | null;
+  sortDir?: string | null;
 }
 interface productStoreData {
   product_name: string;
@@ -57,16 +66,28 @@ interface productStoreData {
 let latestListRequest = 0;
 
 export const getProduct =
-  ({ page, perPage, categoryId, brandId, groupId, search = '' }: productParam) =>
+  ({ page, perPage, categoryId, brandId, groupId, search = '', sortBy, sortDir }: productParam) =>
     (dispatch: any) => {
       dispatch({ type: PRODUCT_LIST_PENDING });
 
       const requestId = ++latestListRequest;
 
+      /* ⚠️ SORTING TRAVELS WITH THE REQUEST, never with the rows. The list is
+         paged by the API, so the order has to be decided there -- over the whole
+         filtered set, before the page is cut. Sorting the page the screen is
+         holding would order ten rows and call it sorted.
+
+         Absent (or empty) leaves the URL byte for byte what it always was, so a
+         screen that has never chosen a sort sends the request it always did. */
+      const sortQuery = sortBy
+        ? `&sort_by=${encodeURIComponent(sortBy)}&sort_dir=${sortDir === 'desc' ? 'desc' : 'asc'}`
+        : '';
+
       httpService
         .get(
           API_PRODUCT_LIST_URL +
-          `?page=${page}&per_page=${perPage}&category_id=${categoryId}&brand_id=${brandId}&group_id=${groupId}&search=${search}`,
+          `?page=${page}&per_page=${perPage}&category_id=${categoryId}&brand_id=${brandId}&group_id=${groupId}&search=${search}` +
+          sortQuery,
         )
         .then((res) => {
           if (requestId !== latestListRequest) return; // a newer filter already asked
@@ -129,6 +150,26 @@ export const updateProductQtyRate = (
 };
 
 
+/* The Product List's other inline save: the four measurement/package fields,
+   each written as its box is left. It rides the same endpoint as the
+   opening-stock save -- the server tells the two apart by what the payload
+   carries, and a request with no quantity never touches an opening voucher.
+   No redux state is dispatched: this is one cell, and a full-table loader over
+   it would be noise. */
+export const saveProductInlineFields = (
+  data: {
+    product_id: number | string;
+    measurement: string | number;
+    measurement_unit_id: string | number;
+    package_size: string | number;
+    package_unit_id: string | number;
+  }
+) => async () => {
+  const res = await httpService.post(API_PRODUCT_UPDATE_BY_RATE_URL, data);
+  return res.data;
+};
+
+
 /* Removes the opening stock and sends its voucher to the trash. The product
    itself stays; deleteProduct() is the one that removes that. */
 export const deleteProductOpening =
@@ -155,7 +196,8 @@ export const getDdlProduct =
     async (dispatch: any) => {
       try {
         const token = getToken();
-        const response = await fetch(API_PRODUCT_DDL_LIST_URL + `?q=${search}`, {
+        // Encoded: a Bangla (or Arabic) search word is not URL-safe as typed.
+        const response = await fetch(API_PRODUCT_DDL_LIST_URL + `?q=${encodeURIComponent(search)}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -280,6 +322,29 @@ export const deleteProduct = (productId: string, callback: any) => () => {
     });
 };
 
+/* The product AND the one old purchase invoice that brought it in. The server
+   refuses unless every one of the owner's conditions holds -- sold once, two
+   invoices, a multi-line invoice, or a 01/10/2026-or-later invoice all stop it. */
+export const deleteProductWithPurchase = (productId: string, callback: any) => () => {
+  httpService
+    .post(API_PRODUCT_DELETE_WITH_PURCHASE_URL, { product_id: productId })
+    .then((res) => {
+      if ('function' === typeof callback) {
+        callback(res.data);
+      }
+    })
+    .catch((er) => {
+      if ('function' === typeof callback) {
+        callback({
+          success: false,
+          message:
+            er?.response?.data?.message ||
+            'Product and its opening invoice could not be deleted.',
+        });
+      }
+    });
+};
+
 export const editProduct = (id: number) => (dispatch: any) => {
   dispatch({ type: PRODUCT_EDIT_PENDING });
   httpService
@@ -365,7 +430,10 @@ const productReducer = (state = initialState, action: any) => {
         ...state,
         isLoading: false,
         isSave: true,
-        errors: {},
+        // `{}` here was a truthy object the list handed to
+        // noDataMessage and React refused to print -- adding a product then
+        // crashed the list with "Objects are not valid as a React child".
+        errors: null,
       };
 
     case PRODUCT_UPDATE_SUCCESS:

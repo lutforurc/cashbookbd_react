@@ -1,4 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
@@ -17,12 +19,16 @@ import { fetchBuildingDdl } from "../../real-estate/buildings/buildingsSlice";
 // on the allotment letter must be written the same way.
 import { money } from "../../real-estate/sales/soldUnitReport";
 import { formatMobile, useMobileFormat } from "../../../utils/utils-functions/mobileFormat";
-import { fetchSalesSummary, SalesSummaryCustomer } from "./salesSummarySlice";
+import {
+  fetchSalesSummary,
+  SalesSummaryCustomer,
+  SalesSummaryTotals,
+} from "./salesSummarySlice";
 import { placeOf, unitOf } from "./salesSummaryLines";
 import SalesSummaryPrint from "./SalesSummaryPrint";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
-const cell = "border border-stroke px-3 py-2 dark:border-strokedark";
+const cell = `border ${TABLE_LINE} px-3 py-2`;
 
 /**
  * The buyer, and under them what they bought — all in the one cell.
@@ -84,20 +90,33 @@ const SalesSummaryReport: React.FC = () => {
   const projectOptions = useMemo(() => toOptions(projectDdl, "All Projects"), [projectDdl]);
   const buildingOptions = useMemo(() => toOptions(buildingDdl, "All Buildings"), [buildingDdl]);
 
-  // Added up from the rows on screen rather than read off the payload, so the
-  // foot of the report can never disagree with the column above it.
-  const totals = useMemo(
-    () =>
-      customers.reduce(
-        (sum, customer) => ({
-          total: sum.total + Number(customer.total_amount || 0),
-          received: sum.received + Number(customer.received_amount || 0),
-          due: sum.due + Number(customer.due_amount || 0),
-        }),
-        { total: 0, received: 0, due: 0 }
-      ),
-    [customers]
-  );
+  // ⚠️ FROM THE API TOTALS, WHICH COVER EVERY ROW THE FILTERS MATCHED -- not
+  // from the rows currently on screen. The two agree while the whole report is
+  // fetched, but a page limit (or the print sheet's own page split) would make
+  // a foot added up from the visible rows a total of one page.
+  const totals = useMemo(() => {
+    const fromApi = rows?.totals as SalesSummaryTotals | undefined;
+
+    if (fromApi) {
+      return {
+        total: Number(fromApi.total_amount || 0),
+        received: Number(fromApi.received_amount || 0),
+        due: Number(fromApi.due_amount || 0),
+        customerCount: Number(fromApi.customer_count || 0),
+      };
+    }
+
+    const summed = customers.reduce(
+      (sum, customer) => ({
+        total: sum.total + Number(customer.total_amount || 0),
+        received: sum.received + Number(customer.received_amount || 0),
+        due: sum.due + Number(customer.due_amount || 0),
+      }),
+      { total: 0, received: 0, due: 0 }
+    );
+
+    return { ...summed, customerCount: customers.length };
+  }, [rows?.totals, customers]);
 
   const loadData = (override?: Record<string, any>) => {
     const params = {
@@ -250,7 +269,7 @@ const SalesSummaryReport: React.FC = () => {
                       title="Payment ledger"
                       aria-label={`Payment ledger of ${customer.customer_name}`}
                       onClick={() => openLedger(customer)}
-                      className="text-emerald-600 dark:text-emerald-400"
+                      className={iconButtonQuiet('success')}
                     >
                       <FiClipboard />
                     </Button>
@@ -266,7 +285,7 @@ const SalesSummaryReport: React.FC = () => {
             )}
           </tbody>
           {customers.length ? (
-            <tfoot className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900/60 dark:text-slate-100">
+            <tfoot className={TABLE_FOOT}>
               <tr>
                 <td className={`${cell} text-right`} colSpan={2}>
                   Grand Total
@@ -291,6 +310,7 @@ const SalesSummaryReport: React.FC = () => {
           ref={printRef}
           customers={customers}
           totals={totals}
+          customerCount={totals.customerCount}
           filterLine={filterLine}
         />
       </div>

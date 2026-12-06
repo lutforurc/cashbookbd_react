@@ -1,10 +1,15 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { FiRefreshCcw } from 'react-icons/fi';
+import { RiFileExcel2Line } from 'react-icons/ri';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 
 import Loader from '../../../../common/Loader';
-import { Button, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { excelFileSlug, exportExcel } from '../../../utils/utils-functions/exportExcel';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -12,14 +17,15 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchEmployees } from '../employee/employeeSlice';
-import { fetchAttendanceReport, fetchLeaveApplications } from './attendanceSlice';
+import { fetchAttendanceReport, fetchAttendanceShifts, fetchLeaveApplications } from './attendanceSlice';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import OvertimeReportMatrix from './OvertimeReportMatrix';
 import OvertimeReportPrint from './OvertimeReportPrint';
-import { Input } from '../../../utils/fields/FormControls';
+import PrintFontInput from '../../../utils/fields/PrintFontInput';
+import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 
 const today = new Date().toISOString().slice(0, 10);
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 const monthNames = [
   'January',
   'February',
@@ -110,12 +116,38 @@ const dateRange = (from?: string, to?: string) => {
 };
 
 const getEmployeeId = (row: any) => String(row?.employee_id || row?.id || row?.employee_serial || row?.employee_name || row?.name || '');
+// The employee list sends employee_id as a hashed string and the real number
+// as id, while attendance and leave rows carry the number as employee_id. Read
+// a list entry by id first, or it never matches anyone's attendance.
+const employeeListId = (employee: any) => String(employee?.id || getEmployeeId(employee));
+// An employee's own shift, as the API falls back to it for a day with no entry.
+const employeeShiftId = (employee: any) => String(employee?.default_shift_id || employee?.attendance_shift_id || '');
+
+type GroupBy = '' | 'shift' | 'employment_type';
+
+const emptyGroup = () => ({
+  employees: new Set<string>(),
+  present: 0,
+  late: 0,
+  early_out: 0,
+  half_day: 0,
+  absent: 0,
+  leave: 0,
+  holiday: 0,
+  overtime_minutes: 0,
+});
 const isActiveEmployee = (row: any) => {
   const status = String(row?.status ?? row?.employee_status ?? row?.status_name ?? '').toLowerCase();
   return status === '' || status === '1' || status === 'active';
 };
 const branchNameFromId = (branches: any[], branchId: any) => branches.find((branch) => String(branch.id) === String(branchId))?.name || '-';
 const formatOtHours = (minutes: number | string) => (Number(minutes || 0) / 60).toFixed(2);
+// 505 -> "8h 25m"; blank or non-numeric stays "-".
+const formatWorkTime = (minutes: any) => {
+  const total = Math.round(Number(minutes));
+  if (!minutes || !Number.isFinite(total) || total <= 0) return '-';
+  return `${Math.floor(total / 60)}h ${total % 60}m`;
+};
 
 const cardTone = (label: string) => {
   const map: Record<string, { bar: string; value: string; dot: string }> = {
@@ -143,6 +175,8 @@ type AttendanceReportProps = {
   reportTitle?: string;
   defaultStatus?: string;
   reportType?: 'daily' | 'absent' | 'late' | 'early_out' | 'overtime';
+  // Off when a wrapper (Attendance Alerts) already draws the title.
+  showTitle?: boolean;
 };
 
 const AttendanceReport = ({
@@ -150,7 +184,9 @@ const AttendanceReport = ({
   reportTitle = 'Daily Attendance Report',
   defaultStatus = '',
   reportType = 'daily',
+  showTitle = true,
 }: AttendanceReportProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -162,6 +198,8 @@ const AttendanceReport = ({
   const leaveApplications = Array.isArray(attendance.leaveApplications) ? attendance.leaveApplications : [];
   const employees = safeRows(employeeState?.employees?.data || employeeState?.employees);
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
+  const isDaily = reportType === 'daily';
+  const shifts = safeRows(attendance.shifts);
 
   const [filters, setFilters] = useState<any>({
     date_from: today,
@@ -169,13 +207,53 @@ const AttendanceReport = ({
     branch_id: userBranchId,
     status: defaultStatus,
     approval_status: '',
+    shift_id: '',
+    employment_type: '',
   });
+  const [groupBy, setGroupBy] = useState<GroupBy>('');
+
+  const shiftOptions = useMemo(
+    () => [
+      { id: '', name: t('attendanceReport.allShifts') },
+      ...shifts.map((shift: any) => ({ id: String(shift.id), name: shift.name || `#${shift.id}` })),
+    ],
+    [shifts, t],
+  );
+  const typeLabel = (type?: string) => {
+    if (type === 'monthly') return t('attendanceReport.monthly');
+    if (type === 'daily') return t('attendanceReport.daily');
+    if (type === 'shifting') return t('attendanceReport.shifting');
+    return t('attendanceReport.notSet');
+  };
+  const employmentTypeOptions = [
+    { id: '', name: t('attendanceReport.allTypes') },
+    { id: 'monthly', name: typeLabel('monthly') },
+    { id: 'daily', name: typeLabel('daily') },
+    { id: 'shifting', name: typeLabel('shifting') },
+  ];
+  const groupByOptions = [
+    { id: '', name: t('attendanceReport.groupNone') },
+    { id: 'shift', name: t('attendanceReport.shift') },
+    { id: 'employment_type', name: t('attendanceReport.employeeType') },
+  ];
+  const shiftNameFromId = (shiftId: any) =>
+    shifts.find((shift: any) => String(shift.id) === String(shiftId))?.name || '';
   const [overtimeRowsPerPage, setOvertimeRowsPerPage] = useState('0');
   const [overtimePrintFontSize, setOvertimePrintFontSize] = useState('12');
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
-  }, [dispatch]);
+    if (isDaily) dispatch(fetchAttendanceShifts({ per_page: 500 }));
+  }, [dispatch, isDaily]);
+
+  // The status filter is applied on the screen (displayRows), never sent: the
+  // "absent" rows are made up for every employee-day with no row, so the screen
+  // must see every real row. Asking the API for status=absent alone turned
+  // everybody who was present into a made-up absent row.
+  const reportParams = ({ status: _status, ...rest }: any) => ({
+    ...rest,
+    ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
+  });
 
   const fetchSupportingData = (currentFilters: any) => {
     dispatch(fetchEmployees({
@@ -198,16 +276,15 @@ const AttendanceReport = ({
       branch_id: userBranchId,
       status: defaultStatus,
       approval_status: '',
+      shift_id: '',
+      employment_type: '',
     };
 
     setFilters((prev: any) => ({
       ...prev,
       branch_id: prev.branch_id || userBranchId,
     }));
-    dispatch(fetchAttendanceReport({
-      ...nextFilters,
-      ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
-    }));
+    dispatch(fetchAttendanceReport(reportParams(nextFilters)));
     fetchSupportingData(nextFilters);
   }, [defaultStatus, dispatch, userBranchId]);
 
@@ -217,10 +294,7 @@ const AttendanceReport = ({
   };
 
   const loadReport = () => {
-    dispatch(fetchAttendanceReport({
-      ...filters,
-      ...(reportType === 'overtime' ? { overtime_eligible: 1, overtime_only: 1 } : {}),
-    }));
+    dispatch(fetchAttendanceReport(reportParams(filters)));
     fetchSupportingData(filters);
   };
 
@@ -230,13 +304,35 @@ const AttendanceReport = ({
       rows.map((row: any) => `${getEmployeeId(row)}-${String(row.attendance_date || '').slice(0, 10)}`),
     );
 
+    // No made-up absence on a day nobody works or could have worked: a
+    // holiday, a weekly holiday in force that date, a day not yet lived, or a
+    // day before the employee joined.
+    const holidayDates = new Set(Object.keys(report.holidays?.dates || {}));
+    const weeklyDates = Array.isArray(report.holidays?.weekly_dates) ? new Set<string>(report.holidays.weekly_dates) : null;
+    const weeklyDays: number[] = Array.isArray(report.holidays?.weekly_days) ? report.holidays.weekly_days.map(Number) : [];
+    const isWeeklyHoliday = (date: string) => (weeklyDates
+      ? weeklyDates.has(date)
+      : weeklyDays.includes(parseLocalDate(date)?.getDay() ?? -1));
+    const localToday = formatLocalDate(new Date());
+    const workDates = dates.filter((date) => date <= localToday && !holidayDates.has(date) && !isWeeklyHoliday(date));
+
     const approvedLeaves = leaveApplications.filter((leave: any) => leave.approval_status === 'approved');
     const generatedRows = employees
       .filter(isActiveEmployee)
-      .filter((employee: any) => !filters.branch_id || String(employee.branch_id) === String(filters.branch_id))
-      .flatMap((employee: any) => dates.map((attendanceDate) => {
-        const employeeId = getEmployeeId(employee);
+      .filter((employee: any) => !filters.branch_id || String(employee.project_id ?? employee.branch_id) === String(filters.branch_id))
+      // The API already narrowed the real rows; the made-up "absent" rows have
+      // to be narrowed the same way, or a Daily Labour report fills up with
+      // monthly staff marked absent.
+      .filter((employee: any) => !filters.employment_type || String(employee.employment_type || 'monthly') === filters.employment_type)
+      .filter((employee: any) => !filters.shift_id || employeeShiftId(employee) === String(filters.shift_id))
+      .flatMap((employee: any) => workDates.map((attendanceDate) => {
+        const employeeId = employeeListId(employee);
         if (!employeeId || attendanceKeySet.has(`${employeeId}-${attendanceDate}`)) return null;
+        // joning_dt is Y-m-d on some databases and DD/MM/YYYY on others: compare as Y-m-d.
+        const rawJoined = String(employee.joning_dt || '').slice(0, 10);
+        const dmy = rawJoined.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+        const joined = dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : /^\d{4}-\d{2}-\d{2}$/.test(rawJoined) ? rawJoined : '';
+        if (joined && attendanceDate < joined) return null;
 
         const leave = approvedLeaves.find((item: any) => {
           const leaveEmployeeId = getEmployeeId(item);
@@ -251,9 +347,11 @@ const AttendanceReport = ({
           employee_id: employee.id || employee.employee_id,
           employee_serial: employee.employee_serial || employee.serial_no || employee.id,
           employee_name: employee.employee_name || employee.name,
-          branch_id: employee.branch_id,
-          branch_name: employee.branch_name || branchNameFromId(branches, employee.branch_id),
-          shift_name: employee.shift_name || '-',
+          branch_id: employee.project_id ?? employee.branch_id,
+          branch_name: employee.branch_name || branchNameFromId(branches, employee.project_id ?? employee.branch_id),
+          employment_type: employee.employment_type || 'monthly',
+          shift_id: employeeShiftId(employee) || null,
+          shift_name: employee.shift_name || shiftNameFromId(employeeShiftId(employee)) || '-',
           in_time: null,
           out_time: null,
           work_minutes: '-',
@@ -276,7 +374,75 @@ const AttendanceReport = ({
         if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
         return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
       });
-  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.status, leaveApplications, reportType, rows]);
+  }, [branches, employees, filters.approval_status, filters.branch_id, filters.date_from, filters.date_to, filters.employment_type, filters.shift_id, filters.status, leaveApplications, report.holidays, reportType, rows, shifts]);
+
+  // §31.2: the list's own rows added up per shift or per employment type --
+  // the same rows the table shows, so the two can never disagree.
+  const groupTotals = useMemo(() => {
+    if (!isDaily || !groupBy) return [];
+
+    const groups = new Map<string, { key: string; label: string; totals: ReturnType<typeof emptyGroup> }>();
+
+    displayRows.forEach((row: any) => {
+      const key = groupBy === 'shift'
+        ? String(row.shift_id || '')
+        : String(row.employment_type || '');
+      const label = groupBy === 'shift'
+        ? (key ? shiftNameFromId(key) || row.shift_name || `#${key}` : t('attendanceReport.noShift'))
+        : typeLabel(row.employment_type);
+
+      if (!groups.has(key)) groups.set(key, { key, label, totals: emptyGroup() });
+      const totals = groups.get(key)!.totals;
+
+      totals.employees.add(String(row.employee_id || row.employee_name || ''));
+      const status = String(row.status || '');
+      if (status === 'present' || status === 'pending') totals.present += 1;
+      else if (status === 'late') totals.late += 1;
+      else if (status === 'early_out') totals.early_out += 1;
+      else if (status === 'half_day') totals.half_day += 1;
+      else if (status === 'absent') totals.absent += 1;
+      else if (status === 'leave') totals.leave += 1;
+      else if (status === 'holiday' || status === 'weekly_holiday') totals.holiday += 1;
+      totals.overtime_minutes += Number(row.overtime_minutes || 0);
+    });
+
+    // Named groups first in name order; "no shift" / "not set" last.
+    return Array.from(groups.values()).sort((a, b) => {
+      if (!a.key !== !b.key) return a.key ? -1 : 1;
+      return a.label.localeCompare(b.label);
+    });
+  }, [displayRows, groupBy, isDaily, shifts, t]);
+
+  const groupTotalRow = useMemo(() => groupTotals.reduce((sum, group) => {
+    group.totals.employees.forEach((id) => sum.employees.add(id));
+    (['present', 'late', 'early_out', 'half_day', 'absent', 'leave', 'holiday', 'overtime_minutes'] as const)
+      .forEach((field) => { sum[field] += group.totals[field]; });
+    return sum;
+  }, emptyGroup()), [groupTotals]);
+
+  const groupColumnHeaders = [
+    groupBy === 'shift' ? t('attendanceReport.shift') : t('attendanceReport.employeeType'),
+    t('attendanceReport.employees'),
+    t('attendanceReport.present'),
+    t('attendanceReport.late'),
+    t('attendanceReport.earlyOut'),
+    t('attendanceReport.halfDay'),
+    t('attendanceReport.absent'),
+    t('attendanceReport.leave'),
+    t('attendanceReport.holiday'),
+    t('attendanceReport.otHours'),
+  ];
+  const groupCells = (totals: ReturnType<typeof emptyGroup>) => [
+    totals.employees.size,
+    totals.present,
+    totals.late,
+    totals.early_out,
+    totals.half_day,
+    totals.absent,
+    totals.leave,
+    totals.holiday,
+    Number(formatOtHours(totals.overtime_minutes)),
+  ];
 
   const summary = useMemo(() => displayRows.reduce((total: any, row: any) => {
     const status = row.status || 'unknown';
@@ -409,7 +575,7 @@ const AttendanceReport = ({
     { key: 'shift_name', header: 'Shift', render: (row: any) => row.shift_name || '-' },
     { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) },
     { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) },
-    { key: 'work_minutes', header: 'Minutes', render: (row: any) => row.work_minutes || '-' },
+    { key: 'work_minutes', header: 'Hour', render: (row: any) => formatWorkTime(row.work_minutes) },
     ...(reportType === 'overtime'
       ? [
           { key: 'overtime_minutes', header: 'OT Hr.', render: (row: any) => formatOtHours(row.overtime_minutes || 0) },
@@ -420,9 +586,81 @@ const AttendanceReport = ({
     { key: 'approval_status', header: 'Approval', render: (row: any) => normalizeStatus(row.approval_status) },
   ];
 
+  const branchLabel = filters.branch_id ? branchNameFromId(branches, filters.branch_id) : 'All Branches';
+  const periodLabel = `${filters.date_from || ''} to ${filters.date_to || ''}`;
+
+  const handleExcel = () => {
+    if (reportType === 'overtime') {
+      const dayHeaders = overtimeDates.map((date) => String(Number(date.slice(8, 10))));
+      exportExcel(`overtime-${filters.date_from}-${filters.date_to}`, {
+        titleLines: [overtimeMatrixTitle, `Branch: ${branchLabel}`],
+        headers: ['#', 'Name', ...dayHeaders, 'Total'],
+        rows: overtimeMatrixRows.map((employee, index) => {
+          const hours = overtimeDates.map((date) => Number(Number(employee.dates[date] || 0).toFixed(2)));
+          const total = hours.reduce((sum, value) => sum + value, 0);
+          return [index + 1, employee.employee_name || '-', ...hours, Number(total.toFixed(2))];
+        }),
+        footer: overtimeMatrixRows.length
+          ? ['', 'Total', ...overtimeDayTotals.map((value) => Number(value.toFixed(2))), Number(overtimeGrandTotal.toFixed(2))]
+          : undefined,
+        sheetName: 'Overtime',
+      });
+      return;
+    }
+
+    const filterLines = isDaily
+      ? [
+          filters.shift_id ? `${t('attendanceReport.shift')}: ${shiftNameFromId(filters.shift_id) || filters.shift_id}` : '',
+          filters.employment_type ? `${t('attendanceReport.employeeType')}: ${typeLabel(filters.employment_type)}` : '',
+        ]
+      : [];
+    const groupSheet = isDaily && groupBy && groupTotals.length
+      ? [{
+          titleLines: [
+            groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType'),
+            `Branch: ${branchLabel}`,
+            `Period: ${periodLabel}`,
+          ],
+          headers: groupColumnHeaders,
+          rows: groupTotals.map((group) => [group.label, ...groupCells(group.totals)]),
+          footer: [t('attendanceReport.total'), ...groupCells(groupTotalRow)],
+          sheetName: groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType'),
+        }]
+      : [];
+
+    exportExcel(`${excelFileSlug(reportTitle)}-${filters.date_from}-${filters.date_to}`, {
+      titleLines: [reportTitle, `Branch: ${branchLabel}`, `Period: ${periodLabel}`, ...filterLines],
+      headers: ['Sl. No.', 'Date', 'ID', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Hour', 'Status', 'Approval'],
+      rows: displayRows.map((row: any, index: number) => [
+        index + 1,
+        String(row.attendance_date || '').slice(0, 10),
+        row.employee_serial ?? '',
+        row.employee_name || '',
+        row.branch_name || '-',
+        row.shift_name || '-',
+        timeOnly(row.in_time),
+        timeOnly(row.out_time),
+        formatWorkTime(row.work_minutes),
+        normalizeStatus(row.status),
+        normalizeStatus(row.approval_status),
+      ]),
+      sheetName: reportTitle,
+    }, groupSheet);
+  };
+
+  const excelButton = (
+    <ButtonLoading
+      label={t('uiLabel.Excel')}
+      onClick={handleExcel}
+      icon={<RiFileExcel2Line className="h-5 w-5" />}
+      disabled={attendance.loading || employeeState.loading || (reportType === 'overtime' ? overtimeMatrixRows.length === 0 : displayRows.length === 0)}
+      className="disabled:cursor-not-allowed disabled:opacity-50"
+    />
+  );
+
   return (
     <div>
-      <HelmetTitle title={reportTitle} />
+      {showTitle && <HelmetTitle title={reportTitle} />}
       {(attendance.loading || employeeState.loading) && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
@@ -458,14 +696,36 @@ const AttendanceReport = ({
         </div>
         <DropdownCommon id="status" name="status" label="Status" value={filters.status} data={statusOptions} onChange={handleChange(setFilters)} className="" />
         <DropdownCommon id="approval_status" name="approval_status" label="Approval" value={filters.approval_status} data={approvalOptions} onChange={handleChange(setFilters)} className="" />
+        {isDaily && (
+          <>
+            <DropdownCommon id="shift_id" name="shift_id" label={t('attendanceReport.shift')} value={filters.shift_id} data={shiftOptions} onChange={handleChange(setFilters)} className="" />
+            <DropdownCommon id="employment_type" name="employment_type" label={t('attendanceReport.employeeType')} value={filters.employment_type} data={employmentTypeOptions} onChange={handleChange(setFilters)} className="" />
+            <DropdownCommon
+              id="group_by"
+              name="group_by"
+              label={t('attendanceReport.groupBy')}
+              value={groupBy}
+              data={groupByOptions}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setGroupBy(e.target.value as GroupBy)}
+              className=""
+            />
+          </>
+        )}
         <div className="flex items-end gap-2">
           <Button type="button" onClick={loadReport} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             Load
           </Button>
+          {reportType !== 'overtime' && excelButton}
         </div>
       </div>
       </div>
+
+      {report.truncated && (
+        <div className="mb-3 border border-amber-400 bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+          {t('attendanceReport.truncatedWarning')}
+        </div>
+      )}
 
       <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-6">
         {cards.map((card) => {
@@ -483,27 +743,28 @@ const AttendanceReport = ({
         })}
         {reportType === 'overtime' && (
           <div className="flex items-end gap-2">
-            <Input
+            <PrintRowsInput
+              id="overtime_rows"
+              name="overtime_rows"
+              label="Rows"
               type="text"
-              inputMode="numeric"
               value={overtimeRowsPerPage}
-              onChange={(e) => {
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 if (/^\d*$/.test(e.target.value)) setOvertimeRowsPerPage(e.target.value);
               }}
-              onBlur={() => setOvertimeRowsPerPage(String(Math.max(0, Number(overtimeRowsPerPage) || 0)))}
-              title="Rows per page for print"
-              className="w-20 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 text-center text-sm text-[rgb(var(--c-text))] outline-none focus:border-primary dark:text-[rgb(var(--c-text))]"
+              className="font-medium text-sm w-16!"
             />
-            <Input
+            <PrintFontInput
+              id="overtime_font"
+              name="overtime_font"
+              label="Font"
               type="text"
-              inputMode="numeric"
               value={overtimePrintFontSize}
-              onChange={(e) => {
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 if (/^\d*$/.test(e.target.value)) setOvertimePrintFontSize(e.target.value);
               }}
               onBlur={() => setOvertimePrintFontSize(String(Math.max(6, Number(overtimePrintFontSize) || 12)))}
-              title="Font Size for print"
-              className="w-20 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 text-center text-sm text-[rgb(var(--c-text))] outline-none focus:border-primary dark:text-[rgb(var(--c-text))]"
+              className="font-medium text-sm w-16!"
             />
             <PrintButton
               label="Print"
@@ -511,6 +772,7 @@ const AttendanceReport = ({
               className="px-5"
               disabled={attendance.loading || employeeState.loading}
             />
+            {excelButton}
           </div>
         )}
       </div>
@@ -538,9 +800,54 @@ const AttendanceReport = ({
           </div>
         </>
       ) : (
-        <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
-          <Table columns={columns} data={displayRows} />
-        </div>
+        <>
+          {groupTotals.length > 0 && (
+            <div className="mb-3 overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+              <div className="border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                {groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType')}
+              </div>
+              <table className="min-w-full border-collapse text-sm">
+                <thead>
+                  <tr>
+                    {groupColumnHeaders.map((header, index) => (
+                      <th
+                        key={header}
+                        className={`border ${TABLE_LINE} ${TABLE_HEAD} px-2 py-1.5 font-semibold ${index === 0 ? 'text-left' : 'text-right'}`}
+                      >
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {groupTotals.map((group) => (
+                    <tr key={group.key || 'none'} className="text-slate-700 dark:text-slate-200">
+                      <td className="border border-[rgb(var(--c-border))] px-2 py-1 font-medium">{group.label}</td>
+                      {groupCells(group.totals).map((value, index) => (
+                        <td key={index} className="border border-[rgb(var(--c-border))] px-2 py-1 text-right tabular-nums">
+                          {value || '-'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className={TABLE_FOOT}>
+                    <td className="border border-[rgb(var(--c-border))] px-2 py-1">{t('attendanceReport.total')}</td>
+                    {groupCells(groupTotalRow).map((value, index) => (
+                      <td key={index} className="border border-[rgb(var(--c-border))] px-2 py-1 text-right tabular-nums">
+                        {value || '-'}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+          <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
+            <Table columns={columns} data={displayRows} />
+          </div>
+        </>
       )}
     </div>
   );

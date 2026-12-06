@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import InputElement from '../../utils/fields/InputElement';
@@ -60,8 +61,8 @@ const VoucherDelete = () => {
           setAlreadyDeletedMsg(response?.error?.message || `${voucherNo} was already deleted earlier.`);
           return;
         } else {
-          // API error message safely read
-          toast.error(response?.error?.message || "Failed to delete voucher");
+          // API error message safely read; notFound() puts it at the top level.
+          toast.error(response?.error?.message || response?.message || "Failed to delete voucher");
         }
 
       } else {
@@ -87,7 +88,7 @@ const VoucherDelete = () => {
         toast.success((result.payload as any)?.error?.message || `${voucherNo} deleted`);
         setVoucherNo("");
       } else {
-        toast.error((result.payload as any)?.error?.message || "Failed to delete voucher");
+        toast.error((result.payload as any)?.error?.message || (result.payload as any)?.message || "Failed to delete voucher");
       }
     } catch (error) {
       toast.error("Something went wrong");
@@ -150,7 +151,7 @@ const VoucherDelete = () => {
                 buttonLoading={saveButtonLoading}
                 label="Delete Voucher"
                 className="whitespace-nowrap"
-                icon={<FiTrash2 className="ml-2 mr-2 text-lg text-red-400" />}
+                icon={<FiTrash2 className="mr-2 text-lg text-red-400" />}
               />
 
               <ButtonLoading
@@ -158,7 +159,7 @@ const VoucherDelete = () => {
                 buttonLoading={false}
                 label="Home"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiHome className="text-lg ml-2 mr-2" />}
+                icon={<FiHome className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -180,7 +181,7 @@ const VoucherDelete = () => {
         loading={saveButtonLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* ========== Already-Deleted Confirmation (continue anyway) ========== */}
@@ -204,7 +205,7 @@ const VoucherDelete = () => {
               <Button
                 type="button"
                 onClick={() => setAlreadyDeletedMsg('')}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

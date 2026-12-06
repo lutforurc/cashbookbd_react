@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { FiRefreshCw, FiUsers } from 'react-icons/fi';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -42,7 +43,7 @@ const OnlineUsers = () => {
       })));
       setCount(Number(payload.count || 0));
       setThresholdMinutes(Number(payload.threshold_minutes || 3));
-      setLastRefreshAt(dayjs().format('DD/MM/YYYY hh:mm A'));
+      setLastRefreshAt(dayjs().format(`${appDayjsFormat()} hh:mm A`));
     } catch (error: any) {
       toast.error(error?.response?.data?.error?.message || 'Failed to load online users.');
     } finally {
@@ -96,7 +97,7 @@ const OnlineUsers = () => {
       key: 'last_seen_at',
       header: 'Last Seen',
       render: (row: OnlineUser) => (
-        <span>{row.last_seen_at ? dayjs(row.last_seen_at).format('DD/MM/YYYY hh:mm A') : '-'}</span>
+        <span>{row.last_seen_at ? dayjs(row.last_seen_at).format(`${appDayjsFormat()} hh:mm A`) : '-'}</span>
       ),
     },
   ];

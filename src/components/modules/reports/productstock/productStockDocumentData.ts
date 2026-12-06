@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import type { PrintBranch } from '../../../utils/utils-functions/printBranch';
 
@@ -138,8 +139,8 @@ export const toProductStockDocumentData = ({
     });
   }
 
-  const from = startDate ? dayjs(startDate).format('DD/MM/YYYY') : '';
-  const to = endDate ? dayjs(endDate).format('DD/MM/YYYY') : '';
+  const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '';
+  const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '';
 
   return {
     basic: {

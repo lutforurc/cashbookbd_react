@@ -1,3 +1,5 @@
+import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiCreditCard, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
@@ -8,6 +10,7 @@ import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import Table from '../../utils/others/Table';
 import Pagination from '../../utils/utils-functions/Pagination';
 import {
@@ -103,8 +106,8 @@ const ResellerAdmin: React.FC = () => {
   }));
   const tableClassNames = {
     className: 'shadow-none',
-    theadClassName: 'bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2',
-    tbodyClassName: 'dark:bg-boxdark',
+    theadClassName: TABLE_HEAD,
+    tbodyClassName: TABLE_BODY,
   };
   const assignedCompanyColumns = [
     { key: 'company', header: 'Company' },
@@ -415,7 +418,7 @@ const ResellerAdmin: React.FC = () => {
                 <Button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-sm border border-[rgb(var(--c-border))] px-4 text-sm text-slate-600 hover:bg-gray-2 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                  className={buttonClass('outline', 'px-4 text-sm')}
                 >
                   Cancel
                 </Button>
@@ -580,7 +583,7 @@ const paymentMethodLabel = (method?: string | null) => {
   return method ? labels[method] || method : '-';
 };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString('en-GB') : '-');
+const formatDate = (value?: string | null) => (value ? formatAppDate(new Date(value)) || '-' : '-');
 
 const StatCard = ({ label, value }: { label: string; value: number | string }) => (
   <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
@@ -593,7 +596,7 @@ const Field = ({ label, className = '', ...props }: any) => (
   <InputElement
     {...props}
  label={label}
- className={`${className}`}
+ className={className}
   />
 );
 

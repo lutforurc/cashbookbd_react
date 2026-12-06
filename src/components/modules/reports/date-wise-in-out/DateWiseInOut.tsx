@@ -1,6 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -71,7 +73,7 @@ const formatReportDate = (value: any) => {
   const dateValue = String(value || '').trim();
   if (!dateValue) return '';
 
-  return /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dayjs(dateValue).format('DD/MM/YYYY') : dateValue;
+  return /^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? dayjs(dateValue).format(appDayjsFormat()) : dateValue;
 };
 
 const mapDateWiseInOutRows = (payload: any): DateWiseInOutRow[] => {
@@ -410,7 +412,7 @@ const DateWiseInOut = ({ user }: any) => {
               <Button
                 type="button"
                 onClick={() => selectedProduct(null)}
-                className="text-slate-600 hover:text-blue-600 dark:text-slate-300"
+                className={ICON_BUTTON_QUIET}
                 title="Clear product"
               >
                 <FiRefreshCcw size={14} />
@@ -439,7 +441,7 @@ const DateWiseInOut = ({ user }: any) => {
  className="w-full text-sm font-medium"
           />
 
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <ButtonLoading
               onClick={runReport}
               buttonLoading={buttonLoading}

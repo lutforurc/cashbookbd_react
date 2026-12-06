@@ -54,7 +54,8 @@ export type DocType =
   | 'company_scheme_receivable'
   | 'company_scheme_receipts'
   | 'product_stock'
-  | 'stock_details';
+  | 'stock_details'
+  | 'salary_sheet';
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -148,6 +149,11 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'product_stock',
     name: 'Product Stock',
     hint: 'What is in hand: opening, what came in, what went out, and where it stands.',
+  },
+  {
+    id: 'salary_sheet',
+    name: 'Salary Sheet',
+    hint: 'One month of salary for a branch, a row per employee.',
   },
   {
     id: 'stock_details',
@@ -296,6 +302,15 @@ export type TableColumn = {
   /** Draw the second line in brackets, the way a note under a name reads. */
   subInBrackets?: boolean;
   /**
+   * A heading over a run of columns -- "Deduction" over Loan, Stamp and
+   * Other. Neighbouring columns with the same text share one cell above.
+   */
+  group?: string;
+  /** The heading turned 90 degrees, read bottom to top -- for narrow figure columns. */
+  vertical?: boolean;
+  /** The cells under it turned the same way, the Grand Total included. */
+  verticalText?: boolean;
+  /**
    * For a COMPOSED column (product_flat / product_lines): HOW the product is
    * written, as the tenant writes it -- "{brand} {product_name} [({code})]".
    * Nobody can list in advance which of brand, group, category, name, code
@@ -308,6 +323,21 @@ export type TableColumn = {
    * existed asked for.
    */
   pattern?: string;
+  /**
+   * ⚠️ THE LAYOUT NAMED THIS COLUMN DELIBERATELY, so the renderer must draw it
+   * even where the paper's data has nothing to put in it.
+   *
+   * Set on read for the handful of line columns whose value may be absent from a
+   * whole paper (measurement, packaging) -- see OPTIONAL_LINE_KEYS. Those are the
+   * same columns the renderer would otherwise drop on its own account when every
+   * row is blank (see the optionalLineFields filter in DocumentPrint), which is
+   * right for the built-in default and wrong for a layout a tenant drew.
+   *
+   * Derived from the field name on every read, never stored on its own account:
+   * a layout saved before this existed still earns it, and the built-in default
+   * -- which never passes through normalizeTemplate -- does not.
+   */
+  explicit?: boolean;
 };
 
 /**
@@ -321,11 +351,42 @@ export const PRODUCT_TOKENS: { key: string; name: string }[] = [
   { key: 'product_name', name: 'Product Name' },
   { key: 'code', name: 'Code' },
   { key: 'description', name: 'Description' },
+  // ⚠️ THE SAME FACT AS `description`, offered under the name a tenant looks
+  // for. The product's own description is what the Product screen calls
+  // "Product Description", and the invoices already carry it on the row as
+  // `description` -- so this token is an ALIAS, not a second copy of the fact.
+  // See sourceKeyFor() below.
+  { key: 'product_description', name: 'Product Description' },
   { key: 'serial_no', name: 'Serial No' },
+  // The warranty the invoice line carries ("365 day"), the same key the
+  // product table's own Warranty column reads -- so it is a real row key, not
+  // an alias, and shows the value the separate column would.
+  { key: 'warranty', name: 'Warranty' },
 ];
 
 /** All five naming facts, the broad thing first, one to a line. */
 export const DEFAULT_PRODUCT_PATTERN = '{brand}\n{category}\n{group}\n{product_name}\n{serial_no}';
+
+/**
+ * A line field whose NAME differs from the row key that holds its value.
+ *
+ * ⚠️ AN ALIAS RATHER THAN A SECOND KEY. `product_description` is the product's
+ * own description -- the fact every invoice adapter already lays on the row as
+ * `description` -- so the catalogue offers the name a tenant looks for while
+ * the value stays in the one place it has always been. Writing it as a second
+ * key would be a duplicate of the same fact to keep in step on every paper; an
+ * alias cannot drift, because there is nothing to keep in step.
+ *
+ * Every read of a line value goes through sourceKeyFor(): the composed product
+ * patterns (resolvePattern) and a plain column or sub-field (DocumentPrint's
+ * cell).
+ */
+export const LINE_KEY_ALIASES: Record<string, string> = {
+  product_description: 'description',
+};
+
+/** The row key a line field's value lives under -- itself, or its alias. */
+export const sourceKeyFor = (key: string): string => LINE_KEY_ALIASES[key] ?? key;
 
 /**
  * The facts a DESCRIPTION pattern may name -- the parts the ledger's own
@@ -430,7 +491,8 @@ export const resolvePattern = (
   // closes up onto one line, space-separated. The stacked case is composeProduct
   // below, which lays the same list out one entry to a line.
   const valueOf = (key: string) => {
-    const raw = row?.[key.trim()];
+    // An alias token ({product_description}) reads the key that holds the fact.
+    const raw = row?.[sourceKeyFor(key.trim())];
 
     if (Array.isArray(raw)) {
       return raw
@@ -738,6 +800,19 @@ export type PrintTemplate = {
   /** Bumped when the shape changes; normalise() migrates anything older. */
   version: 1;
   docType: DocType;
+  /**
+   * Which language the paper prints in.
+   *
+   * 'local' takes the Unicode local name (`*_local`) for the party and the
+   * product lines wherever the data carries one, and falls back to the English
+   * value when it does not. The labels themselves are the layout's own text,
+   * so a Bangla paper is designed with Bangla labels -- this switch is about
+   * the names and figures the books supply.
+   *
+   * Absent on every layout saved before this field existed, and read as 'en',
+   * so no existing paper changes.
+   */
+  language?: 'en' | 'local';
   orientation: 'portrait' | 'landscape';
   /**
    * A4 unless the paper is meant to be a small receipt -- 'half' is exactly
@@ -833,11 +908,13 @@ export type FieldDef = {
    * always did.
    *
    *   money    a figure with thousand separators
+   *   money2   the same, always to two decimals whatever the branch's
+   *            decimal_places says -- hotel papers, where 156.52 is not 157
    *   date     DD/MM/YYYY, the way the desk reads a date
    *   words    the figure at `from`, spelled out
    *   percent  a rate as somebody says it -- "15%", "7.5%"
    */
-  format?: 'money' | 'date' | 'words' | 'percent';
+  format?: 'money' | 'money2' | 'date' | 'words' | 'percent';
   /** For `format: 'words'` -- which key holds the figure to spell. */
   from?: string;
 };
@@ -885,11 +962,29 @@ export const FIELD_CATALOG: FieldDef[] = [
   { key: 'vr_no', name: 'Invoice No', group: 'voucher' },
   { key: 'vr_date', name: 'Invoice Date', group: 'voucher' },
   { key: 'order_no', name: 'Order / PO No', group: 'voucher' },
+  // The source sales invoice's own handwritten pair -- its khata memo number
+  // and date. A challan filed beside the book has to say which memo it went out
+  // under, and the number the software allocated is not the one written in the
+  // book. Read off the invoice and blank where it carries none: the system
+  // voucher's own number and date are never put in their place.
+  //
+  // The date key is `manual_voucher_date`, the same one the sales invoice and
+  // its returns already use -- one column, one name, so nothing here invents a
+  // second field for the same fact.
+  { key: 'manual_voucher_no', name: 'Manual Voucher No.', group: 'voucher' },
+  { key: 'manual_voucher_date', name: 'Manual Voucher Date', group: 'voucher', format: 'date' },
   // The paper challan the gate wrote by hand, printed on the paper the
   // software prints. Null on every trade but Tiles and Sanitary -- see the
   // note on the sales invoice catalogue.
   { key: 'manual_challan_no', name: 'Manual Challan No', group: 'voucher' },
   { key: 'manual_challan_date', name: 'Manual Challan Date', group: 'voucher', format: 'date' },
+  // The three pairs above, run onto ONE line each for a pad with no room for
+  // two rows -- "3-260900001, 13/10/2026". Offered BESIDE the separate fields,
+  // never in place of them: a saved layout keeps whichever it already names,
+  // and a tenant picks the one that fits.
+  { key: 'invoice_no_date', name: 'Invoice no & Date', group: 'voucher' },
+  { key: 'memo_no_date', name: 'Memo no & Date', group: 'voucher' },
+  { key: 'challan_no_date', name: 'Challan no & Date', group: 'voucher' },
   { key: 'created_by', name: 'Sales By', group: 'voucher' },
   /**
    * Whoever is printing, from the session -- not from the voucher.
@@ -910,7 +1005,7 @@ export const FIELD_CATALOG: FieldDef[] = [
   { key: 'vehicle_no', name: 'Vehicle No', group: 'transport' },
   { key: 'driver_name', name: 'Driver Name', group: 'transport' },
   { key: 'driver_mobile', name: 'Driver Mobile', group: 'transport' },
-  // "মোট ভাড়া". What the lorry is paid to carry it, agreed at the gate after
+  // "মোট ভাড়া". What the lorry is paid to carry it, agreed at the gate after
   // the invoice was raised -- so it is a figure on the challan, not a posting,
   // and nothing in the accounts reads it.
   { key: 'truck_fare', name: 'Truck Fare', group: 'transport', numeric: true },
@@ -1062,6 +1157,14 @@ export const LINE_FIELDS: FieldDef[] = [
   { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
   { key: 'unit', name: 'Unit', group: 'line' },
   { key: 'qty_unit', name: 'Quantity + Unit', group: 'line' },
+  { key: 'measurement_qty', name: 'Measurement', group: 'line', numeric: true },
+  { key: 'measurement_unit', name: 'Measurement Unit', group: 'line' },
+  // The measured figure and the unit it is measured in, in ONE cell --
+  // "256.06 sqf". Offered beside the plain Measurement so a layout that already
+  // prints the two apart is untouched, and so the designer's list says the
+  // combined column exists.
+  { key: 'measurement_qty_unit', name: 'Measurement + Unit', group: 'line' },
+  { key: 'packaging_text', name: 'Packaging', group: 'line' },
   { key: 'bag', name: 'Bag', group: 'line', numeric: true },
   { key: 'price', name: 'Rate', group: 'line', numeric: true },
   { key: 'amount', name: 'Amount', group: 'line', numeric: true },
@@ -1153,34 +1256,45 @@ export const HOTEL_BILL_FIELDS: FieldDef[] = [
   { key: 'bill_date', name: 'Bill Date', group: 'bill', format: 'date' },
   ...HOTEL_STAY_FIELDS,
 
-  { key: 'bill_base', name: 'Room & Charges', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_base', name: 'Room & Charges', group: 'bill', numeric: true, format: 'money2' },
   // ⚠️ WHAT CAME OFF, and it comes off the GROSS -- after the service charge
   // and the VAT, which are both worked out on the room and charges. A guest
   // handed a bill for less than the tariff has to be able to see the
   // subtraction; a bill that quietly shows smaller rents cannot be checked
   // against the rate card.
-  { key: 'bill_discount', name: 'Discount', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_discount', name: 'Discount', group: 'bill', numeric: true, format: 'money2' },
   // Gross less discount, before the single rounding. `bill_rounded` is what is
   // actually asked for.
-  { key: 'bill_net', name: 'Net (before rounding)', group: 'bill', numeric: true, format: 'money' },
-  { key: 'bill_service_charge', name: 'Service Charge', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_net', name: 'Net (before rounding)', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_service_charge', name: 'Service Charge', group: 'bill', numeric: true, format: 'money2' },
   // ⚠️ On the BILL this is right and required -- the tax falls due here.
-  { key: 'bill_vat', name: 'VAT', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_vat', name: 'VAT', group: 'bill', numeric: true, format: 'money2' },
   // ⚠️ RATE BY RATE, as a sentence: "15% on 3,000.00 = 450.00; 5% on 800.00 =
   // 40.00". One bill carries several rates -- an air-conditioned room at 15%,
   // dinner at 5% -- and a single VAT figure cannot be checked by the guest's
   // accountant or by an officer. Empty on a bill with one rate, where the line
   // above already says it.
   { key: 'bill_vat_summary', name: 'VAT By Rate', group: 'bill' },
-  { key: 'bill_gross', name: 'Total (exact)', group: 'bill', numeric: true, format: 'money' },
-  { key: 'bill_rounding', name: 'Rounding', group: 'bill', numeric: true, format: 'money' },
+  // A discounted bill's own lines (2026-11-09) -- nought, and hidden, on any
+  // other bill; see HotelPaper::bill.
+  { key: 'bill_charges_incl', name: 'Charges VAT Incl. (discounted bill)', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_net_ex_vat', name: 'Net Excl. VAT (discounted bill)', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_vat_on_net', name: 'VAT On Net (discounted bill)', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_vat_on_net_rate', name: 'VAT On Net Rate', group: 'bill' },
+  { key: 'bill_vat_on_net_2', name: 'VAT On Net, Other Rates', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_vat_on_net_2_rate', name: 'VAT On Net, Other Rates Rate', group: 'bill' },
+  { key: 'bill_gross', name: 'Total (exact)', group: 'bill', numeric: true, format: 'money2' },
+  { key: 'bill_rounding', name: 'Rounding', group: 'bill', numeric: true, format: 'money2' },
   // What is actually asked for at the counter.
-  { key: 'bill_rounded', name: 'Grand Total', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_rounded', name: 'Grand Total', group: 'bill', numeric: true, format: 'money2' },
   { key: 'bill_words', name: 'Grand Total In Words', group: 'bill', format: 'words', from: 'bill_rounded' },
-  { key: 'bill_paid', name: 'Paid', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_paid', name: 'Paid', group: 'bill', numeric: true, format: 'money2' },
+  // A balance forgiven after check-out (bill-wise due). Comes off what is owed
+  // like Paid does, so Grand Total - Paid - Written off = Balance Due.
+  { key: 'bill_written_off', name: 'Written Off', group: 'bill', numeric: true, format: 'money2' },
   // Negative means the hotel is holding money over the bill, which is the
   // ordinary state of a booking with an advance and no nights billed yet.
-  { key: 'bill_due', name: 'Balance Due', group: 'bill', numeric: true, format: 'money' },
+  { key: 'bill_due', name: 'Balance Due', group: 'bill', numeric: true, format: 'money2' },
   { key: 'line_count', name: 'Number of Lines', group: 'bill', numeric: true },
 ];
 
@@ -1226,10 +1340,10 @@ export const HOTEL_BILL_LINE_FIELDS: FieldDef[] = [
   { key: 'room_facilities', name: 'Room Facilities', group: 'folio' },
   { key: 'room_description', name: 'Room Description', group: 'folio' },
   { key: 'quantity', name: 'Quantity', group: 'folio', numeric: true },
-  { key: 'unit_rate', name: 'Rate', group: 'folio', numeric: true, format: 'money' },
-  { key: 'base_amount', name: 'Amount', group: 'folio', numeric: true, format: 'money' },
+  { key: 'unit_rate', name: 'Rate', group: 'folio', numeric: true, format: 'money2' },
+  { key: 'base_amount', name: 'Amount', group: 'folio', numeric: true, format: 'money2' },
   { key: 'service_charge_rate', name: 'Service %', group: 'folio', numeric: true, format: 'percent' },
-  { key: 'service_charge_amount', name: 'Service Charge', group: 'folio', numeric: true, format: 'money' },
+  { key: 'service_charge_amount', name: 'Service Charge', group: 'folio', numeric: true, format: 'money2' },
   // ⚠️ THE RATE, NOT THE MONEY, is what a line is best at saying. One bill
   // carries several -- 15% on an air-conditioned room, 7.5% on a fan one, 5% on
   // dinner -- and the guest's question is which rate applied to what. The money
@@ -1237,8 +1351,8 @@ export const HOTEL_BILL_LINE_FIELDS: FieldDef[] = [
   // checked; per line it never would be, because the VAT falls on the service
   // charge as well and 393.75 is not 15% of 2,500.
   { key: 'vat_rate', name: 'VAT %', group: 'folio', numeric: true, format: 'percent' },
-  { key: 'vat_amount', name: 'VAT', group: 'folio', numeric: true, format: 'money' },
-  { key: 'line_total', name: 'Line Total', group: 'folio', numeric: true, format: 'money' },
+  { key: 'vat_amount', name: 'VAT', group: 'folio', numeric: true, format: 'money2' },
+  { key: 'line_total', name: 'Line Total', group: 'folio', numeric: true, format: 'money2' },
 ];
 
 /**
@@ -1261,7 +1375,7 @@ export const HOTEL_RECEIPT_FIELDS: FieldDef[] = [
 
   { key: 'payment_no', name: 'Receipt No', group: 'receipt' },
   { key: 'payment_date', name: 'Receipt Date', group: 'receipt', format: 'date' },
-  { key: 'receipt_amount', name: 'Amount', group: 'receipt', numeric: true, format: 'money' },
+  { key: 'receipt_amount', name: 'Amount', group: 'receipt', numeric: true, format: 'money2' },
   { key: 'receipt_words', name: 'Amount In Words', group: 'receipt', format: 'words', from: 'receipt_amount' },
   // ⚠️ "Received" or "Refund". A refund is stored positive, so without this
   // word on the paper the two receipts are indistinguishable.
@@ -1271,7 +1385,7 @@ export const HOTEL_RECEIPT_FIELDS: FieldDef[] = [
   { key: 'reference', name: 'Cheque / Txn No', group: 'receipt' },
   { key: 'payment_notes', name: 'Remarks', group: 'receipt' },
   // The guest's running position, which is what they usually ask about next.
-  { key: 'advance_held', name: 'Total Held To Date', group: 'receipt', numeric: true, format: 'money' },
+  { key: 'advance_held', name: 'Total Held To Date', group: 'receipt', numeric: true, format: 'money2' },
 ];
 
 /**
@@ -1307,6 +1421,13 @@ export const SALES_INVOICE_FIELD_CATALOG: FieldDef[] = [
   { key: 'manual_voucher_date', name: 'Manual Voucher Date', group: 'voucher', format: 'date' },
   { key: 'manual_challan_no', name: 'Manual Challan No', group: 'voucher' },
   { key: 'manual_challan_date', name: 'Manual Challan Date', group: 'voucher', format: 'date' },
+  // The three pairs above, run onto one line each -- "3-260900038, 11/10/2026".
+  // The same three keys and the same renderer the Delivery Challan uses, so the
+  // two papers cannot word them differently. Offered BESIDE the separate fields,
+  // never in place of them: a saved layout keeps whichever it already names.
+  { key: 'invoice_no_date', name: 'Invoice no & Date', group: 'voucher' },
+  { key: 'memo_no_date', name: 'Memo no & Date', group: 'voucher' },
+  { key: 'challan_no_date', name: 'Challan no & Date', group: 'voucher' },
   { key: 'created_by', name: 'Sales By', group: 'voucher' },
   { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
   { key: 'branch_name', name: 'Branch', group: 'voucher' },
@@ -1358,7 +1479,10 @@ export const SALES_INVOICE_FIELD_CATALOG: FieldDef[] = [
     numeric: true,
     format: 'money',
   },
-  { key: 'amount_words', name: 'Amount In Words', group: 'total', format: 'words', from: 'net_amount' },
+  { key: 'amount_words', name: 'Net Amount in Word', group: 'total', format: 'words', from: 'net_amount' },
+  // What is still owed on this bill, spelled out. Offered beside the net's own
+  // words so a tenant may print either, both, or neither.
+  { key: 'due_amount_words', name: 'Due Amount in Word', group: 'total', format: 'words', from: 'due_amount' },
   { key: 'line_count', name: 'Number of Items', group: 'total', numeric: true },
 ];
 
@@ -1377,6 +1501,12 @@ export const SALES_INVOICE_LINE_FIELDS: FieldDef[] = [
   // Any facts at all, the tenant's way: "{qty} / {unit}", "{product_name} @ {price}".
   { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
   { key: 'description', name: 'Description', group: 'line' },
+  // The product's own description, the field the Product screen calls "Product
+  // Description". The SAME fact as `description` above -- an alias reading the
+  // one row key, offered so a tenant finds it under the name they know (see
+  // sourceKeyFor). Neither is in the built-in default, so adding this changes
+  // no saved layout.
+  { key: 'product_description', name: 'Product Description', group: 'line' },
   { key: 'serial_no', name: 'Serial No', group: 'line' },
   // The second line under the product name -- see TableColumn.subField.
   // "X day" the way the old component's getWarrantyInfo() read it.
@@ -1384,6 +1514,14 @@ export const SALES_INVOICE_LINE_FIELDS: FieldDef[] = [
   { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
   { key: 'unit', name: 'Unit', group: 'line' },
   { key: 'qty_unit', name: 'Quantity + Unit', group: 'line' },
+  { key: 'measurement_qty', name: 'Measurement', group: 'line', numeric: true },
+  { key: 'measurement_unit', name: 'Measurement Unit', group: 'line' },
+  // The measured figure and its unit in one cell -- "256.06 sqf". The SAME key
+  // and the SAME renderer the Delivery Challan uses, so the three papers cannot
+  // word it differently. Offered beside the separate fields, never in place of
+  // them.
+  { key: 'measurement_qty_unit', name: 'Measurement + Unit', group: 'line' },
+  { key: 'packaging_text', name: 'Packaging', group: 'line' },
   { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
   { key: 'amount', name: 'Amount', group: 'line', numeric: true, format: 'money' },
 ];
@@ -1404,7 +1542,7 @@ export const PURCHASE_INVOICE_FIELD_CATALOG: FieldDef[] = [
   // Which paper this is
   { key: 'vr_no', name: 'Voucher No', group: 'voucher' },
   { key: 'vr_date', name: 'Date', group: 'voucher', format: 'date' },
-  { key: 'order_number', name: 'Order Number', group: 'voucher' },
+  { key: 'order_number', name: 'Purchase Order', group: 'voucher' },
   { key: 'delivery_location', name: 'Delivery Location', group: 'voucher' },
   { key: 'vehicle_no', name: 'Vehicle No', group: 'transport' },
   // ⚠️ THE SAME FOUR THE SALES INVOICE CARRIES, because they are the same four
@@ -1418,6 +1556,13 @@ export const PURCHASE_INVOICE_FIELD_CATALOG: FieldDef[] = [
   { key: 'manual_voucher_date', name: 'Manual Voucher Date', group: 'voucher', format: 'date' },
   { key: 'manual_challan_no', name: 'Manual Challan No', group: 'voucher' },
   { key: 'manual_challan_date', name: 'Manual Challan Date', group: 'voucher', format: 'date' },
+  // The three compact pairs, on the same three keys and the same renderer the
+  // Delivery Challan and the Sales Invoice use -- a purchase is a
+  // `main_trx_master` row like a sale, so its voucher number, its date and the
+  // supplier's two handwritten pairs come off the same columns.
+  { key: 'invoice_no_date', name: 'Invoice no & Date', group: 'voucher' },
+  { key: 'memo_no_date', name: 'Memo no & Date', group: 'voucher' },
+  { key: 'challan_no_date', name: 'Challan no & Date', group: 'voucher' },
   { key: 'created_by', name: 'Prepared By', group: 'voucher' },
   { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
   { key: 'branch_name', name: 'Branch', group: 'voucher' },
@@ -1430,11 +1575,26 @@ export const PURCHASE_INVOICE_FIELD_CATALOG: FieldDef[] = [
 
   // What it adds up to
   { key: 'total_amount', name: 'Total', group: 'total', numeric: true, format: 'money' },
+  // The three charges a Tiles purchase bill can carry. Their NAMES come from
+  // the accounts the bill posted to -- coa4 41, 42 and 197 -- the same way the
+  // sales paper's three do, so the label is whatever the branch calls that head
+  // ("TDS", "VAT", "Freight", ...) rather than a word fixed here. Listed under
+  // the charge's everyday name rather than "Extra Charge 1/2/3", because this
+  // paper's three are known and a designer list nobody can search is no use.
+  { key: 'tds_name', name: 'TDS / VAT -- Label', group: 'total' },
+  { key: 'tds_amount', name: 'TDS / VAT -- Amount', group: 'total', numeric: true, format: 'money' },
+  { key: 'service_charge_name', name: 'Service Charge -- Label', group: 'total' },
+  { key: 'service_charge_amount', name: 'Service Charge -- Amount', group: 'total', numeric: true, format: 'money' },
+  { key: 'carrying_inward_name', name: 'Carrying Inward -- Label', group: 'total' },
+  { key: 'carrying_inward_amount', name: 'Carrying Inward -- Amount', group: 'total', numeric: true, format: 'money' },
   { key: 'discount_amount', name: 'Discount', group: 'total', numeric: true, format: 'money' },
   { key: 'net_amount', name: 'Net Total', group: 'total', numeric: true, format: 'money' },
   { key: 'paid_amount', name: 'Paid', group: 'total', numeric: true, format: 'money' },
   { key: 'due_amount', name: 'Due', group: 'total', numeric: true, format: 'money' },
-  { key: 'amount_words', name: 'Amount In Words', group: 'total', format: 'words', from: 'net_amount' },
+  { key: 'amount_words', name: 'Net Amount in Word', group: 'total', format: 'words', from: 'net_amount' },
+  // What is still owed on this bill, spelled out. Offered beside the net's own
+  // words so a tenant may print either, both, or neither.
+  { key: 'due_amount_words', name: 'Due Amount in Word', group: 'total', format: 'words', from: 'due_amount' },
   { key: 'line_count', name: 'Number of Items', group: 'total', numeric: true },
 ];
 
@@ -1450,11 +1610,23 @@ export const PURCHASE_INVOICE_LINE_FIELDS: FieldDef[] = [
   { key: 'product_lines', name: 'Product — stacked (own format)', group: 'line' },
   { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
   { key: 'description', name: 'Description', group: 'line' },
+  // Full parity with the sales invoice's product table: the same
+  // "Product Description" name over the product's own description, an alias
+  // for the `description` key above (see sourceKeyFor). Warranty is already
+  // here, and both are off in the built-in default.
+  { key: 'product_description', name: 'Product Description', group: 'line' },
   { key: 'serial_no', name: 'Serial No', group: 'line' },
   { key: 'warranty', name: 'Warranty', group: 'line' },
   { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
   { key: 'unit', name: 'Unit', group: 'line' },
   { key: 'qty_unit', name: 'Quantity + Unit', group: 'line' },
+  // Measurement and packaging, the same columns and the same renderer the Sales
+  // Invoice and the Delivery Challan offer. The combined "Meas." cell reads the
+  // same key as those two.
+  { key: 'measurement_qty', name: 'Measurement', group: 'line', numeric: true },
+  { key: 'measurement_unit', name: 'Measurement Unit', group: 'line' },
+  { key: 'measurement_qty_unit', name: 'Measurement + Unit', group: 'line' },
+  { key: 'packaging_text', name: 'Packaging', group: 'line' },
   { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
   { key: 'amount', name: 'Amount', group: 'line', numeric: true, format: 'money' },
 ];
@@ -1580,6 +1752,7 @@ export const LEDGER_DETAILS_INFO_FIELDS: FieldDef[] = [
   { key: 'total_sal_qty', name: 'Total Sales Quantity', group: 'total', numeric: true },
   { key: 'total_pur_total', name: 'Total Purchase Value', group: 'total', numeric: true },
   { key: 'total_sal_total', name: 'Total Sales Value', group: 'total', numeric: true },
+  { key: 'total_inv_amt', name: 'Total Inv. Amt', group: 'total', numeric: true },
   { key: 'total_debit', name: 'Total Debit', group: 'total', numeric: true },
   { key: 'total_credit', name: 'Total Credit', group: 'total', numeric: true },
 
@@ -1626,6 +1799,7 @@ export const LEDGER_DETAILS_LINE_FIELDS: FieldDef[] = [
   { key: 'rate', name: 'Rate', group: 'line', numeric: true },
   { key: 'pur_total', name: 'Purchase Value', group: 'line', numeric: true },
   { key: 'sal_total', name: 'Sales Value', group: 'line', numeric: true },
+  { key: 'inv_amt', name: 'Inv. Amt', group: 'line', numeric: true },
   { key: 'debit', name: 'Debit', group: 'line', numeric: true },
   { key: 'credit', name: 'Credit', group: 'line', numeric: true },
   { key: 'running_balance', name: 'Balance', group: 'line', numeric: true },
@@ -1888,6 +2062,60 @@ export const COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS: FieldDef[] = [
 ];
 
 /** Company Scheme Receipts: each receipt voucher from a brand, IMEI by IMEI. */
+/**
+ * Salary Sheet: one month's sheet for a branch, a row per employee. Pay heads
+ * differ by company, so the common codes are offered here and any other head
+ * prints through "Own format" with its code -- {mobile_bill}.
+ */
+export const SALARY_SHEET_INFO_FIELDS: FieldDef[] = [
+  { key: 'salary_month', name: 'Salary Month', group: 'voucher' },
+  { key: 'vr_no', name: 'Voucher No', group: 'voucher' },
+  { key: 'vr_date', name: 'Voucher Date', group: 'voucher' },
+  { key: 'employee_count', name: 'Number of Employees', group: 'total', numeric: true },
+  { key: 'total_gross', name: 'Total Salary', group: 'total', numeric: true, format: 'money' },
+  { key: 'total_net', name: 'Total Net Salary', group: 'total', numeric: true, format: 'money' },
+  { key: 'branch_name', name: 'Branch', group: 'voucher' },
+  { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
+  { key: 'printed_at', name: 'Print Time', group: 'voucher' },
+  { key: 'blank', name: 'Blank line', group: 'manual' },
+  { key: 'rule', name: 'Line', group: 'rule' },
+];
+
+export const SALARY_SHEET_LINE_FIELDS: FieldDef[] = [
+  { key: 'sl', name: 'Sl. No.', group: 'line' },
+  { key: 'name_designation', name: 'Name and Designation', group: 'line' },
+  { key: 'name', name: 'Name', group: 'line' },
+  { key: 'designation', name: 'Designation', group: 'line' },
+  { key: 'card_no', name: 'Card No', group: 'line' },
+  { key: 'grade', name: 'Grade', group: 'line' },
+  { key: 'month_days', name: 'Days in Month', group: 'line', numeric: true },
+  { key: 'working_days', name: 'Working Days', group: 'line', numeric: true },
+  { key: 'present_days', name: 'Present Days', group: 'line', numeric: true },
+  { key: 'absent_days', name: 'Absent Days', group: 'line', numeric: true },
+  { key: 'leave_days', name: 'Leave Days', group: 'line', numeric: true },
+  { key: 'holiday_days', name: 'Holidays (weekly + other)', group: 'line', numeric: true },
+  { key: 'basic', name: 'Basic', group: 'line', numeric: true, format: 'money' },
+  { key: 'house_rent', name: 'House Rent', group: 'line', numeric: true, format: 'money' },
+  { key: 'medical_allowance', name: 'Medical Allowance', group: 'line', numeric: true, format: 'money' },
+  { key: 'conveyance', name: 'Conveyance', group: 'line', numeric: true, format: 'money' },
+  { key: 'lunch_bill', name: 'Lunch Bill', group: 'line', numeric: true, format: 'money' },
+  { key: 'mobile_bill', name: 'Mobile Bill', group: 'line', numeric: true, format: 'money' },
+  { key: 'attendance_bonus', name: 'Attendance Bonus', group: 'line', numeric: true, format: 'money' },
+  { key: 'ot_hours', name: 'OT Hours', group: 'line', numeric: true },
+  { key: 'ot_rate', name: 'OT Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'overtime', name: 'Overtime', group: 'line', numeric: true, format: 'money' },
+  { key: 'gross', name: 'Total Salary', group: 'line', numeric: true, format: 'money' },
+  { key: 'loan_deduction', name: 'Loan Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'attendance_deduction', name: 'Attendance Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'revenue_stamp', name: 'Revenue Stamp', group: 'line', numeric: true, format: 'money' },
+  { key: 'total_deduction', name: 'Total Deduction', group: 'line', numeric: true, format: 'money' },
+  { key: 'net_salary', name: 'Net Salary', group: 'line', numeric: true, format: 'money' },
+  { key: 'paid', name: 'Paid', group: 'line', numeric: true, format: 'money' },
+  { key: 'payment_vr_no', name: 'Payment Voucher', group: 'line' },
+  { key: 'signature', name: 'Signature (blank)', group: 'line' },
+  { key: 'own_format', name: 'Own format (any facts)', group: 'line' },
+];
+
 export const COMPANY_SCHEME_RECEIPTS_INFO_FIELDS: FieldDef[] = [
   { key: 'report_period', name: 'Report Period', group: 'voucher' },
   { key: 'company_name', name: 'Company', group: 'voucher' },
@@ -2145,6 +2373,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'due_list') return DUE_LIST_INFO_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_INFO_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_INFO_FIELDS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
   if (docType === 'hotel_bill') return HOTEL_BILL_FIELDS;
@@ -2194,6 +2423,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_LINE_FIELDS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_LINE_FIELDS;
@@ -2275,6 +2505,7 @@ const ALL_INFO_BY_KEY = byKey([
   // came before them. First, they add their own keys and rename nothing.
   ...COMPANY_SCHEME_RECEIVABLE_INFO_FIELDS,
   ...COMPANY_SCHEME_RECEIPTS_INFO_FIELDS,
+  ...SALARY_SHEET_INFO_FIELDS,
   // The two stock papers, first for the same reason: they share total_amount,
   // as_on_date, branch_name, report_range, line_count and total_balance with
   // papers already in this list, and all they have to add is the three opening
@@ -2307,7 +2538,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -2413,10 +2644,15 @@ const standardChallan = (): PrintTemplate => ({
       totalRow: false,
       totalRowLabel: 'Grand Total',
       columns: [
-        { field: 'sl', label: 'Sl. No.', width: 8, align: 'center' },
-        { field: 'product_name', label: 'Product Name', width: 62, align: 'left' },
-        { field: 'qty', label: 'Quantity', width: 15, align: 'right' },
-        { field: 'unit', label: 'Unit', width: 15, align: 'center' },
+        { field: 'sl', label: 'Sl. No.', width: 6, align: 'center' },
+        { field: 'product_name', label: 'Product Name', width: 42, align: 'left' },
+        // "256.06 sqf" -- the measured figure and its own unit in one cell.
+        // See cell('measurement_qty_unit') in DocumentPrint.
+        { field: 'measurement_qty_unit', label: 'Meas.', width: 14, align: 'right' },
+        { field: 'packaging_text', label: 'Packaging', width: 18, align: 'left' },
+        // Quantity carries its own unit ("20 Bag") -- see cell('qty') in
+        // DocumentPrint -- so there is no separate Unit column to repeat it in.
+        { field: 'qty', label: 'Quantity', width: 20, align: 'right' },
       ],
     }),
     band<TotalsBand>({
@@ -2555,7 +2791,7 @@ const bengaliPadChallan = (): PrintTemplate => {
     { field: 'vehicle_no', label: 'ট্রাক নং' },
     { field: 'driver_name', label: 'ড্রাইভারের নাম' },
     { field: 'driver_mobile', label: 'মোবাইল নং' },
-    { field: 'truck_fare', label: 'মোট ভাড়া' },
+    { field: 'truck_fare', label: 'মোট ভাড়া' },
     // Still blank lines. Unlike the fare and the account, the advance handed to
     // the driver and what is left owing are not recorded anywhere in the
     // system, so the paper carries the label and a rule and the gate writes
@@ -2579,7 +2815,7 @@ const bengaliPadChallan = (): PrintTemplate => {
   notes.show = true;
   notes.align = 'center';
   notes.text =
-    'বিঃদ্রঃ চালানে উল্লেখিত পণ্যের ওজন বা পরিমাণ কম হলে ট্রাক ভাড়া থেকে কর্তন করে ভাড়া প্রদান করার জন্য অনুরোধ করা হলো।';
+    'বিঃদ্রঃ চালানে উল্লেখিত পণ্যের ওজন বা পরিমাণ কম হলে ট্রাক ভাড়া থেকে কর্তন করে ভাড়া প্রদান করার জন্য অনুরোধ করা হলো।';
 
   const signature = template.bands.find((b) => b.id === 'signature') as SignatureBand;
   signature.items = [{ label: 'ড্রাইভারের স্বাক্ষর' }, { label: 'কর্তৃপক্ষের স্বাক্ষর' }];
@@ -2876,7 +3112,9 @@ const hotelBill = (): PrintTemplate => ({
         // the two taxes fall on the room and charges, they add up to the gross,
         // and the discount comes off THAT. A paper that put the discount higher
         // would be showing a subtraction the figures below it did not do.
-        { field: 'bill_base', label: 'Room & Charges' },
+        // Hidden (nought) on a discounted bill, which opens on
+        // bill_charges_incl instead -- see HotelPaper::bill.
+        { field: 'bill_base', label: 'Room & Charges', hideIfEmpty: true },
         // Both hidden when zero: a property whose rates are still at zero --
         // which is every install until the client's consultant answers §6.3 --
         // should print a bill with no tax lines on it, not two zeroes.
@@ -2885,7 +3123,12 @@ const hotelBill = (): PrintTemplate => ({
         // Drawn only where the bill carries more than one rate -- see the field.
         { field: 'bill_vat_summary', label: 'VAT by rate', hideIfEmpty: true },
         // Ruled off above: the charges and the two taxes add up to this.
-        { field: 'bill_gross', label: 'Gross', ruleAbove: true },
+        { field: 'bill_gross', label: 'Gross', ruleAbove: true, hideIfEmpty: true },
+        // ⚠️ A DISCOUNTED BILL (owner, 2026-11-09) reads downwards with the
+        // VAT once: Room Charges (VAT incl.) 1,150 / Discount 150 / Net Amount
+        // 1,000 / Rent (excl. VAT) 869.57 / VAT 15% 130.43. The four lines
+        // above are nought on it and hide; these are nought on any other bill.
+        { field: 'bill_charges_incl', label: 'Room Charges (VAT incl.)', hideIfEmpty: true },
         // Hidden on a bill with no discount: a paper that prints "Discount —"
         // on every stay invites the question every time, and the answer is
         // always "none was given".
@@ -2911,10 +3154,22 @@ const hotelBill = (): PrintTemplate => ({
           hideIfEqualTo: 'bill_gross',
           ruleAbove: true,
         },
+        // What the net is made of, VAT shown once: ONE line naming every rate
+        // on the bill ("VAT 5% / 7.5% / 15%") over the whole VAT (owner,
+        // 2026-11-10). bill_vat_on_net_2 is always nought now and hides; it
+        // stays for saved layouts that still hold it.
+        { field: 'bill_net_ex_vat', label: 'Rent (excl. VAT)', hideIfEmpty: true },
+        { field: 'bill_vat_on_net', label: 'VAT {bill_vat_on_net_rate}', hideIfEmpty: true },
+        { field: 'bill_vat_on_net_2', label: 'VAT {bill_vat_on_net_2_rate}', hideIfEmpty: true },
         // ⚠️ No "In Words" line either, by the same decision. The field stays in
         // the catalogue -- a property that wants the amount spelled out adds it
         // back in the designer -- it is simply not on the bill as it ships.
-        { field: 'bill_paid', label: 'Paid' },
+        //
+        // Ruled off above so the breakdown above does not read into it.
+        { field: 'bill_paid', label: 'Paid', ruleAbove: true },
+        // Only on a bill that had a balance forgiven after check-out; the
+        // nought on every other bill is hidden.
+        { field: 'bill_written_off', label: 'Written off', hideIfEmpty: true },
         // And again: what was paid comes off what is owed.
         { field: 'bill_due', label: 'Balance Due', ruleAbove: true },
       ],
@@ -3103,6 +3358,10 @@ const salesInvoice = (): PrintTemplate => ({
         { field: 'vr_date', label: 'Date' },
         { field: 'manual_address', label: 'Address', hideIfEmpty: true },
         { field: 'notes', label: 'Notes', hideIfEmpty: true },
+        // Hidden when the sale has none, so a trade that never types one keeps
+        // the paper it had.
+        { field: 'vehicle_no', label: 'Vehicle No', hideIfEmpty: true },
+        { field: 'order_number', label: 'Sales Order', hideIfEmpty: true },
         { field: 'manual_voucher_no', label: 'Manual Voucher No', hideIfEmpty: true },
         { field: 'manual_voucher_date', label: 'Manual Voucher Date', hideIfEmpty: true },
         { field: 'manual_challan_no', label: 'Manual Challan No', hideIfEmpty: true },
@@ -3116,23 +3375,32 @@ const salesInvoice = (): PrintTemplate => ({
       bordered: true,
       repeatHeader: true,
       fillerRows: 0,
-      totalRow: false,
+      // ⚠️ ON, and it is the columns that decide what it says. The foot prints
+      // a total only for a column the paper knows one for -- `qty` and `amount`
+      // here, and the rate beside them not at all (six identical prices do not
+      // add up to anything a reader wants). So the row arrives already summing
+      // just the quantity and the money, with no rule of its own to learn.
+      // A tenant who has saved a layout of their own keeps their own setting;
+      // this is the built-in default, as every default here is.
+      totalRow: true,
       totalRowLabel: 'Grand Total',
       columns: [
-        { field: 'sl', label: '#', width: 6, align: 'center' },
+        { field: 'sl', label: '#', width: 5, align: 'center' },
         {
           field: 'product_name',
           label: 'Product',
-          width: 54,
+          width: 38,
           align: 'left',
           // The room's second line, borrowed by name -- here it is the
           // warranty, printed under the product exactly as
           // getWarrantyInfo() always has.
           subField: 'warranty',
         },
-        { field: 'qty', label: 'Qty', width: 12, align: 'center' },
-        { field: 'price', label: 'Rate', width: 14, align: 'right' },
-        { field: 'amount', label: 'Amount', width: 14, align: 'right' },
+        { field: 'measurement_qty', label: 'Measurement', width: 12, align: 'right' },
+        { field: 'packaging_text', label: 'Packaging', width: 17, align: 'left' },
+        { field: 'qty', label: 'Qty', width: 9, align: 'center' },
+        { field: 'price', label: 'Rate', width: 10, align: 'right' },
+        { field: 'amount', label: 'Amount', width: 9, align: 'right' },
       ],
     }),
     band<TotalsBand>({
@@ -3197,7 +3465,7 @@ const salesInvoice = (): PrintTemplate => ({
       labelWidth: DEFAULT_LABEL_WIDTH,
       rowPadding: DEFAULT_ROW_PADDING,
       rowGap: DEFAULT_ROW_GAP,
-      items: [{ field: 'amount_words', label: 'In Word', hideIfEmpty: true }],
+      items: [{ field: 'amount_words', label: 'Net Amount in Word', hideIfEmpty: true }],
     }),
     band<SignatureBand>({
       id: 'signature',
@@ -3261,6 +3529,7 @@ const purchaseInvoice = (): PrintTemplate => ({
         { field: 'vr_date', label: 'Date' },
         { field: 'manual_address', label: 'Address', hideIfEmpty: true },
         { field: 'notes', label: 'Notes', hideIfEmpty: true },
+        { field: 'order_number', label: 'Purchase Order', hideIfEmpty: true },
         { field: 'manual_voucher_no', label: 'Manual Voucher No', hideIfEmpty: true },
         { field: 'manual_voucher_date', label: 'Manual Voucher Date', hideIfEmpty: true },
         { field: 'manual_challan_no', label: 'Manual Challan No', hideIfEmpty: true },
@@ -3274,7 +3543,10 @@ const purchaseInvoice = (): PrintTemplate => ({
       bordered: true,
       repeatHeader: true,
       fillerRows: 0,
-      totalRow: false,
+      // Same foot as the Sales Invoice's -- see the note there. `qty` and
+      // `amount` foot, the rate does not; a tenant with a saved layout keeps
+      // whatever they set.
+      totalRow: true,
       totalRowLabel: 'Grand Total',
       columns: [
         { field: 'sl', label: '#', width: 6, align: 'center' },
@@ -3292,6 +3564,9 @@ const purchaseInvoice = (): PrintTemplate => ({
       layout: 'rows',
       items: [
         { field: 'total_amount', label: 'Total Tk.', ruleAbove: false },
+        { field: 'tds_amount', label: '{tds_name} Tk.', hideIfEmpty: true },
+        { field: 'service_charge_amount', label: '{service_charge_name} Tk.', hideIfEmpty: true },
+        { field: 'carrying_inward_amount', label: '{carrying_inward_name} Tk.', hideIfEmpty: true },
         { field: 'discount_amount', label: 'Discount Tk.', hideIfEmpty: true },
         { field: 'net_amount', label: 'Net Tk.', ruleAbove: true },
         { field: 'paid_amount', label: 'Paid Tk.' },
@@ -3308,7 +3583,7 @@ const purchaseInvoice = (): PrintTemplate => ({
       labelWidth: DEFAULT_LABEL_WIDTH,
       rowPadding: DEFAULT_ROW_PADDING,
       rowGap: DEFAULT_ROW_GAP,
-      items: [{ field: 'amount_words', label: 'In Word', hideIfEmpty: true }],
+      items: [{ field: 'amount_words', label: 'Net Amount in Word', hideIfEmpty: true }],
     }),
     band<SignatureBand>({
       id: 'signature',
@@ -3599,6 +3874,7 @@ const ledgerStatement = (): PrintTemplate => ({
         { field: 'rate', label: 'Rate', width: 6, align: 'right' },
         { field: 'pur_total', label: 'Pur. Total', width: 8, align: 'right' },
         { field: 'sal_total', label: 'Sal. Total', width: 8, align: 'right' },
+        { field: 'inv_amt', label: 'Inv. Amt', width: 7, align: 'right' },
         { field: 'debit', label: 'Debit', width: 7, align: 'right' },
         { field: 'credit', label: 'Credit', width: 7, align: 'right' },
         // ⚠️ No foot under this one, and the renderer is what decides that --
@@ -3623,6 +3899,7 @@ const ledgerStatement = (): PrintTemplate => ({
         { field: 'total_sal_qty', label: 'Sal. Qty', hideIfEmpty: true },
         { field: 'total_pur_total', label: 'Pur. Amt', hideIfEmpty: true },
         { field: 'total_sal_total', label: 'Sal. Amt', hideIfEmpty: true },
+        { field: 'total_inv_amt', label: 'Inv. Amt', hideIfEmpty: true },
         { field: 'total_debit', label: 'Debit', hideIfEmpty: true },
         { field: 'total_credit', label: 'Credit', hideIfEmpty: true },
         { field: 'closing_balance', label: 'Closing' },
@@ -4200,6 +4477,131 @@ const companySchemeReceiptsPaper = (): PrintTemplate => ({
   ],
 });
 
+/** Salary Sheet: landscape, a row per employee, name over designation. */
+const salarySheetPaper = (): PrintTemplate => ({
+  version: 1,
+  docType: 'salary_sheet',
+  orientation: 'landscape',
+  pageSize: 'a4',
+  fontSize: 9,
+  rowsPerPage: 0,
+  marginLeft: MARGIN_LEFT,
+  marginRight: MARGIN_RIGHT,
+  showFooter: true,
+  bands: [
+    band<HeaderBand>({ id: 'header', type: 'header', show: true }),
+    band<TitleBand>({ id: 'title', type: 'title', show: true, text: 'Salary Sheet', align: 'center', scale: 1.5, underline: false }),
+    band<InfoBand>({
+      id: 'info',
+      type: 'info',
+      show: true,
+      columns: 2,
+      layout: 'rows',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'salary_month', label: 'Month' },
+        { field: 'vr_no', label: 'Voucher No', hideIfEmpty: true },
+        { field: 'branch_name', label: 'Branch', hideIfEmpty: true },
+      ],
+    }),
+    band<TableBand>({
+      id: 'table',
+      type: 'table',
+      show: true,
+      bordered: true,
+      repeatHeader: true,
+      fillerRows: 0,
+      totalRow: true,
+      totalRowLabel: 'Total',
+      columns: [
+        { field: 'sl', label: 'Sl', width: 3, align: 'center', group: 'Basic Information' },
+        // One cell, one fact to a line; add or drop lines in its pattern.
+        { field: 'own_format', label: 'Name and Designation', width: 14, align: 'left', pattern: '{name}\n{designation}\n{card_no}', group: 'Basic Information' },
+        { field: 'basic', label: 'Basic', width: 6, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'house_rent', label: 'House Rent', width: 6, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'medical_allowance', label: 'Medical Allowance', width: 5, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'lunch_bill', label: 'Lunch Bill', width: 5, align: 'right', group: 'Salary Information', vertical: true },
+        { field: 'month_days', label: 'Days in Month', width: 3, align: 'center', group: 'Month', vertical: true },
+        { field: 'working_days', label: 'Working Days', width: 3, align: 'center', group: 'Month', vertical: true },
+        { field: 'attendance_bonus', label: 'Attendance Bonus', width: 5, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'overtime', label: 'Overtime', width: 5, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'gross', label: 'Total Salary', width: 7, align: 'right', group: 'Total Salary', vertical: true },
+        { field: 'attendance_deduction', label: 'Attendance Deduction', width: 5, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'loan_deduction', label: 'Loan', width: 5, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'revenue_stamp', label: 'Revenue Stamp', width: 4, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'total_deduction', label: 'Total Deduction', width: 6, align: 'right', group: 'Deduction', vertical: true },
+        { field: 'net_salary', label: 'Net Salary', width: 7, align: 'right', vertical: true },
+        { field: 'signature', label: 'Signature', width: 12, align: 'center' },
+      ],
+    }),
+  ],
+});
+
+/** The same paper with every heading already in Bangla, as the owner's sheet prints. */
+const SALARY_SHEET_BN: Record<string, string> = {
+  'Salary Sheet': 'বেতন শিট',
+  Month: 'মাস',
+  'Voucher No': 'ভাউচার নং',
+  Branch: 'শাখা',
+  Total: 'সর্বমোট',
+  'Basic Information': 'প্রাথমিক তথ্যাবলি',
+  'Salary Information': 'বেতনের তথ্য',
+  'Total Salary': 'মোট বেতন',
+  Deduction: 'কর্তন',
+  Sl: 'ক্রম',
+  'Name and Designation': 'নাম এবং পদবী',
+  Basic: 'বেসিক',
+  'House Rent': 'বাড়ি ভাড়া',
+  'Medical Allowance': 'চিকিৎসা ভাতা',
+  'Lunch Bill': 'দুপুরের খাবার',
+  'Days in Month': 'মাসের দিন',
+  'Working Days': 'কর্মদিবস',
+  'Attendance Bonus': 'হাজিরা বোনাস',
+  Overtime: 'ওভারটাইম',
+  'Attendance Deduction': 'হাজিরা কর্তন',
+  Loan: 'ঋণ',
+  'Revenue Stamp': 'রেভিনিউ স্ট্যাম্প',
+  'Total Deduction': 'মোট কর্তন',
+  'Net Salary': 'নিট বেতন',
+  Signature: 'স্বাক্ষর',
+};
+
+const salarySheetPaperBangla = (): PrintTemplate => {
+  const bn = (text?: string) => (text ? SALARY_SHEET_BN[text] ?? text : text);
+  const paper = salarySheetPaper();
+  return {
+    ...paper,
+    language: 'local',
+    bands: paper.bands.map((one: any) => ({
+      ...one,
+      ...(one.text !== undefined ? { text: bn(one.text) } : {}),
+      ...(one.totalRowLabel !== undefined ? { totalRowLabel: bn(one.totalRowLabel) } : {}),
+      ...(one.items ? { items: one.items.map((item: any) => ({ ...item, label: bn(item.label) })) } : {}),
+      ...(one.columns
+        ? { columns: one.columns.map((column: any) => ({ ...column, label: bn(column.label), group: bn(column.group) })) }
+        : {}),
+    })),
+  };
+};
+
+export const SALARY_SHEET_PRESETS: PresetDef[] = [
+  {
+    id: 'standard',
+    name: 'Standard Salary Sheet',
+    hint: 'A row per employee: name over designation, pay heads, deductions and net.',
+    build: salarySheetPaper,
+  },
+  {
+    id: 'standard_bn',
+    name: 'Salary Sheet (Bangla)',
+    hint: 'The same sheet with every heading in Bangla, printed in Bangla.',
+    build: salarySheetPaperBangla,
+  },
+];
+
 export const COMPANY_SCHEME_RECEIVABLE_PRESETS: PresetDef[] = [
   {
     id: 'standard',
@@ -4336,6 +4738,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'stock_details') return STOCK_DETAILS_PRESETS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_PRESETS;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_PRESETS;
+  if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
   if (docType === 'hotel_bill') return HOTEL_BILL_PRESETS;
@@ -4353,6 +4756,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'stock_details') return stockDetailsPaper();
   if (docType === 'company_scheme_receivable') return companySchemeReceivablePaper();
   if (docType === 'company_scheme_receipts') return companySchemeReceiptsPaper();
+  if (docType === 'salary_sheet') return salarySheetPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
   if (docType === 'hotel_bill') return hotelBill();
@@ -4436,6 +4840,23 @@ const infoItems = (value: any): InfoItem[] =>
           : bounded(item.ruleSpaceBelow, 0, 60, RULE_SPACE),
     }));
 
+/**
+ * The line columns whose value may be missing from an entire paper, and which
+ * the renderer therefore hides when no row carries one.
+ *
+ * ⚠️ A SAVED LAYOUT THAT NAMES ONE OF THESE OWNS IT. The hide is for the
+ * built-in default -- a paper nobody has drawn, where an all-blank "Meas." or
+ * "Packaging" column is noise. Where a tenant put the column on their own sheet
+ * it is a request, and a request is not withdrawn because this month's bill
+ * happens to have no measurement on it. See TableColumn.explicit.
+ */
+const OPTIONAL_LINE_KEYS = new Set<string>([
+  'measurement_qty',
+  'measurement_unit',
+  'measurement_qty_unit',
+  'packaging_text',
+]);
+
 const tableColumns = (value: any): TableColumn[] =>
   (Array.isArray(value) ? value : [])
     .filter((item) => item && typeof item.field === 'string' && item.field)
@@ -4451,6 +4872,9 @@ const tableColumns = (value: any): TableColumn[] =>
       // no paper gains a second line it did not ask for.
       subField: typeof item.subField === 'string' && item.subField ? item.subField : undefined,
       subInBrackets: item.subInBrackets === true,
+      group: typeof item.group === 'string' && item.group.trim() ? item.group : undefined,
+      vertical: item.vertical === true ? true : undefined,
+      verticalText: item.verticalText === true ? true : undefined,
       // A layout saved in the day the column carried a `parts` list (2026-09-22)
       // is read as the pattern that list meant: one token per line, in its
       // order. Blank means the default, so a column can never be saved into
@@ -4460,6 +4884,8 @@ const tableColumns = (value: any): TableColumn[] =>
         const parts = Array.isArray(item.parts) ? item.parts.map(String).filter(Boolean) : [];
         return parts.length ? parts.map((key) => `{${key}}`).join('\n') : undefined;
       })(),
+      // A layout that names one of these has asked for it -- see TableColumn.explicit.
+      explicit: OPTIONAL_LINE_KEYS.has(String(item.field)) || undefined,
     }));
 
 /**
@@ -4565,6 +4991,62 @@ const retargetLedgerProductColumn = (bands: Band[]): void => {
   });
 };
 
+/** The fields that print a ledger row's product block, whichever form they take. */
+const LEDGER_PRODUCT_FIELDS = new Set([
+  'product_details_lines',
+  'product_details_flat',
+  'products',
+]);
+
+/** Whether a ledger column prints the voucher's product lines at all. */
+const writesLedgerProducts = (column: TableColumn): boolean => {
+  if (LEDGER_PRODUCT_FIELDS.has(String(column.field))) return true;
+
+  if (column.field === 'product_details_format') {
+    return composedPattern(column).includes('{products}');
+  }
+
+  // A pattern saved on any other composed column can name the block's token
+  // too -- an `own_format` of "{coa_name} / {products}" is a product column,
+  // whatever the field is called.
+  return ['own_format', 'description_format', 'product_flat'].includes(
+    String(column.field),
+  ) && composedPattern(column).includes('{products}');
+};
+
+/**
+ * A ledger layout whose Product & Details column prints only the account.
+ *
+ * ⚠️ WHY A SAVED LAYOUT IS REWRITTEN. A tenant who met the blank Product &
+ * Details cell above could repair it in the designer by pointing the column at
+ * "Account" -- or by cutting its pattern down to `{coa_name}` -- because those
+ * were the only ways to get anything onto the paper. Both leave a heading that
+ * promises Product & Details over a column holding the customer's name, while
+ * the figures beside it are still one per product line. The heading is the
+ * paper's own promise, so the column is put back on the voucher's block: the
+ * account, a product per line, the note.
+ *
+ * ⚠️ EXACT LABEL ONLY. The standard ledger presets have always labelled this
+ * column "Product & Details"; a layout that keeps a separate Account column of
+ * its own is left exactly as its tenant arranged it, and a tenant who renamed
+ * the column keeps the name they chose.
+ */
+const restoreLedgerProductColumn = (bands: Band[]): void => {
+  bands.forEach((item) => {
+    if (item.type !== 'table') return;
+
+    item.columns = item.columns.map((column) => {
+      if (String(column.label ?? '').trim().toLowerCase() !== 'product & details') {
+        return column;
+      }
+
+      if (writesLedgerProducts(column)) return column;
+
+      return { ...column, field: 'product_details_format', pattern: undefined };
+    });
+  });
+};
+
 /**
  * A bill layout saved while the second line was the room type's alone.
  *
@@ -4636,6 +5118,44 @@ const addBillAccountLine = (bands: Band[]): void => {
       hideIfEqualTo: 'billed_to',
       ruleAbove: false,
     });
+  });
+};
+
+/**
+ * A purchase layout saved before the bill could carry three charges.
+ *
+ * ⚠️ WHY A SAVED LAYOUT IS REWRITTEN. A Tiles and Sanitary purchase invoice now
+ * posts Carrying Inward (coa4 197), the tax head the branch names TDS or VAT
+ * (41) and Service Charge (42), and the paper has to show them or its net
+ * would not add up -- the total on screen includes them, and a saved layout
+ * printing Net without them would disagree with the ledger by exactly those
+ * three figures. That is wrong paper, not a styling preference.
+ *
+ * Added under Total Tk., hidden where the figure is nought, so a bill with no
+ * charges prints exactly as it did before the screen offered them. Only where
+ * the layout names Total Tk. at all, and never twice.
+ */
+const addPurchaseChargeLines = (bands: Band[]): void => {
+  bands.forEach((item) => {
+    if (item.type !== 'totals') return;
+
+    const at = item.items.findIndex((entry) => entry.field === 'total_amount');
+    if (at < 0) return;
+
+    const present = new Set(item.items.map((entry) => entry.field));
+    const missing = [
+      { field: 'tds_amount', label: '{tds_name} Tk.' },
+      { field: 'service_charge_amount', label: '{service_charge_name} Tk.' },
+      { field: 'carrying_inward_amount', label: '{carrying_inward_name} Tk.' },
+    ].filter((entry) => !present.has(entry.field));
+
+    if (!missing.length) return;
+
+    item.items.splice(
+      at + 1,
+      0,
+      ...missing.map((entry) => ({ ...entry, hideIfEmpty: true, ruleAbove: false })),
+    );
   });
 };
 
@@ -4770,15 +5290,21 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
   // Safe to do in place: every band above was built here out of the saved JSON,
   // so nothing else is holding one.
   if (docType === 'sales_order') tokenizeOrderCaptions(bands);
-  if (isLedger(docType)) retargetLedgerProductColumn(bands);
+  if (isLedger(docType)) {
+    retargetLedgerProductColumn(bands);
+    restoreLedgerProductColumn(bands);
+  }
   if (docType === 'hotel_bill') {
     retargetBillSubLine(bands);
     addBillAccountLine(bands);
   }
+  if (docType === 'purchase_invoice') addPurchaseChargeLines(bands);
 
   return {
     version: 1,
     docType,
+    // A layout saved before the field existed prints exactly as it did.
+    language: raw.language === 'local' ? 'local' : 'en',
     orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
     // Read back with the same "trust nothing, fall back to this paper's own
     // default" discipline as orientation beside it -- a template saved before
@@ -4928,6 +5454,28 @@ export const ADDABLE_BANDS: AddableBand[] = [
  * leaves the paper with no date at all, the booking date goes back in, because
  * an undated bill is not a bill.
  */
+/**
+ * A hall let by the shift alone: the bill keeps its dates and drops the
+ * Nights line.
+ *
+ * A hall is sold by the part of the day, not the night, so "Nights" has no
+ * honest answer -- 0 reads as a mistake and 1 was simply wrong. The server
+ * already prints the dates the shifts were held on (`by_shift` on the bill's
+ * basic block); this takes away only that one row, from whatever layout the
+ * branch uses.
+ */
+export const asShiftBill = (template: PrintTemplate): PrintTemplate => ({
+  ...template,
+  bands: template.bands.map((band) =>
+    band.type === 'info'
+      ? ({
+          ...band,
+          items: (band as InfoBand).items.filter((item) => item.field !== 'nights'),
+        } as InfoBand)
+      : band,
+  ),
+});
+
 export const asWalkInBill = (template: PrintTemplate): PrintTemplate => {
   /** Facts that exist only because somebody slept here. */
   const stayOnly = new Set([

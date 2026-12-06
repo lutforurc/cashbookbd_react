@@ -101,7 +101,8 @@ const CompanySchemeReceipts = () => {
   const branchOptions = useMemo(
     () => [
       { id: '0', name: 'All Branch' },
-      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string }>).map((b) => ({
+      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
+        ...b,
         id: String(b.id),
         name: b.name,
       })),
@@ -386,7 +387,7 @@ const CompanySchemeReceipts = () => {
             className={
               useFilterMenuEnabled
                 ? 'ml-auto grid grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2'
-                : 'grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto'
+                : 'grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto'
             }
           >
             {buttons}

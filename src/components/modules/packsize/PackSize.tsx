@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
@@ -183,7 +184,7 @@ const PackSize = () => {
           <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
             <FiEdit2 className="cursor-pointer" />
           </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500 ml-2" title="Delete">
+          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
             <FiTrash2 className="cursor-pointer" />
           </Button>
         </div>
@@ -252,7 +253,7 @@ const PackSize = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close"
               >
                 <FiX />
@@ -286,7 +287,7 @@ const PackSize = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -297,7 +298,7 @@ const PackSize = () => {
                 disabled={editLoading}
                 label={editForm.id ? 'Update' : 'Save'}
                 className="px-6"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -326,7 +327,7 @@ const PackSize = () => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

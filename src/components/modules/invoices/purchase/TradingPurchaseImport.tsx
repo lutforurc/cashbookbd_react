@@ -1,3 +1,5 @@
+import { FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { useDispatch, useSelector } from 'react-redux';
@@ -468,7 +470,7 @@ const TradingPurchaseImport = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Trading Purchase Invoice Import" screen="purchase-import.trading" />
+        <HelmetTitle title="Trading Purchase Invoice Import" screen="purchase-import.trading"  helpTopic="purchase-import-trading" />
       </div>
       {purchase.isLoading ? <div className="mb-2 text-sm dark:text-[rgb(var(--c-text))]">Saving...</div> : null}
       <div className="grid grid-cols-1 gap-4">
@@ -483,7 +485,7 @@ const TradingPurchaseImport = () => {
                   className="px-4 py-2"
                   icon={<FiDownload className="" />}
                 />
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded bg-primary px-3 py-2 text-sm font-medium text-white">
+                <label className={buttonClass('primary', 'cursor-pointer gap-2 rounded px-3 text-sm')}>
                   <FiUpload />
                   Upload
                   <Input
@@ -548,7 +550,7 @@ const TradingPurchaseImport = () => {
                     setPreview(null);
                   }}
                   placeholder="Paste Excel rows here"
-                  className="h-40 w-full rounded border border-[rgb(var(--c-border))] bg-white p-3 text-sm text-[rgb(var(--c-text))] outline-none focus:border-primary dark:bg-form-input dark:text-[rgb(var(--c-text))]"
+                  className={`${FIELD_TEXTAREA} h-40 w-full p-3 text-sm`}
                 />
               )}
               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -632,7 +634,7 @@ const TradingPurchaseImport = () => {
                   {preview?.rows.map((row, index) => (
                     <tr
                       key={`${row.product}-${index}`}
-                      className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                      className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                     >
                       <td className="px-2 py-2">{row.slNo || index + 1}</td>
                       <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">

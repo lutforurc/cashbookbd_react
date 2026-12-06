@@ -238,7 +238,7 @@ const LoanBalance = (user: any) => {
       <HelmetTitle title="Loan Balance" />
       <div className="rounded-sm px-4 py-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             <SelectOption onChange={(e) => setPerPage(Number(e.target.value))} />
             <BranchDropdown
  defaultValue={(branchId ?? '').toString()}

@@ -1,3 +1,5 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
@@ -778,7 +780,7 @@ const OrderWithProduct = ({
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? 'absolute left-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-md border border-stroke bg-white p-4 shadow-2xl dark:border-form-strokedark dark:bg-boxdark'
+                      ? `absolute left-0 top-full z-30 mt-2 w-[min(320px,calc(100vw-2rem))] rounded-md ${CARD} p-4 shadow-2xl`
                       : 'w-full'
                   }
                 >
@@ -788,7 +790,7 @@ const OrderWithProduct = ({
                       <Button
                         type="button"
                         onClick={() => setIsFilterMenuOpen(false)}
-                        className="rounded-sm p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-boxdark-2 dark:hover:text-bodydark1"
+                        className={ICON_BUTTON_QUIET}
                         aria-label="Close filter menu"
                       >
                         <FiX />
@@ -879,13 +881,13 @@ const OrderWithProduct = ({
                         onClick={handleApplyFilters}
                         buttonLoading={buttonLoading}
                         label="Apply"
-                        className="min-w-[92px] bg-meta-4 px-4 hover:bg-graydark focus:bg-graydark"
+                        className="min-w-[92px] px-4"
                         icon={<FiCheckSquare className="text-base ml-0 mr-0" />}
                       />
                       <Button
                         type="button"
                         onClick={handleResetFilters}
-                        className="inline-flex min-w-[92px] items-center justify-center bg-meta-4 px-4 text-sm font-medium text-white transition hover:bg-graydark focus:bg-graydark focus:outline-none"
+                        className={buttonClass('default', 'min-w-[92px] px-4 text-sm')}
                       >
                           Reset
                       </Button>
@@ -932,7 +934,7 @@ const OrderWithProduct = ({
               </div>
               <PrintButton
                 onClick={handlePrint}
-                className="bg-meta-4 hover:bg-graydark focus:bg-graydark"
+                className=""
                 label=""
               />
             </div>

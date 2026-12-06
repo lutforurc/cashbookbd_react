@@ -16,6 +16,11 @@ import {
 import { getCategoryDdl } from '../category/categorySlice';
 import { isBranchSettingOn } from '../../utils/userFeatureSettings';
 import { FIELD_TEXTAREA, FIELD_TRANSPARENT, fieldClass } from '../../../theme/fieldStyles';
+import {
+  PRODUCT_OPENING_COL_WIDTHS,
+  PRODUCT_OPENING_HEADINGS,
+  PRODUCT_OPENING_SHEET,
+} from './productOpeningTemplate';
 
 /**
  * Opening stock from an Excel sheet.
@@ -32,19 +37,14 @@ import { FIELD_TEXTAREA, FIELD_TRANSPARENT, fieldClass } from '../../../theme/fi
  * deleted there afterwards.
  */
 
-/** The sheet's headings, in the owner's order. sl_no is the owner's own count and is not saved. */
-const SHEET_HEADINGS = [
-  'sl_no',
-  'brand_name',
-  'group',
-  'category',
-  'code',
-  'product_name',
-  'unit',
-  'purchase_price',
-  'sales_price',
-  'stock',
-];
+/**
+ * The sheet's headings, in the owner's order. sl_no is the owner's own count and is not saved.
+ *
+ * ⚠️ OWNED BY productOpeningTemplate SO THE TEMPLATE AND THE PRODUCT LIST'S
+ * EXPORT CANNOT DRIFT. This screen hands the headings out; the list fills the
+ * same headings with the catalogue.
+ */
+const SHEET_HEADINGS = PRODUCT_OPENING_HEADINGS;
 
 type Field =
   | 'brand_name'
@@ -52,6 +52,7 @@ type Field =
   | 'category'
   | 'code'
   | 'product_name'
+  | 'name_local'
   | 'unit'
   | 'purchase_price'
   | 'sales_price'
@@ -63,6 +64,7 @@ const FIELDS: { key: Field; header: string; className: string; numeric?: boolean
   { key: 'category', header: 'Category', className: 'min-w-24' },
   { key: 'code', header: 'Code', className: 'min-w-24' },
   { key: 'product_name', header: 'Product Name', className: 'min-w-56' },
+  { key: 'name_local', header: 'Product Name (Bangla)', className: 'min-w-56' },
   { key: 'unit', header: 'Unit', className: 'min-w-16' },
   { key: 'purchase_price', header: 'P. Price', className: 'min-w-20 text-right', numeric: true },
   { key: 'sales_price', header: 'Sales Price', className: 'min-w-20 text-right', numeric: true },
@@ -80,6 +82,10 @@ const HEADING_ALIASES: Record<Field, string[]> = {
   category: ['category', 'categoryname'],
   code: ['code', 'productcode', 'itemcode'],
   product_name: ['productname', 'name', 'product', 'itemname'],
+  // The Bangla (local-language) name. Both the database's own `name_local` and
+  // a `product_name_local` heading are accepted, so a sheet exported from an
+  // older or newer Product List opens either way.
+  name_local: ['namelocal', 'productnamelocal', 'productnamebangla', 'localname'],
   unit: ['unit', 'unitname'],
   purchase_price: ['purchaseprice', 'pprice', 'purchase', 'purchaserate'],
   sales_price: ['salesprice', 'saleprice', 'sprice', 'sales', 'salesrate'],
@@ -210,9 +216,9 @@ const ProductOpeningImport = () => {
 
   const downloadFormat = () => {
     const worksheet = XLSX.utils.aoa_to_sheet([SHEET_HEADINGS]);
-    worksheet['!cols'] = [8, 16, 14, 14, 14, 36, 10, 14, 14, 10].map((wch) => ({ wch }));
+    worksheet['!cols'] = PRODUCT_OPENING_COL_WIDTHS.map((wch) => ({ wch }));
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Product Opening');
+    XLSX.utils.book_append_sheet(workbook, worksheet, PRODUCT_OPENING_SHEET);
     XLSX.writeFile(workbook, 'product-opening-import-format.xlsx');
   };
 
@@ -441,7 +447,7 @@ const ProductOpeningImport = () => {
 
         <div className="overflow-x-auto rounded border border-[rgb(var(--c-border))]">
           <table className="w-full min-w-300 text-left text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
+            <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
               <tr>
                 <th className="px-2 py-2 text-center">#</th>
                 {FIELDS.map((field) => (

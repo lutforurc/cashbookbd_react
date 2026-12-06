@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -17,7 +18,7 @@ const money = (value: any) => {
   return amount ? thousandSeparator(amount) : '';
 };
 
-const day = (value: any) => (value ? dayjs(value).format('DD/MM/YYYY') : '');
+const day = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
 
 const chunkRows = <T,>(rows: T[], size: number): T[][] => {
   if (size <= 0) return [rows];
@@ -101,7 +102,7 @@ const CashBookTwoColumnPrint = React.forwardRef<HTMLDivElement, Props>(
                   ) : null}
 
                   {pageRows.map((row: any) => (
-                    <tr key={row.mtm_id} className="avoid-break align-top">
+                    <tr key={row.row_key ?? row.mtm_id}className="avoid-break align-top">
                       <td className={`${cell} whitespace-nowrap`}>{day(row.vr_date)}</td>
                       <td className={`${cell} whitespace-nowrap`}>{row.vr_no}</td>
                       <td className={cell}>

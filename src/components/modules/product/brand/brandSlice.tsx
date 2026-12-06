@@ -76,9 +76,14 @@ export const fetchBrands = createAsyncThunk<any, { search?: string; page?: numbe
 export const saveBrand = createAsyncThunk<any, Partial<Brand>, { rejectValue: string }>('brand/saveBrand', async (payload, thunkAPI) => {
   try {
     const res = await httpService.post(API_BRAND_SAVE_URL, payload);
+    // A refusal ("The name has already been taken.") rides HTTP 201 like a
+    // success; unread, the form toasted it green and nothing was saved.
+    if (res.data?.success === false) {
+      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to save brand');
+    }
     return res.data;
   } catch (err: any) {
-    return thunkAPI.rejectWithValue(err?.message || 'Failed to save brand');
+    return thunkAPI.rejectWithValue(err?.response?.data?.message || err?.message || 'Failed to save brand');
   }
 }
 );
@@ -194,7 +199,8 @@ const brandSlice = createSlice({
       .addCase(editBrand.fulfilled, (state, action: PayloadAction<any>) => {
         state.isLoading = false;
 
-        const brandData: Brand | null = action.payload?.data ?? null;
+        // foundData() nests the row one level down: { data: { data: brand } }.
+        const brandData: Brand | null = action.payload?.data?.data ?? action.payload?.data ?? null;
         state.editData = brandData;
 
         if (brandData?.id) {

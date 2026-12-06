@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +17,8 @@ import SearchInput from '../../../utils/fields/SearchInput';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import InputElement from '../../../utils/fields/InputElement';
 import ROUTES from '../../../services/appRoutes';
+import { displayName } from '../../../../i18n/displayName';
+import { useLanguage } from '../../../../i18n/useLanguage';
 
 type BrandRow = {
   id: string | number;
@@ -33,6 +36,7 @@ const Brands = () => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const brandState = useSelector((state: any) => state.brand);
+  const { code: languageCode } = useLanguage();
 
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -180,6 +184,8 @@ const Brands = () => {
     {
       key: 'name',
       header: 'Brand',
+      // The Bangla name on a Bangla screen; English where there is none.
+      render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'email',
@@ -200,10 +206,10 @@ const Brands = () => {
       cellClass: 'text-center',
       render: (data: any) => (
         <div className="flex justify-center items-center">
-          <Button onClick={() => openEdit(data)} className="text-blue-500 ml-2" title="Edit">
+          <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
             <FiEdit2 className="cursor-pointer" />
           </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500 ml-2" title="Delete">
+          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
             <FiTrash2 className="cursor-pointer" />
           </Button>
         </div>
@@ -277,7 +283,7 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close"
               >
                 <FiX />
@@ -295,7 +301,8 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -306,7 +313,7 @@ const Brands = () => {
                 disabled={editLoading}
                 label="Update"
                 className="px-6"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -335,7 +342,8 @@ const Brands = () => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>

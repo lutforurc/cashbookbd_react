@@ -295,7 +295,7 @@ const TaxRatesTab = () => {
   return (
     <div>
       {note ? (
-        <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
           {note}
         </p>
       ) : null}
@@ -305,7 +305,7 @@ const TaxRatesTab = () => {
           this property's rows and the shipped ones sit in it together, and
           which of them wins on a given day is a rule, not the top row. */}
       {current ? (
-        <div className="mb-3 flex flex-wrap items-center gap-4 rounded border border-stroke p-2.5 text-sm dark:border-strokedark">
+        <div className="mb-3 flex flex-wrap items-center gap-4 rounded border border-[rgb(var(--c-border))] p-2.5 text-sm">
           <span className="text-gray-500 dark:text-gray-400">A bill made today:</span>
           <span className="text-black dark:text-white">
             Service charge <strong>{percent(current.service_charge)}</strong>
@@ -320,6 +320,16 @@ const TaxRatesTab = () => {
             VAT is the item&rsquo;s — set it on <strong>Room Types</strong> and{' '}
             <strong>Charges</strong>.
           </span>
+          {/* ⚠️ Whether the rate card is read as tax-before or tax-included is
+              NOT set here, and somebody setting rates is exactly who needs to
+              know that -- the same 3,000 is two different prices depending on
+              it. Named, with where it lives, rather than left to be discovered
+              on a bill that came out wrong. */}
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            Whether a rate is before or including VAT and service charge is set per property on{' '}
+            <strong>Add / Edit Branch</strong> → <strong>Hotel Setup</strong> →{' '}
+            <strong>VAT Setup</strong>.
+          </span>
         </div>
       ) : null}
 
@@ -332,7 +342,7 @@ const TaxRatesTab = () => {
       </div>
 
       {form ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <InputElement
               id="tax_service_charge_rate"

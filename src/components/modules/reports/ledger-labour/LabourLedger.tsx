@@ -1,3 +1,5 @@
+import { CARD, SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -145,9 +147,7 @@ const LabourLedger = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -159,7 +159,7 @@ const LabourLedger = (user: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
@@ -272,14 +272,14 @@ const LabourLedger = (user: any) => {
             </div>
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto flex items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedLedgerLabel ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLedgerLabel}>{selectedLedgerLabel}</span>
                 </div>
               ) : null}
               {selectedLabourOption?.label ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLabourOption.label}>{selectedLabourOption.label}</span>
                 </div>
               ) : null}
@@ -346,7 +346,10 @@ const LabourLedger = (user: any) => {
       </div>
 
       <div className="overflow-y-auto">
-        {ledgerData.isLoading && <Loader />}
+        {/* ⚠️ THE SLICE SAYS `loading`, NOT `isLoading` -- reading the wrong key
+            left the spinner permanently invisible and printed "No data found"
+            while the request was still in flight. */}
+        {ledgerData.loading && <Loader />}
         {Object.keys(tableData).length > 0 ? (
           Object.entries(tableData).map(([branchName, groupData]) => {
             const branchTotal = Object.values(groupData)
@@ -373,7 +376,7 @@ const LabourLedger = (user: any) => {
                       </h3>
                       <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))] shadow-sm">
                         <div className="min-w-[640px]">
-                          <div className="flex bg-gray-100 text-xs font-semibold uppercase text-gray-600 dark:bg-gray-700 dark:text-gray-300 sm:text-sm">
+                          <div className={`flex ${TABLE_HEAD} text-xs font-semibold uppercase sm:text-sm`}>
                             <div className="w-1/6 px-3 py-3 text-center">SL</div>
                             <div className="w-1/6 px-3 py-3">VR No</div>
                             <div className="w-1/6 px-3 py-3">Date</div>
@@ -383,7 +386,7 @@ const LabourLedger = (user: any) => {
                             <div className="w-1/6 px-3 py-3 text-right">Total</div>
                           </div>
 
-                          <div className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                          <div className={`divide-y divide-[rgb(var(--c-border))] ${TABLE_BODY}`}>
                             {entries.map((item, idx) => (
                               <div
                                 key={idx}
@@ -418,7 +421,7 @@ const LabourLedger = (user: any) => {
                               </div>
                             ))}
 
-                            <div className="flex border-t border-[rgb(var(--c-border))] bg-gray-50 text-sm font-semibold dark:bg-gray-900">
+                            <div className={`flex border-t border-[rgb(var(--c-border))] ${TABLE_FOOT} text-sm`}>
                               <div className="w-4/5 px-3 py-2 text-right">Total:</div>
                               <div className="w-1/5 px-3 py-2 text-right">
                                 {thousandSeparator(groupTotal)}
@@ -442,9 +445,9 @@ const LabourLedger = (user: any) => {
               </div>
             );
           })
-        ) : !ledgerData.isLoading ? (
+        ) : !ledgerData.loading ? (
           <div className="mt-4 overflow-x-auto rounded-md border border-[rgb(var(--c-border))] shadow-sm">
-            <div className="min-w-[640px] bg-white dark:bg-gray-800">
+            <div className={`min-w-[640px] ${SURFACE}`}>
               <div className="flex h-20 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
                 No data found
               </div>

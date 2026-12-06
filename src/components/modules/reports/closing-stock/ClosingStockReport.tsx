@@ -1,16 +1,19 @@
+import { CARD, TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
+import LogoLoader from '../../../../common/Loader/LogoLoader';
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { toast } from "react-toastify";
-import { FiArrowRight, FiCheckSquare, FiRotateCcw } from "react-icons/fi";
+import { FiArrowRight, FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
-import Loader from "../../../../common/Loader";
-import { ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
+import { Button, ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import InputDatePicker from "../../../utils/fields/DatePicker";
 import SearchInput from "../../../utils/fields/SearchInput";
-import BranchDropdown from "../../../utils/utils-functions/BranchDropdown";
+import ProductDropdown from "../../../utils/utils-functions/ProductDropdown";
 import CategoryDropdown from "../../../utils/utils-functions/CategoryDropdown";
 import FieldLoading from "../../../utils/components/FieldLoading";
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -23,7 +26,7 @@ import { getProductGroupDdl } from "../../productgroup/productGroupSlice";
 import { API_REPORT_CLOSING_STOCK_URL } from "../../../services/apiRoutes";
 import httpService from "../../../services/httpService";
 import ItemDetailsPrint from "../profit-loss/ItemDetailsPrint";
-import { isBranchSettingOn } from "../../../utils/userFeatureSettings";
+import { isBranchSettingOn, isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { API_PRINT_TEMPLATE_URL } from "../../../services/apiRoutes";
 import { usePrintBranch } from "../../../utils/utils-functions/printBranch";
 import DocumentPrint from "../../../utils/print-designer/DocumentPrint";
@@ -104,6 +107,28 @@ const rowTotal = (row: StockRow) => {
 };
 
 /**
+ * Does a row belong to the product the Product box picked?
+ *
+ * ⚠️ THE BOX IS A STRICT NARROWING, NOT A HINT: one picked product answers with
+ * that product's rows and nothing else. The id decides whenever the row carries
+ * one. The closing-stock answer is a stocktake of every product on the branch
+ * and may arrive without ids, so the picked option's own label (the product
+ * name) is the fallback -- without it a selection would answer with the whole
+ * branch, which is the misreading the box exists to prevent.
+ */
+const matchesProduct = (row: StockRow, productId: string, productLabel: string) => {
+  if (!productId) return true;
+
+  const id = row?.product_id ?? row?.productId ?? row?.item_id;
+  if (id !== null && id !== undefined && String(id) !== "") {
+    return String(id) === String(productId);
+  }
+
+  const label = String(productLabel ?? "").trim();
+  return !!label && rowProduct(row).trim() === label;
+};
+
+/**
  * A heading's path, drawn as `A → B → C`. The same component, word for word, as
  * Product Stock's `HeadingPath` -- and the same ten lines again on the paper.
  *
@@ -172,6 +197,67 @@ const normalizeRows = (payload: any): StockRow[] => {
   return [];
 };
 
+/**
+ * The filter bar is one wrapping flex row, control for control Product Stock's.
+ *
+ * The basis decides how many share a line: a whole one per line on a phone, two
+ * from 360px, three on a tablet, and a steady ~190px once the sidebar is back.
+ *
+ * ⚠️ THE `max-w` IS THE CELL'S OWN SHARE OF THE LINE, never a fixed number of
+ * pixels. A cell grows into whatever room its line has, but only as far as one
+ * column -- `50% - half a gap` on two-a-line, `33.33% - a gap` on three,
+ * `25% - a gap` on four. So a line of n cells adds up to the container's width
+ * exactly, and no box can ever be the odd one out.
+ *
+ * That cap is the whole fix for 604-639px. At that width two cells a line are
+ * ≈289px each and the old cap was a flat 280px, so Brand/Group stopped 15px
+ * short of the right edge while Product -- whose old cap was wider -- ran to it.
+ * The two rows ended on different edges. Given a share instead of a pixel
+ * count, every box is the same width and every row ends where the next one does.
+ *
+ * It also stops the opposite fault: with no cap at all a lone filter on the last
+ * line (End Date, usually) swelled to the full width of the screen.
+ *
+ * ⚠️ Written out, not composed at runtime: Tailwind reads this file as text, and
+ * a class built from pieces would never be emitted.
+ */
+const FILTER_CELL =
+  "min-w-0 grow basis-full min-[360px]:basis-[calc(50%-0.375rem)] min-[360px]:max-w-[calc(50%-0.375rem)] sm:basis-[calc(33.333%-0.5rem)] sm:max-w-[calc(33.333%-0.5rem)] lg:basis-[190px] lg:max-w-[calc(25%-0.5625rem)]";
+
+/**
+ * Search is the one box that reads as a sentence: it takes the whole line on a
+ * phone. Above 360px it is the same size as the filters beside it, so the row
+ * it lands on is square with the ones above.
+ */
+const SEARCH_CELL =
+  "min-w-0 grow basis-full sm:basis-[calc(33.333%-0.5rem)] sm:max-w-[calc(33.333%-0.5rem)] lg:basis-[190px] lg:max-w-[calc(25%-0.5625rem)]";
+
+/** Rows and Font stay as narrow as their boxes: they are settings, not filters. */
+const COMPACT_CELL = "shrink-0";
+
+/**
+ * A cell inside the funnel.
+ *
+ * ⚠️ THE LINE MATHS MUST NOT APPLY THERE. The funnel stacks its controls with
+ * `space-y-3`, one per line in a ~320px panel -- so a `max-w` of a quarter of
+ * the line, which is measured against that panel, would squeeze every field to
+ * about 60px. Stacked, a cell simply takes the panel's width.
+ */
+const PANEL_CELL = "min-w-0 w-full";
+
+/**
+ * Apply, Reset and Print travel as one item, so a line too short for them moves
+ * the whole group down instead of stranding a single button on its own.
+ *
+ * ⚠️ IT GROWS ON A PHONE instead of taking a line of its own (`basis-full`): the
+ * Rows and Font boxes sit at the start of that line, and a full-basis group
+ * pushed the buttons onto a second one, leaving two short rows with a hole down
+ * the right-hand side. Growing and ending at the right edge keeps the row full,
+ * with the settings at one end and the buttons at the other.
+ */
+const ACTION_CELL =
+  "flex min-w-0 grow flex-wrap items-end justify-end gap-2 sm:ml-auto sm:grow-0";
+
 const ClosingStockReport = ({ user }: any) => {
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -180,6 +266,15 @@ const ClosingStockReport = ({ user }: any) => {
   // The Group filter appears only where the branch files products under
   // groups at all -- the same switch that puts the box on the product form.
   const needProductGroup = isBranchSettingOn(settings, "need_product_group");
+  // The funnel, exactly as Product Stock reads it: where the branch keeps its
+  // filters behind the funnel, this screen does the same.
+  const useFilterMenuEnabled = isUserFeatureEnabled(settings, "use_filter_parameter");
+
+  /**
+   * A filter cell: its share of the row normally, the panel's width inside the
+   * funnel -- see PANEL_CELL for why the two cannot be the same class.
+   */
+  const cell = (rowCell: string) => (useFilterMenuEnabled ? PANEL_CELL : rowCell);
   const authUser = user?.user ?? user;
 
   const categoryData = useSelector((state: any) => state.category);
@@ -187,10 +282,16 @@ const ClosingStockReport = ({ user }: any) => {
   const productGroupData = useSelector((state: any) => state.productGroup);
 
   const [dropdownData, setDropdownData] = useState<any[]>([]);
-  const [branchId, setBranchId] = useState<number | string | null>(null);
+  const [branchId, setBranchId] = useState<number | string | null>(
+    authUser?.branch_id ?? settings?.data?.branch?.id ?? null,
+  );
   const [brandId, setBrandId] = useState<string>("");
   const [categoryId, setCategoryId] = useState<string>("");
   const [groupId, setGroupId] = useState<string>("");
+  // The one product the stocktake may be narrowed to. Empty means every product
+  // the Brand/Group/Category boxes let through.
+  const [productId, setProductId] = useState<string>("");
+  const [selectedProductOption, setSelectedProductOption] = useState<any>(null);
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [defaultTransactionDate, setDefaultTransactionDate] = useState<Date | null>(null);
@@ -198,6 +299,7 @@ const ClosingStockReport = ({ user }: any) => {
   const [loading, setLoading] = useState(false);
   const [perPage, setPerPage] = useState(0);
   const [fontSize, setFontSize] = useState(12);
+  const [filterOpen, setFilterOpen] = useState(false);
 
   /**
    * ⚠️ TWO boxes, not one. `search` is what is being typed and `appliedSearch`
@@ -207,6 +309,17 @@ const ClosingStockReport = ({ user }: any) => {
    */
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
+
+  /**
+   * The Product the rows on screen were asked for -- the same pair as the
+   * search box, and for the same reason: picking a different product without
+   * pressing Apply must leave the table alone. Filtering the loaded answer by
+   * the new id would blank it and read as "this product has no stock".
+   */
+  const [appliedProduct, setAppliedProduct] = useState<{ id: string; label: string }>({
+    id: "",
+    label: "",
+  });
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -278,15 +391,23 @@ const ClosingStockReport = ({ user }: any) => {
    * still agree on what the one Search box means.
    */
   const visibleRows = useMemo(() => {
-    const needle = appliedSearch.trim().toLowerCase();
-    if (!needle) return rows;
+    // The Product box narrows first, and strictly: everything below -- the
+    // category/group totals, the Grand Total, the paper -- then counts only the
+    // picked product's lines. It reads the APPLIED product, so choosing another
+    // one changes nothing until Apply asks for it.
+    const narrowed = appliedProduct.id
+      ? rows.filter((row) => matchesProduct(row, appliedProduct.id, appliedProduct.label))
+      : rows;
 
-    return rows.filter(
+    const needle = appliedSearch.trim().toLowerCase();
+    if (!needle) return narrowed;
+
+    return narrowed.filter(
       (row) =>
         rowProduct(row).toLowerCase().includes(needle) ||
         rowCode(row).toLowerCase().includes(needle),
     );
-  }, [rows, appliedSearch]);
+  }, [rows, appliedSearch, appliedProduct]);
 
   /**
    * The lines the table is drawn from, in the order they are drawn.
@@ -465,8 +586,15 @@ const ClosingStockReport = ({ user }: any) => {
     // A second Apply while the first is still out is dropped, not queued.
     if (busy.current) return;
 
-    if (!branchId) {
-      toast.error("Branch select korun");
+    /**
+     * ⚠️ There is no Branch box on this screen any more, so the stocktake is
+     * the login's own branch -- or the one the settings call reports as the
+     * current branch, for a login that is not tied to one.
+     */
+    const effectiveBranchId = branchId ?? settings?.data?.branch?.id ?? null;
+
+    if (!effectiveBranchId) {
+      toast.error("Branch পাওয়া যায়নি");
       return;
     }
     if (!startDate || !endDate) {
@@ -489,6 +617,7 @@ const ClosingStockReport = ({ user }: any) => {
      * this is the same rule, not a new one.
      */
     setAppliedSearch(search);
+    setAppliedProduct({ id: productId, label: selectedProductOption?.label || "" });
 
     // This request's ticket. Only the newest ticket is allowed to write.
     const seq = ++loadSeq.current;
@@ -498,7 +627,7 @@ const ClosingStockReport = ({ user }: any) => {
 
     try {
       const response = await httpService.post(API_REPORT_CLOSING_STOCK_URL, {
-        branch_id: branchId,
+        branch_id: effectiveBranchId,
         startdate: startD,
         enddate: endD,
         start_date: startD,
@@ -506,6 +635,7 @@ const ClosingStockReport = ({ user }: any) => {
         brand_id: brandId || null,
         category_id: categoryId || null,
         group_id: needProductGroup ? groupId || null : null,
+        product_id: productId || null,
       });
 
       if (seq !== loadSeq.current) return;
@@ -549,10 +679,22 @@ const ClosingStockReport = ({ user }: any) => {
     setFontSize(12);
     setBrandId("");
     setCategoryId("");
+    setProductId("");
+    setSelectedProductOption(null);
     setGroupId("");
     setSearch("");
     setAppliedSearch("");
+    setAppliedProduct({ id: "", label: "" });
     if (authUser?.branch_id) setBranchId(authUser.branch_id);
+  };
+
+  /**
+   * The product box: the id is what the stocktake is filtered by, the option is
+   * kept so the picked "CODE - NAME" stays in the box between renders.
+   */
+  const handleProductChange = (selectedOption: any) => {
+    setProductId(selectedOption?.value != null ? String(selectedOption.value) : "");
+    setSelectedProductOption(selectedOption || null);
   };
 
   /**
@@ -691,160 +833,261 @@ const ClosingStockReport = ({ user }: any) => {
     <div className="">
       <HelmetTitle title="Stock Details" />
 
-      <div className="py-3">
+      {/* ⚠️ THIS IS PRODUCT STOCK'S TOOLBAR, CONTROL FOR CONTROL. Same wrapping
+          flex row, same cell widths, same order -- Brand, Group, Category,
+          Product, Search, the two dates, then Rows, Font and the
+          Apply/Reset/Print group. Nothing keeps a fixed width any more, so no
+          control is left hanging short of the right edge: the cells grow to
+          fill the line they land on, which is what makes the bar full width. */}
+      <div className="px-0 py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
-            {branchDdlData.isLoading ? <Loader /> : null}
-            <BranchDropdown
-              onChange={(e: any) => setBranchId(e.target.value)}
-              value={branchId == null ? "" : String(branchId)}
-              className="w-full font-medium text-sm p-2 h-10 min-w-[260px]"
-              branchDdl={dropdownData}
-            />
-          </div>
+          <div className={useFilterMenuEnabled ? "relative shrink-0" : "w-full"}>
+            {useFilterMenuEnabled && (
+              <Button
+                type="button"
+                onClick={() => setFilterOpen((prev) => !prev)}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
+                title="Open filters"
+                aria-label="Open filters"
+              >
+                <FiFilter size={16} />
+              </Button>
+            )}
 
-          {/* ⚠️ THE THREE GATES READ `loaded`, NOT `isLoading`. A slice's
-              isLoading starts false, so the render before its thunk's pending
-              action lands is indistinguishable from a finished fetch -- the box
-              drew empty for that frame and only then started spinning. `loaded`
-              is set the moment the call comes back, success or failure, so the
-              spinner covers the whole wait and nothing after it. Same reading as
-              areaSlice's, and as Product Stock's. */}
-          <div className="min-w-50">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Brand</label>
-            {brandData.loaded ? (
-              <CategoryDropdown
-                onChange={(opt: any) => setBrandId(String(opt?.value ?? ""))}
-                className="w-full text-sm"
-                categoryDdl={brandOptions}
-                value={brandId}
-                placeholder="All Brand"
-              />
-            ) : (
-              <FieldLoading />
+            {(useFilterMenuEnabled ? filterOpen : true) && (
+              <div
+                className={
+                  useFilterMenuEnabled
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md ${CARD} p-4 shadow-2xl`
+                    : "w-full"
+                }
+              >
+                {/* One wrapping flex row for every control, in reading order:
+                    Brand, Group, Category, Product, Search, the two dates, then
+                    Rows, Font and the Apply/Reset/Print group. Nothing is
+                    forced onto a fixed column count, so no control is squeezed
+                    and no track is left empty. */}
+                <div
+                  className={
+                    useFilterMenuEnabled ? "space-y-3" : "flex flex-wrap items-end gap-3"
+                  }
+                >
+                  {useFilterMenuEnabled && (
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Show Rows</label>
+                      <PrintRowsInput
+                        id="stockDetailsRows"
+                        name="stockDetailsRows"
+                        label=""
+                        value={perPage.toString()}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPerPage(Number(e.target.value) || 0)}
+                        type="text"
+                        className="w-20! text-sm"
+                      />
+                    </div>
+                  )}
+
+                  {/* ⚠️ THE THREE GATES READ `loaded`, NOT `isLoading`. A slice's
+                      isLoading starts false, so the render before its thunk's
+                      pending action lands is indistinguishable from a finished
+                      fetch -- the box drew empty for that frame and only then
+                      started spinning. `loaded` is set the moment the call comes
+                      back, success or failure, so the spinner covers the whole
+                      wait and nothing after it. Same reading as areaSlice's, and
+                      as Product Stock's. */}
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Brand</label>
+                    {brandData.loaded ? (
+                      <CategoryDropdown
+                        onChange={(opt: any) => setBrandId(String(opt?.value ?? ""))}
+                        className="w-full text-sm"
+                        categoryDdl={brandOptions}
+                        value={brandId}
+                        placeholder="All Brand"
+                      />
+                    ) : (
+                      <FieldLoading />
+                    )}
+                  </div>
+
+                  {/* Group sits between Brand and Category: the order the branch
+                      files products in, and the order Product Stock draws them.
+                      Hidden where the branch does not file products under groups
+                      at all. */}
+                  {needProductGroup ? (
+                    <div className={cell(FILTER_CELL)}>
+                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Group</label>
+                      {productGroupData.loaded ? (
+                        <CategoryDropdown
+                          onChange={(opt: any) => setGroupId(String(opt?.value ?? ""))}
+                          className="w-full text-sm"
+                          categoryDdl={groupOptions}
+                          value={groupId}
+                          placeholder="All Groups"
+                        />
+                      ) : (
+                        <FieldLoading />
+                      )}
+                    </div>
+                  ) : null}
+
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
+                    {categoryData.loaded ? (
+                      <CategoryDropdown
+                        onChange={(opt: any) => setCategoryId(String(opt?.value ?? ""))}
+                        className="w-full text-sm"
+                        categoryDdl={categoryOptions}
+                        value={categoryId}
+                        placeholder="All Categories"
+                      />
+                    ) : (
+                      <FieldLoading />
+                    )}
+                  </div>
+
+                  {/* Product, immediately right of Category: the last and the
+                      narrowest filter -- one product out of everything the three
+                      boxes above it let through.
+
+                      ⚠️ THE SAME CELL AS THE THREE ABOVE IT. It used to be given
+                      a wider box of its own, which made the Category/Product
+                      row end further right than the Brand/Group row on every
+                      screen narrow enough for two cells a line. One width for
+                      all four keeps the columns square. */}
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Product</label>
+                    <ProductDropdown
+                      onSelect={handleProductChange}
+                      className="w-full text-sm"
+                      value={selectedProductOption}
+                    />
+                  </div>
+
+                  {/* The box, immediately left of Start Date.
+                      ⚠️ No button beside it: the report is already loaded here,
+                      so a button only repeated what the box's own Enter key does
+                      -- and the hand that went looking for one pressed Apply
+                      next to it instead and got the whole stocktake back. The
+                      needle is the name *or* the code, which is what the row
+                      prints ("CODE - NAME") and therefore what a reader has in
+                      hand when they come looking. */}
+                  <div className={cell(SEARCH_CELL)} onKeyDown={handleSearchKeyDown}>
+                    <SearchInput
+                      id="stockDetailsSearch"
+                      label="Search"
+                      placeholder="Search product name or code..."
+                      search={search}
+                      setSearchValue={setSearch}
+                      className="w-full text-sm"
+                    />
+                  </div>
+
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                    <InputDatePicker
+                      setCurrentDate={setStartDate}
+                      className="w-full text-sm"
+                      selectedDate={startDate}
+                      setSelectedDate={setStartDate}
+                    />
+                  </div>
+
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                    <InputDatePicker
+                      setCurrentDate={setEndDate}
+                      className="w-full text-sm"
+                      selectedDate={endDate}
+                      setSelectedDate={setEndDate}
+                    />
+                  </div>
+
+                  {!useFilterMenuEnabled && (
+                    // Rows and Font are one cell, so a full line moves them down
+                    // together and Font always stands right of Rows.
+                    <div className={`${COMPACT_CELL} flex items-end gap-2`}>
+                      <PrintRowsInput
+                        id="stockDetailsRows"
+                        name="stockDetailsRows"
+                        label="Rows"
+                        value={perPage.toString()}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPerPage(Number(e.target.value) || 0)}
+                        type="text"
+                        className="w-16! text-sm text-center sm:w-20!"
+                      />
+                      <PrintFontInput
+                        id="stockDetailsFont"
+                        name="stockDetailsFont"
+                        label="Font"
+                        value={fontSize.toString()}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFontSize(Number(e.target.value) || 12)}
+                        type="text"
+                        className="w-16! text-sm text-center sm:w-20!"
+                      />
+                    </div>
+                  )}
+
+                  <div
+                    className={
+                      useFilterMenuEnabled ? "flex justify-end gap-2 pt-1" : ACTION_CELL
+                    }
+                  >
+                    <ButtonLoading
+                      onClick={handleLoad}
+                      buttonLoading={loading}
+                      disabled={loading}
+                      label="Apply"
+                      icon={<FiCheckSquare />}
+                      className="px-6"
+                    />
+                    <ButtonLoading
+                      onClick={handleReset}
+                      buttonLoading={false}
+                      label="Reset"
+                      icon={<FiRotateCcw />}
+                      className="px-4"
+                    />
+                    {!useFilterMenuEnabled && (
+                      <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!visibleRows.length} />
+                    )}
+                  </div>
+                </div>
+              </div>
             )}
           </div>
 
-          {/* Group sits between Brand and Category: the order the branch files
-              products in, and the order Product Stock draws them. Hidden where
-              the branch does not file products under groups at all. */}
-          {needProductGroup ? (
-            <div className="min-w-50">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Group</label>
-              {productGroupData.loaded ? (
-                <CategoryDropdown
-                  onChange={(opt: any) => setGroupId(String(opt?.value ?? ""))}
-                  className="w-full text-sm"
-                  categoryDdl={groupOptions}
-                  value={groupId}
-                  placeholder="All Groups"
-                />
-              ) : (
-                <FieldLoading />
-              )}
+          {useFilterMenuEnabled && (
+            <div className="hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300">
+              Use the filter
             </div>
-          ) : null}
+          )}
 
-          <div className="min-w-50">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
-            {categoryData.loaded ? (
-              <CategoryDropdown
-                onChange={(opt: any) => setCategoryId(String(opt?.value ?? ""))}
-                className="w-full text-sm"
-                categoryDdl={categoryOptions}
-                value={categoryId}
-                placeholder="All Categories"
+          {/* The funnel hides everything behind the button, so Rows/Font/Print
+              stay out here, where they are always reachable. */}
+          {useFilterMenuEnabled && (
+            <div className="ml-auto flex shrink-0 flex-nowrap items-end gap-2">
+              <PrintRowsInput
+                id="stockDetailsRowsMenu"
+                name="stockDetailsRowsMenu"
+                label="Rows"
+                value={perPage.toString()}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPerPage(Number(e.target.value) || 0)}
+                type="text"
+                className="w-16! text-sm text-center sm:w-20!"
               />
-            ) : (
-              <FieldLoading />
-            )}
-          </div>
-
-          {/* The box, immediately left of Start Date.
-              ⚠️ No button beside it: the report is already loaded here, so a
-              button only repeated what the box's own Enter key does -- and the
-              hand that went looking for one pressed Apply next to it instead
-              and got the whole stocktake back. The needle is the name *or* the
-              code, which is what the row prints ("CODE - NAME") and therefore
-              what a reader has in hand when they come looking. */}
-          {/* ⚠️ `flex-1 min-w-50`, not `min-w-max`: this row is a wrapping flex
-              row, so the box grows into whatever room is left on its line --
-              all of it when it wraps, which is the mobile case. `min-w-max`
-              held the wrapper at the box's own width, so the space the removed
-              button used to occupy stayed empty. */}
-          <div className="flex min-w-50 flex-1 items-end gap-2" onKeyDown={handleSearchKeyDown}>
-            <SearchInput
-              id="stockDetailsSearch"
-              label="Search"
-              placeholder="Search product name or code..."
-              search={search}
-              setSearchValue={setSearch}
-              className="w-full min-w-50 font-medium text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
-            <InputDatePicker
-              setCurrentDate={setStartDate}
-              className="font-medium text-sm w-full min-w-[220px]"
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
-            <InputDatePicker
-              setCurrentDate={setEndDate}
-              className="font-medium text-sm w-full min-w-[220px]"
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-            />
-          </div>
-
-          {/* ⚠️ `xl:ml-auto` was removed on purpose. An auto margin swallows the
-              row's free space *before* flex-grow gets a look at it, so the
-              `flex-1` search box could never grow while it was here -- the
-              buttons stayed pinned right and the box stayed narrow. The search
-              box now does the pushing. */}
-          <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto">
-            <ButtonLoading
-              onClick={handleLoad}
-              buttonLoading={loading}
-              disabled={loading}
-              label="Apply"
-              icon={<FiCheckSquare />}
-              className="px-6"
-            />
-            <ButtonLoading
-              onClick={handleReset}
-              buttonLoading={false}
-              label="Reset"
-              icon={<FiRotateCcw />}
-              className="px-4"
-            />
-            <PrintRowsInput
-              id="stockDetailsRows"
-              name="stockDetailsRows"
-              label=""
-              value={perPage.toString()}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPerPage(Number(e.target.value) || 0)}
-              type="text"
-              className="font-medium text-sm w-full! text-center"
-            />
-            <PrintFontInput
-              id="stockDetailsFont"
-              name="stockDetailsFont"
-              label=""
-              value={fontSize.toString()}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFontSize(Number(e.target.value) || 12)}
-              type="text"
-              className="font-medium text-sm w-full! text-center"
-            />
-            <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!visibleRows.length} />
-          </div>
+              <PrintFontInput
+                id="stockDetailsFontMenu"
+                name="stockDetailsFontMenu"
+                label="Font"
+                value={fontSize.toString()}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFontSize(Number(e.target.value) || 12)}
+                type="text"
+                className="w-16! text-sm text-center sm:w-20!"
+              />
+              <PrintButton onClick={handlePrint} label="" disabled={!visibleRows.length} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -862,7 +1105,7 @@ const ClosingStockReport = ({ user }: any) => {
       <div className="relative overflow-x-auto">
         {loading ? (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center py-2">
-            <span className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-blue-600 border-t-transparent" />
+            <LogoLoader size={32} />
           </div>
         ) : null}
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
@@ -884,13 +1127,13 @@ const ClosingStockReport = ({ user }: any) => {
               into a differently-shaped one. */}
           <tbody
             key={groupByBrand ? "brand-group-category-items" : "category-items"}
-            className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700"
+            className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
           >
             {renderRows.length ? (
               renderRows.map((line, index) => {
                 if (line.__type === "BAND_TOTAL") {
                   return (
-                    <tr key={`total-${index}`} className="bg-slate-50 font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+                    <tr key={`total-${index}`} className={TABLE_FOOT}>
                       <td colSpan={columnCount - 1} className={`px-3 py-3 text-right ${CELL}`}>{line.label} Total Tk.</td>
                       <td className={`px-3 py-3 text-right ${CELL}`}>{fmt(line.total)}</td>
                     </tr>
@@ -961,7 +1204,7 @@ const ClosingStockReport = ({ user }: any) => {
                   return (
                     <tr
                       key={`summary-${index}`}
-                      className="bg-slate-50 font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100"
+                      className={TABLE_FOOT}
                     >
                       <td colSpan={3} className={`px-3 py-2 text-right ${CELL}`}>
                         {line.label}
@@ -975,7 +1218,7 @@ const ClosingStockReport = ({ user }: any) => {
 
                 if (line.__type === "CAT") {
                   return (
-                    <tr key={`heading-${index}`} className="bg-slate-50 font-medium text-slate-700 dark:bg-slate-900/40 dark:text-slate-200">
+                    <tr key={`heading-${index}`} className="bg-[rgb(var(--c-page))] font-medium text-slate-700 dark:text-slate-200">
                       <td colSpan={columnCount} className={`px-3 py-2 ${CELL}`}>
                         <HeadingPath parts={[line.brand, line.group, line.category]} className="font-medium" />
                       </td>
@@ -985,7 +1228,7 @@ const ClosingStockReport = ({ user }: any) => {
 
                 if (line.__type === "GROUP") {
                   return (
-                    <tr key={`heading-${index}`} className="bg-slate-50 font-medium text-slate-700 dark:bg-slate-900/40 dark:text-slate-200">
+                    <tr key={`heading-${index}`} className="bg-[rgb(var(--c-page))] font-medium text-slate-700 dark:text-slate-200">
                       <td colSpan={columnCount} className={`px-3 py-2 ${CELL}`}>
                         <HeadingPath parts={[line.brand, line.group]} className="font-medium" />
                       </td>
@@ -1015,7 +1258,7 @@ const ClosingStockReport = ({ user }: any) => {
             )}
           </tbody>
           {renderRows.length ? (
-            <tfoot className="bg-slate-50 text-sm font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+            <tfoot className={`${TABLE_FOOT} text-sm`}>
               {/* Grand Total: the label spans the name columns, then Stock Qty
                   carries every filtered product row's quantity, Rate stays
                   empty (nothing rates a whole report) and Total (Tk.) its
@@ -1037,8 +1280,8 @@ const ClosingStockReport = ({ user }: any) => {
           ref={printRef}
           report={visibleRows}
           title="Closing Stock Details"
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           fontSize={fontSize}
           rowsPerPage={perPage}
         />

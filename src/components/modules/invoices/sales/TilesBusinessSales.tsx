@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -16,10 +17,14 @@ import dayjs from 'dayjs';
 import Loader from '../../../../common/Loader';
 import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage';
 import { validateForm } from '../../../utils/utils-functions/validationUtils';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
+import LineMeasurementCell, {
+  measurementFromDetail,
+} from '../../../utils/utils-functions/LineMeasurement';
 import { hasPermission } from '../../../utils/permissionChecker';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import {
@@ -28,7 +33,10 @@ import {
   electronicsSalesUpdate,
 } from './electronicsSalesSlice';
 import { getServiceList } from '../../settings/settingsSlice';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { accountName } from '../../../../i18n/displayName';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import QuickCustomerModal from './QuickCustomerModal';
 import ReferrerPickerModal from './ReferrerPickerModal';
@@ -44,6 +52,7 @@ import { getSalesTypeForVoucher } from '../../../utils/utils-functions/voucherEd
 import StockShortageModal, {
   StockShortage,
 } from '../../../utils/components/StockShortageModal';
+import { INVOICE_WORKFLOW_TILES } from '../shared/invoiceWorkflow';
 
 /**
  * The two dates this screen holds are 'YYYY-MM-DD' strings -- the shape the API
@@ -69,6 +78,12 @@ interface Product {
   /** The line's stable identity, carried back on an edit so a delivery that
       already holds the line keeps holding it. Absent on a brand-new line. */
   line_uid?: string;
+  measurement?: string | number | null;
+  measurement_unit?: string | null;
+  package_size?: string | number | null;
+  package_unit?: string | null;
+  measurement_qty?: string | number | null;
+  packaging_text?: string | null;
 }
 
 type SalesSuggestionField = 'notes';
@@ -192,11 +207,13 @@ const TilesBusinessSales = () => {
     account: string;
     accountName: string;
     receivedAmt: string;
-    discountAmt: number;
+    // The four charges are held as typed, so an untouched box is empty rather
+    // than showing a nought the desk has to delete before writing a figure.
+    discountAmt: string | number;
     notes: string;
-    serviceCharge: number;
-    tdsAmount: number;
-    transportationAmt: number;
+    serviceCharge: string | number;
+    tdsAmount: string | number;
+    transportationAmt: string | number;
     currentProduct: { index?: number } | null;
     searchInvoice: string;
     products: Product[];
@@ -224,11 +241,11 @@ const TilesBusinessSales = () => {
     account: '',
     accountName: '',
     receivedAmt: '',
-    discountAmt: 0,
+    discountAmt: '',
     notes: '',
-    serviceCharge: 0,
-    tdsAmount: 0,
-    transportationAmt: 0,
+    serviceCharge: '',
+    tdsAmount: '',
+    transportationAmt: '',
     currentProduct: null,
     searchInvoice: '',
     products: [],
@@ -414,6 +431,12 @@ const TilesBusinessSales = () => {
       [price]: Number(option.label_4),
       // The cost, kept beside the rate: the line may not be sold under it.
       purchase_price: Number(option.label_3) || 0,
+      // The product's current measurement/package values, shown under the name
+      // on a line before it is saved; the API snapshots them when it is.
+      measurement: option.measurement ?? null,
+      measurement_unit: option.measurement_unit ?? null,
+      package_size: option.package_size ?? null,
+      package_unit: option.package_unit ?? null,
     });
 
     // After setting product data, recalculate line total
@@ -518,6 +541,7 @@ const TilesBusinessSales = () => {
         qty: detail.quantity,
         price: detail.sales_price,
         warehouse: detail.godown_id ? detail.godown_id.toString() : '',
+        ...measurementFromDetail(detail),
       }),
       );
 
@@ -549,11 +573,11 @@ const TilesBusinessSales = () => {
         account: sales?.data?.transaction?.sales_master?.customer_id.toString() ?? '',
         accountName,
         receivedAmt: getCashReceivedDebit(sales.data.transaction),
-        discountAmt: parseFloat(sales.data.transaction.sales_master.discount) || 0,
+        discountAmt: parseFloat(sales.data.transaction.sales_master.discount) || '',
         notes: sales.data.transaction.sales_master.notes || '',
-        tdsAmount: findCoaCredit(details, 41),
-        serviceCharge: findCoaCredit(details, 42),
-        transportationAmt: findCoaCredit(details, 198),
+        tdsAmount: findCoaCredit(details, 41) || '',
+        serviceCharge: findCoaCredit(details, 42) || '',
+        transportationAmt: findCoaCredit(details, 198) || '',
         products: products || [],
         // The model hands a DATE column back as a raw 'YYYY-MM-DD', so these go
         // straight in -- asDate() reads them correctly on the way to the box.
@@ -578,6 +602,25 @@ const TilesBusinessSales = () => {
       void loadPreviousBalance(updatedFormData.account, sales.data.mtmId || '');
     }
   }, [sales.data.transaction]);
+
+  /**
+   * A screen opened fresh starts with no charges on it.
+   *
+   * The four below are the last invoice's own figures, and the edit payload the
+   * store still holds would otherwise carry them onto this blank bill. Wiping
+   * them here -- after the hydration effect above has had its turn on mount --
+   * leaves them at nought; a real edit fills them back in when its response
+   * lands, because that response re-runs the hydration.
+   */
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      discountAmt: '',
+      serviceCharge: '',
+      tdsAmount: '',
+      transportationAmt: '',
+    }));
+  }, []);
 
 
 
@@ -639,17 +682,34 @@ const TilesBusinessSales = () => {
     );
 
   /**
-   * ⚠️ NOTHING GOES OUT UNDER WHAT IT COST. The dropdown carries each product's
-   * purchase price beside its name (label_3) and that figure rides along in
-   * productData while the line is being written, so the rate the desk types can
-   * be measured against it. Haggling the rate down is the desk's business;
-   * selling at a loss is not.
+   * ⚠️ NOTHING GOES OUT UNDER WHAT IT COST -- UNLESS THE BRANCH HAS SAID SO.
+   *
+   * The dropdown carries each product's purchase price beside its name
+   * (label_3) and that figure rides along in productData while the line is
+   * being written, so the rate the desk types can be measured against it.
+   * Haggling the rate down is the desk's business; selling at a loss is not,
+   * unless this branch has switched that rule off on Branch Setup -> Invoice
+   * Setup -> "Block Sales Below Purchase Price?" (block_below_cost_sale). The
+   * setting is read from the session's branch figures, the same place
+   * deduct_stock_on_delivery comes from. An answer we do not have -- a session
+   * loaded before this switch existed, or a branch that has never been asked --
+   * blocks, which keeps the historical refusal.
    *
    * A purchase price we do not have is not a refusal -- a line pulled back out
    * of a saved invoice brings no cost with it, and a rule that cannot be
    * checked must not stop the desk.
    */
+  const belowCostSaleBlocked = () => {
+    const flag = settings?.data?.branch?.block_below_cost_sale;
+    // Nothing on file -- an older session, or a branch never asked -- blocks.
+    if (flag === undefined || flag === null || flag === '') return true;
+
+    return Number(flag) === 1;
+  };
+
   const refuseBelowPurchasePrice = () => {
+    if (!belowCostSaleBlocked()) return false;
+
     const cost = Number(productData.purchase_price) || 0;
     if (cost <= 0 || Number(productData.price) >= cost) return false;
 
@@ -713,6 +773,12 @@ const TilesBusinessSales = () => {
       qty: Number(productData.qty) || 0,
       price: Number(productData.price) || 0,
       warehouse: productData.warehouse || '',
+      measurement: productData.measurement ?? null,
+      measurement_unit: productData.measurement_unit ?? null,
+      package_size: productData.package_size ?? null,
+      package_unit: productData.package_unit ?? null,
+      measurement_qty: productData.measurement_qty ?? null,
+      packaging_text: productData.packaging_text ?? '',
     };
 
     setFormData((prevFormData) => ({
@@ -788,6 +854,18 @@ const TilesBusinessSales = () => {
 
 
 
+  /**
+   * The four charges as the server wants them. The screen holds them as typed,
+   * so an untouched box is empty -- but '' would reach the API as null, and the
+   * ledger needs a nought.
+   */
+  const chargePayload = () => ({
+    discountAmt: Number(formData.discountAmt) || 0,
+    serviceCharge: Number(formData.serviceCharge) || 0,
+    tdsAmount: Number(formData.tdsAmount) || 0,
+    transportationAmt: Number(formData.transportationAmt) || 0,
+  });
+
   const handleInvoiceSave = async () => {
     setSaveButtonLoading(true);
     const validationMessages = validateForm(formData, invoiceMessage);
@@ -807,7 +885,12 @@ const TilesBusinessSales = () => {
     // the key either way, and '' would only reach it as null.
     const payload = {
       ...formData,
+      ...chargePayload(),
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
+      // Stored on the voucher so a report's Edit button can reopen this form
+      // even when the branch also has the order-driven one. The number cannot
+      // say it: both workflows print "3-".
+      invoice_workflow: INVOICE_WORKFLOW_TILES,
     };
 
     sendInvoice(payload);
@@ -872,7 +955,9 @@ const TilesBusinessSales = () => {
 
     const payload = {
       ...formData,
+      ...chargePayload(),
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
+      invoice_workflow: INVOICE_WORKFLOW_TILES,
     };
     // try{
     dispatch(
@@ -977,8 +1062,10 @@ const TilesBusinessSales = () => {
   ]);
 
 
+  const { code } = useLanguage();
   const serviceList = (id: number, list: any[]) => {
-    return list.find((item) => item.id === id)?.name || "";
+    const item = list.find((entry) => entry.id === id);
+    return accountName(item, code);
   };
 
 
@@ -1002,7 +1089,7 @@ const TilesBusinessSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.tiles" />
+        <HelmetTitle title="Sales Invoice" screen="sales.tiles"  helpTopic="sales-tiles" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -1065,6 +1152,51 @@ const TilesBusinessSales = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
+                id="serviceCharge"
+                value={formData.serviceCharge ?? ""}
+
+                name="serviceCharge"
+                placeholder={serviceList(42, settings?.serviceList)}
+                label={serviceList(42, settings?.serviceList)}
+                className="py-1 text-right w-full"
+                onChange={handleOnChange}
+                onKeyDown={(e) => handleInputKeyDown(e, 'tdsAmount')}
+              />
+              <InputElement
+                id="tdsAmount"
+                value={formData.tdsAmount ?? ""}
+                name="tdsAmount"
+                placeholder={serviceList(41, settings?.serviceList)}
+                label={serviceList(41, settings?.serviceList)}
+                className="py-1 text-right w-full"
+                onChange={handleOnChange}
+                onKeyDown={(e) => handleInputKeyDown(e, 'transportationAmt')}
+              />
+              <InputElement
+                id="transportationAmt"
+                value={formData.transportationAmt ?? ""}
+                name="transportationAmt"
+                placeholder={serviceList(198, settings?.serviceList)}
+                label={serviceList(198, settings?.serviceList)}
+                className="py-1 text-right w-full"
+                onChange={handleOnChange}
+                onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
+              />
+
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <InputElement
+                id="discountAmt"
+                value={formData.discountAmt ?? ""}
+                name="discountAmt"
+                placeholder="Discount Amount"
+                label="Discount Amount"
+                className="py-1 text-right w-full"
+                onChange={handleOnChange}
+                onKeyDown={(e) => handleInputKeyDown(e, 'receivedAmt')}
+              />
+              <InputElement
                 id="receivedAmt"
                 value={formData.receivedAmt ?? ""}
                 name="receivedAmt"
@@ -1076,16 +1208,6 @@ const TilesBusinessSales = () => {
                 // way; Electronics, which this screen was copied from, does
                 // not -- and that is the only reason it was missing here.
                 disabled={Number(formData.account) === 17}
-                className="py-1 text-right w-full"
-                onChange={handleOnChange}
-                onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
-              />
-              <InputElement
-                id="discountAmt"
-                value={formData.discountAmt ?? ""}
-                name="discountAmt"
-                placeholder="Discount Amount"
-                label="Discount Amount"
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
@@ -1119,41 +1241,6 @@ const TilesBusinessSales = () => {
                   <option key={item} value={item} />
                 ))}
               </datalist>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <InputElement
-                id="serviceCharge"
-                value={formData.serviceCharge ?? ""}
-
-                name="serviceCharge"
-                placeholder={serviceList(42, settings?.serviceList)}
-                label={serviceList(42, settings?.serviceList)}
-                className="py-1 text-right w-full"
-                onChange={handleOnChange}
-                onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
-              />
-              <InputElement
-                id="tdsAmount"
-                value={formData.tdsAmount ?? ""}
-                name="tdsAmount"
-                placeholder={serviceList(41, settings?.serviceList)}
-                label={serviceList(41, settings?.serviceList)}
-                className="py-1 text-right w-full"
-                onChange={handleOnChange}
-                onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
-              />
-              <InputElement
-                id="transportationAmt"
-                value={formData.transportationAmt ?? ""}
-                name="transportationAmt"
-                placeholder={serviceList(198, settings?.serviceList)}
-                label={serviceList(198, settings?.serviceList)}
-                className="py-1 text-right w-full"
-                onChange={handleOnChange}
-                onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
-              />
-
             </div>
 
             {/* The shop's own four figures, in one line at the lower left --
@@ -1330,7 +1417,7 @@ const TilesBusinessSales = () => {
                   label="Update"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -1340,7 +1427,7 @@ const TilesBusinessSales = () => {
                   label="Add New"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -1360,7 +1447,7 @@ const TilesBusinessSales = () => {
                   label={updateButtonLoading ? 'Updating...' : 'Update'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit className="text-lg mr-2" />}
                   disabled={updateButtonLoading}
                 />
               ) : (
@@ -1370,7 +1457,7 @@ const TilesBusinessSales = () => {
                   label={saveButtonLoading ? 'Saving...' : 'Save'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                   disabled={saveButtonLoading}
                 />
               )}
@@ -1381,7 +1468,7 @@ const TilesBusinessSales = () => {
                 label="Reset"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
               <div className="flex shrink-0 ml-auto">
                 <div className="mr-2">
@@ -1494,7 +1581,7 @@ const TilesBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                     {++index}
@@ -1505,6 +1592,7 @@ const TilesBusinessSales = () => {
                     {row.product_code
                       ? `${row.product_code} - ${row.product_name}`
                       : row.product_name}
+                    <LineMeasurementCell {...row} />
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right">
                     {row.qty} {row.unit}
@@ -1527,13 +1615,13 @@ const TilesBusinessSales = () => {
                         }
                         handleDelete(row.id);
                       }}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
                     <Button
                       onClick={() => editProductItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
@@ -1541,9 +1629,27 @@ const TilesBusinessSales = () => {
                 </tr>
               ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={6}
+              qtyColumn={2}
+              totalColumn={4}
+            />
+          </tfoot>
         </table>
       </div>
 
+      {(sales?.data?.transaction || sales?.data?.vr_no) ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}
+            createdAt={createdAtOf(sales?.data?.transaction ?? sales?.data)}
+            approvedBy={(sales?.data?.transaction ?? sales?.data)?.approved_user?.name ?? (sales?.data?.transaction ?? sales?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}
@@ -1585,6 +1691,8 @@ const TilesBusinessSales = () => {
         }}
       />
 
+
+      
       <ReferrerPickerModal
         isOpen={showReferrerModal}
         onClose={() => setShowReferrerModal(false)}

@@ -1,5 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
-import { FIELD_FILE } from '../../../theme/fieldStyles';
+import { CARD } from '../../../theme/surfaceStyles';
+import React, { useEffect, useRef, useState } from 'react';
+import { FIELD_FILE, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import RichTextEditor from '../../utils/fields/RichTextEditor';
@@ -9,16 +10,20 @@ import {
   downPaymentBases,
   ledgerDiscountSplit,
   moneySpellFormat,
+  padLogoPositions,
   padPrintModes,
   printerSettings,
   printPadHeading,
   status,
 } from '../../utils/fields/DataConstant';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
-import StepRail from '../../utils/others/StepRail';
+import StepTimeline from '../../utils/others/StepTimeline';
 import { FiArrowLeft, FiArrowRight, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { useParams, useNavigate } from 'react-router-dom';
 import { editBranch, storeBranch, updateBranch } from './branchSlice';
+import BilingualInput from '../../utils/fields/BilingualInput';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import Loader from '../../../common/Loader';
 import { getBranchSettings, getSettings } from '../settings/settingsSlice';
@@ -26,6 +31,8 @@ import { toast } from 'react-toastify';
 import {
   API_BRANCH_CLEAR_OPENING_URL,
   API_BRANCH_CLEAR_TRANSACTION_URL,
+  API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL,
+  API_HRMS_SALARY_ENGINE_URL,
   API_REMOTE_URL,
 } from '../../services/apiRoutes';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
@@ -34,6 +41,28 @@ import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import httpService from '../../services/httpService';
 import { hasPermission } from '../../utils/permissionChecker';
 import { Input } from '../../utils/fields/FormControls';
+import PadLogo from '../../utils/utils-functions/PadLogo';
+import {
+  PAD_LOGO_DEFAULT_HEIGHT,
+  PAD_LOGO_DEFAULT_MARGIN,
+  PAD_LOGO_DEFAULT_WIDTH,
+  PAD_LOGO_MAX_HEIGHT,
+  PAD_LOGO_MAX_MARGIN,
+  PAD_LOGO_MAX_WIDTH,
+  PAD_LOGO_MIN_HEIGHT,
+  PAD_LOGO_MIN_MARGIN,
+  PAD_LOGO_MIN_WIDTH,
+  normalizePadLogoPosition,
+  padLogoHeight,
+  padLogoMargin,
+  padLogoWidth,
+} from '../../utils/utils-functions/padLogoLayout';
+import type { PadLogoConfig } from '../../utils/utils-functions/padLogoLayout';
+import { resolveAssetUrl } from '../../services/resolveAssetUrl';
+import LanguageSettings from '../settings/LanguageSettings';
+import EmployeeIdCardSettings from '../hrms/employee/EmployeeIdCardSettings';
+import { isModuleOn } from './branchModules';
+import { DATE_FORMATS, DEFAULT_DATE_FORMAT, formatDateAs, normalizeDateFormat } from '../../utils/utils-functions/appDateCore';
 
 const shouldStripPublicPrefix = /^(https?:\/\/)?(localhost|127\.0\.0\.1|cashbook_api\.test)(:\d+)?$/i.test(
   API_REMOTE_URL,
@@ -60,6 +89,17 @@ interface branchItem {
   pad_print_mode: string;
   /** How much of the page top a pre-printed pad head takes, in px. */
   preprinted_pad_height: NumberField;
+  /** Whether the pad head prints the company's logo at all. Off by default. */
+  pad_logo_enabled: boolean;
+  /** Which side of the pad head the logo takes: 'right', 'left' or 'top'. */
+  pad_logo_position: string;
+  /** The box the logo is drawn in, in CSS px. */
+  pad_logo_width: NumberField;
+  pad_logo_height: NumberField;
+  /** How far the logo sits from the paper's edges, in px. */
+  pad_logo_margin_top: NumberField;
+  pad_logo_margin_right: NumberField;
+  pad_logo_margin_left: NumberField;
   address: string;
   print_size: string;
   contact_person: string;
@@ -68,6 +108,24 @@ interface branchItem {
   purchase_note: string;
   sales_note: string;
   combined_invoice_note: boolean;
+  /**
+   * The preferred existing form for each invoice category, or '' for Automatic.
+   * Automatic keeps choosing the form from the business type, exactly as the
+   * screens did before this setting existed.
+   */
+  invoice_variant_purchase: string;
+  invoice_variant_sales: string;
+  invoice_variant_purchase_return: string;
+  invoice_variant_sales_return: string;
+  invoice_variant_combined: string;
+  form_variant_cash_received: string;
+  form_variant_cash_payment: string;
+  form_variant_bank_received: string;
+  form_variant_bank_payment: string;
+  /** Which way this branch takes its received entries: '', 'unified' or 'separate'. */
+  received_entry_mode: string;
+  /** The same, chosen on its own, for its payment entries. */
+  payment_entry_mode: string;
   money_format: string;
   mobile_number_format: string;
   phone: string;
@@ -113,20 +171,39 @@ interface branchItem {
   need_product_group: boolean;
   need_package: boolean;
   need_code: boolean;
+  /**
+   * Branch Setup -> Product Setup -> "Editable Measurement on Product List?".
+   * On, the Product List draws Measurement, Measurement Unit, Package Size and
+   * Package Type as inputs that save as each box is left. Off, the four columns
+   * are not drawn at all.
+   */
+  product_list_inline_edit: boolean;
   is_opening: boolean;
-  /** Opening চলাকালীন movement থাকা সত্ত্বেও opening বদলানোর ছাড়। */
+  /** Opening চলাকালীন movement থাকা সত্ত্বেও opening বদলানোর ছাড়। */
   multiple_opening_allow: boolean;
   use_bangla: boolean;
   report_zero_bal: boolean;
   warn_negative_stock_sale: boolean;
   block_negative_stock_sale: boolean;
   deduct_stock_on_delivery: boolean;
+  re_sale_to_advance: boolean;
+  re_cost_to_wip: boolean;
   manufactur_control: boolean;
   sms_service: boolean;
   received_sms: boolean;
   purchase_sms: boolean;
   sales_sms: boolean;
   payment_sms: boolean;
+  booking_sms: boolean;
+  day_close_reminder: boolean;
+  import_module: boolean;
+  branch_transfer_module: boolean;
+  labour_module: boolean;
+  hrm_module: boolean;
+  requisition_module: boolean;
+  asset_module: boolean;
+  help_module: boolean;
+  date_format: string;
   pad_header_image?: string;
   show_instalment_list: boolean;
   show_brand_in_invoice: boolean;
@@ -162,9 +239,23 @@ interface branchItem {
   /** 'single' or 'multiple', for the party box. */
   party_ddl_lines: string;
   show_spelling_of_money: boolean;
+  show_sales_balance_summary: boolean;
+  /**
+   * Branch Setup -> Invoice Setup -> "Block Sales Below Purchase Price?".
+   *
+   * On is the rule every tiles branch has always had: the sales invoice
+   * refuses a line whose rate is under what the product cost. Off, the desk may
+   * write a loss sale -- a clearance, or a batch bought at a price the market
+   * has since fallen under. Read by the tiles sales screen alone.
+   *
+   * ⚠️ On for a branch that has never been asked, which is the behaviour that
+   * existed before this switch -- see the hydration below.
+   */
+  block_below_cost_sale: boolean;
   need_demo_tutorial: boolean;
   need_customer_contact_person: boolean;
   due_list_with_address: boolean;
+  due_list_show_area: boolean;
   need_relation_info: boolean;
   need_customer_mother_name: boolean;
   need_customer_sex: boolean;
@@ -182,6 +273,22 @@ interface branchItem {
   hotel_hold_max_hours: string;
   /** The small print under the registration card a guest signs at check-in. */
   hotel_registration_terms: string;
+  /**
+   * How this property quotes its rates: 'exclusive' (the rate is before VAT and
+   * service charge, both added on the bill -- the way every property has billed
+   * so far) or 'inclusive' (the rate the guest is quoted is the whole price, and
+   * the bill works the tax and service charge back out of it).
+   *
+   * ⚠️ A SNAPSHOT, NOT A RECALCULATION. A bill already made keeps the figures it
+   * was made at; this only changes what the NEXT line is worked out as.
+   */
+  hotel_vat_mode: string;
+  /** 'customer' (default): a balance at check-out goes to a party. 'bill': it may stay on the booking. */
+  hotel_due_mode: string;
+  /** 'bill' (default): income is posted with the bill. 'settlement': with the money, on one voucher. */
+  hotel_income_mode: string;
+  /** False when the company has no Guest Receivable head, so 'settlement' cannot be chosen. */
+  hotel_guest_receivable_ready?: boolean;
   salutation_male: string;
   salutation_female: string;
   salutation_other: string;
@@ -202,7 +309,14 @@ interface branchItem {
   multi_product_order: boolean;
   /** Whether the cash forms ask which product a receipt or payment was for. */
   product_tracking: boolean;
+  /** Whether Product List shows its second delete button (product + opening invoice). */
+  delete_with_opening_invoice: boolean;
+  /** Invoices dated before this day may be deleted with their product. */
+  delete_with_opening_invoice_date: string;
   company_scheme: boolean;
+  old_software_module: boolean;
+  reseller_dashboard_module: boolean;
+  invoice_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
   company_scheme_due_weekday: string;
@@ -236,6 +350,10 @@ interface branchItem {
   registration_alert_sms: boolean;
   /** Comma-separated mobile numbers the alert texts. */
   registration_alert_mobile: string;
+  /** Whether anyone may open an account from the public register page. */
+  self_signup_enabled: boolean;
+  /** Google Web Client ID; empty = no "Continue with Google" button. */
+  google_client_id: string;
 }
 
 const resolveImageUrl = (path?: string) => {
@@ -267,6 +385,92 @@ const buildBranchFormData = (data: branchItem, file: File | null) => {
   }
 
   return payload;
+};
+
+/**
+ * The forms a branch may choose, one list per category.
+ *
+ * The values are the identifiers the screens already switch on, so a saved
+ * choice opens the matching existing form; '' is Automatic, which keeps
+ * choosing the form as before. The labels are the trade-neutral names the
+ * branch sees, never the business-type names behind them. Only forms a
+ * category actually has are listed, and no two entries open the same form --
+ * except "Both", which is a mode over the two invoice categories rather than a
+ * form of its own: it leaves both forms reachable from the one menu entry.
+ */
+const FORM_VARIANT_OPTIONS: Record<string, { id: string; name: string }[]> = {
+  invoice_variant_purchase: [
+    { id: '', name: 'Automatic' },
+    // Not a third form: a mode. It keeps both existing forms attached to the
+    // one Invoice -> Purchase entry and lets the screen ask which one this
+    // bill is. The other invoice categories are unchanged.
+    { id: 'both', name: 'Both — choose per invoice' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'electronics', name: 'Smart' },
+    { id: 'construction', name: 'Classic' },
+    { id: 'trading', name: 'Essential' },
+  ],
+  invoice_variant_sales: [
+    { id: '', name: 'Automatic' },
+    { id: 'both', name: 'Both — choose per invoice' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'electronics', name: 'Smart' },
+    { id: 'company_scheme', name: 'Partner' },
+    { id: 'trading', name: 'Essential' },
+    { id: 'general', name: 'Standard' },
+  ],
+  invoice_variant_purchase_return: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'standard', name: 'Standard' },
+  ],
+  invoice_variant_sales_return: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'general', name: 'Standard' },
+  ],
+  invoice_variant_combined: [
+    { id: '', name: 'Automatic' },
+    { id: 'not_applicable', name: 'Not Applicable' },
+    { id: 'trading', name: 'Essential' },
+    { id: 'tiles', name: 'Elegant' },
+  ],
+  // Cash and bank: the trade screens these categories actually have. Cash has a
+  // trading screen; bank has only the tiles and the one generic screen.
+  form_variant_cash_received: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'trading', name: 'Essential' },
+    { id: 'general', name: 'Standard' },
+  ],
+  form_variant_cash_payment: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'trading', name: 'Essential' },
+    { id: 'general', name: 'Standard' },
+  ],
+  form_variant_bank_received: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'general', name: 'Standard' },
+  ],
+  form_variant_bank_payment: [
+    { id: '', name: 'Automatic' },
+    { id: 'tiles', name: 'Elegant' },
+    { id: 'general', name: 'Standard' },
+  ],
+  // The received and payment sides, each taken as one unified screen or as its
+  // two separate cash/bank ones. The two choices are independent.
+  received_entry_mode: [
+    { id: '', name: 'Automatic' },
+    { id: 'unified', name: 'Received Entry Form' },
+    { id: 'separate', name: 'Separate Cash & Bank Forms' },
+  ],
+  payment_entry_mode: [
+    { id: '', name: 'Automatic' },
+    { id: 'unified', name: 'Payment Entry Form' },
+    { id: 'separate', name: 'Separate Cash & Bank Forms' },
+  ],
 };
 
 const toBooleanFlag = (value: unknown) => value == 1 || value === '1' || value === true;
@@ -390,53 +594,165 @@ const metaNumberOr = (value: unknown, fallback: number): number => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
+/**
+ * The choice cards on the Hotel Setup step. Every option has its own colour.
+ * Whole class names, because Tailwind only ships what it can read in the source.
+ */
+const HOTEL_RADIO_TONES = {
+  blue: {
+    bar: 'border-l-blue-500',
+    card: 'border-blue-500 bg-blue-50 dark:bg-blue-500/15',
+    title: 'text-blue-700 dark:text-blue-300',
+    ring: 'border-blue-500',
+    fill: 'border-blue-600 bg-blue-600',
+  },
+  violet: {
+    bar: 'border-l-violet-500',
+    card: 'border-violet-500 bg-violet-50 dark:bg-violet-500/15',
+    title: 'text-violet-700 dark:text-violet-300',
+    ring: 'border-violet-500',
+    fill: 'border-violet-600 bg-violet-600',
+  },
+  amber: {
+    bar: 'border-l-amber-500',
+    card: 'border-amber-500 bg-amber-50 dark:bg-amber-500/15',
+    title: 'text-amber-700 dark:text-amber-300',
+    ring: 'border-amber-500',
+    fill: 'border-amber-600 bg-amber-600',
+  },
+  teal: {
+    bar: 'border-l-teal-500',
+    card: 'border-teal-500 bg-teal-50 dark:bg-teal-500/15',
+    title: 'text-teal-700 dark:text-teal-300',
+    ring: 'border-teal-500',
+    fill: 'border-teal-600 bg-teal-600',
+  },
+  indigo: {
+    bar: 'border-l-indigo-500',
+    card: 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15',
+    title: 'text-indigo-700 dark:text-indigo-300',
+    ring: 'border-indigo-500',
+    fill: 'border-indigo-600 bg-indigo-600',
+  },
+  emerald: {
+    bar: 'border-l-emerald-500',
+    card: 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/15',
+    title: 'text-emerald-700 dark:text-emerald-300',
+    ring: 'border-emerald-500',
+    fill: 'border-emerald-600 bg-emerald-600',
+  },
+};
+
+type HotelRadioTone = keyof typeof HOTEL_RADIO_TONES;
+
+const hotelRadioCard = (chosen: boolean, tone: HotelRadioTone, disabled = false) =>
+  `relative flex items-start gap-3 rounded-lg border-2 border-l-[6px] p-4 transition ${
+    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-md'
+  } ${
+    chosen
+      ? `${HOTEL_RADIO_TONES[tone].card} shadow-md`
+      : `border-[rgb(var(--c-border))] ${HOTEL_RADIO_TONES[tone].bar}`
+  }`;
+
+const hotelRadioTitle = (tone: HotelRadioTone) =>
+  `block text-base font-bold ${HOTEL_RADIO_TONES[tone].title}`;
+
+/** The radio itself, drawn; the real input stays in the label for the keyboard. */
+const HotelRadioMark = ({ chosen, tone }: { chosen: boolean; tone: HotelRadioTone }) => (
+  <span
+    aria-hidden="true"
+    className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition peer-focus-visible:ring-2 peer-focus-visible:ring-primary/50 ${
+      chosen ? HOTEL_RADIO_TONES[tone].fill : `bg-white dark:bg-transparent ${HOTEL_RADIO_TONES[tone].ring}`
+    }`}
+  >
+    {chosen && (
+      <svg viewBox="0 0 16 16" className="h-4 w-4 text-white" fill="none" stroke="currentColor" strokeWidth="2.5">
+        <path d="M3 8.5l3.2 3.2L13 4.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )}
+  </span>
+);
+
+/**
+ * VAT Setup — the two ways a hotel bill can read its own rate card.
+ *
+ * ⚠️ THIS IS ABOUT WHAT A RATE MEANS, NOT WHAT A TAX IS. Both modes charge the
+ * same service charge and the same VAT out of the same bill; they differ only
+ * in whether the rate the guest was quoted is the room BEFORE those or the whole
+ * price WITH them inside. A hotel that advertises a room at 3,000 and takes
+ * 3,000 is inclusive even though the desk still separates rent, service charge
+ * and VAT behind it.
+ *
+ * The figures below are worked at a 3,000 room, the 5% service charge and 15%
+ * VAT, so the two cards can be read against each other line by line. They are
+ * an illustration, not this property's rates — those live on Hotel Setup →
+ * Service Charge and on each Room Type and Charge.
+ *
+ * ⚠️ INCLUSIVE ROUNDS ITS PARTS, NOT ITS TOTAL. Rent and service charge are
+ * worked back out of the quoted price and rounded, and VAT is what is LEFT —
+ * so the parts always add up to exactly what the guest was quoted. Rounding VAT
+ * on its own would leave the bill a paisa off the rate card.
+ */
+const HOTEL_VAT_MODES = [
+  {
+    id: 'exclusive',
+    label: 'VAT Excluding',
+    blurb:
+      'The rate is the room alone. Service charge and VAT come on top, so a 3,000 room bills more than 3,000.',
+    lines: [
+      ['Room rent', '3,000.00'],
+      ['Service charge, 5%', '150.00'],
+      ['VAT, 15% on 3,150.00', '472.50'],
+    ],
+    total: ['The guest pays', '3,622.50'],
+  },
+  {
+    id: 'inclusive',
+    label: 'VAT Including',
+    blurb:
+      'The rate is the whole price. The guest pays exactly it, and rent, service charge and VAT are worked back out of it.',
+    lines: [
+      ['Room rent', '2,484.47'],
+      ['Service charge, 5%', '124.22'],
+      ['VAT, the rest of the 3,000', '391.31'],
+    ],
+    total: ['The guest pays', '3,000.00'],
+  },
+];
+
 const AddBranch = () => {
   const navigate = useNavigate();
   const branchEditData = useSelector((state: any) => state.branchList);
   const settings = useSelector((state: any) => state.settings);
 
   /**
-   * The SaaS step belongs to whoever runs the platform, not to a branch.
+   * The Modules and SaaS steps: Super Administrator and Administrator only (owner, 4 Dec
+   * 2026) -- by role, as the API decides it (CompanyRoleScope::isAdministrator),
+   * not by permission, which had drifted onto other roles.
    *
-   * Listed rather than tested once, because this step is expected to grow: the
-   * next setting brings its own permission, and the step should appear for
-   * anyone who can reach at least one of the things on it.
-   *
-   * Hiding it is only tidiness — anyone reading the bundle can see the test.
-   * The permission is what decides: BranchController drops each platform
-   * setting from the save for a caller who lacks its permission, so a request
-   * posted straight at the endpoint changes nothing.
+   * Hiding it is only tidiness. BranchController drops every platform setting
+   * from the save for any other role, so a request posted straight at the
+   * endpoint changes nothing.
    */
-  const SAAS_PERMISSIONS = ['registration.alert.manage'];
-  const isPlatformOwner = SAAS_PERMISSIONS.some((permission) =>
-    hasPermission(settings?.data?.permissions || [], permission),
-  );
+  const isAdministrator = Boolean(settings?.data?.is_administrator);
+
+  /**
+   * The face terminals step is for whoever administers them -- the same key the
+   * API asks for, so the step never appears to somebody whose save would be
+   * refused.
+   */
+  const canManageTerminals = hasPermission(settings?.data?.permissions || [], 'hrm.attendance.device.manage');
 
   // Built rather than fixed, so the step numbering and the "of N" count stay
   // right for everyone who does not see the extra one.
-  const steps = [
-    'Basic Info',
-    'Print Setup',
-    'Invoice Setup',
-    'Customer Setup',
-    'Product Setup',
-    'Dropdown',
-    'Real Estate Setup',
-    'Hotel Setup',
-    'Feature Controls',
-    ...(isPlatformOwner ? ['SaaS Setup'] : []),
-  ];
+  // Language Settings: the company's Bangla switch and this branch's default
+  // screen/print language and digits. Only for whoever holds the key its API
+  // asks for. Saved by the branch's Update (it calls the step's own save
+  // before leaving), so it has no button of its own.
+  const canManageLanguage = hasPermission(settings?.data?.permissions || [], 'language.settings');
+  // Owner-level: which salary engine this branch's Salary Generate uses.
+  const canManageSalaryEngine = hasPermission(settings?.data?.permissions || [], 'salary.engine.manage');
 
-  /**
-   * Which panel to show, asked by name.
-   *
-   * The panels used to be keyed by the number they happened to sit at, so
-   * inserting a step in the middle silently renamed every one after it --
-   * Real Estate's fields appearing under the Feature Controls heading and so
-   * on. Names do not shift when the list grows.
-   */
-  const stepIndex = (title: string) => steps.indexOf(title);
-  const SAAS_STEP = stepIndex('SaaS Setup');
 
   const paperSizeOptions = [
     { id: '', name: 'Select Invoice Page Size' },
@@ -457,6 +773,15 @@ const AddBranch = () => {
     pad_heading_print: '',
     pad_print_mode: 'software',
     preprinted_pad_height: defaultPreprintedPadHeight,
+    // Off unless the branch asks: the pad prints exactly as it did before the
+    // logo existed, and no branch has to opt out after an upgrade.
+    pad_logo_enabled: false,
+    pad_logo_position: 'right',
+    pad_logo_width: PAD_LOGO_DEFAULT_WIDTH,
+    pad_logo_height: PAD_LOGO_DEFAULT_HEIGHT,
+    pad_logo_margin_top: PAD_LOGO_DEFAULT_MARGIN,
+    pad_logo_margin_right: PAD_LOGO_DEFAULT_MARGIN,
+    pad_logo_margin_left: PAD_LOGO_DEFAULT_MARGIN,
     address: '',
     print_size: '',
     contact_person: '',
@@ -465,6 +790,17 @@ const AddBranch = () => {
     purchase_note: '',
     sales_note: '',
     combined_invoice_note: false,
+    invoice_variant_purchase: '',
+    invoice_variant_sales: '',
+    invoice_variant_purchase_return: '',
+    invoice_variant_sales_return: '',
+    invoice_variant_combined: '',
+    form_variant_cash_received: '',
+    form_variant_cash_payment: '',
+    form_variant_bank_received: '',
+    form_variant_bank_payment: '',
+    received_entry_mode: '',
+    payment_entry_mode: '',
     money_format: '',
     mobile_number_format: '',
     phone: '',
@@ -495,6 +831,7 @@ const AddBranch = () => {
     need_product_group: false,
     need_package: false,
     need_code: false,
+    product_list_inline_edit: false,
     is_opening: false,
     multiple_opening_allow: false,
     use_bangla: false,
@@ -502,12 +839,24 @@ const AddBranch = () => {
     warn_negative_stock_sale: false,
     block_negative_stock_sale: false,
     deduct_stock_on_delivery: false,
+    re_sale_to_advance: false,
+    re_cost_to_wip: false,
     manufactur_control: false,
     sms_service: false,
     received_sms: false,
     purchase_sms: false,
     sales_sms: false,
     payment_sms: false,
+    booking_sms: false,
+    day_close_reminder: false,
+    import_module: false,
+    branch_transfer_module: true,
+    labour_module: true,
+    hrm_module: true,
+    requisition_module: true,
+    asset_module: true,
+    help_module: true,
+    date_format: DEFAULT_DATE_FORMAT,
     pad_header_image: '',
     show_instalment_list: false,
     show_brand_in_invoice: false,
@@ -536,9 +885,22 @@ const AddBranch = () => {
     party_ddl_show_father: true,
     party_ddl_lines: 'multiple',
     show_spelling_of_money: false,
+    show_sales_balance_summary: false,
+    // On: the tiles sales screen keeps refusing a line under its cost, which
+    // is what every branch did before this switch existed.
+    block_below_cost_sale: true,
+    // Payroll: how a gross wage splits into pay heads. Off until set.
+    wage_split_enabled: false,
+    overtime_with_salary: false,
+    wage_split_medical: '',
+    wage_split_transport: '',
+    wage_split_food: '',
+    wage_split_divisor: '1.5',
+    wage_split_house_rent_percent: '50',
     need_demo_tutorial: false,
     need_customer_contact_person: false,
     due_list_with_address: false,
+    due_list_show_area: true,
     need_relation_info: false,
     need_customer_mother_name: false,
     need_customer_sex: false,
@@ -555,6 +917,10 @@ const AddBranch = () => {
     hotel_hold_hours: '2',
     hotel_hold_max_hours: '24',
     hotel_registration_terms: '',
+    // The way every property has billed so far: the rate is before tax.
+    hotel_vat_mode: 'exclusive',
+    hotel_due_mode: 'customer',
+    hotel_income_mode: 'bill',
     salutation_male: '',
     salutation_female: '',
     salutation_other: '',
@@ -570,7 +936,12 @@ const AddBranch = () => {
     show_voucher_image: false,
     multi_product_order: false,
     product_tracking: false,
+    delete_with_opening_invoice: false,
+    delete_with_opening_invoice_date: '',
     company_scheme: false,
+    old_software_module: false,
+    reseller_dashboard_module: true,
+    invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
     down_payment_percent: defaultDownPaymentPercent,
@@ -583,6 +954,8 @@ const AddBranch = () => {
     registration_alert: false,
     registration_alert_sms: false,
     registration_alert_mobile: '',
+    self_signup_enabled: false,
+    google_client_id: '',
   };
   const [buttonLoading, setButtonLoading] = useState(false);
   const [padHeaderFile, setPadHeaderFile] = useState<File | null>(null);
@@ -771,6 +1144,16 @@ const AddBranch = () => {
         pad_heading_print: b.pad_heading_print != null ? String(b.pad_heading_print) : '',
         pad_print_mode: metaTextOr(b.pad_print_mode, 'software'),
         preprinted_pad_height: metaNumberOr(b.preprinted_pad_height, defaultPreprintedPadHeight),
+        // A logo is off unless a saved answer says otherwise, which is what an
+        // untouched meta reads as. The numbers fall back to the defaults the
+        // form starts with, so an older branch never opens the screen blank.
+        pad_logo_enabled: toBooleanFlag(b.pad_logo_enabled),
+        pad_logo_position: normalizePadLogoPosition(b.pad_logo_position),
+        pad_logo_width: metaNumberOr(b.pad_logo_width, PAD_LOGO_DEFAULT_WIDTH),
+        pad_logo_height: metaNumberOr(b.pad_logo_height, PAD_LOGO_DEFAULT_HEIGHT),
+        pad_logo_margin_top: metaNumberOr(b.pad_logo_margin_top, PAD_LOGO_DEFAULT_MARGIN),
+        pad_logo_margin_right: metaNumberOr(b.pad_logo_margin_right, PAD_LOGO_DEFAULT_MARGIN),
+        pad_logo_margin_left: metaNumberOr(b.pad_logo_margin_left, PAD_LOGO_DEFAULT_MARGIN),
         paper_size: b.paper_size != null ? String(b.paper_size) : '',
         device_identifier_text:
           b.device_identifier_text == null ||
@@ -803,6 +1186,8 @@ const AddBranch = () => {
         warn_negative_stock_sale: toBooleanFlag(b.warn_negative_stock_sale),
         block_negative_stock_sale: toBooleanFlag(b.block_negative_stock_sale),
         deduct_stock_on_delivery: toBooleanFlag(b.deduct_stock_on_delivery),
+        re_sale_to_advance: toBooleanFlag(b.re_sale_to_advance),
+        re_cost_to_wip: toBooleanFlag(b.re_cost_to_wip),
         manufactur_control: toBooleanFlag(b.manufactur_control),
         warranty_controll: toBooleanFlag(b.warranty_controll),
         have_warehouse: toBooleanFlag(b.have_warehouse),
@@ -813,12 +1198,31 @@ const AddBranch = () => {
         need_product_group: toBooleanFlag(b.need_product_group),
         need_package: toBooleanFlag(b.need_package),
         need_code: toBooleanFlag(b.need_code),
+        product_list_inline_edit: toBooleanFlag(b.product_list_inline_edit),
         use_bangla: toBooleanFlag(b.use_bangla),
         show_instalment_list: toBooleanFlag(b.show_instalment_list),
         show_spelling_of_money: toBooleanFlag(b.show_spelling_of_money),
+        show_sales_balance_summary: toBooleanFlag(b.show_sales_balance_summary),
+        // ⚠️ READ ON WHEN THE SERVER HAS NOTHING. A branch that has never been
+        // asked keeps refusing a line under its cost -- the behaviour before
+        // this switch existed -- so an absent answer must not read as off.
+        block_below_cost_sale:
+          b.block_below_cost_sale == null || b.block_below_cost_sale === ''
+            ? true
+            : toBooleanFlag(b.block_below_cost_sale),
         need_demo_tutorial: toBooleanFlag(b.need_demo_tutorial),
+        // An unsaved meta reads back as false; show a blank box, not "false".
+        wage_split_enabled: toBooleanFlag(b.wage_split_enabled),
+        // Unsaved reads as off: overtime keeps its own sheet.
+        overtime_with_salary: String(b.overtime_with_salary ?? '') === '1',
+        wage_split_medical: b.wage_split_medical ? String(b.wage_split_medical) : '',
+        wage_split_transport: b.wage_split_transport ? String(b.wage_split_transport) : '',
+        wage_split_food: b.wage_split_food ? String(b.wage_split_food) : '',
+        wage_split_divisor: b.wage_split_divisor ? String(b.wage_split_divisor) : '1.5',
+        wage_split_house_rent_percent: b.wage_split_house_rent_percent ? String(b.wage_split_house_rent_percent) : '50',
         need_customer_contact_person: toBooleanFlag(b.need_customer_contact_person),
         due_list_with_address: toBooleanFlag(b.due_list_with_address),
+        due_list_show_area: toBooleanFlag(b.due_list_show_area),
         // A pattern, not a flag: `false` is what an unset meta reads as, and
         // that would put the word "false" in the box.
         mobile_number_format: b.mobile_number_format ? String(b.mobile_number_format) : '',
@@ -830,6 +1234,13 @@ const AddBranch = () => {
         hotel_hold_hours: String(b.hotel_hold_hours ?? 2),
         hotel_hold_max_hours: String(b.hotel_hold_max_hours ?? 24),
         hotel_registration_terms: b.hotel_registration_terms ? String(b.hotel_registration_terms) : '',
+        // Anything other than the one other answer reads as the default, so a
+        // value written by another version cannot leave the screen in a mode it
+        // does not know how to bill.
+        hotel_vat_mode: metaTextOr(b.hotel_vat_mode, 'exclusive') === 'inclusive' ? 'inclusive' : 'exclusive',
+        hotel_due_mode: metaTextOr(b.hotel_due_mode, 'customer') === 'bill' ? 'bill' : 'customer',
+        hotel_income_mode: metaTextOr(b.hotel_income_mode, 'bill') === 'settlement' ? 'settlement' : 'bill',
+        hotel_guest_receivable_ready: b.hotel_guest_receivable_ready !== false,
         salutation_male: b.salutation_male ? String(b.salutation_male) : '',
         salutation_female: b.salutation_female ? String(b.salutation_female) : '',
         salutation_other: b.salutation_other ? String(b.salutation_other) : '',
@@ -847,7 +1258,12 @@ const AddBranch = () => {
         show_voucher_image: toBooleanFlag(b.show_voucher_image),
         multi_product_order: toBooleanFlag(b.multi_product_order),
         product_tracking: toBooleanFlag(b.product_tracking),
+        delete_with_opening_invoice: toBooleanFlag(b.delete_with_opening_invoice),
+        delete_with_opening_invoice_date: metaTextOr(b.delete_with_opening_invoice_date, '').slice(0, 10),
         company_scheme: toBooleanFlag(b.company_scheme),
+        old_software_module: toBooleanFlag(b.old_software_module),
+        reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
+        invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
         company_scheme_due_weekday: metaTextOr(b.company_scheme_due_weekday, ''),
@@ -864,11 +1280,24 @@ const AddBranch = () => {
         registration_alert: toBooleanFlag(b.registration_alert),
         registration_alert_sms: toBooleanFlag(b.registration_alert_sms),
         registration_alert_mobile: metaTextOr(b.registration_alert_mobile, ''),
+        self_signup_enabled: toBooleanFlag(b.self_signup_enabled),
+        google_client_id: metaTextOr(b.google_client_id, ''),
         sms_service: toBooleanFlag(b.sms_service),
         received_sms: toBooleanFlag(b.received_sms),
         purchase_sms: toBooleanFlag(b.purchase_sms),
         sales_sms: toBooleanFlag(b.sales_sms),
         payment_sms: toBooleanFlag(b.payment_sms),
+        booking_sms: toBooleanFlag(b.booking_sms),
+        day_close_reminder: toBooleanFlag(b.day_close_reminder),
+        import_module: toBooleanFlag(b.import_module),
+        // Unset reads as on: these menus predate their switch.
+        branch_transfer_module: b.branch_transfer_module === undefined || b.branch_transfer_module === null ? true : toBooleanFlag(b.branch_transfer_module),
+        labour_module: b.labour_module === undefined || b.labour_module === null ? true : toBooleanFlag(b.labour_module),
+        hrm_module: b.hrm_module === undefined || b.hrm_module === null ? true : toBooleanFlag(b.hrm_module),
+        requisition_module: b.requisition_module === undefined || b.requisition_module === null ? true : toBooleanFlag(b.requisition_module),
+        asset_module: b.asset_module === undefined || b.asset_module === null ? true : toBooleanFlag(b.asset_module),
+        help_module: b.help_module === undefined || b.help_module === null ? true : toBooleanFlag(b.help_module),
+        date_format: normalizeDateFormat(b.date_format),
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
         show_category_in_invoice: toBooleanFlag(b.show_category_in_invoice),
@@ -906,9 +1335,203 @@ const AddBranch = () => {
 
   const [formData, setFormData] = useState<branchItem>(initialBranch);
 
+  // business_type: 9 Real Estate; 10 Hotel & Motel, 11 Resort, 13 Hotel / Motel.
+  const isRealEstate = Number(formData?.business_type_id) === 9;
+  const isHotel = [10, 11, 13].includes(Number(formData?.business_type_id));
+
+  const steps = [
+    'Basic Info',
+    'Print Setup',
+    ...(canManageLanguage ? ['Language Settings'] : []),
+    'Invoice Setup',
+    'Forms Setup',
+    'Customer Setup',
+    'Product Setup',
+    'Dropdown',
+    // Shown by the business type chosen on Basic Info; an administrator sees
+    // both whatever the type (owner, 4 Dec 2026).
+    ...(isAdministrator || isRealEstate ? ['Real Estate Setup'] : []),
+    ...(isAdministrator || isHotel ? ['Hotel Setup'] : []),
+    'Feature Controls',
+    // Modules and SaaS Setup: Super Administrator and Administrator only.
+    ...(isAdministrator ? ['Modules'] : []),
+    ...(canManageTerminals ? ['Face Attendance'] : []),
+    ...(isAdministrator ? ['SaaS Setup'] : []),
+  ];
+
+  /**
+   * Which panel to show, asked by name.
+   *
+   * The panels used to be keyed by the number they happened to sit at, so
+   * inserting a step in the middle silently renamed every one after it --
+   * Real Estate's fields appearing under the Feature Controls heading and so
+   * on. Names do not shift when the list grows.
+   */
+  const stepIndex = (title: string) => steps.indexOf(title);
+  const SAAS_STEP = stepIndex('SaaS Setup');
+  // The Language Settings step's save, called by Update (see LanguageSettings).
+  const languageSave = useRef<(() => Promise<boolean>) | null>(null);
+
+  /**
+   * "Salary from pay heads": the branch's payroll_engine row. Saved on its own
+   * the moment it is switched -- it is not part of the branch form, and the
+   * API keeps it apart (salary.engine.manage). Off, Salary Generate is the old
+   * fixed-column sheet; on, it prices every employee from their salary
+   * revision with one column per pay head.
+   */
+  const [salaryEngineOn, setSalaryEngineOn] = useState(false);
+  const [salaryEngineSaving, setSalaryEngineSaving] = useState(false);
+  const { localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
+
+  /** "Enable Bangla" on: the Bangla branch name is required too. */
+  const localNameMissing = () => {
+    if (localCode && !String((formData as any).name_local || '').trim()) {
+      toast.error(t('data.localRequired', { field: 'Branch Name', language: localName }));
+      return true;
+    }
+    return false;
+  };
+
+  /**
+   * The face terminals' two choices, kept apart from the branch payload: they
+   * live in hrm_attendance_settings and are saved by their own endpoint, one
+   * request per branch, not as part of the branch form.
+   */
+  const [attendanceDevice, setAttendanceDevice] = useState<any>({ auto_approve: false, retention_days: 0 });
+  const [attendanceDeviceLoading, setAttendanceDeviceLoading] = useState(false);
+  const [attendanceDeviceSaving, setAttendanceDeviceSaving] = useState(false);
+
+  /** Read this branch's terminal choices when the step is opened. */
+  const faceAttendanceStep = stepIndex('Face Attendance');
+
+  useEffect(() => {
+    if (currentStep !== faceAttendanceStep) return;
+
+    const branchId = formData?.id;
+    if (!branchId) return;
+
+    let cancelled = false;
+    setAttendanceDeviceLoading(true);
+
+    httpService
+      .get(API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL, { params: { branch_id: branchId } })
+      .then((response) => {
+        const value = response?.data?.data?.data;
+        if (!cancelled && value) setAttendanceDevice(value);
+      })
+      .catch(() => {
+        if (!cancelled) toast.error('Could not load the face terminal settings');
+      })
+      .finally(() => {
+        if (!cancelled) setAttendanceDeviceLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentStep, faceAttendanceStep, formData?.id]);
+
+  /**
+   * Save the two terminal choices.
+   *
+   * ⚠️ ITS OWN REQUEST, NOT THE BRANCH FORM'S. These live in
+   * hrm_attendance_settings; folding them into the branch payload would mean a
+   * branch save that silently rewrote a permission-gated setting for a caller
+   * who may not hold it.
+   */
+  const saveAttendanceDeviceSettings = async () => {
+    const branchId = formData?.id;
+
+    if (!branchId) {
+      toast.error('Save the branch first, then set its terminal options');
+      return;
+    }
+
+    setAttendanceDeviceSaving(true);
+
+    try {
+      const response = await httpService.post(API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL, {
+        branch_id: branchId,
+        auto_approve: attendanceDevice.auto_approve ? 1 : 0,
+        retention_days: Number(attendanceDevice.retention_days || 0),
+      });
+
+      if (response?.data?.success === false) {
+        toast.error(response.data.message || 'The terminal settings could not be saved');
+        return;
+      }
+
+      toast.success('Face terminal settings saved');
+      const value = response?.data?.data?.data;
+      if (value) setAttendanceDevice((prev: any) => ({ ...prev, ...value }));
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'The terminal settings could not be saved');
+    } finally {
+      setAttendanceDeviceSaving(false);
+    }
+  };
+
   // Stationery that already carries the letterhead: nothing here draws one, so
   // the heading choice and its image have nothing to say.
   const usesPreprintedPad = formData?.pad_print_mode === 'preprinted';
+
+  // Pad Logo. The preview draws the company's own mark where this branch puts
+  // it, so the margins can be tuned without wasting a sheet of paper. The image
+  // itself is uploaded on the Company screen -- this screen only places it.
+  const padLogoEnabled = Boolean(formData.pad_logo_enabled);
+  const companyLogoPath = settings?.data?.company?.company_logo || '';
+  const companyLogoPreviewUrl = companyLogoPath
+    ? resolveAssetUrl(companyLogoPath, settings?.data?.env)
+    : '';
+  const padLogoPreviewConfig: PadLogoConfig | null =
+    padLogoEnabled && companyLogoPreviewUrl
+      ? {
+          src: companyLogoPreviewUrl,
+          alt: settings?.data?.company?.name || 'Company logo',
+          position: normalizePadLogoPosition(formData.pad_logo_position),
+          width: padLogoWidth(formData.pad_logo_width),
+          height: padLogoHeight(formData.pad_logo_height),
+          marginTop: padLogoMargin(formData.pad_logo_margin_top),
+          marginRight: padLogoMargin(formData.pad_logo_margin_right),
+          marginLeft: padLogoMargin(formData.pad_logo_margin_left),
+        }
+      : null;
+  /**
+   * Logo Size: grows or shrinks the logo's box as a whole. The width is set and
+   * the height follows in the same proportion, so the box keeps its shape --
+   * changing only one side of an `object-fit: contain` box often shows no
+   * change at all, because the other side is what holds the image back.
+   */
+  const setPadLogoSize = (nextWidth: number) => {
+    setFormData((prev) => {
+      const width = padLogoWidth(prev.pad_logo_width);
+      const height = padLogoHeight(prev.pad_logo_height);
+      const newWidth = Math.round(
+        Math.min(PAD_LOGO_MAX_WIDTH, Math.max(PAD_LOGO_MIN_WIDTH, nextWidth)),
+      );
+      const newHeight = Math.round(
+        Math.min(
+          PAD_LOGO_MAX_HEIGHT,
+          Math.max(PAD_LOGO_MIN_HEIGHT, (newWidth * height) / width),
+        ),
+      );
+
+      return { ...prev, pad_logo_width: newWidth, pad_logo_height: newHeight };
+    });
+  };
+  const padLogoCurrentWidth = padLogoWidth(formData.pad_logo_width);
+  const padLogoCurrentHeight = padLogoHeight(formData.pad_logo_height);
+
+  // A pad the software does not draw gets no logo, and the screen says why
+  // rather than leaving the switch on and the printing mysteriously bare.
+  const padLogoDisabledNotice = !padLogoEnabled
+    ? ''
+    : usesPreprintedPad
+      ? 'Pre-printed Pad is chosen, so the logo is not printed -- the paper already carries it.'
+      : Number(formData?.pad_heading_print) === 3
+        ? 'Custom Image Pad is chosen, so the logo is not printed -- the uploaded image is the letterhead.'
+        : '';
 
   // Both conditions, not either: the permission says who may clear an opening,
   // and "Opening ongoing?" says the branch is still in the period where an
@@ -924,6 +1547,69 @@ const AddBranch = () => {
 
   // One bar serves both buttons, and it spins while either is working.
   const clearInFlight = clearingOpening || clearingTransactions;
+
+  // Branch Setup -> Forms Setup: unified hides the two separate selectors on
+  // that side. Their saved values stay in formData and are saved back
+  // untouched, so switching to Separate brings the choices back.
+  const receivedUnified = String(formData?.received_entry_mode || '') === 'unified';
+  const paymentUnified = String(formData?.payment_entry_mode || '') === 'unified';
+
+  // Hotel Setup -> VAT Setup. Anything that is not the one other answer reads as
+  // excluding, which is how every property has billed so far -- so a branch
+  // saved by another version, or not saved at all, lands on the behaviour it
+  // already has rather than on one it was never set up for.
+  const hotelVatMode = String(formData?.hotel_vat_mode || '') === 'inclusive' ? 'inclusive' : 'exclusive';
+  const hotelDueMode = String(formData?.hotel_due_mode || '') === 'bill' ? 'bill' : 'customer';
+  const hotelIncomeMode = String(formData?.hotel_income_mode || '') === 'settlement' ? 'settlement' : 'bill';
+  const canIncomeAtSettlement = formData?.hotel_guest_receivable_ready !== false;
+
+  // A form may only be chosen by someone who may open it: the four separate
+  // cash/bank forms on their own create permission, and each unified entry on
+  // its own transaction key -- the same keys its route guard, menu entry and
+  // search entry ask for. No Hotel permission is involved. Disabling a choice
+  // never touches a saved value -- the metas are written from formData, which
+  // is left exactly as it is.
+  const userPermissions = settings?.data?.permissions || [];
+  const canReceivedEntry = hasPermission(userPermissions, 'received.entry.create');
+  const canPaymentEntry = hasPermission(userPermissions, 'payment.entry.create');
+  const canCashReceived = hasPermission(userPermissions, 'cash.received.create');
+  const canBankReceived = hasPermission(userPermissions, 'bank.received.create');
+  const canCashPayment = hasPermission(userPermissions, 'cash.payment.create');
+  const canBankPayment = hasPermission(userPermissions, 'bank.payment.create');
+
+  const receivedModeOptions = FORM_VARIANT_OPTIONS.received_entry_mode.map((option) => ({
+    ...option,
+    disabled: option.id === 'unified' && !canReceivedEntry,
+  }));
+  const paymentModeOptions = FORM_VARIANT_OPTIONS.payment_entry_mode.map((option) => ({
+    ...option,
+    disabled: option.id === 'unified' && !canPaymentEntry,
+  }));
+
+  const receivedNote = receivedUnified
+    ? 'Received Entry Form is the one screen this branch uses, so Cash Received and Bank Received are not used. Their saved choices are kept, and come back if Separate is chosen.'
+    : [
+        !canReceivedEntry
+          ? 'You do not have permission to open the Received Entry form, so that mode cannot be selected.'
+          : '',
+        !canCashReceived || !canBankReceived
+          ? 'You do not have permission to open every cash/bank received form, so those cannot be selected.'
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+  const paymentNote = paymentUnified
+    ? 'Payment Entry Form is the one screen this branch uses, so Cash Payment and Bank Payment are not used. Their saved choices are kept, and come back if Separate is chosen.'
+    : [
+        !canPaymentEntry
+          ? 'You do not have permission to open the Payment Entry form, so that mode cannot be selected.'
+          : '',
+        !canCashPayment || !canBankPayment
+          ? 'You do not have permission to open every cash/bank payment form, so those cannot be selected.'
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
 
   useEffect(() => {
     return () => {
@@ -981,6 +1667,14 @@ const AddBranch = () => {
     }));
   };
 
+  /** The cutoff for deleting a product with its opening invoice, as YYYY-MM-DD. */
+  const handleOpeningInvoiceDateChange = (date: Date | null) => {
+    setFormData((prevFormData) => ({
+      ...prevFormData,
+      delete_with_opening_invoice_date: toIsoDate(date),
+    }));
+  };
+
   const handleToggleFieldChange = (name: keyof branchItem, checked: boolean) => {
     setFormData((prevFormData) => ({
       ...prevFormData,
@@ -1006,19 +1700,66 @@ const AddBranch = () => {
     setPadHeaderPreview(previewUrl);
   };
 
+  useEffect(() => {
+    const branchId = formData?.id;
+    if (!branchId || !canManageSalaryEngine) return;
+
+    let cancelled = false;
+    httpService
+      .get(API_HRMS_SALARY_ENGINE_URL, { params: { branch_id: branchId } })
+      .then((response) => {
+        const engine = response?.data?.data?.data?.engine;
+        if (!cancelled) setSalaryEngineOn(engine === 'components');
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [formData?.id, canManageSalaryEngine]);
+
+  const handleSalaryEngineChange = async (checked: boolean) => {
+    const branchId = formData?.id;
+    if (!branchId) return;
+
+    setSalaryEngineSaving(true);
+    try {
+      const response = await httpService.post(API_HRMS_SALARY_ENGINE_URL, {
+        branch_id: branchId,
+        enabled: checked ? 1 : 0,
+      });
+      if (response?.data?.success === false) {
+        toast.error(response?.data?.message || 'Could not change the salary engine.');
+        return;
+      }
+      setSalaryEngineOn(checked);
+      toast.success(response?.data?.message || 'Saved.');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || 'Could not change the salary engine.');
+    } finally {
+      setSalaryEngineSaving(false);
+    }
+  };
+
   const handleBranchUpdate = () => {
+    if (localNameMissing()) return;
     setButtonLoading(true);
     dispatch(
       updateBranch(buildBranchFormData(formData, padHeaderFile), (res: any) => {
         setButtonLoading(false);
         if (res?.success) {
           toast.success(res?.message || 'Branch updated successfully');
-          // Several of these switches (multi-product orders, voucher image, …)
-          // are read from the session settings, which are otherwise only loaded
-          // at login. Refetch them so a saved switch takes effect at once
-          // instead of after the next sign-in.
-          dispatch(getSettings(undefined) as any);
-          navigate('/branch/branch-list');
+          // The language settings have their own endpoint; they save here, with
+          // the branch, before the screen is left. A refusal shows its own toast.
+          const saveLanguage = languageSave.current;
+          (saveLanguage ? saveLanguage() : Promise.resolve(true)).finally(() => {
+            // Several of these switches (multi-product orders, voucher image, …)
+            // are read from the session settings, which are otherwise only loaded
+            // at login. Refetch them so a saved switch takes effect at once
+            // instead of after the next sign-in.
+            dispatch(getSettings(undefined) as any);
+            navigate('/branch/branch-list');
+          });
           return;
         }
 
@@ -1028,6 +1769,7 @@ const AddBranch = () => {
   };
 
   const handleBranchSave = () => {
+    if (localNameMissing()) return;
     setButtonLoading(true);
     dispatch(
       storeBranch(buildBranchFormData(formData, padHeaderFile), (res: any) => {
@@ -1053,8 +1795,8 @@ const AddBranch = () => {
   };
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Edit Branch' : 'Add New Branch'} />
-
+      <HelmetTitle title={formData?.id ? 'Update Branch Settings' : 'Add New Branch'} />
+      <div className='md:mt-2'></div>
       {/* Pinned to the top of the window rather than to the form, so it stays in
           view wherever the page happens to be scrolled. Above the modal layer,
           because the dialog is still fading out as the bar starts moving. */}
@@ -1077,13 +1819,13 @@ const AddBranch = () => {
         {branchEditData.isLoading == true ? <Loader /> : ''}
 
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-            <StepRail steps={steps} current={currentStep} onSelect={setCurrentStep} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[250px_minmax(0,1fr)]">
+            <StepTimeline title={t('stepTimeline.branchSettings')} steps={steps} current={currentStep} onSelect={setCurrentStep} />
 
             {/* Viewport-tall column so the action bar lands in the same spot on
                 every step, however short that step's content is. */}
             <div className="flex min-h-[calc(100vh-7rem)] min-w-0 flex-col">
-              <div className="mb-4 rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent">
+              <div className={`mb-4 rounded ${CARD} p-4 shadow-sm`}>
                 {/* Ruled off, so the step's own heading reads apart from the
                   fields under it rather than as the first line of them. */}
                 <div className="mb-3 border-b border-[rgb(var(--c-border))] pb-1.5">
@@ -1093,7 +1835,10 @@ const AddBranch = () => {
                   <p className="mt-0.5 text-xs leading-snug text-gray-500">
                     {currentStep === stepIndex('Basic Info') && 'Branch identity, contact details, and status.'}
                     {currentStep === stepIndex('Print Setup') && 'Print preferences, page size, and letterhead setup.'}
+                    {currentStep === stepIndex('Language Settings') &&
+                      'Whether the software also runs in Bangla, and this branch\'s default screen and print language.'}
                     {currentStep === stepIndex('Invoice Setup') && 'Invoice labels, notes, formatting, and invoice display options.'}
+                    {currentStep === stepIndex('Forms Setup') && 'Which existing form each invoice category opens.'}
                     {currentStep === stepIndex('Customer Setup') && 'Customer and supplier related options for this branch.'}
                     {currentStep === stepIndex('Product Setup') && 'How products are ordered and priced in this branch.'}
                     {currentStep === stepIndex('Dropdown') &&
@@ -1102,6 +1847,9 @@ const AddBranch = () => {
                     {currentStep === stepIndex('Hotel Setup') &&
                       'When the day turns over at this property, for a branch that is a hotel.'}
                     {currentStep === stepIndex('Feature Controls') && 'Operational controls, sharing options, and SMS preferences.'}
+                    {currentStep === stepIndex('Modules') && t('branchModules.stepHint')}
+                    {currentStep === faceAttendanceStep &&
+                      'Face terminals: whether their punches are approved as they land, and how long the raw punch log is kept.'}
                     {currentStep === SAAS_STEP &&
                       'Platform settings. Only this account sees them.'}
                   </p>
@@ -1116,15 +1864,16 @@ const AddBranch = () => {
                       identity fields did exactly that to Inventory System.
                       Flowing them together fills every row until the last. */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                      <InputElement
-                        id="name"
-                        value={formData.name || ''}
+                      <BilingualInput
                         name="name"
+                        kind="name"
+                        value={formData.name || ''}
+                        localValue={(formData as any).name_local || ''}
                         placeholder={'Enter Branch Name'}
                         label={'Enter Branch Name'}
                         description="How the branch is named everywhere it is listed, and on its printed papers."
-                        className={''}
                         onChange={handleOnChange}
+                        onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
                       />
                       <DropdownCommon
                         id="branch_types_id"
@@ -1176,35 +1925,38 @@ const AddBranch = () => {
                         className={''}
                         onChange={handleOnChange}
                       />
-                      <InputElement
-                        id="contact_person"
-                        value={formData.contact_person || ''}
+                      <BilingualInput
                         name="contact_person"
+                        localLabel={t('customerLocal.contact_person')}
+                        value={formData.contact_person || ''}
+                        localValue={(formData as any).contact_person_local || ''}
                         placeholder={'Enter Contact Person'}
                         label={'Enter Contact Person'}
                         description="Who to ask for at this branch -- the manager or whoever answers for it."
-                        className={''}
                         onChange={handleOnChange}
+                        onLocalChange={(value) => setFormData((prev) => ({ ...prev, contact_person_local: value }))}
                       />
-                      <InputElement
-                        id="address"
-                        value={formData.address || ''}
+                      <BilingualInput
                         name="address"
+                        kind="address"
+                        value={formData.address || ''}
+                        localValue={(formData as any).address_local || ''}
                         placeholder={'Enter Branch Address'}
                         label={'Enter Branch Address'}
                         description="Where the branch sits. It goes under the heading on its printed papers."
-                        className={''}
                         onChange={handleOnChange}
+                        onLocalChange={(value) => setFormData((prev) => ({ ...prev, address_local: value }))}
                       />
-                      <InputElement
-                        id="notes"
-                        value={formData.notes || ''}
+                      <BilingualInput
                         name="notes"
+                        localLabel={t('companyLocal.notes')}
+                        value={formData.notes || ''}
+                        localValue={(formData as any).notes_local || ''}
                         placeholder={'Enter notes'}
                         label={'Enter notes'}
                         description="For the office's own remarks about this branch. Nothing here is printed."
-                        className={''}
                         onChange={handleOnChange}
+                        onLocalChange={(value) => setFormData((prev) => ({ ...prev, notes_local: value }))}
                       />
                       <DropdownCommon
                         id="status"
@@ -1341,6 +2093,210 @@ const AddBranch = () => {
                       </div>
                     )}
 
+                    {/* ---------- Pad Logo ---------- */}
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Pad Logo
+                    </h4>
+                    <FormToggleField
+                      label="Show Company Logo on Pad"
+                      description="Prints the company's logo on every pad head. Off by default, so the pad prints exactly as it did before. The image is uploaded once on the Company screen -- here only its place, size and margins are set."
+                      checked={padLogoEnabled}
+                      onChange={(checked) => handleToggleFieldChange('pad_logo_enabled', checked)}
+                      className="mb-2"
+                    />
+
+                    {/* Logo Size: one control that makes the whole logo bigger
+                        or smaller, keeping its shape. Width and Height below
+                        still set each side exactly. */}
+                    <div className="mb-2">
+                      <label
+                        htmlFor="pad_logo_size"
+                        className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
+                      >
+                        Logo Size
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPadLogoSize(padLogoCurrentWidth * 0.9)}
+                          disabled={!padLogoEnabled || padLogoCurrentWidth <= PAD_LOGO_MIN_WIDTH}
+                          className="h-8 w-8 shrink-0 rounded border border-[rgb(var(--c-border))] text-lg leading-none disabled:opacity-40"
+                          title="Make the logo smaller"
+                          aria-label="Make the logo smaller"
+                        >
+                          −
+                        </button>
+                        <input
+                          id="pad_logo_size"
+                          type="range"
+                          min={PAD_LOGO_MIN_WIDTH}
+                          max={PAD_LOGO_MAX_WIDTH}
+                          step={1}
+                          value={padLogoCurrentWidth}
+                          onChange={(e) => setPadLogoSize(Number(e.target.value))}
+                          disabled={!padLogoEnabled}
+                          className="w-full max-w-md disabled:opacity-40"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPadLogoSize(padLogoCurrentWidth * 1.1 + 1)}
+                          disabled={!padLogoEnabled || padLogoCurrentWidth >= PAD_LOGO_MAX_WIDTH}
+                          className="h-8 w-8 shrink-0 rounded border border-[rgb(var(--c-border))] text-lg leading-none disabled:opacity-40"
+                          title="Make the logo bigger"
+                          aria-label="Make the logo bigger"
+                        >
+                          +
+                        </button>
+                        <span className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                          {padLogoCurrentWidth} × {padLogoCurrentHeight} px
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Drag, or press − / +, to make the whole logo smaller or bigger. It keeps its shape.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      <DropdownCommon
+                        id="pad_logo_position"
+                        name={'pad_logo_position'}
+                        label="Logo Position"
+                        description="Which part of the pad head the logo takes. Top puts it above the branch name."
+                        onChange={handleOnSelectChange}
+                        className="bg-transparent"
+                        value={formData?.pad_logo_position || 'right'}
+                        data={padLogoPositions}
+                        disabled={!padLogoEnabled}
+                      />
+                      <InputElement
+                        id="pad_logo_width"
+                        name="pad_logo_width"
+                        value={formData.pad_logo_width ?? ''}
+                        type="number"
+                        min={PAD_LOGO_MIN_WIDTH}
+                        max={PAD_LOGO_MAX_WIDTH}
+                        step="1"
+                        placeholder={'Enter Logo Width'}
+                        label={'Logo Width (px)'}
+                        description="The width of the box the logo is drawn in. The image keeps its own shape inside it."
+                        className={''}
+                        onChange={handleOnNumberChange}
+                        disabled={!padLogoEnabled}
+                      />
+                      <InputElement
+                        id="pad_logo_height"
+                        name="pad_logo_height"
+                        value={formData.pad_logo_height ?? ''}
+                        type="number"
+                        min={PAD_LOGO_MIN_HEIGHT}
+                        max={PAD_LOGO_MAX_HEIGHT}
+                        step="1"
+                        placeholder={'Enter Logo Height'}
+                        label={'Logo Height (px)'}
+                        description="The height of that same box. A wide logo leaves blank space above and below, so it is never stretched."
+                        className={''}
+                        onChange={handleOnNumberChange}
+                        disabled={!padLogoEnabled}
+                      />
+                      <InputElement
+                        id="pad_logo_margin_top"
+                        name="pad_logo_margin_top"
+                        value={formData.pad_logo_margin_top ?? ''}
+                        type="number"
+                        min={PAD_LOGO_MIN_MARGIN}
+                        allowNegative
+                        max={PAD_LOGO_MAX_MARGIN}
+                        step="1"
+                        placeholder={'Enter Top Margin'}
+                        label={'Top Margin (px)'}
+                        description="Distance from the top of the pad head to the logo. Read for every position. A minus value pulls the logo up."
+                        className={''}
+                        onChange={handleOnNumberChange}
+                        disabled={!padLogoEnabled}
+                      />
+                      <InputElement
+                        id="pad_logo_margin_right"
+                        name="pad_logo_margin_right"
+                        value={formData.pad_logo_margin_right ?? ''}
+                        type="number"
+                        min={PAD_LOGO_MIN_MARGIN}
+                        allowNegative
+                        max={PAD_LOGO_MAX_MARGIN}
+                        step="1"
+                        placeholder={'Enter Right Margin'}
+                        label={'Right Margin (px)'}
+                        description="Distance from the paper's right edge. Used when the logo sits on the right. A minus value pushes the logo further right."
+                        className={''}
+                        onChange={handleOnNumberChange}
+                        disabled={!padLogoEnabled || formData.pad_logo_position !== 'right'}
+                      />
+                      <InputElement
+                        id="pad_logo_margin_left"
+                        name="pad_logo_margin_left"
+                        value={formData.pad_logo_margin_left ?? ''}
+                        type="number"
+                        min={PAD_LOGO_MIN_MARGIN}
+                        allowNegative
+                        max={PAD_LOGO_MAX_MARGIN}
+                        step="1"
+                        placeholder={'Enter Left Margin'}
+                        label={'Left Margin (px)'}
+                        description="Distance from the paper's left edge. Used when the logo sits on the left. A minus value pushes the logo further left."
+                        className={''}
+                        onChange={handleOnNumberChange}
+                        disabled={!padLogoEnabled || formData.pad_logo_position !== 'left'}
+                      />
+                    </div>
+
+                    {/* The same placement, drawn on a sheet the size of a pad
+                        head -- margins are easier to judge than to imagine. */}
+                    {padLogoEnabled && (
+                      <div className="mb-2">
+                        <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                          Pad Logo Preview
+                        </label>
+                        <div className="rounded border border-gray-300 bg-white p-3">
+                          <div
+                            className="mx-auto overflow-hidden rounded border border-dashed border-gray-200 p-2"
+                            style={{ maxWidth: 560 }}
+                          >
+                            {!padLogoPreviewConfig && (
+                              <div className="mb-2 flex min-h-10 items-center justify-center text-xs text-gray-500">
+                                No company logo uploaded yet -- add one on the Company screen.
+                              </div>
+                            )}
+                            <PadLogo config={padLogoPreviewConfig}>
+                              <div className="text-center text-base font-bold uppercase text-gray-900">
+                                {formData.name || 'Branch Name'}
+                              </div>
+                              <div className="text-center text-xs text-gray-900">
+                                {formData.address || 'Branch address'}
+                              </div>
+                              <div className="text-center text-xs text-gray-900">
+                                {formData.phone || 'Phone'}
+                              </div>
+                            </PadLogo>
+                            {/* The rule under the head, as the print draws it. */}
+                            <div className="mt-1 border-t-2 border-gray-900" />
+                          </div>
+                          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                            The logo prints on this branch's pad head and on the
+                            company pad head -- every sheet of every print. A
+                            pre-printed pad or a Custom Image Pad draws none,
+                            because the paper already carries the mark. On a
+                            narrow POS roll, use a smaller size or the Top
+                            position.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {padLogoDisabledNotice && (
+                      <p className="mb-2 text-xs text-amber-600 dark:text-amber-400">
+                        {padLogoDisabledNotice}
+                      </p>
+                    )}
+
                     {/* Letter greetings, picked by the customer's sex when a
                       document is printed. Blank falls back to the wording
                       built into the software. */}
@@ -1452,16 +2408,6 @@ const AddBranch = () => {
                         placeholder={'Device Identifier Text'}
                         label={'Device Identifier Text'}
                         description="The word printed before a serial number on the invoice, such as IMEI or Engine No. Left blank, the number stands alone."
-                        className={''}
-                        onChange={handleOnChange}
-                      />
-                      <InputElement
-                        id="decimal_places"
-                        value={formData.decimal_places || 0}
-                        name="decimal_places"
-                        placeholder={'Enter Decimal Places'}
-                        label={'Decimal Places'}
-                        description="How many digits after the point every amount is shown with. 0 rounds to whole Taka."
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -1614,6 +2560,14 @@ const AddBranch = () => {
                         }
                       />
                       <FormToggleField
+                        label="Show Balance Summary in Sales & Purchase Invoice"
+                        description="Shows Previous Balance, Current Invoice, Discount, Received/Payment Amount and Total Tk. on the sales and purchase invoice screens. Off, the block is not drawn."
+                        checked={Boolean(formData.show_sales_balance_summary)}
+                        onChange={(checked) =>
+                          handleToggleFieldChange('show_sales_balance_summary', checked)
+                        }
+                      />
+                      <FormToggleField
                         label="Show Instalment List in Invoice"
                         description="Prints the instalment schedule, with its dates and amounts, on an instalment sale."
                         checked={Boolean(formData.show_instalment_list)}
@@ -1679,6 +2633,181 @@ const AddBranch = () => {
                         }
                       />
                     </div>
+
+                    {/* ---------- Pricing ---------- */}
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      {t('branch.pricingHeading')}
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      {/* On is the rule the tiles sales invoice has always
+                          kept: a line under its cost is refused as it is added.
+                          Off, a loss sale is written like any other line -- for
+                          a clearance, or stock the market has moved under. */}
+                      <FormToggleField
+                        label={t('branch.blockBelowCostLabel')}
+                        description={t('branch.blockBelowCostHint')}
+                        checked={Boolean(formData.block_below_cost_sale)}
+                        onChange={(checked) =>
+                          handleToggleFieldChange('block_below_cost_sale', checked)
+                        }
+                      />
+                    </div>
+                  </>
+                )}
+
+                {currentStep === stepIndex('Forms Setup') && (
+                  <>
+                    {/* Which existing form each invoice category opens on.
+                        Automatic leaves the choice to the Business Type, exactly
+                        as it was before this setting existed. */}
+                    <h4 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Invoice Forms
+                    </h4>
+                    <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                      Choose your preferred form for each invoice category. Automatic keeps the current default.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      <DropdownCommon
+                        id="invoice_variant_purchase"
+                        name="invoice_variant_purchase"
+                        label="Purchase Invoice"
+                        description="Which purchase invoice form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.invoice_variant_purchase || '')}
+                        className="bg-transparent"
+                        data={FORM_VARIANT_OPTIONS.invoice_variant_purchase}
+                      />
+                      <DropdownCommon
+                        id="invoice_variant_sales"
+                        name="invoice_variant_sales"
+                        label="Sales Invoice"
+                        description="Which sales invoice form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.invoice_variant_sales || '')}
+                        className="bg-transparent"
+                        data={FORM_VARIANT_OPTIONS.invoice_variant_sales}
+                      />
+                      <DropdownCommon
+                        id="invoice_variant_purchase_return"
+                        name="invoice_variant_purchase_return"
+                        label="Purchase Return"
+                        description="Which purchase return form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.invoice_variant_purchase_return || '')}
+                        className="bg-transparent"
+                        data={FORM_VARIANT_OPTIONS.invoice_variant_purchase_return}
+                      />
+                      <DropdownCommon
+                        id="invoice_variant_sales_return"
+                        name="invoice_variant_sales_return"
+                        label="Sales Return"
+                        description="Which sales return form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.invoice_variant_sales_return || '')}
+                        className="bg-transparent"
+                        data={FORM_VARIANT_OPTIONS.invoice_variant_sales_return}
+                      />
+                      <DropdownCommon
+                        id="invoice_variant_combined"
+                        name="invoice_variant_combined"
+                        label="Combined Invoice"
+                        description="Which combined invoice form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.invoice_variant_combined || '')}
+                        className="bg-transparent"
+                        data={FORM_VARIANT_OPTIONS.invoice_variant_combined}
+                      />
+                    </div>
+
+                    {/* Received: one unified screen, or the two separate ones.
+                        Automatic keeps both on offer, exactly as before. A form
+                        may only be chosen by somebody who may open it. */}
+                    <h4 className="mb-2 mt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Received Forms
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      <DropdownCommon
+                        id="received_entry_mode"
+                        name="received_entry_mode"
+                        label="Mode"
+                        description="Automatic offers both ways; Received Entry Form uses the one unified screen; Separate Cash & Bank Forms uses the two beside it."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.received_entry_mode || '')}
+                        className="bg-transparent"
+                        data={receivedModeOptions}
+                      />
+                      <DropdownCommon
+                        id="form_variant_cash_received"
+                        name="form_variant_cash_received"
+                        label="Cash Received"
+                        description="Which cash received form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.form_variant_cash_received || '')}
+                        className="bg-transparent"
+                        disabled={receivedUnified || !canCashReceived}
+                        data={FORM_VARIANT_OPTIONS.form_variant_cash_received}
+                      />
+                      <DropdownCommon
+                        id="form_variant_bank_received"
+                        name="form_variant_bank_received"
+                        label="Bank Received"
+                        description="Which bank received form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.form_variant_bank_received || '')}
+                        className="bg-transparent"
+                        disabled={receivedUnified || !canBankReceived}
+                        data={FORM_VARIANT_OPTIONS.form_variant_bank_received}
+                      />
+                    </div>
+                    {receivedNote && (
+                      <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                        {receivedNote}
+                      </p>
+                    )}
+
+                    {/* Payment: the same two ways, chosen on its own. */}
+                    <h4 className="mb-2 mt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Payment Forms
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      <DropdownCommon
+                        id="payment_entry_mode"
+                        name="payment_entry_mode"
+                        label="Mode"
+                        description="Automatic offers both ways; Payment Entry Form uses the one unified screen; Separate Cash & Bank Forms uses the two beside it."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.payment_entry_mode || '')}
+                        className="bg-transparent"
+                        data={paymentModeOptions}
+                      />
+                      <DropdownCommon
+                        id="form_variant_cash_payment"
+                        name="form_variant_cash_payment"
+                        label="Cash Payment"
+                        description="Which cash payment form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.form_variant_cash_payment || '')}
+                        className="bg-transparent"
+                        disabled={paymentUnified || !canCashPayment}
+                        data={FORM_VARIANT_OPTIONS.form_variant_cash_payment}
+                      />
+                      <DropdownCommon
+                        id="form_variant_bank_payment"
+                        name="form_variant_bank_payment"
+                        label="Bank Payment"
+                        description="Which bank payment form this branch opens."
+                        onChange={handleOnSelectChange}
+                        value={String(formData?.form_variant_bank_payment || '')}
+                        className="bg-transparent"
+                        disabled={paymentUnified || !canBankPayment}
+                        data={FORM_VARIANT_OPTIONS.form_variant_bank_payment}
+                      />
+                    </div>
+                    {paymentNote && (
+                      <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
+                        {paymentNote}
+                      </p>
+                    )}
                   </>
                 )}
 
@@ -1778,20 +2907,36 @@ const AddBranch = () => {
                         checked={Boolean(formData.use_bangla)}
                         onChange={(checked) => handleToggleFieldChange('use_bangla', checked)}
                       />
-                      {/* Unlike the switches above, this one does not add a field to
-                        the customer form -- it decides what the Due List prints.
-                        It sits here all the same: what it prints is the customer's
-                        own address and mobile, so it is looked for with the rest
-                        of the customer's particulars rather than among the
-                        operational switches. */}
-                      <FormToggleField
-                        label="Report Due List with Address?"
-                        description="Prints each party's address and mobile beside the name on the Due List, so the sheet can be worked from in the field."
-                        checked={Boolean(formData.due_list_with_address)}
-                        onChange={(checked) =>
-                          handleToggleFieldChange('due_list_with_address', checked)
-                        }
-                      />
+                      {/* Unlike the switches above, these two do not add a field to
+                        the customer form -- they decide what the Due List prints.
+                        They sit here all the same: what they print is the
+                        customer's own address, mobile and area, so they are looked
+                        for with the rest of the customer's particulars rather than
+                        among the operational switches. Boxed together because
+                        both answer one question: what the Due List shows. */}
+                      <div className="rounded border border-[rgb(var(--c-border))] p-2 md:col-span-2">
+                        <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                          Due List
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                          <FormToggleField
+                            label="Report Due List with Address?"
+                            description="Prints each party's address and mobile beside the name on the Due List, so the sheet can be worked from in the field."
+                            checked={Boolean(formData.due_list_with_address)}
+                            onChange={(checked) =>
+                              handleToggleFieldChange('due_list_with_address', checked)
+                            }
+                          />
+                          <FormToggleField
+                            label="Area Show in Due List?"
+                            description="Shows the Area Code column on the Due List, on screen and on paper."
+                            checked={Boolean(formData.due_list_show_area)}
+                            onChange={(checked) =>
+                              handleToggleFieldChange('due_list_show_area', checked)
+                            }
+                          />
+                        </div>
+                      </div>
 
                       {/* Not a switch, so it says what it does by showing it: the
                         line underneath is the pattern applied to a real number,
@@ -1944,6 +3089,12 @@ const AddBranch = () => {
                         onChange={(checked) => handleToggleFieldChange('need_code', checked)}
                       />
                       <FormToggleField
+                        label="Editable Measurement on Product List?"
+                        description="Product List draws Measurement, Measurement Unit, Package Size and Package Type as columns, each saving as soon as its box is left. Off, the list does not show them."
+                        checked={Boolean(formData.product_list_inline_edit)}
+                        onChange={(checked) => handleToggleFieldChange('product_list_inline_edit', checked)}
+                      />
+                      <FormToggleField
                         label="Stock: Brand->Group->Category->Item"
                         description="Groups the stock report by brand, then category, then item, instead of listing items straight."
                         checked={Boolean(formData.stock_report_type)}
@@ -1963,57 +3114,40 @@ const AddBranch = () => {
                           handleToggleFieldChange('share_product_with_other_branch', checked)
                         }
                       />
-                      <FormToggleField
-                        label="Product Tracking?"
-                        description="Cash Received and Payment ask which product the money was for, and the Product Statement reports on it. Off, those forms stay exactly as they were."
-                        checked={Boolean(formData.product_tracking)}
-                        onChange={(checked) => handleToggleFieldChange('product_tracking', checked)}
-                      />
-                      <FormToggleField
-                        label="Company Scheme?"
-                        description="Invoice -> Sales opens the Company Scheme sale form on an electronics branch: the brand pays the balance later, and what it still owes is tracked IMEI by IMEI."
-                        checked={Boolean(formData.company_scheme)}
-                        onChange={(checked) => handleToggleFieldChange('company_scheme', checked)}
-                      />
+                      {/* Only user 1 -- the account owner -- may turn this on.
+                          The API drops both keys for anyone else, so hiding
+                          the switch and posting it by hand changes nothing. */}
+                      {settings?.data?.user?.id === 1 && (
+                        <>
+                          <FormToggleField
+                            label="Delete With Opening Invoice?"
+                            description="Product List's second delete button removes a product together with the one old opening invoice that brought it in. Off, only the plain delete is shown. Only user 1 can change this."
+                            checked={Boolean(formData.delete_with_opening_invoice)}
+                            onChange={(checked) =>
+                              handleToggleFieldChange('delete_with_opening_invoice', checked)
+                            }
+                          />
+                          {formData.delete_with_opening_invoice && (
+                            <div>
+                              <InputDatePicker
+                                id="delete_with_opening_invoice_date"
+                                name="delete_with_opening_invoice_date"
+                                label="Opening Invoice Cutoff Date"
+                                className="w-full text-sm"
+                                selectedDate={parseIsoDate(formData.delete_with_opening_invoice_date)}
+                                setSelectedDate={handleOpeningInvoiceDateChange}
+                                setCurrentDate={handleOpeningInvoiceDateChange}
+                              />
+                              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                Only an invoice dated <strong>before</strong> this day
+                                can be deleted with its product. Set it before
+                                switching the button on.
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
-                    {formData.company_scheme && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                        <div>
-                          <InputElement
-                            id="company_scheme_due_days"
-                            value={formData.company_scheme_due_days ?? ''}
-                            name="company_scheme_due_days"
-                            type="number"
-                            min={0}
-                            step="1"
-                            placeholder={'Enter Days'}
-                            label={'Scheme Due Days'}
-                            className={''}
-                            onChange={handleOnNumberChange}
-                          />
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            Days after the sale the brand is due to pay. The scheme sale
-                            form offers this as its due date; it can still be changed there.
-                          </p>
-                        </div>
-                        <div>
-                          <DropdownCommon
-                            id="company_scheme_due_weekday"
-                            name={'company_scheme_due_weekday'}
-                            label="Scheme Due Weekday"
-                            onChange={handleOnSelectChange}
-                            value={formData?.company_scheme_due_weekday ?? ''}
-                            className="bg-transparent"
-                            data={schemeDueWeekdays}
-                          />
-                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                            When the brand pays on a fixed day of the week, the due date
-                            becomes the first such day after the sale, and the days above
-                            are not used.
-                          </p>
-                        </div>
-                      </div>
-                    )}
                   </>
                 )}
 
@@ -2169,6 +3303,31 @@ const AddBranch = () => {
 
                 {currentStep === stepIndex('Real Estate Setup') && (
                   <>
+                    {/* ---------- Accounting ---------- */}
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      {t('branch.reAccountingHeading')}
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      {/* Only new sales follow it; a past sale keeps its head. */}
+                      <FormToggleField
+                        label={t('branch.reSaleToAdvanceLabel')}
+                        description={t('branch.reSaleToAdvanceHint')}
+                        checked={Boolean(formData.re_sale_to_advance)}
+                        onChange={(checked) =>
+                          handleToggleFieldChange('re_sale_to_advance', checked)
+                        }
+                      />
+                      {/* Takes effect as a project voucher is next saved. */}
+                      <FormToggleField
+                        label={t('branch.reCostToWipLabel')}
+                        description={t('branch.reCostToWipHint')}
+                        checked={Boolean(formData.re_cost_to_wip)}
+                        onChange={(checked) =>
+                          handleToggleFieldChange('re_cost_to_wip', checked)
+                        }
+                      />
+                    </div>
+
                     {/* ---------- Allotment Letter ---------- */}
                     <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       Allotment Letter
@@ -2386,6 +3545,205 @@ const AddBranch = () => {
                     </div>
 
                     <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      VAT Setup
+                    </h4>
+
+                    {/* ⚠️ WHAT A RATE MEANS, NOT WHAT A TAX IS. Properties differ
+                      on this, not by law but by how they advertise: one prints a
+                      room at 3,000 plus tax, another prints 3,000 and means it.
+                      Both keep the same books -- rent, service charge and VAT are
+                      separated either way -- so this is one setting, not two
+                      systems.
+
+                      ⚠️ IT DOES NOT CONVERT ANYTHING. The rates on Room Types and
+                      Charges are numbers, and this only changes how a number is
+                      read: switching to including re-reads a 3,000 room as the
+                      whole price, not as the rent. A property whose intention is
+                      to keep collecting the same money has to raise its rate card
+                      first, which is why the warning under the cards says so. */}
+                    <div className="mb-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {HOTEL_VAT_MODES.map((mode) => {
+                        const chosen = hotelVatMode === mode.id;
+                        const tone: HotelRadioTone = mode.id === 'inclusive' ? 'violet' : 'blue';
+
+                        return (
+                          <label
+                            key={mode.id}
+                            className={hotelRadioCard(chosen, tone)}
+                          >
+                            {/* The name IS the meta key, so the same handler that
+                                serves every other field writes it -- and what is
+                                saved is the id, never the label, which is free to
+                                be reworded later. */}
+                            <input
+                              type="radio"
+                              name="hotel_vat_mode"
+                              value={mode.id}
+                              checked={chosen}
+                              onChange={handleOnChange}
+                              className="peer sr-only"
+                            />
+                            <HotelRadioMark chosen={chosen} tone={tone} />
+                            <span className="min-w-0 text-sm">
+                              <strong className={hotelRadioTitle(tone)}>{mode.label}</strong>
+                              <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
+                                {mode.blurb}
+                              </span>
+
+                              {/* The two cards worked side by side, at the same
+                                  quoted rate. The money is what settles the
+                                  question -- no one has to take the sentence on
+                                  trust. */}
+                              <span className="mt-1.5 block border-t border-[rgb(var(--c-border))] pt-1.5 text-xs">
+                                {mode.lines.map(([what, howMuch]) => (
+                                  <span key={what} className="flex justify-between gap-2">
+                                    <span className="text-gray-500 dark:text-gray-400">{what}</span>
+                                    <span className="tabular-nums text-black dark:text-white">
+                                      {howMuch}
+                                    </span>
+                                  </span>
+                                ))}
+                                <span className="mt-1 flex justify-between gap-2 border-t border-[rgb(var(--c-border))] pt-1">
+                                  <span className="font-medium text-gray-500 dark:text-gray-400">
+                                    {mode.total[0]}
+                                  </span>
+                                  <strong className="tabular-nums text-black dark:text-white">
+                                    {mode.total[1]}
+                                  </strong>
+                                </span>
+                              </span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <p className="mb-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                      Worked at a 3,000 room, the 5% service charge and 15% VAT. The rates themselves
+                      are set on <strong>Hotel Setup &rarr; Service Charge</strong> and on each{' '}
+                      <strong>Room Type</strong> and <strong>Charge</strong>.
+                    </p>
+
+                    {/* ⚠️ THE WARNING THAT MATTERS. Switching to including does not
+                        raise the rate card to compensate, so a property that had
+                        been taking 3,622.50 for a 3,000 room starts taking 3,000
+                        the moment this is saved -- VAT and service charge still
+                        due, but out of the same money. That is 17% off the
+                        takings, and it must not be something somebody finds out
+                        from the month's report. */}
+                    <p className="mb-2 rounded-xs border border-amber-300 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-500/50 dark:bg-amber-500/10 dark:text-amber-200">
+                      <strong>Nothing already on file is converted.</strong> Bills already made keep
+                      the figures they were made at, and the rates already typed on Room Types and
+                      Charges are not changed. Switching to <strong>VAT Including</strong> re-reads
+                      those rates as whole prices from that day on — so a property that means to go
+                      on collecting the same money must raise its rate card first.
+                    </p>
+
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Due Setup
+                    </h4>
+
+                    {/* Same trick as VAT Setup: the radio's name IS the meta key and
+                        what is saved is the id, never the label. */}
+                    <div className="mb-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {[
+                        {
+                          id: 'customer',
+                          tone: 'amber' as HotelRadioTone,
+                          label: 'Customer-wise due',
+                          blurb: 'A balance at check-out must be taken or billed to a party. The default.',
+                        },
+                        {
+                          id: 'bill',
+                          tone: 'teal' as HotelRadioTone,
+                          label: 'Bill-wise due',
+                          blurb:
+                            'With the Check-out With Due permission, a guest may leave owing. The balance stays on the booking and is collected, billed to a party or written off later.',
+                        },
+                      ].map((mode) => (
+                        <label
+                          key={mode.id}
+                          className={hotelRadioCard(hotelDueMode === mode.id, mode.tone)}
+                        >
+                          <input
+                            type="radio"
+                            name="hotel_due_mode"
+                            value={mode.id}
+                            checked={hotelDueMode === mode.id}
+                            onChange={handleOnChange}
+                            className="peer sr-only"
+                          />
+                          <HotelRadioMark chosen={hotelDueMode === mode.id} tone={mode.tone} />
+                          <span className="min-w-0 text-sm">
+                            <strong className={hotelRadioTitle(mode.tone)}>{mode.label}</strong>
+                            <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              {mode.blurb}
+                            </span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                      Income Setup
+                    </h4>
+
+                    <div className="mb-2 grid grid-cols-1 gap-2 md:grid-cols-2">
+                      {[
+                        {
+                          id: 'bill',
+                          tone: 'indigo' as HotelRadioTone,
+                          label: 'Income at Bill',
+                          blurb:
+                            'Income and VAT post when the bill is made. Advance and settlement money both go to the advance head. The default.',
+                          disabled: false,
+                        },
+                        {
+                          id: 'settlement',
+                          tone: 'emerald' as HotelRadioTone,
+                          label: 'Income at Settlement',
+                          blurb:
+                            'The bill posts with the settlement, so the money goes to income and VAT. A balance left at check-out goes to Guest Receivable.',
+                          disabled: !canIncomeAtSettlement,
+                        },
+                      ].map((mode) => (
+                        <label
+                          key={mode.id}
+                          className={hotelRadioCard(hotelIncomeMode === mode.id, mode.tone, mode.disabled)}
+                        >
+                          <input
+                            type="radio"
+                            name="hotel_income_mode"
+                            value={mode.id}
+                            checked={hotelIncomeMode === mode.id}
+                            disabled={mode.disabled}
+                            onChange={handleOnChange}
+                            className="peer sr-only"
+                          />
+                          <HotelRadioMark chosen={hotelIncomeMode === mode.id} tone={mode.tone} />
+                          <span className="min-w-0 text-sm">
+                            <strong className={hotelRadioTitle(mode.tone)}>{mode.label}</strong>
+                            <span className="mt-0.5 block text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              {mode.blurb}
+                            </span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    {!canIncomeAtSettlement && (
+                      <p className="mb-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                        Income at Settlement needs a Guest Receivable head, which this company does
+                        not have yet.
+                      </p>
+                    )}
+
+                    <p className="mb-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                      Changing this affects new bills only. Money already in Guest Receivable is
+                      collected from that head.
+                    </p>
+
+                    <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       What the guest signs
                     </h4>
 
@@ -2411,7 +3769,7 @@ const AddBranch = () => {
                           setFormData((prev) => ({ ...prev, hotel_registration_terms: e.target.value }))
                         }
                         placeholder={'Check-out by 12 noon. Visitors are not allowed in rooms after 10 pm. ...'}
-                        className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
+                        className={`${FIELD_TEXTAREA} block w-full p-2 text-sm`}
                       />
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Printed under every guest's registration card, above the two signature lines.
@@ -2425,6 +3783,186 @@ const AddBranch = () => {
                   </>
                 )}
 
+                {/* Kept mounted (hidden off its step) so what was chosen there is
+                    still in hand when Update saves it from another step. */}
+                {canManageLanguage && formData?.id ? (
+                  <div className={currentStep === stepIndex('Language Settings') ? '' : 'hidden'}>
+                    <LanguageSettings
+                      branchId={Number(formData.id)}
+                      registerSave={(save) => {
+                        languageSave.current = save;
+                      }}
+                    />
+                  </div>
+                ) : (
+                  currentStep === stepIndex('Language Settings') && (
+                    <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                      Save the branch first. The language defaults are kept per branch, so there is nothing to set
+                      until this one exists.
+                    </p>
+                  )
+                )}
+
+                {currentStep === faceAttendanceStep && (
+                  <>
+                    {!formData?.id ? (
+                      <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                        Save the branch first. The terminal options are kept per branch, so there is nothing to set
+                        until this one exists.
+                      </p>
+                    ) : attendanceDeviceLoading ? (
+                      <Loader />
+                    ) : (
+                      <>
+                        <p className="mb-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                          These apply to this branch’s face terminals — the ones registered under
+                          HRM → Attendance → Attendance Devices. A branch left unset follows the company, and a
+                          company left unset approves nothing automatically and keeps every punch.
+                        </p>
+
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                          <div className="rounded border border-[rgb(var(--c-border))] p-3">
+                            <DropdownCommon
+                              id="device_auto_approve"
+                              name="device_auto_approve"
+                              label="Auto-approve terminal punches"
+                              value={attendanceDevice.auto_approve ? '1' : '0'}
+                              data={[
+                                { id: '1', name: 'Yes — approve as they land' },
+                                { id: '0', name: 'No — wait for an admin' },
+                              ]}
+                              onChange={(event: any) =>
+                                setAttendanceDevice((prev: any) => ({
+                                  ...prev,
+                                  auto_approve: event.target.value === '1',
+                                }))
+                              }
+                              className="font-medium"
+                            />
+                            <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              On: a punch is approved the moment the terminal sends it, carrying its real status
+                              (present / late / half day). Off: every device row waits in the Attendance Register for an
+                              admin, as it always has.
+                            </p>
+                          </div>
+
+                          <div className="rounded border border-[rgb(var(--c-border))] p-3">
+                            <InputElement
+                              id="device_retention_days"
+                              name="device_retention_days"
+                              label="Keep raw punches for (days)"
+                              type="number"
+                              value={String(attendanceDevice.retention_days ?? 0)}
+                              onChange={(event: any) =>
+                                setAttendanceDevice((prev: any) => ({
+                                  ...prev,
+                                  retention_days: event.target.value,
+                                }))
+                              }
+                              className="w-full md:w-40"
+                            />
+                            <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              0 keeps every punch forever. A number deletes older <b>raw punches</b> in a nightly job —
+                              the attendance rows built from them are never touched. The punch log is the evidence
+                              behind a day’s pay, so set this only when the branch has decided how long it is worth
+                              keeping.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3">
+                          <ButtonLoading
+                            type="button"
+                            onClick={saveAttendanceDeviceSettings}
+                            buttonLoading={attendanceDeviceSaving}
+                            disabled={attendanceDeviceSaving}
+                            label="Save Terminal Settings"
+                            icon={<FiSave />}
+                            className="px-5"
+                          />
+                        </div>
+
+                        <p className="mt-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                          ⚠️ Enrollment stays on the terminal: no face template or photo reaches this server. The same
+                          employee can be put on several terminals by copying the mapping in Attendance Devices —
+                          the face is still enrolled on each device itself.
+                        </p>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {currentStep === stepIndex('Modules') && (
+                  <>
+                    {/* Each switch opens one sidebar group. Off, the group
+                      leaves the menu and its screens say the module is off
+                      (branchModules.ts) -- on top of the role, not instead. */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                      {([
+                        ['invoice_module', 'Invoice'],
+                        ['import_module', 'Import'],
+                        ['manufactur_control', 'Manufacturing'],
+                        ['branch_transfer_module', 'Branch Transfer'],
+                        ['labour_module', 'Labour Items'],
+                        ['hrm_module', 'HRM'],
+                        ['product_tracking', 'Product Tracking'],
+                        ['company_scheme', 'Company Scheme'],
+                        ['requisition_module', 'Requisition'],
+                        ['asset_module', 'Assets'],
+                        ['help_module', 'Help'],
+                        ['old_software_module', 'Old Software'],
+                        ['reseller_dashboard_module', 'Reseller Dashboard'],
+                      ] as [keyof branchItem, string][]).map(([key, name]) => (
+                        <FormToggleField
+                          key={key}
+                          label={t('branchModules.toggle', { name: t(`branchModules.names.${name}`, name) })}
+                          description={t(`branchModules.hints.${name}`)}
+                          checked={Boolean(formData[key])}
+                          onChange={(checked) => handleToggleFieldChange(key, checked)}
+                        />
+                      ))}
+                    </div>
+                    {formData.company_scheme && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                        <div>
+                          <InputElement
+                            id="company_scheme_due_days"
+                            value={formData.company_scheme_due_days ?? ''}
+                            name="company_scheme_due_days"
+                            type="number"
+                            min={0}
+                            step="1"
+                            placeholder={'Enter Days'}
+                            label={'Scheme Due Days'}
+                            className={''}
+                            onChange={handleOnNumberChange}
+                          />
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            Days after the sale the brand is due to pay. The scheme sale
+                            form offers this as its due date; it can still be changed there.
+                          </p>
+                        </div>
+                        <div>
+                          <DropdownCommon
+                            id="company_scheme_due_weekday"
+                            name={'company_scheme_due_weekday'}
+                            label="Scheme Due Weekday"
+                            onChange={handleOnSelectChange}
+                            value={formData?.company_scheme_due_weekday ?? ''}
+                            className="bg-transparent"
+                            data={schemeDueWeekdays}
+                          />
+                          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                            When the brand pays on a fixed day of the week, the due date
+                            becomes the first such day after the sale, and the days above
+                            are not used.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
                 {currentStep === stepIndex('Feature Controls') && (
                   <>
                     {/* One grid for the operational switches, not one per theme.
@@ -2433,12 +3971,6 @@ const AddBranch = () => {
                       divide by three. SMS is the one exception below: it is
                       ruled off because it answers a different question. */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
-                      <FormToggleField
-                        label="Control Manufacture?"
-                        description="Opens the production side, so an item can be built from other items instead of only bought and sold."
-                        checked={Boolean(formData.manufactur_control)}
-                        onChange={(checked) => handleToggleFieldChange('manufactur_control', checked)}
-                      />
                       <FormToggleField
                         label="Multiple Warehouse?"
                         description="Vouchers say which warehouse stock moved in or out of. Off, everything sits in one."
@@ -2450,6 +3982,12 @@ const AddBranch = () => {
                         description="The branch is still entering its opening figures, so products and parties can take an opening balance. Switch off once the books are settled."
                         checked={Boolean(formData.is_opening)}
                         onChange={(checked) => handleToggleFieldChange('is_opening', checked)}
+                      />
+                      <FormToggleField
+                        label={t('uiLabel.Day Close reminder')}
+                        description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
+                        checked={Boolean(formData.day_close_reminder)}
+                        onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
                       />
 
                       {/* Sits in a grid cell of its own, so it lines up with the
@@ -2563,6 +4101,100 @@ const AddBranch = () => {
 
                     </div>
 
+                    {/* Date Format, ruled off on its own: it changes how every
+                      date in the branch reads, not what the branch does. Each
+                      choice carries today's date so the owner sees the result. */}
+                    <div className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4">
+                      <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                        {t('branch.dateFormatHeading')}
+                      </h4>
+                      <p className="mt-0.5 mb-2 text-xs leading-snug text-gray-500">
+                        {t('branch.dateFormatIntro')}
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <DropdownCommon
+                          id="date_format"
+                          name="date_format"
+                          label={t('branch.dateFormatLabel')}
+                          description={t('branch.dateFormatHint')}
+                          onChange={handleOnSelectChange}
+                          value={formData.date_format || DEFAULT_DATE_FORMAT}
+                          className="bg-transparent"
+                          data={(Object.keys(DATE_FORMATS) as Array<keyof typeof DATE_FORMATS>).map((format) => ({
+                            id: format,
+                            name: `${format} — ${formatDateAs(new Date(), format)}${
+                              format === DEFAULT_DATE_FORMAT ? ` (${t('branch.dateFormatDefault')})` : ''
+                            }`,
+                          }))}
+                        />
+                        {/* Moved here from Invoice Setup (owner, 2 Dec 2026): it
+                          decides how every amount reads, beside how every date
+                          reads. Same field, same save. */}
+                        <InputElement
+                          id="decimal_places"
+                          value={formData.decimal_places || 0}
+                          name="decimal_places"
+                          placeholder={'Enter Decimal Places'}
+                          label={'Decimal Places'}
+                          description="How many digits after the point every amount is shown with. 0 rounds to whole Taka."
+                          className={''}
+                          onChange={handleOnChange}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Payroll, ruled off on its own: it decides how this branch's
+                      salaries are priced, a different question from the
+                      operational switches above, and it saves the moment it is
+                      switched rather than with the branch. */}
+                    {formData?.id ? (
+                      <div className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4">
+                        <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                          {t('branch.payrollHeading')}
+                        </h4>
+                        <p className="mt-0.5 mb-2 text-xs leading-snug text-gray-500">
+                          {t('branch.payrollIntro')}
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                          {canManageSalaryEngine ? (
+                            <FormToggleField
+                              label={t('branch.salaryEngineLabel')}
+                              description={t('branch.salaryEngineHint')}
+                              checked={salaryEngineOn}
+                              disabled={salaryEngineSaving}
+                              onChange={(checked) => handleSalaryEngineChange(checked)}
+                            />
+                          ) : null}
+                          <FormToggleField
+                            label={t('branch.wageSplitLabel')}
+                            description={t('branch.wageSplitHint')}
+                            checked={Boolean((formData as any).wage_split_enabled)}
+                            onChange={(checked) => handleToggleFieldChange('wage_split_enabled' as any, checked)}
+                          />
+                          <FormToggleField
+                            label={t('branch.overtimeWithSalaryLabel')}
+                            description={t('branch.overtimeWithSalaryHint')}
+                            checked={Boolean((formData as any).overtime_with_salary)}
+                            onChange={(checked) => handleToggleFieldChange('overtime_with_salary' as any, checked)}
+                          />
+                        </div>
+                        {(formData as any).wage_split_enabled ? (
+                          <div className="mt-2 grid grid-cols-1 md:grid-cols-5 gap-2">
+                            <InputElement id="wage_split_food" name="wage_split_food" label={t('branch.wageSplitFood')} type="number" value={(formData as any).wage_split_food || ''} onChange={handleOnChange} />
+                            <InputElement id="wage_split_medical" name="wage_split_medical" label={t('branch.wageSplitMedical')} type="number" value={(formData as any).wage_split_medical || ''} onChange={handleOnChange} />
+                            <InputElement id="wage_split_transport" name="wage_split_transport" label={t('branch.wageSplitTransport')} type="number" value={(formData as any).wage_split_transport || ''} onChange={handleOnChange} />
+                            <InputElement id="wage_split_divisor" name="wage_split_divisor" label={t('branch.wageSplitDivisor')} type="number" step="0.01" value={(formData as any).wage_split_divisor || ''} description={t('branch.wageSplitDivisorHint')} onChange={handleOnChange} />
+                            <InputElement id="wage_split_house_rent_percent" name="wage_split_house_rent_percent" label={t('branch.wageSplitHouseRent')} type="number" value={(formData as any).wage_split_house_rent_percent || ''} onChange={handleOnChange} />
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {/* Employee ID cards: wording and the authority's signature,
+                      per branch, saved by their own button. Edit only (needs the
+                      branch id) and only where HRM is on. */}
+                    {formData?.id && isModuleOn(formData, 'hrm') ? <EmployeeIdCardSettings branchId={formData.id} /> : null}
+
                     {/* SMS used to flow on inside the grid above so no toggle sat
                       alone on a half-empty row. It reads better ruled off: these
                       decide what leaves the branch as a text message, which is a
@@ -2618,6 +4250,12 @@ const AddBranch = () => {
                               description="Texts the supplier when a purchase is posted against them."
                               checked={Boolean(formData.purchase_sms)}
                               onChange={(checked) => handleToggleFieldChange('purchase_sms', checked)}
+                            />
+                            <FormToggleField
+                              label="Hotel Booking SMS"
+                              description="Texts the booker the booking-confirmed message the moment a hotel booking is saved."
+                              checked={Boolean(formData.booking_sms)}
+                              onChange={(checked) => handleToggleFieldChange('booking_sms', checked)}
                             />
                           </>
                         )}
@@ -2689,6 +4327,38 @@ const AddBranch = () => {
                       </div>
                     </div>
 
+                    <div className="grid grid-cols-1 gap-2 mb-2 md:grid-cols-3">
+                      <div>
+                        <FormToggleField
+                          label={t('saasSetup.selfSignup')}
+                          checked={Boolean(formData.self_signup_enabled)}
+                          onChange={(checked) =>
+                            handleToggleFieldChange('self_signup_enabled', checked)
+                          }
+                          className=""
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.selfSignupHint')}
+                        </p>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <InputElement
+                          id="google_client_id"
+                          value={formData.google_client_id ?? ''}
+                          name="google_client_id"
+                          type="text"
+                          placeholder={'1234567890-abc.apps.googleusercontent.com'}
+                          label={t('saasSetup.googleClientId')}
+                          className={''}
+                          onChange={handleOnChange}
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.googleClientIdHint')}
+                        </p>
+                      </div>
+                    </div>
+
                   </>
                 )}
               </div>
@@ -2701,11 +4371,12 @@ const AddBranch = () => {
                       Step {currentStep + 1} of {steps.length}
                     </span>
                     <ButtonLoading
-                      onClick={() => navigate('/branch/branch-list')}
+                      // One step back; from the first step there is nowhere back but the list (owner, 4 Dec 2026).
+                      onClick={() => (currentStep === 0 ? navigate('/branch/branch-list') : goToPreviousStep())}
                       buttonLoading={false}
                       label="Back"
                       className="whitespace-nowrap text-center mr-0"
-                      icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+                      icon={<FiArrowLeft className="text-lg mr-2" />}
                     />
                     <ButtonLoading
                       onClick={() => {

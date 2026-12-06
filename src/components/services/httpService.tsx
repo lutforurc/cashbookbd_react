@@ -3,6 +3,8 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { API_BASE_URL, API_LOGIN_URL, API_CSRF_COOKIES } from './apiRoutes';
 import { getDeviceId } from './deviceId';
+import { getCurrentLanguage } from '../../i18n/currentLanguage';
+import { NEGATIVE_VALUE_MESSAGE, findNegativePath } from '../utils/utils-functions/nonNegative';
 
 const AUTH_TOKEN_COOKIE = '_trio_lead_token';
 
@@ -21,9 +23,45 @@ httpService.interceptors.request.use(function (config) {
     config.withCredentials = true;
     // Identifies this browser as one device slot against the plan's limit.
     config.headers['X-Device-Id'] = getDeviceId();
+    // The locale the server should answer in. Read from the module-level store
+    // rather than from i18next, so this interceptor never depends on the
+    // translation bundle having loaded.
+    config.headers['Accept-Language'] = getCurrentLanguage();
     if (token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
+
+    /*
+     * ⚠️ THE SECOND HALF OF THE NO-NEGATIVE RULE, and the half a field cannot
+     * give: a form that never renders through InputElement -- a hand-built
+     * table row, a modal, a payload assembled in a reducer -- would otherwise
+     * slip past the inline error and reach the server. Nothing carrying a
+     * negative number leaves the browser.
+     *
+     * The server refuses the same thing independently
+     * (App\Http\Middleware\RejectNegativeNumbers); this is here so the clerk
+     * hears about it at once instead of after a round trip. A caller with a
+     * genuinely signed body may opt out with `allowNegativeValues` on the
+     * request config. Cancelled, not failed, so the network-error toast stays
+     * quiet -- see the response interceptor below.
+     */
+    const method = (config.method || 'get').toLowerCase();
+    const carriesBody = method === 'post' || method === 'put' || method === 'patch';
+
+    if (carriesBody && !(config as any).allowNegativeValues) {
+        const negativeField = findNegativePath(config.data);
+
+        if (negativeField) {
+            const refusal = new axios.CanceledError(NEGATIVE_VALUE_MESSAGE);
+            (refusal as any).toastReported = true;
+            (refusal as any).negativeField = negativeField;
+
+            toast.error(NEGATIVE_VALUE_MESSAGE, { toastId: 'negative-value' });
+
+            return Promise.reject(refusal);
+        }
+    }
+
     return config;
 });
 
@@ -46,6 +84,9 @@ let sessionExpiredHandled = false;
 // once, and every one of them comes back 403 — without this the user gets
 // twelve toasts and twelve navigations.
 let subscriptionBlockHandled = false;
+
+// And for an account with no company yet (see 10040 below).
+let businessRequiredHandled = false;
 
 // Marks an error the interceptor has already put on screen, so a caller with a
 // catch of its own can stay quiet instead of repeating the same words.
@@ -124,6 +165,20 @@ httpService.interceptors.response.use(
                 setTimeout(() => {
                     window.location.href = '/no-access?reason=subscription';
                 }, 600);
+            }
+            return Promise.reject(markReported(error));
+        }
+
+        // 10040: EnsureBusiness refusing an account that has no company yet.
+        // DefaultLayout normally sends such a user to the onboarding form
+        // before any call is made; this catches the calls that slip out first
+        // (the ones the sign-in screen fires as it leaves). No toast: nothing
+        // went wrong, the user simply has a form to fill in.
+        if (status === 409 && error.response?.data?.error?.code === 10040) {
+            const onOnboarding = typeof window !== 'undefined' && window.location.pathname === '/onboarding/business';
+            if (!businessRequiredHandled && !onOnboarding) {
+                businessRequiredHandled = true;
+                window.location.href = '/onboarding/business';
             }
             return Promise.reject(markReported(error));
         }

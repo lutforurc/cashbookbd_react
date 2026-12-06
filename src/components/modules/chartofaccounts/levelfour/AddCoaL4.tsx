@@ -3,7 +3,9 @@ import { FiArrowLeft, FiCheckSquare } from 'react-icons/fi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import InputElement from '../../../utils/fields/InputElement';
+import BilingualInput from '../../../utils/fields/BilingualInput';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import httpService from '../../../services/httpService';
 import {
@@ -21,6 +23,7 @@ import Loader from '../../../../common/Loader';
 type SelectOption = {
   value: string | number;
   label: string;
+  name_local?: string;
 };
 
 const fieldLabelClass = 'mb-2 text-[12px] font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]';
@@ -34,12 +37,16 @@ const AddCoaL4 = () => {
   const [isEditLoading, setIsEditLoading] = useState(false);
   const coal4 = useSelector((state: any) => state.coal4);
   const [reportToOptions, setReportToOptions] = useState<{ id: string | number; name: string }[]>([]);
+  const { localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
   const [formData, setFormData] = useState({
     coal3_id: '',
     coal3_label: '',
+    coal3_label_local: '',
     reporting_to: DEFAULT_REPORTING_TO_ID,
     reporting_to_label: '',
     name: '',
+    name_local: '',
   });
 
   useEffect(() => {
@@ -89,11 +96,13 @@ const AddCoaL4 = () => {
         setFormData({
           coal3_id: data?.acc_coa_level3_id ? String(data.acc_coa_level3_id) : '',
           coal3_label: data?.coa3s?.name || data?.l3_name || '',
+          coal3_label_local: data?.coa3s?.name_local || data?.l3_name_local || '',
           reporting_to: data?.acc_reporting_to_id
             ? String(data.acc_reporting_to_id)
             : DEFAULT_REPORTING_TO_ID,
           reporting_to_label: data?.reporting_to?.name || '',
           name: data?.name || '',
+          name_local: data?.name_local || '',
         });
       } catch (error: any) {
         toast.error(error?.response?.data?.message || error?.message || 'Unable to load COA L4.');
@@ -133,12 +142,17 @@ const AddCoaL4 = () => {
   }, [coal4?.data?.reporttos, formData.reporting_to, reportToOptions]);
 
   const handleSelect =
-    (field: 'coal3_id' | 'reporting_to', labelField: 'coal3_label' | 'reporting_to_label') =>
+    (
+      field: 'coal3_id' | 'reporting_to',
+      labelField: 'coal3_label' | 'reporting_to_label',
+      localLabelField?: 'coal3_label_local',
+    ) =>
       (option: SelectOption | null) => {
         setFormData((prev) => ({
           ...prev,
           [field]: option?.value ? String(option.value) : '',
           [labelField]: option?.label ?? '',
+          ...(localLabelField ? { [localLabelField]: option?.name_local ?? '' } : {}),
         }));
       };
 
@@ -156,7 +170,7 @@ const AddCoaL4 = () => {
     }));
   };
 
-  const handleInputChange = (field: 'name') => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (field: 'name' | 'name_local') => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
       ...prev,
       [field]: e.target.value,
@@ -167,7 +181,7 @@ const AddCoaL4 = () => {
     e.preventDefault();
 
     if (!formData.coal3_id) {
-      toast.error('Chart of Accounts (Level-3) is required.');
+      toast.error('Group Head is required.');
       return;
     }
 
@@ -177,7 +191,12 @@ const AddCoaL4 = () => {
     }
 
     if (!formData.name.trim()) {
-      toast.error('Chart of Accounts (Level-4) is required.');
+      toast.error('Accounts Head is required.');
+      return;
+    }
+    // "Enable Bangla" on: the Bangla name is required too.
+    if (localCode && !formData.name_local.trim()) {
+      toast.error(t('data.localRequired', { field: 'Accounts Head Name', language: localName }));
       return;
     }
 
@@ -189,6 +208,7 @@ const AddCoaL4 = () => {
       reporting_to: formData.reporting_to || null,  
       code: normalizedCode,
       name: formData.name.trim(),
+      name_local: formData.name_local.trim() || null,
     };
 
     try {
@@ -215,11 +235,11 @@ const AddCoaL4 = () => {
 
   return (
     <div>
-      <HelmetTitle title={isEditMode ? 'Edit Chart of Accounts (L-4)' : 'New Chart of Accounts (L-4)'} />
+      <HelmetTitle title={isEditMode ? 'Edit Accounts Head' : 'New Accounts Head'} />
 
-      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] p-4 shadow-sm dark:bg-gray-800">
+      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <h1 className="mb-4 text-sm font-medium text-gray-700 dark:text-gray-100">
-          {isEditMode ? 'Edit Chart of Accounts (L-4)' : 'New Chart of Accounts (L-4)'}
+          {isEditMode ? 'Edit Accounts Head' : 'New Accounts Head'}
         </h1>
 
         {isEditLoading ? <Loader /> : null}
@@ -227,7 +247,8 @@ const AddCoaL4 = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={fieldLabelClass}>
-              Chart of Accounts (Level-3)<span className="text-red-500">*</span>
+              Accounts Group Head
+              <span className="text-red-500">*</span>
             </label>
             <ChartOfAccountsL3
               id="coal3_id"
@@ -236,10 +257,14 @@ const AddCoaL4 = () => {
               placeholder="Search for a Reference"
               value={
                 formData.coal3_id
-                  ? { value: formData.coal3_id, label: formData.coal3_label || formData.coal3_id }
+                  ? {
+                      value: formData.coal3_id,
+                      label: formData.coal3_label || formData.coal3_id,
+                      name_local: formData.coal3_label_local,
+                    }
                   : null
               }
-              onSelect={handleSelect('coal3_id', 'coal3_label')}
+              onSelect={handleSelect('coal3_id', 'coal3_label', 'coal3_label_local')}
               className="text-sm"
             />
           </div>
@@ -254,19 +279,20 @@ const AddCoaL4 = () => {
  data={reportToOptions.length > 0 ? reportToOptions : coal4?.data?.reporttos || []}
             />
           </div>
-          <div>
-            <label className={fieldLabelClass}>
-              Chart of Accounts (Level-4) <span className="text-red-500">*</span>
-            </label>
-            <InputElement
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleInputChange('name')}
-              placeholder="Chart of Accounts (Level-4)"
-              className={''}
-            />
-          </div>
+          <BilingualInput
+            name="name"
+            kind="name"
+            label={
+              <span className={fieldLabelClass}>
+                Accounts Head Name <span className="text-red-500">*</span>
+              </span>
+            }
+            value={formData.name}
+            localValue={formData.name_local}
+            onChange={handleInputChange('name')}
+            onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
+            placeholder="Accounts Head"
+          />
 
           <div className="flex items-center gap-1 pt-2">
             <ButtonLoading

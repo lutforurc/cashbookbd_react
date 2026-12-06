@@ -1,5 +1,6 @@
 import { Package } from '../../types/package';
 import { Button } from '../../pages/UiElements/CustomButtons';
+import { TABLE_HEAD } from '../../theme/surfaceStyles';
 
 const packageData: Package[] = [
   {
@@ -34,17 +35,17 @@ const TableThree = () => {
       <div className="max-w-full overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
-              <th className="min-w-[220px] py-4 px-4 font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] xl:pl-11">
+            <tr className={`${TABLE_HEAD} text-left`}>
+              <th className="min-w-[220px] py-4 px-4 font-medium text-[rgb(var(--c-text))] xl:pl-11">
                 Package
               </th>
-              <th className="min-w-[150px] py-4 px-4 font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <th className="min-w-[150px] py-4 px-4 font-medium text-[rgb(var(--c-text))]">
                 Invoice date
               </th>
-              <th className="min-w-[120px] py-4 px-4 font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <th className="min-w-[120px] py-4 px-4 font-medium text-[rgb(var(--c-text))]">
                 Status
               </th>
-              <th className="py-4 px-4 font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <th className="py-4 px-4 font-medium text-[rgb(var(--c-text))]">
                 Actions
               </th>
             </tr>
@@ -52,18 +53,18 @@ const TableThree = () => {
           <tbody>
             {packageData.map((packageItem, key) => (
               <tr key={key}>
-                <td className="border-b border-[rgb(var(--c-gray-100))] py-5 px-4 pl-9 dark:border-strokedark xl:pl-11">
-                  <h5 className="font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <td className="border-b border-[rgb(var(--c-border))] py-5 px-4 pl-9 xl:pl-11">
+                  <h5 className="font-medium text-[rgb(var(--c-text))]">
                     {packageItem.name}
                   </h5>
                   <p className="text-sm">${packageItem.price}</p>
                 </td>
-                <td className="border-b border-[rgb(var(--c-gray-100))] py-5 px-4 dark:border-strokedark">
-                  <p className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <td className="border-b border-[rgb(var(--c-border))] py-5 px-4">
+                  <p className="text-[rgb(var(--c-text))]">
                     {packageItem.invoiceDate}
                   </p>
                 </td>
-                <td className="border-b border-[rgb(var(--c-gray-100))] py-5 px-4 dark:border-strokedark">
+                <td className="border-b border-[rgb(var(--c-border))] py-5 px-4">
                   <p
                     className={`inline-flex rounded-full py-1 px-3 text-sm font-medium ${
                       packageItem.status === 'Paid'
@@ -76,7 +77,7 @@ const TableThree = () => {
                     {packageItem.status}
                   </p>
                 </td>
-                <td className="border-b border-[rgb(var(--c-gray-100))] py-5 px-4 dark:border-strokedark">
+                <td className="border-b border-[rgb(var(--c-border))] py-5 px-4">
                   <div className="flex items-center space-x-3.5">
                     <Button className="hover:text-primary">
                       <svg

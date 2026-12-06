@@ -103,10 +103,11 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                 </div>
               </div>
 
-              <table className="w-full table-fixed border-collapse" style={{ fontSize: fs }}>
+              {/* Auto layout: each column takes what its figures need, and Area the rest. */}
+              <table className="w-full border-collapse" style={{ fontSize: fs }}>
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={styles.centerHeader}>Sl. No.</th>
+                    <th style={{ ...styles.centerHeader, width: '1%' }}>#</th>
                     <th style={styles.leftHeader}>Area</th>
                     <th style={styles.centerHeader}>Pay Member</th>
                     <th style={styles.centerHeader}>GT Member</th>
@@ -146,7 +147,7 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                   )}
                 </tbody>
                 {isLastPage ? (
-                  <tfoot>
+                  <tbody>
                     <tr>
                       <td colSpan={2} style={styles.footerLabel}>Grand Total</td>
                       <td style={styles.centerFooter}>{grandTotal.connectedMember}</td>
@@ -158,11 +159,11 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                       <td style={styles.footerAmount}>{thousandSeparator(grandTotal.outstanding)}</td>
                       <td style={styles.centerFooter}>{grandTotal.overview}</td>
                     </tr>
-                  </tfoot>
+                  </tbody>
                 ) : null}
               </table>
 
-              <PrintFooter page={pageIndex + 1} total={pages.length} fontSize={fs} />
+              <PrintFooter fixed={pages.length === 1} page={pageIndex + 1} total={pages.length} fontSize={fs} />
               {pageIndex !== pages.length - 1 && <div className="page-break" />}
             </div>
           );
@@ -188,9 +189,9 @@ const styles: Record<string, React.CSSProperties> = {
   centerHeader: { ...baseHeader, textAlign: 'center' },
   leftHeader: { ...baseHeader, textAlign: 'left' },
   rightHeader: { ...baseHeader, textAlign: 'right' },
-  centerCell: { ...baseCell, textAlign: 'center' },
+  centerCell: { ...baseCell, textAlign: 'center', whiteSpace: 'nowrap' },
   leftCell: { ...baseCell, textAlign: 'left' },
-  rightCell: { ...baseCell, textAlign: 'right' },
+  rightCell: { ...baseCell, textAlign: 'right', whiteSpace: 'nowrap' },
   emptyCell: { ...baseCell, padding: 18, textAlign: 'center' },
   footerLabel: { ...baseCell, fontWeight: 700, textAlign: 'right' },
   footerAmount: { ...baseCell, fontWeight: 700, textAlign: 'right' },

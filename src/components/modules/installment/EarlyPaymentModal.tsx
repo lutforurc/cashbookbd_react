@@ -1,5 +1,7 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -35,10 +37,10 @@ const formatAmount = (value: number) => {
 
 const formatDisplayDate = (value: string) => {
   const parsed = dayjs(value, ['YYYY-MM-DD', 'DD/MM/YYYY', 'YYYY-MM-DD HH:mm:ss', 'DD/MM/YYYY HH:mm:ss'], true);
-  if (parsed.isValid()) return parsed.format('DD/MM/YYYY');
+  if (parsed.isValid()) return parsed.format(appDayjsFormat());
 
   const fallback = dayjs(value);
-  return fallback.isValid() ? fallback.format('DD/MM/YYYY') : value;
+  return fallback.isValid() ? fallback.format(appDayjsFormat()) : value;
 };
 
 const SummaryRow = ({
@@ -73,7 +75,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-      <div className="w-full max-w-xl rounded-lg border-2 border-gray-900 bg-white p-6 text-gray-900 shadow-md dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100">
+      <div className={`w-full max-w-xl rounded-lg border-2 border-gray-900 ${SURFACE} p-6 text-gray-900 shadow-md dark:border-gray-500 dark:text-gray-100`}>
         <h2 className="mb-1 text-lg font-bold">Early Payment</h2>
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
           This shows whether the early payment discount can be applied.
@@ -138,7 +140,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
               buttonLoading={applyLoading}
               disabled={applyLoading}
               className="mt-0 pt-[0.45rem] pb-[0.45rem] w-full"
-              icon={<FiCheckSquare className="ml-2" />}
+              icon={<FiCheckSquare className="" />}
             />
           ) : null}
           <ButtonLoading
@@ -146,7 +148,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
             label="Close"
             disabled={applyLoading}
             className="mt-0 pt-[0.45rem] pb-[0.45rem] w-full"
-            icon={<FiX className="ml-2" />}
+            icon={<FiX className="" />}
           />
         </div>
       </div>

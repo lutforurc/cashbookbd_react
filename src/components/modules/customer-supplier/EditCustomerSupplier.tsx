@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { useDispatch, useSelector } from "react-redux";
 import {
   FieldArray,
@@ -18,6 +19,8 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import HelmetTitle from "../../utils/others/HelmetTitle";
 import InputElement from "../../utils/fields/InputElement";
+import { useTranslation } from 'react-i18next';
+import BilingualInput from "../../utils/fields/BilingualInput";
 import DropdownCommon from "../../utils/utils-functions/DropdownCommon";
 import {
   ClientType,
@@ -27,6 +30,7 @@ import {
   TrueFalse,
 } from "../../utils/fields/DataConstant";
 import DdlDynamicMultiline from "../../utils/utils-functions/DdlDynamicMultiline";
+import { useLanguage } from "../../../i18n/useLanguage";
 import InputDatePicker from "../../utils/fields/DatePicker";
 import PhotoInput from "../../utils/fields/PhotoInput";
 import { getDdlArea } from "../area/areaSlice";
@@ -122,8 +126,10 @@ const EditCustomerSupplier = () => {
    * same switch for its own filter and column.
    */
   const needHandleByEmployee = String(branchSettings?.need_customer_handle_by_employee) === '1';
-  // The same switch the Add page and the customer list read.
+  // Same switch the Add page and the customer list read.
   const isOpeningEnabled = String(branchSettings?.is_opening) === '1';
+  const { localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
 
   /**
    * An opening balance is a one-time entry: the API posts a journal voucher
@@ -270,6 +276,13 @@ const EditCustomerSupplier = () => {
     () =>
       Yup.object().shape({
         name: Yup.string().required("Name is required"),
+        // "Enable Bangla" on: what English must have, Bangla must have too.
+        name_local: localCode
+          ? Yup.string().required(t('data.localRequired', { field: 'Name', language: localName }))
+          : Yup.string().nullable(),
+        address_local: localCode
+          ? Yup.string().required(t('data.localRequired', { field: 'Address', language: localName }))
+          : Yup.string().nullable(),
         father: Yup.string().nullable(),
         mother_name: Yup.string().nullable(),
         occupation: Yup.string().nullable(),
@@ -337,7 +350,7 @@ const EditCustomerSupplier = () => {
             )
           : Yup.array(),
       }),
-    [guarantorEnabled, nomineeEnabled]
+    [guarantorEnabled, nomineeEnabled, localCode, localName, t]
   );
 
   /* ================= FORM ================= */
@@ -346,6 +359,7 @@ const EditCustomerSupplier = () => {
     initialValues: {
       // ----- keep same fields as Add page -----
       name: editCustomer?.name ?? "",
+      name_local: editCustomer?.name_local ?? "",
       bangla: editCustomer?.bangla ?? "",
       father: editCustomer?.father ?? "",
       mother_name: editCustomer?.mother_name ?? "",
@@ -357,7 +371,13 @@ const EditCustomerSupplier = () => {
       contact_number: editCustomer?.contact_number ?? "",
       relation_id: editCustomer?.relation_id ?? "",
       manual_address: editCustomer?.manual_address ?? "",
+      address_local: editCustomer?.address_local ?? "",
       permanent_address: editCustomer?.permanent_address ?? "",
+      father_local: editCustomer?.father_local ?? "",
+      mother_name_local: editCustomer?.mother_name_local ?? "",
+      occupation_local: editCustomer?.occupation_local ?? "",
+      contact_person_local: editCustomer?.contact_person_local ?? "",
+      permanent_address_local: editCustomer?.permanent_address_local ?? "",
       mobile: editCustomer?.mobile ?? "",
       ledger_page: editCustomer?.ledger_page ?? "",
       openingbalance:
@@ -392,7 +412,18 @@ const EditCustomerSupplier = () => {
          * a customer fail. An empty string is dropped for the same reason —
          * the API reads it as a non-numeric opening rather than as "no value".
          */
-        const { openingbalance, handle_by_employee_id, ...rest } = values as any;
+        const {
+          openingbalance,
+          handle_by_employee_id,
+          name_local,
+          address_local,
+          father_local,
+          mother_name_local,
+          occupation_local,
+          contact_person_local,
+          permanent_address_local,
+          ...rest
+        } = values as any;
         const sendsOpening =
           isOpeningEnabled && !openingLocked && String(openingbalance ?? "").trim() !== "";
 
@@ -411,6 +442,20 @@ const EditCustomerSupplier = () => {
             id: Number(id),
             data: {
               ...rest,
+              // Only where the company has a local language. Sent on an
+              // English-only company, an untouched blank would clear a name
+              // written while Bangla was on.
+              ...(localCode
+                ? {
+                    name_local,
+                    address_local,
+                    father_local,
+                    mother_name_local,
+                    occupation_local,
+                    contact_person_local,
+                    permanent_address_local,
+                  }
+                : {}),
               ...(sendsOpening ? { openingbalance } : {}),
               ...(sendsHandleByEmployee ? { handle_by_employee_id } : {}),
             },
@@ -430,16 +475,25 @@ const EditCustomerSupplier = () => {
     (opt: any) => opt.value === formik.values.area_id?.toString()
   );
 
+  // One submission at a time: a held Ctrl+U repeats keydown, and `updating`
+  // reaches this component a render late.
+  const submittingRef = useRef(false);
+  useEffect(() => {
+    if (!updating) submittingRef.current = false;
+  }, [updating]);
+
   /**
    * Formik silently swallows a failed validation, so surface it: touch every
    * offending field and show the first message instead of doing nothing.
    */
-  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const submitUpdate = async () => {
+    if (submittingRef.current || updating) return;
+    submittingRef.current = true;
 
     const errors = await formik.validateForm();
 
     if (Object.keys(errors).length > 0) {
+      submittingRef.current = false;
       formik.setTouched(setNestedObjectValues(errors, true));
 
       // The offending field may sit in the tab that is out of view.
@@ -456,6 +510,11 @@ const EditCustomerSupplier = () => {
     }
 
     formik.submitForm();
+  };
+
+  const handleFormSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await submitUpdate();
   };
 
   const handleResetForm = () => {
@@ -486,7 +545,7 @@ const EditCustomerSupplier = () => {
           buttonLoading={false}
           label="Customer List"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+          icon={<FiArrowLeft className="text-lg mr-2" />}
         />
       </div>
 
@@ -556,12 +615,14 @@ const EditCustomerSupplier = () => {
               )}
 
             <div className="text-left flex flex-col">
-              <InputElement
-                id="name"
+              <BilingualInput
                 name="name"
+                kind="name"
                 placeholder="Enter Name"
                 label="Name"
                 value={formik.values.name}
+                localValue={formik.values.name_local}
+                onLocalChange={(value) => formik.setFieldValue('name_local', value)}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
@@ -570,11 +631,15 @@ const EditCustomerSupplier = () => {
                   {formik.errors.name as any}
                 </div>
               )}
+              {formik.touched.name_local && formik.errors.name_local && (
+                <div className="text-red-500 text-sm">{formik.errors.name_local as any}</div>
+              )}
             </div>
             {/* The branch keeps its ledgers in Bangla, so the name is written
                 twice -- the English one for the software, this one for what is
-                read out at the counter. */}
-            {usesBangla && (
+                read out at the counter. Hidden while the company's own local
+                language is on, where the field below takes its place. */}
+            {!localCode && usesBangla && (
               <div className="text-left flex flex-col">
                 <InputElement
                   id="bangla"
@@ -594,7 +659,7 @@ const EditCustomerSupplier = () => {
                     <DropdownCommon
  id="relation_id"
  name="relation_id"
- label="Relation"
+ label={t('customerLocal.relation')}
  onChange={formik.handleChange}
  value={formik.values.relation_id}
  className="bg-transparent"
@@ -602,9 +667,11 @@ const EditCustomerSupplier = () => {
                     />
                   </div>
                   <div className="md:col-span-3">
-                    <InputElement
-                      id="father"
+                    <BilingualInput
                       name="father"
+                      localLabel={t('customerLocal.father')}
+                      localValue={formik.values.father_local}
+                      onLocalChange={(value) => formik.setFieldValue('father_local', value)}
                       placeholder="Enter relation's name"
                       label="Relation's Name"
                       value={formik.values.father}
@@ -620,9 +687,11 @@ const EditCustomerSupplier = () => {
             )}
             {settings?.data?.branch?.need_customer_mother_name === '1' && (
               <div className="text-left flex flex-col">
-                <InputElement
-                  id="mother_name"
+                <BilingualInput
                   name="mother_name"
+                  localLabel={t('customerLocal.mother_name')}
+                  localValue={formik.values.mother_name_local}
+                  onLocalChange={(value) => formik.setFieldValue('mother_name_local', value)}
                   placeholder="Enter Mother's Name"
                   label="Mother's Name"
                   value={formik.values.mother_name}
@@ -664,9 +733,11 @@ const EditCustomerSupplier = () => {
             )}
 
             {needOccupation && (
-              <InputElement
-                id="occupation"
+              <BilingualInput
                 name="occupation"
+                localLabel={t('customerLocal.occupation')}
+                localValue={formik.values.occupation_local}
+                onLocalChange={(value) => formik.setFieldValue('occupation_local', value)}
                 placeholder="Enter Occupation"
                 label="Occupation"
                 value={formik.values.occupation}
@@ -678,9 +749,11 @@ const EditCustomerSupplier = () => {
             {settings?.data?.branch?.need_customer_contact_person === '1' && (
               <>
               <div className="text-left flex flex-col">
-                <InputElement
-                  id="contact_person"
+                <BilingualInput
                   name="contact_person"
+                  localLabel={t('customerLocal.contact_person')}
+                  localValue={formik.values.contact_person_local}
+                  onLocalChange={(value) => formik.setFieldValue('contact_person_local', value)}
                   placeholder="Enter Contact Person"
                   label="Contact Person"
                   value={formik.values.contact_person}
@@ -697,7 +770,7 @@ const EditCustomerSupplier = () => {
                   id="contact_number"
                   name="contact_number"
                   placeholder="Enter Contact Number"
-                  label="Contact Number"
+                  label={t('customerLocal.contact_number')}
                   value={formik.values.contact_number}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -725,7 +798,7 @@ const EditCustomerSupplier = () => {
                 id="mobile"
                 name="mobile"
                 placeholder="Enter Mobile Number"
-                label="Mobile Number"
+                label={t('customerLocal.mobile')}
                 value={formik.values.mobile}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -738,12 +811,14 @@ const EditCustomerSupplier = () => {
             </div>
 
             <div className="text-left flex flex-col">
-              <InputElement
-                id="manual_address"
+              <BilingualInput
                 name="manual_address"
+                localLabel={t('customerLocal.manual_address')}
                 placeholder="Enter Present Address"
                 label="Present Address"
                 value={formik.values.manual_address}
+                localValue={formik.values.address_local}
+                onLocalChange={(value) => formik.setFieldValue('address_local', value)}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
               />
@@ -752,12 +827,17 @@ const EditCustomerSupplier = () => {
                   {formik.errors.manual_address as any}
                 </div>
               )}
+              {formik.touched.address_local && formik.errors.address_local && (
+                <div className="text-red-500 text-sm">{formik.errors.address_local as any}</div>
+              )}
             </div>
 
             {needPermanentAddress && (
-              <InputElement
-                id="permanent_address"
+              <BilingualInput
                 name="permanent_address"
+                localLabel={t('customerLocal.permanent_address')}
+                localValue={formik.values.permanent_address_local}
+                onLocalChange={(value) => formik.setFieldValue('permanent_address_local', value)}
                 placeholder="Enter Permanent Address"
                 label="Permanent Address"
                 value={formik.values.permanent_address}
@@ -782,6 +862,7 @@ const EditCustomerSupplier = () => {
                 <InputElement
                   id="openingbalance"
                   name="openingbalance"
+                  allowNegative
                   type="number"
                   step="0.01"
                   value={formik.values.openingbalance}
@@ -848,7 +929,7 @@ const EditCustomerSupplier = () => {
                   buttonLoading={savingPassword}
                   label="Save Password"
                   className="whitespace-nowrap text-center pt-2 pb-2 h-[2.4rem]"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                 />
               </div>
               <p className="text-xs text-gray-500 self-end pb-2">
@@ -873,23 +954,22 @@ const EditCustomerSupplier = () => {
           {(guarantorEnabled || nomineeEnabled) && (
             <div className="mt-4">
               {showDetailsTabs ? (
-                <div className="flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
+                <div className={TAB_BAR.replace('mb-3 ', '')}>
                   {[
                     { key: 'guarantor' as const, label: 'Guarantor Details', count: formik.values.guarantors.length },
                     { key: 'nominee' as const, label: 'Nominee Details', count: formik.values.nominees.length },
                   ].map((tab) => (
-                    <Button
+                    <button
                       key={tab.key}
                       type="button"
                       onClick={() => setDetailsTab(tab.key)}
-                      className={`-mb-px rounded-t border-b-2 px-4 py-2 text-sm transition ${activeDetailsTab === tab.key
-                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-700 dark:border-blue-500 dark:bg-blue-500/15 dark:text-[rgb(var(--c-text))]'
-                        : 'border-transparent font-medium text-gray-500 hover:border-gray-300 hover:text-blue-500 dark:text-gray-400'
-                        }`}
+                      className={tabPill(activeDetailsTab === tab.key)}
                     >
-                      {tab.label}
-                      {tab.count > 0 ? ` (${tab.count})` : ''}
-                    </Button>
+                      <span className="grid">
+                        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                        <span className="col-start-1 row-start-1 text-center">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                      </span>
+                    </button>
                   ))}
                 </div>
               ) : (
@@ -898,7 +978,7 @@ const EditCustomerSupplier = () => {
                 </h3>
               )}
 
-              <div className={showDetailsTabs ? 'border border-t-0 border-gray-200 p-3 dark:border-gray-700' : ''}>
+              <div className={showDetailsTabs ? 'border border-t-0 border-[rgb(var(--c-border))] p-3' : ''}>
               {activeDetailsTab === 'guarantor' && guarantorEnabled && (
               <FieldArray name="guarantors">
                 {({ push, remove }) => (
@@ -985,7 +1065,7 @@ const EditCustomerSupplier = () => {
                           address: "",
                         })
                       }
-                      icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                      icon={<FiPlus className="text-lg mr-2" />}
                     />
                   </>
                 )}
@@ -1013,7 +1093,7 @@ const EditCustomerSupplier = () => {
                           <DropdownCommon
  id={`nominees.${index}.relation`}
  name={`nominees.${index}.relation`}
- label="Relation"
+ label={t('customerLocal.relation')}
  onChange={formik.handleChange}
  value={n.relation || ''}
  className="bg-transparent"
@@ -1179,7 +1259,7 @@ const EditCustomerSupplier = () => {
                           remarks: '',
                         })
                       }
-                      icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                      icon={<FiPlus className="text-lg mr-2" />}
                     />
                   </>
                 )}
@@ -1195,9 +1275,9 @@ const EditCustomerSupplier = () => {
               type="submit"
               disabled={updating}
               buttonLoading={updating}
-              label="Update"
+              label="Update (Ctrl + U)"
               className="whitespace-nowrap text-center pt-2 pb-2"
-              icon={<FiSave className="text-lg ml-2 mr-2" />}
+              icon={<FiSave className="text-lg mr-2" />}
             />
 
             <ButtonLoading
@@ -1206,7 +1286,7 @@ const EditCustomerSupplier = () => {
               buttonLoading={false}
               label="Reset"
               className="whitespace-nowrap text-center pt-2 pb-2"
-              icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+              icon={<FiRefreshCcw className="text-lg mr-2" />}
             />
             <ButtonLoading
               type="button"
@@ -1214,7 +1294,7 @@ const EditCustomerSupplier = () => {
               buttonLoading={false}
               label="Back"
               className="whitespace-nowrap text-center pt-2 pb-2"
-              icon={<FiHome className="text-lg ml-2 mr-2" />}
+              icon={<FiHome className="text-lg mr-2" />}
             />
           </div>
         </form>

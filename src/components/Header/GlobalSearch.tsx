@@ -4,10 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { matchSorter } from 'match-sorter';
 import { FiSearch, FiX } from 'react-icons/fi';
 import { hasAnyPermission, Permission } from '../Sidebar/permissionUtils';
+import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { getVoucherEditTarget } from '../utils/utils-functions/voucherEditNavigation';
 import { VoucherPrintRegistry } from '../modules/vouchers/VoucherPrintRegistry';
 import routes from '../services/appRoutes';
-import globalSearchItems, { GlobalSearchItem } from './globalSearchItems';
+import { moduleOffFor } from '../modules/branch/branchModules';
+import globalSearchItems, { GlobalSearchCondition, GlobalSearchItem } from './globalSearchItems';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { Input } from '../utils/fields/FormControls';
 
@@ -34,7 +36,15 @@ const QUICK_ACTION_LABELS: Record<string, string> = {
   'Add Product': 'New Product',
 };
 
-const canShowItem = (permissions: Permission[] | undefined, item: GlobalSearchItem) => {
+const canShowItem = (
+  permissions: Permission[] | undefined,
+  item: GlobalSearchItem,
+  conditions: Record<GlobalSearchCondition, boolean>,
+  branch: any,
+) => {
+  if (item.when && !conditions[item.when]) return false;
+  // A module the branch switched off offers none of its screens.
+  if (moduleOffFor(branch, item.path)) return false;
   if (!item.permissions || item.permissions.length === 0) return true;
   return hasAnyPermission(permissions, item.permissions);
 };
@@ -46,12 +56,45 @@ const GlobalSearch = () => {
   const voucherRegistryRef = useRef<any>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  // Phones only: the box is hidden below `sm` until the magnifier in the bar is tapped.
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const permissions = useSelector((state: any) => state.settings?.data?.permissions ?? []);
+  const settingsData = useSelector((state: any) => state.settings?.data);
+  const currentBranch = useSelector((state: any) => state.branchList?.currentBranch);
+  const settings = useSelector((state: any) => state.settings);
+
+  // Branch Setup -> Invoice Setup: an explicit combined choice is the only
+  // combined entry search offers; Automatic leaves the business type to decide,
+  // exactly as the sidebar does.
+  const combinedVariant = branchInvoiceVariant(settings, 'invoice_variant_combined');
+
+  // Branch Setup -> Forms Setup: which way the branch takes its received and
+  // payment entries. Automatic leaves both ways on offer, exactly as the
+  // sidebar does.
+  const receivedMode = branchFormVariant(settings, 'received_entry_mode');
+  const paymentMode = branchFormVariant(settings, 'payment_entry_mode');
+
+  // Read exactly as the sidebar reads them, so search offers what the menu offers.
+  const conditions = useMemo<Record<GlobalSearchCondition, boolean>>(
+    () => ({
+      deliveryStock: Number(settingsData?.branch?.deduct_stock_on_delivery) === 1,
+      yearClosing: Number(currentBranch?.company?.year_closing_enabled) === 1,
+      tradingCombined: combinedVariant ? combinedVariant === 'trading' : currentBranch?.business_type_id === 8,
+      tilesCombined: combinedVariant ? combinedVariant === 'tiles' : Boolean(currentBranch?.is_tiles_and_sanitary),
+      installmentTrade: currentBranch?.business_type_id == 4,
+      platformAdmin: Boolean(settingsData?.is_platform_admin),
+      separateReceived: separateEntriesShown(receivedMode),
+      unifiedReceived: unifiedEntryShown(receivedMode),
+      separatePayment: separateEntriesShown(paymentMode),
+      unifiedPayment: unifiedEntryShown(paymentMode),
+    }),
+    [settingsData, currentBranch, combinedVariant, receivedMode, paymentMode],
+  );
 
   const availableItems = useMemo(
-    () => globalSearchItems.filter((item) => canShowItem(permissions, item)),
-    [permissions],
+    () => globalSearchItems.filter((item) => canShowItem(permissions, item, conditions, settingsData?.branch)),
+    [permissions, conditions, settingsData?.branch],
   );
 
   const quickActions = useMemo(() => {
@@ -84,6 +127,7 @@ const GlobalSearch = () => {
     const handleClickOutside = (event: MouseEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) {
         setOpen(false);
+        setMobileOpen(false);
       }
     };
 
@@ -115,8 +159,15 @@ const GlobalSearch = () => {
   const resetSearch = () => {
     setQuery('');
     setOpen(false);
+    setMobileOpen(false);
     setActiveIndex(0);
   };
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    setOpen(true);
+    inputRef.current?.focus();
+  }, [mobileOpen]);
 
   const goToItem = (item: GlobalSearchItem | undefined) => {
     if (!item) return;
@@ -186,12 +237,21 @@ const GlobalSearch = () => {
   };
 
   return (
-    <div ref={wrapperRef} className="relative hidden w-full max-w-xl sm:block">
-      <form onSubmit={handleSubmit}>
+    <>
+    <div
+      ref={wrapperRef}
+      className={`w-full max-w-xl sm:relative sm:block ${
+        // On a phone the open box lies over the whole bar, in the bar's own colour.
+        mobileOpen
+          ? 'max-sm:absolute max-sm:inset-0 max-sm:z-[100000] max-sm:flex max-sm:max-w-none max-sm:items-center max-sm:bg-[rgb(var(--c-header))] max-sm:px-3'
+          : 'hidden'
+      }`}
+    >
+      <form onSubmit={handleSubmit} className="w-full">
         <div className="relative">
           <Button
             type="submit"
-            className="absolute left-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-[rgb(var(--c-text-muted))] dark:hover:text-primary"
+            className="absolute left-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-white/85 dark:hover:text-white"
             aria-label="Search"
           >
             <FiSearch size={20} />
@@ -207,7 +267,7 @@ const GlobalSearch = () => {
             // positioned against its own edges, so a border and a solid fill
             // put both of those on top of the frame and boxed in what used to
             // read as part of the bar. Only the colours are shared.
-            className="w-full bg-transparent pl-9 pr-16 text-[rgb(var(--c-text))] placeholder-gray-400 outline-none transition focus:outline-none dark:text-[rgb(var(--c-text))] dark:placeholder-gray-500 xl:w-125"
+            className="w-full bg-transparent pl-9 pr-16 text-[rgb(var(--c-text))] placeholder-gray-400 outline-none transition focus:outline-none dark:placeholder-white/75 xl:w-125"
             onChange={(event) => {
               setQuery(event.target.value);
               setOpen(true);
@@ -228,15 +288,25 @@ const GlobalSearch = () => {
               <FiX size={18} />
             </Button>
           ) : (
+            <>
+            <Button
+              type="button"
+              className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[rgb(var(--c-text-muted))] sm:hidden"
+              onClick={resetSearch}
+              aria-label="Close search"
+            >
+              <FiX size={20} />
+            </Button>
             <span className="pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 rounded border border-[rgb(var(--c-border))] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))] md:inline-flex">
               Ctrl K
             </span>
+            </>
           )}
         </div>
       </form>
 
       {open ? (
-        <div className="absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5">
+        <div className="zone-reset absolute left-0 top-full z-999 mt-3 w-full overflow-hidden rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5">
           {voucherTarget || isCustomerMobileSearch || results.length > 0 ? (
             <ul className="max-h-96 overflow-y-auto py-2">
               {!query.trim() && results.length > 0 ? (
@@ -253,7 +323,7 @@ const GlobalSearch = () => {
                     onClick={printVoucher}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">
                         Print Preview {voucherTarget.label}
                       </span>
                       <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{query.trim()}</span>
@@ -271,7 +341,7 @@ const GlobalSearch = () => {
                     onClick={goToCustomerSearch}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Search Customer</span>
+                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">Search Customer</span>
                       <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{query.trim()}</span>
                     </span>
                     <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">List Customers</span>
@@ -290,7 +360,7 @@ const GlobalSearch = () => {
                     onClick={() => goToItem(item)}
                   >
                       <span className="min-w-0">
-                      <span className="block truncate font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">
                         {!query.trim() ? QUICK_ACTION_LABELS[item.title] ?? item.title : item.title}
                       </span>
                       <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{item.group}</span>
@@ -308,6 +378,17 @@ const GlobalSearch = () => {
 
       <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={12} fontSize={12} />
     </div>
+    {mobileOpen ? null : (
+      <Button
+        type="button"
+        className="ml-auto mr-2 p-1.5 text-[rgb(var(--c-text))] sm:hidden"
+        onClick={() => setMobileOpen(true)}
+        aria-label="Open search"
+      >
+        <FiSearch size={22} />
+      </Button>
+    )}
+    </>
   );
 };
 

@@ -1,7 +1,10 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { FiExternalLink, FiPrinter, FiX } from 'react-icons/fi';
 import httpService from '../../services/httpService';
@@ -13,6 +16,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import formatDate from '../../utils/utils-functions/formatDate';
 import { generateTableData } from '../../utils/utils-functions/generateTableData';
 import { trxDateToDate } from '../../utils/utils-functions/transactionDate';
+import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import { branchNumber } from '../../utils/userFeatureSettings';
 import LedgerPrint from '../reports/ledger/LedgerPrint';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -59,6 +63,16 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
   const [startDate, setStartDate] = useState<Date>(() =>
     dayjs(endDate).subtract(days - 1, 'day').toDate(),
   );
+
+  // Day Close while this is open moves the window along, unless the user
+  // picked an end date of their own.
+  useOnTrxDateChange((before, after) => {
+    const oldEnd = trxDateToDate(before);
+    const newEnd = trxDateToDate(after);
+    if (!oldEnd || !newEnd || !dayjs(endDate).isSame(oldEnd, 'day')) return;
+    setEndDate(newEnd);
+    setStartDate(dayjs(newEnd).subtract(days - 1, 'day').toDate());
+  });
 
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -191,7 +205,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
   ];
 
-  const range = `${dayjs(startDate).format('DD/MM/YYYY')} — ${dayjs(endDate).format('DD/MM/YYYY')}`;
+  const range = `${dayjs(startDate).format(appDayjsFormat())} — ${dayjs(endDate).format(appDayjsFormat())}`;
 
   return (
     <div
@@ -199,7 +213,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="flex max-h-[85vh] w-full max-w-[1000px] flex-col rounded-lg border border-[rgb(var(--c-border))] bg-white shadow-xl dark:bg-graydark"
+        className={`flex max-h-[85vh] w-full max-w-[1000px] flex-col rounded-lg ${CARD} shadow-xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-4 py-3">
@@ -230,7 +244,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
             <Button
               title="Close"
               onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
+              className={ICON_BUTTON_QUIET}
             >
               <FiX size={16} />
             </Button>
@@ -283,8 +297,8 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
           <LedgerPrint
             ref={printRef}
             rows={rows}
-            startDate={dayjs(startDate).format('DD/MM/YYYY')}
-            endDate={dayjs(endDate).format('DD/MM/YYYY')}
+            startDate={dayjs(startDate).format(appDayjsFormat())}
+            endDate={dayjs(endDate).format(appDayjsFormat())}
             title="Ledger"
             coal4={party}
           />

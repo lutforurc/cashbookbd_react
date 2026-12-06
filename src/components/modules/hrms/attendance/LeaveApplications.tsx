@@ -1,3 +1,4 @@
+import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiRefreshCcw, FiSave, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,6 +15,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
+import { hasPermission } from '../../../utils/permissionChecker';
 import {
   approveLeaveApplication,
   fetchLeaveApplications,
@@ -23,8 +25,8 @@ import {
 
 const today = new Date().toISOString().slice(0, 10);
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
-const iconButtonClass = 'inline-flex h-8! w-8 items-center justify-center rounded-none bg-slate-700 text-white hover:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
+const iconButtonClass = `${ICON_BUTTON} h-8!`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -55,6 +57,8 @@ const LeaveApplications = ({ user }: any) => {
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
+  const settings = useSelector((state: any) => state.settings);
+  const canApprove = hasPermission(settings?.data?.permissions || [], 'hrm.leave.approve');
   const branches = branchDdlData?.protectedData?.data || [];
   const leaveTypes = Array.isArray(attendance.leaveTypes) ? attendance.leaveTypes : [];
   const leaveApplications = Array.isArray(attendance.leaveApplications) ? attendance.leaveApplications : [];
@@ -144,12 +148,12 @@ const LeaveApplications = ({ user }: any) => {
       header: 'Action',
       render: (row: any) => (
         <div className="flex items-center gap-2">
-          {row.approval_status !== 'approved' && (
+          {canApprove && row.approval_status !== 'approved' && (
             <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
               <FiCheck />
             </Button>
           )}
-          {row.approval_status !== 'rejected' && (
+          {canApprove && row.approval_status !== 'rejected' && (
             <Button type="button" title="Reject" onClick={() => handleApproval(row, 'rejected')} className={iconButtonClass}>
               <FiX />
             </Button>
@@ -212,13 +216,14 @@ const LeaveApplications = ({ user }: any) => {
             className="w-full"
           />
           <InputElement name="reason" label="Reason" value={form.reason || ''} onChange={handleChange(setForm)} />
-        </div>
-        <div className="mt-3 flex gap-2">
-          <ButtonLoading type="submit" buttonLoading={buttonLoading} label="Apply" className={commandButtonClass} icon={<FiSave className="mr-2" />} />
-          <Button type="button" onClick={reset} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
-            <FiRefreshCcw className="mr-2" />
-            Reset
-          </Button>
+          {/* The free cell beside Reason, bottom-aligned with the fields. */}
+          <div className="mt-1 flex gap-2 md:mt-0 md:self-end">
+            <ButtonLoading type="submit" buttonLoading={buttonLoading} label="Apply" className={commandButtonClass} icon={<FiSave className="mr-2" />} />
+            <Button type="button" onClick={reset} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
+              <FiRefreshCcw className="mr-2" />
+              Reset
+            </Button>
+          </div>
         </div>
       </form>
 

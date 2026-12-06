@@ -3,6 +3,9 @@ import { useSelector } from 'react-redux';
 import { API_REMOTE_URL } from '../../services/apiRoutes';
 import { PrintBranch, hasPrintBranch, usePrintBranch } from './printBranch';
 import { formatMobile, useMobileFormat } from './mobileFormat';
+import PadLogo from './PadLogo';
+import { usePadLogo } from './padLogoLayout';
+import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 
 const loadedImageUrls = new Set<string>();
 const imageLoadPromises = new Map<string, Promise<string>>();
@@ -89,6 +92,9 @@ const BranchPad: React.FC<Props> = ({ branch: printBranch }) => {
     Number.isFinite(measuredPadHeight) && measuredPadHeight >= 0 ? measuredPadHeight : 150;
   const useCustomImage = !usesPreprintedPad && Number(branch?.pad_heading_print) === 3;
   const [cachedImageSrc, setCachedImageSrc] = useState('');
+  // The branch's logo arrangement, or null when it prints no logo. The hook
+  // already turns it off for pre-printed stationery and for a custom image pad.
+  const logo = usePadLogo();
 
   // A report pulled for another branch heads the page with that branch's own
   // details. Address and phone come from the override too — falling back to the
@@ -96,8 +102,12 @@ const BranchPad: React.FC<Props> = ({ branch: printBranch }) => {
   const resolvedBranch = usePrintBranch(printBranch);
   const overridden = hasPrintBranch(resolvedBranch);
   const mobileFormat = useMobileFormat();
-  const headingName = overridden ? resolvedBranch?.name : branch?.name;
-  const headingAddress = overridden ? resolvedBranch?.address : branch?.address;
+  const localOn = getCurrentLanguage() !== 'en';
+  const headingNameRaw = overridden ? resolvedBranch?.name : branch?.name;
+  const headingLocal = overridden ? resolvedBranch?.name_local : branch?.name_local;
+  const headingName = localOn && headingLocal ? headingLocal : headingNameRaw;
+  const headingAddressLocal = overridden ? resolvedBranch?.address_local : branch?.address_local;
+  const headingAddress = (localOn && headingAddressLocal) || (overridden ? resolvedBranch?.address : branch?.address);
   const headingPhone = formatMobile(overridden ? resolvedBranch?.phone : branch?.phone, mobileFormat);
 
 
@@ -188,15 +198,17 @@ const BranchPad: React.FC<Props> = ({ branch: printBranch }) => {
         </div>
       ) : (
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-center uppercase">{headingName}</h1>
-          <div className="mt-2 text-center">
-            <div>
-              <span>{headingAddress}</span>
+          <PadLogo config={logo}>
+            <h1 className="text-2xl font-bold text-center uppercase">{headingName}</h1>
+            <div className="mt-2 text-center">
+              <div>
+                <span>{headingAddress}</span>
+              </div>
+              <div>
+                <span>{headingPhone}</span>
+              </div>
             </div>
-            <div>
-              <span>{headingPhone}</span>
-            </div>
-          </div>
+          </PadLogo>
         </div>
       )}
       {/* The rule belongs to the letterhead, so printed stationery draws it. */}

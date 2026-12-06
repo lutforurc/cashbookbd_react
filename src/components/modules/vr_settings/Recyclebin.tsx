@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
@@ -210,14 +211,14 @@ const Recyclebin = () => {
         </Button>
       ),
     },
-    { key: 'vr_date', header: 'Voucher Date', render: (row: any) => <p>{row.vr_date}</p> },
+    { key: 'vr_date', header: 'Voucher Date', render: (row: any) => <p>{formatAppDate(row.vr_date) || row.vr_date}</p> },
     { key: 'coal_name', header: 'Name', render: (row: any) => <p>{row.coal_name}</p> },
     {
       key: 'delete_at',
       header: 'Deleted At',
       render: (row: any) => (
         <p>
-          <span className="font-semibold block">{row.delete_at}</span>
+          <span className="font-semibold block">{formatAppDate(row.delete_at) || row.delete_at}</span>
           <span className="font-semibold">{row.delete_at_human}</span>
         </p>
       ),
@@ -256,10 +257,10 @@ const Recyclebin = () => {
             <FiPrinter className="text-blue-500 text-lg font-bold" />
           </Button>
           <Button onClick={() => handleRestoreRecycle(row)}>
-            <FaRecycle className="text-green-500 text-lg font-bold ml-2" />
+            <FaRecycle className="text-green-500 text-lg font-bold" />
           </Button>
           <Button onClick={() => handleRemoveRecycle(row)}>
-            <FiTrash2 className="text-red-500 ml-2 text-lg" />
+            <FiTrash2 className="text-red-500 text-lg" />
           </Button>
         </div>
       ),
@@ -280,7 +281,7 @@ const Recyclebin = () => {
             buttonLoading={buttonLoading}
             label="Search"
             className="whitespace-nowrap"
-            icon={<FiSearch className="text-lg ml-2 mr-2" />}
+            icon={<FiSearch className="text-lg mr-2" />}
           />
         </div>
       </div>
@@ -314,7 +315,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* Restore Modal */}
@@ -333,7 +334,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleRestoreConfirmed}
-        className="bg-green-600 hover:bg-green-700"
+        className="bg-success hover:bg-success/90"
       />
 
       <VoucherPrintRegistry

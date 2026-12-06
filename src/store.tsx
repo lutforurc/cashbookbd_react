@@ -35,6 +35,7 @@ import tradingSalesReducer from './components/modules/invoices/sales/tradingSale
 import dayCloseReducer from './components/modules/dayclose/daycloseSlice';
 import orderReducer from './components/modules/orders/ordersSlice';
 import settingsReducer from './components/modules/settings/settingsSlice';
+import languageReducer from './i18n/languageSlice';
 import mitchMatchReducer from './components/modules/reports/mitchmatch/mitchMatchSlice';
 import hrmMismatchPaymentReducer from './components/modules/reports/hrm-mismatch-payment/hrmMismatchPaymentSlice';
 import rolesSlice from './components/modules/roles/rolesSlice';
@@ -53,6 +54,10 @@ import changeVoucherDateSlice from './components/modules/change_date/changeVouch
 import customerAuthReducer from './features/customerAuthReducer';
 import employeeSlice from './components/modules/hrms/employee/employeeSlice';
 import designationLevelSlice from './components/modules/hrms/designation-level/designationLevelSlice';
+import salaryComponentSlice from './components/modules/hrms/salary-component/salaryComponentSlice';
+import salaryStructureSlice from './components/modules/hrms/salary-structure/salaryStructureSlice';
+import salaryRevisionSlice from './components/modules/hrms/salary-revision/salaryRevisionSlice';
+import payrollSlice from './components/modules/hrms/payroll/payrollSlice';
 import hrmDesignationSlice from './components/modules/hrms/designation/hrmDesignationSlice';
 import electronicsSalesSlice from './components/modules/invoices/sales/electronicsSalesSlice';
 import deliverySlice from './components/modules/delivery/deliverySlice';
@@ -78,16 +83,23 @@ import productUnitSlice from './components/modules/product/unit/unitSlice';
 import unitSaleSlice from './components/modules/real-estate/sales/unitSaleSlice';
 import electronicsPurchaseSlice from './components/modules/invoices/purchase/electronicsPurchaseSlice';
 import profitLossSlice from './components/modules/reports/profit-loss/profitLossSlice';
+import profitLossDateWiseReducer from './components/modules/reports/profit-loss/profitLossDateWiseSlice';
+import monthlyStatementReducer from './components/modules/reports/monthly-statement/monthlyStatementSlice';
 import balanceSheetSlice from './components/modules/reports/balance-sheet/balanceSheetSlice';
 import trialBalanceLevel3Slice from './components/modules/reports/trial-balance-level3/trialBalanceLevel3Slice';
 import expenseReportSlice from './components/modules/reports/expense-report/expenseReportSlice';
 import trialBalanceLevel4Slice from './components/modules/reports/trial-balance-level4/trialBalanceLevel4Slice';
+import cashFlowStatementSlice from './components/modules/reports/cash-flow-statement/cashFlowStatementSlice';
+import generalLedgerSlice from './components/modules/reports/general-ledger/generalLedgerSlice';
 import ledgerWithProductSlice from './components/modules/reports/ledger-with-product/ledgerWithProductSlice';
 import salesSummarySlice from './components/modules/reports/sales-summary/salesSummarySlice';
 import unitSalePaymentsSlice from './components/modules/real-estate/checks/unitSalePaymentsSlice';
 import branchTransferSlice from './components/modules/warehouse-transfer/warehouseTransferSlice';
 import materialIssueSlice from './components/modules/material-issue/materialIssueSlice';
 import productOutSlice from './components/modules/product-out/productOutSlice';
+import productInSlice from './components/modules/product-in/productInSlice';
+import productionSlice from './components/modules/production/productionSlice';
+import productionRecipeSlice from './components/modules/production/productionRecipeSlice';
 import branchReceivedSlice from './components/modules/warehouse-received/warehouseReceivedSlice';
 import smsSlice from './components/modules/sms/smsSlice';
 import journalSlice from './components/modules/transactions/journal/journalSlice';
@@ -105,6 +117,7 @@ const store = configureStore({
     customerAuth: customerAuthReducer,
     users: userReducer,
     settings: settingsReducer,
+    language: languageReducer,
     branchList: branchReducer,
     dashboard: dashboardReducer,
     product: productReducer,
@@ -119,10 +132,14 @@ const store = configureStore({
     cashBook: cashBookReducer,
     bankBook: bankBookReducer,
     profitLoss: profitLossSlice,
+    profitLossDateWise: profitLossDateWiseReducer,
+    monthlyStatement: monthlyStatementReducer,
     balanceSheet: balanceSheetSlice,
     trialBalanceLevel3: trialBalanceLevel3Slice,
     expenseReport: expenseReportSlice,
     trialBalanceLevel4: trialBalanceLevel4Slice,
+    cashFlowStatement: cashFlowStatementSlice,
+    generalLedger: generalLedgerSlice,
     customerSupplierStatement: ledgerWithProductSlice,
     ledger: ledgerReducer,
     labourLedger: labourLedgerSlice,
@@ -166,6 +183,10 @@ const store = configureStore({
     changeDate: changeVoucherDateSlice,
     employees: employeeSlice,
     designationLevel: designationLevelSlice,
+    salaryComponent: salaryComponentSlice,
+    salaryStructure: salaryStructureSlice,
+    salaryRevision: salaryRevisionSlice,
+    payroll: payrollSlice,
     hrmDesignation: hrmDesignationSlice,
     requisition: requisitionSlice,
     realEstateArea: realEstateArea,
@@ -190,6 +211,9 @@ const store = configureStore({
     branchTransfer: branchTransferSlice,
     materialIssue: materialIssueSlice,
     productOut: productOutSlice,
+    productIn: productInSlice,
+    production: productionSlice,
+    productionRecipe: productionRecipeSlice,
     branchReceived: branchReceivedSlice,
     sms: smsSlice,
     journal: journalSlice,

@@ -95,16 +95,33 @@ const RUNTIME_API_HOST_OVERRIDES: Record<string, string> = {
   'app.cashbookbd.com': 'https://my.cashbookbd.com',
 };
 
-const resolveApiRemoteUrl = (): string => {
-  if (typeof window !== 'undefined') {
-    const runtimeOverride = RUNTIME_API_HOST_OVERRIDES[window.location.hostname];
-    if (runtimeOverride) return runtimeOverride;
+const resolveTenantApiUrl = (): string => {
+  if(window.location.host == "accounts.nibirnirman.cashbookbd.com") {
+    return 'https://nibirnirman.cashbookbd.com';
   }
-
-  return import.meta.env.VITE_API_URL;
+  if(window.location.host == "accounts.staging.cashbookbd.com") {
+    return 'https://staging.cashbookbd.com';
+  }
+  if(window.location.host == "accounts.aft.cashbookbd.com") {
+    return 'https://aft.cashbookbd.com';
+  }
+  if(window.location.host == "accounts.kbr.cashbookbd.com") {
+    return 'https://kbr.cashbookbd.com';
+  }
+  if(window.location.host == "accounts.kps.cashbookbd.com") {
+    return 'https://kps.cashbookbd.com';
+  }
+  if(window.location.host == "my.cashbookbd.com") {
+    return 'https://app.cashbookbd.com';
+  }
+  if(window.location.host == "sinthia.cashbookbd.com") {
+    return 'https://accounts.sinthia.cashbookbd.com';
+  }
+  return import.meta.env.VITE_API_URL ?? '';
 };
 
-export const API_REMOTE_URL = resolveApiRemoteUrl();
+
+export const API_REMOTE_URL = resolveTenantApiUrl();
 
 
 export const API_CSRF_COOKIES = `${API_REMOTE_URL}/sanctum/csrf-cookie`;
@@ -127,6 +144,16 @@ export const API_FORGOT_PASSWORD_RESET_URL = `${API_BASE_URL}/forgot-password/re
 export const API_REGISTER_BUSINESS_TYPES_URL = `${API_BASE_URL}/register/business-types`;
 export const API_REGISTER_REQUEST_OTP_URL = `${API_BASE_URL}/register/request-otp`;
 export const API_REGISTER_VERIFY_OTP_URL = `${API_BASE_URL}/register/verify-otp`;
+// "Continue with mobile": sign-up and sign-in by a code sent to a number.
+export const API_AUTH_OTP_REQUEST_URL = `${API_BASE_URL}/auth/otp/request`;
+export const API_AUTH_OTP_VERIFY_URL = `${API_BASE_URL}/auth/otp/verify`;
+// "Continue with Google": the client id (null = not offered here), and the sign-in.
+export const API_AUTH_GOOGLE_CONFIG_URL = `${API_BASE_URL}/auth/google/config`;
+export const API_AUTH_GOOGLE_URL = `${API_BASE_URL}/auth/google`;
+// The one form an account without a company may send.
+export const API_ONBOARDING_BUSINESS_URL = `${API_BASE_URL}/onboarding/business`;
+export const API_ONBOARDING_MOBILE_REQUEST_OTP_URL = `${API_BASE_URL}/onboarding/mobile/request-otp`;
+export const API_ONBOARDING_MOBILE_VERIFY_OTP_URL = `${API_BASE_URL}/onboarding/mobile/verify-otp`;
 export const API_SUBSCRIPTION_PLANS_URL = `${API_BASE_URL}/subscription/plans`;
 export const API_SUBSCRIPTION_CURRENT_URL = `${API_BASE_URL}/subscription/current`;
 export const API_SUBSCRIPTION_PAYMENT_HISTORY_URL = `${API_BASE_URL}/subscription/payments`;
@@ -138,6 +165,7 @@ export const API_SUBSCRIPTION_ADMIN_PAYMENTS_URL = `${API_BASE_URL}/admin/subscr
 export const API_SUBSCRIPTION_ADMIN_APPROVE_PAYMENT_URL = `${API_BASE_URL}/admin/subscription/payments`;
 export const API_SUBSCRIPTION_ADMIN_ASSIGN_URL = `${API_BASE_URL}/admin/subscription/assign`;
 export const API_SUBSCRIPTION_ADMIN_PLANS_URL = `${API_BASE_URL}/admin/subscription/plans`;
+export const API_SUBSCRIPTION_ADMIN_ONBOARDING_INCOMPLETE_URL = `${API_BASE_URL}/admin/subscription/onboarding-incomplete`;
 export const API_RESELLER_ADMIN_BASE_URL = `${API_BASE_URL}/admin/resellers`;
 export const API_RESELLER_ADMIN_OVERVIEW_URL = `${API_RESELLER_ADMIN_BASE_URL}/overview`;
 export const API_RESELLER_ADMIN_COMPANIES_URL = `${API_RESELLER_ADMIN_BASE_URL}/companies`;
@@ -165,14 +193,18 @@ export const API_CUSTOMER_BASE_URL = `${API_BASE_URL}/customer`;
 export const API_CUSTOMER_FROM_UI_URL = `${API_BASE_URL}/contact/customer/update/ui/`;
 // Drops the opening balance and sends its journal voucher to the trash.
 export const API_CUSTOMER_OPENING_DELETE_URL = `${API_BASE_URL}/contact/customer/opening-balance/delete/`;
-// Opening balances from an Excel sheet: check every row, then save one per call.
+// Opening balances from an Excel sheet: check every row, then save the whole batch.
 export const API_CUSTOMER_OPENING_IMPORT_CHECK_URL = `${API_BASE_URL}/contact/customer/opening-import/check`;
+export const API_CUSTOMER_OPENING_IMPORT_SAVE_URL = `${API_BASE_URL}/contact/customer/opening-import/save`;
 export const API_CUSTOMER_OPENING_IMPORT_ROW_URL = `${API_BASE_URL}/contact/customer/opening-import/row`;
 
 // Settings url
 export const API_APP_SETTING_URL = `${API_BASE_URL}/settings/get-settings`;
 export const API_APP_BRANCH_SETTING_URL = `${API_BASE_URL}/settings/get-branch-settings`;
+export const API_APP_TRX_DATE_URL = `${API_BASE_URL}/settings/trx-date`;
 export const API_APP_SETTING_VOCHER_TYPE_URL = `${API_BASE_URL}/settings/voucher-types`;
+// Language Settings (Phase 1): the company switch and one branch's defaults.
+export const API_LANGUAGE_SETTINGS_URL = `${API_BASE_URL}/settings/language`;
 export const API_SERVICE_LIST_URL = `${API_BASE_URL}/settings/service-list`;
 export const API_SOFTWARE_INFO_URL = `${API_BASE_URL}/settings/software-info`;
 export const API_SOFTWARE_INFO_UPDATE_URL = `${API_BASE_URL}/settings/software-info/update`;
@@ -206,11 +238,17 @@ export const API_USER_EDIT_URL = `${API_BASE_URL}/user/user-edit/`;
 export const API_USER_TEMPORARY_PASSWORD_URL = `${API_BASE_URL}/user/temporary-password/`;
 export const API_USER_DASHBOARD_PREFERENCES_URL = `${API_BASE_URL}/user/dashboard-preferences`;
 export const API_USER_UPDATE_URL = `${API_BASE_URL}/user/user-update`;
+// The caller's own language choice: 'en', 'local', or null (branch default).
+export const API_USER_LANGUAGE_URL = `${API_BASE_URL}/user/language`;
 // The signed-in user's own password; proven by the current one first.
 export const API_USER_CHANGE_PASSWORD_URL = `${API_BASE_URL}/user/change-password`;
 export const API_USER_TOGGLE_STATUS_URL = `${API_BASE_URL}/user/toggle-status`;
 export const API_USER_CHECK = `${API_BASE_URL}/user/user-check`;
 export const API_PROFILE_PHOTO_URL = `${API_BASE_URL}/user/profile-photo`;
+// The signed-in user's own name and phone.
+export const API_PROFILE_UPDATE_URL = `${API_BASE_URL}/user/profile-update`;
+// Sends the code a new phone number must be proven with.
+export const API_PROFILE_PHONE_OTP_URL = `${API_BASE_URL}/user/profile-phone-otp`;
 export const API_PROFILE_COVER_URL = `${API_BASE_URL}/user/profile-cover`;
 
 // Admin Notifications (platform admin broadcasts)
@@ -237,6 +275,10 @@ export const API_HIGHLIGHT_RULES_ACTIVE_URL = `${API_BASE_URL}/highlight-rules/a
 // through the Admin menu here. A company selects one through the website
 // builder in the Next.js app, not through this endpoint.
 export const API_ADMIN_WEBSITE_TEMPLATES_URL = `${API_BASE_URL}/admin/website-templates`;
+
+// Mobile app versions: /list, /store, /update/{id}, /preview (platform admin);
+// /check is the app's own public call.
+export const API_APP_VERSION_URL = `${API_BASE_URL}/app-version`;
 
 // Role Routes
 export const API_ROLE_LIST_URL = `${API_BASE_URL}/role/role-list`;
@@ -275,6 +317,7 @@ export const API_BRANCH_TRANSFER_COMPARISON_URL = `${API_BASE_URL}/warehouse/tra
 export const API_BRANCH_TRANSFER_DESTROY_URL = `${API_BASE_URL}/warehouse/transfer/destroy/`;
 export const API_BRANCH_TRANSFER_UPDATE_URL = `${API_BASE_URL}/warehouse/transfer/update/`;
 export const API_BRANCH_RECEIVED_LIST_URL = `${API_BASE_URL}/warehouse/received/list`;
+export const API_BRANCH_TRANSFER_AVAILABLE_STOCK_URL = `${API_BASE_URL}/warehouse/transfer/available-stock`;
 export const API_BRANCH_TRANSFER_STORE_URL = `${API_BASE_URL}/warehouse/transfer/issue`;
 export const API_BRANCH_RECEIVED_STORE_URL = `${API_BASE_URL}/warehouse/transfer/receive`;
 
@@ -282,13 +325,20 @@ export const API_BRANCH_RECEIVED_STORE_URL = `${API_BASE_URL}/warehouse/transfer
 export const API_MATERIAL_ISSUE_LIST_URL = `${API_BASE_URL}/material-issue/list`;
 export const API_MATERIAL_ISSUE_DETAILS_URL = `${API_BASE_URL}/material-issue/details`;
 export const API_MATERIAL_ISSUE_STORE_URL = `${API_BASE_URL}/material-issue/store`;
+export const API_MATERIAL_ISSUE_UPDATE_URL = `${API_BASE_URL}/material-issue/update/`;
+export const API_MATERIAL_ISSUE_DESTROY_URL = `${API_BASE_URL}/material-issue/destroy/`;
+export const API_MATERIAL_ISSUE_PRODUCT_WISE_REPORT_URL = `${API_BASE_URL}/material-issue/report/product-wise`;
+export const API_MATERIAL_ISSUE_SUMMARY_REPORT_URL = `${API_BASE_URL}/material-issue/report/summary`;
 
 // Product Out Routes (নষ্ট / হারানো মাল)
-// Nothing moves stock on these calls except `destroy` -- a write-off's stock
-// is posted when it is approved, in the Approval Center.
+// The stock moves on `store` -- a write-off is posted at SAVE (owner,
+// 2026-10-15) -- and `destroy` takes it back off. Approving one in the Approval
+// Center is a sign-off and moves nothing.
 export const API_PRODUCT_OUT_LIST_URL = `${API_BASE_URL}/product-out/list`;
 export const API_PRODUCT_OUT_DETAILS_URL = `${API_BASE_URL}/product-out/details`;
 export const API_PRODUCT_OUT_STORE_URL = `${API_BASE_URL}/product-out/store`;
+// A slip not yet approved, changed in place: `${URL}/${id}`.
+export const API_PRODUCT_OUT_UPDATE_URL = `${API_BASE_URL}/product-out/update`;
 export const API_PRODUCT_OUT_DESTROY_URL = `${API_BASE_URL}/product-out/destroy`;
 export const API_PRODUCT_OUT_REPORT_URL = `${API_BASE_URL}/product-out/report`;
 // Answers cust_party_infos.id, which is what pom.party_id points at.
@@ -297,6 +347,87 @@ export const API_PRODUCT_OUT_REASON_LIST_URL = `${API_BASE_URL}/product-out/reas
 export const API_PRODUCT_OUT_REASON_STORE_URL = `${API_BASE_URL}/product-out/reason/store`;
 export const API_PRODUCT_OUT_REASON_UPDATE_URL = `${API_BASE_URL}/product-out/reason/update`;
 export const API_PRODUCT_OUT_REASON_DESTROY_URL = `${API_BASE_URL}/product-out/reason/destroy`;
+
+// Product In Routes (ক্রয় ছাড়া মাল ঢোকা)
+// The mirror of the block above, and the same lifecycle: posted at SAVE,
+// reversed by `destroy`, signed off in the Approval Center.
+export const API_PRODUCT_IN_LIST_URL = `${API_BASE_URL}/product-in/list`;
+export const API_PRODUCT_IN_DETAILS_URL = `${API_BASE_URL}/product-in/details`;
+export const API_PRODUCT_IN_STORE_URL = `${API_BASE_URL}/product-in/store`;
+// A receipt not yet approved, changed in place: `${URL}/${id}`.
+export const API_PRODUCT_IN_UPDATE_URL = `${API_BASE_URL}/product-in/update`;
+export const API_PRODUCT_IN_DESTROY_URL = `${API_BASE_URL}/product-in/destroy`;
+export const API_PRODUCT_IN_REPORT_URL = `${API_BASE_URL}/product-in/report`;
+// Answers cust_party_infos.id, which is what pim.party_id points at.
+export const API_PRODUCT_IN_PARTY_URL = `${API_BASE_URL}/product-in/party`;
+// ⚠️ The one route with no Product Out twin, and the reason the rate box can
+// behave at all: it answers what THIS product should be received at, and whether
+// the books hold a rate for it. `source: 'none'` is what opens the box.
+export const API_PRODUCT_IN_RATE_URL = `${API_BASE_URL}/product-in/rate`;
+export const API_PRODUCT_IN_REASON_LIST_URL = `${API_BASE_URL}/product-in/reason/list`;
+export const API_PRODUCT_IN_REASON_STORE_URL = `${API_BASE_URL}/product-in/reason/store`;
+export const API_PRODUCT_IN_REASON_UPDATE_URL = `${API_BASE_URL}/product-in/reason/update`;
+export const API_PRODUCT_IN_REASON_DESTROY_URL = `${API_BASE_URL}/product-in/reason/destroy`;
+
+// Production (Manufacturing) Routes (উৎপাদন)
+// A batch: inputs taken out of stock and one output put back. Unlike a write-off
+// or a receipt, the stock moves at POST (`/post`), not at save -- a draft moves
+// nothing -- and `/reverse` takes it back. The list, the posting and the two
+// reports all live under one prefix.
+export const API_PRODUCTION_LIST_URL = `${API_BASE_URL}/production/list`;
+export const API_PRODUCTION_VOUCHER_TYPES_URL = `${API_BASE_URL}/production/voucher-types`;
+export const API_PRODUCTION_DETAILS_URL = `${API_BASE_URL}/production/details`;
+// The posted expense lines a batch may be costed from (Factory Labour and the
+// like), with how much of each is still free.
+export const API_PRODUCTION_ALLOCATABLE_URL = `${API_BASE_URL}/production/allocatable-expenses`;
+// How much of a product is on hand at a date, for the input rows.
+export const API_PRODUCTION_STOCK_URL = `${API_BASE_URL}/production/available-stock`;
+export const API_PRODUCTION_INPUT_UNITS_URL = `${API_BASE_URL}/production/input-units`;
+export const API_PRODUCTION_STORE_URL = `${API_BASE_URL}/production/store`;
+export const API_PRODUCTION_UPDATE_URL = `${API_BASE_URL}/production/update`;
+// The act that moves stock: `${URL}/${id}`.
+export const API_PRODUCTION_POST_URL = `${API_BASE_URL}/production/post`;
+export const API_PRODUCTION_REVERSE_URL = `${API_BASE_URL}/production/reverse`;
+export const API_PRODUCTION_DESTROY_URL = `${API_BASE_URL}/production/destroy`;
+// The two reports: the register (list) and batch costing (detail).
+export const API_PRODUCTION_REGISTER_URL = `${API_BASE_URL}/production/report/register`;
+export const API_PRODUCTION_COSTING_URL = `${API_BASE_URL}/production/report/costing`;
+// Production Sales Return -- the ordinary return's ledger rows, but the goods go
+// back at the ORIGINAL sale's cost rather than the price they were sold at.
+export const API_PRODUCTION_SALES_RETURN_STORE_URL = `${API_BASE_URL}/production/sales-return/store`;
+export const API_PRODUCTION_SALES_RETURN_EDIT_URL = `${API_BASE_URL}/production/sales-return/edit`;
+export const API_PRODUCTION_SALES_RETURN_UPDATE_URL = `${API_BASE_URL}/production/sales-return/update`;
+// Production Sales -- a sale of its own, because the old sales form refuses a
+// price-0 line and a free gift is exactly that (v4 খ-৯).
+export const API_PRODUCTION_SALES_STORE_URL = `${API_BASE_URL}/production/sales/store`;
+export const API_PRODUCTION_SALES_EDIT_URL = `${API_BASE_URL}/production/sales/edit`;
+export const API_PRODUCTION_SALES_UPDATE_URL = `${API_BASE_URL}/production/sales/update`;
+// Production Purchase -- the old purchase's tables and ledger, plus the
+// supplier's free line (price 0), which the old form refuses (v4 খ-৯).
+export const API_PRODUCTION_PURCHASE_STORE_URL = `${API_BASE_URL}/production/purchase/store`;
+export const API_PRODUCTION_PURCHASE_EDIT_URL = `${API_BASE_URL}/production/purchase/edit`;
+export const API_PRODUCTION_PURCHASE_UPDATE_URL = `${API_BASE_URL}/production/purchase/update`;
+// Schemes: the rule that grants the free goods. `match` is what the sales form
+// previews for one line; destroy RETIRES rather than deletes.
+export const API_PRODUCTION_SCHEME_LIST_URL = `${API_BASE_URL}/production/schemes`;
+export const API_PRODUCTION_SCHEME_MATCH_URL = `${API_BASE_URL}/production/schemes/match`;
+export const API_PRODUCTION_SCHEME_STORE_URL = `${API_BASE_URL}/production/schemes/store`;
+export const API_PRODUCTION_SCHEME_UPDATE_URL = `${API_BASE_URL}/production/schemes/update`;
+export const API_PRODUCTION_SCHEME_DESTROY_URL = `${API_BASE_URL}/production/schemes/destroy`;
+// The free goods given away in a period, at what they cost.
+export const API_PRODUCTION_FREE_GOODS_URL = `${API_BASE_URL}/production/report/free-goods`;
+export const API_PRODUCTION_EXPIRY_URL = `${API_BASE_URL}/production/report/expiry`;
+// Recipe -- the standard materials for ONE product, versioned and dated. With
+// ?date= the list is only the version in force on that date (the entry form's
+// picker); without it, every version (the Recipe screen).
+export const API_PRODUCTION_RECIPE_LIST_URL = `${API_BASE_URL}/production/recipes`;
+// One version with its lines: `${URL}/${id}`.
+export const API_PRODUCTION_RECIPE_DETAILS_URL = `${API_BASE_URL}/production/recipes`;
+export const API_PRODUCTION_RECIPE_STORE_URL = `${API_BASE_URL}/production/recipes/store`;
+export const API_PRODUCTION_RECIPE_UPDATE_URL = `${API_BASE_URL}/production/recipes/update`;
+// Copy a version forward: `${URL}/${id}`.
+export const API_PRODUCTION_RECIPE_NEW_VERSION_URL = `${API_BASE_URL}/production/recipes/new-version`;
+export const API_PRODUCTION_RECIPE_DESTROY_URL = `${API_BASE_URL}/production/recipes/destroy`;
 
 // Chart of Accounts
 // COAL1
@@ -368,9 +499,20 @@ export const API_REPORT_GROUP_SETUP_URL = `${API_BASE_URL}/reports/group-report/
 
 // Profit Loss url
 export const API_REPORT_PROFIT_LOSS_URL = `${API_BASE_URL}/reports/profit-loss`;
+// The same trading account a day at a time: per-date purchase, sales and the
+// difference between them. Same heads and scope as the report above.
+export const API_REPORT_PROFIT_LOSS_DATE_WISE_URL = `${API_BASE_URL}/reports/profit-loss-date-wise`;
+// Cash in hand, bank and profit for a From-To range, on one page.
+export const API_REPORT_MONTHLY_STATEMENT_URL = `${API_BASE_URL}/reports/monthly-statement`;
 export const API_REPORT_PROFIT_LOSS_EXPENSE_SUMMARY_URL = `${API_BASE_URL}/reports/profit-loss-expense-summary`;
 export const API_REPORT_PRODUCT_PROFIT_LOSS_URL = `${API_BASE_URL}/reports/product-profit-loss`;
+export const API_REPORT_PRODUCT_PROFIT_SUMMARY_URL = `${API_BASE_URL}/reports/product-profit-summary`;
+// One row per sales invoice: its amount and the profit the goods on it made.
+export const API_REPORT_INVOICE_WISE_PROFIT_URL = `${API_BASE_URL}/reports/invoice-wise-profit`;
+export const API_REPORT_BUSINESS_SUMMARY_URL = `${API_BASE_URL}/reports/business-summary`;
+export const API_REPORT_BUSINESS_SUMMARY_DETAIL_URL = `${API_BASE_URL}/reports/business-summary-detail`;
 export const API_REPORT_PRODUCT_LEDGER_DATA_URL = `${API_BASE_URL}/reports/product-ledger-data`;
+export const API_REPORT_PRODUCT_STATEMENT_URL = `${API_BASE_URL}/reports/product-statement`;
 export const API_REPORT_DATE_WISE_IN_OUT_URL = `${API_BASE_URL}/reports/in-out/date-wise/data`;
 export const API_REPORT_DATE_WISE_IN_OUT_DETAILS_URL = `${API_BASE_URL}/reports/in-out/date-wise/details`;
 // Balance Sheet url
@@ -379,8 +521,14 @@ export const API_REPORT_BANK_INFORMATION_DATA_URL = `${API_BASE_URL}/reports/ban
 export const API_REPORT_CONNECTED_MEMBER_DATA_URL = `${API_BASE_URL}/reports/connected-member-data`;
 // Trial Balance Group url
 export const API_REPORT_TRIAL_BALANCE_LEVEL3_URL = `${API_BASE_URL}/reports/trialbalance-level3`;
+export const API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL = `${API_BASE_URL}/reports/trialbalance-level3-write-off`;
 // Trial Balance Details url
 export const API_REPORT_TRIAL_BALANCE_LEVEL4_URL = `${API_BASE_URL}/reports/trialbalance-level4`;
+// Cash Flow Statement url -- the indirect-method statement under Trial Balance Details
+export const API_REPORT_CASH_FLOW_STATEMENT_URL = `${API_BASE_URL}/reports/cash-flow-statement`;
+// General Ledger url -- one Accounts Head, or all of them, under the same menu
+export const API_REPORT_GENERAL_LEDGER_URL = `${API_BASE_URL}/reports/general-ledger`;
+export const API_REPORT_GENERAL_LEDGER_ACCOUNTS_URL = `${API_BASE_URL}/reports/general-ledger/accounts`;
 // Expense Report url
 export const API_REPORT_EXPENSE_URL = `${API_BASE_URL}/reports/expense-report`;
 // Expense Report details url
@@ -409,6 +557,7 @@ export const API_PRODUCT_TRACKING_SUMMARY_URL = `${API_BASE_URL}/reports/product
 // Date Wise Report url
 export const API_DATE_WISE_TOTAL_URL = `${API_BASE_URL}/reports/date-wise-total-data`;
 export const API_SOMITY_COLLECTION_SHEET_URL = `${API_BASE_URL}/somity-report/collection-sheet`;
+export const API_SOMITY_DDL_URL = `${API_BASE_URL}/somity-report/ddl`;
 export const API_SOMITY_MONTHLY_REPORT_DATA_URL = `${API_BASE_URL}/somity-report/monthly-report/data`;
 
 // Mitch Match url
@@ -465,6 +614,16 @@ export const API_HEAD_OFFICE_CASH_PAYMENT_UPDATE_URL = `${API_BASE_URL}/accounts
 // Journal url
 export const API_JOURNAL_STORE_URL = `${API_BASE_URL}/accounts/journal/store`;
 
+// Inter-Branch money transfer. There is no sending endpoint: a transfer is
+// recorded from the payment voucher that carries it. These are the tracking,
+// receiving and dashboard reads.
+export const API_INTERBRANCH_TRANSFER_INCOMING_URL = `${API_BASE_URL}/inter-branch/transfer/incoming`;
+export const API_INTERBRANCH_TRANSFER_OUTGOING_URL = `${API_BASE_URL}/inter-branch/transfer/outgoing`;
+export const API_INTERBRANCH_TRANSFER_RECEIVE_URL = `${API_BASE_URL}/inter-branch/transfer/receive`;
+export const API_INTERBRANCH_TRANSFER_REVERSE_URL = `${API_BASE_URL}/inter-branch/transfer/reverse`;
+export const API_INTERBRANCH_TRANSFER_ACCOUNTS_URL = `${API_BASE_URL}/inter-branch/transfer/accounts`;
+export const API_INTERBRANCH_TRANSFER_DASHBOARD_URL = `${API_BASE_URL}/dashboard/inter-branch-transfers`;
+
 
 // Bank Received url
 export const API_BANK_RECEIVED_URL = `${API_BASE_URL}/general/bank/received`;
@@ -518,6 +677,9 @@ export const API_PRODUCT_OPENING_DELETE_URL = `${API_BASE_URL}/product/opening/d
 export const API_PRODUCT_OPENING_IMPORT_CHECK_URL = `${API_BASE_URL}/product/opening-import/check`;
 export const API_PRODUCT_OPENING_IMPORT_ROW_URL = `${API_BASE_URL}/product/opening-import/row`;
 export const API_PRODUCT_DELETE_URL = `${API_BASE_URL}/product/delete`;
+// The same delete, but takes the one old purchase invoice that brought the
+// product in -- only when the owner's conditions hold.
+export const API_PRODUCT_DELETE_WITH_PURCHASE_URL = `${API_BASE_URL}/product/delete-with-purchase`;
 
 
 // Brand Route
@@ -730,6 +892,11 @@ export const API_EMPLOYEE_STORE_URL = `${API_BASE_URL}/hrms/employee/store`;
 export const API_EMPLOYEE_EDIT_URL = `${API_BASE_URL}/hrms/employee/edit/`;
 export const API_EMPLOYEE_UPDATE_URL = `${API_BASE_URL}/hrms/employee/update/`;
 export const API_EMPLOYEE_FROM_UI_URL = `${API_BASE_URL}/hrms/employee/update/ui/`;
+export const API_EMPLOYEE_ASSIGN_DEPARTMENT_URL = `${API_BASE_URL}/hrms/employee/assign-department`;
+// POST multipart `photo`, then the employee id: /hrms/employee/photo/{id}
+export const API_EMPLOYEE_PHOTO_URL = `${API_BASE_URL}/hrms/employee/photo/`;
+// GET reads, POST (multipart) saves the branch's ID card wording and signature.
+export const API_EMPLOYEE_ID_CARD_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/id-card/settings`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;
@@ -737,6 +904,19 @@ export const API_HRMS_DESIGNATION_LEVEL_EDIT_URL = `${API_BASE_URL}/hrms/designa
 export const API_HRMS_DESIGNATION_LEVEL_UPDATE_URL = `${API_BASE_URL}/hrms/designation-levels/update`;
 export const API_HRMS_DESIGNATION_LEVEL_DELETE_URL = `${API_BASE_URL}/hrms/designation-levels/delete`;
 export const API_HRMS_DESIGNATION_LEVEL_DDL_URL = `${API_BASE_URL}/hrms/designation-levels/ddl`;
+export const API_HRMS_DEPARTMENT_LIST_URL = `${API_BASE_URL}/hrms/departments/list`;
+export const API_HRMS_DEPARTMENT_STORE_URL = `${API_BASE_URL}/hrms/departments/store`;
+export const API_HRMS_DEPARTMENT_EDIT_URL = `${API_BASE_URL}/hrms/departments/edit`;
+export const API_HRMS_DEPARTMENT_UPDATE_URL = `${API_BASE_URL}/hrms/departments/update`;
+export const API_HRMS_DEPARTMENT_DELETE_URL = `${API_BASE_URL}/hrms/departments/delete`;
+export const API_HRMS_DEPARTMENT_DDL_URL = `${API_BASE_URL}/hrms/departments/ddl`;
+export const API_HRMS_GRADE_LIST_URL = `${API_BASE_URL}/hrms/grades/list`;
+export const API_HRMS_GRADE_STORE_URL = `${API_BASE_URL}/hrms/grades/store`;
+export const API_HRMS_GRADE_EDIT_URL = `${API_BASE_URL}/hrms/grades/edit`;
+export const API_HRMS_GRADE_UPDATE_URL = `${API_BASE_URL}/hrms/grades/update`;
+export const API_HRMS_GRADE_DELETE_URL = `${API_BASE_URL}/hrms/grades/delete`;
+export const API_HRMS_GRADE_DDL_URL = `${API_BASE_URL}/hrms/grades/ddl`;
+export const API_HRMS_GRADE_APPLY_STRUCTURE_URL = `${API_BASE_URL}/hrms/grades`;
 export const API_HRMS_DESIGNATION_LIST_URL = `${API_BASE_URL}/hrms/designations/list`;
 export const API_HRMS_DESIGNATION_STORE_URL = `${API_BASE_URL}/hrms/designations/store`;
 export const API_HRMS_DESIGNATION_EDIT_URL = `${API_BASE_URL}/hrms/designations/edit`;
@@ -759,8 +939,35 @@ export const API_SALARY_VIEW_URL = `${API_BASE_URL}/hrms/salary-view`;
 export const API_SALARY_GENERATE_URL = `${API_BASE_URL}/hrms/salary-generate`;
 export const API_SALARY_SHEET_URL = `${API_BASE_URL}/hrms/salary-sheet`;
 export const API_SALARY_SHEET_PRINT_URL = `${API_BASE_URL}/hrms/salary-sheet-print`;
+export const API_SALARY_DEPARTMENT_COST_URL = `${API_BASE_URL}/hrms/salary-department-cost`;
 export const API_SALARY_SHEET_UPDATE_URL = `${API_BASE_URL}/hrms/salary-sheet-update`;
 export const API_SALARY_SHEET_ROW_DELETE_URL = `${API_BASE_URL}/hrms/salary-sheet-row-delete`;
+
+// Flexible salary components -- pay heads as data, not columns.
+export const API_HRMS_SALARY_COMPONENT_LIST_URL = `${API_BASE_URL}/hrms/salary/components`;
+export const API_HRMS_SALARY_COMPONENT_DDL_URL = `${API_BASE_URL}/hrms/salary/components/ddl`;
+export const API_HRMS_SALARY_COMPONENT_EDIT_URL = `${API_BASE_URL}/hrms/salary/components/edit`;
+export const API_HRMS_SALARY_COMPONENT_STORE_URL = `${API_BASE_URL}/hrms/salary/components/store`;
+export const API_HRMS_SALARY_COMPONENT_UPDATE_URL = `${API_BASE_URL}/hrms/salary/components/update`;
+export const API_HRMS_SALARY_COMPONENT_STATUS_URL = `${API_BASE_URL}/hrms/salary/components/status`;
+
+// Salary structures -- reusable templates of pay heads.
+export const API_HRMS_SALARY_STRUCTURE_LIST_URL = `${API_BASE_URL}/hrms/salary/structures`;
+export const API_HRMS_SALARY_STRUCTURE_DDL_URL = `${API_BASE_URL}/hrms/salary/structures/ddl`;
+export const API_HRMS_SALARY_STRUCTURE_EDIT_URL = `${API_BASE_URL}/hrms/salary/structures/edit`;
+export const API_HRMS_SALARY_STRUCTURE_STORE_URL = `${API_BASE_URL}/hrms/salary/structures/store`;
+export const API_HRMS_SALARY_STRUCTURE_UPDATE_URL = `${API_BASE_URL}/hrms/salary/structures/update`;
+export const API_HRMS_SALARY_STRUCTURE_STATUS_URL = `${API_BASE_URL}/hrms/salary/structures/status`;
+
+// An employee's own salary history -- append-only, effective dated.
+export const API_HRMS_SALARY_EMPLOYEE_REVISION_URL = `${API_BASE_URL}/hrms/salary/employees`;
+
+// Component payroll (Phase 2). Refused with 409 on a branch whose engine flag
+// is not 'components'.
+export const API_HRMS_SALARY_ENGINE_URL = `${API_BASE_URL}/hrms/salary/engine`;
+export const API_HRMS_SALARY_PREVIEW_URL = `${API_BASE_URL}/hrms/salary/preview`;
+export const API_HRMS_SALARY_GENERATE_V2_URL = `${API_BASE_URL}/hrms/salary/generate-v2`;
+
 export const API_FESTIVAL_BONUS_VIEW_URL = `${API_BASE_URL}/hrms/festival-bonus-view`;
 export const API_FESTIVAL_BONUS_GENERATE_URL = `${API_BASE_URL}/hrms/festival-bonus-generate`;
 export const API_FESTIVAL_BONUS_SHEET_URL = `${API_BASE_URL}/hrms/festival-bonus-sheet`;
@@ -773,6 +980,7 @@ export const API_ATTENDANCE_SHIFT_LIST_URL = `${API_BASE_URL}/hrms/attendance/sh
 export const API_ATTENDANCE_SHIFT_STORE_URL = `${API_BASE_URL}/hrms/attendance/shifts/store`;
 export const API_ATTENDANCE_SHIFT_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/shifts/update`;
 export const API_ATTENDANCE_POLICY_LIST_URL = `${API_BASE_URL}/hrms/attendance/policies`;
+export const API_ATTENDANCE_RULES_URL = `${API_BASE_URL}/hrms/attendance/rules`;
 export const API_ATTENDANCE_POLICY_STORE_URL = `${API_BASE_URL}/hrms/attendance/policies/store`;
 export const API_ATTENDANCE_POLICY_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/policies/update`;
 export const API_ATTENDANCE_SHIFT_ROSTER_LIST_URL = `${API_BASE_URL}/hrms/attendance/shift-rosters`;
@@ -800,6 +1008,27 @@ export const API_ATTENDANCE_ENTRY_DELETE_URL = `${API_BASE_URL}/hrms/attendance/
 export const API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL = `${API_BASE_URL}/hrms/attendance/leave-applications`;
 export const API_ATTENDANCE_LEAVE_APPLICATION_STORE_URL = `${API_BASE_URL}/hrms/attendance/leave-applications/store`;
 export const API_ATTENDANCE_LEAVE_APPLICATION_APPROVE_URL = `${API_BASE_URL}/hrms/attendance/leave-applications/approve`;
+export const API_ATTENDANCE_LEAVE_BALANCE_URL = `${API_BASE_URL}/hrms/attendance/leave-balances`;
+
+// ADMS face terminals: the registered devices, the employees enrolled on each,
+// and the codes nobody has claimed yet. The terminals themselves push to
+// /iclock/* with no login -- that address is not called from the browser.
+export const API_HRMS_ATTENDANCE_DEVICES_URL = `${API_BASE_URL}/hrms/attendance/devices`;
+export const API_HRMS_ATTENDANCE_DEVICE_STORE_URL = `${API_BASE_URL}/hrms/attendance/devices/store`;
+export const API_HRMS_ATTENDANCE_DEVICE_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/devices/update/`;
+export const API_HRMS_ATTENDANCE_DEVICE_STATUS_URL = `${API_BASE_URL}/hrms/attendance/devices/status/`;
+export const API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL = `${API_BASE_URL}/hrms/attendance/devices/`;
+export const API_HRMS_ATTENDANCE_DEVICE_PUNCHES_URL = `${API_BASE_URL}/hrms/attendance/devices/`;
+export const API_HRMS_ATTENDANCE_DEVICE_COMMANDS_URL = `${API_BASE_URL}/hrms/attendance/devices/`;
+export const API_HRMS_ATTENDANCE_DEVICE_COMMAND_URL = `${API_BASE_URL}/hrms/attendance/devices/`;
+export const API_HRMS_ATTENDANCE_MAPPING_URL = `${API_BASE_URL}/hrms/attendance/devices/`;
+export const API_HRMS_ATTENDANCE_MAPPING_DELETE_URL = `${API_BASE_URL}/hrms/attendance/devices/map/delete/`;
+export const API_HRMS_ATTENDANCE_MAPPING_UPDATE_URL = `${API_BASE_URL}/hrms/attendance/devices/map/update/`;
+export const API_HRMS_ATTENDANCE_MAPPING_COPY_URL = `${API_BASE_URL}/hrms/attendance/devices/map/copy/`;
+export const API_HRMS_ATTENDANCE_DEVICE_SETTINGS_URL = `${API_BASE_URL}/hrms/attendance/devices/settings`;
+export const API_HRMS_ATTENDANCE_UNMATCHED_URL = `${API_BASE_URL}/hrms/attendance/unmatched-punches`;
+export const API_HRMS_ATTENDANCE_UNMATCHED_ASSIGN_URL = `${API_BASE_URL}/hrms/attendance/unmatched-punches/assign`;
+export const API_HRMS_ATTENDANCE_PUNCHES_REBUILD_URL = `${API_BASE_URL}/hrms/attendance/punches/rebuild`;
 
 
 // Real Estate Area url
@@ -827,6 +1056,7 @@ export const API_PROJECT_EXPENSE_BUILDINGS_DDL_URL = `${API_BASE_URL}/real-estat
 export const API_PROJECT_EXPENSE_STORE_URL = `${API_BASE_URL}/real-estate/project-expense/store`;
 export const API_PROJECT_EXPENSE_EDIT_URL = `${API_BASE_URL}/real-estate/project-expense/edit`;
 export const API_PROJECT_EXPENSE_UPDATE_URL = `${API_BASE_URL}/real-estate/project-expense/update`;
+export const API_PROJECT_EXPENSE_REMARKS_SUGGESTIONS_URL = `${API_BASE_URL}/real-estate/project-expense/remarks/suggestions`;
 
 // Project income — a cash receipt that says which project and which building
 // earned the money. The mirror of project expense, and its own screen rather
@@ -837,6 +1067,7 @@ export const API_PROJECT_INCOME_BUILDINGS_DDL_URL = `${API_BASE_URL}/real-estate
 export const API_PROJECT_INCOME_STORE_URL = `${API_BASE_URL}/real-estate/project-income/store`;
 export const API_PROJECT_INCOME_EDIT_URL = `${API_BASE_URL}/real-estate/project-income/edit`;
 export const API_PROJECT_INCOME_UPDATE_URL = `${API_BASE_URL}/real-estate/project-income/update`;
+export const API_PROJECT_INCOME_REMARKS_SUGGESTIONS_URL = `${API_BASE_URL}/real-estate/project-income/remarks/suggestions`;
 
 // Project purchase — material bought for a project and its buildings. One
 // Purchase ledger line per building, so a building can be asked what it cost.
@@ -846,6 +1077,26 @@ export const API_PROJECT_PURCHASE_UPDATE_URL = `${API_BASE_URL}/real-estate/proj
 export const API_PROJECT_LABOUR_STORE_URL = `${API_BASE_URL}/real-estate/project-labour/store`;
 export const API_PROJECT_LABOUR_EDIT_URL = `${API_BASE_URL}/real-estate/project-labour/edit`;
 export const API_PROJECT_LABOUR_UPDATE_URL = `${API_BASE_URL}/real-estate/project-labour/update`;
+export const API_UNIT_HANDOVER_BUILDINGS_URL = `${API_BASE_URL}/real-estate/unit-handover/buildings`;
+export const API_UNIT_HANDOVER_UNITS_URL = `${API_BASE_URL}/real-estate/unit-handover/units`;
+export const API_UNIT_HANDOVER_COMPLETE_URL = `${API_BASE_URL}/real-estate/unit-handover/complete`;
+export const API_UNIT_HANDOVER_LANDOWNER_URL = `${API_BASE_URL}/real-estate/unit-handover/landowner`;
+export const API_UNIT_HANDOVER_STORE_URL = `${API_BASE_URL}/real-estate/unit-handover/store`;
+export const API_UNIT_HANDOVER_REVERSE_URL = `${API_BASE_URL}/real-estate/unit-handover/reverse`;
+export const API_UNIT_HANDOVER_TRUE_UP_URL = `${API_BASE_URL}/real-estate/unit-handover/true-up`;
+export const API_UNIT_HANDOVER_LETTER_URL = `${API_BASE_URL}/real-estate/unit-handover/letter`;
+
+// Unit Fittings (real estate step 8): default fittings per flat and the change charge.
+export const API_RE_FITTING_CATALOGUE_URL = `${API_BASE_URL}/real-estate/fittings/catalogue`;
+export const API_RE_FITTING_TEMPLATES_URL = `${API_BASE_URL}/real-estate/fittings/templates`;
+export const API_RE_FITTING_TEMPLATE_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/templates/save`;
+export const API_RE_FITTING_TEMPLATE_DELETE_URL = `${API_BASE_URL}/real-estate/fittings/templates/delete`;
+export const API_RE_FITTING_BUILDINGS_URL = `${API_BASE_URL}/real-estate/fittings/buildings`;
+export const API_RE_FITTING_UNITS_URL = `${API_BASE_URL}/real-estate/fittings/units`;
+export const API_RE_FITTING_APPLY_URL = `${API_BASE_URL}/real-estate/fittings/apply`;
+export const API_RE_FITTING_CLEAR_URL = `${API_BASE_URL}/real-estate/fittings/clear`;
+export const API_RE_FITTING_UNIT_URL = `${API_BASE_URL}/real-estate/fittings/unit`;
+export const API_RE_FITTING_UNIT_SAVE_URL = `${API_BASE_URL}/real-estate/fittings/unit/save`;
 
 // What each project and each building has cost. Under the real-estate prefix
 // rather than with the other reports, because they read the real-estate
@@ -859,6 +1110,8 @@ export const API_REPORT_PROJECT_UNTAGGED_URL = `${API_BASE_URL}/real-estate/repo
 export const API_REPORT_PROJECT_INCOME_SUMMARY_URL = `${API_BASE_URL}/real-estate/reports/income-summary`;
 export const API_REPORT_PROJECT_INCOME_DETAIL_URL = `${API_BASE_URL}/real-estate/reports/income-detail`;
 export const API_REPORT_PROJECT_INCOME_UNTAGGED_URL = `${API_BASE_URL}/real-estate/reports/untagged-income`;
+export const API_REPORT_UNIT_PROFIT_URL = `${API_BASE_URL}/real-estate/reports/unit-profit`;
+export const API_REPORT_BUYER_DUES_URL = `${API_BASE_URL}/real-estate/reports/buyer-dues`;
 
 // The developer's front page. One call, because the pieces agree with each
 // other: inventory and the sales book are standing positions, the takings band
@@ -997,6 +1250,38 @@ export const API_HOTEL_RESOURCE_URL = `${API_BASE_URL}/hotel-setup/resources`;
 // ten rooms at a time.
 export const API_HOTEL_LAYOUT_URL = `${API_BASE_URL}/hotel-setup/layout`;
 
+/**
+ * Buying what the hotel is furnished with — beds, chairs, a generator.
+ *
+ * ⚠️ It is numbered as a PURCHASE: the server gives it the Purchase Invoice
+ * number (`4-...`) from the same generator every purchase uses, so it sits in
+ * the purchase series. Only the asset head it debits is new. Nothing here
+ * touches stock.
+ */
+export const API_HOTEL_ASSET_PURCHASE_URL = `${API_BASE_URL}/hotel-setup/asset-purchases`;
+// Employee Purchase Advance: /list, /statement, /give, /settle.
+export const API_PURCHASE_ADVANCE_URL = `${API_BASE_URL}/purchase-advance`;
+// The asset heads, level 4, under Assets. Read from the chart of accounts
+// rather than the fixed-asset module's categories: an asset head is what the
+// ledger understands, and the two are not the same list.
+export const API_HOTEL_ASSET_PURCHASE_ACCOUNTS_URL = `${API_HOTEL_ASSET_PURCHASE_URL}/accounts/ddl`;
+// The catalogue a line is picked from. `asset_items`, not products: a chair is
+// not stock, and its category is what decides the head the line debits.
+export const API_HOTEL_ASSET_PURCHASE_ITEMS_URL = `${API_HOTEL_ASSET_PURCHASE_URL}/items/ddl`;
+
+// The hotel's Payment Entry — one head paid from cash or a bank. It writes the
+// same `2-` payment voucher the accounts Cash Payment and Bank Payment screens
+// write, with the clerk's own number kept in manual_voucher_no.
+export const API_HOTEL_PAYMENT_ENTRY_URL = `${API_BASE_URL}/hotel-setup/payment-entries/store`;
+
+// The hotel's Received Entry — the mirror of the payment one: money in, against
+// one head. It writes the accounts' `1-` receipt voucher.
+export const API_HOTEL_RECEIVED_ENTRY_URL = `${API_BASE_URL}/hotel-setup/received-entries/store`;
+
+// The List button on those screens and on Asset Purchase: one month's vouchers
+// of one kind -- append /payment, /received or /asset. See VoucherListController.
+export const API_HOTEL_VOUCHER_LIST_URL = `${API_BASE_URL}/hotel-setup/vouchers`;
+
 // Bookings. The stem suffixes /store, /edit/{id}, /cancel/{id}, and — for the
 // second stage of the form, on the day the guests arrive — /allotment/{id} and
 // /allot/{id}.
@@ -1051,6 +1336,9 @@ export const API_HOTEL_GUEST_URL = `${API_BASE_URL}/hotel-setup/bookings/guest`;
 // every receipt since the §5 vouchers were written: a voucher cannot say which
 // drawer the money went into if nobody said.
 export const API_HOTEL_TILL_URL = `${API_BASE_URL}/hotel-setup/bookings/folio/tills`;
+
+// Checked-out bookings that still owe, and what is held on open ones (bill-wise due).
+export const API_HOTEL_BOOKING_DUE_URL = `${API_BASE_URL}/hotel-setup/reports/booking-due`;
 
 // What cancelling a booking would do to the money, before it is done — how much
 // is held, whether it has been billed (which forbids cancelling at all), and
@@ -1128,8 +1416,8 @@ export const API_HOTEL_HOUSEKEEPING_URL = `${API_BASE_URL}/hotel-setup/housekeep
 // The standard a room of each kind is made up with — soap, towels, tissue —
 // with each line counted per ROOM or per GUEST (§4.3, §6.1).
 //
-// ⚠️ It issues nothing and moves no stock. Amenities leave the store through
-// Material Issue exactly as they always have; this is the yardstick those
+// ⚠️ It issues nothing and moves no stock. Amenities leave the store on the
+// Amenity Issue screen (API_HOTEL_ITEM_STOCK_URL); this is the yardstick those
 // issues are measured against, and a property that never opens it goes on
 // exactly as before with no expectation to compare.
 export const API_HOTEL_AMENITY_KIT_URL = `${API_BASE_URL}/hotel-setup/amenity-kits`;
@@ -1143,6 +1431,20 @@ export const API_HOTEL_AMENITY_KIT_URL = `${API_BASE_URL}/hotel-setup/amenity-ki
 // the tagging half; the room half simply comes back empty.
 export const API_HOTEL_AMENITY_VARIANCE_URL = `${API_BASE_URL}/hotel-setup/reports/amenity-variance`;
 
+// How much VAT was collected at each rate between two dates, for the VAT
+// return. Grouped by the rate RECORDED ON EACH BILL LINE rather than today's
+// rate card — a rate changed since must not restate what was collected.
+export const API_HOTEL_VAT_SUMMARY_URL = `${API_BASE_URL}/hotel-setup/reports/vat-summary`;
+
+// The store of expense items (Assets → Items, kind Expense): issue, opening,
+// count adjustment, Stock Balance and an item's ledger. Quantity only -- the
+// cost was charged to the expense head when the item was bought.
+//   GET  /items            expense items with what is on hand
+//   GET  /moves, /moves/:id  issues, openings, adjustments
+//   POST /store, /delete/:id
+//   GET  /balance, /ledger/:itemId
+export const API_HOTEL_ITEM_STOCK_URL = `${API_BASE_URL}/hotel-setup/item-stock`;
+
 // Fixed assets — the categories that decide how fast a kind of thing wears out,
 // and the register of the things themselves.
 //
@@ -1150,6 +1452,13 @@ export const API_HOTEL_AMENITY_VARIANCE_URL = `${API_BASE_URL}/hotel-setup/repor
 // bookkeeping decision for the whole company; an asset stands somewhere and is
 // depreciated into that branch's accounts.
 export const API_ASSET_CATEGORY_URL = `${API_BASE_URL}/asset/categories`;
+// The chart of accounts the module needs, listed and made where it is missing.
+// The stem suffixes /create.
+export const API_ASSET_SETUP_URL = `${API_BASE_URL}/asset/setup`;
+// The catalogue a purchase line is picked from. Each item's category decides
+// which ledger head the purchase debits -- it is not stock, and not a register
+// row; those are the two neighbours it is easiest to confuse it with.
+export const API_ASSET_ITEM_URL = `${API_BASE_URL}/asset/items`;
 export const API_ASSET_REGISTER_URL = `${API_BASE_URL}/asset/register`;
 
 // The yearly charge. The stem suffixes /plan, /run and /reverse/{id}.
@@ -1283,3 +1592,56 @@ export const API_COMPANY_SCHEME_MARK_URL = `${API_BASE_URL}/company-scheme/mark`
 export const API_COMPANY_SCHEME_SALE_STORE_URL = `${API_BASE_URL}/company-scheme/sale/store`;
 export const API_COMPANY_SCHEME_SALE_EDIT_URL = `${API_BASE_URL}/company-scheme/sale/edit`;
 export const API_COMPANY_SCHEME_SALE_UPDATE_URL = `${API_BASE_URL}/company-scheme/sale/update`;
+
+// Account / company deletion requests.
+//   ...REQUEST_URL  PUBLIC -- a visitor with no account sends here.
+//   ...CONTEXT_URL  the signed-in prefill + whether this user may ask for the
+//                   whole company.
+//   ...SUBMIT_URL   the signed-in submission.
+//   ...ADMIN_*      the platform-operator review console.
+export const API_ACCOUNT_DELETION_REQUEST_URL = `${API_BASE_URL}/account-deletion/request`;
+export const API_ACCOUNT_DELETION_CONTEXT_URL = `${API_BASE_URL}/account-deletion/context`;
+export const API_ACCOUNT_DELETION_SUBMIT_URL = `${API_BASE_URL}/account-deletion/submit`;
+export const API_ACCOUNT_DELETION_ADMIN_LIST_URL = `${API_BASE_URL}/admin/account-deletions`;
+export const API_ACCOUNT_DELETION_ADMIN_DETAIL_URL = `${API_BASE_URL}/admin/account-deletions`;
+
+// Import Management (Phase 1): the import file -- header, items, costs, status.
+export const API_IMPORT_FILE_LIST_URL = `${API_BASE_URL}/import/file/list`;
+export const API_IMPORT_FILE_DETAILS_URL = `${API_BASE_URL}/import/file/details`;
+export const API_IMPORT_FILE_NEXT_NO_URL = `${API_BASE_URL}/import/file/next-no`;
+export const API_IMPORT_FILE_STORE_URL = `${API_BASE_URL}/import/file/store`;
+export const API_IMPORT_FILE_UPDATE_URL = `${API_BASE_URL}/import/file/update`;
+export const API_IMPORT_FILE_ITEMS_URL = `${API_BASE_URL}/import/file/items`;
+export const API_IMPORT_FILE_COSTS_URL = `${API_BASE_URL}/import/file/costs`;
+export const API_IMPORT_FILE_STATUS_URL = `${API_BASE_URL}/import/file/status`;
+export const API_IMPORT_FILE_CLONE_URL = `${API_BASE_URL}/import/file/clone`;
+export const API_IMPORT_FILE_DESTROY_URL = `${API_BASE_URL}/import/file/destroy`;
+
+// Import Management (Phase 2): shipments, documents, duty estimate, HS codes, dashboard.
+export const API_IMPORT_FILE_SHIPMENTS_URL = `${API_BASE_URL}/import/file/shipments`;
+export const API_IMPORT_FILE_DOCUMENTS_URL = `${API_BASE_URL}/import/file/documents`;
+export const API_IMPORT_FILE_DOCUMENT_URL = `${API_BASE_URL}/import/file/document`;
+export const API_IMPORT_FILE_DOCUMENT_DESTROY_URL = `${API_BASE_URL}/import/file/document/destroy`;
+export const API_IMPORT_FILE_DUTY_ESTIMATE_URL = `${API_BASE_URL}/import/file/duty-estimate`;
+export const API_IMPORT_HS_CODE_LIST_URL = `${API_BASE_URL}/import/hs-code/list`;
+export const API_IMPORT_HS_CODE_SAVE_URL = `${API_BASE_URL}/import/hs-code/save`;
+export const API_IMPORT_HS_CODE_DESTROY_URL = `${API_BASE_URL}/import/hs-code/destroy`;
+export const API_IMPORT_HS_CODE_SUGGEST_URL = `${API_BASE_URL}/import/hs-code/suggest`;
+export const API_IMPORT_DASHBOARD_URL = `${API_BASE_URL}/import/dashboard`;
+
+// Import Management (Phase 3): settings, post, late cost, unpost, close, sales price.
+export const API_IMPORT_SETTINGS_URL = `${API_BASE_URL}/import/settings`;
+export const API_IMPORT_FILE_POST_PREVIEW_URL = `${API_BASE_URL}/import/file/post-preview`;
+export const API_IMPORT_FILE_POST_URL = `${API_BASE_URL}/import/file/post`;
+export const API_IMPORT_FILE_LATE_COST_URL = `${API_BASE_URL}/import/file/late-cost`;
+export const API_IMPORT_FILE_UNPOST_URL = `${API_BASE_URL}/import/file/unpost`;
+export const API_IMPORT_FILE_CLOSE_URL = `${API_BASE_URL}/import/file/close`;
+export const API_IMPORT_FILE_SALES_PRICE_URL = `${API_BASE_URL}/import/file/sales-price`;
+
+// Import Management (Phase 4): payments.
+export const API_IMPORT_FILE_PAYMENT_PREVIEW_URL = `${API_BASE_URL}/import/file/payment-preview`;
+export const API_IMPORT_FILE_PAYMENTS_URL = `${API_BASE_URL}/import/file/payments`;
+export const API_IMPORT_PAYMENT_CANCEL_URL = `${API_BASE_URL}/import/payment/cancel`;
+
+// Import Management (Phase 5): reports, as /import/report/<name>[/<id>].
+export const API_IMPORT_REPORT_URL = `${API_BASE_URL}/import/report`;

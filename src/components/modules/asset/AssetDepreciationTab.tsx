@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlay, FiRotateCcw } from 'react-icons/fi';
@@ -66,6 +67,9 @@ const dayMonth = (value?: string | null, fallback = ''): string => {
 };
 
 const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
+  // False while this tab sits behind another one -- see assetTabActive.
+  const active = useAssetTabActive();
+
   // The date the year is asked about. The server turns it into the company's
   // year end it falls on or before -- the 30th of June for most, the 31st of
   // December for some -- and answers with that; so this box is "as at", not
@@ -74,6 +78,8 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
 
   const [plan, setPlan] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  // Tells the screen this tab has something to show -- see assetTabActive.
+  useAssetTabLoaded(loading);
   const [saving, setSaving] = useState(false);
   const [undoing, setUndoing] = useState<any>(null);
 
@@ -98,8 +104,10 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
   }, [asAt, branchId]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    // Not while hidden, and again on every return to the front: the tab
+    // stays mounted, and another tab may have changed what it shows.
+    if (active) load();
+  }, [load, active]);
 
   const charge = async () => {
     setSaving(true);
@@ -336,7 +344,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
       ) : null}
 
       {plan?.totals?.length ? (
-        <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             What the voucher will say
           </div>
@@ -345,7 +353,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
           {plan.totals.map((one: any) => (
             <div
               key={one.category_name}
-              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-sm last:border-0 dark:border-strokedark"
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-sm last:border-0"
             >
               <span className="text-gray-600 dark:text-gray-300">
                 {one.category_name}{' '}
@@ -420,7 +428,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
             {plan.history.map((one: any) => (
               <li
                 key={one.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 last:border-0 dark:border-strokedark"
+                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {onTheDay(one.year_ending)} · {one.asset_count} asset(s)

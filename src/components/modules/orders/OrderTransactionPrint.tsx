@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -51,6 +52,8 @@ export type PrintTransactionRow = {
   vr_no?: string;
   date?: string;
   vehicle_no?: string;
+  /** The voucher's remark on a money row, e.g. "IBBL-47". */
+  remarks?: string;
   weight?: number | string;
   unit?: string;
   rate?: number | string;
@@ -435,7 +438,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                           {row.vr_no || '-'}
                         </td>
                         <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">
-                          {row.date || '-'}
+                          {formatAppDate(row.date) || row.date || '-'}
                         </td>
                         {isMoneyRow ? (
                           /* ⚠️ Not through formatTransportationNumber: what sits
@@ -445,7 +448,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                             style={{ fontSize: fs }}
                             className="border border-black px-2 py-2 text-left"
                           >
-                            {row.vehicle_no || '-'}
+                            {String(row.vehicle_no ?? '').trim().toLowerCase() === 'cash'
+                              ? `Cash ${receivedOrPaymentText}`
+                              : row.vehicle_no || '-'}
+                            {String(row.remarks ?? '').trim() ? ` (${String(row.remarks).trim()})` : ''}
                           </td>
                         ) : (
                           <>

@@ -25,11 +25,18 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/accounts/bank/payment',
     routes.bank_reconciliation,
     routes.cheque_register,
+    // Moved here from the Hotel menu, so the Transaction menu stays open and
+    // marked while one of these is on screen.
+    routes.hotel_received_entry,
+    routes.hotel_payment_entry,
+    routes.hotel_asset_purchase,
     routes.year_closing,
     routes.budget,
     routes.installment_list,
     routes.employee_loan,
+    routes.purchase_advance,
     '/accounts/journal',
+    routes.inter_branch,
   ],
   'invoice': [
     '/invoice/purchase',
@@ -40,6 +47,8 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.inv_sales_return,
     '/invoice/labour-invoice',
     routes.inv_trading_combined,
+    routes.inv_tiles_combined,
+    routes.inv_delivery,
   ],
   'branch-transfer': [
     routes.branch_transfer,
@@ -50,9 +59,13 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.report_branch_receive,
     routes.report_branch_stock,
     routes.material_issue,
+    routes.material_issue_list,
     routes.product_out,
     routes.product_out_reason,
     routes.product_out_report,
+    routes.product_in,
+    routes.product_in_reason,
+    routes.product_in_report,
   ],
   'reports': [
     '/reports/cashbook',
@@ -62,14 +75,8 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.ageing_report,
     routes.audit_trail,
     routes.cash_bank_received_payment,
-    routes.profit_loss,
-    routes.product_profit_loss,
     routes.bank_information,
     routes.connected_member,
-    routes.balance_sheet,
-    routes.trial_balance_level3,
-    routes.trial_balance_level4,
-    routes.expense_report,
     '/reports/due-installments',
     '/reports/employee-installment',
     '/reports/ledger',
@@ -92,9 +99,30 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/reports/sales-return-ledger',
     '/reports/group-report',
     '/reports/mitch-match',
+    // Listed under Reports in the sidebar, so opening it has to light Reports.
+    routes.report_delivery,
     // Reached from a list on one of the screens above rather than from the menu
     // itself; the old hand-written condition knew about it and this keeps that.
     '/reports/closing-stock',
+  ],
+  // The statements that used to close the Reports menu. Listed here so opening
+  // one lights Financial Statement rather than Reports -- each path belongs to
+  // exactly one group.
+  'financial_statement': [
+    routes.product_profit_loss,
+    routes.product_profit_summary,
+    routes.invoice_wise_profit,
+    routes.profit_loss_date_wise,
+    routes.monthly_statement,
+    routes.trial_balance_level4,
+    routes.trial_balance_level3,
+    routes.trial_balance,
+    routes.expense_report,
+    routes.profit_loss,
+    routes.balance_sheet,
+    routes.business_summary,
+    routes.cash_flow_statement,
+    routes.general_ledger,
   ],
   // Old Software. The archive of the ERP the client migrated off -- kept apart
   // from Reports because it is a different system's records, not this one's.
@@ -102,6 +130,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.legacy_record,
     routes.legacy_old_record,
     routes.legacy_accounts,
+  ],
+  // One screen, not a group -- listed so Branch Settings -> Modules can close it.
+  'reseller': [
+    routes.reseller_dashboard,
   ],
   'product_tracking': [
     routes.product_tracking_settings,
@@ -117,6 +149,29 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.requisition_create,
     routes.requisition_comparison,
   ],
+  'production': [
+    routes.production_entry,
+    routes.production_sales,
+    routes.production_purchase,
+    routes.production_sales_return,
+    routes.production_scheme,
+    routes.production_recipe,
+    routes.production_register,
+    routes.production_free_goods,
+    routes.production_expiry,
+    // Reached from a row on the register rather than from the menu itself, but
+    // listed so the Production menu stays open and marked while it is on screen.
+    '/production/costing',
+  ],
+  'import': [
+    // Also marks the new and edit screens: they sit under this path.
+    routes.import_file_list,
+    routes.import_dashboard,
+    routes.import_hs_code,
+    routes.import_settings,
+    // Reports: one prefix covers all seven.
+    '/import/report',
+  ],
   'real-estate': [
     '/admin/check-register',
     routes.unit_payment_list,
@@ -131,7 +186,12 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.real_estate_sold_units,
     routes.report_sales_summary,
     routes.real_estate_installment_create,
+    routes.real_estate_unit_handover,
+    routes.real_estate_fittings,
+    routes.real_estate_unit_fittings,
+    routes.real_estate_buyer_dues,
     routes.real_estate_project_expense,
+    routes.real_estate_project_bank_expense,
     routes.real_estate_project_income,
     routes.real_estate_project_purchase,
     routes.real_estate_project_labour,
@@ -146,11 +206,19 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/real-estate/project-activities',
     '/real-estate/unit-types/create',
   ],
+  // The purchase form sits here too, so opening it keeps Assets open and marked
+  // (moved from Hotel on 2026-11-11). Without this line the Assets group closes
+  // the moment the link is followed.
   'asset': [routes.asset_setup],
+  // The manual has no submenu of its own; listed so the entry is marked while
+  // its page is open.
+  'help': [routes.help],
   'hotel': [
     routes.hotel_setup,
     routes.hotel_bookings,
+    routes.hotel_settled_bookings,
     routes.hotel_reports,
+    routes.hotel_booking_due,
     routes.hotel_calendar,
     routes.hotel_housekeeping,
     routes.hotel_amenity_issue,
@@ -172,6 +240,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.product_slow_moving,
     routes.product_warehouse_difference,
     routes.product_unit_list,
+    routes.product_statement,
     // Reached from a list on one of the screens above rather than from the menu
     // itself; the old hand-written condition knew about it and this keeps that.
     '/category/edit',
@@ -200,6 +269,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.inventory_systems,
     routes.tutorial_videos,
     routes.website_templates,
+    routes.app_versions,
     routes.highlight_rules,
     routes.roles,
     routes.add_role,
@@ -209,6 +279,8 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/order/order-list',
     routes.order_with_transaction,
     '/orders/avg-price',
+    routes.order_undelivery,
+    routes.order_delivery_history,
     routes.approval_center,
     '/admin/voucher-approval',
     '/admin/remove-approval',
@@ -231,8 +303,13 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.report_mismatch,
   ],
   'hrm': [
+    // Every HRM screen sits under /hrms -- add/edit forms and the attendance
+    // exception reports included -- so the off panel covers them all.
+    '/hrms',
     '/hrms/employees',
     routes.hrms_designation_level_list,
+    routes.hrms_department_list,
+    routes.hrms_grade_list,
     routes.hrms_designation_list,
     routes.hrms_attendance_entries,
     routes.hrms_attendance_report,
@@ -244,12 +321,18 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.hrms_branch_attendance_summary,
     routes.hrms_holiday_calendar_report,
     routes.hrms_leave_applications,
+    routes.hrms_leave_balance,
     routes.hrms_attendance_setup,
+    routes.hrms_attendance_devices,
+    routes.hrms_attendance_unmatched,
     '/hrms/salary/salary-generate',
+    routes.hrms_salary_component_list,
+    routes.hrms_salary_structure_list,
     routes.hrms_festival_bonus_generate,
     routes.employee_loan_balance,
     routes.employee_loan_ledger,
     '/hrms/salary-sheet',
+    routes.hrms_salary_department_cost,
     routes.hrm_mismatch_payment,
     routes.hrms_festival_bonus_list,
   ],

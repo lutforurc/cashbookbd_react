@@ -11,7 +11,6 @@ import {
   FiRefreshCcw,
   FiRefreshCw,
   FiSave,
-  FiSearch,
   FiTrash2,
 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -24,7 +23,6 @@ import {
   storeCashPayment,
   updateCashPayment,
 } from './cashPaymentSlice';
-import InputOnly from '../../../utils/fields/InputOnly';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
 import useCtrlS from '../../../utils/hooks/useCtrlS';
 import { useNavigate } from 'react-router-dom';
@@ -397,32 +395,6 @@ const GeneralCashPayment = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
-            <div className="w-full">
-              <div className="flex w-full items-end">
-                <div className="min-w-0 flex-1">
-                  <label htmlFor="search">Search Payment</label>
-                  <InputOnly
-                    id="search"
-                    value={search}
-                    name="search"
-                    placeholder="Search Payment"
-                    label=""
-                    className="py-1 w-full"
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                {/* No gap, and -ml-px so the two borders sit on one line --
-                    the box and the button it belongs to read as one control. */}
-                <ButtonLoading
-                  onClick={searchTransaction}
-                  buttonLoading={buttonLoading}
-                  label=" "
-                  className="-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20"
-                  icon={<FiSearch className="text-lg ml-2" />}
-                />
-              </div>
-            </div>
-
             <div className="">
               <label htmlFor="">Select Account</label>
               <DdlMultiline
@@ -507,7 +479,7 @@ const GeneralCashPayment = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={
-                    <FiEdit2 className="text-white text-lg ml-2 mr-2 h-5" />
+                    <FiEdit2 className="text-white text-lg mr-2 h-5" />
                   }
                 />
               ) : (
@@ -519,7 +491,7 @@ const GeneralCashPayment = () => {
                   label="Add New"
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiPlus className="text-lg ml-2 mr-2 h-5" />}
+                  icon={<FiPlus className="text-lg mr-2 h-5" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -539,7 +511,7 @@ const GeneralCashPayment = () => {
                   label="Update"
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -549,7 +521,7 @@ const GeneralCashPayment = () => {
                   label={saveButtonLoading ? 'Saving...' : 'Save'}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                 />
               )}
               <ButtonLoading
@@ -560,7 +532,7 @@ const GeneralCashPayment = () => {
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
-                  <FiHome className="text-white text-lg ml-2  mr-2 " />
+                  <FiHome className="text-white text-lg mr-2 " />
                 }
               />
             </div>
@@ -571,7 +543,7 @@ const GeneralCashPayment = () => {
           <table
             className={`w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`}
           >
-            <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+            <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
@@ -596,11 +568,11 @@ const GeneralCashPayment = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+            <tbody className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
               {tableData.map((row) => (
                 <tr
                   key={row.id}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))] `}
@@ -629,21 +601,21 @@ const GeneralCashPayment = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-red-500 text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
 
                     <Button
                       onClick={() => paymentEditItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}

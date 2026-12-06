@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { forwardRef, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 
@@ -164,7 +165,7 @@ const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
                             className="border border-gray-900 px-2 py-1 text-center leading-normal"
                           >
                             <div style={{ fontSize: lineFont }}>{row?.challan_no || ''}</div>
-                            <div>{row?.challan_date || ''}</div>
+                            <div>{formatAppDate(row?.challan_date) || row?.challan_date || ''}</div>
                             {row?.ref_invoice_no ? (
                               <div style={{ fontSize: lineFont }}>{row.ref_invoice_no}</div>
                             ) : null}

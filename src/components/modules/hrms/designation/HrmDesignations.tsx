@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -14,6 +15,8 @@ import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { deleteHrmDesignation, fetchHrmDesignations } from './hrmDesignationSlice';
 import { FiSearch, FiEdit2, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { displayName } from '../../../../i18n/displayName';
 
 const HrmDesignations = () => {
   const navigate = useNavigate();
@@ -90,6 +93,7 @@ const HrmDesignations = () => {
     }
   };
 
+  const { code: languageCode } = useLanguage();
   const columns = [
     {
       key: 'serial_no',
@@ -100,6 +104,8 @@ const HrmDesignations = () => {
     {
       key: 'name',
       header: 'Designation',
+      // The Bangla name on a Bangla screen; English where there is none.
+      render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'level_name',
@@ -116,7 +122,7 @@ const HrmDesignations = () => {
     {
       key: 'description',
       header: 'Description',
-      render: (row: any) => <span>{row.description || '-'}</span>,
+      render: (row: any) => <span>{displayName(row, 'description', languageCode) || '-'}</span>,
     },
     {
       key: 'action',
@@ -125,14 +131,15 @@ const HrmDesignations = () => {
       cellClass: 'text-center',
       render: (row: any) => (
         <div className="flex items-center justify-center gap-2">
-          <ButtonLoading
+          <button
+            type="button"
             onClick={() => navigate(`${ROUTES.hrms_designation_edit_base}/${row.id}`)}
-            buttonLoading={false}
-            label="Edit"
-            size="sm"
-            className="h-7! whitespace-nowrap text-center mr-0"
-            icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
-          />
+            title="Edit"
+            aria-label="Edit"
+            className={iconButtonQuiet('edit', 'rounded')}
+          >
+            <FiEdit2 className="text-xl" />
+          </button>
           <ActionButtons
             row={row}
             showDelete={true}
@@ -167,7 +174,7 @@ const HrmDesignations = () => {
           buttonLoading={false}
           label="New Designation"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg ml-2 mr-2" />}
+          icon={<FiPlus className="text-lg mr-2" />}
         />
       </div>
 

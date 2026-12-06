@@ -1,3 +1,4 @@
+import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import React from 'react';
 
 type OvertimeEmployeeRow = {
@@ -16,9 +17,9 @@ type Props = {
 };
 
 const cellBase =
-  'border border-slate-200 px-1.5 py-1 dark:border-slate-700';
+  `border ${TABLE_LINE} px-1.5 py-1`;
 const headBase =
-  'border border-slate-200 bg-slate-100 px-1.5 py-1.5 font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
+  `border ${TABLE_LINE} ${TABLE_HEAD} px-1.5 py-1.5 font-semibold`;
 
 const renderValue = (value: number) => {
   const num = Number(value || 0);
@@ -46,7 +47,7 @@ const OvertimeReportMatrix: React.FC<Props> = ({ title, dates, rows, dayTotals, 
                 {Number(date.slice(8, 10))}
               </th>
             ))}
-            <th className={`${headBase} w-12 bg-slate-200 text-center dark:bg-slate-700`}>Total</th>
+            <th className={`${headBase} w-12 text-center`}>Total</th>
           </tr>
         </thead>
         <tbody>
@@ -85,14 +86,14 @@ const OvertimeReportMatrix: React.FC<Props> = ({ title, dates, rows, dayTotals, 
         </tbody>
         {rows.length > 0 && (
           <tfoot>
-            <tr className="bg-slate-100 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <tr className={TABLE_FOOT}>
               <td colSpan={2} className={`${cellBase} text-center`}>Total</td>
               {dayTotals.map((dayTotal, index) => (
                 <td key={`${dates[index]}-total`} className={`${cellBase} text-center`}>
                   {renderValue(dayTotal)}
                 </td>
               ))}
-              <td className={`${cellBase} bg-slate-200 text-center font-bold dark:bg-slate-700`}>
+              <td className={`${cellBase} text-center font-bold`}>
                 {renderValue(grandTotal)}
               </td>
             </tr>

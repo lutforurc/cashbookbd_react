@@ -92,6 +92,11 @@ export interface HotelRoomType {
   default_sale_mode: SaleMode;
   default_whole_rent?: number | string | null;
   default_seat_rent?: number | string | null;
+  /**
+   * The VAT this room type is billed at, as a percentage -- 15 for an
+   * air-conditioned room, 7.5 for a fan one. Blank or 0 is no VAT.
+   */
+  vat_rate?: number | string | null;
   description?: string | null;
   sort_order?: number;
   status: number;
@@ -290,6 +295,13 @@ export interface LayoutRoom {
    * the server looks to — a date a year out is not an answer anybody acts on.
    */
   free_from?: string | null;
+
+  /**
+   * The first night in the range somebody else holds this room, YYYY-MM-DD.
+   * An edit that keeps the room stops it the night before (server:
+   * firstTakenByOthers), so the form prices it up to here.
+   */
+  taken_from?: string | null;
 
   /**
    * The stay the tile is coloured for: its own dates, its deadline, and who is

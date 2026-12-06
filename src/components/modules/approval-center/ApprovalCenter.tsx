@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { FIELD_CHECKBOX, FIELD_SELECT } from '../../../theme/fieldStyles';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { FiCheck, FiClock, FiRefreshCcw, FiRotateCcw, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -18,9 +19,9 @@ import InputElement from '../../utils/fields/InputElement';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { useDispatch, useSelector } from 'react-redux';
 import { chartDate } from '../../utils/utils-functions/formatDate';
-import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import { Input, Select, Textarea } from '../../utils/fields/FormControls';
+import ApprovalAudit from './ApprovalAudit';
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -58,6 +59,20 @@ const ApprovalCenter = ({ user }: any) => {
   const initialTab = searchParams.get('tab') === 'voucher' ? 'voucher' : 'attendance';
 
   const [activeTab, setActiveTab] = useState<'attendance' | 'voucher'>(initialTab);
+  // The audit opens over this screen rather than navigating to another page:
+  // leaving the centre to read the log loses the filters and the selection
+  // behind it.
+  const [auditOpen, setAuditOpen] = useState(false);
+
+  // Escape closes the audit panel, the way every other overlay on this app does.
+  useEffect(() => {
+    if (!auditOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAuditOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [auditOpen]);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [data, setData] = useState<any>({ counts: {}, attendance: [], vouchers: [] });
@@ -346,21 +361,27 @@ const ApprovalCenter = ({ user }: any) => {
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" onClick={() => setActiveTab('attendance')} className={`px-4 text-sm font-semibold ${activeTab ==='attendance'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-              Attendance ({data?.counts?.attendance || 0})
-            </Button>
-            <Button type="button" onClick={() => setActiveTab('voucher')} className={`px-4 text-sm font-semibold ${activeTab ==='voucher'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-              Vouchers ({data?.counts?.voucher || 0})
-            </Button>
-            <Link
-              to={routes.approval_center_audit}
-              className="flex h-9 items-center gap-2 px-4 text-sm font-semibold text-slate-700 hover:text-primary dark:text-slate-200"
-            >
+          <div className="flex min-h-10 flex-wrap items-center gap-2">
+            <button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'attendance')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance ({data?.counts?.attendance || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Attendance ({data?.counts?.attendance || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'voucher')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Vouchers ({data?.counts?.voucher || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Vouchers ({data?.counts?.voucher || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => setAuditOpen(true)} className={tabPill(auditOpen)}>
               <FiClock />
-              Audit History
-            </Link>
-            {activeTab === 'voucher' ? (
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Audit History</span>
+                <span className="col-start-1 row-start-1 text-center">Audit History</span>
+              </span>
+            </button>
+            {!auditOpen && activeTab === 'voucher' ? (
               <div className="flex items-center overflow-hidden rounded-sm border border-[rgb(var(--c-border))]">
                 <Button
                   type="button"
@@ -380,7 +401,7 @@ const ApprovalCenter = ({ user }: any) => {
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`flex flex-wrap items-center gap-2 ${auditOpen ? 'hidden' : ''}`}>
             <ButtonLoading
               type="button"
               label="Approve"
@@ -419,6 +440,11 @@ const ApprovalCenter = ({ user }: any) => {
           </div>
         </div>
 
+        {auditOpen ? (
+          <div className="p-3">
+            <ApprovalAudit user={user} embedded />
+          </div>
+        ) : (<>
         <Table
           columns={activeTab === 'attendance' ? attendanceColumns : voucherColumns}
           data={activeTab === 'attendance' ? attendanceRows : voucherRows}
@@ -434,6 +460,7 @@ const ApprovalCenter = ({ user }: any) => {
             handlePageChange={changePage}
           />
         </div>
+        </>)}
       </div>
 
       <ConfirmModal
@@ -467,8 +494,9 @@ const ApprovalCenter = ({ user }: any) => {
         onConfirm={runAction}
         confirmLabel="Confirm"
         cancelLabel="Cancel"
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
+
     </div>
   );
 };

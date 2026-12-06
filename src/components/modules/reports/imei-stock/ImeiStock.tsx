@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FiCheckSquare, FiHome, FiPrinter, FiRefreshCcw } from 'react-icons/fi';
@@ -14,6 +16,7 @@ import httpService from '../../../services/httpService';
 import routes from '../../../services/appRoutes';
 import { API_REPORT_STOCK_IMEI_DATA_URL } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
+import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 
 type ProductOption = {
   value: string;
@@ -94,14 +97,15 @@ const ImeiStock = () => {
   });
 
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
-  const controlClass =
-    'h-10 w-full rounded-none border border-slate-300 bg-white px-3 text-sm text-slate-950 outline-none focus:border-primary dark:border-[rgb(var(--c-gray-600))] dark:bg-[rgb(var(--c-boxdark))] dark:text-[rgb(var(--c-text))] dark:focus:border-slate-300';
+  // The shared field height, as the other stock reports use it -- a hand-set
+  // `h-10` here stood 40px tall against the product dropdown's 34px.
+  const controlClass = `${FIELD_SELECT} w-full px-2 text-sm font-medium`;
 
   return (
-    <div className="min-h-screen bg-slate-100 px-2 py-3 text-slate-900 dark:bg-[rgb(var(--c-gray-900))] dark:text-[rgb(var(--c-text))]">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title="IMEI Stock" />
 
-      <div className="bg-white px-5 py-4 shadow-sm dark:bg-[rgb(var(--c-boxdark))]">
+      <div className={`${SURFACE} px-5 py-4 shadow-sm`}>
 
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
@@ -127,7 +131,7 @@ const ImeiStock = () => {
               <Button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
-                className="mb-1 text-slate-700 transition hover:text-primary dark:text-slate-200"
+                className={`${ICON_BUTTON_QUIET} mb-1`}
                 title="Clear product"
               >
                 
@@ -166,7 +170,7 @@ const ImeiStock = () => {
         </div>
       </div>
 
-      <div ref={printRef} className="mt-4 bg-white px-5 py-5 text-center shadow-sm dark:bg-[rgb(var(--c-boxdark))]">
+      <div ref={printRef} className={`mt-4 ${SURFACE} px-5 py-5 text-center shadow-sm`}>
        
 
         {loading ? (

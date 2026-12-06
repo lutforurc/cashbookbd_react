@@ -5,8 +5,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import InputElement from '../../../utils/fields/InputElement';
+import BilingualInput from '../../../utils/fields/BilingualInput';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
+import { displayName } from '../../../../i18n/displayName';
 import httpService from '../../../services/httpService';
 import {
   API_CHART_OF_ACCOUNTS_BY_ID_L3_URL,
@@ -30,6 +33,8 @@ const normalizePayloadData = (response: any) => response?.data?.data?.data || re
 const AddCoaL3 = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { code, localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
   const isEditMode = Boolean(id);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [isEditLoading, setIsEditLoading] = useState(false);
@@ -39,6 +44,7 @@ const AddCoaL3 = () => {
     coal2_id: '',
     source_id: '',
     name: '',
+    name_local: '',
   });
 
   useEffect(() => {
@@ -94,6 +100,7 @@ const AddCoaL3 = () => {
           coal2_id: data?.acc_coa_level2_id ? String(data.acc_coa_level2_id) : '',
           source_id: data?.acc_source_id ? String(data.acc_source_id) : '',
           name: data?.name || '',
+          name_local: data?.name_local || '',
         });
       } catch (error: any) {
         toast.error(error?.response?.data?.message || error?.message || 'Unable to load COA L3.');
@@ -115,7 +122,7 @@ const AddCoaL3 = () => {
     }
   }, [formData.source_id, sourceOptions]);
 
-  const handleInputChange = (field: 'name') => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (field: 'name' | 'name_local') => (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({
       ...prev,
       [field]: e.target.value,
@@ -139,7 +146,12 @@ const AddCoaL3 = () => {
     }
 
     if (!formData.name.trim()) {
-      toast.error('Chart of Accounts (Level-3) is required.');
+      toast.error('Accounts Group Head is required.');
+      return;
+    }
+    // "Enable Bangla" on: the Bangla name is required too.
+    if (localCode && !formData.name_local.trim()) {
+      toast.error(t('data.localRequired', { field: 'Accounts Group Head', language: localName }));
       return;
     }
 
@@ -151,6 +163,7 @@ const AddCoaL3 = () => {
       acc_source_id: formData.source_id || null,
       code: normalizedName,
       name: normalizedName,
+      name_local: formData.name_local.trim() || null,
     };
 
     try {
@@ -179,7 +192,7 @@ const AddCoaL3 = () => {
     <div>
       <HelmetTitle title={isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'} />
 
-      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] p-4 shadow-sm dark:bg-gray-800">
+      <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <h1 className="mb-4 text-sm font-medium text-gray-700 dark:text-gray-100">
           {isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'}
         </h1>
@@ -201,7 +214,7 @@ const AddCoaL3 = () => {
               <option value="">Select COA L2</option>
               {coaL2Options.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name}
+                  {displayName(item, 'name', code)}
                 </option>
               ))}
             </Select>
@@ -228,18 +241,21 @@ const AddCoaL3 = () => {
             </div>
           ) : null}
 
-          <div>
-            <label className={fieldLabelClass}>
-              Chart of Accounts (Level-3)<span className="text-red-500">*</span>
-            </label>
-            <InputElement
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleInputChange('name')}
-              placeholder="Chart of Accounts (Level-3)"
-            />
-          </div>
+          <BilingualInput
+            name="name"
+            kind="name"
+            label={
+              <span className={fieldLabelClass}>
+                Accounts Group Head
+                <span className="text-red-500">*</span>
+              </span>
+            }
+            value={formData.name}
+            localValue={formData.name_local}
+            onChange={handleInputChange('name')}
+            onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
+            placeholder="Accounts Group Head"
+          />
 
           <div className="flex items-center gap-1 pt-2">
             <ButtonLoading

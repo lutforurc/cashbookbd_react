@@ -1,3 +1,5 @@
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_STATEMENT_URL } from '../../../services/apiRoutes';
@@ -91,7 +93,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
   const money = (n: number) => `Tk. ${thousandSeparator(Number(n || 0).toFixed(2))}`;
 
   return (
-    <div className="bg-[rgb(var(--c-surface))] dark:border dark:border-strokedark shadow rounded p-4 transition-colors">
+    <div className={`${CARD} shadow rounded p-4 transition-colors`}>
       <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">Account Statement</h2>
 
       {/* Date range filter */}
@@ -163,7 +165,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse">
           <thead>
-            <tr className="bg-gray-100 dark:bg-strokedark text-gray-700 dark:text-gray-200">
+            <tr className={TABLE_HEAD}>
               <th className="p-2 text-left">Date</th>
               <th className="p-2 text-left">Vr. No</th>
               <th className="p-2 text-left">Particulars</th>
@@ -179,7 +181,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
             </tr>
             {rows.map((r, i) => (
               <tr key={i} className="border-b border-[rgb(var(--c-border))] text-gray-700 dark:text-gray-300">
-                <td className="p-2">{r.vr_date}</td>
+                <td className="p-2">{formatAppDate(r.vr_date) || r.vr_date}</td>
                 <td className="p-2">
                   <Button
                     type="button"

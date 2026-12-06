@@ -1,3 +1,4 @@
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckCircle, FiPrinter } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -156,8 +157,8 @@ const SalaryPaymentSelectionModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/55 px-4 py-6 backdrop-blur-[2px] md:px-6 md:py-8">
-      <div className="h-full w-full max-w-6xl overflow-y-auto border border-[rgb(var(--c-border))] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
-        <div className="mb-4 flex items-start justify-between gap-4 border border-[rgb(var(--c-border))] bg-white/95 px-5 py-4 shadow-sm dark:bg-slate-800/95">
+      <div className="h-full w-full max-w-6xl overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] p-5 shadow-2xl">
+        <div className={`mb-4 flex items-start justify-between gap-4 ${CARD} px-5 py-4 shadow-sm`}>
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
               Salary Payment
@@ -174,7 +175,7 @@ const SalaryPaymentSelectionModal = ({
               onClick={onPrint}
               label="Print List"
               icon={<FiPrinter className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-600 px-4 py-2 hover:bg-slate-700"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={onClose}
@@ -186,7 +187,7 @@ const SalaryPaymentSelectionModal = ({
           </div>
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+        <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 ${CARD} px-4 py-3 shadow-sm`}>
           <Checkbox
             id="salary_select_all"
             name="salary_select_all"
@@ -214,9 +215,9 @@ const SalaryPaymentSelectionModal = ({
           </div>
         )}
 
-        <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-800">
+        <div className={`overflow-x-auto ${CARD} shadow-sm`}>
           <table className="min-w-full text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-slate-700 dark:text-slate-100">
+            <thead className={TABLE_HEAD}>
               <tr>
                 <th className="px-3 py-3 text-center w-6">Mark</th>
                 <th className="px-3 py-3 text-center w-6">SL</th>
@@ -301,7 +302,7 @@ const SalaryPaymentSelectionModal = ({
           </table>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+        <div className={`mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${CARD} px-4 py-3 shadow-sm`}>
           <div className="text-sm text-slate-600 dark:text-slate-300">
             Select specific employees using the tick mark, or use ‘Select All Payable’.
           </div>
@@ -311,7 +312,8 @@ const SalaryPaymentSelectionModal = ({
               onClick={onClose}
               label="Back"
               icon={<FiArrowLeft className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-500 px-4 py-2 hover:bg-slate-600"
+              variant="outline"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={handleSubmit}

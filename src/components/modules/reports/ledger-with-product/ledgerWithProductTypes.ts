@@ -14,6 +14,12 @@ export type LedgerWithProductRow = {
    * isPurchaseRow in ledgerWithProductUtils.
    */
   trx_type?: string;
+  /**
+   * 'Cash Received' (1-) or 'Cash Payment' (2-), from the voucher
+   * number's prefix on the server; '' for every other kind. Display only --
+   * nothing on the money side reads it.
+   */
+  cash_transaction_type?: string;
   quantity?: number | string;
   rate?: number | string;
   total?: number | string;
@@ -23,6 +29,13 @@ export type LedgerWithProductRow = {
   payment?: number | string;
   debit?: number | string;
   credit?: number | string;
+  /**
+   * The account's own posted debit / credit for this voucher -- the lines the
+   * plain Ledger walks. The running balance reads these; the Debit / Credit
+   * COLUMNS keep reading the display figures. See getPostedDebitValue.
+   */
+  posted_debit?: number | string;
+  posted_credit?: number | string;
   balance?: number | string;
   displayed_received?: number;
   displayed_payment?: number;

@@ -1,4 +1,6 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -15,11 +17,13 @@ import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import { getPurchaseLedger } from './purchaseLedgerSlice';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import PurchaseLedgerCalculator from '../../../utils/calculators/PurchaseLedgerCalculator';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
+import { purchaseInvoiceTotal } from '../utils/purchaseInvoiceTotal';
 import PurchaseLedgerPrint from './PurchaseLedgerPrint';
 import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -51,10 +55,14 @@ import { hasPermission } from '../../../utils/permissionChecker';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import {
   buildVoucherAutoEditState,
+  buildVoucherAutoEditStateForRow,
   getCombinedVoucherOpenState,
   getEditableVoucherNo,
+  getVoucherEditRouteForRow,
   getVoucherEditTarget,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
+import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRoute';
 import formatDate, { formatBdShortDate } from '../../../utils/utils-functions/formatDate';
 import { formatTransportationNumber } from '../../../utils/utils-functions/formatRoleName';
 import routes from '../../../services/appRoutes';
@@ -111,10 +119,25 @@ const formatAmountOrZeroMark = (value: unknown) => (
 const joinedZeroMarkClass =
   'block -mx-3 border-red-600 px-3 leading-5 text-red-600';
 
+/**
+ * The rule under one product line, carried across the four columns that stack
+ * products -- Product & Details, Quantity, Rate and Total. Same rule as the
+ * Sales Ledger's: -mx-3/px-3 runs it to the cell edges without moving the text,
+ * and the shared `leading-normal` keeps a line the same height in every column
+ * so the rules land level.
+ */
+const detailLineClass =
+  '-mx-3 border-b border-[rgb(var(--c-border))] px-3 leading-normal';
+
+/** The note a purchase ledger row prints under its products. */
+const rowNoteText = (row: any) => row?.purchase_master?.notes || '';
+
 const PurchaseLedger = (user: any) => {
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
+  // Trading's combined screen or Tiles', whichever this branch writes.
+  const combinedEntryRoute = useCombinedEntryRoute();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const ledgerData = useSelector((state) => state.purchaseLedger);
   const settings = useSelector((state: any) => state.settings);
@@ -350,7 +373,7 @@ const PurchaseLedger = (user: any) => {
         return;
       }
 
-      navigate(routes.inv_trading_combined, {
+      navigate(combinedEntryRoute, {
         state: {
           combinedAutoEdit: true,
           combinedNumber,
@@ -360,15 +383,18 @@ const PurchaseLedger = (user: any) => {
     }
 
     const voucherNo = getEditableVoucherNo(row);
-    const editTarget = getVoucherEditTarget(voucherNo);
-    const editState = buildVoucherAutoEditState(voucherNo);
+    const editTarget = getVoucherEditTargetForRow(row);
+    const editState = buildVoucherAutoEditStateForRow(row);
 
     if (!voucherNo || !editTarget || !editState) {
       toast.error('Edit route not found for this voucher.');
       return;
     }
 
-    navigate(editTarget.route, { state: editState });
+    // Purchase Invoice has two forms behind one route. The row's stored
+    // workflow rides in the query so the report reopens the form that wrote it;
+    // a legacy row with none keeps the screens' own fallback.
+    navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
   const handleApprovePrompt = (row: any) => {
@@ -459,6 +485,28 @@ const PurchaseLedger = (user: any) => {
 
 
 
+  /**
+   * The blank lines a numeric cell needs so its rules land level with the
+   * product column's -- the account name above the products and the note below
+   * them. Same reason as the Sales Ledger's: a shorter cell is centred by the
+   * table's `align-middle`, which drops every rule half a line below its
+   * neighbour unless the missing lines are stood in for. The account line here
+   * carries no top margin, so its stand-in has none either.
+   */
+  const detailTopSpacer = (row: any) =>
+    getRelevantCoaName(row) ? (
+      <div className="text-sm invisible select-none" aria-hidden="true">&nbsp;</div>
+    ) : null;
+
+  const detailBottomSpacer = (row: any) =>
+    rowNoteText(row) ? (
+      <div className="invisible select-none" aria-hidden="true">&nbsp;</div>
+    ) : null;
+
+  /** A rule under every product line but the row's last, as on the Sales side. */
+  const detailLineClassName = (row: any, index: number, length: number) =>
+    index < length - 1 || rowNoteText(row) ? detailLineClass : 'leading-normal';
+
   const columns = [
     {
       key: 'sl_number',
@@ -489,7 +537,7 @@ const PurchaseLedger = (user: any) => {
           }
         >
           <div>{row?.challan_no}</div>
-          <div>{row?.challan_date}</div>
+          <div>{formatAppDate(row?.challan_date) || row?.challan_date}</div>
           { row?.manual_challan_no && <hr/>}
           <div>{row?.manual_challan_no}</div>
           <div>{ formatDate(row?.manual_challan_date)}</div>
@@ -503,6 +551,10 @@ const PurchaseLedger = (user: any) => {
       cellClass: 'align-center',
       render: (row: any) => {
         const coaName = getRelevantCoaName(row);
+        const details = Array.isArray(row?.purchase_master?.details)
+          ? row.purchase_master.details
+          : [];
+
         return (
           <div className="min-w-52 wrap-break-word align-top">
             {coaName && (
@@ -514,10 +566,12 @@ const PurchaseLedger = (user: any) => {
                 above and the note below are the column's other content and
                 stay either way. */}
             {showProductDetails &&
-              Array.isArray(row?.purchase_master?.details) &&
-              row.purchase_master.details.length > 0 &&
-              row.purchase_master.details.map((detail: any, i: number) => (
-                <div key={detail?.id ?? i} className="leading-normal">
+              details.length > 0 &&
+              details.map((detail: any, i: number) => (
+                <div
+                  key={detail?.id ?? i}
+                  className={detailLineClassName(row, i, details.length)}
+                >
                   {ledgerProductLabel(detail, String(stockReportType) === "1")}
                 </div>
               ))}
@@ -564,11 +618,17 @@ const PurchaseLedger = (user: any) => {
           return <div>-</div>;
         }
 
+        const details = row?.purchase_master?.details ?? [];
+
         return (
           <div>
-            {row?.purchase_master?.details?.map(
+            {detailTopSpacer(row)}
+            {details.map(
               (detail: any, index: number) => (
-                <div key={index}>
+                <div
+                  key={detail?.id ?? index}
+                  className={detailLineClassName(row, index, details.length)}
+                >
                   <span>
                     {(thousandSeparator(detail?.quantity))}{' '}
                     {detail?.product?.unit?.name}
@@ -576,6 +636,7 @@ const PurchaseLedger = (user: any) => {
                 </div>
               ),
             )}
+            {detailBottomSpacer(row)}
           </div>
         );
       },
@@ -591,21 +652,28 @@ const PurchaseLedger = (user: any) => {
           return <div>-</div>;
         }
 
+        const details = row?.purchase_master?.details ?? [];
+
         return (
           <div>
-            {row?.purchase_master?.details?.map((detail: any, index: number) => {
+            {detailTopSpacer(row)}
+            {details.map((detail: any, index: number) => {
               const rate = detail?.purchase_price;
               const total = (detail?.purchase_price || 0) * (detail?.quantity || 0);
               const shouldJoinZeroMark = isZeroAmount(rate) && isZeroAmount(total);
 
               return (
-                <div key={index}>
+                <div
+                  key={detail?.id ?? index}
+                  className={detailLineClassName(row, index, details.length)}
+                >
                   <span className={shouldJoinZeroMark ? `${joinedZeroMarkClass} border-y border-l` : undefined}>
                     {formatAmountOrZeroMark(rate)}
                   </span>
                 </div>
               );
             })}
+            {detailBottomSpacer(row)}
           </div>
         );
       },
@@ -618,36 +686,38 @@ const PurchaseLedger = (user: any) => {
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       render: (row: any) => {
+        const details = Array.isArray(row?.purchase_master?.details)
+          ? row.purchase_master.details
+          : [];
+
         if (!showProductDetails) {
           // One summary line per invoice: its own total once. The discount is
           // the column beside it and is not taken off here.
-          const details = Array.isArray(row?.purchase_master?.details)
-            ? row.purchase_master.details
-            : [];
-          const invoiceTotal = details.reduce(
-            (s: number, d: any) =>
-              s + (Number(d?.purchase_price) || 0) * (Number(d?.quantity) || 0),
-            0,
-          );
+          const invoiceTotal = purchaseInvoiceTotal(row);
 
           return <div>{formatAmountOrZeroMark(invoiceTotal)}</div>;
         }
 
         return (
           <div>
-            {row?.purchase_master?.details?.map((detail: any, index: number) => {
+            {detailTopSpacer(row)}
+            {details.map((detail: any, index: number) => {
               const rate = detail?.purchase_price;
               const total = (detail?.purchase_price || 0) * (detail?.quantity || 0);
               const shouldJoinZeroMark = isZeroAmount(rate) && isZeroAmount(total);
 
               return (
-                <div key={index}>
+                <div
+                  key={detail?.id ?? index}
+                  className={detailLineClassName(row, index, details.length)}
+                >
                   <span className={shouldJoinZeroMark ? `${joinedZeroMarkClass} border-y border-r` : undefined}>
                     {formatAmountOrZeroMark(total)}
                   </span>
                 </div>
               );
             })}
+            {detailBottomSpacer(row)}
           </div>
         );
       },
@@ -719,13 +789,8 @@ const PurchaseLedger = (user: any) => {
           return Number.isFinite(n) ? n : 0;
         };
 
-        // Purchase total = sum of (rate × qty) across details (matches Total column).
-        const total = Array.isArray(row?.purchase_master?.details)
-          ? row.purchase_master.details.reduce(
-              (s: number, d: any) => s + parseNumber(d?.purchase_price) * parseNumber(d?.quantity),
-              0,
-            )
-          : 0;
+        // The bill's own total, charges included -- see purchaseInvoiceTotal().
+        const total = purchaseInvoiceTotal(row);
 
         const masters = Array.isArray(row?.acc_transaction_master)
           ? row.acc_transaction_master
@@ -938,8 +1003,7 @@ const PurchaseLedger = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -951,7 +1015,7 @@ const PurchaseLedger = (user: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
@@ -1218,12 +1282,12 @@ const PurchaseLedger = (user: any) => {
           {useFilterMenuEnabled && (
             <div className="ml-auto flex w-full flex-wrap items-end justify-end gap-2 md:ml-auto md:w-auto">
               {selectedLedgerOption?.label ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLedgerOption.label}>{selectedLedgerOption.label}</span>
                 </div>
               ) : null}
               {selectedProductOption?.label ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedProductOption.label}>{selectedProductOption.label}</span>
                 </div>
               ) : null}
@@ -1302,8 +1366,8 @@ const PurchaseLedger = (user: any) => {
         <PurchaseLedgerPrint
           ref={printRef}
           rows={tableData || []}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           title="Purchase Ledger"
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}

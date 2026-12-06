@@ -386,7 +386,7 @@ const LowStockProducts = () => {
               return (
                 <div
                   key={row?.id ?? row?.product_id ?? index}
-                  className={`rounded-sm border bg-white p-3 shadow-sm dark:bg-gray-800 ${
+                  className={`rounded-sm border bg-[rgb(var(--c-surface))] p-3 shadow-sm ${
  isOut ? 'border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30' : 'border-[rgb(var(--c-border))]'
  }`}
                 >
@@ -442,7 +442,7 @@ const LowStockProducts = () => {
               );
             })
           ) : (
-            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white px-4 py-8 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
               No low stock product found
             </div>
           )}

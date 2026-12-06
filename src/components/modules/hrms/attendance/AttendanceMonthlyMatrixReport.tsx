@@ -1,5 +1,8 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
+import { RiFileExcel2Line } from 'react-icons/ri';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -16,6 +19,7 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { fetchAttendanceReport, fetchLeaveApplications, fetchMonthlyAttendanceSummary } from './attendanceSlice';
 import AttendanceMonthlyMatrixPrint from './AttendanceMonthlyMatrixPrint';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { exportExcel } from '../../../utils/utils-functions/exportExcel';
 
 const monthNames = [
   'January',
@@ -201,6 +205,7 @@ const cellTintClass = (code?: string) => {
 };
 
 const AttendanceMonthlyMatrixReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -229,6 +234,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   // Which days of the month are holidays. Nobody records attendance on one, so
   // without this the cell is blank and reads as a day somebody forgot.
   const holidayDates = attendance.report?.holidays?.dates || {};
+  // Per date when the API says so (a weekly rule can start or end mid-month);
+  // an older API only sends the weekdays.
+  const weeklyHolidayDates: string[] | null = Array.isArray(attendance.report?.holidays?.weekly_dates)
+    ? attendance.report.holidays.weekly_dates
+    : null;
   const weeklyHolidayWeekdays = useMemo(
     () => (Array.isArray(attendance.report?.holidays?.weekly_days)
       ? attendance.report.holidays.weekly_days.map(Number)
@@ -323,7 +333,9 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         if (holidayDates[dateKey]) {
           employee.dates[dateKey] = 'H';
           employee.holidayNames[dateKey] = holidayDates[dateKey];
-        } else if (weeklyHolidayWeekdays.includes(new Date(year, monthIndex, day).getDay())) {
+        } else if (weeklyHolidayDates
+          ? weeklyHolidayDates.includes(dateKey)
+          : weeklyHolidayWeekdays.includes(new Date(year, monthIndex, day).getDay())) {
           employee.dates[dateKey] = 'W';
           employee.holidayNames[dateKey] = 'Weekly holiday';
         }
@@ -336,7 +348,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
       return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
     });
-  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayWeekdays, year]);
+  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayDates, weeklyHolidayWeekdays, year]);
 
   const dayTotals = useMemo(
     () =>
@@ -522,7 +534,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       ...params,
       approval_status: '',
       status: '',
-      per_page: 100,
+      // No per_page: the report has no pages, and a month comes back whole.
     }));
     dispatch(fetchLeaveApplications(params));
     dispatch(fetchMonthlyAttendanceSummary({
@@ -559,6 +571,68 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: `Monthly Attendance ${monthNames[monthIndex]} ${year}`,
   });
+
+  // The tab on screen is the one downloaded: the summary as its numbers, the
+  // matrix as the same marks the cells show, with a legend for them.
+  const handleExcel = () => {
+    const branchName = filters.branch_id
+      ? branches.find((branch: any) => String(branch.id) === String(filters.branch_id))?.name || '-'
+      : 'All Branches';
+    const period = `${monthNames[monthIndex]} ${year}`;
+    const num = (value: any) => Number(value || 0);
+
+    if (activeTab === 'summary') {
+      exportExcel(`monthly-attendance-summary-${year}-${pad(monthIndex + 1)}`, {
+        titleLines: [`Monthly Attendance Summary — ${period}`, `Branch: ${branchName}`],
+        headers: ['Sl.', 'Employee', 'Present', 'Paid Leave', 'Unpaid Leave', 'Absent', 'Late', 'Early Out', 'Half Day', 'Payable', 'Deduction'],
+        rows: summaryRows.map((row: any, index: number) => [
+          index + 1,
+          row.employee_name || '-',
+          num(row.present_days),
+          num(row.paid_leave_days),
+          num(row.unpaid_leave_days),
+          num(row.absent_days),
+          num(row.late_count),
+          num(row.early_out_count),
+          num(row.half_days),
+          num(row.payable_days),
+          num(row.deduction_days),
+        ]),
+        footer: summaryRows.length
+          ? ['', 'Total', num(summaryTotals.present_days), num(summaryTotals.paid_leave_days), num(summaryTotals.unpaid_leave_days),
+            num(summaryTotals.absent_days), num(summaryTotals.late_count), num(summaryTotals.early_out_count),
+            num(summaryTotals.half_days), num(summaryTotals.payable_days), num(summaryTotals.deduction_days)]
+          : undefined,
+        sheetName: 'Summary',
+      });
+      return;
+    }
+
+    exportExcel(`monthly-attendance-matrix-${year}-${pad(monthIndex + 1)}`, {
+      titleLines: [
+        `Monthly Attendance — ${period}`,
+        `Branch: ${branchName}`,
+        '✓ Present   ! Late   ✕ Absent   ½ Half Day   L Leave   H Holiday   W Weekly Holiday',
+      ],
+      headers: ['Sl. No.', 'Name', ...days.map(String), 'Total'],
+      rows: reportRows.map((employee, index) => {
+        const payable = payableDaysByEmployee[String(employee.employee_id)];
+        const total = payable !== undefined
+          ? Number(payable)
+          : days.reduce((sum, day) => sum + statusTotalValue(employee.dates[toDateString(year, monthIndex, day)]), 0);
+        return [
+          index + 1,
+          employee.employee_name || '-',
+          ...days.map((day) => employee.dates[toDateString(year, monthIndex, day)] || ''),
+          total,
+        ];
+      }),
+      footer: reportRows.length ? ['', 'Total', ...dayTotals, grandTotal] : undefined,
+      sheetName: 'Matrix',
+    });
+  };
+
+  const excelDisabled = attendance.loading || (activeTab === 'summary' ? summaryRows.length === 0 : reportRows.length === 0);
 
   const openManualAttendance = (employee: any, dateKey: string, code: string) => {
     if (!code) return;
@@ -610,7 +684,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className="min-w-60">
           <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="ml-auto flex items-end gap-2 max-md:ml-0">
+        <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}
@@ -619,37 +693,34 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             className="px-6"
           />
           <PrintButton label="Print A4" onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <ButtonLoading
+            label={t('uiLabel.Excel')}
+            onClick={handleExcel}
+            icon={<RiFileExcel2Line className="h-5 w-5" />}
+            disabled={excelDisabled}
+            className="px-6 disabled:cursor-not-allowed disabled:opacity-50"
+          />
         </div>
       </div>
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[rgb(var(--c-border))] bg-slate-100 p-1 dark:bg-slate-800/60">
-          <Button
-            type="button"
-            onClick={() => setActiveTab('summary')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'summary'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
+      <div>
+        <div className={TAB_BAR}>
+          <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            Monthly Attendance Summary
-          </Button>
-          <Button
-            type="button"
-            onClick={() => setActiveTab('matrix')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'matrix'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
+              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            Attendance for the Month of {monthNames[monthIndex]} {year}
-          </Button>
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+              <span className="col-start-1 row-start-1 text-center">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+            </span>
+          </button>
         </div>
       </div>
 
@@ -687,7 +758,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
               font-size: 13px;
               font-weight: 800;
               line-height: 1;
-              box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+              box-shadow: 0 1px 3px rgb(var(--c-slate-900) / 0.3);
               transition: transform 0.12s ease;
             }
 
@@ -741,13 +812,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-100)); }
             .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-purple-100)); }
 
-            .dark .attendance-monthly-screen .cell-tint-present { background: rgba(34, 197, 94, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-late { background: rgba(236, 72, 153, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-absent { background: rgba(239, 68, 68, 0.22); }
-            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgba(148, 163, 184, 0.16); }
-            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgba(167, 139, 250, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-leave { background: rgba(234, 179, 8, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-half { background: rgba(139, 92, 246, 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-present { background: rgb(var(--c-green-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-late { background: rgb(var(--c-pink-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-absent { background: rgb(var(--c-red-500) / 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgb(var(--c-slate-400) / 0.16); }
+            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgb(var(--c-violet-400) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-violet-500) / 0.22); }
 
             .attendance-monthly-screen .legend-chip {
               display: inline-flex;

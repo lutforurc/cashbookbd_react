@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { BUTTON_VARIANT } from '../../../theme/buttonStyles';
 
 export type InlineConfirmPosition = { top: number; left: number };
 
@@ -16,9 +17,9 @@ type Props = {
 };
 
 const TONE_CLASS: Record<string, string> = {
-  danger: 'bg-red-600 hover:bg-red-700',
-  warning: 'bg-amber-600 hover:bg-amber-700',
-  success: 'bg-green-600 hover:bg-green-700',
+  danger: BUTTON_VARIANT.danger,
+  warning: BUTTON_VARIANT.warning,
+  success: BUTTON_VARIANT.success,
 };
 
 /**
@@ -68,9 +69,9 @@ const InlineConfirm = ({
         }
       }}
     >
-      <div className="relative rounded-md border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-md dark:bg-gray-800">
-        <div className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[rgb(var(--c-border))] bg-white dark:bg-gray-800"></div>
-        <p className="mb-3 whitespace-nowrap text-center text-sm text-black-900 dark:text-gray-200">
+      <div className="relative rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3 shadow-md">
+        <div className="absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-l border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]"></div>
+        <p className="mb-3 whitespace-nowrap text-center text-sm text-[rgb(var(--c-text))]">
           {question}
         </p>
         <div className="flex justify-center gap-3">
@@ -85,7 +86,8 @@ const InlineConfirm = ({
           <Button
             type="button"
             onClick={onCancel}
-            className="rounded bg-gray-500 px-4 py-1.5 text-sm text-white hover:bg-gray-600"
+            variant="outline"
+            className="rounded px-4 py-1.5 text-sm"
           >
             {noLabel}
           </Button>

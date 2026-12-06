@@ -3,13 +3,15 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
-type Section = 'summary' | 'detail' | 'untagged';
+type Section = 'summary' | 'detail' | 'untagged' | 'profit';
 
 type Props = {
   section: Section;
   rows: any[];
-  totals: { direct: number; common: number; total: number };
+  totals: { direct: number; common: number; total: number; booked: number; handover: number; advance: number; revenue?: number; cost?: number; profit?: number };
+  labels: { booked: string; atHandover: string; advance: string; unit: string; customer: string; handoverDate: string; revenue: string; cost: string; profit: string; margin: string };
   title?: string;
   startDate?: string;
   endDate?: string;
@@ -36,18 +38,36 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
  */
 const amount = (value: any) => (Number(value) === 0 ? '0.00' : thousandSeparator(Number(value)));
 
-const COLUMNS: Record<Section, { label: string; align?: string; get: (row: any) => React.ReactNode }[]> = {
+const marginOf = (profit: any, revenue: any) =>
+  Number(revenue) > 0 ? `${((Number(profit) / Number(revenue)) * 100).toFixed(1)}%` : '-';
+
+const columnsFor = (labels: Props['labels']): Record<Section, { label: string; align?: string; get: (row: any) => React.ReactNode }[]> => ({
   summary: [
     { label: 'Project', get: (r) => r.project_name },
+    { label: labels.booked, align: 'text-right', get: (r) => amount(r.booked) },
     { label: 'Building', align: 'text-right', get: (r) => amount(r.direct_income) },
     { label: 'Project-wide', align: 'text-right', get: (r) => amount(r.common_income) },
     { label: 'Total', align: 'text-right', get: (r) => amount(r.total_income) },
+    { label: labels.atHandover, align: 'text-right', get: (r) => amount(r.handover_revenue) },
+    { label: labels.advance, align: 'text-right', get: (r) => amount(r.advance_unearned) },
   ],
   detail: [
     { label: 'Project', get: (r) => r.project_name },
     { label: 'Building', get: (r) => r.building_name || 'Whole project' },
     { label: 'Head', get: (r) => r.head_name },
     { label: 'Amount', align: 'text-right', get: (r) => amount(r.amount) },
+  ],
+  profit: [
+    { label: 'Project', get: (r) => r.project_name },
+    { label: 'Building', get: (r) => r.building_name },
+    { label: labels.unit, get: (r) => `${r.unit_no}${r.parking_no ? ` + ${r.parking_no}` : ''}` },
+    { label: labels.customer, get: (r) => r.customer },
+    { label: labels.handoverDate, get: (r) => (r.handover_date ? (formatAppDate(String(r.handover_date).slice(0, 10)) || String(r.handover_date)) : '') },
+    { label: 'Voucher', get: (r) => r.vr_no },
+    { label: labels.revenue, align: 'text-right', get: (r) => amount(r.revenue) },
+    { label: labels.cost, align: 'text-right', get: (r) => amount(r.cost) },
+    { label: labels.profit, align: 'text-right', get: (r) => amount(r.profit) },
+    { label: labels.margin, align: 'text-right', get: (r) => marginOf(r.profit, r.revenue) },
   ],
   untagged: [
     { label: 'Date', get: (r) => r.vr_date },
@@ -56,14 +76,14 @@ const COLUMNS: Record<Section, { label: string; align?: string; get: (row: any) 
     { label: 'Remarks', get: (r) => r.remarks },
     { label: 'Amount', align: 'text-right', get: (r) => amount(r.amount) },
   ],
-};
+});
 
 const ProjectIncomeReportPrint = React.forwardRef<HTMLDivElement, Props>(
   (
-    { section, rows, totals, title = 'Project Income', startDate, endDate, rowsPerPage = 20, fontSize = 10 },
+    { section, rows, totals, labels, title = 'Project Income', startDate, endDate, rowsPerPage = 20, fontSize = 10 },
     ref,
   ) => {
-    const columns = COLUMNS[section];
+    const columns = columnsFor(labels)[section];
     const pages = chunkRows(rows || [], rowsPerPage);
 
     return (
@@ -123,6 +143,9 @@ const ProjectIncomeReportPrint = React.forwardRef<HTMLDivElement, Props>(
                         <>
                           <td className="border border-gray-400 px-1 py-1">Total</td>
                           <td className="border border-gray-400 px-1 py-1 text-right">
+                            {amount(totals.booked)}
+                          </td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">
                             {amount(totals.direct)}
                           </td>
                           <td className="border border-gray-400 px-1 py-1 text-right">
@@ -131,6 +154,20 @@ const ProjectIncomeReportPrint = React.forwardRef<HTMLDivElement, Props>(
                           <td className="border border-gray-400 px-1 py-1 text-right">
                             {amount(totals.total)}
                           </td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">
+                            {amount(totals.handover)}
+                          </td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">
+                            {amount(totals.advance)}
+                          </td>
+                        </>
+                      ) : section === 'profit' ? (
+                        <>
+                          <td className="border border-gray-400 px-1 py-1" colSpan={6}>Total</td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">{amount(totals.revenue)}</td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">{amount(totals.cost)}</td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">{amount(totals.profit)}</td>
+                          <td className="border border-gray-400 px-1 py-1 text-right">{marginOf(totals.profit, totals.revenue)}</td>
                         </>
                       ) : (
                         <>

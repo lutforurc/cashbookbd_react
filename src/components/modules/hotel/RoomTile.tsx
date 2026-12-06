@@ -21,6 +21,8 @@ import { useTooltip } from '../../utils/others/useTooltip';
  */
 
 interface RoomTileProps {
+  /** Fill its grid cell instead of standing at the fixed tile width. */
+  stretch?: boolean;
   room: LayoutRoom;
   mode: ColourMode;
   typeIndex: Record<number, number>;
@@ -85,7 +87,7 @@ const shortDate = (value?: string | null): string => {
   return `${Number(parts[3])} ${MONTHS[Number(parts[2]) - 1] ?? ''}`.trim();
 };
 
-const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, disabled, onSelect }) => {
+const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, disabled, stretch, onSelect }) => {
   const look = lookOf(room, mode, typeIndex);
 
   const active = room.active_beds ?? 0;
@@ -164,7 +166,7 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
     taken
       ? null
       : isHall
-        ? 'let by the sitting'
+        ? 'let by the shift'
         : room.sale_mode === 'seat'
           ? 'sold by the seat'
           : room.sale_mode === 'both'
@@ -223,7 +225,7 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
         <div className="font-normal text-slate-400 dark:text-slate-500">
           {sittings.length
             ? sittings.map((one: any) => one.name).join(', ')
-            : 'no sittings set — cannot be let'}
+            : 'no shifts set — cannot be let'}
         </div>
       ) : null}
 
@@ -278,16 +280,11 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
       }}
       {...anchorProps}
       className={`
-        relative flex w-24 shrink-0 flex-col items-start gap-1 rounded border px-2.5 py-3
+        relative flex ${stretch ? 'w-full min-w-0' : 'w-[calc(50%-0.1875rem)] shrink-0 sm:w-32'} flex-col items-start gap-1.5 rounded-md border px-3 py-3.5 shadow-sm
         text-left transition
         ${look.className}
         ${/*
             The selection is drawn INSIDE the tile -- ring-inset, and no offset.
-            An outset ring is painted outside the border box, and the floor it
-            sits on scrolls sideways: `overflow-x: auto` makes the other axis
-            auto too, so the row clips top and bottom. The result was a mark on
-            three sides with the top edge shaved off.
-
             Inside the box it cannot be clipped by anything, at any tile size,
             and it reads as a highlighted tile rather than a halo around one.
          */ ''}
@@ -300,18 +297,18 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
         ${disabled ? 'cursor-not-allowed' : ''}
         ${
           selected
-            ? 'ring-2 ring-inset ring-primary'
+            ? 'shadow-md ring-2 ring-inset ring-primary'
             : disabled
               ? ''
-              : 'hover:brightness-95 dark:hover:brightness-125'
+              : 'hover:-translate-y-0.5 hover:shadow-md hover:brightness-95 dark:hover:brightness-125'
         }
         print:break-inside-avoid
       `}
     >
       <div className="flex w-full items-baseline justify-between gap-1">
-        <span className="text-[1rem] font-semibold leading-none">{room.code}</span>
+        <span className="text-lg font-semibold leading-none">{room.code}</span>
         {/* Beside the colour, never instead of it -- see layoutPalette.ts */}
-        <span className="text-[0.55rem] font-bold uppercase leading-none opacity-70">
+        <span className="text-[0.6rem] font-bold uppercase leading-none opacity-70">
           {look.badge}
         </span>
       </div>
@@ -321,11 +318,11 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
             at a glance. A hall has none of them; it has chairs, and four
             hundred of those is a number rather than a row of marks. */}
         {isHall ? (
-          <span className="text-[0.55rem] leading-none opacity-75">
+          <span className="text-[0.65rem] leading-none opacity-75">
             {seats ? `${seats} seats` : 'no seating'}
             {sittings.length
-              ? ` · ${sittings.length} ${sittings.length === 1 ? 'sitting' : 'sittings'}`
-              : ' · no sittings'}
+              ? ` · ${sittings.length} ${sittings.length === 1 ? 'shift' : 'shifts'}`
+              : ' · no shifts'}
           </span>
         ) : backOn ? (
           // ⚠️ INSTEAD OF THE PIPS, not beside them. The tile holds three things

@@ -44,8 +44,17 @@ interface PropertyGridProps {
    */
   picking?: boolean;
 
+  /**
+   * Rooms the booking being edited already holds -- clickable however the
+   * grid marks them. Passed on to each building card.
+   */
+  ownIds?: number[];
+
   /** Drawn under the header. The booking screen puts the rent for the stay here. */
   summaryOf?: (building: LayoutBuilding) => string | null;
+
+  /** One building to a row, each the full width. The setup Layout tab asks for it. */
+  fullWidth?: boolean;
 }
 
 const PropertyGrid = ({
@@ -57,6 +66,7 @@ const PropertyGrid = ({
   picking,
   ownIds,
   summaryOf,
+  fullWidth,
 }: PropertyGridProps) => (
   <div className="flex flex-wrap items-start gap-4">
     {buildings.map((building) => (
@@ -70,6 +80,7 @@ const PropertyGrid = ({
         picking={picking}
         ownIds={ownIds}
         summary={summaryOf?.(building) ?? null}
+        fullWidth={fullWidth}
       />
     ))}
   </div>
@@ -86,6 +97,7 @@ const BuildingCard = ({
   picking,
   ownIds,
   summary,
+  fullWidth,
 }: {
   building: LayoutBuilding;
   mode: ColourMode;
@@ -99,10 +111,16 @@ const BuildingCard = ({
    */
   ownIds?: number[];
   summary: string | null;
+  fullWidth?: boolean;
 }) => {
   // Top floor first. The API sends them ground-first because that is their
   // natural order; standing them up is the drawing's business.
-  const stacked = useMemo(() => [...building.floors].reverse(), [building.floors]);
+  //
+  // ⚠️ Missing lists read as empty HERE too, not only in wholeBuildings(). The
+  // slices normalise what they store, but a caller handing this the API's
+  // own payload must not get a white screen for a building with no floors.
+  const stacked = useMemo(() => [...(building.floors ?? [])].reverse(), [building.floors]);
+  const unfloored = building.unfloored ?? [];
 
   const rent =
     building.rent_min === null
@@ -119,8 +137,12 @@ const BuildingCard = ({
         : `${money(building.seat_rent_min)} – ${money(building.seat_rent_max)}/bed`;
 
   return (
-    <div className="rounded border border-stroke dark:border-strokedark print:break-inside-avoid">
-      <div className="border-b border-stroke px-3 py-2 dark:border-strokedark">
+    <div
+      className={`max-w-full rounded border border-[rgb(var(--c-border))] print:break-inside-avoid ${
+        fullWidth ? 'w-full' : ''
+      }`}
+    >
+      <div className="border-b border-[rgb(var(--c-border))] px-3 py-2">
         <div className="flex items-baseline gap-2">
           <span className="font-semibold text-black dark:text-white">{building.name}</span>
           {building.code ? <span className="text-xs text-gray-400">{building.code}</span> : null}
@@ -149,20 +171,16 @@ const BuildingCard = ({
         ) : null}
       </div>
 
-      {/* One gap, stated once, and it governs both directions.
-
-          The floors used to space themselves with `py-1` and a bottom border
-          while the tiles inside a floor used `gap-1` -- two rules in two files
-          for what the eye reads as one grid, so the space between 501 and 502
-          was never the space between 501 and 401. Saying it here, as the flex
-          gap of the column, leaves the rows exactly as far apart as the tiles
-          are: change this number and both move together. */}
-      <div className="flex flex-col gap-1 p-2">
+      {/* Each floor is its own band, spaced here and nowhere else. A floor can
+          run to several lines now, so the space between floors has to be wider
+          than the space between lines of tiles -- or the eye cannot tell where
+          the second floor ends and the third begins. */}
+      <div className="flex flex-col gap-2 p-2">
         {stacked.map((floor) => (
           <FloorRow
             key={floor.id}
             label={shortFloor(floor)}
-            rooms={floor.rooms}
+            rooms={floor.rooms ?? []}
             mode={mode}
             typeIndex={typeIndex}
             selectedIds={selectedIds}
@@ -170,24 +188,26 @@ const BuildingCard = ({
             picking={picking}
             ownIds={ownIds}
             dimmed={Number(floor.status) !== 1}
+            fullWidth={fullWidth}
           />
         ))}
 
-        {building.unfloored.length ? (
+        {unfloored.length ? (
           <FloorRow
             label="—"
             title="Rooms with no floor. A resort's cottages have none, and none is invented for them."
-            rooms={building.unfloored}
+            rooms={unfloored}
             mode={mode}
             typeIndex={typeIndex}
             selectedIds={selectedIds}
             onSelect={onSelect}
             picking={picking}
             ownIds={ownIds}
+            fullWidth={fullWidth}
           />
         ) : null}
 
-        {!stacked.length && !building.unfloored.length ? (
+        {!stacked.length && !unfloored.length ? (
           <p className="px-2 py-4 text-xs text-gray-400">No rooms in this building yet.</p>
         ) : null}
       </div>
@@ -196,6 +216,11 @@ const BuildingCard = ({
 };
 
 /* ================= One floor ================= */
+
+/** A floor of a convention centre: nothing on it is sold by the night. */
+const isHallFloor = (rooms: LayoutRoom[]) =>
+  rooms.length > 0
+  && rooms.every((room) => room.kind === 'hall' || room.kind === 'community_centre');
 
 const FloorRow = ({
   label,
@@ -208,6 +233,7 @@ const FloorRow = ({
   picking,
   ownIds,
   dimmed,
+  fullWidth,
 }: {
   label: string;
   title?: string;
@@ -219,37 +245,48 @@ const FloorRow = ({
   picking?: boolean;
   dimmed?: boolean;
   ownIds?: number[];
+  fullWidth?: boolean;
 }) => (
-  // No padding and no rule of its own. The column above spaces these, so a
-  // row that also padded itself would add to that space on one axis only --
-  // which is exactly how the rows came to sit further apart than the tiles.
-  // The dividing line went with it: it drew a fourth horizontal edge into a
-  // grid already made of bordered tiles, and the floor chip names the row far
-  // better than a hairline separates it.
-  <div className={`flex items-center gap-2 ${dimmed ? 'opacity-50' : ''}`}>
-    {/* The floor marker: large and bold, and carrying no colour of its own.
-        Big enough to find the third floor on a five-storey card at a glance,
-        which the old grey whisper in the margin was not.
-
-        No background, and no accent. On this screen colour MEANS something --
-        the tiles are painted by room type, sale mode, status or availability,
-        and the legend above explains that scheme. A filled chip in the gutter
-        joins that conversation without having anything to say. Ink alone says
-        "label", not "data". */}
+  // A band, because a floor of twenty rooms folds onto several lines and the band
+  // is what holds those lines together as one floor.
+  //
+  // ⚠️ THE ROOMS ARE THE POINT OF THIS ROW. A solid block naming the floor was
+  // tried (2026-11-08) and it outweighed every tile beside it, so the marker is a
+  // thin edge and coloured ink: enough to find the floor, never more than a room.
+  <div className={`flex items-stretch gap-2 rounded-r border-l-[3px] border-primary bg-gray-50 p-1.5 dark:border-secondary dark:bg-white/5 ${dimmed ? 'opacity-50' : ''}`}>
+    {/* The floor marker: big enough to find the third floor on a five-storey
+        card at a glance. */}
     <span
       title={title}
-      className="w-10 shrink-0 text-center text-sm font-bold text-gray-700 dark:text-gray-200"
+      className="flex w-14 shrink-0 flex-col items-center justify-center whitespace-nowrap text-center"
     >
-      {label}
+      <span className="text-base font-bold leading-tight text-primary dark:text-secondary">{label}</span>
+      {rooms.length ? (
+        <span className="text-[0.65rem] leading-tight text-gray-500 dark:text-gray-400">
+          {rooms.length} {isHallFloor(rooms) ? 'hall' : 'room'}
+          {rooms.length === 1 ? '' : 's'}
+        </span>
+      ) : null}
     </span>
 
-    {/* A floor with many rooms scrolls inside itself rather than widening the
-        card -- and rather than paging, which a plan cannot be read in.
+    {/* ⚠️ A FLOOR WITH MANY ROOMS FOLDS ONTO MORE LINES. It used to scroll
+        sideways inside itself, and a room out of sight past the edge is a room
+        nobody sells. The tiles are all one width, so they still line up into
+        columns, across the lines and across the floors.
 
-        Note that `overflow-x: auto` makes the vertical axis auto as well, so
-        this row clips anything a tile paints above or below itself. That is why
-        the selected tile marks itself on the inside -- see RoomTile. */}
-    <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto print:overflow-visible print:flex-wrap">
+        Seven to a line at most. Full width (the Layout tab) is seven equal
+        columns, so the tiles reach the edge and line up across every floor, and
+        a hall shares out the whole line. Otherwise the cap is seven tiles of
+        RoomTile's 8rem and the six gaps between them. */}
+    <div
+      className={`min-w-0 flex-1 gap-1.5 ${
+        !fullWidth
+          ? 'flex max-w-[58.25rem] flex-wrap'
+          : isHallFloor(rooms)
+            ? 'grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]'
+            : 'grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7'
+      }`}
+    >
       {rooms.length ? (
         rooms.map((room) => (
           <RoomTile
@@ -257,6 +294,7 @@ const FloorRow = ({
             room={room}
             mode={mode}
             typeIndex={typeIndex}
+            stretch={fullWidth}
             selected={selectedIds.includes(room.id)}
             /**
              * ⚠️ A ROOM ALREADY PICKED IS ALWAYS CLICKABLE, whatever the

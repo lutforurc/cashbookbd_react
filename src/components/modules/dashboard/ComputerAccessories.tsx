@@ -31,6 +31,9 @@ import {
 import { CardTitle, DASHBOARD_FADE, DASHBOARD_GRID } from './dashboardKit';
 import RangeCashCard from './RangeCashCard';
 import BranchRollCallCard from './BranchRollCallCard';
+import InterBranchTransfersCard from './InterBranchTransfersCard';
+import routes from '../../services/appRoutes';
+import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
 
 /*
  * ⚠️ ONE ITEM PER TILE, NOT ONE PER ROW. The four KPI tiles sit in one band, and
@@ -48,6 +51,7 @@ const NORMAL_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'kpi-vouchers', title: 'Today Vouchers' },
   { id: 'summary', title: 'Balance Summary' },
   { id: 'summary-range', title: 'Cash Book (Range)' },
+  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
   { id: 'due-aging', title: 'Receivable Ageing' },
   { id: 'payable-aging', title: 'Payable Ageing' },
   { id: 'low-stock', title: 'Low Stock' },
@@ -62,6 +66,7 @@ const NORMAL_DASHBOARD_WIDGETS: DashboardWidget[] = [
 
 const ComputerAccessories = () => {
   const me = useSelector((s: any) => s.auth?.me);
+  const settings = useSelector((s: any) => s.settings);
   const { purchaseSales } = useSelector((state) => state.charts);
   const dispatch = useDispatch();
   // The branch on the page: the user's own, or the one a head office picked.
@@ -112,7 +117,11 @@ const ComputerAccessories = () => {
     reset,
   } = useDashboardCustomization(
     `cashbook-normal-dashboard:${me?.id || 'user'}:${branchId || 'branch'}`,
-    NORMAL_DASHBOARD_WIDGETS.filter((w) => w.id !== 'all-branches' || view.isHeadOffice),
+    NORMAL_DASHBOARD_WIDGETS.filter(
+      (w) =>
+        (w.id !== 'all-branches' || view.isHeadOffice) &&
+        (w.id !== 'inter-branch-transfers' || interBranchDashboardVisible(settings)),
+    ),
     {
       dashboardKey: 'normal',
       branchId,
@@ -163,7 +172,7 @@ const ComputerAccessories = () => {
           </h1>
           <p className="text-xs text-slate-400">{rangeCaption(range.from, range.to, refreshedAt)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={Boolean(summary?.isLoading)} />
           <DashboardCustomizeButton
             density={density}
@@ -201,6 +210,19 @@ const ComputerAccessories = () => {
             }
             if (widget.id === 'summary-range') {
               return <RangeCashCard key={widget.id} cash={cash} rowClass={cardRowClass} href={links.cashBook} />;
+            }
+
+            if (widget.id === 'inter-branch-transfers') {
+              return (
+                <div className="col-span-full min-w-0" key={widget.id}>
+                  <InterBranchTransfersCard
+                    branchId={branchId}
+                    tick={tick}
+                    href={routes.inter_branch}
+                    canAct={view.viewingOwn}
+                  />
+                </div>
+              );
             }
 
             if (widget.id === 'due-aging') {
@@ -260,7 +282,7 @@ const ComputerAccessories = () => {
 
             if (widget.id === 'top-sales') {
               return (
-              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700">
+              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] dark:text-[rgb(var(--c-text))]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">
@@ -345,7 +367,7 @@ const ComputerAccessories = () => {
 
             if (widget.id === 'top-purchase') {
               return (
-              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700">
+              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] dark:text-[rgb(var(--c-text))]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">

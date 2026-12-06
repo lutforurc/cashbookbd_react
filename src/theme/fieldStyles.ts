@@ -196,7 +196,7 @@ const FIELD_SURFACE = [
   `${FIELD_RADIUS} border border-[rgb(var(--c-border-strong))] outline-none transition`,
   'bg-white text-gray-700 placeholder-gray-400',
   'dark:bg-boxdark dark:text-white dark:placeholder-gray-500',
-  'focus:outline-none focus:border-blue-500 dark:focus:border-blue-400',
+  'focus:outline-none focus:border-focus',
   'disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500',
   'dark:disabled:bg-form-input dark:disabled:text-bodydark2',
 ].join(' ');
@@ -253,7 +253,7 @@ export const fieldClass = (size?: FieldSize, extra = ''): string =>
  * turn the grid into a wall of boxes. A deliberate difference, so it is named
  * here rather than being one more component's private opinion.
  */
-export const FIELD_TRANSPARENT = 'bg-transparent dark:bg-transparent';
+export const FIELD_TRANSPARENT = 'bg-transparent! dark:bg-transparent!';
 
 /**
  * The kinds that are not text boxes.
@@ -316,10 +316,8 @@ export const FIELD_COLOR = `${FIELD_BASE} cursor-pointer p-0!`;
 
 /** A tick box. Sized to the text beside it rather than to a form row. */
 export const FIELD_CHECKBOX = [
-  'h-4 w-4 shrink-0 cursor-pointer rounded-xs',
-  'border border-gray-300 bg-white text-primary',
-  'dark:border-gray-600 dark:bg-boxdark',
-  'focus:outline-none focus:ring-1 focus:ring-blue-500',
+  'cb-pretty shrink-0 cursor-pointer',
+  'focus:outline-none focus:ring-1 focus:ring-focus',
   'disabled:cursor-not-allowed disabled:opacity-60',
 ].join(' ');
 
@@ -336,7 +334,7 @@ export const FIELD_CHECKBOX = [
 export const SWITCH_TRACK = [
   'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full',
   'transition-colors duration-200',
-  'peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500/40',
+  'peer-focus-visible:ring-2 peer-focus-visible:ring-focus/40',
   'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
 ].join(' ');
 

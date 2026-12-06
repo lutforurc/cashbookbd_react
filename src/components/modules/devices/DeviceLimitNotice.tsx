@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { FiMonitor, FiX } from 'react-icons/fi';
@@ -54,7 +55,7 @@ const DeviceLimitNotice: React.FC<Props> = ({ block, loginId, password, onReleas
           type="button"
           onClick={onCancel}
           aria-label="Dismiss"
-          className="text-[rgb(var(--c-text-muted))] hover:text-black dark:hover:text-white"
+          className={ICON_BUTTON_QUIET}
         >
           <FiX />
         </Button>

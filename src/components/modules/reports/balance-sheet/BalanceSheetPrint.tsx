@@ -4,10 +4,13 @@ import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import {
+  balanceSheetNoteIndex,
   buildBalanceSheetNotes,
   reportGroupLabel,
   reportSectionLabel,
+  stockMoved,
 } from "./balanceSheetNotes";
+import { rl } from '../../../../i18n/reportLabel';
 
 type ColumnAmounts = {
   opening: number;
@@ -51,6 +54,15 @@ type BalanceSheetPrintProps = {
     liabilities?: BalanceSheetSection[];
     equity?: BalanceSheetSection[];
   };
+  /**
+   * The period's write-offs at cost, for note 9. Null means the figure was not
+   * read (or read over another scope) and the note is left out -- it is never
+   * taken for a zero. The screen hands over the same figure it shows, so the
+   * printed note and the on-screen note cannot differ.
+   */
+  productOut?: number | null;
+  /** Goods received without a purchase in the same period, for the same note. */
+  productIn?: number | null;
   totals: {
     assets: number;
     liabilities: number;
@@ -163,9 +175,16 @@ const buildLines = (
     equity: ColumnAmounts;
     liabilitiesAndEquity: ColumnAmounts;
   },
+  productOut?: number | null,
+  productIn?: number | null,
 ): PrintLine[] => {
   const lines: PrintLine[] = [];
   let serial = 0;
+
+  // The same numbering the notes are written under, so a row's [n] is a note
+  // that exists on this sheet -- see balanceSheetNoteIndex. The stock figures
+  // decide whether the Closing Stock row carries the stock-movement note.
+  const noteIndex = balanceSheetNoteIndex(sections, stockMoved(productOut, productIn));
 
   const pushSection = (
     title: string,
@@ -183,7 +202,7 @@ const buildLines = (
       lines.push({
         kind: "item",
         serial,
-        name: reportGroupLabel(group.group_name),
+        name: reportGroupLabel(group.group_name, noteIndex),
         side,
         amounts: groupAmounts(group),
       });
@@ -210,7 +229,7 @@ const buildLines = (
 
     shown.forEach((group) => {
       serial += 1;
-      lines.push({ kind: "item", serial, name: reportGroupLabel(group.group_name), side, amounts: groupAmounts(group) });
+      lines.push({ kind: "item", serial, name: reportGroupLabel(group.group_name, noteIndex), side, amounts: groupAmounts(group) });
     });
 
     const zero = { opening: 0, movement: 0, closing: 0 };
@@ -220,7 +239,7 @@ const buildLines = (
 
       lines.push({
         kind: "subtotal",
-        label: "Less: Accumulated Depreciation",
+        label: rl("Less: Accumulated Depreciation"),
         side,
         indent: true,
         amounts: {
@@ -229,12 +248,12 @@ const buildLines = (
           closing: -1 * Number(dep.closing ?? 0),
         },
       });
-      lines.push({ kind: "subtotal", label: `Net ${reportSectionLabel(section.name)}`, side, amounts: section.columns ?? zero });
+      lines.push({ kind: "subtotal", label: `${rl("Net")} ${reportSectionLabel(section.name)}`, side, amounts: section.columns ?? zero });
 
       return;
     }
 
-    lines.push({ kind: "subtotal", label: `Total ${reportSectionLabel(section.name)}`, side, amounts: section.columns ?? zero });
+    lines.push({ kind: "subtotal", label: `${rl("Total")} ${reportSectionLabel(section.name)}`, side, amounts: section.columns ?? zero });
   };
 
   const pushSectioned = (
@@ -268,7 +287,7 @@ const buildLines = (
 
   lines.push({
     kind: "total",
-    label: "Total Liabilities & Equity",
+    label: rl("Total Liabilities & Equity"),
     side: "credit",
     amounts: sectionTotals.liabilitiesAndEquity,
   });
@@ -319,13 +338,13 @@ const StatementTable = ({
         <tr>
           <th className="pb-1" />
           <th style={{ fontSize: fs }} className="pb-1 pl-3 text-right align-bottom font-semibold">
-            Opening
+            {rl("Opening")}
             <span className="block font-normal text-gray-600" style={{ fontSize: Math.max(fs - 2, 7) }}>
               {openingDate}
             </span>
           </th>
           <th style={{ fontSize: fs }} className="pb-1 pl-3 text-right align-bottom font-semibold">
-            Closing
+            {rl("Closing")}
             <span className="block font-normal text-gray-600" style={{ fontSize: Math.max(fs - 2, 7) }}>
               {closingDate}
             </span>
@@ -337,9 +356,9 @@ const StatementTable = ({
           lines.map((line, index) => {
             if (line.kind === "section") {
               return (
-                <tr key={`${line.label}-${index}`}>
+                <tr key={`${rl(line.label)}-${index}`}>
                   <td colSpan={3} style={{ fontSize: fs + 2 }} className="pt-4 pb-0.5 font-bold">
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                 </tr>
               );
@@ -347,9 +366,9 @@ const StatementTable = ({
 
             if (line.kind === "subsection") {
               return (
-                <tr key={`${line.label}-${index}`}>
+                <tr key={`${rl(line.label)}-${index}`}>
                   <td colSpan={3} style={{ fontSize: fs }} className={`pt-2 ${level2Indent} font-semibold`}>
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                 </tr>
               );
@@ -365,12 +384,12 @@ const StatementTable = ({
                 : `${subtotalRule} pt-1 pb-1.5 pl-3 font-semibold ${amount}`;
 
               return (
-                <tr key={`${line.label}-${index}`}>
+                <tr key={`${rl(line.label)}-${index}`}>
                   <td
                     style={{ fontSize: fs }}
                     className={line.indent ? `py-0.5 ${level3Indent}` : `pt-1 pb-1.5 ${level2Indent} font-semibold`}
                   >
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                   <td style={{ fontSize: totalFs }} className={cellClass}>
                     {formatAmount(line.amounts.opening)}
@@ -386,9 +405,9 @@ const StatementTable = ({
               const cellClass = `${totalRule} pt-1 pb-0.5 pl-3 font-bold ${amount}`;
 
               return (
-                <tr key={`${line.label}-${index}`}>
+                <tr key={`${rl(line.label)}-${index}`}>
                   <td style={{ fontSize: fs }} className="pt-1 pb-0.5 font-bold">
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                   <td style={{ fontSize: totalFs }} className={cellClass}>
                     {formatAmount(line.amounts.opening)}
@@ -401,9 +420,9 @@ const StatementTable = ({
             }
 
             return (
-              <tr key={`${line.name}-${line.serial}`}>
+              <tr key={`${rl(line.name)}-${line.serial}`}>
                 <td style={{ fontSize: fs }} className={`py-0.5 ${level3Indent}`}>
-                  {line.name}
+                  {rl(line.name)}
                 </td>
                 <td style={{ fontSize: fs }} className={`py-0.5 pl-3 ${amount}`}>
                   {formatAmount(line.amounts.opening)}
@@ -417,7 +436,7 @@ const StatementTable = ({
         ) : (
           <tr>
             <td colSpan={3} className="px-3 py-6 text-center text-gray-500">
-              No data found
+              {rl("No data found")}
             </td>
           </tr>
         )}
@@ -429,7 +448,7 @@ const StatementTable = ({
         <tfoot>
           <tr className="font-semibold">
             <td style={{ fontSize: fs }} className="pt-2 text-right">
-              Difference
+              {rl("Difference")}
             </td>
             <td colSpan={2} style={{ fontSize: totalFs }} className={`pt-2 pl-3 ${amount}`}>
               {formatAmount(difference)}
@@ -452,6 +471,8 @@ const BalanceSheetPrint = ({
   liabilities,
   equity,
   sections,
+  productOut,
+  productIn,
   totals,
 }: BalanceSheetPrintProps) => {
   const fs = Number.isFinite(fontSize) ? Number(fontSize) : 12;
@@ -467,19 +488,31 @@ const BalanceSheetPrint = ({
   const equityColumns = totals.equityColumns || { opening: 0, movement: 0, closing: totals.equity };
   const liabilitiesAndEquityColumns = addAmounts(liabilitiesColumns, equityColumns);
 
-  const lines = buildLines(assets, liabilities, equity, sections ?? {}, {
-    assets: assetsColumns,
-    liabilities: liabilitiesColumns,
-    equity: equityColumns,
-    liabilitiesAndEquity: liabilitiesAndEquityColumns,
-  });
+  const lines = buildLines(
+    assets,
+    liabilities,
+    equity,
+    sections ?? {},
+    {
+      assets: assetsColumns,
+      liabilities: liabilitiesColumns,
+      equity: equityColumns,
+      liabilitiesAndEquity: liabilitiesAndEquityColumns,
+    },
+    productOut,
+    productIn,
+  );
   const pages = chunkLines(lines, askedRows > 0 ? askedRows : 0);
   const isUnbalanced = Math.abs(totals.difference) > 0.009;
 
   // The notes are a page of their own, and the page numbering counts it -- a
   // sheet whose footer says "page 1 of 1" over a two-page document is the kind
   // of thing that gets a stapled report handed back.
-  const notes = buildBalanceSheetNotes(sections ?? {}, { asOn: endDate });
+  const notes = buildBalanceSheetNotes(sections ?? {}, {
+    asOn: endDate,
+    productOut,
+    productIn,
+  });
   const totalPages = pages.length + (notes.length ? 1 : 0);
 
   /** The six money cells of one line: Opening, Movement and Closing, Dr then Cr. */
@@ -521,23 +554,24 @@ const BalanceSheetPrint = ({
 
             <div className="mt-3 text-center" style={{ fontSize: `${fs}px` }}>
               <h1 className="mt-3 font-bold" style={{ fontSize: `${fs + 10}px` }}>
-                Balance Sheet
+                {rl("Balance Sheet")}
                 {/* ⚠️ NOTE 1 HANGS ON THE SHEET'S OWN TITLE, which is the only
                     thing on the page it explains. Every other note is pointed at
-                    by a row -- reportGroupLabel puts "[2]".."[7]" after the group
-                    they belong to -- while note 1 is the basis of the whole
-                    sheet and belongs to no row. Without this reference the notes
-                    listed 1..8 while nothing on the sheet pointed at 1, so a
-                    reader counting the references found one missing. The Profit &
-                    Loss and the Trial Balance both hang theirs here
-                    (ProfitLossReport's "TRADING ACCOUNT", TrialBalanceLevel3Print's
-                    "Trial Balance Group"); this is the third of the three. */}
+                    by the row it explains — reportGroupLabel puts the number the
+                    note is listed under after the group — while note 1 is the
+                    basis of the whole sheet and belongs to no row. Without this
+                    reference the notes listed from 1 while nothing on the sheet
+                    pointed at 1, so a reader counting the references found one
+                    missing. The Profit & Loss and the Trial Balance both hang
+                    theirs here (ProfitLossReport's "TRADING ACCOUNT",
+                    TrialBalanceLevel3Print's "Trial Balance"); this is the third
+                    of the three. */}
                 <NoteRef n={1} />
               </h1>
               <p>
-                Period: {startDate} to {endDate}
+                {rl("Period:")} {startDate} {rl("to")} {endDate}
               </p>
-              <p>As at: {endDate}</p>
+              <p>{rl("As at")}: {endDate}</p>
             </div>
 
             <div className="w-full overflow-hidden">
@@ -570,35 +604,35 @@ const BalanceSheetPrint = ({
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-1 py-1 text-center"
                     >
-                      Serial
+                      {rl("Serial")}
                     </th>
                     <th
                       rowSpan={2}
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-1 text-left"
                     >
-                      Description
+                      {rl("Description")}
                     </th>
                     <th
                       colSpan={2}
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-1 text-center"
                     >
-                      Opening
+                      {rl("Opening")}
                     </th>
                     <th
                       colSpan={2}
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-1 text-center"
                     >
-                      Movement
+                      {rl("Movement")}
                     </th>
                     <th
                       colSpan={2}
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-1 text-center"
                     >
-                      Closing
+                      {rl("Closing")}
                     </th>
                   </tr>
                   <tr>
@@ -608,7 +642,7 @@ const BalanceSheetPrint = ({
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-1 py-1 text-center"
                       >
-                        {label}
+                        {rl(label)}
                       </th>
                     ))}
                   </tr>
@@ -618,13 +652,13 @@ const BalanceSheetPrint = ({
                     pageLines.map((line, index) => {
                       if (line.kind === "section") {
                         return (
-                          <tr key={`${line.label}-${index}`} className="bg-gray-100 font-semibold">
+                          <tr key={`${rl(line.label)}-${index}`} className="bg-gray-100 font-semibold">
                             <td
                               colSpan={8}
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-1 text-left uppercase"
                             >
-                              {line.label}
+                              {rl(line.label)}
                             </td>
                           </tr>
                         );
@@ -632,13 +666,13 @@ const BalanceSheetPrint = ({
 
                       if (line.kind === "subsection") {
                         return (
-                          <tr key={`${line.label}-${index}`} className="bg-gray-50 font-medium">
+                          <tr key={`${rl(line.label)}-${index}`} className="bg-gray-50 font-medium">
                             <td
                               colSpan={8}
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-0.5 text-left"
                             >
-                              {line.label}
+                              {rl(line.label)}
                             </td>
                           </tr>
                         );
@@ -647,7 +681,7 @@ const BalanceSheetPrint = ({
                       /* The level-2 subtotal, and the "Less:" line above it. */
                       if (line.kind === "subtotal") {
                         return (
-                          <tr key={`${line.label}-${index}`} className={line.indent ? "" : "font-semibold"}>
+                          <tr key={`${rl(line.label)}-${index}`} className={line.indent ? "" : "font-semibold"}>
                             {/* ⚠️ No left padding, and no wrapping.
 
                                 The cell is right-aligned, so a left padding
@@ -674,7 +708,7 @@ const BalanceSheetPrint = ({
                                 line.indent ? " whitespace-nowrap" : ""
                               }`}
                             >
-                              {line.label}
+                              {rl(line.label)}
                             </td>
                             {amountCells(line.side, line.amounts, totalFs, !line.indent)}
                           </tr>
@@ -683,13 +717,13 @@ const BalanceSheetPrint = ({
 
                       if (line.kind === "total") {
                         return (
-                          <tr key={`${line.label}-${index}`} className="font-semibold">
+                          <tr key={`${rl(line.label)}-${index}`} className="font-semibold">
                             <td
                               colSpan={2}
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-0.5 text-right"
                             >
-                              {line.label}
+                              {rl(line.label)}
                             </td>
                             {amountCells(line.side, line.amounts, totalFs, true)}
                           </tr>
@@ -697,7 +731,7 @@ const BalanceSheetPrint = ({
                       }
 
                       return (
-                        <tr key={`${line.name}-${line.serial}`}>
+                        <tr key={`${rl(line.name)}-${line.serial}`}>
                           <td
                             style={{ fontSize: fs }}
                             className="border border-gray-900 px-1 py-0.5 text-center align-middle"
@@ -708,7 +742,7 @@ const BalanceSheetPrint = ({
                             style={{ fontSize: fs }}
                             className="border border-gray-900 px-2 py-0.5 align-middle"
                           >
-                            {line.name}
+                            {rl(line.name)}
                           </td>
                           {amountCells(line.side, line.amounts, fs, false)}
                         </tr>
@@ -720,7 +754,7 @@ const BalanceSheetPrint = ({
                         colSpan={8}
                         className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                       >
-                        No data found
+                        {rl("No data found")}
                       </td>
                     </tr>
                   )}
@@ -733,7 +767,7 @@ const BalanceSheetPrint = ({
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-1 text-right"
                       >
-                        Grand Total
+                        {rl("Grand Total")}
                       </td>
                       {(["opening", "movement", "closing"] as const).flatMap((column) => [
                         <td
@@ -759,7 +793,7 @@ const BalanceSheetPrint = ({
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-0.5 text-right"
                         >
-                          Difference
+                          {rl("Difference")}
                         </td>
                         <td
                           colSpan={6}
@@ -794,11 +828,11 @@ const BalanceSheetPrint = ({
 
             <div className="mb-3 mt-3 text-center" style={{ fontSize: `${fs}px` }}>
               {/* <p className="font-semibold">{branchName}</p> */}
-              <p>As at: {endDate}</p>
+              <p>{rl("As at")}: {endDate}</p>
             </div>
 
             <ReportNotes
-              title="Notes to the Balance Sheet"
+              title={rl("Notes to the Balance Sheet")}
               notes={notes}
               fontSize={fs}
               variant="print"

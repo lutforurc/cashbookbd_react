@@ -1,4 +1,9 @@
 import routes from '../../services/appRoutes';
+import {
+  invoiceWorkflowFromRow,
+  withInvoiceWorkflowQuery,
+  type InvoiceWorkflow,
+} from '../../modules/invoices/shared/invoiceWorkflow';
 
 export interface VoucherEditTarget {
   route: string;
@@ -10,6 +15,12 @@ export interface VoucherAutoEditState {
   voucherAutoEdit: true;
   voucherAutoEditNo: string;
   voucherAutoEditPrefix: string;
+  /**
+   * Which invoice form wrote this voucher, when the row says. Sales Invoice and
+   * Purchase Invoice each have two forms behind one route, and both print the
+   * same prefix, so the number alone cannot reopen the right one from a report.
+   */
+  invoiceWorkflow?: InvoiceWorkflow;
 }
 
 export interface CombinedVoucherOpenState {
@@ -120,6 +131,83 @@ export const getVoucherEditTarget = (
 
   return VOUCHER_EDIT_TARGETS[prefix] || null;
 };
+
+/**
+ * Screens a voucher is edited on that its NUMBER cannot name.
+ *
+ * An Employee Loan is a "2-" payment voucher like any other, so the prefix
+ * sent it to Cash Payment. The report says which screen wrote it, as
+ * `edit_screen` on the row, and that wins over the prefix.
+ */
+const EDIT_SCREEN_TARGETS: Record<string, VoucherEditTarget> = {
+  employee_loan: { route: routes.employee_loan, label: 'Employee Loan', prefix: '2' },
+};
+
+/**
+ * The Production screens, for a voucher one of them wrote.
+ *
+ * A Production Sales, Production Purchase or Production Sales Return is
+ * numbered as the old forms number theirs (3-/10-, 4-/9-, 13-), so the prefix
+ * would open the old screen -- which the server will not let rebuild it. The
+ * row says which form wrote it (`invoice_workflow: 'production'`), and that
+ * wins over the prefix.
+ */
+const PRODUCTION_EDIT_TARGETS: Record<string, VoucherEditTarget> = {
+  '3': { route: routes.production_sales, label: 'Production Sales', prefix: '3' },
+  '10': { route: routes.production_sales, label: 'Production Sales', prefix: '10' },
+  '4': { route: routes.production_purchase, label: 'Production Purchase', prefix: '4' },
+  '9': { route: routes.production_purchase, label: 'Production Purchase', prefix: '9' },
+  '13': { route: routes.production_sales_return, label: 'Production Sales Return', prefix: '13' },
+};
+
+const productionEditTarget = (row: any): VoucherEditTarget | null =>
+  row?.invoice_workflow === 'production'
+    ? PRODUCTION_EDIT_TARGETS[getVoucherTypePrefix(getEditableVoucherNo(row))] || null
+    : null;
+
+/** Where a report row's voucher is edited: its own screen first, then the prefix. */
+export const getVoucherEditTargetForRow = (
+  row: any,
+  options?: { bank?: boolean },
+): VoucherEditTarget | null =>
+  EDIT_SCREEN_TARGETS[String(row?.edit_screen ?? '')] ||
+  productionEditTarget(row) ||
+  getVoucherEditTarget(getEditableVoucherNo(row), options);
+
+/** The auto-edit state for a report row, opened on the screen above. */
+export const buildVoucherAutoEditStateForRow = (
+  row: any,
+  options?: { bank?: boolean },
+): VoucherAutoEditState | null => {
+  const voucherNo = getEditableVoucherNo(row);
+  const target = getVoucherEditTargetForRow(row, options);
+  const invoiceWorkflow = invoiceWorkflowFromRow(row);
+
+  if (!voucherNo || !target) {
+    return null;
+  }
+
+  return {
+    voucherAutoEdit: true,
+    voucherAutoEditNo: voucherNo,
+    voucherAutoEditPrefix: target.prefix,
+    ...(invoiceWorkflow ? { invoiceWorkflow } : {}),
+  };
+};
+
+/**
+ * The route an Edit button should open for a row.
+ *
+ * For an invoice, the workflow the row carries rides in the query string, so
+ * the one Sales/Purchase entry can mount the form that actually wrote it. A row
+ * with no workflow -- every invoice older than the column -- keeps the plain
+ * route and the screens' existing fallback.
+ */
+export const getVoucherEditRouteForRow = (
+  row: any,
+  target: VoucherEditTarget,
+): string =>
+  withInvoiceWorkflowQuery(target.route, invoiceWorkflowFromRow(row));
 
 export const buildVoucherAutoEditState = (
   vrNo: string | number | null | undefined,

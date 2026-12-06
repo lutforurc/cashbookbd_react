@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -308,9 +309,9 @@ const TutorialVideos = () => {
             className="whitespace-nowrap text-center mr-0 py-1.5"
             icon={
               showForm ? (
-                <FiX className="text-white text-lg ml-2 mr-2" />
+                <FiX className="text-white text-lg mr-2" />
               ) : (
-                <FiPlus className="text-white text-lg ml-2 mr-2" />
+                <FiPlus className="text-white text-lg mr-2" />
               )
             }
           />
@@ -319,14 +320,14 @@ const TutorialVideos = () => {
             buttonLoading={loading}
             label="Reload"
             className="whitespace-nowrap text-center mr-0 py-1.5"
-            icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+            icon={<FiRefreshCcw className="text-lg mr-2" />}
           />
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={saving}
             label={dirtyCount ? `Save (${dirtyCount})` : 'Save'}
             className="whitespace-nowrap text-center mr-0 py-1.5"
-            icon={<FiSave className="text-lg ml-2 mr-2" />}
+            icon={<FiSave className="text-lg mr-2" />}
           />
         </div>
       </div>
@@ -336,7 +337,7 @@ const TutorialVideos = () => {
           the exception -- most screens arrive and stay correct on their own --
           so it stays folded away until asked for. */}
       {showForm ? (
-        <div className="mb-4 border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-gray-800">
+        <div className={`mb-4 ${CARD} p-4 shadow-sm`}>
           <h3 className="mb-1 text-sm font-bold text-slate-700 dark:text-slate-100">
             {editingId ? 'Edit screen' : 'Add a screen'}
           </h3>
@@ -439,7 +440,7 @@ const TutorialVideos = () => {
                 onClick={closeForm}
                 label="Cancel"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
-                icon={<FiX className="text-lg ml-2 mr-2" />}
+                icon={<FiX className="text-lg mr-2" />}
               />
               <ButtonLoading
                 onClick={handleAdd}
@@ -448,9 +449,9 @@ const TutorialVideos = () => {
                 className="whitespace-nowrap text-center mr-0 py-1.5"
                 icon={
                   editingId ? (
-                    <FiEdit2 className="text-white text-lg ml-2 mr-2" />
+                    <FiEdit2 className="text-white text-lg mr-2" />
                   ) : (
-                    <FiPlus className="text-white text-lg ml-2 mr-2" />
+                    <FiPlus className="text-white text-lg mr-2" />
                   )
                 }
               />
@@ -468,7 +469,7 @@ const TutorialVideos = () => {
           single fixed layout gives every row the same column edges, and the
           group names become bands inside it. */}
       {!loading && rows.length ? (
-        <div className="overflow-hidden border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-gray-800">
+        <div className={`overflow-hidden ${CARD} shadow-sm`}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-6xl table-fixed text-sm">
               <colgroup>
@@ -648,7 +649,7 @@ const TutorialVideos = () => {
         title="Remove screen"
         loading={removing}
         confirmLabel="Remove"
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         onCancel={() => setRemoveRow(null)}
         onConfirm={handleRemove}
         message={

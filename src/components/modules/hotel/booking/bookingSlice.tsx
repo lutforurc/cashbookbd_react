@@ -12,6 +12,7 @@ import {
   API_HOTEL_HALL_URL,
 } from '../../../services/apiRoutes';
 import { HotelTimes, Paged } from '../types';
+import { bookableBuildings } from '../setupHelpers';
 import { Allotment, Availability, Booking } from './types';
 
 /**
@@ -427,6 +428,46 @@ export const folioDiscount = createAsyncThunk<
 });
 
 /**
+ * Forgive some or all of what a guest left owing after check-out.
+ *
+ * ⚠️ NOT folioDiscount. A stay that has ended is not re-priced; this raises a
+ * voucher of its own (Dr Hotel Discount Allowed, Cr Advance Against Booking)
+ * and lowers the outstanding. A reason is required. Answers with the whole
+ * folio, like every other write here.
+ */
+export const folioWriteOff = createAsyncThunk<
+  { message: string; data: any },
+  { id: number; amount: number; reason: string },
+  { rejectValue: string }
+>('hotelBooking/folioWriteOff', async ({ id, ...payload }, { rejectWithValue }) => {
+  try {
+    const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/writeoff`, payload);
+    if (res.data?.success === true) {
+      return { message: res.data?.message || 'Written off', data: unwrap(res) };
+    }
+    return rejectWithValue(res.data?.message || 'Could not write the balance off');
+  } catch (error: any) {
+    return rejectWithValue(said(error, 'Could not write the balance off'));
+  }
+});
+
+/** Opens a settled bill again, for a mistake found after the guest left. */
+export const folioReopen = createAsyncThunk<{ message: string; data: any }, number, { rejectValue: string }>(
+  'hotelBooking/folioReopen',
+  async (id, { rejectWithValue }) => {
+    try {
+      const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/reopen`, {});
+      if (res.data?.success === true) {
+        return { message: res.data?.message || 'Bill reopened', data: unwrap(res) };
+      }
+      return rejectWithValue(res.data?.message || 'Could not reopen the bill');
+    } catch (error: any) {
+      return rejectWithValue(said(error, 'Could not reopen the bill'));
+    }
+  },
+);
+
+/**
  * Whose name the bill is made out to (§40) -- the guest's employer, usually.
  *
  * ⚠️ NOT WHO PAYS. That is billTransfer below, and it moves money with a
@@ -536,7 +577,8 @@ interface BookingState {
   bookings: Paged<Booking>;
   /** What was free the last time somebody asked. Never a reservation. */
   availability: Availability | null;
-  halls: null as any,
+  /** What is free in the halls on one date -- advisory, like `availability`. */
+  halls: any | null;
   opened: Booking | null;
   /** The booking being checked in, room by room. */
   allotment: Allotment | null;
@@ -589,7 +631,15 @@ interface BookingState {
    */
   times: HotelTimes | null;
 
-  loading: boolean;
+  /**
+   * ⚠️ ONE FLAG PER READ. These four once shared one `loading`, so the list
+   * screen showed a spinner while a folio was being read in another tab of
+   * the app, and a finished read cleared the flag for one still running.
+   */
+  listLoading: boolean;
+  hallsLoading: boolean;
+  folioLoading: boolean;
+  checkoutLoading: boolean;
   checking: boolean;
   saving: boolean;
   error: string | null;
@@ -598,6 +648,7 @@ interface BookingState {
 const initialState: BookingState = {
   bookings: { ...emptyPage },
   availability: null,
+  halls: null,
   opened: null,
   allotment: null,
   folio: null,
@@ -607,7 +658,10 @@ const initialState: BookingState = {
   bill: null,
   times: null,
 
-  loading: false,
+  listLoading: false,
+  hallsLoading: false,
+  folioLoading: false,
+  checkoutLoading: false,
   checking: false,
   saving: false,
   error: null,
@@ -674,11 +728,11 @@ const bookingSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(bookingList.pending, (state) => {
-        state.loading = true;
+        state.listLoading = true;
         state.error = null;
       })
       .addCase(bookingList.fulfilled, (state, action) => {
-        state.loading = false;
+        state.listLoading = false;
         state.bookings = action.payload?.bookings || { ...emptyPage };
         // Kept when a later read does not carry them, rather than blanked: the
         // line at the top of the screen should not flicker away on a search.
@@ -687,24 +741,24 @@ const bookingSlice = createSlice({
       // A list that comes back empty answers 404 with a sentence, which axios
       // throws. An empty table is the right thing to show for it.
       .addCase(bookingList.rejected, (state, action) => {
-        state.loading = false;
+        state.listLoading = false;
         state.bookings = { ...emptyPage };
         state.error = action.payload || null;
       })
 
       .addCase(hallsRead.pending, (state: any) => {
-        state.loading = true;
+        state.hallsLoading = true;
         state.error = null;
       })
       .addCase(hallsRead.fulfilled, (state: any, action: any) => {
-        state.loading = false;
+        state.hallsLoading = false;
         state.halls = action.payload;
       })
       // A property with no sittings, or no halls, answers 404 with a sentence
       // saying which. The grid is dropped so the screen cannot go on offering
       // one the server has just disowned.
       .addCase(hallsRead.rejected, (state: any, action: any) => {
-        state.loading = false;
+        state.hallsLoading = false;
         state.halls = null;
         state.error = action.payload || null;
       })
@@ -715,7 +769,9 @@ const bookingSlice = createSlice({
       })
       .addCase(availabilityRead.fulfilled, (state, action) => {
         state.checking = false;
-        state.availability = action.payload;
+        state.availability = action.payload
+          ? { ...action.payload, buildings: bookableBuildings((action.payload as any).buildings) }
+          : action.payload;
       })
       .addCase(availabilityRead.rejected, (state, action) => {
         state.checking = false;
@@ -739,32 +795,32 @@ const bookingSlice = createSlice({
       })
 
       .addCase(folioRead.pending, (state) => {
-        state.loading = true;
+        state.folioLoading = true;
         state.error = null;
       })
       .addCase(folioRead.fulfilled, (state, action) => {
-        state.loading = false;
+        state.folioLoading = false;
         state.folio = action.payload;
       })
       .addCase(folioRead.rejected, (state, action) => {
-        state.loading = false;
+        state.folioLoading = false;
         state.folio = null;
         state.error = action.payload || null;
       })
 
       .addCase(checkoutRead.pending, (state) => {
-        state.loading = true;
+        state.checkoutLoading = true;
         state.error = null;
       })
       .addCase(checkoutRead.fulfilled, (state, action) => {
-        state.loading = false;
+        state.checkoutLoading = false;
         state.checkout = action.payload;
       })
       // A refused date -- an overstay, or a day nobody slept -- answers 422
       // with the sentence explaining it. The plan is dropped so the screen
       // cannot go on offering a button for a departure the server refused.
       .addCase(checkoutRead.rejected, (state, action) => {
-        state.loading = false;
+        state.checkoutLoading = false;
         state.checkout = null;
         state.error = action.payload || null;
       })
@@ -852,7 +908,7 @@ const bookingSlice = createSlice({
     // type is registered twice, so a thunk may appear in exactly one of these
     // lists. These answer with the WHOLE folio and replace it; the ones below
     // throw the availability list away instead.
-    [folioBill, folioCharge, folioReceive, folioDiscount, folioBillName].forEach((thunk: any) => {
+    [folioBill, folioCharge, folioReceive, folioDiscount, folioWriteOff, folioBillName, folioReopen].forEach((thunk: any) => {
       builder
         .addCase(thunk.pending, (state: any) => {
           state.saving = true;

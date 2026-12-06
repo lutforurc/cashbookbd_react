@@ -1,6 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -28,6 +31,10 @@ import { API_REPORT_PROFIT_LOSS_EXPENSE_SUMMARY_URL } from "../../../services/ap
 import httpService from "../../../services/httpService";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { localizeReport } from '../../../../i18n/displayName';
+import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { rl } from '../../../../i18n/reportLabel';
 
 type TradingRow = {
   coal3_id?: number | string;
@@ -39,6 +46,8 @@ type TradingRow = {
 };
 
 type NetRow = {
+  /** The level-1 head the group hangs under: 3 Income, 4 Expense. */
+  id?: number | string;
   coal3_id?: number | string;
   /** Present only on the head-level rows (`netprofit_heads`), not the group rows. */
   coal4_id?: number | string;
@@ -137,6 +146,10 @@ const ProfitLoss = (user: any) => {
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const profitLossState: any = useSelector((state: any) => state.profitLoss);
   const settings = useSelector((state: any) => state.settings);
+  const { code: languageCode } = useLanguage();
+  const digitsRef = useRef<HTMLDivElement>(null);
+  // Bangla digits too when the screen is in Bangla.
+  useLocalDigits(digitsRef, languageCode !== 'en');
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
 
   const [dropdownData, setDropdownData] = useState<any[]>([]);
@@ -237,12 +250,17 @@ const ProfitLoss = (user: any) => {
   const apiData = useMemo(() => {
     const raw = profitLossState?.data;
 
-    if (raw?.data?.data?.trading) return raw.data.data;
-    if (raw?.data?.trading) return raw.data;
-    if (raw?.trading) return raw;
+    const data = raw?.data?.data?.trading
+      ? raw.data.data
+      : raw?.data?.trading
+        ? raw.data
+        : raw?.trading
+          ? raw
+          : null;
 
-    return null;
-  }, [profitLossState?.data]);
+    // Head names in Bangla when the screen is in Bangla.
+    return localizeReport(data, languageCode);
+  }, [profitLossState?.data, languageCode]);
 
   const hasReportData = useMemo(() => {
     const trading = apiData?.trading;
@@ -306,8 +324,31 @@ const ProfitLoss = (user: any) => {
     const goodsIssued = toNum(apiData?.branch_transfer?.issued);
     const goodsReceived = toNum(apiData?.branch_transfer?.received);
 
+    /**
+     * ⚠️ OWNER DECISION ক-২ #12 "গ". The cost of the labour and transport that
+     * production allocated to batches posted in this period is carried into the
+     * stock the batches produced, so the trading account's purchase figure is
+     * short by exactly that amount. It is added to the cost side (and shown as
+     * a direct acquisition cost below) and the same amount is taken out of the
+     * Production Cost expense group, which leaves the net profit unchanged and
+     * makes the gross profit the true one. No ledger entry is written.
+     */
+    const productionCost = apiData?.production_cost;
+    const productionCostTotal = toNum(productionCost?.total);
+    const productionCostByGroup = new Map<number, number>();
+    for (const group of Array.isArray(productionCost?.groups)
+      ? productionCost.groups
+      : []) {
+      const key = toNum(group?.coal3_id);
+      productionCostByGroup.set(
+        key,
+        (productionCostByGroup.get(key) ?? 0) + toNum(group?.amount)
+      );
+    }
+
     // Trading base
-    const debitBase = opening + netPurchase + goodsReceived;
+    const debitBase =
+      opening + netPurchase + goodsReceived + productionCostTotal;
     const creditBase = closing + netSalesCredit + goodsIssued;
 
     // Blade balancing
@@ -317,8 +358,48 @@ const ProfitLoss = (user: any) => {
     const tradingTotalDebit = grossProfit > 0 ? debitBase + grossProfit : debitBase;
     const tradingTotalCredit = grossLoss > 0 ? creditBase + grossLoss : creditBase;
 
-    const expenseRows = netprofit.filter((r) => toNum(r.debit) > 0);
-    const incomeRows = netprofit.filter((r) => toNum(r.credit) > 0);
+    /**
+     * ⚠️ WHICH SIDE A GROUP SITS ON IS THE CHART'S ANSWER, NOT THE BALANCE'S.
+     * The level-1 head a group hangs under arrives as `id` -- 3 Income,
+     * 4 Expense. Splitting on "has a debit" / "has a credit" instead put every
+     * group with a posting on BOTH sides: Office Others Expense carries a
+     * 25,867 credit against a 19,723,313 debit, so the account printed it
+     * twice -- (-) under expenses and (+) under income -- and the income copy
+     * dragged every head under it onto the income page, including the ones
+     * that had never been used and showed 0.00.
+     *
+     * ⚠️ AND A GROUP'S FIGURE IS ITS NET. The credit side of an expense group
+     * is the reversal of an expense; the debit side of an income group is the
+     * reversal of income. Counting both sides gross charged the same money
+     * twice, against a bottom line the two sides are meant to add up to once.
+     */
+    const isIncomeGroup = (r: NetRow) => toNum(r.id) === 3;
+
+    const expenseRows = netprofit
+      .filter((r) => !isIncomeGroup(r))
+      .map((r) => {
+        const net = toNum(r.debit) - toNum(r.credit);
+        // The production allocation leaves the group it was taken from. A
+        // group that reaches nil is removed by the filter below, not printed
+        // as a row of nothing.
+        const moved = productionCostByGroup.get(toNum(r.coal3_id)) ?? 0;
+
+        return {
+          ...r,
+          debit: Math.max(0, Math.round((net - moved) * 100) / 100),
+        };
+      })
+      .filter((r) => toNum(r.debit) > 0);
+
+    // An expense group whose net is a credit (Real Estate's Construction Cost
+    // to WIP, which takes building cost back out of the expenses) is income for
+    // this account: dropped, it left the net loss short by the whole credit.
+    const incomeRows = netprofit
+      .map((r) => {
+        const moved = isIncomeGroup(r) ? 0 : productionCostByGroup.get(toNum(r.coal3_id)) ?? 0;
+        return { ...r, credit: Math.round((toNum(r.credit) - toNum(r.debit) + moved) * 100) / 100 };
+      })
+      .filter((r) => toNum(r.credit) > 0);
 
     const totalExpense = expenseRows.reduce((s, r) => s + toNum(r.debit), 0);
 
@@ -349,14 +430,27 @@ const ProfitLoss = (user: any) => {
      * touched -- only the spelling the report prints, corrected here, once,
      * for the screen, the printed sheet and the note alike.
      */
+    /**
+     * ⚠️ A HEAD THAT EARNED NOTHING IS NOT A ROW. The list arrives per group
+     * with every head filed under it, and a branch carries heads it has never
+     * used -- so the screen printed a column of "0.00" under every income
+     * group. Only heads with a credit this period are kept; the group's own
+     * line is the server's figure and does not depend on this list.
+     */
+    // A crossed-over expense group nets debits and credits, so its credit heads
+    // alone would not add up to it: it prints as one line.
     const incomesWithChildren = incomeRows.map((r) => ({
       ...r,
-      children: headRows
+      children: !isIncomeGroup(r) ? [] : headRows
         .filter((h) => toNum(h.coal3_id) === toNum(r.coal3_id))
         .map((h) => ({
           ...h,
+          // The head's net, read the same way as its group's above, so what
+          // shows under the group can be added up to the group's own figure.
+          credit: toNum(h.credit) - toNum(h.debit),
           name: (h.coal4_name ?? h.name)?.replace(/Comission/g, "Commission"),
-        })),
+        }))
+        .filter((h) => toNum(h.credit) > 0),
     }));
 
     /**
@@ -370,16 +464,15 @@ const ProfitLoss = (user: any) => {
      * purchase at opposite ends of the page and never states their
      * consequence.
      *
-     * Acquisition costs carried into stock are nil because nothing carries
-     * them: heads 197 Purchase Transportation and 199 Unloading book as period
-     * expense, the vouchers that used them move no stock, and the layer that
-     * prices the closing stock holds a purchase price with no room for
-     * freight. A cost directly attributable to bringing goods in may belong in
-     * inventory cost instead -- that is a question of what the cost was for,
-     * and moving it would mean taking it out of the expense it sits in rather
-     * than counting it twice. No such reclassification is made here. See note 3.
+     * The direct acquisition cost is the production cost the API reports for
+     * this period: labour and transport already posted as an expense and
+     * allocated to the batches that produced the stock. It is carried into the
+     * cost side above and taken out of the Production Cost expense group below,
+     * so the same money is not counted twice. Ordinary freight heads (197
+     * Purchase Transportation, 199 Unloading) are not moved; they remain a
+     * period expense as before. See note 3.
      */
-    const directAcquisitionCosts = 0;
+    const directAcquisitionCosts = productionCostTotal;
     const cogs = opening + netPurchase + directAcquisitionCosts - closing;
 
     const debitPLBase = grossLoss + totalExpense;
@@ -414,9 +507,6 @@ const ProfitLoss = (user: any) => {
         totalDebit: tradingTotalDebit,
         totalCredit: tradingTotalCredit,
       },
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
       cogs: {
         opening,
         netPurchase,
@@ -424,17 +514,17 @@ const ProfitLoss = (user: any) => {
         closing,
         total: cogs,
       },
-=======
->>>>>>> main
       // ⚠️ CARRIED THROUGH, NEVER ADDED TO ANY TOTAL. The money is already gone
-      // -- the closing stock above is short by this much and the profit has
-      // taken it off once. It is shown because a shop that cannot see the
-      // number asks why the month was thin.
+      // -- the goods are out of the closing stock and the profit has taken them
+      // off once. Shown only as note 7 (see profitLossNotes), because a shop
+      // that cannot see the number asks why the month was thin.
       productOut: toNum(apiData?.product_out),
-<<<<<<< HEAD
-=======
->>>>>>> vite-8
->>>>>>> main
+      // ⚠️ THE OTHER DIRECTION, AND THE OPPOSITE SIGN. Goods received without a
+      // purchase are inside the closing stock and have already raised the
+      // profit. Kept as its own figure rather than netted against productOut:
+      // a month that wrote 50,000 off and took 50,000 back in is not a month in
+      // which nothing happened. Same rule otherwise -- not added to any total.
+      productIn: toNum(apiData?.product_in),
       net: {
         grossProfit,
         grossLoss,
@@ -455,21 +545,21 @@ const ProfitLoss = (user: any) => {
   const profitLossNotes = useMemo(
     () =>
       buildProfitLossNotes(report, {
-        startDate: startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined,
-        endDate: endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined,
+        startDate: startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined,
+        endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined,
       }),
     [report, startDate, endDate]
   );
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Profit & Loss Account",
+    documentTitle: rl("Profit & Loss Account"),
   });
 
   // Print handler for closing stock item details.
   const handleItemPrint = useReactToPrint({
     contentRef: itemPrintRef,
-    documentTitle: "Stock Details with rate",
+    documentTitle: rl("Stock Details with rate"),
   });
 
   // Load closing stock item details before printing.
@@ -601,19 +691,22 @@ const ProfitLoss = (user: any) => {
   };
 
   return (
-    <div>
+    <div ref={digitsRef}>
       <HelmetTitle title={"Profit & Loss Account"} />
 
-      <div className="pl-0 pr-1 py-3 ">
+      {/* `@container`: the filter row follows the panel's own width, not the
+          screen's -- inside the tab page the panel is far narrower than the
+          viewport. One column on a phone; the three fields side by side from
+          @xl with the actions in a full row beneath; and from @7xl, where the
+          fields still keep ~200px each, the actions join them on one row. */}
+      <div className="@container pl-0 pr-1 py-3 ">
         <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
-          <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none"}>
+          <div className={useFilterMenuEnabled ? "relative shrink-0" : "w-full min-w-0"}>
             {useFilterMenuEnabled && (
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -625,7 +718,7 @@ const ProfitLoss = (user: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : "w-full"
                 }
               >
@@ -633,11 +726,11 @@ const ProfitLoss = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? "space-y-3"
-                      : "grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+                      : "grid grid-cols-1 items-end gap-3 @xl:grid-cols-3 @7xl:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
                   }
                 >
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("Select Branch")}</label>
                     {branchDdlData?.isLoading ? <Loader /> : null}
                     <BranchDropdown
  defaultValue={user?.user?.branch_id}
@@ -649,7 +742,7 @@ const ProfitLoss = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("Start Date")}</label>
                     <InputDatePicker
                       setCurrentDate={(d: any) => setStartDate(d)}
                       className="font-medium text-sm w-full"
@@ -659,7 +752,7 @@ const ProfitLoss = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("End Date")}</label>
                     <InputDatePicker
                       setCurrentDate={(d: any) => setEndDate(d)}
                       className="font-medium text-sm w-full"
@@ -690,6 +783,66 @@ const ProfitLoss = (user: any) => {
                       className="px-4"
                     />
                   </div>
+                  {/* The actions sit in the grid: a full row under the fields,
+                      or the fourth column once the panel is wide. Each group
+                      stays on one line; only on a phone does the print group
+                      drop under Apply. */}
+                  {!useFilterMenuEnabled && (
+                    <div className="flex flex-wrap items-end justify-between gap-2 @xl:col-span-3 @7xl:col-span-1">
+                      <div className="flex flex-nowrap items-end gap-2">
+                        <ButtonLoading
+                          onClick={handleActionButtonClick}
+                          buttonLoading={buttonLoading}
+                          label="Apply"
+                          icon={<FiCheckSquare />}
+                          className="px-6"
+                        />
+                        <ButtonLoading
+                          onClick={handleResetFilters}
+                          buttonLoading={false}
+                          label="Reset"
+                          icon={<FiRotateCcw />}
+                          className="px-4"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-end gap-2">
+                        <PrintRowsInput
+         id="perPage"
+         name="perPage"
+         label=""
+         value={perPage.toString()}
+         onChange={handlePerPageChange}
+         type="text"
+         className="font-medium text-sm w-20! text-center"
+                        />
+
+                        <PrintFontInput
+         id="fontSize"
+         name="fontSize"
+         label=""
+         value={fontSize.toString()}
+         onChange={handleFontSizeChange}
+         type="text"
+         className="font-medium text-sm w-20! text-center"
+                        />
+
+                        <PrintButton
+                          onClick={handlePrint}
+                          label="Print"
+                          className="px-6"
+                          disabled={!hasReportData}
+                        />
+
+                        <PrintButton
+                          onClick={handleItemPrintButtonClick}
+                          label={rl("Item")}
+                          className="px-6"
+                          disabled={!hasReportData || itemPrintLoading}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -741,62 +894,7 @@ const ProfitLoss = (user: any) => {
                 disabled={!hasReportData || itemPrintLoading}
               />
             </div>
-          ) : (
-            <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
-              <div className="flex flex-nowrap items-end gap-2">
-                <ButtonLoading
-                  onClick={handleActionButtonClick}
-                  buttonLoading={buttonLoading}
-                  label="Apply"
-                  icon={<FiCheckSquare />}
-                  className="px-6"
-                />
-                <ButtonLoading
-                  onClick={handleResetFilters}
-                  buttonLoading={false}
-                  label="Reset"
-                  icon={<FiRotateCcw />}
-                  className="px-4"
-                />
-              </div>
-
-              <div className="flex flex-nowrap items-end gap-2">
-                <PrintRowsInput
- id="perPage"
- name="perPage"
- label=""
- value={perPage.toString()}
- onChange={handlePerPageChange}
- type="text"
- className="font-medium text-sm w-20! text-center"
-                />
-
-                <PrintFontInput
- id="fontSize"
- name="fontSize"
- label=""
- value={fontSize.toString()}
- onChange={handleFontSizeChange}
- type="text"
- className="font-medium text-sm w-20! text-center"
-                />
-
-                <PrintButton
-                  onClick={handlePrint}
-                  label="Print"
-                  className="px-6"
-                  disabled={!hasReportData}
-                />
-
-                <PrintButton
-                  onClick={handleItemPrintButtonClick}
-                  label="Item"
-                  className="px-6"
-                  disabled={!hasReportData || itemPrintLoading}
-                />
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
       </div>
       {/* ===== Report ===== */}
@@ -812,14 +910,14 @@ const ProfitLoss = (user: any) => {
           {/* The notes sit under the account, on screen and on paper, and the
               account's own rows point at their numbers. */}
           <ReportNotes
-            title="Notes to the Profit & Loss Account"
+            title={rl("Notes to the Profit & Loss Account")}
             notes={profitLossNotes}
           />
         </>
       ) : (
-        <div className="rounded border border-dashed border-[rgb(var(--c-border))] bg-white p-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+        <div className={`rounded border border-dashed border-[rgb(var(--c-border))] ${SURFACE} p-6 text-center text-sm text-gray-500 dark:text-gray-300`}>
           {profitLossState?.loading
-            ? "Profit/Loss report loading..."
+            ? rl("Profit/Loss report loading...")
             : "Click Apply to view the report. Once the data is loaded, the Profit/Loss Report will be displayed here."}
         </div>
       )}
@@ -829,9 +927,9 @@ const ProfitLoss = (user: any) => {
         <ProfitLossPrint
           ref={printRef}
           report={report}
-          title="Profit & Loss Account"
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          title={rl("Profit & Loss Account")}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />
@@ -840,9 +938,9 @@ const ProfitLoss = (user: any) => {
         <ItemDetailsPrint
           ref={itemPrintRef}
           report={closingStockData}
-          title="Closing Stock Item Details"
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          title={rl("Closing Stock Item Details")}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           fontSize={Number(fontSize)}
           rowsPerPage={Number(perPage)}
         />
@@ -912,25 +1010,25 @@ const ExpenseDetailsModal = ({
           <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-5 py-4">
             <div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                {detail.name}
+                {rl(detail.name)}
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-300">
                 {isIncome
-                  ? "NET PROFIT OR LOSS A/C income summary"
-                  : "NET PROFIT OR LOSS A/C expense summary"}
+                  ? rl("NET PROFIT OR LOSS A/C income summary")
+                  : rl("NET PROFIT OR LOSS A/C expense summary")}
               </p>
             </div>
 
             <Button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[rgb(var(--c-border))] px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className={buttonClass('outline', 'rounded-lg px-3 text-sm')}
             >
-              Close
+              {rl("Close")}
             </Button>
           </div>
 
-          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-slate-50 px-5 py-4 dark:bg-slate-900/40">
+          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-5 py-4">
             <div className="grid gap-3 sm:grid-cols-3">
             <ModalStat label="Debit" value={detail.debit} />
             <ModalStat label="Credit" value={detail.credit} />
@@ -942,9 +1040,9 @@ const ExpenseDetailsModal = ({
             <table className="min-w-full text-sm">
               <thead>
                 <tr className="sticky top-0 z-20 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm dark:text-slate-300">
-                  <th className="px-3 py-3 text-left font-semibold">Particular</th>
-                  <th className="px-3 py-3 text-right font-semibold">Debit</th>
-                  <th className="px-3 py-3 text-right font-semibold">Credit</th>
+                  <th className="px-3 py-3 text-left font-semibold">{rl("Particular")}</th>
+                  <th className="px-3 py-3 text-right font-semibold">{rl("Debit")}</th>
+                  <th className="px-3 py-3 text-right font-semibold">{rl("Credit")}</th>
                   <th className="px-3 py-3 text-right font-semibold">{netLabel}</th>
                 </tr>
               </thead>
@@ -955,7 +1053,7 @@ const ExpenseDetailsModal = ({
                       colSpan={4}
                       className="px-3 py-6 text-center text-slate-500 dark:text-slate-300"
                     >
-                      Loading expense summary...
+                      {rl("Loading expense summary...")}
                     </td>
                   </tr>
                 ) : error ? (
@@ -987,7 +1085,7 @@ const ExpenseDetailsModal = ({
                       </tr>
                     ))}
                     <tr className="border-t border-[rgb(var(--c-border))] font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                      <td className="px-3 py-3">Total</td>
+                      <td className="px-3 py-3">{rl("Total")}</td>
                       <td className="px-3 py-3 text-right">
                         {thousandSeparator(totalMovementDebit)}
                       </td>
@@ -1005,7 +1103,7 @@ const ExpenseDetailsModal = ({
                       colSpan={4}
                       className="px-3 py-6 text-center text-slate-500 dark:text-slate-300"
                     >
-                      No summary found.
+                      {rl("No summary found.")}
                     </td>
                   </tr>
                 )}
@@ -1026,7 +1124,7 @@ const ModalStat = ({
   value: number;
 }) => {
   return (
-    <div className="rounded-xl border border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 dark:bg-slate-900/40">
+    <div className="rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </p>

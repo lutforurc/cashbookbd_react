@@ -19,6 +19,8 @@ import { FIELD_LABEL, fieldClass } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import { API_USER_CHANGE_PASSWORD_URL } from '../../services/apiRoutes';
 import { extractApiErrorMessage } from './userSlice';
+import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 // The API's own rule (min:8); the checks here only save the round trip.
 const PASSWORD_MIN_LENGTH = 8;
@@ -74,6 +76,12 @@ const ChangePassword: React.FC = () => {
   });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const { t } = useTranslation();
+  const me = useSelector((s: any) => s.auth.me);
+  // An account opened with a mobile code has no password yet (GET /me says
+  // so): there is no current one to ask for, only a first one to set.
+  const [justSet, setJustSet] = useState(false);
+  const hasPassword = me?.has_password !== false || justSet;
 
   // The three rules the API will apply, answered live so the button only
   // lights up once a submit would go through.
@@ -86,7 +94,7 @@ const ChangePassword: React.FC = () => {
     [form],
   );
   const canSubmit =
-    form.current_password.length > 0 && checks.length && checks.different && checks.match;
+    (!hasPassword || form.current_password.length > 0) && checks.length && checks.different && checks.match;
 
   const strength = strengthOf(form.password);
   const strengthMeta = STRENGTH[strength];
@@ -111,6 +119,7 @@ const ChangePassword: React.FC = () => {
       if (data?.success) {
         toast.success(data.message || 'Password changed successfully.');
         setForm(EMPTY);
+        setJustSet(true);
       } else {
         setFormError(extractApiErrorMessage(data, 'Password change failed.'));
       }
@@ -208,9 +217,13 @@ const ChangePassword: React.FC = () => {
                 <FiKey className="h-6 w-6" />
               </span>
               <div>
-                <h2 className="text-lg font-semibold text-[rgb(var(--c-text))]">Change Password</h2>
+                <h2 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+                  {hasPassword ? 'Change Password' : t('mobileSignup.setPasswordTitle')}
+                </h2>
                 <p className="text-sm text-[rgb(var(--c-text-muted))]">
-                  Confirm who you are with your current password, then choose a new one.
+                  {hasPassword
+                    ? 'Confirm who you are with your current password, then choose a new one.'
+                    : t('mobileSignup.setPasswordText')}
                 </p>
               </div>
             </div>
@@ -226,12 +239,13 @@ const ChangePassword: React.FC = () => {
                 </div>
               )}
 
-              {passwordField(
-                'current_password',
-                'Current Password',
-                'Enter your current password',
-                'current-password',
-              )}
+              {hasPassword &&
+                passwordField(
+                  'current_password',
+                  'Current Password',
+                  'Enter your current password',
+                  'current-password',
+                )}
 
               {/* A rule between what is being proven and what is being set. */}
               <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-[rgb(var(--c-text-muted))]">

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle.tsx';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline.tsx';
@@ -22,6 +23,7 @@ import {
   FiTrash2,
 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator.tsx';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import dayjs from 'dayjs';
 import { validateForm } from '../../../utils/utils-functions/validationUtils.ts';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage.ts';
@@ -36,8 +38,12 @@ import { PurchaseType } from '../../../../common/dropdownData.tsx';
 import QuickCustomerModal from '../sales/QuickCustomerModal';
 import httpService from '../../../services/httpService';
 import { API_TRADING_PURCHASE_SUGGESTIONS_URL } from '../../../services/apiRoutes';
+import SalesBalanceSummary, {
+  usePreviousBalance,
+} from '../../../utils/components/SalesBalanceSummary';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import { getPurchaseTypeForVoucher } from '../../../utils/utils-functions/voucherEditNavigation';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { Textarea } from '../../../utils/fields/FormControls';
 import { useNavigate } from 'react-router-dom';
@@ -416,6 +422,14 @@ const ElectronicsBusinessPurchase = () => {
     0,
   );
 
+  // A saved bill is part of the supplier's balance, so a new voucher number
+  // refreshes the Previous Balance line.
+  const previousBalance = usePreviousBalance(
+    formData.account,
+    formData.mtmId,
+    purchase?.data?.vr_no,
+  );
+
   useEffect(() => {
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
     const isCashSupplier = Number(formData.account) === 17;
@@ -637,7 +651,7 @@ const ElectronicsBusinessPurchase = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Purchase Invoice" screen="purchase.electronics" />
+        <HelmetTitle title="Purchase Invoice" screen="purchase.electronics"  helpTopic="purchase-electronics" />
       </div>
       <div className="text-center font-bold">
         {/* <span className="block text-red-500">(Not Ready)</span> */}
@@ -769,52 +783,15 @@ const ElectronicsBusinessPurchase = () => {
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')} // Pass the next field's ID
               />
-              <div className="flex items-end mb-2">
-                <p className="text-xs font-bold dark:text-[rgb(var(--c-text))]">
-                  Total Tk. {thousandSeparator(totalAmount)}
-                </p>
+              <div className="col-span-full">
+                <SalesBalanceSummary
+                  kind="purchase"
+                  previousBalance={previousBalance}
+                  billAmount={totalAmount}
+                  discount={Number(formData.discountAmt) || 0}
+                  received={Number(formData.paymentAmt) || 0}
+                />
               </div>
-              {hasPermission(permissions, 'purchase.edit') && (
-                <>
-                  <div className="relative ">
-                    <DropdownCommon
- id="saleType"
- name="saleType"
- onChange={handlePurchaseType}
- defaultValue={productData?.variance_type || ''}
- data={PurchaseType}
- className="w-full "
-                    />
-                  </div>
-                  <>
-                    <div className="relative">
-                      <div className="w-full ">
-                        <InputOnly
-                          id="search"
-                          value={search}
-                          name="search"
-                          placeholder={'Search Invoice'}
-                          label={''}
-                          className={'py-1 w-full bg-white'}
-                          onChange={(e) => setSearch(e.target.value)}
-                          onKeyDown={(e) => handleInputKeyDown(e, 'btnSearch')} // Pass the next field's ID
-                        />
-                      </div>
-                      <ButtonLoading
-                        id="btnSearch"
-                        name="btnSearch"
-                        onClick={searchInvoice}
-                        buttonLoading={buttonLoading}
-                        label=""
-                        className="whitespace-nowrap bg-transparent! text-center mr-0 py-2 -mt-6 absolute -right-2 top-6 background-red-500 pr-2! pl-2!"
-                        icon={
-                          <FiSearch className="dark:text-[rgb(var(--c-text))] text-black-2 text-lg ml-2  mr-2" />
-                        }
-                      />
-                    </div>
-                  </>
-                </>
-              )}
             </div>
           </div>
         </div>
@@ -917,14 +894,14 @@ const ElectronicsBusinessPurchase = () => {
             </div>
             <div></div>
           </div>
-          <div className="grid grid-cols-4 gap-x-1 gap-y-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-1 gap-y-1">
             {isUpdating ? (
               <ButtonLoading
                 onClick={editProduct}
                 buttonLoading={buttonLoading}
                 label="Update"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
-                icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                icon={<FiEdit2 className="text-lg mr-2" />}
               />
             ) : (
               <ButtonLoading
@@ -933,7 +910,7 @@ const ElectronicsBusinessPurchase = () => {
                 buttonLoading={buttonLoading}
                 label="Add New"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
-                icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                icon={<FiPlus className="text-lg mr-2" />}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();
@@ -952,7 +929,7 @@ const ElectronicsBusinessPurchase = () => {
                 buttonLoading={buttonLoading}
                 label="Update"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
-                icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                icon={<FiEdit className="text-lg mr-2" />}
               />
             ) : (
               <ButtonLoading
@@ -960,7 +937,7 @@ const ElectronicsBusinessPurchase = () => {
                 buttonLoading={saveButtonLoading}
                 label="Save"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
-                icon={<FiSave className="text-lg ml-2 mr-2" />}
+                icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}
               />
             )}
@@ -970,14 +947,14 @@ const ElectronicsBusinessPurchase = () => {
               buttonLoading={buttonLoading}
               label="Reset"
               className="whitespace-nowrap text-center mr-0 py-1.5"
-              icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+              icon={<FiRefreshCcw className="text-lg mr-2" />}
             />
             <ButtonLoading
               onClick={() => navigate('/dashboard')}
               buttonLoading={false}
               label="Home"
               className="whitespace-nowrap text-center mr-0"
-              icon={<FiHome className="text-lg ml-2 mr-2" />}
+              icon={<FiHome className="text-lg mr-2" />}
             />
           </div>
         </div>
@@ -1019,7 +996,7 @@ const ElectronicsBusinessPurchase = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}
@@ -1053,13 +1030,13 @@ const ElectronicsBusinessPurchase = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
                     <Button
                       onClick={() => editProductItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
@@ -1067,8 +1044,26 @@ const ElectronicsBusinessPurchase = () => {
                 </tr>
               ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={6}
+              qtyColumn={2}
+              totalColumn={4}
+            />
+          </tfoot>
         </table>
       </div>
+      {(purchase?.data?.transaction || purchase?.data?.vr_no) ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(purchase?.data?.transaction ?? purchase?.data)}
+            createdAt={createdAtOf(purchase?.data?.transaction ?? purchase?.data)}
+            approvedBy={(purchase?.data?.transaction ?? purchase?.data)?.approved_user?.name ?? (purchase?.data?.transaction ?? purchase?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <QuickCustomerModal
         isOpen={showCustomerModal}
         onClose={closeCustomerModal}

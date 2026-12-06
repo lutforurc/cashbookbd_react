@@ -1021,7 +1021,7 @@ const AddOrder = (user: any) => {
                 />
             ) : null}
 
-            <div className="grid grid-cols-3 gap-x-1 gap-y-1 w-2/4 md:w-2/5 mx-auto">
+            <div className="grid grid-cols-3 gap-x-1 gap-y-1 w-full sm:w-2/4 md:w-2/5 mx-auto">
                 <ButtonLoading
                     id='save_btn'
                     name='save_btn'
@@ -1029,7 +1029,7 @@ const AddOrder = (user: any) => {
                     buttonLoading={buttonLoading}
                     label={isEditMode ? "Update" : "Save"}
                     className="whitespace-nowrap text-center mr-0 p-2"
-                    icon={<FiSave className="text-lg ml-2 mr-2" />}
+                    icon={<FiSave className="text-lg mr-2" />}
                 />
                 <ButtonLoading
                     id='reset_btn'
@@ -1038,14 +1038,14 @@ const AddOrder = (user: any) => {
                     buttonLoading={buttonLoading}
                     label="Reset"
                     className="whitespace-nowrap text-center mr-0 p-2"
-                    icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                    icon={<FiRefreshCcw className="text-lg mr-2" />}
                 />
                 <ButtonLoading
                     onClick={() => navigate('/order/order-list')}
                     buttonLoading={false}
                     label="Back"
                     className="whitespace-nowrap text-center mr-0"
-                    icon={<FiHome className="text-lg ml-2 mr-2" />}
+                    icon={<FiHome className="text-lg mr-2" />}
                 />
             </div>
         </div>

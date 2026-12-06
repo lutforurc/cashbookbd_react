@@ -56,12 +56,12 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
           }`,
         placeholder: () => `dark:text-gray-400 text-gray-500 text-sm`,
         input: () => `dark:text-[rgb(var(--c-text))] text-gray-900 text-sm`,
-        menu: () => `dark:bg-boxdark bg-white border border-gray-300 rounded-none!`,
+        menu: () => `bg-[rgb(var(--c-surface))] border border-gray-300 rounded-none!`,
         option: (state) =>
           `cursor-pointer text-sm ${
             state.isFocused
               ? "dark:bg-gray-700 bg-gray-100"
-              : "dark:bg-boxdark bg-white"
+              : "bg-[rgb(var(--c-surface))]"
           }`,
         singleValue: () => `dark:text-[rgb(var(--c-text))] text-gray-900 text-sm`,
       }}

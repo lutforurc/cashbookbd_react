@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
@@ -25,6 +26,7 @@ import ChallanPrint from './ChallanPrint';
 import ComparisonPanel from './ComparisonPanel';
 import ROUTES from '../../services/appRoutes';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 
 // transfer_status: 1 = issued/in transit (still receivable), 3 = fully received.
 const STATUS_IN_TRANSIT = 1;
@@ -56,7 +58,7 @@ const pickFirst = (row: any, keys: string[]) => {
  * split would hand back "15 00:00:00" for the second kind.
  */
 const asDate = (value: any) =>
-  value && dayjs(value).isValid() ? dayjs(value).format('DD/MM/YYYY') : '-';
+  value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '-';
 
 // transfer_status: 1 = issued (still in transit), 2 = partially received,
 // 3 = fully received. Shows at a glance which stock hasn't arrived yet.
@@ -241,7 +243,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
             className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
           >
             {comparingId === id ? (
-              <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-500/30 border-t-blue-500" />
+              <LogoLoader size={14} />
             ) : isOpen ? (
               <FiMinus className="cursor-pointer w-4 h-4" />
             ) : (

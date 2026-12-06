@@ -10,6 +10,7 @@ import {
   fieldClass,
 } from '../../../theme/fieldStyles';
 import { Input } from './FormControls';
+import { NEGATIVE_VALUE_MESSAGE, isNegativeNumeric } from '../utils-functions/nonNegative';
 
 interface InputElementProps {
   id?: string;
@@ -52,6 +53,14 @@ interface InputElementProps {
    * through `className`. Left off, the field keeps the size it has always had.
    */
   size?: FieldSize;
+  /**
+   * Lets this box hold a negative number without the red refusal. Only for a
+   * party's or money account's opening balance, where a negative is a credit;
+   * the server allows it on exactly those fields (RejectNegativeNumbers).
+   */
+  allowNegative?: boolean;
+  /** Read-only text drawn at the right end inside the box; not part of the value. */
+  suffix?: React.ReactNode;
 }
 
 const InputElement: React.FC<InputElementProps> = ({
@@ -80,10 +89,32 @@ const InputElement: React.FC<InputElementProps> = ({
   step,
   description,
   size,
+  allowNegative = false,
+  suffix,
 }) => {
+  const hasSuffix = suffix !== undefined && suffix !== null && suffix !== '';
   const nativeDateTimeClass = ['date', 'time', 'datetime-local', 'month'].includes(type)
     ? 'native-date-time-input'
     : '';
+
+  /*
+   * A field holding a negative number says so against itself, here, rather than
+   * at save time.
+   *
+   * ⚠️ IT ASKS THE VALUE, NOT THE `type`. Most of this app's money boxes are
+   * plain text inputs -- "Received Amount", "Discount Amount", a service charge
+   * -- because they only ever hold digits; only a few declare `type="number"`.
+   * Keying the rule off `type` left exactly those boxes silent, which is how a
+   * form came to show the error under Quantity and none under the received
+   * amount beside it. What decides it is whether the whole value READS as a
+   * negative number: "14-261000019", a date and a phone number carry hyphens and
+   * are not numbers, so they are untouched, while "-60000" is caught whatever
+   * the box calls itself.
+   *
+   * A disabled box is left alone -- it is showing a figure, not taking one, and
+   * the rule is over what a person may ENTER.
+   */
+  const negative = !disabled && !allowNegative && isNegativeNumeric(value);
 
   // Where the bubble is on screen, or null when it is not shown. Measured from
   // the field at the moment of hover rather than laid out beside it: drawn into
@@ -151,8 +182,16 @@ const InputElement: React.FC<InputElementProps> = ({
           min={min}
           max={max}
           step={step}
-          className={fieldClass(size, `w-full ${nativeDateTimeClass} ${className}`)}
+          aria-invalid={negative || undefined}
+          className={fieldClass(
+            size,
+            `w-full ${nativeDateTimeClass} ${negative ? 'border-danger' : ''} ${className}`,
+          )}
           style={{
+            // Room for exactly the suffix, so a narrow box keeps the rest for typing.
+            ...(hasSuffix
+              ? { paddingRight: `calc(${String(suffix).length}ch + 1rem)` }
+              : {}),
             ...(type === 'number'
               ? {
                   appearance: 'textfield',
@@ -161,8 +200,18 @@ const InputElement: React.FC<InputElementProps> = ({
               : {}),
           }}
         />
-
+        {hasSuffix ? (
+          <span className="pointer-events-none absolute inset-y-0 right-2 flex items-center whitespace-nowrap bg-transparent text-sm font-medium text-[rgb(var(--c-gray-700))] dark:text-[rgb(var(--c-gray-300))]">
+            {suffix}
+          </span>
+        ) : null}
       </div>
+
+      {negative ? (
+        <p role="alert" className="mt-1 text-sm text-danger">
+          {NEGATIVE_VALUE_MESSAGE}
+        </p>
+      ) : null}
 
       {title && bubble
         ? createPortal(

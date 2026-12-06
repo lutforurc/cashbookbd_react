@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -11,7 +11,7 @@ import Loader from '../../../common/Loader';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { editProduct, storeProduct, updateProduct } from './productSlice';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { warrantyType } from '../../utils/fields/DataConstant';
 import { FiArrowLeft, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +20,10 @@ import CategoryDropdown from '../../utils/utils-functions/CategoryDropdown';
 import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { Textarea } from '../../utils/fields/FormControls';
 import { isBranchSettingOn } from '../../utils/userFeatureSettings';
+import BilingualInput from '../../utils/fields/BilingualInput';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { withLocalNames } from '../../../i18n/displayName';
+import { useTranslation } from 'react-i18next';
 
 interface productItem {
   id: string | number;
@@ -45,7 +49,28 @@ interface productItem {
   opening_qty?: string | number;
   opening_rate?: string | number;
   opening_serial_no?: string;
+  /** Measurement and packaging, shown as extra information on a bill. Each
+      pair is both-or-neither: a value beside no unit, or the reverse, is one
+      half of an answer and the API refuses it. Display only -- they never
+      touch quantity, price or stock. */
+  measurement?: string | number;
+  measurement_unit_id?: string | number;
+  package_size?: string | number;
+  package_unit_id?: string | number;
+  /** The optional second name and description, in the company's local
+      language (Phase 6). Shown only while that language is switched on. */
+  name_local?: string;
+  description_local?: string;
 }
+
+// ".67" is 0.67 written without its leading zero. The API asks for a digit
+// first, so it is given one on the way out -- the field keeps what was typed,
+// the request carries "0.67". A measurement is stored in DECIMAL(18,3) and a
+// package size in DECIMAL(18,2).
+const withLeadingZero = (value: any): any => {
+  const text = String(value ?? '').trim();
+  return text.startsWith('.') ? `0${text}` : value;
+};
 
 const AddProduct = () => {
   const [search, setSearch] = useState('');
@@ -53,6 +78,12 @@ const AddProduct = () => {
   const product = useSelector((state) => state.product);
   const brand = useSelector((state) => state.brand);
   const settings = useSelector((state) => state.settings);
+  // Phase 6: the company's local language, and whether it is switched on at
+  // all. `localCode` is null when it is off, and BilingualInput is then a plain
+  // English box -- so an English-only company sees the form exactly
+  // as it was.
+  const { code: languageCode, localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
   const categoryData = useSelector((state) => state.category);
   const warrantyTypeOptions = warrantyType.map(item => ({
     ...item,
@@ -81,6 +112,12 @@ const AddProduct = () => {
     opening_qty: '',
     opening_rate: '',
     opening_serial_no: '',
+    measurement: '',
+    measurement_unit_id: '',
+    package_size: '',
+    package_unit_id: '',
+    name_local: '',
+    description_local: '',
   };
 
   // The same branch switch the product list reads before showing its
@@ -92,6 +129,14 @@ const AddProduct = () => {
   // Whether the quantity is being counted rather than typed.
   const hasOpeningSerials = String(formData.opening_serial_no ?? '').trim() !== '';
   const { id } = useParams();
+  const location = useLocation();
+
+  // This one component is both Add and Edit, and the list that opened an edit
+  // hands over its own address -- page five included. Saving must land there,
+  // not on page one. A hand-typed edit URL carries no such state and falls back
+  // to the plain list.
+  const backTo =
+    (location.state as { from?: string } | null)?.from ?? '/product/product-list';
   const [ddlCategory, setDdlCategory] = useState<any[]>([]);
   const [categoryId, setCategoryId] = useState<number | string | null>(null);
   const productGroupData = useSelector((state) => state.productGroup);
@@ -102,7 +147,16 @@ const AddProduct = () => {
   const needPackage = isBranchSettingOn(settings, 'need_package');
   const needCode = isBranchSettingOn(settings, 'need_code');
   const productTypeOptions = category?.ddlData?.data?.product_type || [];
-  const unitOptions = category?.ddlData?.data?.unit || [];
+  // Names in Bangla on a Bangla screen, where the row has one.
+  const unitOptions = withLocalNames(category?.ddlData?.data?.unit, languageCode);
+
+  // The measurement and package unit pickers read the same authorized unit list
+  // the Unit field uses -- no second endpoint, and never a unit the branch
+  // cannot reach. A leading blank lets a pair be left empty.
+  const measurementUnitOptions = [
+    { id: '', name: 'Not applicable' },
+    ...(Array.isArray(unitOptions) ? unitOptions : []),
+  ];
 
   useEffect(() => {
     if (product?.editData) {
@@ -121,8 +175,14 @@ const AddProduct = () => {
         product_type: edit?.product_type != null ? String(edit.product_type) : '',
         unit_id: edit?.unit_id != null ? String(edit.unit_id) : '',
         manufacture_id: edit?.manufacture_id != null ? String(edit.manufacture_id) : '',
+        measurement: edit?.measurement ?? '',
+        measurement_unit_id: edit?.measurement_unit_id != null ? String(edit.measurement_unit_id) : '',
+        package_size: edit?.package_size ?? '',
+        package_unit_id: edit?.package_unit_id != null ? String(edit.package_unit_id) : '',
         warranty_type: String(warrantyTypeKey || edit?.warranty_type || '0'),
         warranty_days: edit?.warranty_days?.day || '',
+        name_local: edit?.name_local ?? '',
+        description_local: edit?.description_local ?? '',
       });
     }
   }, [product?.editData]);
@@ -139,17 +199,44 @@ const AddProduct = () => {
   }, [id, dispatch]);
 
 
+  // One save at a time: a held Ctrl+U repeats keydown, and `buttonLoading` is
+  // a render behind -- the ref is immediate.
+  const savingRef = useRef(false);
+
   // Waits for the answer. It used to announce success and leave for the list
   // before the server had replied, so a refused edit -- a code or a name
   // already taken -- looked saved and was lost.
   const handleBranchUpdate = () => {
+    if (savingRef.current) return;
+
+    const measurementIssue = measurementError();
+    if (measurementIssue) {
+      toast.info(measurementIssue);
+      return;
+    }
+    // ".67" is accepted on screen but sent as "0.67"; empty stays empty, which
+    // the API reads as NULL.
+    //
+    // Phase 6: the two local columns travel only while the company has its
+    // local language switched on — the same rule the party form follows. With
+    // it off they are dropped from the payload entirely, so a company that
+    // never turned Bangla on sends exactly the body it always did.
+    const { name_local, description_local, ...rest } = formData;
+    const payload = {
+      ...rest,
+      ...(localCode ? { name_local, description_local } : {}),
+      measurement: withLeadingZero(formData.measurement),
+      package_size: withLeadingZero(formData.package_size),
+    };
+    savingRef.current = true;
     dispatch(
-      updateProduct(formData, (d: any) => {
+      updateProduct(payload, (d: any) => {
+        savingRef.current = false;
         if (d?.success) {
           toast.success(d?.message || 'Product updated successfully');
           setTimeout(() => {
             setFormData(initialProduct);
-            navigate('/product/product-list');
+            navigate(backTo);
           }, 1000);
         } else {
           toast.error(d?.message || 'Product could not be updated.');
@@ -194,6 +281,53 @@ const AddProduct = () => {
   };
 
 
+  // A leading dot -- ".67" -- is how a person may write 0.67, and it is
+  // accepted; withLeadingZero() below gives it its digit before the request.
+  // The two columns are different scales, so each has its own pattern: a
+  // measurement takes three decimals (0.667) and a package size two.
+  const measurementPattern = /^(?:\d+(?:\.\d{1,3})?|\.\d{1,3})$/;
+  const packageSizePattern = /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/;
+
+  // The same rules the API keeps (ItemController::measurementValidationError):
+  // each pair is both-or-neither, and a value is a number with at most the
+  // decimals its own column holds -- a measurement three, a package size two.
+  // A further decimal is refused, not rounded away. Zero is a value like any
+  // other; empty is empty, and is never read as zero.
+  const measurementError = (): string | null => {
+    const decimal = (
+      value: any,
+      label: string,
+      pattern: RegExp,
+      maxDecimals: string,
+    ): string | null => {
+      const text = String(value ?? '').trim();
+      if (text === '') return null;
+      if (!pattern.test(text)) {
+        return `${label} must be a number with at most ${maxDecimals} decimals.`;
+      }
+      return null;
+    };
+
+    const valueError =
+      decimal(formData.measurement, 'Measurement', measurementPattern, 'three') ||
+      decimal(formData.package_size, 'Package size', packageSizePattern, 'two');
+    if (valueError) return valueError;
+
+    const hasMeasurement = String(formData.measurement ?? '').trim() !== '';
+    const hasMeasurementUnit = String(formData.measurement_unit_id ?? '').trim() !== '';
+    if (hasMeasurement !== hasMeasurementUnit) {
+      return 'Measurement and measurement unit must be given together.';
+    }
+
+    const hasPackageSize = String(formData.package_size ?? '').trim() !== '';
+    const hasPackageUnit = String(formData.package_unit_id ?? '').trim() !== '';
+    if (hasPackageSize !== hasPackageUnit) {
+      return 'Package size and package type must be given together.';
+    }
+
+    return null;
+  };
+
   const handleButtonClick = async (e: any) => {
     e.preventDefault();
 
@@ -206,22 +340,68 @@ const AddProduct = () => {
     } else if (!(formData.name || '').trim()) {
       toast.info('Please enter valid name.');
       return;
+    } else if (localCode && !(formData.name_local || '').trim()) {
+      // "Enable Bangla" on: a required English field needs its Bangla too.
+      toast.info(t('data.localRequired', { field: 'Product Name', language: localName }));
+      return;
     } else if (!(formData.description || '').trim()) {
       toast.info('Please enter description.');
+      return;
+    } else if (localCode && !(formData.description_local || '').trim()) {
+      toast.info(t('data.localRequired', { field: 'Product Description', language: localName }));
       return;
     } else if (!(formData.unit_id || '').trim()) {
       toast.info('Please select unit.');
       return;
     }
 
+    const measurementIssue = measurementError();
+    if (measurementIssue) {
+      toast.info(measurementIssue);
+      return;
+    }
+
+    // A negative opening is taken only on the customer screens and Account
+    // Opening Balance; the server refuses it here too.
+    if (Number(formData.opening_qty || 0) < 0 || Number(formData.opening_rate || 0) < 0) {
+      toast.info('Opening quantity and rate cannot be negative.');
+      return;
+    }
+
+    // ".67" is accepted on screen but sent as "0.67"; empty stays empty, which
+    // the API reads as NULL.
+    //
+    // Phase 6: the two local columns travel only while the company has its
+    // local language switched on. See the update path above.
+    const { name_local, description_local, ...rest } = formData;
+    const payload = {
+      ...rest,
+      ...(localCode ? { name_local, description_local } : {}),
+      measurement: withLeadingZero(formData.measurement),
+      package_size: withLeadingZero(formData.package_size),
+    };
+
     // ✅ async/await
     const result = await dispatch(
-      storeProduct(formData, (d: any) => {
+      storeProduct(payload, (d: any) => {
         if (d?.success) {
           toast.success(d?.message);
-          setTimeout(() => {
-            navigate('/product/product-list');
-          }, 300);
+          // Stay on this form: products are usually entered in runs, and the
+          // next one wants the same category, unit and brand. Only the five
+          // fields that differ product to product are cleared (owner's rule,
+          // 2026-10-18).
+          setFormData((prev) => ({
+            ...prev,
+            code: '',
+            name: '',
+            description: '',
+            // Phase 6: the next product gets its own local name, not the one
+            // just saved.
+            name_local: '',
+            description_local: '',
+            purchase_price: '',
+            sales_price: '',
+          }));
         } else {
           toast.error(d?.message || 'Failed');
         }
@@ -321,12 +501,12 @@ const AddProduct = () => {
 
   const brandOptions = [
     { id: '', name: 'Not applicable' },
-    ...(brand?.brandDdl?.data || []),
+    ...withLocalNames(brand?.brandDdl?.data, languageCode),
   ];
 
   const optionsWithAll = [
     { id: '', name: 'Select Category' },
-    ...(Array.isArray(ddlCategory) ? ddlCategory : []),
+    ...withLocalNames(ddlCategory, languageCode),
   ];
 
   // Optional, so the list opens on this blank option rather than forcing a
@@ -334,7 +514,7 @@ const AddProduct = () => {
   // chosen yet.
   const productGroupOptions = [
     { id: '', name: 'Not applicable' },
-    ...(Array.isArray(ddlProductGroup) ? ddlProductGroup : []),
+    ...withLocalNames(ddlProductGroup, languageCode),
   ];
 
   useEffect(() => {
@@ -475,23 +655,27 @@ const AddProduct = () => {
             onChange={handleOnChange}
           />
         )}
-        <InputElement
-          id="name"
-          value={formData.name}
+        {/* English and the company's local language share one box, with an
+            ENG | local switch inside it (plain box when no local language). */}
+        <BilingualInput
           name="name"
+          kind="name"
+          value={formData.name ?? ''}
+          localValue={formData.name_local ?? ''}
           placeholder={'Enter Product Name'}
           label={'Product Name'}
-          className={''}
           onChange={handleOnChange}
+          onLocalChange={(value) => setFormData({ ...formData, name_local: value })}
         />
-        <InputElement
-          id="description"
-          value={formData.description}
+        <BilingualInput
           name="description"
+          kind="description"
+          value={formData.description ?? ''}
+          localValue={formData.description_local ?? ''}
           placeholder={'Enter Product Description'}
           label={'Product Description'}
-          className={''}
           onChange={handleOnChange}
+          onLocalChange={(value) => setFormData({ ...formData, description_local: value })}
         />
         {/* The two prices side by side in one cell, the way Product Type and
             Unit already are below: they are read together. */}
@@ -579,6 +763,58 @@ const AddProduct = () => {
             />
           </div>
         </div>
+        {/* Measurement and packaging: additional information and nothing else.
+            Left empty on a product they simply do not print. Each pair goes
+            together. A measurement carries at most three decimals (0.667), a
+            package size two -- each column's own scale. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+          <InputElement
+            id="measurement"
+            // `?? ''`, not a truthy test: a measurement of 0 is a value, and a
+            // truthy check would render it as a blank box.
+            value={formData.measurement ?? ''}
+            name="measurement"
+            inputMode="decimal"
+            step="0.001"
+            placeholder={'e.g. 0.667'}
+            label={'Measurement'}
+            description={'A number with up to three decimals, e.g. 0.667.'}
+            className={''}
+            onChange={handleOnChange}
+          />
+          <DropdownCommon
+            id="measurement_unit_id"
+            label="Measurement Unit"
+            onChange={handleOnChange}
+            name="measurement_unit_id"
+            className="w-full"
+            data={measurementUnitOptions}
+            value={formData?.measurement_unit_id?.toString() ?? ''}
+          />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+          <InputElement
+            id="package_size"
+            value={formData.package_size ?? ''}
+            name="package_size"
+            inputMode="decimal"
+            step="0.01"
+            placeholder={'e.g. 10'}
+            label={'Package Size'}
+            description={'A number with up to two decimals.'}
+            className={''}
+            onChange={handleOnChange}
+          />
+          <DropdownCommon
+            id="package_unit_id"
+            label="Package Type"
+            onChange={handleOnChange}
+            name="package_unit_id"
+            className="w-full"
+            data={measurementUnitOptions}
+            value={formData?.package_unit_id?.toString() ?? ''}
+          />
+        </div>
         <InputElement
           id="order_level"
           // value={formData.order_level.toString()}
@@ -634,6 +870,8 @@ const AddProduct = () => {
                 id="opening_qty"
                 name="opening_qty"
                 type="number"
+                step="0.01"
+                min={0}
                 value={formData.opening_qty ? formData.opening_qty.toString() : ''}
                 placeholder={'Enter Quantity'}
                 label={'Quantity'}
@@ -655,6 +893,7 @@ const AddProduct = () => {
               name="opening_rate"
               type="number"
               step="0.01"
+              min={0}
               value={formData.opening_rate ? formData.opening_rate.toString() : ''}
               placeholder={'Defaults to the purchase price'}
               label={'Rate'}
@@ -670,9 +909,9 @@ const AddProduct = () => {
           <ButtonLoading
             onClick={handleBranchUpdate}
             buttonLoading={buttonLoading}
-            label="Update"
+            label="Update (Ctrl + U)"
             className="whitespace-nowrap mr-2 py-1.5"
-            icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+            icon={<FiRefreshCcw className="text-lg mr-2" />}
           />
         ) : (
           <ButtonLoading
@@ -680,14 +919,14 @@ const AddProduct = () => {
             buttonLoading={buttonLoading}
             label="Save"
             className="whitespace-nowrap mr-2 py-1.5"
-            icon={<FiSave className="text-lg ml-2 mr-2" />}
+            icon={<FiSave className="text-lg mr-2" />}
           />
         )}
         <ButtonLoading
-          onClick={() => navigate('/product/product-list')}
+          onClick={() => navigate(backTo)}
           label="Go to back"
           className="whitespace-nowrap mr-2 py-1.5"
-          icon={<FiArrowLeft className="text-lg ml-2 mr-2" />}
+          icon={<FiArrowLeft className="text-lg mr-2" />}
         />
       </div>
     </div>

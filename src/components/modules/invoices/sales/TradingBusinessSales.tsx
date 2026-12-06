@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -22,6 +24,7 @@ import {
   FiTrash2,
 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import SelectWeightVariance from '../../../utils/utils-functions/SelectWeightVariance';
 import {
   tradingSalesEdit,
@@ -42,6 +45,9 @@ import {
   handleInputKeyDown,
   handleSelectKeyDown,
 } from '../../../utils/utils-functions/handleKeyDown';
+import LineMeasurementCell, {
+  measurementFromDetail,
+} from '../../../utils/utils-functions/LineMeasurement';
 import QuickCustomerModal from './QuickCustomerModal';
 import useCtrlS from '../../../utils/hooks/useCtrlS';
 import httpService from '../../../services/httpService';
@@ -50,18 +56,23 @@ import {
   API_ORDERS_DDL_URL,
   API_TRADING_SALES_SUGGESTIONS_URL,
 } from '../../../services/apiRoutes';
+import SalesBalanceSummary, {
+  usePreviousBalance,
+} from '../../../utils/components/SalesBalanceSummary';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import { getSalesTypeForVoucher } from '../../../utils/utils-functions/voucherEditNavigation';
 import { getDdlProduct } from '../../product/productSlice';
 import { getToken } from '../../../../features/authReducer';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
 import StockShortageModal, {
   StockShortage,
 } from '../../../utils/components/StockShortageModal';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { INVOICE_WORKFLOW_ORDER } from '../shared/invoiceWorkflow';
 
 interface Product {
   id: number;
@@ -71,12 +82,19 @@ interface Product {
       code -- same shape the paper prints. */
   product_code?: string;
   unit: string;
-  qty: number;
-  price: number;
+  /** Editable in the table, so it may hold a half-typed figure between keys. */
+  qty: number | string;
+  price: number | string;
   bag?: string;
   warehouse: string;
   variance?: string;
   variance_type?: string;
+  measurement?: string | number | null;
+  measurement_unit?: string | null;
+  package_size?: string | number | null;
+  package_unit?: string | null;
+  measurement_qty?: string | number | null;
+  packaging_text?: string | null;
 }
 
 type SalesSuggestionField = 'vehicle_no' | 'notes';
@@ -149,6 +167,22 @@ const TradingBusinessSales = () => {
   // send exactly what was refused rather than whatever the form holds by then.
   const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any }) | null>(null);
   const [lineTotal, setLineTotal] = useState<number>(0);
+  /**
+   * The order this invoice was opened from (Orders -> "Create sales invoice").
+   *
+   * Set, the screen sells only that order's products, each capped at what is
+   * still undelivered. The order travels in the query (`?order=<id>&order_no=`)
+   * so a refresh reopens the same one.
+   */
+  const [lockedOrder, setLockedOrder] = useState<{
+    id: string;
+    number: string;
+    items: any[];
+  } | null>(null);
+  const loadedOrderRef = useRef<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const orderParam = searchParams.get('order');
+  const orderNumberParam = searchParams.get('order_no') || '';
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [customerDraftName, setCustomerDraftName] = useState('');
   const [isReceivedAmtManuallyEdited, setIsReceivedAmtManuallyEdited] = useState(false);
@@ -209,6 +243,191 @@ const TradingBusinessSales = () => {
   };
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
+
+  /**
+   * Open the invoice the Orders list asked for: the order is put on the form,
+   * its party becomes the customer, and every line with something still to
+   * deliver is written onto the invoice at its ordered rate.
+   */
+  useEffect(() => {
+    if (!orderParam) return;
+    if (loadedOrderRef.current === String(orderParam)) return;
+    loadedOrderRef.current = String(orderParam);
+
+    let cancelled = false;
+
+    const loadOrder = async () => {
+      try {
+        const token = getToken();
+        const params = new URLSearchParams();
+        params.set('q', orderNumberParam || String(orderParam));
+        params.set('order_type', '2');
+
+        const response = await fetch(`${API_ORDERS_DDL_URL}?${params.toString()}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const body = await response.json();
+        const rows = body?.data?.data ?? body?.data ?? [];
+        const order = (Array.isArray(rows) ? rows : []).find(
+          (row: any) => String(row.value ?? row.id) === String(orderParam),
+        );
+
+        if (!order) {
+          loadedOrderRef.current = null;
+          toast.error('That order could not be loaded.');
+          return;
+        }
+
+        if (cancelled) return;
+
+        const items = Array.isArray(order.items) ? order.items : [];
+        const products = items
+          .filter((item: any) => Number(item.remaining_qty) > 0)
+          .map((item: any, index: number) => ({
+            id: Date.now() + index,
+            product: Number(item.product_id),
+            product_name: item.product_name || '',
+            unit: '',
+            qty: Number(item.remaining_qty),
+            price: Number(item.order_rate),
+          }));
+
+        setLockedOrder({
+          id: String(orderParam),
+          number: order.label || orderNumberParam,
+          items,
+        });
+        setSelectedCustomerOption(
+          order.party_id ? { value: order.party_id, label: order.label_2 } : null,
+        );
+        setFormData((prev) => ({
+          ...prev,
+          salesOrderNumber: String(orderParam),
+          salesOrderText: order.label || orderNumberParam,
+          account: order.party_id ? String(order.party_id) : prev.account,
+          accountName: order.label_2 || prev.accountName,
+          products,
+        }));
+      } catch {
+        loadedOrderRef.current = null;
+        toast.error('That order could not be loaded.');
+      }
+    };
+
+    void loadOrder();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [orderParam, orderNumberParam]);
+
+  // Clearing the sales order releases the lock, so an ordinary invoice can be
+  // written on this form straight after one taken from an order.
+  useEffect(() => {
+    if (formData.salesOrderNumber) return;
+    setLockedOrder(null);
+    loadedOrderRef.current = null;
+  }, [formData.salesOrderNumber]);
+
+  /** The order line for a product, when this invoice came from an order. */
+  const orderItemFor = (productId: any) =>
+    lockedOrder?.items?.find((item: any) => String(item.product_id) === String(productId)) ?? null;
+
+  /**
+   * What is still open on the order for one product, or a reason it cannot be
+   * sold. Null when this invoice is not tied to an order at all.
+   */
+  const orderLineError = (productId: any, qty: number): string | null => {
+    if (!lockedOrder) return null;
+
+    const item = orderItemFor(productId);
+
+    if (!item) return 'Only the products on this order can be sold on its invoice.';
+
+    if (qty > Number(item.remaining_qty) + 0.000001) {
+      return `${item.product_name}: only ${item.remaining_qty} left on this order.`;
+    }
+
+    return null;
+  };
+
+  /** Pick one of the order's own products on a locked invoice. */
+  const lockedProductChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const item = orderItemFor(event.target.value);
+
+    if (!item) {
+      setProductData((prev: any) => ({ ...prev, product: '', product_name: '' }));
+      return;
+    }
+
+    setProductData((prev: any) => ({
+      ...prev,
+      product: String(item.product_id),
+      product_name: item.product_name,
+      product_code: '',
+      unit: '',
+      qty: String(item.remaining_qty),
+      price: String(item.order_rate),
+    }));
+    setUnit(null);
+    setLineTotal(Number(item.remaining_qty) * Number(item.order_rate));
+  };
+
+  /** One line's quantity or rate, as it is typed into the table. */
+  const updateLineField = (id: number, field: 'qty' | 'price', raw: string) => {
+    const value = raw.replace(/[^\d.]/g, '');
+
+    setFormData((prev) => ({
+      ...prev,
+      products: prev.products.map((line) =>
+        line.id === id ? { ...line, [field]: value } : line,
+      ),
+    }));
+  };
+
+  /**
+   * Leaving an edited cell: a blank or a negative becomes 0, and on an invoice
+   * opened from an order the quantity falls back to what the order still has
+   * left, with the reason said out loud.
+   */
+  const commitLineField = (line: Product, field: 'qty' | 'price', raw: string) => {
+    const amount = Number(String(raw).replace(/[^\d.]/g, '')) || 0;
+
+    if (amount < 0) {
+      updateLineField(line.id, field, '0');
+      return;
+    }
+
+    if (field === 'qty' && lockedOrder) {
+      const orderError = orderLineError(line.product, amount);
+
+      if (orderError) {
+        toast.error(orderError);
+        updateLineField(
+          line.id,
+          'qty',
+          String(Number(orderItemFor(line.product)?.remaining_qty) || 0),
+        );
+        return;
+      }
+    }
+
+    // The rate on an order's invoice is the rate agreed on the order.
+    if (field === 'price' && lockedOrder) {
+      updateLineField(
+        line.id,
+        'price',
+        String(Number(orderItemFor(line.product)?.order_rate) || 0),
+      );
+      return;
+    }
+
+    updateLineField(line.id, field, String(amount));
+  };
 
   /**
    * Tracking is configured per party, so the list follows the customer: the
@@ -370,6 +589,12 @@ const TradingBusinessSales = () => {
       product_code: option.code || '',
       [unit]: option.label_5,
       [price]: Number(option.label_3),
+      // The product's current measurement/package values, shown under the name
+      // on a line before it is saved; the API snapshots them when it is.
+      measurement: option.measurement ?? null,
+      measurement_unit: option.measurement_unit ?? null,
+      package_size: option.package_size ?? null,
+      package_unit: option.package_unit ?? null,
     });
 
     // After setting product data, recalculate line total
@@ -433,22 +658,23 @@ const TradingBusinessSales = () => {
 
   // Process `purchase.data` when it updates
   useEffect(() => {
-	    if (sales.data.transaction) {
-	      const products = sales.data.transaction?.sales_master.details.map((detail: any) => ({
-	        id: detail.id,
-	        product: detail.product.id,
-	        product_name: detail.product.name,
-	        product_code: detail.product.code,
-	        serial_no: detail.serial_no,
-	        bag: detail.bag || '',
-	        unit: detail.product.unit.name,
-	        qty: detail.quantity,
-	        price: detail.sales_price,
-	        variance: detail.weight_variance || '',
-	        variance_type: detail.variance_type || '',
-	        warehouse: detail.godown_id ? detail.godown_id.toString() : '',
-	      }),
-	      );
+    if (sales.data.transaction) {
+      const products = sales.data.transaction?.sales_master.details.map((detail: any) => ({
+        id: detail.id,
+        product: detail.product.id,
+        product_name: detail.product.name,
+        product_code: detail.product.code,
+        serial_no: detail.serial_no,
+        bag: detail.bag || '',
+        unit: detail.product.unit.name,
+        qty: detail.quantity,
+        price: detail.sales_price,
+        variance: detail.weight_variance || '',
+        variance_type: detail.variance_type || '',
+        warehouse: detail.godown_id ? detail.godown_id.toString() : '',
+        ...measurementFromDetail(detail),
+      }),
+      );
 
       // Find accountName
       let accountName = '-';
@@ -496,10 +722,32 @@ const TradingBusinessSales = () => {
     0,
   );
 
+  // A saved bill is part of the party's balance, so a new voucher number
+  // refreshes the Previous Balance line.
+  const previousBalance = usePreviousBalance(
+    formData.account,
+    formData.mtmId,
+    sales?.data?.vr_no,
+  );
+
   const addProduct = () => {
     const isValid = validateProductData(productData);
     if (!isValid) {
       // Proceed with form submission or API call
+      return;
+    }
+
+    const orderError = orderLineError(productData.product, Number(productData.qty) || 0);
+    if (orderError) {
+      toast.error(orderError);
+      return;
+    }
+
+    if (
+      lockedOrder &&
+      formData.products.some((line) => String(line.product) === String(productData.product))
+    ) {
+      toast.error('That product is already on this invoice.');
       return;
     }
 
@@ -511,7 +759,10 @@ const TradingBusinessSales = () => {
       product_name: productData.product_name || '',
       unit: productData.unit || '',
       qty: Number(productData.qty) || 0,
-      price: Number(productData.price) || 0,
+      // An order's own rate, whatever the box happened to hold.
+      price: lockedOrder
+        ? Number(orderItemFor(productData.product)?.order_rate) || 0
+        : Number(productData.price) || 0,
     };
 
     // Add the product to the formData.products array
@@ -527,6 +778,23 @@ const TradingBusinessSales = () => {
       // Proceed with form submission or API call
       return;
     }
+
+    const orderError = orderLineError(productData.product, Number(productData.qty) || 0);
+    if (orderError) {
+      toast.error(orderError);
+      return;
+    }
+
+    if (
+      lockedOrder &&
+      formData.products.some(
+        (line, index) =>
+          index !== updateId && String(line.product) === String(productData.product),
+      )
+    ) {
+      toast.error('That product is already on this invoice.');
+      return;
+    }
     // let products = formData.products;
     let newItem: Product = {
       id: Date.now(), // Use timestamp as a unique ID
@@ -535,11 +803,19 @@ const TradingBusinessSales = () => {
       product_code: productData.product_code || '',
       unit: productData.unit || '',
       qty: productData.qty || '',
-      price: productData.price || '',
+      price: lockedOrder
+        ? String(Number(orderItemFor(productData.product)?.order_rate) || 0)
+        : productData.price || '',
       bag: productData.bag || '',
       warehouse: productData.warehouse || '',
       variance: productData.variance || '',
       variance_type: productData.variance_type || '',
+      measurement: productData.measurement ?? null,
+      measurement_unit: productData.measurement_unit ?? null,
+      package_size: productData.package_size ?? null,
+      package_unit: productData.package_unit ?? null,
+      measurement_qty: productData.measurement_qty ?? null,
+      packaging_text: productData.packaging_text ?? '',
     };
     // products[updateId] = newItem;
     // Add the product to the formData.products array
@@ -677,10 +953,24 @@ const TradingBusinessSales = () => {
       return;
     }
 
+    if (lockedOrder) {
+      for (const line of formData.products) {
+        const orderError = orderLineError(line.product, Number(line.qty) || 0);
+        if (orderError) {
+          toast.error(orderError);
+          setSaveButtonLoading(false);
+          return;
+        }
+      }
+    }
+
     const payload = {
       ...formData,
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
       discountAmt: formData.discountAmt === '' ? 0 : Number(formData.discountAmt) || 0,
+      // Stored on the voucher so a report's Edit button can reopen this form
+      // even when the branch also has the tiles one. The number cannot say it.
+      invoice_workflow: INVOICE_WORKFLOW_ORDER,
     };
 
     sendInvoice(payload);
@@ -728,6 +1018,11 @@ const TradingBusinessSales = () => {
                 // to be named too -- otherwise the one chosen on the invoice
                 // just saved silently attaches itself to the next one.
                 trackedProductId: null,
+                // The order is released with the invoice it was opened for; a
+                // second delivery is started from Orders again, which also
+                // reloads what is still open on it.
+                salesOrderNumber: '',
+                salesOrderText: '',
                 products: [],
               }));
               setSaveButtonLoading(false);
@@ -793,6 +1088,7 @@ const TradingBusinessSales = () => {
       ...formData,
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
       discountAmt: formData.discountAmt === '' ? 0 : Number(formData.discountAmt) || 0,
+      invoice_workflow: INVOICE_WORKFLOW_ORDER,
     };
 
     // Save Invoice Update
@@ -874,23 +1170,24 @@ const TradingBusinessSales = () => {
   // }, [formData.account, formData.products, formData.discountAmt]);
 
   useEffect(() => {
-	    if (sales.data.transaction) {
-	      const products = sales.data.transaction?.sales_master.details.map(
-	        (detail: any) => ({
-	          id: detail.id,
-	          product: detail.product.id,
-	          product_name: detail.product.name,
-	          product_code: detail.product.code,
-	          serial_no: detail.serial_no,
-	          bag: detail.bag || '',
-	          unit: detail.product.unit.name,
-	          qty: detail.quantity,
-	          price: detail.sales_price,
-	          variance: detail.weight_variance || '',
-	          variance_type: detail.variance_type || '',
-	          warehouse: detail.godown_id ? detail.godown_id.toString() : '',
-	        }),
-	      );
+    if (sales.data.transaction) {
+      const products = sales.data.transaction?.sales_master.details.map(
+        (detail: any) => ({
+          id: detail.id,
+          product: detail.product.id,
+          product_name: detail.product.name,
+          product_code: detail.product.code,
+          serial_no: detail.serial_no,
+          bag: detail.bag || '',
+          unit: detail.product.unit.name,
+          qty: detail.quantity,
+          price: detail.sales_price,
+          variance: detail.weight_variance || '',
+          variance_type: detail.variance_type || '',
+          warehouse: detail.godown_id ? detail.godown_id.toString() : '',
+          ...measurementFromDetail(detail),
+        }),
+      );
 
       // Find accountName
       let accountName = '-';
@@ -1269,10 +1566,14 @@ const TradingBusinessSales = () => {
 
   useCtrlS(handleInvoiceSave);
 
+  // The invoice on screen, opened or just saved, whose author the footer names.
+  // A save leaves it at the slice root, an edit nests it under `transaction`.
+  const auditVoucher = sales?.data?.transaction ?? (sales?.data?.vr_no ? sales?.data : null);
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.trading" />
+        <HelmetTitle title="Sales Invoice" screen="sales.trading"  helpTopic="sales-trading" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -1293,9 +1594,9 @@ const TradingBusinessSales = () => {
                         selectedCustomerOption ||
                         (formData.account
                           ? {
-                              value: formData.account,
-                              label: formData.accountName,
-                            }
+                            value: formData.account,
+                            label: formData.accountName,
+                          }
                           : null)
                       }
                       onKeyDown={(e) => {
@@ -1333,11 +1634,11 @@ const TradingBusinessSales = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-	            <div>
-	                <div>
-	                  <label htmlFor="">Select Purchase Order</label>
-	                  <OrderDropdown
-	                    id="purchaseOrderNumber"
+              <div>
+                <div>
+                  <label htmlFor="">Select Purchase Order</label>
+                  <OrderDropdown
+                    id="purchaseOrderNumber"
                     name="purchaseOrderNumber"
                     onSelect={purchaseOrderNumberHandler}
                     value={
@@ -1355,14 +1656,14 @@ const TradingBusinessSales = () => {
                           handleSelectKeyDown(e, '#salesOrderNumber');
                         }, 150);
                       }
-	                    }}
-	                  />
-	                </div>
-	              </div>
-	              <div>
-	                <div>
-	                  <label htmlFor="">Select Sales Order</label>
-	                  <OrderDropdown
+                    }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div>
+                  <label htmlFor="">Select Sales Order</label>
+                  <OrderDropdown
                     id="salesOrderNumber"
                     name="salesOrderNumber"
                     onSelect={salesOrderNumberHandler}
@@ -1375,10 +1676,15 @@ const TradingBusinessSales = () => {
                         : null
                     }
                     orderType="2"
-	                    onKeyDown={(e) => handleInputKeyDown(e, 'receivedAmt')}
-	                  />
-	                </div>
-	              </div>
+                    onKeyDown={(e) => handleInputKeyDown(e, 'receivedAmt')}
+                  />
+                  {lockedOrder ? (
+                    <p className="mt-0.5 text-[11px] leading-tight text-emerald-600 dark:text-emerald-400">
+                      Order {lockedOrder.number} — only its products can be sold on this invoice.
+                    </p>
+                  ) : null}
+                </div>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <InputElement
@@ -1448,56 +1754,12 @@ const TradingBusinessSales = () => {
               </datalist>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-0">
-            <div className="mt-4 ">
-              <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">
-                Total Tk. {thousandSeparator(totalAmount)}
-              </p>
-            </div>
-            {hasPermission(userPermissions, 'sales.edit') && (
-              <>
-                <div className="mt-2">
-                  <DropdownCommon
- id="saleType"
- name="saleType"
- onChange={handleSalesType}
- defaultValue={productData?.variance_type || ''}
- data={SalesType}
- className="w-full "
-                  />
-                </div>
-                <div className="relative">
-                  <div className="w-full -gap-2 mt-2 ">
-                    <div className="">
-                      <InputOnly
-                        id="search"
-                        value={search}
-                        name="search"
-                        placeholder={'Search Invoice'}
-                        label={''}
-                        className={'py-1 w-full bg-white'}
-                        onChange={(e) => setSearch(e.target.value)}
-                        onKeyDown={(e) =>
-                          handleInputKeyDown(e, 'searchInvoice')
-                        }
-                      />
-                    </div>
-                    <ButtonLoading
-                      id="searchInvoice"
-                      name="searchInvoice"
-                      onClick={searchInvoice}
-                      buttonLoading={buttonLoading}
-                      label=""
-                      className="whitespace-nowrap bg-transparent! text-center -mr-2 py-2 absolute right-0 top-2 background-red-500 pr-2! pl-2!"
-                      icon={
-                        <FiSearch className="dark:text-[rgb(var(--c-text))] text-black-2 text-lg ml-2  mr-2" />
-                      }
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+          <SalesBalanceSummary
+            previousBalance={previousBalance}
+            billAmount={totalAmount}
+            discount={Number(formData.discountAmt) || 0}
+            received={Number(formData.receivedAmt) || 0}
+          />
 
           {/* One product for the whole invoice, picked by hand. It sits below
               the totals rather than among the fields above because it is not
@@ -1525,40 +1787,58 @@ const TradingBusinessSales = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <label htmlFor="">Select Product</label>
-                <ProductDropdown
- id="products"
- name="products"
- className={`${autofillHighlights.product ? autofillHighlightClass : ''}`}
- onSelect={productSelectHandler}
- onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      // Delay to allow react-select to complete selection
-                      setTimeout(() => {
-                        const input = document.querySelector(
-                          '#bag',
-                        ) as HTMLInputElement | null;
-                        if (input) input.focus();
-                        if (input) input.select();
-                      }, 150);
-                    }
-                  }}
-                  //   defaultValue={
-                  //     productData.product_name && productData.product
-                  //       ? {
-                  //           label: productData.product_name,
-                  //           value: productData.product,
-                  //         }
-                  //       : null
-                  //   }
-                  value={
-                    productData.product_name && productData.product
-                      ? {
-                        label: productData.product_name,
-                        value: productData.product,
+                {lockedOrder ? (
+                  // From an order, the box only ever lists that order's lines:
+                  // the product search behind the normal dropdown is what would
+                  // let a product outside the order onto the invoice.
+                  <DropdownCommon
+                    id="products"
+                    name="products"
+                    value={productData.product ? String(productData.product) : ''}
+                    onChange={lockedProductChange}
+                    className="bg-transparent"
+                    data={[
+                      { id: '', name: 'Select order product' },
+                      ...lockedOrder.items
+                        .filter(
+                          (item: any) =>
+                            Number(item.remaining_qty) > 0 ||
+                            String(item.product_id) === String(productData.product),
+                        )
+                        .map((item: any) => ({
+                          id: String(item.product_id),
+                          name: `${item.product_name} (${item.remaining_qty} left)`,
+                        })),
+                    ]}
+                  />
+                ) : (
+                  <ProductDropdown
+                    id="products"
+                    name="products"
+                    className={`${autofillHighlights.product ? autofillHighlightClass : ''}`}
+                    onSelect={productSelectHandler}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        // Delay to allow react-select to complete selection
+                        setTimeout(() => {
+                          const input = document.querySelector(
+                            '#bag',
+                          ) as HTMLInputElement | null;
+                          if (input) input.focus();
+                          if (input) input.select();
+                        }, 150);
                       }
-                      : null
-                  }
-                />
+                    }}
+                    value={
+                      productData.product_name && productData.product
+                        ? {
+                          label: productData.product_name,
+                          value: productData.product,
+                        }
+                        : null
+                    }
+                  />
+                )}
               </div>
               <div>
                 <label htmlFor="">Select Warehouse</label>
@@ -1633,6 +1913,10 @@ const TradingBusinessSales = () => {
                   type="number"
                   placeholder={'Enter Price'}
                   label={'Enter Price'}
+                  disabled={Boolean(lockedOrder)}
+                  description={
+                    lockedOrder ? 'The rate is fixed by this order and cannot be changed.' : undefined
+                  }
                   className={`py-1 ${autofillHighlights.price ? autofillHighlightClass : ''}`}
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
@@ -1648,7 +1932,7 @@ const TradingBusinessSales = () => {
                   label="Update"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -1658,7 +1942,7 @@ const TradingBusinessSales = () => {
                   label="Add New"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -1679,7 +1963,7 @@ const TradingBusinessSales = () => {
                   label="Update"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -1689,7 +1973,7 @@ const TradingBusinessSales = () => {
                   responsiveLabel
 
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                   disabled={saveButtonLoading}
                 />
               )}
@@ -1701,7 +1985,7 @@ const TradingBusinessSales = () => {
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={
-                  <FiRefreshCcw className="text-white text-lg ml-2  mr-2" />
+                  <FiRefreshCcw className="text-white text-lg mr-2" />
                 }
               />
 
@@ -1711,7 +1995,7 @@ const TradingBusinessSales = () => {
                 label="Print"
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiPrinter className="text-lg ml-2 mr-2" />}
+                icon={<FiPrinter className="text-lg mr-2" />}
               />
 
               <ButtonLoading
@@ -1720,7 +2004,7 @@ const TradingBusinessSales = () => {
                 label="Home"
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiHome className="text-lg ml-2 mr-2" />}
+                icon={<FiHome className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -1737,17 +2021,17 @@ const TradingBusinessSales = () => {
                 {' '}
                 Sl. No.{' '}
               </th>
-	              <th scope="col" className={`px-2 py-2 `}>
-	                {' '}
-	                Product Name{' '}
-	              </th>
-	              <th scope="col" className={`px-2 py-2 text-right`}>
-	                {' '}
-	                Weight Variance{' '}
-	              </th>
-	              <th scope="col" className={`px-2 py-2 text-right`}>
-	                {' '}
-	                Quantity{' '}
+              <th scope="col" className={`px-2 py-2 `}>
+                {' '}
+                Product Name{' '}
+              </th>
+              <th scope="col" className={`px-2 py-2 text-right`}>
+                {' '}
+                Weight Variance{' '}
+              </th>
+              <th scope="col" className={`px-2 py-2 text-right`}>
+                {' '}
+                Quantity{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
@@ -1767,55 +2051,91 @@ const TradingBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}
                   >
                     {++index}
                   </td>
-	                  <td
-	                    className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
-	                  >
-	                    {row.product_code
+                  <td
+                    className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
+                  >
+                    {row.product_code
                       ? `${row.product_code} - ${row.product_name}`
                       : row.product_name}
-	                  </td>
-	                  <td
-	                    className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
-	                  >
-	                    {row.variance && row.variance_type && row.variance_type !== 'Not Applicable'
-	                      ? `(${row.variance_type || '-'}) ${thousandSeparator(Number(row.variance))}`
-	                      : '-'}
-	                  </td>
-	                  <td
-	                    className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
-	                  >
-                    {row.qty} {row.unit}
+                    <LineMeasurementCell {...row} />
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
                   >
-                    {row.price}
+                    {row.variance && row.variance_type && row.variance_type !== 'Not Applicable'
+                      ? `(${row.variance_type || '-'}) ${thousandSeparator(Number(row.variance))}`
+                      : '-'}
+                  </td>
+                  <td
+                    className={`px-2 py-1 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
+                  >
+                    {/* Editable here as well as in the entry box above: a
+                        quantity is the one figure changed most on a delivery,
+                        and sending the line back through the form to change it
+                        was two clicks for one number. */}
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={row.qty === '' || row.qty === null || row.qty === undefined ? '' : String(row.qty)}
+                      onChange={(event) => updateLineField(row.id, 'qty', event.target.value)}
+                      onFocus={(event) => event.currentTarget.select()}
+                      onBlur={(event) => commitLineField(row, 'qty', event.target.value)}
+                      aria-label={`Quantity for ${row.product_name}`}
+                      title={
+                        lockedOrder && orderItemFor(row.product)
+                          ? `Up to ${orderItemFor(row.product).remaining_qty} on this order`
+                          : undefined
+                      }
+                      className={fieldClass('sm', `w-20 px-1! text-right ${FIELD_TRANSPARENT}`)}
+                    />
+                    {row.unit ? <span className="ml-1 text-xs">{row.unit}</span> : null}
+                  </td>
+                  <td
+                    className={`px-2 py-1 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
+                  >
+                    {lockedOrder ? (
+                      // The invoice sells at the rate the order was taken at.
+                      <span title="Rate fixed by the order">{thousandSeparator(Number(row.price))}</span>
+                    ) : (
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={row.price === '' || row.price === null || row.price === undefined ? '' : String(row.price)}
+                        onChange={(event) => updateLineField(row.id, 'price', event.target.value)}
+                        onFocus={(event) => event.currentTarget.select()}
+                        onBlur={(event) => commitLineField(row, 'price', event.target.value)}
+                        aria-label={`Rate for ${row.product_name}`}
+                        className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
+                      />
+                    )}
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
                   >
                     {thousandSeparator(
-                      parseFloat((row.price * row.qty).toFixed(2)))}
+                      parseFloat((Number(row.price) * Number(row.qty)).toFixed(2)))}
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20 `}
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
                     <Button
                       onClick={() => editProductItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
@@ -1823,8 +2143,26 @@ const TradingBusinessSales = () => {
                 </tr>
               ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={7}
+              qtyColumn={3}
+              totalColumn={5}
+            />
+          </tfoot>
         </table>
       </div>
+      {auditVoucher ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(auditVoucher)}
+            createdAt={createdAtOf(auditVoucher)}
+            approvedBy={auditVoucher?.approved_user?.name ?? auditVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -21,11 +22,15 @@ import {
   FiTrash2,
 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage';
 import { validateForm } from '../../../utils/utils-functions/validationUtils';
 import InputOnly from '../../../utils/fields/InputOnly';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
+import LineMeasurementCell, {
+  measurementFromDetail,
+} from '../../../utils/utils-functions/LineMeasurement';
 import { hasPermission } from '../../../utils/permissionChecker';
 import {
   generalSalesEdit,
@@ -37,9 +42,13 @@ import { SalesType } from '../../../../common/dropdownData';
 import QuickCustomerModal from './QuickCustomerModal';
 import httpService from '../../../services/httpService';
 import { API_TRADING_SALES_SUGGESTIONS_URL } from '../../../services/apiRoutes';
+import SalesBalanceSummary, {
+  usePreviousBalance,
+} from '../../../utils/components/SalesBalanceSummary';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import { getSalesTypeForVoucher } from '../../../utils/utils-functions/voucherEditNavigation';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import StockShortageModal, {
   StockShortage,
@@ -60,6 +69,12 @@ interface Product {
   warehouse: string;
   variance?: string;
   variance_type?: string;
+  measurement?: string | number | null;
+  measurement_unit?: string | null;
+  package_size?: string | number | null;
+  package_unit?: string | null;
+  measurement_qty?: string | number | null;
+  packaging_text?: string | null;
 }
 
 type SalesSuggestionField = 'notes';
@@ -222,6 +237,12 @@ const GeneralBusinessSales = () => {
       // other sales invoices read it. `|| ''` because Number(null) is 0, and a
       // product with no price yet should leave the box empty, not read 0.
       [price]: Number(option?.label_4) || '',
+      // The product's current measurement/package values, shown under the name
+      // on a line before it is saved; the API snapshots them when it is.
+      measurement: option.measurement ?? null,
+      measurement_unit: option.measurement_unit ?? null,
+      package_size: option.package_size ?? null,
+      package_unit: option.package_unit ?? null,
     });
   };
 
@@ -309,6 +330,7 @@ const GeneralBusinessSales = () => {
         warehouse: detail.godown_id ? detail.godown_id.toString() : '',
         variance: detail.weight_variance || '',
         variance_type: detail.variance_type || '',
+        ...measurementFromDetail(detail),
       })) || [];
 
     let accountName = '-';
@@ -337,6 +359,14 @@ const GeneralBusinessSales = () => {
     }));
     setIsReceivedAmtManuallyEdited(false);
   }, [sales?.data?.transaction, sales?.data?.mtmId]);
+
+  // A saved bill is part of the party's balance, so a new voucher number
+  // refreshes the Previous Balance line.
+  const previousBalance = usePreviousBalance(
+    formData.account,
+    formData.mtmId,
+    sales?.data?.vr_no,
+  );
 
   const addProduct = () => {
     if (!validateProductData(productData)) return;
@@ -373,6 +403,12 @@ const GeneralBusinessSales = () => {
       price: productData.price || '',
       bag: productData.bag || '',
       warehouse: productData.warehouse || '',
+      measurement: productData.measurement ?? null,
+      measurement_unit: productData.measurement_unit ?? null,
+      package_size: productData.package_size ?? null,
+      package_unit: productData.package_unit ?? null,
+      measurement_qty: productData.measurement_qty ?? null,
+      packaging_text: productData.packaging_text ?? '',
     };
 
     // Add the product to the formData.products array
@@ -623,7 +659,7 @@ const GeneralBusinessSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.general" />
+        <HelmetTitle title="Sales Invoice" screen="sales.general"  helpTopic="sales-general" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -734,54 +770,12 @@ const GeneralBusinessSales = () => {
               </datalist>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-1">
-            <div className="grid grid-cols-2 md:gap-x-1 mt-3 ">
-              <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">Total Tk.</p>
-              <span className="text-sm font-bold dark:text-[rgb(var(--c-text))]">
-                {' '}
-                {thousandSeparator(totalAmount)}
-              </span>
-            </div>
-            {hasPermission(permissions, 'sales.edit') && (
-              <>
-                <div className="mt-2">
-                  <DropdownCommon
- id="saleType"
- name="saleType"
- onChange={handleSalesType}
- defaultValue={productData?.variance_type || ''}
- data={SalesType}
- className="w-full "
-                  />
-                </div>
-                <div className="relative mt-2">
-                  <div className="w-full ">
-                    <InputOnly
-                      id="search"
-                      value={search}
-                      name="search"
-                      placeholder={'Search Invoice'}
-                      label={''}
-                      className={'py-1 w-full'}
-                      onChange={(e) => setSearch(e.target.value)}
-                      onKeyDown={(e) => handleInputKeyDown(e, 'searchInvoice')}
-                    />
-                  </div>
-                  <ButtonLoading
-                    id="searchInvoice"
-                    name="searchInvoice"
-                    onClick={searchInvoice}
-                    buttonLoading={buttonLoading}
-                    label=""
-                    className="whitespace-nowrap bg-transparent! text-center mr-0 py-2 absolute right-0 top-0 background-red-500 pr-2! pl-2!"
-                    icon={
-                      <FiSearch className="dark:text-[rgb(var(--c-text))] text-black-2 text-lg ml-2  mr-2" />
-                    }
-                  />
-                </div>
-              </>
-            )}
-          </div>
+          <SalesBalanceSummary
+            previousBalance={previousBalance}
+            billAmount={totalAmount}
+            discount={Number(formData.discountAmt) || 0}
+            received={Number(formData.receivedAmt) || 0}
+          />
         </div>
         <div className="">
           <div className="grid grid-cols-1 gap-y-1">
@@ -869,7 +863,7 @@ const GeneralBusinessSales = () => {
                   label="Update"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -879,7 +873,7 @@ const GeneralBusinessSales = () => {
                   label="Add New"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -900,7 +894,7 @@ const GeneralBusinessSales = () => {
                   label="Update"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2 h-8" />}
+                  icon={<FiEdit className="text-lg mr-2 h-8" />}
                 />
               ) : (
                 <ButtonLoading
@@ -909,7 +903,7 @@ const GeneralBusinessSales = () => {
                   label="Save"
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                 />
               )}
 
@@ -920,7 +914,7 @@ const GeneralBusinessSales = () => {
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={
-                  <FiRefreshCcw className="text-white text-lg ml-2  mr-2  h-8" />
+                  <FiRefreshCcw className="text-white text-lg mr-2  h-8" />
                 }
               />
 
@@ -930,7 +924,7 @@ const GeneralBusinessSales = () => {
                 label="Print"
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiPrinter className="text-lg ml-2 mr-2" />}
+                icon={<FiPrinter className="text-lg mr-2" />}
               />
 
               <ButtonLoading
@@ -939,7 +933,7 @@ const GeneralBusinessSales = () => {
                 label="Home"
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiHome className="text-lg ml-2 mr-2" />}
+                icon={<FiHome className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -982,7 +976,7 @@ const GeneralBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}
@@ -995,6 +989,7 @@ const GeneralBusinessSales = () => {
                     {row.product_code
                       ? `${row.product_code} - ${row.product_name}`
                       : row.product_name}
+                    <LineMeasurementCell {...row} />
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
@@ -1016,13 +1011,13 @@ const GeneralBusinessSales = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
                     <Button
                       onClick={() => editProductItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
@@ -1030,8 +1025,26 @@ const GeneralBusinessSales = () => {
                 </tr>
               ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={6}
+              qtyColumn={2}
+              totalColumn={4}
+            />
+          </tfoot>
         </table>
       </div>
+      {(sales?.data?.transaction || sales?.data?.vr_no) ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}
+            createdAt={createdAtOf(sales?.data?.transaction ?? sales?.data)}
+            approvedBy={(sales?.data?.transaction ?? sales?.data)?.approved_user?.name ?? (sales?.data?.transaction ?? sales?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

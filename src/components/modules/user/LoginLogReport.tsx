@@ -1,5 +1,7 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -17,7 +19,7 @@ import { Select } from '../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
 
 const dateTime = (value?: string | null) =>
-  value ? dayjs(value).format('DD/MM/YYYY hh:mm A') : '';
+  value ? dayjs(value).format(`${appDayjsFormat()} hh:mm A`) : '';
 
 /**
  * How long a session lasted, in words rather than in minutes -- "7h 25m" is
@@ -28,10 +30,13 @@ const dateTime = (value?: string | null) =>
  */
 const duration = (minutes?: number | null) => {
   if (minutes === null || minutes === undefined) return null;
-  if (minutes < 60) return `${minutes}m`;
+  // The API sends fractional minutes; two decimals at most, no trailing zeros.
+  const round = (value: number) => Number(value.toFixed(2));
+
+  if (minutes < 60) return `${round(minutes)}m`;
 
   const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
+  const rest = round(minutes % 60);
 
   return rest ? `${hours}h ${rest}m` : `${hours}h`;
 };
@@ -148,7 +153,7 @@ const LoginLogReport: React.FC = () => {
         cellClass: 'text-left',
         render: (row: any) =>
           (row.result ?? 'success') === 'success' ? (
-            <span className="text-xs text-emerald-600 dark:text-emerald-400">Signed in</span>
+            <span className="text-xs text-[rgb(var(--c-text))] dark:text-emerald-400">Signed in</span>
           ) : (
             <div>
               <div className="text-xs font-semibold text-red-600 dark:text-red-400">Refused</div>
@@ -188,9 +193,20 @@ const LoginLogReport: React.FC = () => {
             // still running.
             '-'
           ) : row.out_time ? (
-            dateTime(row.out_time)
+            // Ended without a logout: the time is when the session was last
+            // used, not a moment anybody pressed Logout, and it says so.
+            row.out_reason && row.out_reason !== 'logout' ? (
+              <div>
+                <div>{dateTime(row.out_time)}</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">
+                  {row.out_reason === 'new login' ? 'Last active · logged in again' : 'Last active · device removed'}
+                </div>
+              </div>
+            ) : (
+              dateTime(row.out_time)
+            )
           ) : (
-            <span className="text-xs text-amber-600 dark:text-amber-400">Not signed out</span>
+            <span className="text-xs text-[rgb(var(--c-text))] dark:text-amber-400">Not signed out</span>
           ),
       },
       {
@@ -229,79 +245,88 @@ const LoginLogReport: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-6">
-          <div>
-            <label className="block text-sm">From</label>
-            <InputDatePicker
- className="w-full text-sm font-medium"
- selectedDate={dateFrom}
- setSelectedDate={setDateFrom}
- setCurrentDate={setDateFrom}
-            />
-          </div>
+        {/* The filter row measures ITSELF, not the screen (the `@container`).
+            Keyed to the viewport it was a 6-column grid at `md` and the two
+            buttons were crammed into one sixth of it -- less room than their own
+            labels -- so they spilled past the panel. Then, keyed to `xl` for the
+            single row, a panel 1000px wide fell back to a two-column layout that
+            left Result alone in a half-width cell.
+            So: one column while narrow, two while middling -- Result and Search
+            paired, so the middle step is not lopsided -- four across once the
+            fields fit that way with the buttons beneath them, and the single row
+            (buttons beside the fields) only when the panel is wide enough for
+            both. The buttons keep the width their labels need at every step, and
+            only ever grow to share a row when stacked. */}
+        <div className="@container">
+          <div className="grid grid-cols-1 items-end gap-2 @xl:grid-cols-2 @3xl:grid-cols-4 @4xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)_auto]">
+            <div>
+              <label className="block text-sm">From</label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={dateFrom}
+                setSelectedDate={setDateFrom}
+                setCurrentDate={setDateFrom}
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm">To</label>
-            <InputDatePicker
- className="w-full text-sm font-medium"
- selectedDate={dateTo}
- setSelectedDate={setDateTo}
- setCurrentDate={setDateTo}
-            />
-          </div>
+            <div>
+              <label className="block text-sm">To</label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={dateTo}
+                setSelectedDate={setDateTo}
+                setCurrentDate={setDateTo}
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm">Result</label>
-            <Select
-              className={`${FIELD_SELECT} w-full px-2 text-sm`}
-              value={result}
-              onChange={(event) => setResult(event.target.value)}
-            >
-              <option value="">All</option>
-              <option value="success">Signed in</option>
-              <option value="failed">Refused</option>
-            </Select>
-          </div>
+            <div>
+              <label className="block text-sm">Result</label>
+              <Select
+                className={`${FIELD_SELECT} w-full px-2 text-sm`}
+                value={result}
+                onChange={(event) => setResult(event.target.value)}
+              >
+                <option value="">All</option>
+                <option value="success">Signed in</option>
+                <option value="failed">Refused</option>
+              </Select>
+            </div>
 
-          <div className="md:col-span-2">
-            <label className="block text-sm">Search</label>
-            <SearchInput
- search={search}
- setSearchValue={setSearch}
- className="w-full text-sm"
-            />
-          </div>
+            <div>
+              <label className="block text-sm">Search</label>
+              <SearchInput
+                search={search}
+                setSearchValue={setSearch}
+                onEnter={handleSearch}
+                className="w-full text-sm"
+              />
+            </div>
 
-          <div className="flex items-end gap-2">
-            <ButtonLoading
-              onClick={handleSearch}
-              buttonLoading={loading}
-              label="Search"
-              variant="primary"
-              className="flex-1 text-sm"
-              icon={<FiSearch />}
-            />
-            <ButtonLoading
-              onClick={handleReset}
-              buttonLoading={false}
-              label="Reset"
-              className="flex-1 text-sm"
-              icon={<FiRefreshCcw />}
-            />
+            <div className="flex flex-wrap items-end justify-end gap-2 @xl:col-span-2 @3xl:col-span-4 @4xl:col-span-1">
+              <SelectOption
+                onChange={(event: any) => {
+                  setPerPage(Number(event.target.value) || 20);
+                  setPage(1);
+                }}
+                className="w-20"
+              />
+              <ButtonLoading
+                onClick={handleSearch}
+                buttonLoading={loading}
+                label="Search"
+                variant="primary"
+                className="flex-1 whitespace-nowrap text-sm @xl:flex-none"
+                icon={<FiSearch />}
+              />
+              <ButtonLoading
+                onClick={handleReset}
+                buttonLoading={false}
+                label="Reset"
+                className="flex-1 whitespace-nowrap text-sm @xl:flex-none"
+                icon={<FiRefreshCcw />}
+              />
+            </div>
           </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <SelectOption
-            onChange={(event: any) => {
-              setPerPage(Number(event.target.value) || 20);
-              setPage(1);
-            }}
-            className="w-20"
-          />
-          <span className="text-sm text-gray-500 dark:text-gray-400">
-            {total} record{total === 1 ? '' : 's'}
-          </span>
         </div>
 
         {loadError ? (
@@ -320,6 +345,16 @@ const LoginLogReport: React.FC = () => {
               columns={columns}
               data={rows}
               className=""
+              // Nine columns have a width under which they stop being readable,
+              // and the table wraps itself in `overflow-x-auto` -- so on a narrow
+              // panel it scrolls sideways instead of squeezing Device and IP
+              // Address into a few characters each; above that it fills the panel
+              // (width 100%). Set inline, because the
+              // table's own `min-w-full` would otherwise win over a class.
+              tableStyle={{ minWidth: 900, width: '100%' }}
+              toolbarLeft={<span className="text-sm text-gray-500 dark:text-gray-400">
+              {total} record{total === 1 ? '' : 's'}
+            </span>}
               noDataMessage={
                 loadError ? 'Nothing could be loaded' : 'Nothing recorded for this period'
               }
@@ -327,17 +362,21 @@ const LoginLogReport: React.FC = () => {
           </div>
           {loading ? (
             <div className="absolute inset-0 flex items-start justify-center pt-10">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-t-transparent" />
+              <LogoLoader size={32} />
             </div>
           ) : null}
         </div>
 
         {totalPages > 1 ? (
-          <Pagination
-            currentPage={page}
-            totalPages={totalPages}
-            handlePageChange={(next: any) => setPage(next)}
-          />
+          // Nine buttons and two words do not fit a phone: the row keeps its
+          // shape and scrolls sideways rather than pushing off the panel.
+          <div className="overflow-x-auto">
+            <Pagination
+              currentPage={page}
+              totalPages={totalPages}
+              handlePageChange={(next: any) => setPage(next)}
+            />
+          </div>
         ) : null}
       </div>
     </div>

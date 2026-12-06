@@ -68,6 +68,10 @@ export const toSalesInvoiceDocumentData = (data: any): DocumentData => {
   return {
     basic: {
       party_name: salesMaster?.name || customerInfo?.name || customerDetail?.coa_l4?.name || '-',
+      // The Unicode local name, for a layout whose Print language is Bangla.
+      // Blank when the party has none, and the renderer falls back to the
+      // English name above.
+      party_name_local: customerInfo?.name_local || customerDetail?.coa_l4?.name_local || '',
       mobile: salesMaster?.mobile || customerInfo?.mobile || '',
       manual_address:
         customerInfo?.manual_address ||
@@ -116,12 +120,20 @@ export const toSalesInvoiceDocumentData = (data: any): DocumentData => {
       // From net_amount here rather than the server's `inword`, which leaves
       // out carrying outward (coa4 198) and so could disagree with the Net line
       // printed right above it.
-      amount_words: netAmount ? `${numberToWords(netAmount)} Only` : '',
+      // numberToWords writes the branch's own money format, Only included.
+      amount_words: netAmount ? numberToWords(netAmount) : '',
     },
     products: details.map((row: any, index: number) => ({
       sl: index + 1,
-      product_name: row?.product?.name || '',
+      // A price-0 line on a Production Sales voucher is a gift, and the API
+      // marks it (v4 খ-৯). The designer has no free column, so the word rides
+      // on the name -- the only field every saved layout already prints.
+      product_name: `${row?.product?.name || ''}${row?.is_free ? ' (ফ্রি)' : ''}`,
+      product_name_local: row?.product?.name_local
+        ? `${row.product.name_local}${row?.is_free ? ' (ফ্রি)' : ''}`
+        : '',
       category: row?.product?.category?.name || '',
+      category_local: row?.product?.category?.name_local || '',
       brand: row?.product?.brand?.name || '',
       group: row?.product?.group?.name || '',
       code: row?.product?.code || '',
@@ -130,6 +142,12 @@ export const toSalesInvoiceDocumentData = (data: any): DocumentData => {
       warranty: getWarranty(row?.product?.warranty_days),
       qty: Number(row?.quantity) || 0,
       unit: row?.product?.unit?.name || '',
+      // The measurement/packaging snapshot the API computed for this line --
+      // blank where the line carries none, so a bill from before the feature
+      // prints exactly as it did.
+      measurement_qty: row?.measurement_qty ?? null,
+      measurement_unit: row?.measurement_unit || '',
+      packaging_text: row?.packaging_text || '',
       price: Number(row?.sales_price) || 0,
       amount: (Number(row?.quantity) || 0) * (Number(row?.sales_price) || 0),
     })),
@@ -141,6 +159,7 @@ export const toSalesInvoiceDocumentData = (data: any): DocumentData => {
       : [],
     branch: {
       name: data?.branch?.name,
+      name_local: data?.branch?.name_local,
       address: data?.branch?.address,
       phone: data?.branch?.phone,
     } as any,

@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect } from 'react';
 import { FiEdit, FiPlus } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
@@ -49,7 +51,7 @@ const SubscriptionPlanList: React.FC = () => {
       <div className="overflow-hidden rounded-2xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full">
-            <thead className="bg-gray-100 dark:bg-gray-900/40">
+            <thead className={TABLE_HEAD}>
               <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
                 <th className="px-4 py-3">Plan</th>
                 <th className="px-4 py-3">Billing</th>
@@ -102,7 +104,7 @@ const SubscriptionPlanList: React.FC = () => {
                   <td className="px-4 py-3 text-right">
                     <Link
                       to={routes.subscription_plan_edit.replace(':id', String(plan.id))}
-                      className="inline-flex items-center gap-2 rounded bg-gray-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-400"
+                      className={buttonClass('default', 'gap-2 px-3 text-sm')}
                     >
                       <FiEdit />
                       Edit

@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from 'react';
 
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -118,7 +119,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
                                   <span className="font-semibold">Invoices: {row.invoice_no}</span>
 
                                   {row.invoice_date && row.invoice_date !== '-' ? (
-                                    <span className="ml-3">Date: {row.invoice_date}</span>
+                                    <span className="ml-3">Date: {formatAppDate(row.invoice_date) || row.invoice_date}</span>
                                   ) : null}
 
                                   {row.manual_voucher_no ? (

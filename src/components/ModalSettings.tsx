@@ -79,14 +79,14 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
           <form>
             <div className="grid grid-cols-3 gap-5 justify-normal">
               <div className="form-group w-full col-span-3">
-                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
+                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))]"
                   htmlFor="id">Bond ID (Input "ALL" to track all bonds with paramaters below)</label>
                 <Input className={`${FIELD_BASE} w-full py-3 pl-3 pr-4.5`}
                   name="id" onChange={handleChange} value={formState.id} />
               </div>
 
               <div className="form-group ">
-                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]" htmlFor="para">Parameter</label>
+                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))]" htmlFor="para">Parameter</label>
                 <div className="relative z-20 w-full rounded border border-[rgb(var(--c-border))] p-1.5 pr-8 font-medium outline-none transition focus:border-primary active:border-primary dark:bg-form-input">
                   <div className="flex flex-wrap items-center"></div>
                   <span className="m-1.5 flex items-center justify-center rounded border-[.5px] border-[rgb(var(--c-border))] bg-gray py-1.5 px-2.5 text-sm font-medium dark:bg-white/30">
@@ -117,7 +117,7 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
                           fillRule="evenodd"
                           clipRule="evenodd"
                           d="M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.7071 15.7071C12.3166 16.0976 11.6834 16.0976 11.2929 15.7071L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z"
-                          fill="#637381"
+                          className="fill-[rgb(var(--c-text-muted))]"
                         ></path>
                       </g>
                     </svg>
@@ -129,7 +129,7 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
 
 
               <div className="form-group">
-                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]" htmlFor="criterion">Criterion</label>
+                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))]" htmlFor="criterion">Criterion</label>
                 <div className="relative z-20 w-full rounded border border-[rgb(var(--c-border))] p-1.5 pr-8 font-medium outline-none transition focus:border-primary active:border-primary dark:bg-form-input">
                   <div className="flex flex-wrap items-center"></div>
                   <span className="m-1.5 flex items-center justify-center rounded border-[.5px] border-[rgb(var(--c-border))] bg-gray py-1.5 px-2.5 text-sm font-medium dark:bg-white/30">
@@ -161,7 +161,7 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
                           fillRule="evenodd"
                           clipRule="evenodd"
                           d="M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.7071 15.7071C12.3166 16.0976 11.6834 16.0976 11.2929 15.7071L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z"
-                          fill="#637381"
+                          className="fill-[rgb(var(--c-text-muted))]"
                         ></path>
                       </g>
                     </svg>
@@ -169,13 +169,13 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
                 </div>
               </div>
               <div className="form-group w-full">
-                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]" htmlFor="value">Value to give Alert</label>
+                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))]" htmlFor="value">Value to give Alert</label>
                 <Input className={`${FIELD_BASE} w-full py-3 pl-3 pr-4.5`}
                   name="value" onChange={handleChange} value={formState.value} />
               </div>
 
               <div className="form-group">
-                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]" htmlFor="type">Alert Type</label>
+                <label className="mb-3 block text-sm font-medium text-[rgb(var(--c-text))]" htmlFor="type">Alert Type</label>
                 <div className="relative z-20 w-full rounded border border-[rgb(var(--c-border))] p-1.5 pr-8 font-medium outline-none transition focus:border-primary active:border-primary dark:bg-form-input">
                   <div className="flex flex-wrap items-center"></div>
                   <span className={`${formState.type == 0 ? "bg-[rgb(var(--c-success))]" : formState.type == 1 ? "bg-[rgb(var(--c-meta-6))]" : "bg-[rgb(var(--c-danger))]"} m-1.5 flex items-center justify-center rounded border-[.5px] border-[rgb(var(--c-border))] py-1.5 px-2.5 text-white font-medium`}>
@@ -206,7 +206,7 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
                           fillRule="evenodd"
                           clipRule="evenodd"
                           d="M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.7071 15.7071C12.3166 16.0976 11.6834 16.0976 11.2929 15.7071L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z"
-                          fill="#637381"
+                          className="fill-[rgb(var(--c-text-muted))]"
                         ></path>
                       </g>
                     </svg>

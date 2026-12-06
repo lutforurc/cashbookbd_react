@@ -26,6 +26,7 @@ import { userCurrentBranch } from '../../branch/branchSlice';
 import { getDdlWarehouse } from '../../warehouse/ddlWarehouseSlider';
 import QuickCustomerModal from '../sales/QuickCustomerModal';
 import SeparateNotesModal from './SeparateNotesModal';
+import StockShortageModal, { StockShortage } from '../../../utils/components/StockShortageModal';
 import NotesApplyToStrip, { NotesApplyTo } from './NotesApplyToStrip';
 import httpService from '../../../services/httpService';
 import {
@@ -167,6 +168,7 @@ const TradingCombinedEntry = () => {
   const navigate = useNavigate();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
+  const [stockWarning, setStockWarning] = useState<StockShortage | null>(null);
   const [buttonLoading] = useState(false);
   const [selectedSupplierOption, setSelectedSupplierOption] = useState<any>(null);
   const [selectedCustomerOption, setSelectedCustomerOption] = useState<any>(null);
@@ -1072,7 +1074,9 @@ const TradingCombinedEntry = () => {
     setEditingCombinedNumber('');
   };
 
-  const handleSave = async () => {
+  // allowNegative is the operator's "Continue Save" on the stock-shortage
+  // question: the same form sent again, with the branch's warning answered.
+  const handleSave = async (allowNegative = false) => {
     const amount = Number(formData.amount || 0);
 
     if (!formData.supplierAccount) {
@@ -1139,6 +1143,7 @@ const TradingCombinedEntry = () => {
         trackedProductId: formData.trackedProductId,
         products: formData.products,
         ...(editingCombinedNumber ? { combined_number: editingCombinedNumber } : {}),
+        ...(allowNegative ? { allow_negative: true } : {}),
       };
 
       const response = await httpService.post(
@@ -1146,6 +1151,18 @@ const TradingCombinedEntry = () => {
         payload,
       );
       const result = response?.data;
+
+      // Not enough stock: nothing saved, nothing wrong. Put the branch's
+      // question (or its refusal) the way the Sales Invoice does.
+      if (result?.stock_shortage) {
+        setStockWarning({
+          rows: Array.isArray(result?.shortage_rows) ? result.shortage_rows : [],
+          shortages: Array.isArray(result?.shortages) ? result.shortages : [],
+          message: result?.message || 'Not enough stock.',
+          blocked: Boolean(result?.stock_blocked),
+        });
+        return;
+      }
 
       if (result?.success) {
         const data = result?.data?.data || {};
@@ -1169,12 +1186,12 @@ const TradingCombinedEntry = () => {
     }
   };
 
-  useCtrlS(handleSave);
+  useCtrlS(() => handleSave());
 
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title={editingCombinedNumber ? 'Edit Combined Invoice' : 'Combined Invoice'} screen="combined-entry.trading" />
+        <HelmetTitle title={editingCombinedNumber ? 'Edit Combined Invoice' : 'Combined Invoice'} screen="combined-entry.trading"  helpTopic="combined-trading" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         <div className="min-w-0 self-start md:self-auto">
@@ -1555,19 +1572,19 @@ const TradingCombinedEntry = () => {
                 className="whitespace-nowrap text-center mr-0 py-1.5"
                 icon={
                   editingProductId ? (
-                    <FiEdit2 className="text-white text-lg ml-2 mr-2" />
+                    <FiEdit2 className="text-white text-lg mr-2" />
                   ) : (
-                    <FiPlus className="text-white text-lg ml-2 mr-2" />
+                    <FiPlus className="text-white text-lg mr-2" />
                   )
                 }
               />
               <ButtonLoading
-                onClick={handleSave}
+                onClick={() => handleSave()}
                 buttonLoading={saveButtonLoading}
                 label={saveButtonLoading ? 'Saving...' : editingCombinedNumber ? 'Update' : 'Save'}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiSave className="text-lg ml-2 mr-2" />}
+                icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}
               />
               <ButtonLoading
@@ -1576,7 +1593,7 @@ const TradingCombinedEntry = () => {
                 label="Reset"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
@@ -1584,7 +1601,7 @@ const TradingCombinedEntry = () => {
                 label="Home"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiHome className="text-lg ml-2 mr-2" />}
+                icon={<FiHome className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -1616,7 +1633,7 @@ const TradingCombinedEntry = () => {
                 return (
                   <tr
                     key={row.id}
-                    className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                    className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                   >
                     <td className="px-2 py-2 text-center font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                       {index + 1}
@@ -1648,20 +1665,24 @@ const TradingCombinedEntry = () => {
                       {thousandSeparator(rowSalesTotal)}
                     </td>
                     <td className="px-2 py-2 text-center font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                      <Button
-                        onClick={() => handleEdit(row)}
-                        className="text-blue-500 text-center"
-                        type="button"
-                      >
-                        <FiEdit2 className="cursor-pointer text-center" />
-                      </Button>
-                      <Button
-                        onClick={() => handleDelete(row.id)}
-                        className="text-red-500 ml-2 text-center"
-                        type="button"
-                      >
-                        <FiTrash2 className="cursor-pointer text-center" />
-                      </Button>
+                      <div className="flex items-center justify-center gap-2">
+                        <Button
+                          onClick={() => handleEdit(row)}
+                          className="px-1.5 text-blue-500"
+                          type="button"
+                          title="Edit"
+                        >
+                          <FiEdit2 className="h-6 w-6" />
+                        </Button>
+                        <Button
+                          onClick={() => handleDelete(row.id)}
+                          className="px-1.5 text-danger"
+                          type="button"
+                          title="Delete"
+                        >
+                          <FiTrash2 className="h-6 w-6" />
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -1671,6 +1692,16 @@ const TradingCombinedEntry = () => {
         </div>
       </div>
 
+      <StockShortageModal
+        warning={stockWarning}
+        action="sell"
+        saving={saveButtonLoading}
+        onCancel={() => setStockWarning(null)}
+        onContinue={() => {
+          setStockWarning(null);
+          void handleSave(true);
+        }}
+      />
       <SeparateNotesModal
         isOpen={showNotesModal}
         purchaseNotes={formData.purchaseNotes}

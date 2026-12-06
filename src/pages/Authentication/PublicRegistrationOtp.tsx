@@ -247,13 +247,13 @@ const PublicRegistrationOtp: React.FC = () => {
     <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-md rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
-          <h2 className="text-2xl font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Verify OTP</h2>
+          <h2 className="text-2xl font-bold text-[rgb(var(--c-text))]">Verify OTP</h2>
           <p className="mt-2 text-sm text-[rgb(var(--c-text))]/60 dark:text-[rgb(var(--c-text))]/60">
             OTP sent to {maskedMobile || mobile}. Enter it to complete registration.
           </p>
 
           <form className="mt-6" onSubmit={handleVerifyOtp}>
-            <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+            <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
               OTP Code
             </label>
             <OtpInput
@@ -276,7 +276,7 @@ const PublicRegistrationOtp: React.FC = () => {
               disabled={submitting}
               variant="primary"
               className="whitespace-nowrap text-center mr-0 p-2 w-full mt-5 flex items-center justify-center disabled:cursor-not-allowed disabled:opacity-60"
-              icon={<FiSend className="text-lg ml-2 mr-2" />}
+              icon={<FiSend className="text-lg mr-2" />}
             />
           </form>
 
@@ -284,7 +284,8 @@ const PublicRegistrationOtp: React.FC = () => {
             type="button"
             onClick={handleResendOtp}
             disabled={resending}
-            className="mt-4 w-full border border-[rgb(var(--c-border))] px-4 py-3 text-sm font-medium text-[rgb(var(--c-text))] transition hover:bg-gray-2 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[rgb(var(--c-text))] dark:hover:bg-form-input"
+            variant="outline"
+            className="mt-4 w-full px-4 text-sm font-medium disabled:opacity-60"
           >
             {resending ? 'Resending...' : 'Resend OTP'}
           </Button>

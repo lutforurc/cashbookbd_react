@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,7 +17,7 @@ import { fetchAttendanceAuditHistory } from './attendanceSlice';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 const today = new Date().toISOString().slice(0, 10);
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
 const actionOptions = [
   { id: '', name: 'All Actions' },
@@ -257,7 +258,7 @@ const AttendanceAuditHistory = ({ user }: any) => {
               setFilters(resetFilters);
               loadHistory(resetFilters);
             }}
-            className="inline-flex items-center justify-center rounded-none bg-slate-500 px-5 text-sm font-medium text-white hover:bg-slate-600"
+            className={buttonClass('outline', 'px-5 text-sm')}
           >
             <FiSearch className="mr-2" />
             Reset

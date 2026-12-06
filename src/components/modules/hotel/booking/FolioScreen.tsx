@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { toastRefusal } from '../../../utils/refusalToast';
 import {
@@ -34,6 +35,7 @@ import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import {
   PrintTemplate,
+  asShiftBill,
   asWalkInBill,
   defaultTemplate,
   normalizeTemplate,
@@ -43,8 +45,17 @@ import httpService from '../../../services/httpService';
 import { API_HOTEL_FOLIO_URL, API_HOTEL_PARTY_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import { formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
-import { money } from '../setupHelpers';
+import { trxDateToIso } from '../../../utils/utils-functions/transactionDate';
+import { money, localDate } from '../setupHelpers';
 import MoveRoomDialog from './MoveRoomDialog';
+import {
+  AMOUNT_EXCEEDS_BALANCE,
+  PURPOSE_ADVANCE,
+  PURPOSE_SETTLEMENT,
+  asMinorUnits,
+  exceedsBalance,
+  purposeForAmount,
+} from './paymentPurpose';
 import {
   billRead,
   billTransfer,
@@ -52,12 +63,29 @@ import {
   clearFolio,
   folioBill,
   folioBillName,
+  folioReopen,
   folioCharge,
   folioDiscount,
+  folioWriteOff,
   folioReceive,
   folioRead,
   tillList,
 } from './bookingSlice';
+
+/** Where this computer remembers the bill's letter size. */
+const BILL_FONT_SIZE_KEY = 'hotel.folio.billFontSize';
+
+/**
+ * Letter sizes offered for the printed bill. Inside the 7–24 the print
+ * designer itself accepts, so a size picked here is one the paper can carry.
+ */
+const BILL_FONT_SIZE_OPTIONS = [
+  { id: '', name: 'Font: as designed' },
+  ...[9, 10, 11, 12, 13, 14, 15, 16, 18, 20].map((size) => ({
+    id: String(size),
+    name: `Font: ${size}px`,
+  })),
+];
 
 /**
  * Parties a bill can be moved to.
@@ -356,19 +384,68 @@ const foldBill = (lines: any[]): any[] => {
 };
 
 const FolioScreen = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
 
   const folio = useSelector((state: any) => state.hotelBooking.folio);
-  const loading = useSelector((state: any) => state.hotelBooking.loading);
+  const loading = useSelector((state: any) => state.hotelBooking.folioLoading);
   const saving = useSelector((state: any) => state.hotelBooking.saving);
   const tills = useSelector((state: any) => state.hotelBooking.tills);
+
+  /**
+   * The branch's open TRANSACTION date (`trx_dt`), not today's system date.
+   *
+   * ⚠️ The books stay on the transaction date until day close advances it, so a
+   * receipt defaulted to the calendar date posts into a day the branch has not
+   * reached -- and the voucher it writes is dated there too (`vr_date` follows
+   * `payment_date`). Falls back to today only while settings is still loading.
+   */
+  const trxDt = useSelector((state: any) => state.settings?.data?.trx_dt);
+  const trxDate = trxDateToIso(trxDt) || today();
 
   const bill = useSelector((state: any) => state.hotelBooking.bill);
 
   const [charge, setCharge] = useState<any>(null);
   const [payment, setPayment] = useState<any>(null);
+
+  /**
+   * What "What for" was before the Amount box chose Settlement for the clerk.
+   *
+   * ⚠️ REMEMBERED, NOT FIXED. A clerk who had picked Refund and then typed the
+   * whole balance to settle it gets Refund back the moment the figure comes down
+   * again; a form nobody has touched comes back to Advance.
+   */
+  const purposeBeforeSettlement = useRef<string>(PURPOSE_ADVANCE);
+
+  /**
+   * What is still owed on this bill -- the figure the Amount box is judged
+   * against. Read up here, above this screen's early returns, because the
+   * settlement rule below is a hook and has to run on every render, bill or no
+   * bill.
+   */
+  const balance = Number(folio?.balance ?? 0);
+
+  /**
+   * Is the figure typed more than the bill still owes?
+   *
+   * ⚠️ READ FROM THE SAME `balance` THE OWED COLUMN PRINTS, so the cap and the
+   * figure it caps against can never be two numbers.
+   *
+   * ⚠️ ONLY ONCE THE BILL EXISTS. A booking nobody has billed for owes nothing
+   * and is still exactly the booking a guest leaves an ADVANCE on -- money the
+   * hotel HOLDS, not the settlement of a bill -- so capping it at a nought the
+   * bill has not reached yet would make a deposit impossible to take. A refund
+   * is money going OUT and is bounded by what was taken, not by what is owed.
+   */
+  const billHasLines = (folio?.lines ?? []).length > 0;
+
+  const paymentOverpaid =
+    payment !== null &&
+    payment.purpose !== 'refund' &&
+    billHasLines &&
+    exceedsBalance(payment.amount, balance);
 
   /**
    * The open discount panel: how much, which way, and why.
@@ -379,6 +456,9 @@ const FolioScreen = () => {
    * and "500 off" cannot say which one it charged.
    */
   const [discount, setDiscount] = useState<any>(null);
+
+  /** The open write-off panel (bill-wise due): how much of what is owed, and why. */
+  const [writeOff, setWriteOff] = useState<{ amount: string; reason: string } | null>(null);
 
   /**
    * The open "move this bill" panel: who it is going to, and why.
@@ -425,6 +505,34 @@ const FolioScreen = () => {
   const [fetchingPaper, setFetchingPaper] = useState(false);
   const paperRef = useRef<HTMLDivElement>(null);
 
+  /**
+   * The letter size the bill and its money receipts print in, or '' for the
+   * size each paper's layout already carries.
+   *
+   * Remembered on this computer, because it follows the printer on the desk
+   * rather than the guest: a counter with a small thermal-ish printer wants it
+   * bigger every time, and choosing it again for every bill is how it gets
+   * forgotten. Not saved to the layout -- the designer still owns that, and one
+   * desk's preference should not change every other desk's paper.
+   */
+  const [billFontSize, setBillFontSize] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(BILL_FONT_SIZE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
+
+  const chooseBillFontSize = (value: string) => {
+    setBillFontSize(value);
+    try {
+      if (value) window.localStorage.setItem(BILL_FONT_SIZE_KEY, value);
+      else window.localStorage.removeItem(BILL_FONT_SIZE_KEY);
+    } catch {
+      // A browser that will not store it still prints in the size chosen now.
+    }
+  };
+
   const sendToPrinter = useReactToPrint({
     contentRef: paperRef,
     documentTitle: paper?.title ?? 'Hotel',
@@ -464,9 +572,15 @@ const FolioScreen = () => {
         return;
       }
 
-      const layout = payload.layout
+      const designed = payload.layout
         ? normalizeTemplate(payload.layout, docType)
         : defaultTemplate(docType);
+
+      // The size picked beside Print Bill, over the layout's own -- for the
+      // bill and for the money receipts printed from the payments table alike,
+      // so the two papers a guest is handed match.
+      const chosenSize = Number(billFontSize);
+      const layout = chosenSize ? { ...designed, fontSize: chosenSize } : designed;
 
       setPaper({
         // ⚠️ A walk-in sale is billed on the hotel's own bill, and its stay
@@ -474,10 +588,16 @@ const FolioScreen = () => {
         // keeps ONE bill layout, customised however it likes; the meal simply
         // does not print the four questions -- check-in, check-out, nights,
         // room -- that a room's bill asks and a plate of food cannot answer.
+        //
+        // ⚠️ And a hall let by the shift alone loses its Nights line -- the
+        // server says so (`by_shift`) and has already printed the dates the
+        // shifts were held on rather than a room's departure-the-day-after.
         template:
           docType === 'hotel_bill' && folio?.booking?.booking_type === 'walk_in'
             ? asWalkInBill(layout)
-            : layout,
+            : docType === 'hotel_bill' && payload.basic?.by_shift
+              ? asShiftBill(layout)
+              : layout,
         data: {
           basic: payload.basic ?? null,
           products: payload.products ?? [],
@@ -532,6 +652,45 @@ const FolioScreen = () => {
     if (!tills?.length) dispatch(tillList());
   }, [dispatch, tills?.length]);
 
+  /**
+   * The Amount box choosing "Settlement" for the desk.
+   *
+   * ⚠️ RE-EVALUATED WHENEVER EITHER SIDE MOVES -- the figure typed, or the bill
+   * itself. A guest who pays the balance after a late charge still lands on
+   * Settlement; one who takes the figure down to a part payment does not. It is
+   * the AMOUNT and the OWED that trigger this, never the purpose: a clerk who
+   * deliberately picks something else keeps it, because the money has not moved
+   * underneath them.
+   *
+   * The figure it is decided from is held in the updater rather than read from
+   * `payment`, so a keystroke and the effect that follows it can never act on
+   * two different amounts.
+   */
+  useEffect(() => {
+    if (!payment) return;
+
+    setPayment((prev: any) => {
+      if (!prev) return prev;
+
+      const full = balance > 0 && asMinorUnits(prev.amount) === asMinorUnits(balance);
+
+      if (full && prev.purpose !== PURPOSE_SETTLEMENT) {
+        return { ...prev, purpose: PURPOSE_SETTLEMENT };
+      }
+
+      // Taken back off a settlement -- a part payment, or the box emptied. The
+      // purpose that was there before comes back, or the form's own default.
+      if (!full && prev.purpose === PURPOSE_SETTLEMENT) {
+        return { ...prev, purpose: purposeBeforeSettlement.current || PURPOSE_ADVANCE };
+      }
+
+      return prev;
+    });
+    // ⚠️ Deliberately not keyed on `payment`: doing so would re-run the moment
+    // this effect set the purpose and fight a clerk who had chosen otherwise.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payment?.amount, balance]);
+
   // The shape DropdownCommon wants, with the group in the label: 'Cash' and
   // 'Cash — Social Islami Bank (0225)' are told apart by a clerk at a glance,
   // and two accounts called 'Cash' in different groups are not.
@@ -546,6 +705,16 @@ const FolioScreen = () => {
 
   const booking = folio?.booking;
   const totals = folio?.totals;
+
+  /**
+   * ⚠️ Is this property's rate card a tax-inclusive one? (Add / Edit Branch ->
+   * Hotel Setup -> VAT Setup.)
+   *
+   * Said on the footing so the desk can answer "why is the rent only 2,484.47
+   * when the room is 3,000" without leaving the screen. Nothing is recalculated
+   * here -- every figure below is what the line STORED; this only names it.
+   */
+  const inclusiveBill = String(folio?.vat_mode ?? '') === 'inclusive';
 
   // The company's own list, or the shipped seven until it arrives.
   const chargeOptions = folio?.charge_types?.length
@@ -781,8 +950,14 @@ const FolioScreen = () => {
         ),
       },
     ],
-    // printPaper closes over `id`, which is the only thing about it that moves.
-    [id],
+    // ⚠️ `folio` too, not only `id`. printPaper reads the folio (walk-in or
+    // shift bill), and a memo built before the folio arrived kept a printPaper
+    // that saw none -- harmless for a receipt today, wrong the day this row
+    // prints a paper that asks.
+    //
+    // ⚠️ And `billFontSize`: the receipt prints in the size chosen beside Print
+    // Bill, and a memo kept from before the choice would print in the old one.
+    [id, folio, billFontSize],
   );
 
   const billNights = async () => {
@@ -847,6 +1022,36 @@ const FolioScreen = () => {
     }
   };
 
+  /**
+   * Forgive what a guest left owing after check-out. The server re-checks the
+   * amount against what is outstanding; the reason is insisted on here so the
+   * desk is told before the request, not after.
+   */
+  const saveWriteOff = async () => {
+    const amount = Number(writeOff?.amount) || 0;
+
+    if (amount <= 0) {
+      toast.error('Enter how much to write off.');
+      return;
+    }
+
+    if (!String(writeOff?.reason ?? '').trim()) {
+      toast.error('Say why the balance is being written off — it goes on the record.');
+      return;
+    }
+
+    try {
+      const result = await dispatch(
+        folioWriteOff({ id: Number(id), amount, reason: String(writeOff?.reason).trim() }),
+      ).unwrap();
+
+      toast.success(result.message);
+      setWriteOff(null);
+    } catch (error: any) {
+      toast.error(String(error));
+    }
+  };
+
   const moveBill = async () => {
     const owing = Number(bill?.outstanding ?? 0);
 
@@ -879,6 +1084,15 @@ const FolioScreen = () => {
    * No confirmation and no reason asked: it is a label on a paper, not money,
    * and the server's sentence back says what the bill will now read.
    */
+  const reopenBill = async () => {
+    try {
+      const result = await dispatch(folioReopen(Number(id))).unwrap();
+      toast.success(result.message);
+    } catch (error: any) {
+      toast.error(String(error));
+    }
+  };
+
   const saveBillName = async (name: string) => {
     try {
       const result = await dispatch(
@@ -893,8 +1107,21 @@ const FolioScreen = () => {
   };
 
   const savePayment = async () => {
-    if (!Number(payment?.amount)) {
+    // ⚠️ Empty, zero AND negative are refused here, not merely by the server: a
+    // nought is a keystroke away from any figure, and a negative is a refund
+    // wearing the wrong purpose.
+    const amount = Number(payment?.amount);
+
+    if (!payment?.amount || Number.isNaN(amount) || amount <= 0) {
       toast.error('How much?');
+      return;
+    }
+
+    // ⚠️ The cap, before the round trip. The server checks it too, under a lock
+    // -- see receive() -- because this figure is a moment old the instant it is
+    // read and two tills can be open on one booking.
+    if (paymentOverpaid) {
+      toast.error(AMOUNT_EXCEEDS_BALANCE);
       return;
     }
 
@@ -906,8 +1133,19 @@ const FolioScreen = () => {
       return;
     }
 
+    // ⚠️ The same rule the box follows, applied once more on the way out. A Save
+    // pressed in the same breath as the last keystroke must send the purpose the
+    // figure now means, not the one it meant a render ago.
+    const purpose = purposeForAmount(
+      payment.amount,
+      balance,
+      payment.purpose === PURPOSE_SETTLEMENT
+        ? purposeBeforeSettlement.current || PURPOSE_ADVANCE
+        : payment.purpose,
+    );
+
     try {
-      const result = await dispatch(folioReceive({ id: Number(id), ...payment })).unwrap();
+      const result = await dispatch(folioReceive({ id: Number(id), ...payment, purpose })).unwrap();
       toast.success(result.message);
       setPayment(null);
     } catch (error: any) {
@@ -921,14 +1159,12 @@ const FolioScreen = () => {
     return (
       <div>
         <HelmetTitle title="Folio" />
-        <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           That bill could not be opened.
         </p>
       </div>
     );
   }
-
-  const balance = Number(folio.balance ?? 0);
 
   return (
     <div>
@@ -937,10 +1173,17 @@ const FolioScreen = () => {
       <button
         type="button"
         onClick={() => navigate(routes.hotel_bookings)}
-        className="mb-3 flex items-center gap-1.5 text-sm font-medium text-primary hover:underline dark:text-secondary"
+        className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={15} /> Back to bookings
+        <FiArrowLeft size={18} /> Back to bookings
       </button>
+
+      {folio.awaiting_settlement ? (
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] bg-gray-2 p-2.5 text-xs dark:bg-meta-4">
+          This bill reaches the accounts when it is settled, or at check-out if the guest leaves
+          owing.
+        </p>
+      ) : null}
 
       {/* ⚠️ Only for what is actually behind, and it names the number. The old
           blanket "nothing is in the accounts" banner came down when the vouchers
@@ -953,7 +1196,7 @@ const FolioScreen = () => {
             accounts.
           </strong>{' '}
           Everything written from now on raises its voucher as it is saved. Pressing{' '}
-          <em>Bill the nights</em> also posts any bill line still behind; a receipt taken before
+          <em>Generate Bill</em> also posts any bill line still behind; a receipt taken before
           this was wired up stays as it is, because nothing here knows what happened to that cash.
         </p>
       ) : null}
@@ -981,7 +1224,7 @@ const FolioScreen = () => {
         </p>
       ) : null}
 
-      <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <div className="text-lg font-semibold text-black dark:text-white">
@@ -996,6 +1239,25 @@ const FolioScreen = () => {
           {/* ⚠️ Three numbers, and the third is the difference between the other
               two rather than a stored figure of its own. */}
           <div className="flex flex-wrap gap-5 text-right">
+            {/* Given away, in money and in percent; the reason and who allowed
+                it are on the line under the figures. */}
+            {Number(totals?.discount) > 0 ? (
+              <div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Discount')}</div>
+                <div className="text-base font-semibold text-primary dark:text-secondary">
+                  {money(totals.discount)}
+                  <span className="ml-1 text-xs font-normal">
+                    (
+                    {Number(totals.discount_rate) > 0
+                      ? Number(totals.discount_rate)
+                      : Number(totals.gross) > 0
+                        ? Math.round((Number(totals.discount) / Number(totals.gross)) * 10000) / 100
+                        : 0}
+                    %)
+                  </span>
+                </div>
+              </div>
+            ) : null}
             <div>
               <div className="text-xs text-gray-500 dark:text-gray-400">Charged</div>
               <div className="text-base font-semibold text-black dark:text-white">
@@ -1025,8 +1287,27 @@ const FolioScreen = () => {
                 {money(Math.abs(balance))}
               </div>
             </div>
+            {Number(folio.written_off) > 0 ? (
+              <div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">Written off</div>
+                <div className="text-base font-semibold text-black dark:text-white">
+                  {money(folio.written_off)}
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
+
+        {/* Bill-wise due: the guest has gone and this is still owing. Said at the
+            top, with the three ways out beside it, so a balance left on a
+            checked-out booking is never something to go looking for. */}
+        {booking?.status === 'checked_out' && balance > 0 ? (
+          <p className="mb-3 rounded border border-warning bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-warning dark:bg-amber-500/15 dark:text-amber-50">
+            <strong>{money(balance)} is still owing on this booking.</strong> Take the money with
+            Receive Money, move it to a party with Bill To
+            {folio.can_writeoff ? ', or write it off' : ''}.
+          </p>
+        ) : null}
 
         {/* ⚠️ HOW THE CHARGED FIGURE WAS ARRIVED AT, in the order it is worked
             out (client, 2026-08-29): what was sold, the service charge and the
@@ -1038,7 +1319,36 @@ const FolioScreen = () => {
             Each part is drawn only where it is not nothing. A property that
             charges no VAT should not have a "VAT 0.00" on every screen; what it
             should have is a bill that says what it says. */}
-        {totals ? (
+        {totals && Number(totals.discount) ? (
+          /* ⚠️ A DISCOUNTED BILL reads the way its paper does (owner,
+             2026-11-09), VAT once: charges with VAT, less the discount, the net
+             -- and what the net is made of. */
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+            <span>
+              Charges (VAT incl.) <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
+            </span>
+            <span className="text-primary dark:text-secondary">
+              less discount{' '}
+              {Number(totals.discount_rate) ? `${Number(totals.discount_rate)}% ` : ''}
+              <strong>{money(totals.discount)}</strong>
+            </span>
+            <span>
+              net <strong className="text-black dark:text-white">{money(totals.net)}</strong>
+            </span>
+            <span>
+              = rent (excl. VAT){' '}
+              <strong className="text-black dark:text-white">
+                {money(Number(totals.net) - Number(totals.vat_payable ?? 0))}
+              </strong>
+              {(totals.vat_bands ?? []).map((band: any) => (
+                <Fragment key={band.rate}>
+                  {' '}+ VAT {Number(band.rate)}%{' '}
+                  <strong className="text-black dark:text-white">{money(band.vat)}</strong>
+                </Fragment>
+              ))}
+            </span>
+          </p>
+        ) : totals ? (
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
             <span>
               Charges <strong className="text-black dark:text-white">{money(totals.base)}</strong>
@@ -1058,7 +1368,8 @@ const FolioScreen = () => {
                 bill with one of them reads as it always did. */}
             {Number(totals.vat) ? (
               <span>
-                VAT{' '}
+                VAT
+                {inclusiveBill ? ' (included)' : ''}{' '}
                 {(totals.vat_bands ?? []).length > 1
                   ? (totals.vat_bands ?? [])
                       .map((band: any) => `${Number(band.rate)}% ${money(band.vat)}`)
@@ -1080,14 +1391,6 @@ const FolioScreen = () => {
             {Number(totals.gross) !== Number(totals.base) ? (
               <span>
                 gross <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
-              </span>
-            ) : null}
-
-            {Number(totals.discount) ? (
-              <span className="text-primary dark:text-secondary">
-                less discount{' '}
-                {Number(totals.discount_rate) ? `${Number(totals.discount_rate)}% ` : ''}
-                <strong>{money(totals.discount)}</strong>
               </span>
             ) : null}
 
@@ -1119,7 +1422,25 @@ const FolioScreen = () => {
         ) : null}
       </div>
 
+      {/* Checked out and nothing owed: the bill is closed and only Print is
+          left. Reopen is for a mistake found afterwards (manager only). */}
+      {folio.settled ? (
+        <p className="mb-3 flex flex-wrap items-center gap-3 rounded border border-teal-400 bg-teal-50 p-2.5 text-xs text-teal-900 dark:bg-teal-500/15 dark:text-teal-50">
+          <strong>{t('uiLabel.This bill is settled and closed. Only Print is allowed.')}</strong>
+          {folio.can_reopen ? (
+            <ButtonLoading
+              onClick={reopenBill}
+              buttonLoading={saving}
+              label={t('uiLabel.Reopen bill')}
+              icon={<FiRepeat size={16} />}
+            />
+          ) : null}
+        </p>
+      ) : null}
+
       <div className="mb-2 flex flex-wrap gap-2">
+        {folio.settled ? null : (
+        <>
         {/* ⚠️ Not on a walk-in sale. It holds no room and has no nights, so the
             button could only ever answer "every night is billed already" --
             true, and no help to somebody looking for the meal they served.
@@ -1130,9 +1451,7 @@ const FolioScreen = () => {
             buttonLoading={saving}
             label={
               folio.unbilled_nights
-                ? `Bill ${folio.unbilled_nights} ${
-                    folio.unbilled_nights === 1 ? 'night' : 'nights'
-                  }`
+                ? 'Generate Bill'
                 : 'Bill Generated'
             }
             variant={folio.unbilled_nights ? 'primary' : 'default'}
@@ -1155,33 +1474,41 @@ const FolioScreen = () => {
           disabled={!!folio.chart_missing?.length}
         />
         <ButtonLoading
-          onClick={() =>
-            setPayment(
-              payment
-                ? null
-                : {
-                    purpose: 'advance',
-                    // ⚠️ WHAT IS OWED, ready to take. It is the figure the desk
-                    // asks the guest for nine times in ten, and it was being
-                    // read off the corner of the screen and typed back in --
-                    // which is where a 450 becomes a 45. Still a plain field:
-                    // a guest paying half, or rounding up, types over it.
-                    //
-                    // Blank where nothing is owed. A bill already settled, or
-                    // one in credit, has no amount to suggest, and a nought
-                    // sitting in the box reads as a figure somebody meant.
-                    amount: balance > 0 ? balance.toFixed(2) : '',
-                    method: 'cash',
-                    payment_date: today(),
-                    reference: '',
-                    // The first till on the list, which on a property with one
-                    // drawer is the only one and saves a decision nobody has.
-                    // Wrong on a property with several, which is exactly why
-                    // the field sits beside the amount rather than out of sight.
-                    coa4_id: tillOptions[0]?.id ?? '',
-                  },
-            )
-          }
+          onClick={() => {
+            if (payment) {
+              setPayment(null);
+              return;
+            }
+
+            // A fresh form: nothing has been chosen yet, so the one thing to
+            // come back to, if the figure stops clearing the bill, is Advance.
+            purposeBeforeSettlement.current = PURPOSE_ADVANCE;
+
+            setPayment({
+              // ⚠️ THE BOX OPENS ON WHAT IS OWED, so it opens SETTLED. A bill in
+              // credit, or one already settled, owes nothing and opens on Advance
+              // with an empty box -- see purposeForAmount.
+              purpose: purposeForAmount(balance.toFixed(2), balance, PURPOSE_ADVANCE),
+              // ⚠️ WHAT IS OWED, ready to take. It is the figure the desk
+              // asks the guest for nine times in ten, and it was being
+              // read off the corner of the screen and typed back in --
+              // which is where a 450 becomes a 45. Still a plain field:
+              // a guest paying half, or rounding up, types over it.
+              //
+              // Blank where nothing is owed. A bill already settled, or
+              // one in credit, has no amount to suggest, and a nought
+              // sitting in the box reads as a figure somebody meant.
+              amount: balance > 0 ? balance.toFixed(2) : '',
+              method: 'cash',
+              payment_date: trxDate,
+              reference: '',
+              // The first till on the list, which on a property with one
+              // drawer is the only one and saves a decision nobody has.
+              // Wrong on a property with several, which is exactly why
+              // the field sits beside the amount rather than out of sight.
+              coa4_id: tillOptions[0]?.id ?? '',
+            });
+          }}
           label={payment ? 'Close' : 'Receive Money'}
           icon={payment ? <FiX size={16} /> : <FiPlus size={16} />}
           disabled={!!folio.chart_missing?.length}
@@ -1219,6 +1546,21 @@ const FolioScreen = () => {
           />
         ) : null}
 
+        {/* Forgiving what a checked-out guest left owing. The server's answer
+            (`can_writeoff`) decides: checked out, not moved to a party, a balance
+            there, and the permission. */}
+        {folio.can_writeoff ? (
+          <ButtonLoading
+            onClick={() =>
+              setWriteOff(writeOff ? null : { amount: balance > 0 ? balance.toFixed(2) : '', reason: '' })
+            }
+            label={writeOff ? 'Close' : 'Write off balance'}
+            icon={writeOff ? <FiX size={16} /> : <FiPercent size={16} />}
+          />
+        ) : null}
+        </>
+        )}
+
         {/* ⚠️ Prints what is ON the bill, and does not bill anything on the way.
             A stay whose nights nobody has billed prints an empty table, which
             is correct -- it is what the guest has been charged. Disabled while
@@ -1236,6 +1578,19 @@ const FolioScreen = () => {
           icon={<FiPrinter size={16} />}
           disabled={!folio.lines?.length}
         />
+        {/* The letter size the bill and the money receipts go out in. Beside
+            the button, because it is chosen at the moment of printing, and
+            remembered on this computer so it is chosen once per printer rather
+            than once per bill. */}
+        <div className="w-40" title="Font size of the printed bill and money receipts">
+          <DropdownCommon
+            id="bill_font_size"
+            name="bill_font_size"
+            data={BILL_FONT_SIZE_OPTIONS}
+            value={billFontSize}
+            onChange={(e: any) => chooseBillFontSize(e.target.value)}
+          />
+        </div>
         {/* The way out, from the screen where the money was settled.
 
             ⚠️ Only on a checked-in stay. It is a link rather than the act
@@ -1293,7 +1648,7 @@ const FolioScreen = () => {
             the next day wanting the bill in the company's name is ordinary,
             and nothing about the money changes with the name. Only a stay that
             never happened has no bill to name. */}
-        {booking?.status !== 'cancelled' && booking?.status !== 'expired' ? (
+        {booking?.status !== 'cancelled' && booking?.status !== 'expired' && !folio.settled ? (
           <ButtonLoading
             onClick={() => setNaming(naming === null ? booking?.bill_name ?? '' : null)}
             label={naming !== null ? 'Close' : booking?.bill_name ? 'Name on the bill…' : 'Name on the bill'}
@@ -1314,7 +1669,7 @@ const FolioScreen = () => {
       ) : null}
 
       {moving ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Move this bill
           </div>
@@ -1404,7 +1759,7 @@ const FolioScreen = () => {
           </div>
 
           {bill?.history?.length ? (
-            <div className="mt-3 border-t border-stroke pt-2 text-xs dark:border-strokedark">
+            <div className="mt-3 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
               <div className="mb-1 font-medium text-black dark:text-white">Where it has been</div>
               {bill.history.map((row: any) => (
                 <div key={row.id} className="text-gray-600 dark:text-gray-300">
@@ -1421,7 +1776,7 @@ const FolioScreen = () => {
       ) : null}
 
       {naming !== null ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Name on the bill
           </div>
@@ -1454,7 +1809,7 @@ const FolioScreen = () => {
               onClick={() => saveBillName(naming)}
               buttonLoading={saving}
               icon={<FiTag className="h-5 w-5" />}
-              label={naming.trim() ? `Make it out to ${naming.trim()}` : 'Back to the guest’s own name'}
+              label={naming.trim() ? `Bill to ${naming.trim()}` : 'Back to the guest’s own name'}
               variant="primary"
             />
             {/* The way back, where a name is already on it: one press rather
@@ -1473,7 +1828,7 @@ const FolioScreen = () => {
       ) : null}
 
       {charge ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">A charge</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon
@@ -1496,7 +1851,7 @@ const FolioScreen = () => {
                   unit_rate: Number(charge.unit_rate) ? charge.unit_rate : (suggested ?? 0),
                 });
               }}
-              description="Room rent goes on through Bill the nights."
+              description="Room rent goes on through Generate Bill."
             />
             <div className="md:col-span-2">
               <InputElement
@@ -1532,7 +1887,7 @@ const FolioScreen = () => {
               id="charge_date"
               name="charge_date"
               label="On"
-              selectedDate={charge.charge_date ? new Date(charge.charge_date) : null}
+              selectedDate={localDate(charge.charge_date)}
               setSelectedDate={(d: Date | null) => setCharge({ ...charge, charge_date: asText(d) })}
               setCurrentDate={(d: Date | null) => setCharge({ ...charge, charge_date: asText(d) })}
               className="w-full"
@@ -1554,8 +1909,57 @@ const FolioScreen = () => {
         </div>
       ) : null}
 
+      {writeOff ? (
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
+          <div className="mb-2 text-sm font-medium text-black dark:text-white">
+            Write off what is owing
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+            <InputElement
+              id="writeoff_amount"
+              name="amount"
+              label="Amount"
+              type="number"
+              min={0}
+              max={balance > 0 ? balance : undefined}
+              value={writeOff.amount}
+              onChange={(e: any) => setWriteOff({ ...writeOff, amount: e.target.value })}
+              description={`Up to ${money(balance)}, which is what is owing.`}
+            />
+
+            <div className="md:col-span-3">
+              <InputElement
+                id="writeoff_reason"
+                name="reason"
+                label="Why"
+                placeholder="Guest could not pay — manager agreed"
+                value={writeOff.reason}
+                onChange={(e: any) => setWriteOff({ ...writeOff, reason: e.target.value })}
+                description="Kept with who wrote it off and when."
+              />
+            </div>
+          </div>
+
+          <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+            Debited to <strong>Hotel Discount Allowed</strong> and taken off Advance Against
+            Booking. The bill is not changed — it stays as it was printed — and a written-off
+            balance is not moved to a party.
+          </p>
+
+          <div className="mt-3">
+            <ButtonLoading
+              onClick={saveWriteOff}
+              buttonLoading={saving}
+              label="Write off"
+              variant="primary"
+            />
+          </div>
+        </div>
+      ) : null}
+
       {discount ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Discount on this bill
           </div>
@@ -1612,6 +2016,85 @@ const FolioScreen = () => {
             </div>
           </div>
 
+          {/* What this discount does to the money, while it is typed -- worked out
+              the way the server's Booking::discountOn does it: a percentage of
+              the gross rounded to the paisa, an amount never more than the gross. */}
+          {(() => {
+            const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+            const gross = Number(totals?.gross ?? 0);
+            const typed =
+              discount.mode === 'percent'
+                ? round2((gross * Number(discount.discount_rate || 0)) / 100)
+                : round2(Number(discount.discount_amount || 0));
+            const off = Math.max(0, Math.min(typed, gross));
+            const net = round2(gross - off);
+            const paid = Number(folio.paid ?? 0);
+            const writtenOff = Number(folio.written_off ?? 0);
+            const left = round2(net - paid - writtenOff);
+            const before = Number(totals?.discount ?? 0);
+            const rate = discount.mode === 'percent'
+              ? Number(discount.discount_rate || 0)
+              : gross > 0 ? round2((off / gross) * 100) : 0;
+            const row = 'flex justify-between gap-6 py-0.5';
+
+            return (
+              <div className="mt-3 max-w-md rounded border border-[rgb(var(--c-border))] bg-gray-50 p-3 text-sm dark:bg-white/5">
+                <div className={row}>
+                  <span>{t('uiLabel.Bill before discount (VAT incl.)')}</span>
+                  <span>{money(gross)}</span>
+                </div>
+                {before > 0 && round2(before) !== off ? (
+                  <div className={`${row} text-xs text-gray-500 dark:text-gray-400`}>
+                    <span>{t('uiLabel.Earlier discount')}</span>
+                    <span>{money(before)} → {money(off)}</span>
+                  </div>
+                ) : null}
+                <div className={`${row} text-primary dark:text-secondary`}>
+                  <span>
+                    {t('uiLabel.Discount')} {rate ? `${rate}%` : ''}
+                  </span>
+                  <span>− {money(off)}</span>
+                </div>
+                <div className={`${row} border-t border-[rgb(var(--c-border))] font-semibold text-black dark:text-white`}>
+                  <span>{t('uiLabel.Bill after discount')}</span>
+                  <span>{money(net)}</span>
+                </div>
+                <div className={row}>
+                  <span>{t('uiLabel.Already received')}</span>
+                  <span>− {money(paid)}</span>
+                </div>
+                {writtenOff > 0 ? (
+                  <div className={row}>
+                    <span>{t('uiLabel.Written off')}</span>
+                    <span>− {money(writtenOff)}</span>
+                  </div>
+                ) : null}
+                <div
+                  className={`${row} border-t border-[rgb(var(--c-border))] font-semibold ${
+                    left < 0 ? 'text-danger dark:text-red-400' : 'text-black dark:text-white'
+                  }`}
+                >
+                  <span>{left < 0 ? t("uiLabel.Guest's credit (to refund)") : t('uiLabel.Still owed')}</span>
+                  <span>{money(Math.abs(left))}</span>
+                </div>
+
+                {typed > gross ? (
+                  <p className="mt-2 text-xs text-warning">
+                    {t('uiLabel.More than the bill — the discount stops at the bill itself.')}
+                  </p>
+                ) : null}
+
+                {/* A percentage follows the nights billed later; an amount stays. */}
+                {Number(folio.unbilled_nights) > 0 ? (
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    {folio.unbilled_nights}{' '}
+                    {t('uiLabel.nights are not billed yet. A percentage will cover them too; an amount will not.')}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })()}
+
           {/* ⚠️ Said plainly, because it is the part that surprises people. The
               discount comes off the GROSS -- the tax is worked out on the full
               tariff first -- and where the nights are already in the books,
@@ -1645,7 +2128,7 @@ const FolioScreen = () => {
       ) : null}
 
       {payment ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">Money</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon
@@ -1654,7 +2137,17 @@ const FolioScreen = () => {
               label="What for"
               data={PURPOSE_OPTIONS}
               value={payment.purpose}
-              onChange={(e: any) => setPayment({ ...payment, purpose: e.target.value })}
+              onChange={(e: any) => {
+                const chosen = e.target.value;
+
+                // Remembered so the automatic choice can be given back when the
+                // figure stops clearing the bill. Settlement itself is not
+                // remembered: it is the automatic answer, never a previous one
+                // to restore.
+                if (chosen !== PURPOSE_SETTLEMENT) purposeBeforeSettlement.current = chosen;
+
+                setPayment({ ...payment, purpose: chosen });
+              }}
             />
             <InputElement
               id="payment_amount"
@@ -1677,7 +2170,7 @@ const FolioScreen = () => {
               id="payment_date"
               name="payment_date"
               label="On"
-              selectedDate={payment.payment_date ? new Date(payment.payment_date) : null}
+              selectedDate={localDate(payment.payment_date)}
               setSelectedDate={(d: Date | null) => setPayment({ ...payment, payment_date: asText(d) })}
               setCurrentDate={(d: Date | null) => setPayment({ ...payment, payment_date: asText(d) })}
               className="w-full"
@@ -1691,6 +2184,15 @@ const FolioScreen = () => {
               onChange={(e: any) => setPayment({ ...payment, reference: e.target.value })}
             />
           </div>
+
+          {/* ⚠️ Said the moment the figure is too big, and in the server's own
+              words -- one rule, one sentence. Save is disabled below while it
+              stands, so the round trip is never made in the first place. */}
+          {paymentOverpaid ? (
+            <p className="mt-2 text-xs font-medium text-danger dark:text-red-400">
+              {AMOUNT_EXCEEDS_BALANCE}
+            </p>
+          ) : null}
 
           <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-5">
             {/* ⚠️ The ACCOUNT, which is not the same question as "How" above.
@@ -1728,6 +2230,10 @@ const FolioScreen = () => {
             <ButtonLoading
               onClick={savePayment}
               buttonLoading={saving}
+              // ⚠️ Not offered while the figure is over the balance. The refusal
+              // is the server's, but a button that would only be refused is a
+              // button that teaches the clerk to distrust the screen.
+              disabled={paymentOverpaid}
               icon={
                 payment.purpose === 'refund' ? (
                   <FiUpload className="h-5 w-5" />
@@ -1749,7 +2255,7 @@ const FolioScreen = () => {
         noDataMessage={
           booking?.booking_type === 'walk_in'
             ? 'Nothing on the bill yet. Press Add a charge to put what was sold on it.'
-            : 'Nothing on the bill yet. Press Bill the nights to put the rooms on it.'
+            : 'Nothing on the bill yet. Press Generate Bill to put the rooms on it.'
         }
       />
 

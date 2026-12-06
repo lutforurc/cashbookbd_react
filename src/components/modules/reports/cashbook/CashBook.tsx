@@ -16,6 +16,7 @@ import { useHighlightRules } from '../../../utils/highlight/useHighlightRules';
 import { matchHighlightRule, highlightLineClass } from '../../../utils/highlight/highlightRules';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import thousandSeparator from './../../../utils/utils-functions/thousandSeparator';
 import { useReactToPrint } from 'react-to-print';
@@ -36,10 +37,14 @@ import { hasPermission } from '../../../utils/permissionChecker';
 import FilterMenuShell from '../../../utils/components/FilterMenuShell';
 import {
   buildVoucherAutoEditState,
+  buildVoucherAutoEditStateForRow,
   getCombinedVoucherOpenState,
   getEditableVoucherNo,
+  getVoucherEditRouteForRow,
   getVoucherEditTarget,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
+import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRoute';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import routes from '../../../services/appRoutes';
 import { reportDescription as description } from '../../../utils/utils-functions/reportDescription';
@@ -68,6 +73,8 @@ const CashBook = (user: any) => {
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
+  // Trading's combined screen or Tiles', whichever this branch writes.
+  const combinedEntryRoute = useCombinedEntryRoute();
   const [params, setParams] = useSearchParams();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const cashBookData = useSelector((state) => state.cashBook);
@@ -339,7 +346,7 @@ const CashBook = (user: any) => {
         return;
       }
 
-      navigate(routes.inv_trading_combined, {
+      navigate(combinedEntryRoute, {
         state: {
           combinedAutoEdit: true,
           combinedNumber,
@@ -348,16 +355,19 @@ const CashBook = (user: any) => {
       return;
     }
 
+    // By the row, not the number alone: an Employee Loan is a "2-" voucher
+    // but is edited on its own screen (the report marks it `edit_screen`), and
+    // an invoice row names the form that wrote it.
     const voucherNo = getEditableVoucherNo(row);
-    const editTarget = getVoucherEditTarget(voucherNo);
-    const editState = buildVoucherAutoEditState(voucherNo);
+    const editTarget = getVoucherEditTargetForRow(row);
+    const editState = buildVoucherAutoEditStateForRow(row);
 
     if (!voucherNo || !editTarget || !editState) {
       toast.error('Edit route not found for this voucher.');
       return;
     }
 
-    navigate(editTarget.route, { state: editState });
+    navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
   const handlePrint = useReactToPrint({
@@ -401,6 +411,7 @@ const CashBook = (user: any) => {
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center px-1!',
+      render: (row: any) => formatAppDate(row.vr_date) || row.vr_date,
     },
     {
       key: 'vr_no',
@@ -671,7 +682,7 @@ const CashBook = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -730,8 +741,8 @@ const CashBook = (user: any) => {
           <CashBookPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Cash Book"
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}

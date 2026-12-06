@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { FiCalendar, FiCheck, FiClock, FiEdit2, FiRefreshCcw, FiSave, FiShield, FiUserCheck } from 'react-icons/fi';
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
+import React, { useEffect, useState } from 'react';
+import { FiClock, FiCreditCard, FiEdit2, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 
@@ -13,14 +15,17 @@ import InputElement from '../../../utils/fields/InputElement';
 import InputTimePicker from '../../../utils/fields/InputTimePicker';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
+import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
   fetchAttendanceShifts,
   fetchAttendancePolicies,
+  fetchAttendanceRules,
   fetchShiftRosters,
   fetchHolidays,
   fetchLeaveTypes,
   fetchWeeklyHolidays,
   saveAttendancePolicy,
+  saveAttendanceRules,
   saveAttendanceShift,
   saveShiftRoster,
   saveHoliday,
@@ -31,11 +36,12 @@ import { chartDate, formatDateUsdToBd } from '../../../utils/utils-functions/for
 
 const tabs = [
   { key: 'shift', label: 'Shift', icon: FiClock },
-  { key: 'policy', label: 'Policy', icon: FiShield },
-  { key: 'roster', label: 'Roster', icon: FiUserCheck },
-  { key: 'weekly', label: 'Weekly Holiday', icon: FiCheck },
-  { key: 'holiday', label: 'Holiday', icon: FiCalendar },
-  { key: 'leave', label: 'Leave Type', icon: FiCalendar },
+  { key: 'policy', label: 'Policy', icon: FiFileText },
+  { key: 'roster', label: 'Roster', icon: FiUsers },
+  { key: 'weekly', label: 'Weekly Holiday', icon: FiRepeat },
+  { key: 'holiday', label: 'Holiday', icon: FiSun },
+  { key: 'leave', label: 'Leave Type', icon: FiUmbrella },
+  { key: 'rules', label: 'OT & Pay Rules', icon: FiCreditCard },
 ];
 
 const dayOptions = [
@@ -57,6 +63,9 @@ const holidayTypes = [
   { id: 'project', name: 'Project' },
   { id: 'weekly', name: 'Weekly' },
   { id: 'other', name: 'Other' },
+  // Not a day off: the office closed early that day, so a half day on this
+  // date does not cost anybody the Attendance Bonus.
+  { id: 'half_day', name: 'Declared Half Day (working day)' },
 ];
 
 const yesNo = [
@@ -76,8 +85,8 @@ const rosterStatuses = [
   { id: 'cancelled', name: 'Cancelled' },
 ];
 
-const commandButtonClass = 'min-w-25 rounded-none bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600 focus:bg-slate-600';
-const iconButtonClass = 'inline-flex h-8! w-8 items-center justify-center rounded-none bg-slate-700 text-white hover:bg-slate-600';
+const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
+const iconButtonClass = `${ICON_BUTTON} h-8!`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -108,8 +117,42 @@ const initialShift = {
   late_deduction_after_count: '3',
   early_out_deduction_after_count: '3',
   is_night_shift: '0',
+  night_cutoff_minutes: '',
+  break_start: '',
+  break_end: '',
   status: '1',
 };
+
+// Every default is what the system did before these rules existed, so a branch
+// that never opens the tab is paid exactly as before.
+const initialRules = {
+  branch_id: '',
+  ot_basis: 'total',
+  ot_count_early_arrival: '1',
+  ot_rounding: 'minute',
+  ot_round_threshold: '30',
+  ot_round_at_threshold: 'up',
+  ot_holiday_all: '0',
+  ot_holiday_multiplier: '1',
+  pay_late_deduction: '1',
+  pay_absent_deduction: '1',
+};
+
+const otBasisOptions = [
+  { id: 'total', name: 'Worked time minus shift length' },
+  { id: 'after_shift_end', name: 'Only after shift end' },
+];
+
+const roundingOptions = [
+  { id: 'minute', name: 'Exact minutes' },
+  { id: 'half_hour', name: 'Half hour' },
+  { id: 'hour', name: 'Whole hour' },
+];
+
+const roundAtOptions = [
+  { id: 'up', name: 'Round up' },
+  { id: 'down', name: 'Round down' },
+];
 
 const initialWeekly = {
   id: '',
@@ -133,7 +176,7 @@ const initialPolicy = {
   half_day_minutes: '240',
   grace_minutes: '15',
   early_out_minutes: '60',
-  overtime_enabled: '0',
+  overtime_enabled: '1',
   overtime_after_minutes: '480',
   late_deduction_after_count: '3',
   early_out_deduction_after_count: '3',
@@ -190,6 +233,13 @@ const AttendanceSetup = ({ user }: any) => {
   const [weeklyForm, setWeeklyForm] = useState<any>(initialWeekly);
   const [holidayForm, setHolidayForm] = useState<any>(initialHoliday);
   const [leaveTypeForm, setLeaveTypeForm] = useState<any>(initialLeaveType);
+  const [rulesForm, setRulesForm] = useState<any>(initialRules);
+
+  // The branch list is this screen's own to load; it used to show only what
+  // another screen happened to leave in the store ("All Branch" alone otherwise).
+  useEffect(() => {
+    dispatch(getDdlProtectedBranch());
+  }, [dispatch]);
 
   const branches = branchDdlData?.protectedData?.data || [];
   const branchDropdownData = [{ id: '', name: 'All Branch' }, ...branches];
@@ -230,6 +280,24 @@ const AttendanceSetup = ({ user }: any) => {
 
     if (tabKey === 'leave') {
       dispatch(fetchLeaveTypes());
+      return;
+    }
+
+    if (tabKey === 'rules') {
+      loadRules(rulesForm.branch_id);
+    }
+  };
+
+  const loadRules = async (branchId: any) => {
+    try {
+      const data = await dispatch(fetchAttendanceRules(branchId ? { branch_id: branchId } : {})).unwrap();
+      const next: any = { ...initialRules, branch_id: branchId || '' };
+      Object.keys(initialRules).forEach((key) => {
+        if (key !== 'branch_id' && data?.[key] !== undefined && data?.[key] !== null) next[key] = String(data[key]);
+      });
+      setRulesForm(next);
+    } catch (error: any) {
+      toast.error(error || 'Failed to load rules');
     }
   };
 
@@ -281,6 +349,10 @@ const AttendanceSetup = ({ user }: any) => {
           if (activeTab === 'holiday') {
             dispatch(fetchHolidays(nextValue ? { branch_id: nextValue } : {}));
           }
+
+          if (activeTab === 'rules') {
+            loadRules(nextValue);
+          }
         }}
         className="h-9 w-full font-medium text-sm p-1.5"
         branchDdl={branchDropdownData}
@@ -289,7 +361,8 @@ const AttendanceSetup = ({ user }: any) => {
   );
 
   const renderActions = (isEdit: boolean, reset: () => void) => (
-    <div className="flex gap-2">
+    // mt-auto: the buttons sit on the panel's bottom edge, level with the tab list.
+    <div className="mt-auto flex gap-2">
       <ButtonLoading
         type="submit"
         buttonLoading={buttonLoading}
@@ -318,7 +391,7 @@ const AttendanceSetup = ({ user }: any) => {
       key: 'action',
       header: 'Action',
       render: (row: any) => (
-        <Button type="button" onClick={() => setShiftForm({ ...initialShift, ...row })} className={iconButtonClass}>
+        <Button type="button" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} className={iconButtonClass}>
           <FiEdit2 />
         </Button>
       ),
@@ -427,7 +500,7 @@ const AttendanceSetup = ({ user }: any) => {
       {attendance.loading && <Loader />}
 
       <div className="flex flex-col md:flex-row md:gap-4">
-        <div className="flex flex-row flex-wrap gap-1 self-start rounded border border-[rgb(var(--c-border))] bg-slate-50 p-2 shadow-sm md:w-56 md:shrink-0 md:flex-col md:flex-nowrap dark:bg-boxdark">
+        <div className={`flex flex-row flex-wrap gap-1 self-start rounded ${CARD} p-2 shadow-sm md:w-56 md:shrink-0 md:flex-col md:flex-nowrap`}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -438,9 +511,11 @@ const AttendanceSetup = ({ user }: any) => {
                   setActiveTab(tab.key);
                   fetchTabData(tab.key);
                 }}
-                className={`inline-flex items-center gap-2 rounded px-4 text-sm font-medium transition md:w-full md:justify-start ${
- active
- ?'bg-blue-50 text-blue-600 dark:bg-slate-700/60 dark:text-blue-400':'text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-700/40 dark:hover:text-blue-400'}`}
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-none border-r-4 px-4 text-sm font-medium transition md:w-full md:justify-start ${
+                  active
+                    ? 'border-blue-600 bg-blue-200 text-blue-800 dark:border-cyan-400 dark:bg-slate-700 dark:text-blue-300'
+                    : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-700/40 dark:hover:text-blue-400'
+                }`}
               >
                 <Icon className="text-base" />
                 {tab.label}
@@ -449,10 +524,10 @@ const AttendanceSetup = ({ user }: any) => {
           })}
         </div>
 
-        <div className="flex-1 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
+        <div className="flex flex-1 flex-col rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
 
       {activeTab === 'shift' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveAttendanceShift, shiftForm, () => setShiftForm(initialShift), 'Shift saved successfully');
@@ -467,13 +542,22 @@ const AttendanceSetup = ({ user }: any) => {
             <InputElement name="half_day_minutes" label="Half Day Minutes" type="number" value={shiftForm.half_day_minutes} onChange={handleChange(setShiftForm)} />
             <InputElement name="early_out_minutes" label="Early Out Minutes" type="number" value={shiftForm.early_out_minutes} onChange={handleChange(setShiftForm)} />
             <DropdownCommon id="is_night_shift" name="is_night_shift" label="Night Shift" value={shiftForm.is_night_shift?.toString()} data={yesNo} onChange={handleChange(setShiftForm)} className="" />
+            <InputElement name="night_cutoff_minutes" label="After-midnight Cut-off (min)" type="number" placeholder="Off" value={shiftForm.night_cutoff_minutes ?? ''} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="break_start" label="Break Start (lunch)" value={shiftForm.break_start ?? ''} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="break_end" label="Break End" value={shiftForm.break_end ?? ''} onChange={handleChange(setShiftForm)} />
           </div>
+          <p className="mb-3 text-xs text-slate-500">
+            After-midnight cut-off: শিফট শুরুর এত মিনিট আগের পাঞ্চ আগের দিনের বের হওয়া ধরা হবে। 08:00 শিফটে 60 দিলে রাত ১টার
+            পাঞ্চ আগের দিনের, সকাল ৭:৫০ আজকের ঢোকা। খালি রাখলে বন্ধ।
+            <br />
+            Break Start/End: বিরতির যতটুকু সময় কর্মী উপস্থিত ছিল, শুধু ততটুকু কাজের সময় থেকে বাদ যায় — ১২টায় চলে গেলে কিছুই কাটে না। খালি রাখলে কিছু বাদ যায় না।
+          </p>
           {renderActions(Boolean(shiftForm.id), () => setShiftForm(initialShift))}
         </form>
       )}
 
       {activeTab === 'policy' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveAttendancePolicy, policyForm, () => setPolicyForm(initialPolicy), 'Attendance policy saved successfully');
@@ -500,7 +584,7 @@ const AttendanceSetup = ({ user }: any) => {
       )}
 
       {activeTab === 'roster' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveShiftRoster, rosterForm, () => setRosterForm(initialRoster), 'Shift roster saved successfully');
@@ -537,8 +621,8 @@ const AttendanceSetup = ({ user }: any) => {
             <DropdownCommon id="roster_status" name="status" label="Status" value={rosterForm.status} data={rosterStatuses} onChange={handleChange(setRosterForm)} className="" />
             <InputElement name="remarks" label="Remarks" value={rosterForm.remarks || ''} onChange={handleChange(setRosterForm)} />
           </div>
-          {renderActions(Boolean(rosterForm.id), () => setRosterForm(initialRoster))}
-          <div className="mt-3 flex justify-end">
+          <div className="mt-auto flex flex-wrap justify-between gap-2">
+            {renderActions(Boolean(rosterForm.id), () => setRosterForm(initialRoster))}
             <Button type="button" onClick={() => dispatch(fetchShiftRosters(rosterForm.duty_date ? { duty_date: rosterForm.duty_date } : {}))} className={commandButtonClass}>
               Load Roster
             </Button>
@@ -547,7 +631,7 @@ const AttendanceSetup = ({ user }: any) => {
       )}
 
       {activeTab === 'weekly' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveWeeklyHoliday, weeklyForm, () => setWeeklyForm(initialWeekly), 'Weekly holiday saved successfully');
@@ -583,7 +667,7 @@ const AttendanceSetup = ({ user }: any) => {
       )}
 
       {activeTab === 'holiday' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveHoliday, holidayForm, () => setHolidayForm(initialHoliday), 'Holiday saved successfully');
@@ -611,8 +695,44 @@ const AttendanceSetup = ({ user }: any) => {
         </form>
       )}
 
+      {activeTab === 'rules' && (
+        <form className="flex flex-1 flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            saveAndRefresh(saveAttendanceRules, rulesForm, () => undefined, 'Attendance rules saved successfully');
+          }}
+        >
+          <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
+            {branchField('branch_id', rulesForm.branch_id, handleChange(setRulesForm))}
+            <DropdownCommon id="ot_basis" name="ot_basis" label="Overtime Counted" value={rulesForm.ot_basis} data={otBasisOptions} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_count_early_arrival" name="ot_count_early_arrival" label="Early Arrival is Overtime" value={rulesForm.ot_count_early_arrival} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_rounding" name="ot_rounding" label="Overtime Rounding" value={rulesForm.ot_rounding} data={roundingOptions} onChange={handleChange(setRulesForm)} className="" />
+            <InputElement name="ot_round_threshold" label="Round Up After (minutes)" type="number" value={rulesForm.ot_round_threshold} onChange={handleChange(setRulesForm)} />
+            <DropdownCommon id="ot_round_at_threshold" name="ot_round_at_threshold" label="Exactly at Threshold" value={rulesForm.ot_round_at_threshold} data={roundAtOptions} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_holiday_all" name="ot_holiday_all" label="Holiday Work is All Overtime" value={rulesForm.ot_holiday_all} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <InputElement name="ot_holiday_multiplier" label="Holiday OT Rate (x)" type="number" value={rulesForm.ot_holiday_multiplier} onChange={handleChange(setRulesForm)} />
+            <DropdownCommon id="pay_late_deduction" name="pay_late_deduction" label="Deduct Pay for Late / Early Out" value={rulesForm.pay_late_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="pay_absent_deduction" name="pay_absent_deduction" label="Deduct Pay for Absence" value={rulesForm.pay_absent_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+          </div>
+          <ul className="mb-3 list-disc pl-5 text-xs text-slate-500">
+            <li>উদাহরণ: শিফট ৫টায় শেষ, Only after shift end + Whole hour + 30 দিলে ৫:৪০-এ গেলে ১ ঘণ্টা, ৫:২৫-এ গেলে ০।</li>
+            <li>ছুটির দিনে (সাপ্তাহিক বা তালিকার) কাজ করলে পুরো সময়টাই ওভারটাইম, রেট গুণ করে।</li>
+            <li>নতুন নিয়ম পরের সেভ বা পাঞ্চ থেকে খাটে। পুরোনো দিন বদলাতে Devices স্ক্রিনের Rebuild Days।</li>
+          </ul>
+          <div className="mt-auto">
+            <ButtonLoading
+              type="submit"
+              buttonLoading={buttonLoading}
+              label="Save Rules"
+              className={`${commandButtonClass} whitespace-nowrap`}
+              icon={<FiSave className="mr-2" />}
+            />
+          </div>
+        </form>
+      )}
+
       {activeTab === 'leave' && (
-        <form
+        <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
             saveAndRefresh(saveLeaveType, leaveTypeForm, () => setLeaveTypeForm(initialLeaveType), 'Leave type saved successfully');

@@ -105,9 +105,9 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
             }
           }}
         >
-          <div className="relative bg-white dark:bg-gray-800 border border-[rgb(var(--c-border))] shadow-md rounded-md px-4 py-3">
-            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white dark:bg-gray-800 border-l border-t border-[rgb(var(--c-border))] rotate-45"></div>
-            <p className="text-sm text-black-900 dark:text-gray-200 mb-3 text-center whitespace-nowrap">
+          <div className="relative bg-[rgb(var(--c-surface))] border border-[rgb(var(--c-border))] shadow-md rounded-md px-4 py-3">
+            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[rgb(var(--c-surface))] border-l border-t border-[rgb(var(--c-border))] rotate-45"></div>
+            <p className="text-sm text-[rgb(var(--c-text))] mb-3 text-center whitespace-nowrap">
               Are you sure?
             </p>
             <div className="flex justify-center gap-3">
@@ -124,7 +124,8 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               </Button>
               <Button
                 onClick={() => setShowConfirmId?.(null)}
-                className="px-4 py-1.5 text-sm bg-gray-500 hover:bg-gray-600 text-white rounded"
+                variant="outline"
+                className="px-4 py-1.5 text-sm rounded"
               >
                 No
               </Button>

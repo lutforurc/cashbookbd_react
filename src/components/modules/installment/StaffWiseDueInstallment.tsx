@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -211,7 +212,7 @@ const StaffWiseDueInstallment = (user: any) => {
       header: 'Due Date',
       render: (row: any) => (
         <div className="">
-          <span className="block">{row?.due_date}</span>
+          <span className="block">{formatAppDate(row?.due_date) || row?.due_date}</span>
         </div>
       ),
     },
@@ -266,7 +267,7 @@ const StaffWiseDueInstallment = (user: any) => {
             />
           ) : (
             <div className="text-center">
-              {row?.received_date ? row.received_date : '-'}
+              {row?.received_date ? formatAppDate(row.received_date) || row.received_date : '-'}
             </div>
           )}
         </>

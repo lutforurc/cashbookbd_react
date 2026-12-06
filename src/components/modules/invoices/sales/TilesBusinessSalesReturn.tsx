@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -14,12 +15,14 @@ import dayjs from 'dayjs';
 import Loader from '../../../../common/Loader';
 import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage';
 import { validateForm } from '../../../utils/utils-functions/validationUtils';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import QuickCustomerModal from './QuickCustomerModal';
 import httpService from '../../../services/httpService';
@@ -132,6 +135,9 @@ const TilesBusinessSalesReturn = () => {
    * held here.
    */
   const [lastVrNo, setLastVrNo] = useState('');
+  // The saved/loaded return itself, for the author footer. lastVrNo is only the
+  // number; the audit block needs the whole voucher.
+  const [savedVoucher, setSavedVoucher] = useState<any>(null);
 
   useEffect(() => {
     dispatch(userCurrentBranch());
@@ -477,6 +483,7 @@ const TilesBusinessSalesReturn = () => {
         });
 
         setLastVrNo(payload.vr_no);
+        setSavedVoucher(payload ?? null);
         setIsUpdateButton(true);
         setIsPaymentAmtManuallyEdited(false);
         // The return's own id rides along: it is already in the ledger, and what
@@ -609,6 +616,7 @@ const TilesBusinessSalesReturn = () => {
         // Kept before the reset rubs the form out -- the sheet in hand is still
         // printable afterwards.
         setLastVrNo(response?.data?.data?.data?.vr_no || '');
+        setSavedVoucher(response?.data?.data?.data ?? null);
         resetProducts();
       } else {
         toast.error(response?.data?.message || 'Failed to save sales return');
@@ -650,7 +658,7 @@ const TilesBusinessSalesReturn = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Return" screen="sales-return.tiles" />
+        <HelmetTitle title="Sales Return" screen="sales-return.tiles"  helpTopic="sales-return-tiles" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {buttonLoading ? <Loader /> : null}
@@ -894,7 +902,7 @@ const TilesBusinessSalesReturn = () => {
                   label="Update"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -904,7 +912,7 @@ const TilesBusinessSalesReturn = () => {
                   label="Add New"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -924,7 +932,7 @@ const TilesBusinessSalesReturn = () => {
                   label={updateButtonLoading ? 'Updating...' : 'Update'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit className="text-lg mr-2" />}
                   disabled={updateButtonLoading}
                 />
               ) : (
@@ -934,7 +942,7 @@ const TilesBusinessSalesReturn = () => {
                   label={saveButtonLoading ? 'Saving...' : 'Save'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                   disabled={saveButtonLoading}
                 />
               )}
@@ -945,7 +953,7 @@ const TilesBusinessSalesReturn = () => {
                 label="Reset"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
 
               <ButtonLoading
@@ -954,7 +962,7 @@ const TilesBusinessSalesReturn = () => {
                 label="Home"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiHome className="text-lg ml-2 mr-2" />}
+                icon={<FiHome className="text-lg mr-2" />}
               />
 
               {/* The registry resolves the paper from the Vr. No.'s own prefix,
@@ -1031,7 +1039,7 @@ const TilesBusinessSalesReturn = () => {
           </thead>
           <tbody>
             {formData.products.map((row, index) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                   {index + 1}
                 </td>
@@ -1050,18 +1058,37 @@ const TilesBusinessSalesReturn = () => {
                   {thousandSeparator(parseFloat((Number(row.price) * Number(row.qty)).toFixed(2)))}
                 </td>
                 <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
-                  <Button onClick={() => handleDelete(row.id)} className="text-red-500 ml-2 text-center">
+                  <Button onClick={() => handleDelete(row.id)} className="text-danger text-center text-xl">
                     <FiTrash2 className="cursor-pointer text-center" />
                   </Button>
-                  <Button onClick={() => editProductItem(row.id)} className="text-green-500 ml-2 text-center">
+                  <Button onClick={() => editProductItem(row.id)} className="text-green-500 text-center text-xl ml-4">
                     <FiEdit2 className="cursor-pointer text-center" />
                   </Button>
                 </td>
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={6}
+              qtyColumn={2}
+              totalColumn={4}
+            />
+          </tfoot>
         </table>
       </div>
+
+      {savedVoucher ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(savedVoucher)}
+            createdAt={createdAtOf(savedVoucher)}
+            approvedBy={savedVoucher?.approved_user?.name ?? savedVoucher?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
 
       <div className="hidden">
         <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={0} fontSize={12} />

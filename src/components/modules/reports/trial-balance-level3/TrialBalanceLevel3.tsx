@@ -1,6 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD, SURFACE, TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -18,15 +21,21 @@ import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import Table from "../../../utils/others/Table";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import httpService from "../../../services/httpService";
-import { API_REPORT_TRIAL_BALANCE_LEVEL4_URL } from "../../../services/apiRoutes";
+import {
+  API_REPORT_TRIAL_BALANCE_LEVEL4_URL,
+  API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL,
+} from "../../../services/apiRoutes";
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchTrialBalanceLevel3 } from "./trialBalanceLevel3Slice";
 import TrialBalanceLevel3Print from "./TrialBalanceLevel3Print";
-import ReportNotes from "../../../utils/utils-functions/ReportNotes";
+import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildTrialBalanceNotes } from "./trialBalanceNotes";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { rl } from '../../../../i18n/reportLabel';
 
 type TrialBalanceRow = {
   key: string;
@@ -158,7 +167,29 @@ const normalizeRows = (items: any[]): TrialBalanceRow[] => {
       // and normalizing them here would only be undone again on the way out.
       children: Array.isArray(item?.children) ? item.children : [],
     }))
+    .map(oneSided)
     .filter(carriesFigures);
+};
+
+/**
+ * Opening and Closing are balances, so a group shows each on one side only:
+ * its members' Dr less their Cr, on whichever side the net falls (owner's rule
+ * 2026-11-27, replacing the both-sides group of 2026-10-10). Movement stays
+ * gross -- it is the period's turnover, not a balance. The net, and so the
+ * report's Dr/Cr agreement, is unchanged.
+ */
+const oneSided = <T extends { openingDebit: number; openingCredit: number; closingDebit: number; closingCredit: number }>(
+  row: T,
+): T => {
+  const opening = row.openingDebit - row.openingCredit;
+  const closing = row.closingDebit - row.closingCredit;
+  return {
+    ...row,
+    openingDebit: opening > 0 ? opening : 0,
+    openingCredit: opening < 0 ? -opening : 0,
+    closingDebit: closing > 0 ? closing : 0,
+    closingCredit: closing < 0 ? -closing : 0,
+  };
 };
 
 const normalizeLevel4Rows = (items: any[]): TrialBalanceLevel4Row[] => {
@@ -219,6 +250,10 @@ const TrialBalanceLevel3 = (user: any) => {
     (state: any) => state.trialBalanceLevel3,
   );
   const settings = useSelector((state: any) => state.settings);
+  const { code: languageCode } = useLanguage();
+  const digitsRef = useRef<HTMLDivElement>(null);
+  // Bangla digits too when the screen is in Bangla.
+  useLocalDigits(digitsRef, languageCode !== "en");
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
 
   const [dropdownData, setDropdownData] = useState<any[]>([]);
@@ -239,6 +274,11 @@ const TrialBalanceLevel3 = (user: any) => {
   const [level4Rows, setLevel4Rows] = useState<TrialBalanceLevel4Row[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  // Write-offs of the loaded period at cost, for note 6 (0 = no note).
+  const [writeOff, setWriteOff] = useState(0);
+  // Goods received in the same period without a purchase, for the same note.
+  // Its own figure, never netted against the write-off above.
+  const [stockIn, setStockIn] = useState(0);
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -287,8 +327,16 @@ const TrialBalanceLevel3 = (user: any) => {
   }, [trialBalanceState?.data]);
 
   const rows = useMemo(() => {
-    return normalizeRows(findArrayCollection(rawReportData));
-  }, [rawReportData]);
+    const items = findArrayCollection(rawReportData);
+    // The group's Bangla name when the screen is in Bangla, where it has one.
+    const named =
+      languageCode !== "en"
+        ? items.map((item: any) =>
+            item?.coal3_name_local ? { ...item, coal3_name: item.coal3_name_local } : item,
+          )
+        : items;
+    return normalizeRows(named);
+  }, [rawReportData, languageCode]);
 
   /**
    * The list the PRINT reads: the groups, and in Detailed mode each group
@@ -325,12 +373,11 @@ const TrialBalanceLevel3 = (user: any) => {
     const totalsSource = rawReportData?.totals || rawReportData?.summary || {};
 
     return {
-      openingDebit:
-        toNum(pickFirst(totalsSource, ["opening_debit_bal", "opening_debit"])) ||
-        rows.reduce((sum, row) => sum + row.openingDebit, 0),
-      openingCredit:
-        toNum(pickFirst(totalsSource, ["opening_credit_bal", "opening_credit"])) ||
-        rows.reduce((sum, row) => sum + row.openingCredit, 0),
+      // Opening and closing are summed from the one-sided rows: the server's
+      // totals add each group's Dr and Cr separately, which no longer matches
+      // what the rows show.
+      openingDebit: rows.reduce((sum, row) => sum + row.openingDebit, 0),
+      openingCredit: rows.reduce((sum, row) => sum + row.openingCredit, 0),
       movementDebit:
         toNum(pickFirst(totalsSource, ["movement_debit_bal", "movement_debit"])) ||
         rows.reduce((sum, row) => sum + row.movementDebit, 0),
@@ -338,12 +385,8 @@ const TrialBalanceLevel3 = (user: any) => {
         toNum(
           pickFirst(totalsSource, ["movement_credit_bal", "movement_credit"]),
         ) || rows.reduce((sum, row) => sum + row.movementCredit, 0),
-      closingDebit:
-        toNum(pickFirst(totalsSource, ["debit_bal", "closing_debit_bal"])) ||
-        rows.reduce((sum, row) => sum + row.closingDebit, 0),
-      closingCredit:
-        toNum(pickFirst(totalsSource, ["credit_bal", "closing_credit_bal"])) ||
-        rows.reduce((sum, row) => sum + row.closingCredit, 0),
+      closingDebit: rows.reduce((sum, row) => sum + row.closingDebit, 0),
+      closingCredit: rows.reduce((sum, row) => sum + row.closingCredit, 0),
     };
   }, [rawReportData, rows]);
 
@@ -492,11 +535,16 @@ const TrialBalanceLevel3 = (user: any) => {
     () =>
       buildTrialBalanceNotes({
         branchName,
-        startDate: startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined,
-        endDate: endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined,
+        startDate: startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined,
+        endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined,
+        productOut: writeOff,
+        productIn: stockIn,
       }),
-    [branchName, startDate, endDate],
+    [branchName, startDate, endDate, writeOff, stockIn],
   );
+
+  /** Note [6] is written only where stock moved outside the ledger. */
+  const hasStockNote = Number(writeOff) > 0 || Number(stockIn) > 0;
 
   const handleBranchChange = (e: any) => {
     const value = Number(e.target.value);
@@ -511,12 +559,18 @@ const TrialBalanceLevel3 = (user: any) => {
     setExpandedL3Id(null);
     setLevel4Rows([]);
     setDetailError(null);
+    setWriteOff(0);
+    setStockIn(0);
+
+    const params = {
+      branch_id: Number(branchId),
+      start_date: dayjs(startDate).format("YYYY-MM-DD"),
+      end_date: dayjs(endDate).format("YYYY-MM-DD"),
+    };
 
     const action = await dispatch(
       fetchTrialBalanceLevel3({
-        branch_id: Number(branchId),
-        start_date: dayjs(startDate).format("YYYY-MM-DD"),
-        end_date: dayjs(endDate).format("YYYY-MM-DD"),
+        ...params,
         with_children: detailed ? 1 : undefined,
       }) as any,
     );
@@ -529,6 +583,17 @@ const TrialBalanceLevel3 = (user: any) => {
     }
 
     setFilterOpen(false);
+
+    // Note 6's figures -- both directions. A failure only leaves the note out --
+    // the report itself has already loaded and does not depend on it.
+    try {
+      const res = await httpService.get(API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL, { params });
+      setWriteOff(Number(res?.data?.data?.data?.product_out) || 0);
+      setStockIn(Number(res?.data?.data?.data?.product_in) || 0);
+    } catch {
+      setWriteOff(0);
+      setStockIn(0);
+    }
   };
 
   const handleLevel3RowClick = async (row: TrialBalanceRow) => {
@@ -567,7 +632,7 @@ const TrialBalanceLevel3 = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Trial Balance Group",
+    documentTitle: rl("Trial Balance Group"),
   });
 
   const handleResetFilters = () => {
@@ -584,48 +649,48 @@ const TrialBalanceLevel3 = (user: any) => {
     },
     {
       key: "name",
-      header: "Description",
+      header: rl("Description"),
       cellClass: "w-80",
-      render: (row: any) => <div className="whitespace-normal">{row.name}</div>,
+      render: (row: any) => <div className="whitespace-normal">{rl(row.name)}</div>,
     },
     {
       key: "openingDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.openingDebit ? thousandSeparator(row.openingDebit) : '-'}</div>,
     },
     {
       key: "openingCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.openingCredit ? thousandSeparator(row.openingCredit) : '-'}</div>,
     },
     {
       key: "movementDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.movementDebit ? thousandSeparator(row.movementDebit) : '-'}</div>,
     },
     {
       key: "movementCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.movementCredit ? thousandSeparator(row.movementCredit) : '-'}</div>,
     },
     {
       key: "closingDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.closingDebit ? thousandSeparator(row.closingDebit) : '-'}</div>,
     },
     {
       key: "closingCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.closingCredit ? thousandSeparator(row.closingCredit) : '-'}</div>,
@@ -635,24 +700,37 @@ const TrialBalanceLevel3 = (user: any) => {
   const headerRows = [
     [
       { label: "Sl. No", rowSpan: 2, className: "text-center" },
-      { label: "Description", rowSpan: 2 },
-      { label: "Opening", colSpan: 2, className: "text-center" },
-      { label: "Movement", colSpan: 2, className: "text-center" },
-      { label: "Closing", colSpan: 2, className: "text-center" },
+      // The same references the printed sheet carries, put where each note's
+      // subject is: the columns are note 2, the group rows note 3.
+      { label: <>{rl("Description")}<NoteRef n={3} /></>, rowSpan: 2 },
+      { label: rl("Opening"), colSpan: 2, className: "text-center" },
+      { label: <>{rl("Movement")}<NoteRef n={2} /></>, colSpan: 2, className: "text-center" },
+      { label: rl("Closing"), colSpan: 2, className: "text-center" },
     ],
     [
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
     ],
   ];
 
   const footerRows = [
     [
-      { label: "Grand Total", colSpan: 2, className: "text-right" },
+      {
+        label: (
+          <>
+            {rl("Grand Total")}
+            <NoteRef n={4} />
+            <NoteRef n={5} />
+            {hasStockNote && <NoteRef n={6} />}
+          </>
+        ),
+        colSpan: 2,
+        className: "text-right",
+      },
       { label: totals.openingDebit ? thousandSeparator(totals.openingDebit) : '-', className: "text-right" },
       { label: totals.openingCredit ? thousandSeparator(totals.openingCredit) : '-', className: "text-right" },
       { label: totals.movementDebit ? thousandSeparator(totals.movementDebit) : '-', className: "text-right" },
@@ -663,7 +741,7 @@ const TrialBalanceLevel3 = (user: any) => {
   ];
 
   return (
-    <>
+    <div ref={digitsRef} className="contents">
       <HelmetTitle title="Trial Balance Group" />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
@@ -673,9 +751,7 @@ const TrialBalanceLevel3 = (user: any) => {
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -687,7 +763,7 @@ const TrialBalanceLevel3 = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : "w-full"
                   }
                 >
@@ -700,7 +776,7 @@ const TrialBalanceLevel3 = (user: any) => {
                   >
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                        {rl("Select Branch")}
                       </label>
                       <BranchDropdown
  branchDdl={dropdownData}
@@ -713,7 +789,7 @@ const TrialBalanceLevel3 = (user: any) => {
 
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                        {rl("Start Date")}
                       </label>
                       <InputDatePicker
  selectedDate={startDate}
@@ -725,7 +801,7 @@ const TrialBalanceLevel3 = (user: any) => {
 
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                        {rl("End Date")}
                       </label>
                       <InputDatePicker
  selectedDate={endDate}
@@ -774,7 +850,7 @@ const TrialBalanceLevel3 = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 <Checkbox
                   id="tbl3-detailed"
                   name="detailed"
@@ -893,7 +969,7 @@ const TrialBalanceLevel3 = (user: any) => {
                 tone="blue"
               />
               <SummaryCard
-                title="Difference"
+                title={rl("Difference")}
                 value={totals.closingDebit - totals.closingCredit}
                 tone={
                   Math.abs(totals.closingDebit - totals.closingCredit) > 0.009
@@ -1021,7 +1097,7 @@ const TrialBalanceLevel3 = (user: any) => {
                       <thead>
                         <tr className="border-b border-amber-200 text-left dark:border-amber-500/20">
                           <th className="px-2 py-2">Code</th>
-                          <th className="px-2 py-2">Description</th>
+                          <th className="px-2 py-2">{rl("Description")}</th>
                           <th className="px-2 py-2 text-right">Opening Net</th>
                           <th className="px-2 py-2 text-right">Movement Net</th>
                           <th className="px-2 py-2 text-right">Closing Net</th>
@@ -1035,7 +1111,7 @@ const TrialBalanceLevel3 = (user: any) => {
                             className="border-b border-amber-100 dark:border-amber-500/10"
                           >
                             <td className="px-2 py-2">{row.code || "-"}</td>
-                            <td className="px-2 py-2">{row.name}</td>
+                            <td className="px-2 py-2">{rl(row.name)}</td>
                             <td className="px-2 py-2 text-right">
                               {thousandSeparator(row.rowNetOpening)}
                             </td>
@@ -1064,13 +1140,17 @@ const TrialBalanceLevel3 = (user: any) => {
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                       Trial Balance Rows
+                      {/* [1] is the basis of the whole report and belongs to no
+                          row, so it hangs on the report's own title -- the same
+                          place the printed sheet puts it. */}
+                      <NoteRef n={1} />
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"} to{" "}
-                      {endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+                      {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} to{" "}
+                      {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
                     Rows: {rows.length}
                   </div>
                 </div>
@@ -1097,12 +1177,12 @@ const TrialBalanceLevel3 = (user: any) => {
                       in front of them. Imported, not retyped, so the screen and
                       the printed sheet say the same thing. */}
                   <ReportNotes
-                    title="Notes to the Trial Balance"
+                    title={rl("Notes to the Trial Balance")}
                     notes={trialBalanceNotes}
                   />
 
                   {expandedL3Id && (
-                    <div className="rounded-sm border border-[rgb(var(--c-border))] bg-slate-50 dark:bg-slate-900/30">
+                    <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]">
                       <div className="flex flex-col gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <h4 className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
@@ -1112,7 +1192,7 @@ const TrialBalanceLevel3 = (user: any) => {
                             COA L3 ID: {expandedL3Id}
                           </p>
                         </div>
-                        <div className="rounded-sm bg-white px-3 py-2 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                        <div className={`rounded-sm ${SURFACE} px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200`}>
                           Level 4 Heads: {detailLoading ? "Loading..." : selectedLevel4Rows.length}
                         </div>
                       </div>
@@ -1146,16 +1226,16 @@ const TrialBalanceLevel3 = (user: any) => {
                                   Sl. No
                                 </th>
                                 <th rowSpan={2} className="w-80 px-3 pt-3 pb-3 align-middle">
-                                  COA L4 Name
+                                  Accounts Head Name
                                 </th>
                                 <th colSpan={2} className="w-64 px-3 pt-3 pb-1 text-center">
-                                  Opening
+                                  {rl("Opening")}
                                 </th>
                                 <th colSpan={2} className="w-64 px-3 pt-3 pb-1 text-center">
-                                  Movement
+                                  {rl("Movement")}
                                 </th>
                                 <th colSpan={2} className="w-64 px-3 pt-3 pb-1 text-center">
-                                  Closing
+                                  {rl("Closing")}
                                 </th>
                               </tr>
                               <tr>
@@ -1166,19 +1246,19 @@ const TrialBalanceLevel3 = (user: any) => {
                                     column it names. */}
                                 {["Dr", "Cr", "Dr", "Cr", "Dr", "Cr"].map((label, index) => (
                                   <th
-                                    key={`${label}-${index}`}
+                                    key={`${rl(label)}-${index}`}
                                     className="w-32 px-3 pb-3 text-center font-semibold"
                                   >
-                                    {label}
+                                    {rl(label)}
                                   </th>
                                 ))}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-200 bg-[rgb(var(--c-table-body))] dark:divide-slate-700">
+                            <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                               {selectedLevel4Rows.map((row, index) => (
                                 <tr key={row.key}>
                                   <td className="px-3 py-2 text-center">{index + 1}</td>
-                                  <td className="px-3 py-2">{row.name}</td>
+                                  <td className="px-3 py-2">{rl(row.name)}</td>
                                   <td className="px-3 py-2 text-right">{thousandSeparator(row.openingDebit)}</td>
                                   <td className="px-3 py-2 text-right">{thousandSeparator(row.openingCredit)}</td>
                                   <td className="px-3 py-2 text-right">{thousandSeparator(row.movementDebit)}</td>
@@ -1188,9 +1268,9 @@ const TrialBalanceLevel3 = (user: any) => {
                                 </tr>
                               ))}
                             </tbody>
-                            <tfoot className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+                            <tfoot className={TABLE_FOOT}>
                               <tr>
-                                <td colSpan={2} className="px-3 py-3 text-right">Total</td>
+                                <td colSpan={2} className="px-3 py-3 text-right">{rl("Total")}</td>
                                 <td className="px-3 py-3 text-right">{thousandSeparator(selectedLevel4Totals.openingDebit)}</td>
                                 <td className="px-3 py-3 text-right">{thousandSeparator(selectedLevel4Totals.openingCredit)}</td>
                                 <td className="px-3 py-3 text-right">{thousandSeparator(selectedLevel4Totals.movementDebit)}</td>
@@ -1216,15 +1296,17 @@ const TrialBalanceLevel3 = (user: any) => {
         <TrialBalanceLevel3Print
           ref={printRef}
           branchName={branchName}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
+          productOut={writeOff}
+          productIn={stockIn}
           rows={printRows}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
           totals={totals}
         />
       </div>
-    </>
+    </div>
   );
 };
 
@@ -1239,19 +1321,19 @@ const SummaryCard = ({
 }) => {
   const toneMap: Record<string, string> = {
     emerald:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     blue:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     amber:
       "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100",
     slate:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
   };
 
   return (
     <div className={`rounded border px-4 py-4 shadow-sm ${toneMap[tone]}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-        {title}
+        {rl(title)}
       </p>
       <p className="mt-3 text-2xl font-semibold">{thousandSeparator(value)}</p>
     </div>

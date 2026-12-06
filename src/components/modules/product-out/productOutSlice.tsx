@@ -9,6 +9,7 @@ import {
   API_PRODUCT_OUT_REASON_UPDATE_URL,
   API_PRODUCT_OUT_REPORT_URL,
   API_PRODUCT_OUT_STORE_URL,
+  API_PRODUCT_OUT_UPDATE_URL,
 } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 
@@ -68,13 +69,33 @@ const normalizeListPayload = (payload: any): ProductOutListPayload => {
   };
 };
 
+// The reason a fresh write-off opens on. The shop's own list is the only set of
+// reasons the backend accepts, and it already arrives in the shop's order
+// (`sort`), so the first one still offered is the sensible default -- the field
+// is never left blank, and the clerk can still change it. A retired reason is
+// skipped: it exists to explain old slips, not to be picked on a new one.
+export const pickDefaultReasonId = (reasons: any[]): string => {
+  const rows = Array.isArray(reasons) ? reasons : [];
+  const offered = rows.find((r) => Number(r?.is_active) === 1) ?? rows[0];
+
+  return offered ? String(offered.id) : '';
+};
+
+// What the reason field should hold: whatever is already chosen, otherwise the
+// shop's default. So a new slip is never blank, and a reason already on the form
+// (an existing slip, or one the clerk picked) is never overwritten.
+export const resolveReasonId = (current: string, reasons: any[]): string =>
+  current ? current : pickDefaultReasonId(reasons);
+
 export const getProductOuts = createAsyncThunk<
   ProductOutListPayload,
   any,
   { rejectValue: string }
 >('productOut/getProductOuts', async (params = {}, thunkAPI) => {
   try {
-    const res = await httpService.get(API_PRODUCT_OUT_LIST_URL, params);
+    // ⚠️ `{ params }`, not `params`: axios reads get()'s second argument as its
+    // config, so the bare filters were dropped and the list never filtered.
+    const res = await httpService.get(API_PRODUCT_OUT_LIST_URL, { params });
     const responseData = res.data;
 
     if (responseData?.success) {
@@ -170,6 +191,19 @@ export const storeProductOut =
   (data: any, callback?: (response: any) => void) => (dispatch: any) =>
     dispatch(storeProductOutThunk({ data, callback }));
 
+// Change a slip not yet approved. The callback gets the RAW body, as the store
+// does, so a shortage still reaches the form with its list.
+export const updateProductOut =
+  (id: number | string, data: any, callback?: (response: any) => void) => async () => {
+    try {
+      const res = await httpService.post(`${API_PRODUCT_OUT_UPDATE_URL}/${id}`, data);
+      if (typeof callback === 'function') callback(res.data);
+    } catch (err: any) {
+      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      if (typeof callback === 'function') callback({ success: false, message });
+    }
+  };
+
 const destroyProductOutThunk = createAsyncThunk<
   any,
   { id: number | string; callback?: (response: any) => void },
@@ -261,7 +295,8 @@ const getProductOutReportThunk = createAsyncThunk<
   { rejectValue: string }
 >('productOut/getProductOutReport', async ({ params, callback }, thunkAPI) => {
   try {
-    const res = await httpService.get(API_PRODUCT_OUT_REPORT_URL, params);
+    // `{ params }` -- see getProductOuts: bare, the dates never reached the API.
+    const res = await httpService.get(API_PRODUCT_OUT_REPORT_URL, { params });
     const responseData = res.data;
 
     if (responseData?.success) {

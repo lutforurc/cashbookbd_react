@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   FiChevronDown,
   FiChevronUp,
@@ -204,6 +205,12 @@ export const FieldPicker: React.FC<{
   excludeGroups?: FieldGroup[];
 }> = ({ onPick, source = 'info', label = 'Add a field', excludeGroups }) => {
   const docType = useDocType();
+  const { t } = useTranslation('common');
+  // A salary sheet's rows are employees, not products.
+  const groupName = (group: string) =>
+    docType === 'salary_sheet' && group === 'line'
+      ? t('uiLabel.Employee line')
+      : FIELD_GROUP_NAMES[group as FieldGroup] ?? group;
   // ⚠️ The paper's OWN catalogue. A hotel money receipt offers no tax field and
   // no table column at all, and that absence is what stops a receipt turning
   // into a VAT invoice -- see HOTEL_RECEIPT_FIELDS. An order's list holds no
@@ -226,7 +233,7 @@ export const FieldPicker: React.FC<{
     >
       <option value="">{label}…</option>
       {Object.entries(groups).map(([group, fields]) => (
-        <optgroup key={group} label={FIELD_GROUP_NAMES[group as FieldGroup] ?? group}>
+        <optgroup key={group} label={groupName(group)}>
           {fields.map((field) => (
             <option key={field.key} value={field.key}>
               {field.name}
@@ -282,7 +289,7 @@ export const useRowDrag = () => {
       ? 'border-primary bg-gray-100 opacity-60 dark:bg-meta-4'
       : drag?.over === id && drag?.id
         ? 'border-primary bg-gray-100 dark:bg-meta-4'
-        : 'border-stroke dark:border-strokedark');
+        : 'border-[rgb(var(--c-border))]');
 
   return { handlers, rowClass, dragging: Boolean(drag) };
 };
@@ -1043,6 +1050,31 @@ export const TableBandEditor: React.FC<{
                   label="In brackets"
                 />
               ) : null}
+            </div>
+
+            {/* A heading shared by neighbouring columns, and a heading turned
+                on its side for a narrow figure column. */}
+            <div className="flex w-full items-center gap-2 pl-6">
+              <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
+                Group heading
+              </span>
+              <Input
+                value={column.group ?? ''}
+                draggable={false}
+                placeholder="e.g. Deduction"
+                onChange={(event) => update(index, { group: event.target.value || undefined })}
+                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-xs outline-none dark:bg-boxdark"
+              />
+              <CheckRow
+                checked={column.vertical === true}
+                onChange={(vertical) => update(index, { vertical: vertical || undefined })}
+                label="Vertical heading"
+              />
+              <CheckRow
+                checked={column.verticalText === true}
+                onChange={(verticalText) => update(index, { verticalText: verticalText || undefined })}
+                label="Vertical text"
+              />
             </div>
 
             {/* HOW a composed column writes its cell. Blank reads as this

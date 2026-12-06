@@ -18,6 +18,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import { useReactToPrint } from "react-to-print";
 import dayjs from "dayjs";
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
 import DateWisePrint from "./DateWisePrint";
@@ -206,6 +207,7 @@ const DateWiseData = (user: any) => {
       header: "Vr Date",
       headerClass: "text-center",
       cellClass: "text-center",
+      render: (row: any) => formatAppDate(row.vr_date) || row.vr_date,
     },
     {
       key: "debit",
@@ -364,7 +366,7 @@ const DateWiseData = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={dateWiseTotal.isLoading}
@@ -423,8 +425,8 @@ const DateWiseData = (user: any) => {
         <DateWisePrint
           ref={printRef}
           rows={tableData}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
           title="Datewise Total"

@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -385,7 +386,7 @@ const UserList = () => {
                   className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
                 >
                   {expandingCompanyId === companyId ? (
-                    <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-500/30 border-t-blue-500" />
+                    <LogoLoader size={14} />
                   ) : isOpen ? (
                     <FiMinus className="cursor-pointer w-4 h-4" />
                   ) : (
@@ -465,7 +466,7 @@ const UserList = () => {
             <Button
               type="button"
               onClick={() => handleEditUser(row.user_id)}
-              className="text-blue-500 ml-2"
+              className="text-blue-500"
               title="Edit user"
             >
               <FiEdit2 className="cursor-pointer w-5 h-5" />
@@ -499,8 +500,8 @@ const UserList = () => {
             : 'User List'
         }
       />
-      <div className="flex justify-between mb-1">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2 mb-1">
+        <div className="flex flex-wrap gap-2">
           <SelectOption onChange={handleSelectChange} />
           <div className='flex'>
             <SearchInput
@@ -540,7 +541,7 @@ const UserList = () => {
             onClick={handleAddUser}
             buttonLoading={false}
             label={userLimitReached ? `User Limit Full (${currentUsers}/${maxUsers})` : "Add User"}
-            className="whitespace-nowrap ml-2"
+            className="whitespace-nowrap"
             icon={<FiPlus />}
           />
         )}

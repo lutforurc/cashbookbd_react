@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiSave, FiUpload } from 'react-icons/fi';
@@ -384,7 +385,7 @@ const AdminInAppMessageForm: React.FC = () => {
                   set('text_color', '');
                   set('button_color', '');
                 }}
-                className="w-full rounded border border-[rgb(var(--c-border))] text-sm"
+                className={buttonClass('outline', 'w-full text-sm')}
               >
                 Use app theme colours
               </Button>
@@ -498,14 +499,14 @@ const AdminInAppMessageForm: React.FC = () => {
               buttonLoading={saving}
               label={isEdit ? 'Update' : 'Save'}
               className="mr-0 whitespace-nowrap text-center"
-              icon={<FiSave className="ml-2 mr-2 text-lg" />}
+              icon={<FiSave className="mr-2 text-lg" />}
             />
             <ButtonLoading
               onClick={() => navigate(routes.admin_in_app_messages)}
               buttonLoading={false}
               label="Back"
               className="mr-0 whitespace-nowrap text-center"
-              icon={<FiArrowLeft className="ml-2 mr-2 text-lg" />}
+              icon={<FiArrowLeft className="mr-2 text-lg" />}
             />
           </div>
         </div>

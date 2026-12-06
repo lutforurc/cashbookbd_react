@@ -1,14 +1,19 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FIELD_HEIGHT, FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { FiEdit2, FiHome, FiPlus, FiSave, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
 import InputOnly from '../../../utils/fields/InputOnly';
+import RemarkAutocomplete from '../../../utils/fields/RemarkAutocomplete';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import OrderDropdown from '../../../utils/utils-functions/OrderDropdown';
+import CategoryDropdown from '../../../utils/utils-functions/CategoryDropdown';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import httpService from '../../../services/httpService';
@@ -17,8 +22,10 @@ import {
   API_PROJECT_EXPENSE_BUILDINGS_DDL_URL,
   API_PROJECT_EXPENSE_EDIT_URL,
   API_PROJECT_EXPENSE_PROJECTS_DDL_URL,
+  API_PROJECT_EXPENSE_REMARKS_SUGGESTIONS_URL,
   API_PROJECT_EXPENSE_STORE_URL,
   API_PROJECT_EXPENSE_UPDATE_URL,
+  API_COAL3_ID_BY_L4_URL,
 } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
 
@@ -89,8 +96,25 @@ const focusField = (id: string) => {
  * reports spread those across the buildings rather than pretending they were
  * one building's.
  */
-const ProjectExpense = () => {
+/**
+ * `bank`: the Bank Expense tab -- the same form, paid out of a bank picked at
+ * the top, saved as a Bank Payment. The Cash Expense tab has no bank box.
+ */
+const ProjectExpense = ({ bank = false }: { bank?: boolean }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation('common');
+  // Bank accounts (level-3 id 2), the list Bank Payment offers. Empty = cash.
+  const [banks, setBanks] = useState<{ id: number; name: string }[]>([]);
+  useEffect(() => {
+    httpService
+      .get(`${API_COAL3_ID_BY_L4_URL}2`)
+      .then((res) => {
+        // The list itself, as the coal3 slice stores it for Bank Payment.
+        const list = res?.data?.data?.data;
+        setBanks(Array.isArray(list) ? list : []);
+      })
+      .catch(() => setBanks([]));
+  }, []);
   const [searchParams] = useSearchParams();
 
   const [projects, setProjects] = useState<Option[]>([]);
@@ -112,6 +136,7 @@ const ProjectExpense = () => {
     id: null,
     name: '',
   });
+  const isBank = Boolean(paidFrom.id) && banks.some((b) => Number(b.id) === Number(paidFrom.id));
   // Which line of the table is currently open in the form, if any. Distinct
   // from `editing` above, which is about the whole voucher.
   const [editingRowKey, setEditingRowKey] = useState<string | null>(null);
@@ -220,6 +245,14 @@ const ProjectExpense = () => {
     return payloadOf(response) || [];
   };
 
+  const fetchRemarkSuggestions = useCallback(async (query: string): Promise<string[]> => {
+    const response = await httpService.get(API_PROJECT_EXPENSE_REMARKS_SUGGESTIONS_URL, {
+      params: { q: query },
+    });
+
+    return payloadOf(response) || [];
+  }, []);
+
   const handleProjectChange = (value: string) => {
     const id = value ? Number(value) : '';
     const project = projects.find((p) => Number(p.value) === Number(value));
@@ -253,10 +286,8 @@ const ProjectExpense = () => {
       account: selected ? Number(selected.value) : '',
       accountName: selected?.label || '',
       isExpense,
-      projectId: isExpense ? prev.projectId : '',
-      projectName: isExpense ? prev.projectName : '',
-      buildingId: isExpense ? prev.buildingId : '',
-      buildingName: isExpense ? prev.buildingName : '',
+      // Project and building stay picked even for a non-expense line, so the
+      // next expense line still has them; handleAdd drops them from the row.
     }));
 
     if (selected) {
@@ -283,18 +314,23 @@ const ProjectExpense = () => {
       return;
     }
 
+    // A non-expense line is never project-tracked, whatever the form still shows.
+    const line = form.isExpense
+      ? form
+      : { ...form, projectId: '' as const, projectName: '', buildingId: '' as const, buildingName: '' };
+
     if (editingRowKey) {
       // Put it back where it was rather than on the end. A voucher is read in
       // the order it was entered, and a corrected line jumping to the bottom
       // makes the reader hunt for what changed.
       setRows((prev) =>
-        prev.map((row) => (row.key === editingRowKey ? { ...form, key: row.key } : row)),
+        prev.map((row) => (row.key === editingRowKey ? { ...line, key: row.key } : row)),
       );
       setEditingRowKey(null);
     } else {
       setRows((prev) => [
         ...prev,
-        { ...form, key: `${Date.now()}-${prev.length}`, projectId: form.projectId },
+        { ...line, key: `${Date.now()}-${prev.length}` },
       ]);
     }
 
@@ -360,8 +396,17 @@ const ProjectExpense = () => {
     setEditingRowKey(null);
     setNote('');
     setSelectedOrder(null);
-    setPaidFrom({ id: null, name: '' });
-    setForm(emptyRow());
+    // The bank tab keeps its bank for the next voucher, as it keeps the site.
+    if (!bank) setPaidFrom({ id: null, name: '' });
+    // Project and building outlive the voucher, as they outlive each line: the
+    // next voucher is nearly always for the same site.
+    setForm((prev) => ({
+      ...emptyRow(),
+      projectId: prev.projectId,
+      projectName: prev.projectName,
+      buildingId: prev.buildingId,
+      buildingName: prev.buildingName,
+    }));
   };
 
   const payload = () => ({
@@ -379,6 +424,10 @@ const ProjectExpense = () => {
   });
 
   const handleSave = async () => {
+    if (bank && !isBank) {
+      toast.error(t('projectExpense.pickBank'));
+      return;
+    }
     if (rows.length === 0) {
       toast.error('Add at least one line before saving.');
       return;
@@ -491,14 +540,14 @@ const ProjectExpense = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Cash Payment" screen="cash-payment.project-expense" />
+        <HelmetTitle title={bank ? 'Bank Payment' : 'Cash Payment'} screen="cash-payment.project-expense" />
       </div>
 
 
 
       {/* Worth saying out loud, because the form has no field for it and the
           voucher would otherwise look like a cash payment on screen. */}
-      {editing && paidFrom.id && paidFrom.id !== CASH_COA4_ID ? (
+      {!bank && editing && paidFrom.id && paidFrom.id !== CASH_COA4_ID ? (
         <p className="mb-3 text-center text-sm text-amber-600 dark:text-amber-400">
           Paid from {paidFrom.name} — not cash. Saving keeps it that way.
         </p>
@@ -534,10 +583,24 @@ const ProjectExpense = () => {
                   buttonLoading={searching}
                   label=" "
                   className={`-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20`}
-                  icon={<FiSearch className="ml-2 text-lg" />}
+                  icon={<FiSearch className="text-lg" />}
                 />
               </div>
             </div>
+
+            {bank && (<div>
+              <label htmlFor="paid_from">{t('projectExpense.paidFrom')}</label>
+              {/* The same dropdown and list Bank Payment shows. */}
+              <CategoryDropdown
+                ariaLabel={t('projectExpense.paidFrom')}
+                className="w-full font-medium text-sm"
+                categoryDdl={[{ id: '', name: t('projectExpense.pickBank') }, ...banks]}
+                value={paidFrom.id && paidFrom.id !== CASH_COA4_ID ? String(paidFrom.id) : null}
+                onChange={(option: any) =>
+                  setPaidFrom({ id: Number(option?.value) || null, name: option?.label || '' })
+                }
+              />
+            </div>)}
 
             <div>
               <label htmlFor="purchaseOrderNumber">Select Order (Optional)</label>
@@ -580,7 +643,9 @@ const ProjectExpense = () => {
                 name="project_id"
                 className={SELECT_CLASS}
                 value={form.projectId}
-                disabled={!form.isExpense}
+                // Open while no account is picked, so the site carried over from
+                // the last voucher can be changed before the next line.
+                disabled={Boolean(form.account) && !form.isExpense}
                 onChange={(e) => handleProjectChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -605,7 +670,7 @@ const ProjectExpense = () => {
                 name="building_id"
                 className={SELECT_CLASS}
                 value={form.buildingId}
-                disabled={!form.isExpense || !form.projectId}
+                disabled={(Boolean(form.account) && !form.isExpense) || !form.projectId}
                 onChange={(e) => handleBuildingChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -623,21 +688,16 @@ const ProjectExpense = () => {
               </Select>
             </div>
 
-            <InputElement
+            <RemarkAutocomplete
               id="remarks"
               name="remarks"
               label="Enter Remarks"
               placeholder="Enter Remarks"
               className={FIELD_HEIGHT}
-              autoComplete="off"
               value={form.remarks}
-              onChange={(e) => setForm((prev) => ({ ...prev, remarks: e.target.value }))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  focusField('amount');
-                }
-              }}
+              onChange={(value) => setForm((prev) => ({ ...prev, remarks: value }))}
+              onEnter={() => focusField('amount')}
+              fetchSuggestions={fetchRemarkSuggestions}
             />
 
             <InputElement
@@ -678,9 +738,9 @@ const ProjectExpense = () => {
                 className="mr-0 whitespace-nowrap text-center"
                 icon={
                   editingRowKey ? (
-                    <FiEdit2 className="ml-2 mr-2 h-6 text-lg text-white" />
+                    <FiEdit2 className="mr-2 h-6 text-lg text-white" />
                   ) : (
-                    <FiPlus className="ml-2 mr-2 h-6 text-lg text-white" />
+                    <FiPlus className="mr-2 h-6 text-lg text-white" />
                   )
                 }
               />
@@ -689,7 +749,7 @@ const ProjectExpense = () => {
                   onClick={handleCancelRowEdit}
                   label="Cancel"
                   className="mr-0 whitespace-nowrap text-center"
-                  icon={<FiX className="ml-2 mr-2 h-6 text-lg" />}
+                  icon={<FiX className="mr-2 h-6 text-lg" />}
                 />
               ) : (
                 <ButtonLoading
@@ -698,14 +758,14 @@ const ProjectExpense = () => {
                   buttonLoading={saving}
                   label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
                   className="mr-0 whitespace-nowrap text-center"
-                  icon={<FiSave className="ml-2 mr-2 h-6 text-lg" />}
+                  icon={<FiSave className="mr-2 h-6 text-lg" />}
                 />
               )}
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 label="Home"
                 className="mr-0 whitespace-nowrap p-2 text-center"
-                icon={<FiHome className="ml-2 mr-2 text-lg h-6" />}
+                icon={<FiHome className="mr-2 text-lg h-6" />}
               />
             </div>
           </div>
@@ -732,10 +792,10 @@ const ProjectExpense = () => {
                   // The line being corrected stays in place and is marked, so
                   // the voucher on screen is still the whole voucher.
                   className={
-                    'border-b dark:border-gray-700 ' +
+                    `border-b ${TABLE_LINE} ` +
                     (editingRowKey === row.key
                       ? 'bg-blue-50 dark:bg-blue-950'
-                      : 'bg-white dark:bg-gray-800')
+                      : TABLE_BODY)
                   }
                 >
                   <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -762,7 +822,7 @@ const ProjectExpense = () => {
                         aria-label="Edit line"
                         title="Edit this line"
                         onClick={() => handleEditRow(row.key)}
-                        className="text-blue-600 hover:text-blue-700"
+                        className={iconButtonQuiet('edit')}
                       >
                         <FiEdit2 />
                       </Button>
@@ -771,7 +831,7 @@ const ProjectExpense = () => {
                         aria-label="Remove line"
                         title="Remove this line"
                         onClick={() => handleRemove(row.key)}
-                        className="text-red-600 hover:text-red-700"
+                        className={iconButtonQuiet('danger')}
                       >
                         <FiTrash2 />
                       </Button>
@@ -781,7 +841,7 @@ const ProjectExpense = () => {
               ))}
             </tbody>
             <tfoot>
-              <tr className="bg-gray-200 font-semibold text-gray-900 dark:bg-gray-700 dark:text-[rgb(var(--c-text))]">
+              <tr className={TABLE_FOOT}>
                 <td className="px-2 py-2" colSpan={3}>
                   Payment Total
                 </td>

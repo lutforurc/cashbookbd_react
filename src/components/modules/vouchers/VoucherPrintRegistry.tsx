@@ -1,5 +1,6 @@
 ﻿import React, {
   useRef,
+  useState,
   useImperativeHandle,
   forwardRef,
 } from 'react';
@@ -8,12 +9,45 @@ import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-hot-toast';
 
 import { electronicsSalesPrint } from '../invoices/sales/electronicsSalesSlice';
+import httpService from '../../services/httpService';
+import {
+  API_PRODUCT_IN_DETAILS_URL,
+  API_PRODUCT_OUT_DETAILS_URL,
+  API_PRODUCTION_VOUCHER_TYPES_URL,
+} from '../../services/apiRoutes';
+
+/**
+ * Which production voucher a number prefix is, if it is one.
+ *
+ * ⚠️ FOR THE TYPES WHOSE NUMBER IS NOT FIXED. The production vouchers are
+ * created by name, and each database gives them its own next free id -- 27 and
+ * 28 on one, something else on the next -- so they cannot be cases in the
+ * switch below. The two ids are read once and kept for the session.
+ */
+let productionTypeIds: Record<string, string> | null = null;
+
+const productionVoucherKind = async (prefix: string): Promise<string | undefined> => {
+  if (!productionTypeIds) {
+    const res = await httpService.get(API_PRODUCTION_VOUCHER_TYPES_URL);
+    const ids = res?.data?.data?.data ?? res?.data?.data ?? {};
+    productionTypeIds = Object.fromEntries(
+      Object.entries(ids)
+        .filter(([, id]) => id != null)
+        .map(([kind, id]) => [String(id), kind]),
+    );
+  }
+  return productionTypeIds[prefix];
+};
 
 import ElectronicsSalesInvoicePrint from '../invoices/sales/ElectronicsSalesInvoicePrint';
 import PurchaseInvoicePrint from './print_items/PurchaseInvoicePrint';
 import CashPaymentPrint from './print_items/CashPaymentPrint';
 import CashReceivedPrint from './print_items/CashReceivedPrint';
 import ReturnPrint from './print_items/ReturnPrint';
+import JournalVoucherPrint from './print_items/JournalVoucherPrint';
+import ItemPurchasePrint from './print_items/ItemPurchasePrint';
+import ProductInSlipPrint from '../product-in/ProductInSlipPrint';
+import ProductOutSlipPrint from '../product-out/ProductOutSlipPrint';
 
 type Props = {
   rowsPerPage: number;
@@ -102,6 +136,14 @@ export const VoucherPrintRegistry = forwardRef(
     const purchaseRef = useRef<HTMLDivElement | null>(null);
     const salesReturnRef = useRef<HTMLDivElement | null>(null);
     const purchaseReturnRef = useRef<HTMLDivElement | null>(null);
+    const journalRef = useRef<HTMLDivElement | null>(null);
+    const itemPurchaseRef = useRef<HTMLDivElement | null>(null);
+
+    // The store's latest voucher, for a choice that can only be made once the
+    // fetch has landed -- see the purchase case below. The closure's
+    // `voucherData` is the render before the click.
+    const voucherDataRef = useRef<any>(null);
+    voucherDataRef.current = voucherData;
 
     /* 👉 WHICH PRINT COMPONENT WAS ASKED FOR (KEY FIX)
      *
@@ -121,6 +163,51 @@ export const VoucherPrintRegistry = forwardRef(
      * because only one of them is ever being printed -- the switch says which.
      */
     const activeRef = useRef<React.RefObject<HTMLDivElement | null> | null>(null);
+
+    /* ================= THE TWO STOCK SLIPS ================= */
+    /**
+     * ⚠️ THESE TWO DO NOT GO THROUGH `electronicsSalesPrint` LIKE THE OTHERS.
+     * That call answers with a sale's or a purchase's shape, and everything it
+     * loads -- salesMaster, purchaseMaster, both returns -- is null on a
+     * write-off or a receipt. The two slips have their own detail endpoints, so
+     * they fetch their own paper and hold it here.
+     *
+     * ⚠️ AND THEY ARE ASKED FOR `?by=trx`. A ledger row carries the VOUCHER id
+     * (`main_trx_master.id`) and nothing else -- it is a ledger of vouchers, not
+     * of slips -- so the endpoints are told to answer by that instead of by the
+     * slip's own id, which is what every other caller passes.
+     */
+    const inSlipRef = useRef<HTMLDivElement | null>(null);
+    const outSlipRef = useRef<HTMLDivElement | null>(null);
+    const [stockSlip, setStockSlip] = useState<{ kind: 'in' | 'out'; data: any } | null>(null);
+
+    const printStockSlip = async (kind: 'in' | 'out', mtmId: any) => {
+      if (!isValidMtmId(mtmId)) {
+        toast.error('Invalid voucher data');
+        return;
+      }
+
+      const url = kind === 'in' ? API_PRODUCT_IN_DETAILS_URL : API_PRODUCT_OUT_DETAILS_URL;
+
+      try {
+        const res = await httpService.get(`${url}/${Number(mtmId)}`, { params: { by: 'trx' } });
+        const payload = res?.data?.data?.data ?? res?.data?.data ?? null;
+
+        if (!payload?.master) {
+          toast.error('Voucher not found');
+          return;
+        }
+
+        setStockSlip({ kind, data: payload });
+        // The ref is read when the print runs, not now -- see the note on
+        // activeRef. The slip stands an empty div on the page until its payload
+        // renders, so the node found here is not the node that will be printed.
+        activeRef.current = kind === 'in' ? inSlipRef : outSlipRef;
+        setTimeout(printActive, 300);
+      } catch (error: any) {
+        toast.error(error?.response?.data?.message || 'Failed to load the voucher');
+      }
+    };
 
     /* ================= PRINT HANDLER ================= */
     /**
@@ -144,6 +231,19 @@ export const VoucherPrintRegistry = forwardRef(
           return;
         }
 
+        /**
+         * ⚠️ A MATERIAL ISSUE IS NOT A PURCHASE, THOUGH THEY SHARE "4-".
+         * A material issue's own number is MI-... — the ledger shows that, not
+         * the shared voucher number — because the switch below would otherwise
+         * read the "4-" prefix and pull up a purchase invoice that is not this
+         * document. Its challan prints from the Material Issue screen. Same
+         * shape as the production-batch answer further down.
+         */
+        if (/^MI-/i.test(String(row.vr_no))) {
+          toast(`${row.vr_no} is a material issue. Open Inventory → Material Issue to print its challan.`);
+          return;
+        }
+
         const printPayload = buildPrintPayload(mtmId, row);
 
         if (!printPayload.mt && !printPayload.voucher_no) {
@@ -164,7 +264,11 @@ export const VoucherPrintRegistry = forwardRef(
          * only thing that ever differed between them was the ref, and six
          * copies of a 300ms delay is six places to forget to change it.
          */
-        const printAs = (target: React.RefObject<HTMLDivElement | null>) => {
+        const printAs = (
+          target: React.RefObject<HTMLDivElement | null>,
+          // A paper that depends on what came back rather than on the number.
+          pick?: (data: any) => React.RefObject<HTMLDivElement | null>,
+        ) => {
           activeRef.current = target;
 
           dispatch(
@@ -174,13 +278,23 @@ export const VoucherPrintRegistry = forwardRef(
               } else {
                 // The delay is the store write landing; the paper is drawn
                 // from what the reducer put there a tick from now.
-                setTimeout(printActive, 300);
+                setTimeout(() => {
+                  if (pick) activeRef.current = pick(voucherDataRef.current);
+                  printActive();
+                }, 300);
               }
             })
           );
         };
 
         switch (voucherType) {
+          /* ================= ISSUE CHALLAN (MATERIAL ISSUE) ================= */
+          // New challans are numbered 7- (acc_vr_type 7, Issue Challan). Same
+          // answer as the MI- number above: the challan prints from its screen.
+          case '7':
+            toast(`${row.vr_no} is a material issue. Open Inventory → Material Issue to print its challan.`);
+            break;
+
           /* ================= CASH RECEIVED ================= */
           case '1':
             printAs(cashReceivedRef);
@@ -213,10 +327,21 @@ export const VoucherPrintRegistry = forwardRef(
             break;
 
           /* ================= PURCHASE ================= */
-          /** 4 is a cash purchase, 9 a credit one -- one paper, as above. */
+          /**
+           * 4 is a cash purchase, 9 a credit one -- one paper, as above.
+           *
+           * ⚠️ UNLESS THE HOTEL'S ACCOUNTS TRANSACTION SCREEN WROTE IT. That
+           * screen numbers in the same two series but keeps no purchase master,
+           * so the Purchase Invoice came out empty; the server sends its lines
+           * as `item_purchase_lines`, and their presence picks the other paper.
+           */
           case '4':
           case '9':
-            printAs(purchaseRef);
+            printAs(purchaseRef, (data) =>
+              Array.isArray(data?.item_purchase_lines) && data.item_purchase_lines.length
+                ? itemPurchaseRef
+                : purchaseRef,
+            );
             break;
 
           /* ================= THE TWO RETURNS ================= */
@@ -241,8 +366,71 @@ export const VoucherPrintRegistry = forwardRef(
             printAs(purchaseReturnRef);
             break;
 
+          /* ================= THE JOURNAL ================= */
+          /**
+           * ⚠️ THE ONE TYPE WITH NO PAPER ANYWHERE ELSE IN THE APP. Every other
+           * case above draws a layout some screen had already built; a journal
+           * voucher had none, so a `5-` number in the Daily Account Book -- where
+           * three whole sections are journals -- was clickable and answered
+           * "Unknown voucher type: 5".
+           *
+           * It travels the ordinary fetch, because `salesPrintData()` loads a
+           * voucher's accounting legs on every call whatever its type. See the
+           * note on JournalVoucherPrint: the LAYOUT is new and is expected to be
+           * adjusted once the owner has seen a sheet.
+           */
+          case '5':
+            printAs(journalRef);
+            break;
+
+          /* ================= THE TWO STOCK DOCUMENTS ================= */
+          /**
+           * 25 is a receipt, 26 a write-off. Each has a paper of its own -- a
+           * Stock In Slip and a Damage / Loss Slip -- and neither is an invoice,
+           * so neither travels the sales call above. See printStockSlip().
+           *
+           * ⚠️ THIS SWITCH SIMPLY DID NOT KNOW THESE TWO NUMBERS. 26 was added
+           * when Product Out shipped and 25 when Product In did, and neither
+           * came back here -- so the Product In Out ledger listed a write-off,
+           * the number was clickable, and the click answered "Unknown voucher
+           * type: 26". Exactly the mistake the sales case above records for 10,
+           * made again by a feature that read the number somewhere new.
+           */
+          case '25':
+            printStockSlip('in', getPrintMtmId(row));
+            break;
+
+          case '26':
+            printStockSlip('out', getPrintMtmId(row));
+            break;
+
+          /* ================= BY NAME: THE PRODUCTION VOUCHERS ================= */
+          /**
+           * A Production Sale writes the ordinary sales tables and travels the
+           * ordinary sales print, so it prints on the Sales Invoice paper. A
+           * Production Sales Return writes the ordinary return tables, so it
+           * prints on the Sales Return paper through the same fetch as 13. A
+           * Production batch has no paper; its sheet is Batch Costing.
+           */
           default:
-            toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`);
+            productionVoucherKind(voucherType)
+              .then((kind) => {
+                if (kind === 'production_sales') {
+                  printAs(salesRef);
+                } else if (kind === 'production_sales_return') {
+                  printAs(salesReturnRef);
+                } else if (kind === 'production_purchase') {
+                  // The purchase's own paper: Production Purchase writes the
+                  // ordinary purchase tables, so the server's purchase print
+                  // call fills it.
+                  printAs(purchaseRef);
+                } else if (kind === 'production') {
+                  toast(`${row.vr_no} is a production batch. Open it from Production Register to see its costing.`);
+                } else {
+                  toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`);
+                }
+              })
+              .catch(() => toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`));
         }
       },
     }));
@@ -297,6 +485,17 @@ export const VoucherPrintRegistry = forwardRef(
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}
         />
+
+        {/* JOURNAL */}
+        <JournalVoucherPrint ref={journalRef} data={voucherData} fontSize={fontSize} />
+
+        {/* THE HOTEL ACCOUNTS TRANSACTION BILL */}
+        <ItemPurchasePrint ref={itemPurchaseRef} data={voucherData} fontSize={fontSize} />
+
+        {/* THE TWO STOCK SLIPS -- mounted only while one is being printed, so
+            they fetch nothing and cost nothing the rest of the time. */}
+        {stockSlip?.kind === 'in' && <ProductInSlipPrint ref={inSlipRef} data={stockSlip.data} />}
+        {stockSlip?.kind === 'out' && <ProductOutSlipPrint ref={outSlipRef} data={stockSlip.data} />}
       </div>
     );
   }

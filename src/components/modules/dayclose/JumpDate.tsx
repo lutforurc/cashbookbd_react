@@ -9,6 +9,9 @@ import { addDayInDate } from '../../utils/utils-functions/addDayInDate';
 import { getSettings } from '../settings/settingsSlice';
 import { FaArrowLeft } from "react-icons/fa6"; 
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { toLocalDigits } from '../../../i18n/mapper';
+import dayjs from 'dayjs';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { formatDateBdToUsd } from '../../utils/utils-functions/formatDate'; 
 
@@ -24,6 +27,7 @@ const JumpDate = () => {
     const [currentDate, setCurrentDate] = useState<string>('');
     const [nextDate, setNextDate] = useState<string>('');
     const dispatch = useDispatch();
+    const { t, i18n } = useTranslation('common');
     const [startDate, setStartDate] = useState<Date | null>(null);
       const [saveButtonLoading, setSaveButtonLoading] = useState(false);
     const [formData, setFormData] = useState({
@@ -47,8 +51,10 @@ const JumpDate = () => {
 
     useEffect(() => {
         setFormData({
-            current_date: startDate ? startDate.toISOString().split('T')[0] : '',
-            next_date: startDate ? startDate.toISOString().split('T')[0] : '',
+            // The LOCAL day: toISOString() is UTC and sent a date picked in
+            // Dhaka (UTC+6) as the day before.
+            current_date: startDate ? dayjs(startDate).format('YYYY-MM-DD') : '',
+            next_date: startDate ? dayjs(startDate).format('YYYY-MM-DD') : '',
         });
     }, [startDate]);
 
@@ -64,36 +70,40 @@ const JumpDate = () => {
             setNextDate(settings.data.trx_dt);
             setNextDate(addDayInDate(settings.data.trx_dt, 1));
         }
-        dispatch(getSettings());
     }, [settings.data.trx_dt, dayclose?.data?.trx_date]);
 
-    // Listen for changes in other tabs
+    // The latest date before jumping from it.
     useEffect(() => {
-        const handleStorageChange = (event) => {
-            if (event.key === 'settings_updated') {
-                dispatch(getSettings());
-            }
-        };
-
-        window.addEventListener('storage', handleStorageChange);
-
-        return () => {
-            window.removeEventListener('storage', handleStorageChange);
-        };
+        dispatch(getSettings(undefined) as any);
     }, [dispatch]);
 
+    // Other tabs and PCs: useTrxDateSync in the layout keeps settings current.
 
 
 
+
+    // One place for both outcomes: the button always comes back, a failure says
+    // so (unless the http layer already did), and only a real date change
+    // tells this browser's other tabs (useTrxDateSync reloads them).
     const handleSave = async () => {
         setSaveButtonLoading(true);
-        await dispatch(storeDayClose(formData, function (message) {
-            toast.success(`${message} has been saved.`);
-        }));
-
-        setTimeout(() => {
+        try {
+            const saved: any = await dispatch(storeDayClose(formData) as any);
+            toast.success(t('uiLabel.Transaction date is now {{date}}.', { date: toLocalDigits(saved?.current_date ?? '', i18n.language) }));
+            await dispatch(getSettings(undefined) as any);
+            localStorage.setItem('settings_updated', Date.now().toString());
+        } catch (error: any) {
+            if (!error?.toastReported) {
+                toast.error(
+                    (typeof error === 'string' && error) ||
+                        error?.response?.data?.error?.message ||
+                        error?.response?.data?.message ||
+                        t('uiLabel.Day Close could not be saved.'),
+                );
+            }
+        } finally {
             setSaveButtonLoading(false);
-        }, 1000);
+        }
     }
     const handleStartDate = (e: any) => {
         setStartDate(e);
@@ -102,14 +112,14 @@ const JumpDate = () => {
     const buttonLoading = true;
     return (
         <>
-            <HelmetTitle title="Jump Date" />
+            <HelmetTitle title={t('uiLabel.Jump Date')} />
             <div className="grid grid-cols-1 gap-2 w-2/3 md:w-2/3 lg:w-1/3 justify-center mx-auto mt-5 ">
           
             <div className='w-full mb-1'>
                 <InputDatePicker 
  id="jump_date"
  name="jump_date" 
- label={'Current Date (Transaction Date)'}
+ label={t('uiLabel.Current Date (Transaction Date)')}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
@@ -121,9 +131,9 @@ const JumpDate = () => {
                     <ButtonLoading
                         onClick={handleSave}
                         buttonLoading={saveButtonLoading}
-                        label="Update"
+                        label={t('uiLabel.Update')}
                         className="whitespace-nowrap text-center mr-0"
-                        icon={<FiSave className="text-lg ml-2 mr-2" />}
+                        icon={<FiSave className="text-lg mr-2" />}
                         disabled={saveButtonLoading}
                     />
                    
@@ -131,16 +141,16 @@ const JumpDate = () => {
                      <ButtonLoading
                        onClick={() => navigate('/admin/dayclose')}
                        buttonLoading={false}
-                       label="Back"
+                       label={t('uiLabel.Back')}
                        className="whitespace-nowrap text-center mr-0"
-                       icon={<FaArrowLeft className="text-lg ml-2 mr-2" />}
+                       icon={<FaArrowLeft className="text-lg mr-2" />}
                      />
                      <ButtonLoading
                        onClick={() => navigate('/dashboard')}
                        buttonLoading={false}
-                       label="Home"
+                       label={t('uiLabel.Home')}
                        className="whitespace-nowrap text-center mr-0"
-                       icon={<FiHome className="text-lg ml-2 mr-2" />}
+                       icon={<FiHome className="text-lg mr-2" />}
                      />
                 </div>
             </div>

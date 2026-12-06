@@ -1,3 +1,4 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -215,7 +216,7 @@ const AuditTrail = () => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left`}>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">When</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Who</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">What</th>
@@ -230,7 +231,7 @@ const AuditTrail = () => {
           <tbody>
             {events.length ? (
               events.map((row: any) => (
-                <tr key={row.id} className="border-b border-stroke dark:border-strokedark">
+                <tr key={row.id} className="border-b border-[rgb(var(--c-border))]">
                   <td className="px-3 py-2 text-sm text-black dark:text-white">{when(row.at)}</td>
                   <td className="px-3 py-2 text-sm text-black dark:text-white">
                     {row.user ?? 'unknown'}

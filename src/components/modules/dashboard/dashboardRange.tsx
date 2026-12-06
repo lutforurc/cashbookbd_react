@@ -12,6 +12,9 @@ import { reportUrl } from '../../utils/hooks/useReportQuery';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Select } from '../../utils/fields/FormControls';
 import InputDatePicker from '../../utils/fields/DatePicker';
+import { getCurrentLanguage } from '../../../i18n/currentLanguage';
+import { knownLabel } from '../../../i18n/displayName';
+import { toLocalDigits, toLocalMonth } from '../../../i18n/mapper';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
 
 /**
@@ -296,13 +299,46 @@ export const reportLinks = (branchId: number | string | null | undefined, from: 
  * business type was added, and `fallback` is the last resort: an empty heading
  * reads as a page that failed to load.
  */
-export const businessTypeName = (branch: any, fallback = 'Dashboard') =>
-  branch?.business_type || branch?.name || fallback;
+export const businessTypeName = (branch: any, fallback = 'Dashboard') => {
+  const english = branch?.business_type || branch?.name || fallback;
+  const lang = getCurrentLanguage();
+  if (lang && lang !== 'en') {
+    const local = String(branch?.business_type_local || branch?.name_local || '').trim();
+    if (local) return local;
+    // The trade's own Bangla name, where the app already knows it (a seeded
+    // business type with no local name yet).
+    return knownLabel(String(english), lang);
+  }
+  return english;
+};
+
+/** A branch's own name in the screen's language, English fallback. */
+export const branchDisplayName = (branch: any) => {
+  const english = branch?.name || branch?.branch_name || '';
+  const lang = getCurrentLanguage();
+  if (lang && lang !== 'en') {
+    const local = String(branch?.name_local || '').trim();
+    if (local) return local;
+  }
+  return english;
+};
 
 /** "1 Sep 2026 to 22 Sep 2026 · updated 11:32 AM", for a page's subtitle. */
-export const rangeCaption = (from?: string, to?: string, refreshedAt?: Date | null) =>
-  (from && to ? `${dayjs(from).format('D MMM YYYY')} to ${dayjs(to).format('D MMM YYYY')}` : '') +
-  (refreshedAt ? ` · updated ${dayjs(refreshedAt).format('hh:mm A')}` : '');
+export const rangeCaption = (from?: string, to?: string, refreshedAt?: Date | null) => {
+  const lang = getCurrentLanguage();
+  const local = Boolean(lang) && lang !== 'en';
+  const joinWord = local ? 'থেকে' : 'to';
+  const updatedWord = local ? 'হালনাগাদ' : 'updated';
+  const when = (value: string | Date) => {
+    const at = dayjs(value);
+    return local ? toLocalDigits(`${at.date()} ${toLocalMonth(at.toDate(), lang)}`, lang) : at.format('D MMM YYYY');
+  };
+
+  return (
+    (from && to ? `${when(from)} ${joinWord} ${when(to)}` : '') +
+    (refreshedAt ? ` · ${updatedWord} ${dayjs(refreshedAt).format('hh:mm A')}` : '')
+  );
+};
 
 /**
  * The controls: the preset, the two boxes when Custom, the refresh button.
@@ -368,7 +404,8 @@ export const DashboardRangeBar: React.FC<{
       type="button"
       title="Refresh now"
       onClick={onRefresh}
-      className="rounded border border-[rgb(var(--c-border))] p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-gray-700"
+      variant="outline"
+      className="rounded p-2"
     >
       <FaSyncAlt className={`text-[11px] ${busy ? 'animate-spin' : ''}`} />
     </Button>

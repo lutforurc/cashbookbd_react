@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -15,7 +16,7 @@ import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { userCurrentBranch } from '../../branch/branchSlice';
-import { money, useDebounced } from '../setupHelpers';
+import { money, useDebounced, localDate } from '../setupHelpers';
 // The string form. formatDate returns JSX, which is right inside markup but
 // wrong anywhere a string is wanted -- and every use here is inside a cell that
 // also holds other text.
@@ -26,6 +27,7 @@ import {
   collectionRead,
   performanceRead,
   registerRead,
+  vatSummaryRead,
 } from './reportSlice';
 import RegisterPrint from './RegisterPrint';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -98,11 +100,9 @@ const monthStart = () => {
   return asText(new Date(now.getFullYear(), now.getMonth(), 1));
 };
 
-const TAB = 'rounded-t border-b-2 px-4 py-2 text-sm font-medium transition';
-
 /** One figure with its name under it — the row of counts at the top. */
 const Count = ({ label, value, tone }: { label: string; value: number; tone?: string }) => (
-  <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+  <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
     <div className={`text-lg font-semibold ${tone ?? 'text-black dark:text-white'}`}>{value}</div>
     <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
   </div>
@@ -134,7 +134,7 @@ const Figure = ({
     className={`rounded border px-3 py-2 ${
       lead
         ? 'border-primary bg-primary/5 dark:border-secondary dark:bg-secondary/10'
-        : 'border-stroke dark:border-strokedark'
+        : 'border-[rgb(var(--c-border))]'
     }`}
   >
     <div
@@ -167,7 +167,9 @@ const HotelReports = () => {
   const collection = useSelector((state: any) => state.hotelReport.collection);
   const performance = useSelector((state: any) => state.hotelReport.performance);
   const amenity = useSelector((state: any) => state.hotelReport.amenity);
-  const reportError = useSelector((state: any) => state.hotelReport.error);
+  const vatSummary = useSelector((state: any) => state.hotelReport.vatSummary);
+  // Each report's own refusal -- see `errors` in reportSlice.
+  const reportErrors = useSelector((state: any) => state.hotelReport.errors ?? {});
   const loading = useSelector((state: any) => state.hotelReport.loading);
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings?.data);
@@ -183,7 +185,7 @@ const HotelReports = () => {
    */
   const isLodging = currentBranch?.is_lodging === true;
 
-  const [tab, setTab] = useState<'register' | 'collection' | 'performance' | 'amenity'>(
+  const [tab, setTab] = useState<'register' | 'collection' | 'performance' | 'amenity' | 'vat'>(
     'register',
   );
   const [branchId, setBranchId] = useState<string>('');
@@ -269,6 +271,20 @@ const HotelReports = () => {
   useEffect(() => {
     if (tab === 'amenity') loadAmenity();
   }, [tab, loadAmenity]);
+
+  /**
+   * The VAT return's own question — same pair of dates as performance and
+   * amenity, because all three ask about a stretch of days rather than one
+   * night, and both ends are included.
+   */
+  const loadVatSummary = useCallback(() => {
+    if (!branchId) return;
+    dispatch(vatSummaryRead({ from: runFrom, to: runTo, branch_id: branchId }));
+  }, [dispatch, runFrom, runTo, branchId]);
+
+  useEffect(() => {
+    if (tab === 'vat') loadVatSummary();
+  }, [tab, loadVatSummary]);
 
   /**
    * A tab that stops being allowed cannot stay open.
@@ -517,6 +533,31 @@ const HotelReports = () => {
   );
 
   /**
+   * The VAT return, one row per rate recorded on the bills of the period.
+   *
+   * The rate is shown exactly as it was frozen onto the line (7.5% stays
+   * 7.5%), and the grand total is what the person paying VAT has to account
+   * for — so it is also drawn in the table's own footer, not only on a tile.
+   */
+  const vatColumns = useMemo(
+    () => [
+      {
+        key: 'rate',
+        header: 'VAT Rate',
+        render: (row: any) => `${Number(row.rate)}%`,
+      },
+      {
+        key: 'vat',
+        header: 'VAT Collected',
+        headerClass: 'text-right',
+        cellClass: 'text-right tabular-nums',
+        render: (row: any) => money(row.vat),
+      },
+    ],
+    [],
+  );
+
+  /**
    * Expected against issued, one row per product.
    *
    * ⚠️ Sorted by the SIZE of the gap, server-side, so the line worth looking at
@@ -525,7 +566,7 @@ const HotelReports = () => {
    */
   const varianceColumns = useMemo(
     () => [
-      { key: 'product_name', header: 'Product' },
+      { key: 'item_name', header: 'Item' },
       {
         key: 'basis',
         header: 'Counted',
@@ -621,28 +662,37 @@ const HotelReports = () => {
     <div>
       <HelmetTitle title="Hotel Reports" />
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         <button
           type="button"
           onClick={() => setTab('register')}
-          className={`${TAB} ${
-            tab === 'register'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'register')}
         >
-          Guest register
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Guest register</span>
+            <span className="col-start-1 row-start-1 text-center">Guest register</span>
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
-          className={`${TAB} ${
-            tab === 'collection'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'collection')}
         >
-          Collection
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Collection</span>
+            <span className="col-start-1 row-start-1 text-center">Collection</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setTab('vat')}
+          className={tabPill(tab === 'vat')}
+        >
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">VAT by rate</span>
+            <span className="col-start-1 row-start-1 text-center">VAT by rate</span>
+          </span>
         </button>
 
         {/* Only on a property that lets rooms. The server refuses the figures
@@ -651,13 +701,12 @@ const HotelReports = () => {
           <button
             type="button"
             onClick={() => setTab('performance')}
-            className={`${TAB} ${
-              tab === 'performance'
-                ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-transparent text-gray-500 dark:text-gray-400'
-            }`}
+            className={tabPill(tab === 'performance')}
           >
-            Performance
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Performance</span>
+              <span className="col-start-1 row-start-1 text-center">Performance</span>
+            </span>
           </button>
         ) : null}
 
@@ -667,13 +716,12 @@ const HotelReports = () => {
         <button
           type="button"
           onClick={() => setTab('amenity')}
-          className={`${TAB} ${
-            tab === 'amenity'
-              ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-              : 'border-transparent text-gray-500 dark:text-gray-400'
-          }`}
+          className={tabPill(tab === 'amenity')}
         >
-          Amenity &amp; issues
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Amenity &amp; issues</span>
+            <span className="col-start-1 row-start-1 text-center">Amenity &amp; issues</span>
+          </span>
         </button>
       </div>
 
@@ -691,13 +739,13 @@ const HotelReports = () => {
           />
         </div>
 
-        {tab === 'performance' || tab === 'amenity' ? (
+        {tab === 'performance' || tab === 'amenity' || tab === 'vat' ? (
           <>
             <InputDatePicker
               id="performance_from"
               name="run_from"
               label="From"
-              selectedDate={runFrom ? new Date(runFrom) : null}
+              selectedDate={localDate(runFrom)}
               setSelectedDate={(d: Date | null) => setRunFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setRunFrom(asText(d))}
               className="w-full"
@@ -706,7 +754,7 @@ const HotelReports = () => {
               id="performance_to"
               name="run_to"
               label="To"
-              selectedDate={runTo ? new Date(runTo) : null}
+              selectedDate={localDate(runTo)}
               setSelectedDate={(d: Date | null) => setRunTo(asText(d))}
               setCurrentDate={(d: Date | null) => setRunTo(asText(d))}
               className="w-full"
@@ -718,7 +766,7 @@ const HotelReports = () => {
               id="register_date"
               name="date"
               label="Night of"
-              selectedDate={date ? new Date(date) : null}
+              selectedDate={localDate(date)}
               setSelectedDate={(d: Date | null) => setDate(asText(d))}
               setCurrentDate={(d: Date | null) => setDate(asText(d))}
               className="w-full"
@@ -746,7 +794,7 @@ const HotelReports = () => {
               id="collection_from"
               name="from"
               label="From"
-              selectedDate={from ? new Date(from) : null}
+              selectedDate={localDate(from)}
               setSelectedDate={(d: Date | null) => setFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setFrom(asText(d))}
               className="w-full"
@@ -755,7 +803,7 @@ const HotelReports = () => {
               id="collection_to"
               name="to"
               label="To"
-              selectedDate={to ? new Date(to) : null}
+              selectedDate={localDate(to)}
               setSelectedDate={(d: Date | null) => setTo(asText(d))}
               setCurrentDate={(d: Date | null) => setTo(asText(d))}
               className="w-full"
@@ -772,13 +820,13 @@ const HotelReports = () => {
         )}
       </div>
 
-      {loading && !register && !collection && !performance && !amenity ? <Loader /> : null}
+      {loading && !register && !collection && !performance && !amenity && !vatSummary ? <Loader /> : null}
 
       {tab === 'amenity' ? (
         <>
-          {!amenity && reportError ? (
+          {!amenity && reportErrors.amenity ? (
             <p className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-              {reportError}
+              {reportErrors.amenity}
             </p>
           ) : null}
 
@@ -798,7 +846,7 @@ const HotelReports = () => {
                 <Figure
                   label="Issued this range"
                   value={money(amenity.issues?.value)}
-                  working={`${amenity.issues?.count ?? 0} issue(s), at what the stock left at`}
+                  working={`${amenity.issues?.count ?? 0} issue(s), at the average price paid`}
                 />
                 {/* ⚠️ The lead figure of this half, and §6.7 made it a condition
                     of building the column at all. A per-event food cost read off
@@ -837,16 +885,16 @@ const HotelReports = () => {
                 className="mb-3"
               />
 
-              <p className="mb-6 rounded border border-stroke bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:bg-meta-4/40 dark:text-gray-300">
+              <p className="mb-6 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
                 {/* ⚠️ Every sentence here is something somebody would otherwise
                     read backwards off the table above. */}
                 Expected is <strong>per night</strong>: per-room lines once for each room-night,
                 per-guest lines for every person in the room that night — from the guest register
                 where the desk has filled it in, and from the beds held where it has not. Issued is
-                every material issue of those products from this property in the range, whoever it
+                every Amenity Issue of those items from this property in the range, whoever it
                 went to. Amenities are issued in <strong>batches</strong>, so a month issued on the
                 1st reads over on the 1st and under afterwards — only the range as a whole means
-                anything. A product on no kit is not counted here at all.
+                anything. An item on no kit is not counted here at all.
               </p>
 
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
@@ -868,9 +916,9 @@ const HotelReports = () => {
         <>
           {/* The server's refusal, shown rather than swallowed. It says WHY —
               usually that this property does not let rooms by the night. */}
-          {!performance && reportError ? (
+          {!performance && reportErrors.performance ? (
             <p className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-              {reportError}
+              {reportErrors.performance}
             </p>
           ) : null}
 
@@ -950,7 +998,7 @@ const HotelReports = () => {
                 ) : null}
               </div>
 
-              <p className="mb-4 rounded border border-stroke bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:bg-meta-4/40 dark:text-gray-300">
+              <p className="mb-4 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
                 {/* ⚠️ Every one of these three sentences is a figure somebody
                     would otherwise argue about in a meeting, so they are said
                     on the report rather than left in the code. */}
@@ -985,6 +1033,49 @@ const HotelReports = () => {
             </>
           ) : null}
         </>
+      ) : tab === 'vat' ? (
+        <>
+          {!vatSummary && reportErrors.vatSummary ? (
+            <p className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+              {reportErrors.vatSummary}
+            </p>
+          ) : null}
+
+          {vatSummary ? (
+            <>
+              <div className="mb-3 grid grid-cols-1 gap-2 sm:max-w-xs">
+                <div className="rounded border border-primary px-3 py-2 text-center dark:border-secondary">
+                  <div className="text-lg font-semibold text-primary dark:text-secondary">
+                    {money(vatSummary.totals?.vat)}
+                  </div>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                    VAT collected · {vatSummary.totals?.rates ?? 0} rate
+                    {(vatSummary.totals?.rates ?? 0) === 1 ? '' : 's'}
+                  </div>
+                </div>
+              </div>
+
+              <Table
+                columns={vatColumns}
+                data={vatSummary.rows ?? []}
+                footerRows={[
+                  [
+                    { label: 'Grand Total', className: 'text-right' },
+                    {
+                      label: money(vatSummary.totals?.vat),
+                      className: 'text-right tabular-nums',
+                    },
+                  ],
+                ]}
+                noDataMessage="No VAT was charged in that range."
+              />
+
+              <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                {vatSummary.note}
+              </p>
+            </>
+          ) : null}
+        </>
       ) : tab === 'register' ? (
         <>
           {counts ? (
@@ -1011,10 +1102,18 @@ const HotelReports = () => {
             />
           </div>
 
+          {/* ⚠️ A read that FAILED is not an empty list. Without this the
+              table below says nobody is here, which is an answer. */}
+          {reportErrors.register ? (
+            <p className="mb-2 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+              {reportErrors.register}
+            </p>
+          ) : null}
+
           <Table
             columns={registerColumns}
             data={register?.rows ?? []}
-            noDataMessage="Nobody on this list for that night."
+            noDataMessage={reportErrors.register ? 'Could not read the register.' : 'Nobody on this list for that night.'}
           />
 
           <div className="hidden">
@@ -1032,13 +1131,13 @@ const HotelReports = () => {
           {totals ? (
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:max-w-2xl">
               <Count label="Receipts" value={totals.count} />
-              <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+              <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-black dark:text-white">
                   {money(totals.received)}
                 </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">Taken</div>
               </div>
-              <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+              <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-danger dark:text-red-400">
                   {money(totals.refunded)}
                 </div>
@@ -1079,7 +1178,7 @@ const HotelReports = () => {
                 {/* For the person reconciling the cash book rather than the
                     person counting the drawer — different question, same rows. */}
                 <div className="mb-1 font-semibold text-black dark:text-white">By account</div>
-                {totals.by_account.map((item: any) => (
+                {(totals.by_account ?? []).map((item: any) => (
                   <div key={item.name} className="text-gray-600 dark:text-gray-300">
                     {item.name}: {money(item.amount)}
                   </div>
@@ -1088,10 +1187,18 @@ const HotelReports = () => {
             </div>
           ) : null}
 
+          {/* ⚠️ A read that FAILED is not an empty list. Without this the
+              table below says nobody is here, which is an answer. */}
+          {reportErrors.collection ? (
+            <p className="mb-2 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+              {reportErrors.collection}
+            </p>
+          ) : null}
+
           <Table
             columns={collectionColumns}
             data={collection?.rows ?? []}
-            noDataMessage="No money taken in that range."
+            noDataMessage={reportErrors.collection ? 'Could not read the collection.' : 'No money taken in that range.'}
           />
         </>
       )}

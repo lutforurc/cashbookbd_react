@@ -1,3 +1,5 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -20,7 +22,10 @@ import ROUTES from '../../services/appRoutes';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { trxDateToDate, trxDateToIso } from '../../utils/utils-functions/transactionDate';
 import httpService from '../../services/httpService';
-import { API_CUSTOMER_MOBILE_CHECK_URL } from '../../services/apiRoutes';
+import {
+  API_BRANCH_TRANSFER_AVAILABLE_STOCK_URL,
+  API_CUSTOMER_MOBILE_CHECK_URL,
+} from '../../services/apiRoutes';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 
 type ProductOption = {
@@ -270,6 +275,26 @@ const BranchTransfer = () => {
     setTransferDate(trxDateToDate(trxDt));
     setFormData((prev) => (prev.transferDate === iso ? prev : { ...prev, transferDate: iso }));
   }, [trxDt, transferDateTouched]);
+
+  // The issuing branch's stock of the chosen product, shown inside the
+  // Quantity box. Same figure the save's shortage check reads.
+  const [availableStock, setAvailableStock] = useState<number | null>(null);
+  useEffect(() => {
+    setAvailableStock(null);
+    if (!lineItem.productId || !formData.fromBranch) return undefined;
+    let stale = false;
+    httpService
+      .get(API_BRANCH_TRANSFER_AVAILABLE_STOCK_URL, {
+        params: { branch_id: formData.fromBranch, product_id: lineItem.productId },
+      })
+      .then((response) => {
+        if (!stale) setAvailableStock(Number(response?.data?.data?.available ?? 0));
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [lineItem.productId, formData.fromBranch]);
 
   const handleProductSelect = (option: ProductOption | null) => {
     if (!option) {
@@ -726,6 +751,7 @@ const BranchTransfer = () => {
  value={lineItem.quantity}
  placeholder="0"
  onChange={handleLineItemChange}
+ suffix={availableStock === null ? undefined : thousandSeparator(availableStock)}
               />
             </div>
             <div className="md:col-span-2">
@@ -768,14 +794,14 @@ const BranchTransfer = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-3">
         {isUpdatingLine ? (
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
             label="Update Item"
             className="whitespace-nowrap text-center mr-0 py-2"
-            icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+            icon={<FiEdit2 className="text-lg mr-2" />}
           />
         ) : (
           <ButtonLoading
@@ -783,7 +809,7 @@ const BranchTransfer = () => {
             buttonLoading={false}
             label="Add Item"
             className="whitespace-nowrap text-center mr-0 py-2"
-            icon={<FiPlus className="text-lg ml-2 mr-2" />}
+            icon={<FiPlus className="text-lg mr-2" />}
           />
         )}
         <ButtonLoading
@@ -791,7 +817,7 @@ const BranchTransfer = () => {
           buttonLoading={false}
           label="Clear Item"
           className="whitespace-nowrap text-center mr-0 py-2"
-          icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+          icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={handleSave}
@@ -806,14 +832,14 @@ const BranchTransfer = () => {
                 : 'Save'
           }
           className="whitespace-nowrap text-center mr-0 py-2"
-          icon={<FiSave className="text-lg ml-2 mr-2" />}
+          icon={<FiSave className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
           label="Reset All"
           className="whitespace-nowrap text-center mr-0 py-2"
-          icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+          icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
       </div>
 
@@ -833,7 +859,7 @@ const BranchTransfer = () => {
           </thead>
           <tbody>
             {formData.products.map((row, index) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.productName}</td>
                 <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -854,13 +880,13 @@ const BranchTransfer = () => {
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
                   <Button
                     onClick={() => handleDeleteProduct(row.id)}
-                    className="text-red-500 ml-2 text-center"
+                    className="text-red-500 text-center text-xl"
                   >
                     <FiTrash2 className="cursor-pointer text-center" />
                   </Button>
                   <Button
                     onClick={() => handleEditProduct(row.id)}
-                    className="text-green-500 ml-2 text-center"
+                    className="text-green-500 text-center text-xl ml-4"
                   >
                     <FiEdit2 className="cursor-pointer text-center" />
                   </Button>
@@ -868,7 +894,7 @@ const BranchTransfer = () => {
               </tr>
             ))}
             {formData.products.length === 0 && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={8} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   No product added
                 </td>
@@ -880,7 +906,7 @@ const BranchTransfer = () => {
 
       {duplicateWarning ? (
         <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-          <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+          <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
             <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
               <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
                 Mobile Number Already Exists
@@ -919,7 +945,7 @@ const BranchTransfer = () => {
               <Button
                 type="button"
                 onClick={handleDuplicateCancel}
-                className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -929,7 +955,7 @@ const BranchTransfer = () => {
                 buttonLoading={saveButtonLoading}
                 label="Continue Save"
                 className="whitespace-nowrap px-4 py-2"
-                icon={<FiSave className="text-lg ml-2 mr-2" />}
+                icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}
               />
             </div>
@@ -939,7 +965,7 @@ const BranchTransfer = () => {
 
       {stockWarning ? (
         <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-          <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+          <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
             <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
               <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
               <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
@@ -991,7 +1017,7 @@ const BranchTransfer = () => {
               <Button
                 type="button"
                 onClick={handleStockCancel}
-                className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -1001,7 +1027,7 @@ const BranchTransfer = () => {
                 buttonLoading={saveButtonLoading}
                 label="Continue Save"
                 className="whitespace-nowrap px-4 py-2"
-                icon={<FiSave className="text-lg ml-2 mr-2" />}
+                icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}
               />
             </div>

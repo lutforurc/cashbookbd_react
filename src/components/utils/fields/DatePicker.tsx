@@ -1,7 +1,15 @@
 import React from 'react';
-import ReactDatePicker from 'react-datepicker';
+import ReactDatePicker, { registerLocale } from 'react-datepicker';
+import { bn as banglaLocale } from 'date-fns/locale';
 import 'react-datepicker/dist/react-datepicker.css';
 import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { toLocalDigits } from '../../../i18n/mapper';
+import { datePickerFormat } from '../utils-functions/appDate';
+
+// The calendar's month names and weekday headings come from a date-fns locale,
+// so Bangla is registered once and drawn when the screen is in Bangla.
+registerLocale('bn', banglaLocale);
 
 // react-datepicker 7 ships no `exports` map, and under Vite 8's rolldown its
 // default import can arrive as the module object rather than the component —
@@ -9,6 +17,41 @@ import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 // Unwrap one level when that happens; under Vite 4 this is a no-op.
 const DatePicker: typeof ReactDatePicker =
   ((ReactDatePicker as any).default ?? ReactDatePicker) as typeof ReactDatePicker;
+
+/**
+ * The date field's own input, so a chosen date reads in Bangla digits
+ * ("২৪/১১/২০২৬") while the screen is in a local language.
+ *
+ * The digits are only changed while the field is idle. On focus it shows the
+ * Latin value it parses against dd/MM/yyyy, so typing, backspacing and the
+ * picker's own parsing are untouched; on blur it goes back to Bangla. The date
+ * handed to the caller is still the Date object, never a formatted string.
+ */
+const BanglaDateInput = React.forwardRef<HTMLInputElement, any>((props, ref) => {
+  const { code } = useLanguage();
+  const [focused, setFocused] = React.useState(false);
+
+  const { onFocus, onBlur, value, ...rest } = props;
+  const raw = value == null ? '' : String(value);
+  const display = !focused && code && code !== 'en' ? toLocalDigits(raw, code) : raw;
+
+  return (
+    <input
+      {...rest}
+      ref={ref}
+      value={display}
+      onFocus={(event: React.FocusEvent<HTMLInputElement>) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event: React.FocusEvent<HTMLInputElement>) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
+    />
+  );
+});
+BanglaDateInput.displayName = 'BanglaDateInput';
 
 interface DatePickerProps {
   id?: string; // ID for the date picker component
@@ -21,13 +64,20 @@ interface DatePickerProps {
   label?: string; // Label for the date picker component
   placeholder?: string; // Placeholder text for the date picker input
   month?: boolean; // Show month/year picker instead of date picker
+  /** A year alone (2025, 2026) -- for reports kept by calendar year. */
+  year?: boolean;
   /** Also pick a time — for fields that schedule something, not just date it. */
   showTime?: boolean;
   disabled?: boolean;
+  /** Show the built-in clear (×) so an optional date can be emptied again. */
+  isClearable?: boolean;
+  /** Earliest day the calendar will offer, when a field has a lower bound. */
+  minDate?: Date | null;
 }
 
-const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, showTime = false, disabled = false }) => {
+const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null }) => {
   const datePickerRef = React.useRef<ReactDatePicker>(null);
+  const { code } = useLanguage();
   const safeSelectedDate =
     selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime()) ? selectedDate : null;
 
@@ -77,15 +127,21 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
     }, 0);
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Enter') {
-      const today = new Date();
-      setSelectedDate(today);
-      setCurrentDate(today);
+      // Enter on an EMPTY box is the quick "today". With a date typed in, Enter
+      // keeps that date -- it used to be replaced by today, silently (owner,
+      // 2 Dec 2026). The typed date is already committed by onChange.
+      const typed = String((event.target as HTMLInputElement)?.value ?? '').trim();
+      if (typed === '') {
+        const today = new Date();
+        setSelectedDate(today);
+        setCurrentDate(today);
+      }
       datePickerRef.current?.setOpen(false);
     }
 
-    onKeyDown?.(event);
+    onKeyDown?.(event as React.KeyboardEvent<HTMLInputElement>);
   };
 
   return (
@@ -95,11 +151,12 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         ref={datePickerRef}
         id={id}
         name={name || id}
+        locale={code && code !== 'en' ? 'bn' : undefined}
         selected={safeSelectedDate}
         onChange={handleDateChange} // Update state when a new date is selected
         onFocus={openCalendar}
         onInputClick={openCalendar}
-        dateFormat={month ? 'MMM yyyy' : showTime ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy'} // Format for the date
+        dateFormat={year ? 'yyyy' : month ? 'MMM yyyy' : showTime ? `${datePickerFormat()} HH:mm` : datePickerFormat()} // The branch's Date Format
         showTimeSelect={showTime}
         timeFormat="HH:mm"
         timeIntervals={15}
@@ -107,22 +164,38 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         peekNextMonth
         placeholderText={placeholder ? placeholder : 'Enter Valid date'}
         wrapperClassName="w-full"
-        popperClassName={month ? 'cashbook-month-picker-popper' : 'cashbook-date-picker-popper'}
-        calendarClassName={month ? 'cashbook-month-picker' : undefined}
+        popperClassName={month ? 'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}
+        calendarClassName={month ? 'cashbook-month-picker' : year ? 'cashbook-year-picker' : undefined}
         dropdownMode="select"
         onKeyDown={handleKeyDown}
         shouldCloseOnSelect
         disabled={disabled}
+        isClearable={isClearable}
+        minDate={minDate ?? undefined}
+        customInput={<BanglaDateInput />}
         className={`${FIELD_BASE} pl-3 ${className}`}
         showMonthYearPicker={month}
-        showMonthDropdown={!month}
-        showYearDropdown
+        showYearPicker={year}
+        showMonthDropdown={!month && !year}
+        showYearDropdown={!year}
       />
       <style>
         {`
             .cashbook-date-picker-popper,
-            .cashbook-month-picker-popper {
+            .cashbook-month-picker-popper,
+            .cashbook-year-picker-popper {
               z-index: 9999;
+              /* The calendar reads its month names and day names in Bangla, so
+                 it is drawn in the Bangla face the rest of the app falls back
+                 to. Satoshi carries no Bangla glyphs, so without this the popup
+                 borrowed whatever the OS offered. */
+              font-family: 'NikoshBAN', sans-serif;
+            }
+
+            .cashbook-date-picker-popper *,
+            .cashbook-month-picker-popper *,
+            .cashbook-year-picker-popper * {
+              font-family: 'NikoshBAN', sans-serif;
             }
 
             /* react-datepicker ships a light-only stylesheet, so on a dark page
@@ -145,6 +218,8 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             .dark .react-datepicker__day-name,
             .dark .react-datepicker__day,
             .dark .react-datepicker__month-text,
+            .dark .react-datepicker__year-text,
+            .dark .react-datepicker-year-header,
             .dark .react-datepicker__time-name {
               color: rgb(var(--c-gray-200));
             }
@@ -156,7 +231,8 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             }
 
             .dark .react-datepicker__day:hover,
-            .dark .react-datepicker__month-text:hover {
+            .dark .react-datepicker__month-text:hover,
+            .dark .react-datepicker__year-text:hover {
               background-color: rgb(var(--c-form-strokedark));
               color: rgb(var(--c-white));
             }
@@ -164,13 +240,16 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             .dark .react-datepicker__day--selected,
             .dark .react-datepicker__day--keyboard-selected,
             .dark .react-datepicker__month-text--selected,
-            .dark .react-datepicker__month-text--keyboard-selected {
+            .dark .react-datepicker__month-text--keyboard-selected,
+            .dark .react-datepicker__year-text--selected,
+            .dark .react-datepicker__year-text--keyboard-selected {
               background-color: rgb(var(--c-blue-500));
               color: rgb(var(--c-white));
             }
 
             .dark .react-datepicker__day--today,
-            .dark .react-datepicker__month-text--today {
+            .dark .react-datepicker__month-text--today,
+            .dark .react-datepicker__year-text--today {
               font-weight: 700;
               color: rgb(var(--c-blue-300));
             }
@@ -265,6 +344,55 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
               margin: 0;
               padding: 7px 0;
               border-radius: 4px;
+            }
+
+            /* The year list: three to a row in large, easy-to-hit cells, the
+               month picker's treatment, so the choice reads as a choice and not
+               as a column of small print. */
+            .cashbook-year-picker {
+              width: 340px;
+              border-radius: 4px;
+              font-size: 16px;
+            }
+
+            .cashbook-year-picker .react-datepicker__year--container {
+              width: 100%;
+            }
+
+            .cashbook-year-picker .react-datepicker__header {
+              padding: 12px 0 10px;
+            }
+
+            .cashbook-year-picker .react-datepicker-year-header {
+              font-size: 18px;
+              font-weight: 700;
+            }
+
+            .cashbook-year-picker .react-datepicker__year {
+              margin: 12px 16px 16px;
+            }
+
+            .cashbook-year-picker .react-datepicker__year-wrapper {
+              display: grid;
+              grid-template-columns: repeat(3, minmax(0, 1fr));
+              gap: 10px;
+              max-width: none;
+            }
+
+            .cashbook-year-picker .react-datepicker__year-text {
+              width: auto;
+              margin: 0;
+              padding: 12px 0;
+              border-radius: 6px;
+              font-size: 17px;
+              font-weight: 500;
+              text-align: center;
+              cursor: pointer;
+            }
+
+            .cashbook-year-picker .react-datepicker__year-text--selected,
+            .cashbook-year-picker .react-datepicker__year-text--keyboard-selected {
+              font-weight: 700;
             }
           `}
       </style>

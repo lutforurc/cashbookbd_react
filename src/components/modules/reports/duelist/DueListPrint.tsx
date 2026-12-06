@@ -8,6 +8,7 @@ import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mo
 import { isBranchSettingOn } from '../../../utils/userFeatureSettings';
 import formatAge, { Age } from '../../../utils/utils-functions/formatAge';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 
 type DueRow = {
@@ -36,6 +37,24 @@ const aged = (row: DueRow, label: string) =>
 type Props = {
   rows: DueRow[];
   endDate?: string;
+  /**
+   * The two filters the sheet names, as the screen applied them.
+   *
+   * ⚠️ `employee` IS EMPTY WHERE THE FILTER IS NOT OFFERED -- the branch does
+   * not run the field, or the classification is Supplier. The sheet then says
+   * nothing about an employee rather than naming one the report was never
+   * narrowed by.
+   */
+  clientType?: string;
+  employee?: string;
+  /**
+   * The foot's figures, from the API's own summary of the filtered set.
+   *
+   * ⚠️ Handed in rather than re-derived from the rows here, so the sheet and
+   * the screen cannot come to different totals -- and so the Balance is stated
+   * ONCE, outside the rows, instead of being drawn as a customer.
+   */
+  summary: { debit: number; credit: number; balance: number };
   title?: string;
   rowsPerPage?: number;
   fontSize?: number;
@@ -56,16 +75,27 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
 };
 
 const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ rows, endDate, title = "Due List", rowsPerPage = 20, fontSize = 10, showAgeing = false }, ref) => {
+  ({ rows, endDate, clientType = '', employee = '', summary, title = "Due List", rowsPerPage = 20, fontSize = 10, showAgeing = false }, ref) => {
     const rowsArr = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
     const fs = fontSize;
+
+    /** Two decimals, through the app's own formatter, as the cells above are. */
+    const money = (value: number) => thousandSeparator(Number(Number(value ?? 0).toFixed(2)));
+
+    /**
+     * A bucket's total over EVERY matching record, not over the sheet in hand --
+     * the same list the Debit and Credit totals come from.
+     */
+    const bucketTotal = (label: string) =>
+      rowsArr.reduce((total, row) => total + aged(row, label), 0);
     const settings = useSelector((state: any) => state.settings);
     const mobileFormat = useMobileFormat();
 
     // The setting is text: '0' is what "off" looks like, and a bare `&&` reads
     // that as true. Asked properly, so the printed report matches the screen.
     const showAddress = isBranchSettingOn(settings, 'due_list_with_address');
+    const showArea = isBranchSettingOn(settings, 'due_list_show_area');
 
     return (
       <div ref={ref} className="p-8 text-gray-900 print-root">
@@ -80,8 +110,27 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
             {/* Header */}
             <div className="mb-4 text-center">
               <h1 className="text-2xl font-bold">{title}</h1>
-              <div className="text-xs mt-1">
-                <span className="font-semibold">As On:</span> {endDate || "-"}
+              {/* ⚠️ The sheet says which list it is. A page of names and
+                  figures with no filters on it reads as the whole branch --
+                  and this report is read by somebody who may never have seen
+                  the screen it came from. */}
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-xs">
+                <span>
+                  <span className="font-semibold">As On:</span> {endDate || "-"}
+                </span>
+                <span aria-hidden>|</span>
+                <span>
+                  <span className="font-semibold">Client Type:</span>{' '}
+                  {clientType || 'All Types'}
+                </span>
+                {employee ? (
+                  <>
+                    <span aria-hidden>|</span>
+                    <span>
+                      <span className="font-semibold">Employee:</span> {employee}
+                    </span>
+                  </>
+                ) : null}
               </div>
 
               {/* On the paper, not only the screen. The buckets are the result
@@ -99,20 +148,22 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full table-fixed border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-12 text-center">Sl</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2">Member Info</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-20 text-center">Area</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-24 text-right">Debit</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-24 text-right">Credit</th>
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[5%]" : "w-12"}`}>Sl</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 text-left">Member Info</th>
+                  {showArea ? (
+                    <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[7%]" : "w-20"}`}>Area</th>
+                  ) : null}
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>Debit</th>
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>Credit</th>
                   {showAgeing ? (
-                    <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-24 text-center">Last Paid</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-[10%] text-center">Last Paid</th>
                   ) : null}
                   {showAgeing
                     ? BUCKETS.map((label) => (
                         <th
                           key={label}
                           style={{ fontSize: fs }}
-                          className="border border-gray-900 py-2 px-2 w-20 text-right"
+                          className="border border-gray-900 py-2 px-2 w-[8%] text-right"
                         >
                           {label === '90+' ? '90+ d' : label}
                         </th>
@@ -136,15 +187,20 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                         {showAddress && (row.mobile?.length ?? 0) > 10 && (
                           <>
                             <div className="text-xs">{formatMobile(row.mobile, mobileFormat)}</div>
-                            <div className="text-xs">{row.manual_address}</div>
+                             
                             {/* <div className="text-xs">{row.ledger_page}</div> */}
                           </>
                         )}
+                        {showAddress && row.manual_address && (
+                          <div className="text-xs">{row.manual_address}</div>
+                        )}
                       </td>
                       {/* Area */}
-                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center">
-                        {row.area_id || "-"}
-                      </td>
+                      {showArea ? (
+                        <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center">
+                          {row.area_id || "-"}
+                        </td>
+                      ) : null}
 
                       {/* Debit */}
                       <td
@@ -172,7 +228,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-center align-middle">
                           {row.last_paid ? (
                             <>
-                              <div>{dayjs(row.last_paid).format('DD/MM/YYYY')}</div>
+                              <div>{dayjs(row.last_paid).format(appDayjsFormat())}</div>
                               <div style={{ fontSize: Math.max(fs - 3, 5) }} className="text-gray-600">
                                 {formatAge(row.last_paid_age)}
                               </div>
@@ -207,7 +263,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td
-                      colSpan={showAgeing ? 10 : 5}
+                      colSpan={(showAgeing ? 10 : 5) - (showArea ? 0 : 1)}
                       className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                     >
                       No data found
@@ -215,9 +271,61 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                   </tr>
                 )}
               </tbody>
+
+              {/**
+                * ⚠️ THE FOOT, ONCE, AND OVER THE WHOLE LIST.
+                *
+                * A grand total at the bottom of every sheet is not one -- it is
+                * the same figure repeated -- so it goes on the last sheet only,
+                * where a reader looks for it. And it is drawn by the table, so
+                * each figure stands under its own heading on every layout the
+                * report can take: Ageing on or off, address on or off.
+                */}
+              {pIdx === pages.length - 1 ? (
+                <tfoot>
+                  <tr className="font-bold">
+                    <td
+                      colSpan={showArea ? 3 : 2}
+                      style={{ fontSize: fs }}
+                      className="border border-gray-900 px-2 py-1 text-right"
+                    >
+                      Grand Total
+                    </td>
+                    <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      {money(summary.debit)}
+                    </td>
+                    <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
+                      {money(summary.credit)}
+                    </td>
+                    {/* Last Paid has no total -- a date is not a sum. */}
+                    {showAgeing ? (
+                      <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1" />
+                    ) : null}
+                    {showAgeing
+                      ? BUCKETS.map((label) => (
+                          <td
+                            key={label}
+                            style={{ fontSize: fs }}
+                            className="border border-gray-900 px-2 py-1 text-right"
+                          >
+                            {money(bucketTotal(label))}
+                          </td>
+                        ))
+                      : null}
+                  </tr>
+                </tfoot>
+              ) : null}
             </table>
 
-            {/* Footer */}
+            {/* ⚠️ The net, stated once and OUTSIDE the rows: a balance is not a
+                party, and nothing adds it up with them again. */}
+            {pIdx === pages.length - 1 ? (
+              <div className="mt-2 text-right" style={{ fontSize: fs }}>
+                <span className="font-semibold">Balance (Debit − Credit): </span>
+                <span className="font-bold">{money(summary.balance)}</span>
+              </div>
+            ) : null}
+
             <PrintFooter page={pIdx + 1} total={pages.length} fontSize={fs} />
 
             {pIdx !== pages.length - 1 && <div className="page-break" />}

@@ -29,6 +29,7 @@ import TaxRatesTab from './TaxRatesTab';
 import RoomsTab from './RoomsTab';
 import SlotsTab from './SlotsTab';
 import LayoutTab from './LayoutTab';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 
 /**
  * Hotel setup -- where the rooms and the beds inside them are described.
@@ -87,14 +88,14 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode; hint: string }[
   { key: 'rooms', label: 'Rooms & Seats', icon: <FiGrid size={15} />, hint: 'The inventory' },
   // After the inventory, because a sitting is a way of SELLING something that
   // has to exist first -- and only halls and community centres use them.
-  { key: 'slots', label: 'Sittings', icon: <FiClock size={15} />, hint: 'How a hall is sold' },
+  { key: 'slots', label: 'Shift', icon: <FiClock size={15} />, hint: 'How a hall is sold' },
   // After the rooms, because a kit is written against a room TYPE and there is
   // nothing to stock until the property has been described. Before the money
   // tabs, because it is still a fact about the room rather than about the bill.
   //
   // ⚠️ It issues nothing. The kit is the standard an issue is measured against
-  // -- see AmenityKitsTab -- and soap goes on leaving the store through Material
-  // Issue exactly as before.
+  // -- see AmenityKitsTab -- and soap leaves the store on Amenity Issue, as an
+  // expense item from Assets → Items.
   { key: 'kits', label: 'Amenity Kits', icon: <FiPackage size={15} />, hint: 'What a room is made up with' },
   { key: 'layout', label: 'Layout', icon: <FiMap size={15} />, hint: 'The property drawn' },
   // Last, because it is the only tab that is optional: a property that never
@@ -214,7 +215,7 @@ const HotelSetup = ({ user }: any) => {
       ) : null}
 
       {/* The tabs. Their order is the order the tables depend on each other. */}
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         {TABS.map((t) => {
           const active = tab === t.key;
 
@@ -223,14 +224,13 @@ const HotelSetup = ({ user }: any) => {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2 text-sm transition ${
-                active
-                  ? 'border-primary font-medium text-primary'
-                  : 'border-transparent text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
-              }`}
+              className={tabPill(active)}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t.label}</span>
+                <span className="col-start-1 row-start-1 text-center">{t.label}</span>
+              </span>
               {/* <span className="hidden text-xs text-gray-400 sm:inline">· {t.hint}</span> */}
             </button>
           );
@@ -245,7 +245,7 @@ const HotelSetup = ({ user }: any) => {
         // Which sentence depends on whether there is in fact anything above to
         // choose from: with the chooser hidden, "choose a property above" sends
         // the reader looking for a field that is not there.
-        <div className="rounded border border-stroke p-8 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+        <div className="rounded border border-[rgb(var(--c-border))] p-8 text-center text-sm text-gray-500 dark:text-gray-400">
           {choosable
             ? 'Choose a property above to set up its rooms.'
             : 'No property is available for this account to set up.'}

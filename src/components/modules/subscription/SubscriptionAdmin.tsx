@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import { FiCheck, FiCheckSquare, FiList, FiPlus, FiX } from 'react-icons/fi';
@@ -318,7 +320,7 @@ const SubscriptionAdmin: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="min-w-full">
-              <thead className="bg-gray-100 dark:bg-gray-900/40">
+              <thead className={TABLE_HEAD}>
                 <tr className="text-left text-xs uppercase tracking-wide text-gray-500">
                   <th className="px-4 py-3">Company</th>
                   <th className="px-4 py-3">Plan</th>
@@ -406,7 +408,7 @@ const SubscriptionAdmin: React.FC = () => {
                       type="button"
                       disabled={updatingAdminPayment}
                       onClick={() => dispatch(rejectSubscriptionPayment({ paymentId: payment.id }))}
-                      className="flex w-30 items-center justify-center rounded bg-red px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                      className={buttonClass('danger', 'w-30 px-4 text-sm')}
                     >
                       <FiX className="mr-2" /> Reject
                     </Button>

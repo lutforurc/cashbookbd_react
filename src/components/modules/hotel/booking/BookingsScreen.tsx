@@ -1,3 +1,4 @@
+import LogoLoader from '../../../../common/Loader/LogoLoader';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -42,6 +43,7 @@ import {
 import formatDate, { formatBdShortDate, formatDateUsdToBd, formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
 import MoveRoomDialog from './MoveRoomDialog';
 import GuestProfileDrawer, { GuestKey } from './GuestProfileDrawer';
+import BookingDetailsDialog from './BookingDetailsDialog';
 
 /**
  * Bookings -- the list, and the doors out of it.
@@ -110,6 +112,11 @@ const FILTER_OPTIONS = [
   { id: 'checked_in', name: 'Checked in' },
   { id: 'checked_out', name: 'Checked out' },
   { id: 'cancelled', name: 'Cancelled' },
+  // ⚠️ Two different endings, named as their chips name them (STATUS_LOOK).
+  // "Hold expired" is a hold nobody confirmed in time; "Expired" is the desk's
+  // word for a no-show -- confirmed, and the guest never came. The lapsed
+  // holds had no entry here and could not be filtered for at all.
+  { id: 'expired', name: 'Hold expired' },
   { id: 'no_show', name: 'Expired' },
 ];
 
@@ -448,7 +455,12 @@ const ActionIcon = ({
   );
 };
 
-const BookingsScreen = ({ user }: any) => {
+/**
+ * `settled`: the Settled Booking List menu -- checked out with nothing owed.
+ * Those leave the ordinary list (the server keeps them out of every other
+ * status) and are read here; their bills take only Print.
+ */
+const BookingsScreen = ({ user, settled = false }: any) => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -476,7 +488,7 @@ const BookingsScreen = ({ user }: any) => {
   // day, next to a toast library that dispatches on a timer.
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const bookings = useSelector((state: any) => state.hotelBooking.bookings);
-  const loading = useSelector((state: any) => state.hotelBooking.loading);
+  const loading = useSelector((state: any) => state.hotelBooking.listLoading);
   const saving = useSelector((state: any) => state.hotelBooking.saving);
   const times = useSelector((state: any) => state.hotelBooking.times);
 
@@ -491,7 +503,7 @@ const BookingsScreen = ({ user }: any) => {
 
   const page = Math.max(1, Number(params.get('page')) || 1);
   const search = params.get('q') ?? '';
-  const statusFilter = params.get('status') ?? '';
+  const statusFilter = settled ? 'settled' : params.get('status') ?? '';
   /** Rooms and halls, the meals on their own, or both. See KIND_OPTIONS. */
   const kindFilter = params.get('kind') || 'stay';
 
@@ -571,6 +583,11 @@ const BookingsScreen = ({ user }: any) => {
 
   /** The guest whose history is open -- see GuestProfileDrawer. */
   const [profileOf, setProfileOf] = useState<GuestKey | null>(null);
+
+  /** The booking whose details are open -- see BookingDetailsDialog. */
+  const [detailsOf, setDetailsOf] = useState<any>(null);
+  // Stable, because the dialog's Escape listener is keyed on it.
+  const closeDetails = useCallback(() => setDetailsOf(null), []);
   const [noShowReason, setNoShowReason] = useState('');
   const [keeping, setKeeping] = useState(true);
   const [noShowRefund, setNoShowRefund] = useState('');
@@ -812,7 +829,18 @@ const BookingsScreen = ({ user }: any) => {
         header: 'Booking',
         render: (row: any) => (
           <div>
-            <div className="font-medium text-black dark:text-white">{row.booking_no}</div>
+            {/* The number opens the booking in full -- rooms, halls, bill and
+                payments -- without leaving the list or opening the edit form. */}
+            <button
+              type="button"
+              onClick={() => setDetailsOf(row)}
+              // Drawn as a link at rest, not only on hover: a number in plain
+              // black did not look like something that could be pressed.
+              className="block cursor-pointer text-left font-medium text-primary underline underline-offset-2 hover:text-primary/80 dark:text-secondary dark:hover:text-secondary/80"
+              title="Booking details"
+            >
+              {row.booking_no}
+            </button>
             {/* The name opens the guest's history where there is a number to
                 find them by -- every stay, what they paid, whether they ever
                 did not come. A booking with no mobile has nothing to look up. */}
@@ -822,13 +850,13 @@ const BookingsScreen = ({ user }: any) => {
                 onClick={() =>
                   setProfileOf({ mobile: row.booker_mobile, name: row.booker_name })
                 }
-                className="text-xs text-gray-500 hover:text-primary hover:underline dark:text-gray-400 dark:hover:text-secondary"
+                className="block text-left text-xs text-gray-800 hover:text-primary hover:underline dark:text-gray-100 dark:hover:text-secondary"
                 title="Every stay this guest has had here"
               >
                 {row.booker_name}
               </button>
             ) : (
-              <div className="text-xs text-gray-500 dark:text-gray-400">{row.booker_name}</div>
+              <div className="text-xs text-gray-800 dark:text-gray-100">{row.booker_name}</div>
             )}
           </div>
         ),
@@ -892,23 +920,33 @@ const BookingsScreen = ({ user }: any) => {
                 </span>
               ) : null}
 
+              {/* Guests belong to the rooms, so they sit under the rooms. */}
+              {rooms && Number(guests) > 0 ? (
+                <span
+                  className="text-xs text-gray-500 dark:text-gray-200"
+                  title="Adults and children as stated at booking. What actually arrives is recorded at check-in."
+                >
+                  {guests} Guest
+                </span>
+              ) : null}
+
               {/* A hall is the thing somebody scans this list for -- "have we
                   got the centre on the 27th" -- so it is coloured rather than
                   left as another number in a column of numbers. */}
               {sittings ? (
                 <span className="text-xs font-medium text-primary dark:text-secondary">
-                  {sittings} {sittings === 1 ? 'Sitting' : 'Sittings'}
+                  {sittings} {sittings === 1 ? 'Hall Room' : 'Hall Rooms'}
+                </span>
+              ) : null}
+
+              {/* A hall's own figure is its chairs, never the guest count. */}
+              {sittings && Number(row.hall_seats) > 0 ? (
+                <span className="text-xs text-gray-500 dark:text-gray-200" title="Seats in the hall">
+                  {row.hall_seats} Seats
                 </span>
               ) : null}
 
               {!rooms && !sittings ? <span className="text-black dark:text-white">-</span> : null}
-
-              <span
-                className="text-xs text-gray-500 dark:text-gray-200"
-                title="Adults and children as stated at booking. What actually arrives is recorded at check-in."
-              >
-                { Number (guests) > 0 ? `${guests} Guest` : null}
-              </span>
             </span>
           );
         },
@@ -1042,7 +1080,7 @@ const BookingsScreen = ({ user }: any) => {
                     which room the guests are in, and the server refuses a room
                     this booking does not hold. */}
                 {row.booking_type !== 'walk_in' ? (
-                  row.status === 'checked_in' ? (
+                  row.status === 'checked_in' || row.status === 'checked_out' ? (
                     <ActionIcon
                       label="Guests"
                       hint="Who is in the rooms, and add a late arrival."
@@ -1083,10 +1121,7 @@ const BookingsScreen = ({ user }: any) => {
                   className="text-primary dark:text-secondary cursor-pointer"
                 >
                   {openingBill === row.id ? (
-                    <span
-                      aria-label="Opening the bill"
-                      className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent align-middle"
-                    />
+                    <span aria-label="Opening the bill" className="inline-block align-middle"><LogoLoader size={12} className="block" /></span>
                   ) : (
                     <FiFileText size={20} />
                   )}
@@ -1193,7 +1228,7 @@ const BookingsScreen = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Bookings" />
+      <HelmetTitle title={settled ? 'Settled Booking List' : 'Bookings'} />
 
       {/* ⚠️ The two times, where the desk sits.
 
@@ -1297,6 +1332,7 @@ const BookingsScreen = ({ user }: any) => {
                 onChange={(e: any) => setFilter({ kind: e.target.value })}
               />
             </div>
+            {settled ? null : (
             <div className="w-48">
               <DropdownCommon
                 id="booking_status_filter"
@@ -1307,6 +1343,7 @@ const BookingsScreen = ({ user }: any) => {
                 onChange={(e: any) => setFilter({ status: e.target.value })}
               />
             </div>
+            )}
           </>
         }
         // ⚠️ THE FORM IS A PAGE OF ITS OWN NOW -- /hotel/bookings/new, and the
@@ -1472,6 +1509,17 @@ const BookingsScreen = ({ user }: any) => {
       <MoveRoomDialog booking={moving} onClose={() => setMoving(null)} onMoved={load} />
 
       <GuestProfileDrawer guest={profileOf} branchId={branchId} onClose={() => setProfileOf(null)} />
+
+      {/* Opened from the booking number. The bill button is there only where
+          the row itself offers Bill -- a cancelled or expired booking has none. */}
+      <BookingDetailsDialog
+        booking={detailsOf}
+        statusLook={detailsOf ? STATUS_LOOK[detailsOf.status] : undefined}
+        onOpenBill={
+          detailsOf && !DEAD_STATUSES.includes(detailsOf.status) ? openBill : undefined
+        }
+        onClose={closeDetails}
+      />
 
       {/* The no-show dialog. The same shape as Cancel and deliberately not the
           same dialog: the sentence at the top says a different thing, and the

@@ -15,6 +15,9 @@ import { Button, ButtonLoading } from '../UiElements/CustomButtons';
 import HelmetTitle from '../../components/utils/others/HelmetTitle';
 import { FIELD_BASE, FIELD_SELECT, FIELD_TEXTAREA } from '../../theme/fieldStyles';
 import { Input, Select, Textarea } from '../../components/utils/fields/FormControls';
+import { displayName } from '../../i18n/displayName';
+import { getCurrentLanguage } from '../../i18n/currentLanguage';
+import MobileSignup from './MobileSignup';
 
 type RegistrationForm = {
   company_name: string;
@@ -62,7 +65,11 @@ const PublicRegistration: React.FC = () => {
   // ids are auto-increment and seeded per installation, so "Hotel / Motel" is 9
   // in one database and 11 in another. A list written into this file would send
   // whichever number it was compiled with.
-  const [businessTypes, setBusinessTypes] = useState<{ id: number; name: string }[]>([]);
+  const [businessTypes, setBusinessTypes] = useState<{ id: number; name: string; name_local?: string | null }[]>([]);
+
+  // Which sign-up this installation offers: the short mobile-first one, or the
+  // long form below. 'loading' until the list answers, so the form never flashes.
+  const [signupMode, setSignupMode] = useState<'loading' | 'mobile' | 'form'>('loading');
 
   React.useEffect(() => {
     let alive = true;
@@ -72,11 +79,14 @@ const PublicRegistration: React.FC = () => {
       .then((response) => {
         if (!alive) return;
         setBusinessTypes(response?.data?.data?.business_types ?? []);
+        setSignupMode(response?.data?.data?.self_signup_enabled === true ? 'mobile' : 'form');
       })
       // Silent, and deliberately: the field is optional and the API falls back
       // to the default type on its own, so a list that will not load must not
       // stop somebody registering with a toast they can do nothing about.
-      .catch(() => undefined);
+      .catch(() => {
+        if (alive) setSignupMode('form');
+      });
 
     return () => {
       alive = false;
@@ -234,9 +244,15 @@ const PublicRegistration: React.FC = () => {
     }
   };
 
+  if (signupMode === 'loading') {
+    return <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]" />;
+  }
+
+  if (signupMode === 'mobile') return <MobileSignup planId={selectedPlanId} />;
+
   return (
     <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
-      
+
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-3xl rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
           <div className="mb-6">
@@ -262,7 +278,7 @@ const PublicRegistration: React.FC = () => {
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Company Name *
                 </label>
                 <Input
@@ -276,7 +292,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               {/* <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Branch Name *
                 </label>
                 <Input
@@ -290,7 +306,7 @@ const PublicRegistration: React.FC = () => {
               </div> */}
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   User Name *
                 </label>
                 
@@ -305,7 +321,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Contact Person *
                 </label>
                 <Input
@@ -319,7 +335,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Mobile *
                 </label>
                 <Input
@@ -333,7 +349,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Email *
                 </label>
                 <Input
@@ -347,7 +363,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div className="">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Address *
                 </label>
                 <Input
@@ -366,7 +382,7 @@ const PublicRegistration: React.FC = () => {
                   Optional: left blank, the API writes the same default it
                   always wrote. */}
               <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Business Type
                 </label>
                 {/* Horizontal padding only. FIELD_SELECT already carries the
@@ -382,14 +398,14 @@ const PublicRegistration: React.FC = () => {
                   <option value="">Select Business Type</option>
                   {businessTypes.map((type) => (
                     <option key={type.id} value={type.id}>
-                      {type.name}
+                      {displayName(type, 'name', getCurrentLanguage())}
                     </option>
                   ))}
                 </Select>
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Password (Min 8 Characters) *
                 </label>
                 <div className="relative">
@@ -413,7 +429,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Confirm Password *
                 </label>
                 <div className="relative">
@@ -438,7 +454,7 @@ const PublicRegistration: React.FC = () => {
               </div>
 
               {/* <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Notes
                 </label>
                 <Textarea
@@ -459,7 +475,7 @@ const PublicRegistration: React.FC = () => {
               label={submitting ? 'Requesting OTP...' : 'Request OTP'}
               disabled={submitting}
               className="whitespace-nowrap text-center mr-0 p-2 w-full mt-6 flex items-center justify-center"
-              icon={<FiSave className="text-lg ml-2 mr-2" />}
+              icon={<FiSave className="text-lg mr-2" />}
             />
 
             {/* <Button

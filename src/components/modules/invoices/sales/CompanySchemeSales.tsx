@@ -1,3 +1,4 @@
+import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
@@ -16,20 +17,27 @@ import timezone from 'dayjs/plugin/timezone';
 import Loader from '../../../../common/Loader';
 import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiShare, FiTrash2 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
 import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage';
 import { validateForm } from '../../../utils/utils-functions/validationUtils';
 import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
+import LineMeasurementCell, {
+  measurementFromDetail,
+} from '../../../utils/utils-functions/LineMeasurement';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import {
   electronicsSalesEdit,
   electronicsSalesStore,
   electronicsSalesUpdate,
 } from './electronicsSalesSlice';
-import { getServiceList } from '../../settings/settingsSlice'; 
+import { getServiceList } from '../../settings/settingsSlice';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { accountName } from '../../../../i18n/displayName'; 
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import { useVoucherPrint } from '../../vouchers';
 import QuickCustomerModal from './QuickCustomerModal';
 import httpService from '../../../services/httpService';
@@ -62,6 +70,12 @@ interface Product {
   qty: number;
   price: number;
   warehouse: string;
+  measurement?: string | number | null;
+  measurement_unit?: string | null;
+  package_size?: string | number | null;
+  package_unit?: string | null;
+  measurement_qty?: string | number | null;
+  packaging_text?: string | null;
 }
 
 interface InstallmentData {
@@ -382,6 +396,12 @@ const CompanySchemeSales = () => {
       product_code: option.code || '',
       [unit]: option.label_5,
       [price]: Number(option.label_4),
+      // The product's current measurement/package values, shown under the name
+      // on a line before it is saved; the API snapshots them when it is.
+      measurement: option.measurement ?? null,
+      measurement_unit: option.measurement_unit ?? null,
+      package_size: option.package_size ?? null,
+      package_unit: option.package_unit ?? null,
     });
 
     // After setting product data, recalculate line total
@@ -473,6 +493,7 @@ const CompanySchemeSales = () => {
         qty: detail.quantity,
         price: detail.sales_price,
         warehouse: detail.godown_id ? detail.godown_id.toString() : '',
+        ...measurementFromDetail(detail),
       }),
       );
 
@@ -586,6 +607,12 @@ const CompanySchemeSales = () => {
       qty: Number(productData.qty) || 0,
       price: Number(productData.price) || 0,
       warehouse: productData.warehouse || '',
+      measurement: productData.measurement ?? null,
+      measurement_unit: productData.measurement_unit ?? null,
+      package_size: productData.package_size ?? null,
+      package_unit: productData.package_unit ?? null,
+      measurement_qty: productData.measurement_qty ?? null,
+      packaging_text: productData.packaging_text ?? '',
     };
 
     setFormData((prevFormData) => ({
@@ -1138,8 +1165,10 @@ const CompanySchemeSales = () => {
   ]);
 
 
+  const { code } = useLanguage();
   const serviceList = (id: number, list: any[]) => {
-    return list.find((item) => item.id === id)?.name || "";
+    const item = list.find((entry) => entry.id === id);
+    return accountName(item, code);
   };
 
 
@@ -1163,7 +1192,7 @@ const CompanySchemeSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.electronics" />
+        <HelmetTitle title="Sales Invoice" screen="sales.electronics"  helpTopic="sales-company-scheme" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -1230,7 +1259,7 @@ const CompanySchemeSales = () => {
                 */}
                 {showInstallmentPopup && (
                   <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-50">
-                    <div className="bg-white dark:bg-black p-6 rounded border-solid border-2 border-black dark:border-white shadow-lg w-96 max-w-full">
+                    <div className={`${SURFACE} p-6 rounded border-solid border-2 border-[rgb(var(--c-border-strong))] shadow-lg w-96 max-w-full`}>
                       <h3 className="text-lg font-bold mb-4 text-gray-700 dark:text-[rgb(var(--c-text))]">
                         Installment Details
                       </h3>
@@ -1314,7 +1343,7 @@ const CompanySchemeSales = () => {
                         label="Close"
                         className="whitespace-nowrap text-center mr-0 mt-5 py-2"
                         icon={
-                          <FiShare className="text-white text-lg ml-2 mr-2" />
+                          <FiShare className="text-white text-lg mr-2" />
                         }
                       />
                     </div>
@@ -1567,7 +1596,7 @@ const CompanySchemeSales = () => {
                   label="Update"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -1577,7 +1606,7 @@ const CompanySchemeSales = () => {
                   label="Add New"
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -1597,7 +1626,7 @@ const CompanySchemeSales = () => {
                   label={updateButtonLoading ? 'Updating...' : 'Update'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit className="text-lg mr-2" />}
                   disabled={updateButtonLoading}
                 />
               ) : (
@@ -1607,7 +1636,7 @@ const CompanySchemeSales = () => {
                   label={saveButtonLoading ? 'Saving...' : 'Save'}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg ml-2 mr-2" />}
+                  icon={<FiSave className="text-lg mr-2" />}
                   disabled={saveButtonLoading}
                 />
               )}
@@ -1618,7 +1647,7 @@ const CompanySchemeSales = () => {
                 label="Reset"
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
               <div className="flex shrink-0 ml-auto">
                 <div className="mr-2">
@@ -1686,7 +1715,7 @@ const CompanySchemeSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center">
                     {++index}
@@ -1695,6 +1724,7 @@ const CompanySchemeSales = () => {
                     {row.product_code
                       ? `${row.product_code} - ${row.product_name}`
                       : row.product_name}
+                    <LineMeasurementCell {...row} />
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right">
                     {row.qty} {row.unit}
@@ -1709,13 +1739,13 @@ const CompanySchemeSales = () => {
                   <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
                     <Button
                       onClick={() => editProductItem(row.id)}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
@@ -1723,11 +1753,19 @@ const CompanySchemeSales = () => {
                 </tr>
               ))}
           </tbody>
+          <tfoot>
+            <ProductTotalsRow
+              products={formData.products}
+              columnCount={6}
+              qtyColumn={2}
+              totalColumn={4}
+            />
+          </tfoot>
         </table>
       </div>
 
       {editedInstallments.length > 0 && (
-        <div className="space-y-1 w-100 shadow-lg mt-4 pt-1 pb-1 bg-white dark:bg-gray-800 rounded-lg">
+        <div className={`space-y-1 w-100 max-w-full shadow-lg mt-4 pt-1 pb-1 ${SURFACE} rounded-lg`}>
           {/* Heading displayed only once */}
           {editedInstallments.length > 0 && (
             <div className="mt-4">
@@ -1862,6 +1900,16 @@ const CompanySchemeSales = () => {
       <div className="hidden">
         <CompanySchemeInvoicePrint ref={schemePrintRef} data={schemePrintData} />
       </div>
+      {(sales?.data?.transaction || sales?.data?.vr_no) ? (
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
+          <VoucherAudit
+            variant="footer"
+            createdBy={createdByOf(sales?.data?.transaction ?? sales?.data)}
+            createdAt={createdAtOf(sales?.data?.transaction ?? sales?.data)}
+            approvedBy={(sales?.data?.transaction ?? sales?.data)?.approved_user?.name ?? (sales?.data?.transaction ?? sales?.data)?.approved_by ?? ''}
+          />
+        </div>
+      ) : null}
       <div className="hidden">
         <VoucherPrintRegistry
           ref={voucherRegistryRef}

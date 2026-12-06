@@ -25,8 +25,10 @@ const SUB_MENU_BASE =
  * bar: everything else in this software is square -- the fields, the buttons,
  * the tables -- and a rounded menu row was the odd one out.
  */
+// `menu-row-current` paints nothing itself: it is the handle Sidebar.css uses
+// to re-mark this row on a sidebar painted navy, where primary is the paint.
 const SUB_MENU_ACTIVE =
-  'bg-primary/10 font-semibold text-primary dark:bg-primary/25 dark:text-[rgb(var(--c-text))] ' +
+  'menu-row-current bg-primary/10 font-semibold text-primary dark:bg-primary/25 dark:text-[rgb(var(--c-text))] ' +
   'before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-primary';
 
 /**

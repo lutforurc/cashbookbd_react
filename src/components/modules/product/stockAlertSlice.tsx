@@ -60,6 +60,11 @@ export const fetchStockAlertProducts = createAsyncThunk<
     }
     return { type, data: res.data?.data ?? res.data };
   } catch (err: any) {
+    // The API answers an empty list with 404 ("No negative stock product
+    // found"): that is an empty table, not a failure.
+    if (err?.response?.status === 404) {
+      return { type, data: { data: [] } };
+    }
     return thunkAPI.rejectWithValue({
       type,
       message:

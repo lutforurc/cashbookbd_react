@@ -13,6 +13,7 @@ import {
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import {
   DashboardRangeBar,
+  branchDisplayName,
   rangeCaption,
   reportLinks,
   useAutoRefresh,
@@ -29,6 +30,9 @@ import DueAgingCard from './DueAgingCard';
 import BalanceSummaryCard from './BalanceSummaryCard';
 import RangeCashCard from './RangeCashCard';
 import BranchRollCallCard from './BranchRollCallCard';
+import InterBranchTransfersCard from './InterBranchTransfersCard';
+import routes from '../../services/appRoutes';
+import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
 import MonthlyPurchaseSalesChart from './MonthlyPurchaseSalesChart';
 import DailySalesChart from './DailySalesChart';
 import DailyPurchaseChart from './DailyPurchaseChart';
@@ -110,6 +114,7 @@ const TRADING_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'profit-margin', title: 'Margin' },
   { id: 'dues-balance', title: 'Cash Book' },
   { id: 'dues-balance-range', title: 'Cash Book (Range)' },
+  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
   { id: 'dues-receivable', title: 'Receivable Ageing' },
   { id: 'dues-payable', title: 'Payable Ageing' },
   { id: 'dues-net', title: 'Net Position' },
@@ -146,6 +151,7 @@ const TradingDashboard = () => {
   );
   const summary = useSelector((state: any) => state.dashboard?.summary);
   const me = useSelector((state: any) => state.auth?.me);
+  const settings = useSelector((state: any) => state.settings);
   const permissions =
     useSelector((state: any) => state.settings?.data?.permissions) ?? [];
 
@@ -179,7 +185,10 @@ const TradingDashboard = () => {
         hasPermission(permissions, permission),
     );
   const widgets = TRADING_DASHBOARD_WIDGETS.filter(
-    (w) => isPermitted(w.id) && (w.id !== 'all-branches' || view.isHeadOffice),
+    (w) =>
+      isPermitted(w.id) &&
+      (w.id !== 'all-branches' || view.isHeadOffice) &&
+      (w.id !== 'inter-branch-transfers' || interBranchDashboardVisible(settings)),
   );
 
   const [payload, setPayload] = useState<any>(null);
@@ -406,6 +415,15 @@ const TradingDashboard = () => {
         />
       );
     switch (id) {
+      case 'inter-branch-transfers':
+        return (
+          <InterBranchTransfersCard
+            branchId={branchId}
+            tick={tick}
+            href={routes.inter_branch}
+            canAct={view.viewingOwn}
+          />
+        );
       case 'stock-value':
         return (
           stock &&
@@ -807,7 +825,7 @@ const TradingDashboard = () => {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            {payload?.branch?.name || currentBranch?.name || 'The trade'}
+            {branchDisplayName(payload?.branch || currentBranch) || 'The trade'}
           </h1>
           <p className="text-xs text-slate-400">
             {payload?.from && payload?.to
@@ -816,7 +834,7 @@ const TradingDashboard = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={!settled} />
           <DashboardCustomizeButton
           density={density}
@@ -850,7 +868,7 @@ const TradingDashboard = () => {
                 key={widget.id}
                 className={
                   'min-w-0 *:h-full *:mb-0 ' +
-                  (['all-branches', 'daily-sales', 'daily-purchase', 'monthly-purchase-sales'].includes(widget.id)
+                  (['all-branches', 'inter-branch-transfers', 'daily-sales', 'daily-purchase', 'monthly-purchase-sales'].includes(widget.id)
                     ? 'col-span-full'
                     : widget.id === 'money-asleep'
                       ? // Two cards wide only where there are surely two columns

@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -12,8 +13,12 @@ import { deleteCategory, getCategory, storeCategory } from './categorySlice';
 import Table from '../../utils/others/Table';
 import InputElement from '../../utils/fields/InputElement';
 import { toast } from 'react-toastify';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
+import BilingualInput from '../../utils/fields/BilingualInput';
+import { displayName } from '../../../i18n/displayName';
 
-const emptyEditForm = { id: '', category_name: '', description: '' };
+const emptyEditForm = { id: '', category_name: '', name_local: '', description: '', description_local: '' };
 
 const Category = () => {
   const category = useSelector((state: any) => state.category);
@@ -28,6 +33,8 @@ const Category = () => {
   const [buttonLoading, setButtonLoading] = useState(false);
   const [tableData, setTableData] = useState<any[]>([]);
   const [editForm, setEditForm] = useState<any>(emptyEditForm);
+  const { code: languageCode, localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
   const [editOpen, setEditOpen] = useState(false);
   const [editLoading, setEditLoading] = useState(false);
   const [deleteRow, setDeleteRow] = useState<any>(null);
@@ -82,7 +89,9 @@ const Category = () => {
     setEditForm({
       id: row.id,
       category_name: row.name || '',
+      name_local: row.name_local || '',
       description: row.description || '',
+      description_local: row.description_local || '',
     });
     setEditOpen(true);
   };
@@ -98,8 +107,17 @@ const Category = () => {
   };
 
   const handleEditSave = () => {
+    if (localCode && !(editForm.name_local || '').trim()) {
+      // "Enable Bangla" on: the Bangla name is required too.
+      toast.info(t('data.localRequired', { field: 'Category Name', language: localName }));
+      return;
+    }
     if (!editForm.category_name.trim()) {
       toast.info('Category name is required');
+      return;
+    }
+    if (localCode && !(editForm.description_local || '').trim()) {
+      toast.info(t('data.localRequired', { field: 'Category Description', language: localName }));
       return;
     }
     if (!editForm.description.trim()) {
@@ -153,10 +171,13 @@ const Category = () => {
     {
       key: 'name',
       header: 'Category Name',
+      // The Bangla name on a Bangla screen; English where there is none.
+      render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'description',
       header: 'Category Description',
+      render: (row: any) => displayName(row, 'description', languageCode),
     },
     {
       key: 'action',
@@ -168,10 +189,10 @@ const Category = () => {
           <Button onClick={() => {}} className="text-blue-500">
             <FiBook className="cursor-pointer" />
           </Button>
-          <Button onClick={() => openEdit(data)} className="text-blue-500 ml-2" title="Edit">
+          <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
             <FiEdit2 className="cursor-pointer" />
           </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500 ml-2" title="Delete">
+          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
             <FiTrash2 className="cursor-pointer" />
           </Button>
         </div>
@@ -238,7 +259,7 @@ const Category = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close"
               >
                 <FiX />
@@ -247,23 +268,27 @@ const Category = () => {
 
             <div className="space-y-3 p-5">
               <div>
-                <InputElement
-                  id="category_name"
+                <BilingualInput
                   name="category_name"
+                  kind="name"
                   label="Category Name"
                   placeholder="Category Name"
                   value={editForm.category_name}
+                  localValue={editForm.name_local || ''}
                   onChange={handleEditChange}
+                  onLocalChange={(value) => setEditForm((prev: any) => ({ ...prev, name_local: value }))}
                 />
               </div>
               <div>
-                <InputElement
-                  id="description"
+                <BilingualInput
                   name="description"
+                  kind="description"
                   label="Category Description"
                   placeholder="Category Description"
                   value={editForm.description}
+                  localValue={editForm.description_local || ''}
                   onChange={handleEditChange}
+                  onLocalChange={(value) => setEditForm((prev: any) => ({ ...prev, description_local: value }))}
                 />
               </div>
             </div>
@@ -272,7 +297,7 @@ const Category = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -283,7 +308,7 @@ const Category = () => {
                 disabled={editLoading}
                 label="Update"
                 className="px-6"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -312,7 +337,7 @@ const Category = () => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

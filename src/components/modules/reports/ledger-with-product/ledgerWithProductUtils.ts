@@ -30,9 +30,27 @@ export const getVoucherType = (vrNo: unknown) => {
   return Number.isNaN(parsed) ? prefix : String(parsed);
 };
 
-export const isOpeningRow = (row: LedgerWithProductRow) =>
-  String(row?.vr_no || '').toLowerCase() === 'opening' ||
-  /opening balance/i.test(String(row?.remarks || ''));
+export const getTransactionTypeLabel = (value?: string | null) => {
+  const label = String(value ?? '').trim();
+
+  if (label === 'Cash Received') return 'Received';
+  if (label === 'Cash Payment') return 'Payment';
+
+  return label;
+};
+
+// The server marks its own opening line trx_type 'Opening'. A real journal
+// whose narration says "Opening Balance" (5-260400005) is a voucher, not this
+// line; the remarks test is only for a server too old to send trx_type.
+export const isOpeningRow = (row: LedgerWithProductRow) => {
+  const trxType = String(row?.trx_type ?? '').trim();
+  if (trxType) return trxType.toLowerCase() === 'opening';
+
+  return (
+    String(row?.vr_no || '').toLowerCase() === 'opening' ||
+    /opening balance/i.test(String(row?.remarks || ''))
+  );
+};
 
 export const getDisplayedReceivedValue = (row: LedgerWithProductRow) => {
   if (Number.isFinite(Number(row?.displayed_received))) {
@@ -123,6 +141,45 @@ export const getBalanceCreditValue = (row: LedgerWithProductRow) => {
   return purchaseValue + creditValue;
 };
 
+/**
+ * The account's own posted debit / credit for a voucher -- the figure the plain
+ * Ledger walks.
+ *
+ * ⚠️ THE RUNNING BALANCE IS WALKED FROM THESE, NOT FROM THE DISPLAY FIGURES.
+ * getBalanceDebitValue / getBalanceCreditValue above fold the voucher's money
+ * legs and the bill's total onto the line, which is the right thing for the
+ * Debit and Credit COLUMNS a reader is looking at -- but for a bill carrying a
+ * discount it is MORE than the account was actually posted (the discount sits
+ * on its own head, 23 off a sale and 40 off a purchase), so walking the display
+ * figures put the closing balance out by every discount. The plain Ledger sums
+ * these posted lines and nothing else, so these are the only figures the two
+ * reports can agree on.
+ *
+ * A server too old to send posted_debit / posted_credit falls back to the
+ * display figures, which is the balance this report always walked.
+ */
+const hasPostedAmount = (value: unknown) =>
+  value !== undefined &&
+  value !== null &&
+  value !== '' &&
+  Number.isFinite(Number(value));
+
+export const getPostedDebitValue = (row: LedgerWithProductRow) => {
+  if (isOpeningRow(row)) return getDisplayedDebitValue(row);
+
+  return hasPostedAmount(row?.posted_debit)
+    ? Number(row?.posted_debit)
+    : getBalanceDebitValue(row);
+};
+
+export const getPostedCreditValue = (row: LedgerWithProductRow) => {
+  if (isOpeningRow(row)) return getDisplayedCreditValue(row);
+
+  return hasPostedAmount(row?.posted_credit)
+    ? Number(row?.posted_credit)
+    : getBalanceCreditValue(row);
+};
+
 export const getCashAmount = (
   row: LedgerWithProductRow,
   key: 'debit' | 'credit',
@@ -187,6 +244,71 @@ export const isSalesRow = (row: LedgerWithProductRow) => {
   return trxType ? trxType === 'sales' : getVoucherType(row?.vr_no) === '3';
 };
 
+export const isInvoiceRow = (row: LedgerWithProductRow) =>
+  !isOpeningRow(row) && (isPurchaseRow(row) || isSalesRow(row));
+
+/**
+ * The cash/discount leg of an invoice voucher: the side opposite the invoice
+ * amount. A purchase carries its bill on the credit side, so its settlement
+ * sits in debit; a sale is the other way round. Standalone vouchers (payments,
+ * receipts, journals) have no invoice leg and answer zero here.
+ * Signed: purchase cash is paid out (-), sale cash comes in (+), so the
+ * footer total is the net cash across the invoices.
+ */
+export const getInvoiceAmountValue = (row: LedgerWithProductRow) => {
+  if (isPurchaseRow(row)) return -getBalanceDebitValue(row);
+  if (isSalesRow(row)) return getBalanceCreditValue(row);
+
+  return 0;
+};
+
+// A receipt or payment shows what THIS party was posted, not the voucher's whole
+// money leg: one receipt for two parties (1-260500048) put the full amount on
+// both statements.
+export const getDebitColumnValue = (row: LedgerWithProductRow) => {
+  if (isInvoiceRow(row)) return 0;
+  return isOpeningRow(row) ? getBalanceDebitValue(row) : getPostedDebitValue(row);
+};
+
+export const getCreditColumnValue = (row: LedgerWithProductRow) => {
+  if (isInvoiceRow(row)) return 0;
+  return isOpeningRow(row) ? getBalanceCreditValue(row) : getPostedCreditValue(row);
+};
+
+/**
+ * The footer, built from what the table shows:
+ * Closing = Opening + Sal. Amt - Pur. Amt - Inv. Amt + Debit - Credit.
+ * Inv. Amt is the cash settled on the invoices (purchase -, sale +), so it
+ * comes off.
+ *
+ * ⚠️ THE OPENING ROW IS A ROW OF THE TABLE, so its figure sits inside the Debit
+ * or the Credit column and the two totals include it. The desk reads the footer
+ * as the column totals; leaving the row out of them used to foot "Debit: -"
+ * beside a 1,19,323.50 opening row.
+ *
+ * ⚠️ EXCEPT WHEN THERE IS NO OPENING ROW: the product filter drops it (the API
+ * only pushes it for an unfiltered statement), so it is in no column then and
+ * has to be added by hand -- otherwise the closing loses it.
+ */
+export const getFooterTotals = (rows: LedgerWithProductRow[], openingBalance: unknown) => {
+  const sum = (pick: (row: LedgerWithProductRow) => number) =>
+    rows.reduce((total, row) => total + pick(row), 0);
+
+  const salesAmt = sum(getSalesAmount);
+  const purchaseAmt = sum(getPurchaseAmount);
+  const invAmt = sum(getInvoiceAmountValue);
+  const debit = sum(getDebitColumnValue);
+  const credit = sum(getCreditColumnValue);
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const opening = rows.some((row) => isOpeningRow(row)) ? 0 : parseAmount(openingBalance);
+
+  return {
+    debit: round(debit),
+    credit: round(credit),
+    closing: round(opening + salesAmt - purchaseAmt - invAmt + debit - credit),
+  };
+};
+
 export const getPurchaseQty = (row: LedgerWithProductRow) => {
   if (isOpeningRow(row)) return 0;
   return isPurchaseRow(row) ? Number(row?.quantity || 0) : 0;
@@ -245,9 +367,11 @@ export const buildRowsWithRunningBalance = (
     };
     const displayedReceived = getDisplayedReceivedValue(normalizedRow);
     const displayedPayment = getDisplayedPaymentValue(normalizedRow);
+    // ⚠️ The account's posted movement, so the closing figure matches the plain
+    // Ledger. See getPostedDebitValue.
     runningBalance +=
-      getBalanceDebitValue(normalizedRow) -
-      getBalanceCreditValue(normalizedRow);
+      getPostedDebitValue(normalizedRow) -
+      getPostedCreditValue(normalizedRow);
 
     return {
       ...normalizedRow,

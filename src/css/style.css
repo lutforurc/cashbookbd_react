@@ -1,10 +1,21 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:is(.dark *));
+/* `dark:` applies in dark mode, and inside a dark zone on a light page (the
+   new design's navy bar and menu) -- but not in a panel that has stepped back
+   out of the zone. See theme/tokens.css, `.dark-zone` and `.zone-reset`. */
+@custom-variant dark (&:is(.dark *, .dark-zone *:not(.zone-reset, .zone-reset *)));
+
+/* Bangla script only: Latin text keeps Satoshi. */
+@font-face {
+  font-family: 'NikoshBAN';
+  src: url('/fonts/NikoshBAN.ttf') format('truetype');
+  font-display: swap;
+  unicode-range: U+0980-09FF, U+200C-200D, U+25CC;
+}
 
 @theme {
   --font-*: initial;
-  --font-satoshi: Satoshi, sans-serif;
+  --font-satoshi: Satoshi, NikoshBAN, sans-serif;
 
   --breakpoint-*: initial;
   --breakpoint-2xsm: 375px;
@@ -28,6 +39,9 @@
   --color-bodydark1: rgb(var(--c-bodydark1));
   --color-bodydark2: rgb(var(--c-bodydark2));
   --color-primary: rgb(var(--c-primary));
+  --color-button: rgb(var(--c-button));
+  --color-button-hover: rgb(var(--c-button-hover));
+  --color-focus: rgb(var(--c-focus));
   --color-secondary: rgb(var(--c-secondary));
   --color-stroke: rgb(var(--c-stroke));
   --color-graydark: rgb(var(--c-graydark));
@@ -426,6 +440,32 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /*
+   * Tailwind v4 dropped the pointer cursor from buttons. One rule here instead
+   * of a cursor-pointer on every button: anything clickable shows the hand,
+   * a disabled one says so. In the base layer, so a utility class still wins.
+   */
+  button,
+  a[href],
+  [role='button'],
+  [role='tab'],
+  select,
+  summary,
+  label[for],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='file'],
+  ::file-selector-button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled='true'],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
   }
 }
 
@@ -1081,33 +1121,53 @@ input[type='number'] {
 
 
 
-.threes {
-  @apply flex items-center justify-between w-12 h-6 mx-auto;
+/* ---------------------------------------------------------------------------
+   The loader: the CashBookBD mark in motion (common/Loader/LogoLoader.tsx).
+
+   The mark is a ring of eight places round an empty centre -- seven ledger
+   cells and a coin. The coin is the only thing that travels: clockwise, one
+   place every 200ms. The cell ahead of it shrinks away where it stands and
+   grows back once the coin has passed, so nothing ever slides against the
+   coin. Each place runs the same keyframes, delayed by its turn (set inline).
+
+   The same motion as the mobile app's ui/components/AppLoader.kt and its
+   start-up splash. Change one and change the others.
+   ------------------------------------------------------------------------ */
+.logo-loader-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-loader-cell 1.6s linear infinite;
 }
-.threes.primary .three {
-  @apply bg-[rgb(var(--c-meta-10))]! my-2;
+.logo-loader-coin {
+  fill: rgb(var(--c-brand-coin));
+  animation: logo-loader-coin 1.6s linear infinite;
 }
-.threes .three {
-  @apply inline-flex w-3 h-3 rounded-full bg-white;
-  -webkit-animation: three 1.5s infinite ease-in-out both;
-  animation: three 1.5s infinite ease-in-out both;
+@keyframes logo-loader-cell {
+  0% { transform: scale(1); }
+  6.25%, 18.75% { transform: scale(0); }
+  25%, 100% { transform: scale(1); }
 }
-.threes .three-1 {
-  -webkit-animation-delay: -320ms;
-  animation-delay: -320ms;
+@keyframes logo-loader-coin {
+  0%, 100% { transform: translate(40px, 20px); }
+  12.5% { transform: translate(40px, 40px); }
+  25% { transform: translate(20px, 40px); }
+  37.5% { transform: translate(0, 40px); }
+  50% { transform: translate(0, 20px); }
+  62.5% { transform: translate(0, 0); }
+  75% { transform: translate(20px, 0); }
+  87.5% { transform: translate(40px, 0); }
 }
-.threes .three-2 {
-  -webkit-animation-delay: -160ms;
-  animation-delay: -160ms;
-}
-@keyframes three {
-  0%,
-  80%,
-  100% {
-    transform: scale(0);
+/* Someone who asked for less motion gets the mark standing still. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-loader-cell,
+  .logo-loader-coin {
+    animation: none;
   }
-  40% {
-    transform: scale(1);
+  .logo-loader-coin {
+    transform: translate(40px, 20px);
+  }
+  .logo-loader-cell-home {
+    display: none;
   }
 }
 .otp-wrap input[type="text"]{
@@ -1115,35 +1175,6 @@ input[type='number'] {
 }
 
 
-.threes {
-  @apply flex items-center justify-between w-12 h-6 mx-auto;
-}
-.threes.primary .three {
-  @apply bg-[rgb(var(--c-meta-10))]! my-2;
-}
-.threes .three {
-  @apply inline-flex w-3 h-3 rounded-full bg-white;
-  -webkit-animation: three 1.5s infinite ease-in-out both;
-  animation: three 1.5s infinite ease-in-out both;
-}
-.threes .three-1 {
-  -webkit-animation-delay: -320ms;
-  animation-delay: -320ms;
-}
-.threes .three-2 {
-  -webkit-animation-delay: -160ms;
-  animation-delay: -160ms;
-}
-@keyframes three {
-  0%,
-  80%,
-  100% {
-    transform: scale(0);
-  }
-  40% {
-    transform: scale(1);
-  }
-}
 
 /* ---------------------------------------------------------------------------
    Rich text editor
@@ -1315,4 +1346,141 @@ html.dark .rich-text-editor .ql-editor {
 
 html.dark .rich-text-editor .ql-editor td {
   border-color: rgb(var(--c-strokedark));
+}
+
+/* Titles are black on a light screen.
+
+   A heading, a field label, a table heading and the small capital caption over
+   a section were each written in a grey of their own -- text-gray-500 here,
+   text-slate-700 there, across some three hundred files -- and on a white page
+   the lighter of them were hard to read. One rule rather than three hundred
+   edits: wherever one of those four asks for a grey, a light screen gives it
+   the text colour instead (--c-text, so a user who chose their own still gets
+   it). Help text, captions under a field and the values themselves keep their
+   grey; so does anything asking for a colour that is not grey.
+
+   A table is in the list for its cells: the shared Table writes its rows in
+   text-gray-700, and the first line of a cell -- the name, the date, the
+   amount -- is what a row is read for. The smaller second line under it (an
+   email, a branch) is a div with a grey of its own and is not touched.
+
+   A title does not have to sit in a heading tag. A card's head, a section's
+   caption and the name at the top of a list row are routinely a div or a span
+   carrying a heading weight (bold, extrabold, black, semibold) or the title
+   type scale, and those were still grey. They are in the list too, provided
+   they are a text container rather than a control and carry no hover colour of
+   their own -- a button's ghost label and a link that turns blue under the
+   pointer, and an element that changes colour on focus or while pressed keep
+   what they asked for. Tabular figures and pill badges keep their grey too:
+   those are readings and tags, not headings.
+
+   Only the light screen: a `dark:` class does not begin with `text-`, so it
+   is not matched, and html.dark is excluded outright. Deliberately outside
+   every @layer, which is what lets it win over the utility it replaces. */
+html:not(.dark) :is(
+  h1, h2, h3, h4, h5, h6, label, th, table, tbody, tr, td, [class~="uppercase"],
+  [role="heading"],
+  :is(div, p, span, section, article, header, aside, figure, figcaption, legend, caption, summary):is(
+    [class^="text-title-"],
+    [class*=" text-title-"],
+    [class~="font-bold"],
+    [class~="font-extrabold"],
+    [class~="font-black"],
+    [class~="font-semibold"]
+  ):not(
+    [class*="hover:text-"],
+    [class*="group-hover:text-"],
+    [class*="focus:text-"],
+    [class*="active:text-"],
+    [class*="tabular-nums"],
+    [class*="rounded-full"]
+  )
+):is(
+  [class^="text-gray-400"],
+  [class*=" text-gray-400"],
+  [class^="text-gray-500"],
+  [class*=" text-gray-500"],
+  [class^="text-gray-600"],
+  [class*=" text-gray-600"],
+  [class^="text-gray-700"],
+  [class*=" text-gray-700"],
+  [class^="text-slate-400"],
+  [class*=" text-slate-400"],
+  [class^="text-slate-500"],
+  [class*=" text-slate-500"],
+  [class^="text-slate-600"],
+  [class*=" text-slate-600"],
+  [class^="text-slate-700"],
+  [class*=" text-slate-700"],
+  [class^="text-zinc-400"],
+  [class*=" text-zinc-400"],
+  [class^="text-zinc-500"],
+  [class*=" text-zinc-500"],
+  [class^="text-zinc-600"],
+  [class*=" text-zinc-600"],
+  [class^="text-zinc-700"],
+  [class*=" text-zinc-700"],
+  [class^="text-neutral-400"],
+  [class*=" text-neutral-400"],
+  [class^="text-neutral-500"],
+  [class*=" text-neutral-500"],
+  [class^="text-neutral-600"],
+  [class*=" text-neutral-600"],
+  [class^="text-neutral-700"],
+  [class*=" text-neutral-700"],
+  [class^="text-[rgb(var(--c-text-muted))]"],
+  [class*=" text-[rgb(var(--c-text-muted))]"],
+  [class~="text-body"],
+  [class^="text-bodydark2"],
+  [class*=" text-bodydark2"]
+) {
+  color: rgb(var(--c-text));
+}
+
+/* A tick box with colour: blue edge, blue fill and white tick when ticked. */
+input[type='checkbox'].cb-pretty {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid #3c50e0;
+  border-radius: 4px;
+  background: transparent;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+input[type='checkbox'].cb-pretty:hover {
+  box-shadow: 0 0 0 3px rgba(60, 80, 224, 0.25);
+}
+input[type='checkbox'].cb-pretty:checked {
+  background: linear-gradient(135deg, #3c50e0, #10b981);
+  border-color: transparent;
+}
+input[type='checkbox'].cb-pretty::after {
+  content: '';
+  width: 0.3rem;
+  height: 0.55rem;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  margin-top: -2px;
+  transition: transform 0.12s;
+}
+input[type='checkbox'].cb-pretty:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* Dark mode: a lit edge on a faintly tinted well, a glow when ticked. */
+.dark input[type='checkbox'].cb-pretty {
+  border-color: #818cf8;
+  background: rgba(129, 140, 248, 0.12);
+}
+.dark input[type='checkbox'].cb-pretty:hover {
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.3);
+}
+.dark input[type='checkbox'].cb-pretty:checked {
+  background: linear-gradient(135deg, #6366f1, #22d3ee);
+  border-color: transparent;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
 }

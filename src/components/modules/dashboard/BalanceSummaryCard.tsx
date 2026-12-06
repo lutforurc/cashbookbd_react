@@ -1,10 +1,13 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { FaArrowDown, FaArrowUp, FaRegCalendarAlt, FaRegClock, FaWallet } from 'react-icons/fa';
 
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import Sparkline from './Sparkline';
+import { token } from '../../../theme/themeColors';
 import { CARD_FOOT, CardTitle } from './dashboardKit';
+import { branchDisplayName } from './dashboardRange';
 
 /**
  * The cash-book card: trx date, today's received and payment, and the running
@@ -27,10 +30,10 @@ const BalanceSummaryCard = ({
   const summaryData = useSelector((s: any) => s.dashboard?.summary?.data);
 
   return (
-    <div className="group relative flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300 dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700">
-      <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-white px-4 py-3 dark:bg-gray-800">
+    <div className="group relative flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] transition hover:shadow-md hover:ring-slate-300 dark:text-[rgb(var(--c-text))]">
+      <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3">
         <span className="min-w-0 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
-          <CardTitle href={href}>{dashboard?.data?.branch?.name}</CardTitle>
+          <CardTitle href={href}>{branchDisplayName(dashboard?.data?.branch)}</CardTitle>
         </span>
         <FaWallet className="shrink-0 text-indigo-500" />
       </div>
@@ -45,7 +48,7 @@ const BalanceSummaryCard = ({
               Trx Date
             </p>
             <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
-              {settings?.data?.trx_dt}
+              {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
             </p>
           </div>
         </div>
@@ -68,7 +71,7 @@ const BalanceSummaryCard = ({
               so the card answers "how much" and "which way" together. */}
           <Sparkline
             values={summaryData?.kpis?.received?.spark ?? []}
-            stroke="#10b981"
+            stroke={token('emerald-500')}
             className="h-16 min-w-0 flex-1"
             ariaLabel="Received over the last 14 days"
           />
@@ -90,7 +93,7 @@ const BalanceSummaryCard = ({
           </div>
           <Sparkline
             values={summaryData?.kpis?.payment?.spark ?? []}
-            stroke="#f43f5e"
+            stroke={token('rose-500')}
             className="h-16 min-w-0 flex-1"
             ariaLabel="Payment over the last 14 days"
           />
@@ -121,7 +124,7 @@ const BalanceSummaryCard = ({
           </div>
           <Sparkline
             values={summaryData?.kpis?.balance?.spark ?? []}
-            stroke="#6366f1"
+            stroke={token('indigo-500')}
             className="h-16 min-w-0 flex-1"
             ariaLabel="Balance over the last 14 days"
           />

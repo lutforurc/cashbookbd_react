@@ -16,6 +16,7 @@ import {
 } from '../../services/apiRoutes';
 import { extractApiErrorMessage } from '../user/userSlice';
 import routes from '../../services/appRoutes';
+import { clearReportFilters } from '../../../features/authReducer';
 
 /**
  * Move this login to another branch.
@@ -49,7 +50,7 @@ const SwitchBranch: React.FC = () => {
     let cancelled = false;
 
     httpService
-      .get(API_ALL_DDL_BRANCH_URL)
+      .get(`${API_ALL_DDL_BRANCH_URL}?own_company=1`)
       .then((res) => {
         if (cancelled) return;
         // ⚠️ Array.isArray, not `?? []`: a refusal answers with an object
@@ -59,7 +60,7 @@ const SwitchBranch: React.FC = () => {
         setBranches(Array.isArray(list) ? list : []);
       })
       .catch(() => {
-        if (!cancelled) setFormError('Could not load the branch list.');
+        if (!cancelled) setFormError('Could not load the branch settings.');
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -96,6 +97,13 @@ const SwitchBranch: React.FC = () => {
       }
 
       toast.success(data.message || 'Working branch changed.');
+      // Nothing chosen on the old branch may follow the user here: the reports'
+      // saved filters, and the branch a head office's dashboard was last
+      // looking at (dashboardRange's `cashbook-dashboard:<user>:branch`).
+      clearReportFilters();
+      Object.keys(window.localStorage)
+        .filter((key) => key.startsWith('cashbook-dashboard:') && key.endsWith(':branch'))
+        .forEach((key) => window.localStorage.removeItem(key));
       window.location.href = routes.dashboard;
     } catch (err: any) {
       setFormError(
@@ -186,7 +194,7 @@ const SwitchBranch: React.FC = () => {
               disabled={loading || saving || alreadyHere || !selected}
               label="Switch Branch"
               className="w-full justify-center"
-              icon={<FiGitBranch className="text-lg ml-2 mr-2" />}
+              icon={<FiGitBranch className="text-lg mr-2" />}
             />
           </div>
         </form>

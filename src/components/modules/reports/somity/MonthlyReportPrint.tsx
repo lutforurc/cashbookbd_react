@@ -1,11 +1,12 @@
-import React, { forwardRef, useMemo } from 'react';
+import React, { forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
-import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
-import { formatDate } from '../../../utils/utils-functions/formatDate';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
+// One day's line, as /somity-report/monthly-report/data sends it (keyed by the date).
 export type MonthlyReportRow = {
   selected_date?: string;
   sales?: number | string | null;
@@ -13,189 +14,145 @@ export type MonthlyReportRow = {
   kistyaday?: number | string | null;
   cashsales?: number | string | null;
   expenditure?: number | string | null;
-  comments?: string | null;
-  remarks?: string | null;
 };
 
-type Props = {
-  rows: MonthlyReportRow[];
-  branchName?: string;
-  startDate?: string;
-  endDate?: string;
-  rowsPerPage?: number;
-  fontSize?: number;
-};
-
-const toNumber = (value: unknown) => {
+export const toNumber = (value: unknown) => {
   const parsed = Number(String(value ?? 0).replace(/,/g, ''));
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const getMonthlyReportRows = (response: any): MonthlyReportRow[] => {
-  const raw = response?.data?.data || response?.data || response;
-  if (Array.isArray(raw)) return raw;
-  if (!raw || typeof raw !== 'object') return [];
+// The Blade's numberformat(): Intl en-IN, up to 11 significant digits (1,23,456).
+const inr = new Intl.NumberFormat('en-IN', { maximumSignificantDigits: 11 });
+export const money = (value: unknown) => inr.format(toNumber(value));
 
-  return Object.entries(raw)
-    .map(([date, item]: [string, any]) => ({
-      selected_date: item?.selected_date || date,
-      sales: item?.sales || 0,
-      downpayment: item?.downpayment || 0,
-      kistyaday: item?.kistyaday || 0,
-      cashsales: item?.cashsales || 0,
-      expenditure: item?.expenditure || 0,
-      comments: item?.comments || item?.remarks || '',
-    }))
-    .sort((a, b) => String(a.selected_date || '').localeCompare(String(b.selected_date || '')));
+// The API sends an object keyed by Y-m-d; the rows read oldest day first.
+export const getMonthlyReportRows = (response: any): MonthlyReportRow[] => {
+  const raw = response?.data?.data ?? response?.data ?? response;
+  const list: MonthlyReportRow[] = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? Object.values(raw) : [];
+  return list.sort((a, b) => String(a.selected_date ?? '').localeCompare(String(b.selected_date ?? '')));
 };
 
-const summarizeMonthlyRows = (rows: MonthlyReportRow[]) =>
+export const summarizeMonthlyRows = (rows: MonthlyReportRow[]) =>
   rows.reduce(
-    (acc, row) => {
-      acc.sales += toNumber(row.sales);
-      acc.downpayment += toNumber(row.downpayment);
-      acc.kistyaday += toNumber(row.kistyaday);
-      acc.cashsales += toNumber(row.cashsales);
-      acc.expenditure += toNumber(row.expenditure);
-      return acc;
-    },
+    (acc, row) => ({
+      sales: acc.sales + toNumber(row.sales),
+      downpayment: acc.downpayment + toNumber(row.downpayment),
+      kistyaday: acc.kistyaday + toNumber(row.kistyaday),
+      cashsales: acc.cashsales + toNumber(row.cashsales),
+      expenditure: acc.expenditure + toNumber(row.expenditure),
+    }),
     { sales: 0, downpayment: 0, kistyaday: 0, cashsales: 0, expenditure: 0 },
   );
 
-const chunkRows = <T,>(rows: T[], size: number): T[][] => {
-  const pageSize = Math.max(1, Number(size) || rows.length || 1);
-  const pages: T[][] = [];
-  for (let index = 0; index < rows.length; index += pageSize) {
-    pages.push(rows.slice(index, index + pageSize));
-  }
-  return pages.length > 0 ? pages : [[]];
+export const AMOUNT_FIELDS = ['sales', 'downpayment', 'kistyaday', 'cashsales', 'expenditure'] as const;
+
+type Props = {
+  rows: MonthlyReportRow[];
+  startDate: string;
+  endDate: string;
+  rowsPerPage: number;
+  fontSize: number;
 };
 
-const MonthlyReportPrint = forwardRef<HTMLDivElement, Props>(
-  ({ rows, branchName, startDate, endDate, rowsPerPage = 30, fontSize = 12 }, ref) => {
-    const totals = useMemo(() => summarizeMonthlyRows(rows), [rows]);
-    const pages = chunkRows(rows, rowsPerPage);
-    const fs = Number.isFinite(fontSize) ? fontSize : 12;
-    const printedAt = new Date().toLocaleString('en-GB', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
+const pad = (n: number) => String(n).padStart(2, '0');
+const printTime = () => {
+  const d = new Date();
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
-    return (
-      <div ref={ref} className="p-8 text-gray-900 print-root">
-        <PrintStyles />
-        <style>
-          {`
-            @media print {
-              .print-page { min-height: var(--print-page-height); }
-            }
-          `}
-        </style>
+const MonthlyReportPrint = forwardRef<HTMLDivElement, Props>(({ rows, startDate, endDate, rowsPerPage, fontSize }, ref) => {
+  const { t } = useTranslation();
+  const fs = Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 12;
+  const size = rowsPerPage > 0 ? rowsPerPage : rows.length || 1;
+  const pages: MonthlyReportRow[][] = [];
+  for (let i = 0; i < rows.length; i += size) pages.push(rows.slice(i, i + size));
+  if (pages.length === 0) pages.push([]);
+  const total = summarizeMonthlyRows(rows);
 
-        {pages.map((pageRows, pageIndex) => {
-          const isLastPage = pageIndex === pages.length - 1;
+  return (
+    <div ref={ref} className="p-8 text-sm text-gray-900 print-root">
+      <PrintStyles />
 
-          return (
-            <div key={`monthly-report-print-${pageIndex}`} className="print-page">
-              <PadPrinting />
-              <div className="mb-2 text-center">
-                <div className="text-lg font-semibold">Monthly Report</div>
-                <div className="mt-1 text-xs">
-                  <span className="font-semibold">Report Date:</span> {startDate || '-'} to {endDate || '-'}
-                </div> 
+      {pages.map((pageRows, pageIndex) => {
+        const isLastPage = pageIndex === pages.length - 1;
+
+        return (
+          <div key={pageIndex} className="print-page">
+            <PadPrinting />
+
+            {/* Blade: the title in the middle, the print time on the right. */}
+            <div className="mt-2 grid grid-cols-3 items-end">
+              <div />
+              <div className="text-center">
+                <h2 className="text-lg font-bold">{t('monthlyReport.printTitle')}</h2>
+                <div className="text-xs">
+                  {t('monthlyReport.reportDate')}: {startDate} - {endDate}
+                </div>
               </div>
-
-              <table className="w-full table-fixed border-collapse" style={{ fontSize: fs }}>
-                <thead>
-                  <tr className="bg-gray-100">
-                    <th style={styles.centerHeader} className="w-14">Sl No.</th>
-                    <th style={styles.centerHeader} className="w-24">Date</th>
-                    <th style={styles.rightHeader}>Sales</th>
-                    <th style={styles.rightHeader}>Down Payment</th>
-                    <th style={styles.rightHeader}>Kisty Aday</th>
-                    <th style={styles.rightHeader}>Cash Sales</th>
-                    <th style={styles.rightHeader}>Expenditure</th>
-                    <th style={styles.leftHeader}>Remarks</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageRows.length > 0 ? (
-                    pageRows.map((row, index) => {
-                      const serial = pageIndex * Math.max(1, Number(rowsPerPage) || rows.length || 1) + index + 1;
-                      return (
-                        <tr key={`${row.selected_date}-${serial}`}>
-                          <td style={styles.centerCell}>{serial}</td>
-                          <td style={styles.centerCell}>{formatDate(row.selected_date) || '-'}</td>
-                          <td style={styles.rightCell}>{thousandSeparator(toNumber(row.sales))}</td>
-                          <td style={styles.rightCell}>{thousandSeparator(toNumber(row.downpayment))}</td>
-                          <td style={styles.rightCell}>{thousandSeparator(toNumber(row.kistyaday))}</td>
-                          <td style={styles.rightCell}>{thousandSeparator(toNumber(row.cashsales))}</td>
-                          <td style={styles.rightCell}>{thousandSeparator(toNumber(row.expenditure))}</td>
-                          <td style={styles.leftCell}>{row.comments || row.remarks || ''}</td>
-                        </tr>
-                      );
-                    })
-                  ) : (
-                    <tr>
-                      <td colSpan={8} style={styles.emptyCell}>No data found</td>
-                    </tr>
-                  )}
-                </tbody>
-                {isLastPage && rows.length > 0 ? (
-                  <tfoot>
-                    <tr>
-                      <td colSpan={2} style={styles.footerLabel}>Grand Total</td>
-                      <td style={styles.footerAmount}>{thousandSeparator(totals.sales)}</td>
-                      <td style={styles.footerAmount}>{thousandSeparator(totals.downpayment)}</td>
-                      <td style={styles.footerAmount}>{thousandSeparator(totals.kistyaday)}</td>
-                      <td style={styles.footerAmount}>{thousandSeparator(totals.cashsales)}</td>
-                      <td style={styles.footerAmount}>{thousandSeparator(totals.expenditure)}</td>
-                      <td style={styles.leftFooter}></td>
-                    </tr>
-                  </tfoot>
-                ) : null}
-              </table>
-
-              <PrintFooter page={pageIndex + 1} total={pages.length || 1} />
-              {pageIndex !== pages.length - 1 && <div className="page-break" />}
+              <div className="text-right text-xs">
+                {t('monthlyReport.printTime')}: {printTime()}
+              </div>
             </div>
-          );
-        })}
-      </div>
-    );
-  },
-);
 
-const baseCell: React.CSSProperties = {
+            <table className="mt-2 w-full border-collapse" style={{ fontSize: fs }}>
+              <thead>
+                <tr>
+                  <th style={{ ...styles.header, width: '1%', whiteSpace: 'nowrap' }}>#</th>
+                  <th style={styles.header}>{t('monthlyReport.date')}</th>
+                  <th style={styles.header}>{t('monthlyReport.distribution')}</th>
+                  <th style={styles.header}>{t('monthlyReport.downPayment')}</th>
+                  <th style={styles.header}>{t('monthlyReport.installment')}</th>
+                  <th style={styles.header}>{t('monthlyReport.cashSales')}</th>
+                  <th style={styles.header}>{t('monthlyReport.expense')}</th>
+                  <th style={{ ...styles.header, width: '18%' }}>{t('monthlyReport.remarks')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((row, index) => (
+                  <tr key={`${row.selected_date}-${index}`} className="avoid-break">
+                    <td style={styles.center}>{pageIndex * size + index + 1}</td>
+                    <td style={styles.center}>{formatAppDate(row.selected_date)}</td>
+                    {AMOUNT_FIELDS.map((field) => (
+                      <td key={field} style={styles.right}>{money(row[field])}</td>
+                    ))}
+                    {/* Left blank, as on the Blade sheet: written in by hand. */}
+                    <td style={styles.center}></td>
+                  </tr>
+                ))}
+              </tbody>
+              {isLastPage && rows.length > 0 ? (
+                <tbody>
+                  <tr style={{ fontWeight: 700 }}>
+                    <td colSpan={2} style={styles.right}>{t('monthlyReport.grandTotalPrint')}</td>
+                    {AMOUNT_FIELDS.map((field) => (
+                      <td key={field} style={styles.right}>{money(total[field])}</td>
+                    ))}
+                    <td style={styles.right}></td>
+                  </tr>
+                </tbody>
+              ) : null}
+            </table>
+
+            <PrintFooter page={pageIndex + 1} total={pages.length} fontSize={fs} fixed={pages.length === 1} />
+            {!isLastPage && <div className="page-break" />}
+          </div>
+        );
+      })}
+    </div>
+  );
+});
+
+const cell: React.CSSProperties = {
   border: '1px solid #111827',
-  padding: '3px 5px',
+  padding: '5px 6px',
   verticalAlign: 'middle',
 };
 
-const baseHeader: React.CSSProperties = {
-  ...baseCell,
-  background: '#f3f4f6',
-  fontWeight: 700,
-};
-
 const styles: Record<string, React.CSSProperties> = {
-  centerHeader: { ...baseHeader, textAlign: 'center' },
-  leftHeader: { ...baseHeader, textAlign: 'left' },
-  rightHeader: { ...baseHeader, textAlign: 'right' },
-  centerCell: { ...baseCell, textAlign: 'center' },
-  leftCell: { ...baseCell, textAlign: 'left' },
-  rightCell: { ...baseCell, textAlign: 'right' },
-  emptyCell: { ...baseCell, padding: 18, textAlign: 'center' },
-  footerLabel: { ...baseCell, fontWeight: 700, textAlign: 'right' },
-  footerAmount: { ...baseCell, fontWeight: 700, textAlign: 'right' },
-  leftFooter: { ...baseCell, fontWeight: 700, textAlign: 'left' },
+  header: { ...cell, fontWeight: 700, textAlign: 'center' },
+  center: { ...cell, textAlign: 'center', whiteSpace: 'nowrap' },
+  right: { ...cell, textAlign: 'right', whiteSpace: 'nowrap' },
 };
 
 MonthlyReportPrint.displayName = 'MonthlyReportPrint';
-
-export { getMonthlyReportRows, summarizeMonthlyRows, toNumber };
 export default MonthlyReportPrint;

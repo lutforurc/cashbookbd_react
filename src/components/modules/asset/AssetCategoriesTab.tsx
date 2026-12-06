@@ -1,4 +1,6 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
+import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiPlus, FiTrash2 } from 'react-icons/fi';
@@ -21,16 +23,17 @@ import AssetCategoryForm from './AssetCategoryForm';
  * wrongly on one of them, and nobody would find out until the year-end schedule
  * failed to foot.
  *
- * ⚠️ THE THREE HEADS ARE NOMINATED FROM THIS COMPANY'S OWN CHART, and each list
- * is filtered to the half of the accounts it belongs in — the cost and the
+ * ⚠️ THE FOUR HEADS ARE PICKED FROM THIS COMPANY'S OWN CHART, and each list is
+ * filtered to the half of the accounts it belongs in — the cost and the
  * accumulated depreciation to the balance sheet, the yearly charge to the profit
  * and loss. "Depreciation" is a word that appears in both halves, and the two
  * pointed the wrong way round would run the books backwards with nothing on
  * screen looking odd.
  *
- * ⚠️ A category with no heads is kept and edited like any other. It simply
- * cannot be depreciated — and the row says so, so that it is discovered here
- * rather than in June when the run refuses.
+ * ⚠️ A HEAD LEFT UNPICKED IS MADE BY THE SERVER ON SAVE, so a new category can be
+ * nothing but a name and a rate. The row still reports a missing head, because
+ * making one can fail (a same-named head on the other side) — and that is better
+ * discovered here than in June when the run refuses.
  *
  * The boxes themselves are in AssetCategoryForm — this reads the list, saves a
  * category and removes one, and holds the draft while it is being typed. The
@@ -68,11 +71,21 @@ const draftOf = (one: any) => ({
 });
 
 const AssetCategoriesTab = () => {
+  // False while this tab sits behind another one -- see assetTabActive.
+  const active = useAssetTabActive();
+
   const [rows, setRows] = useState<any[]>([]);
   const [balanceSheetHeads, setBalanceSheetHeads] = useState<any[]>([]);
   const [expenseHeads, setExpenseHeads] = useState<any[]>([]);
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
+  // Tells the screen this tab has something to show -- see assetTabActive.
+  useAssetTabLoaded(loading);
+  // ⚠️ THE FULL-PAGE SPINNER IS FOR THE FIRST READ ONLY. It used to come up
+  // whenever a read was running over an EMPTY list -- so a tab with nothing
+  // in it threw its whole page away for a spinner on every return, and the
+  // fade-in played over a page that then vanished and came back.
+  const [firstRead, setFirstRead] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<any>(null);
 
@@ -89,7 +102,7 @@ const AssetCategoriesTab = () => {
    * sent to somebody.
    */
   const [params, setParams] = useSearchParams();
-  const asked = params.get('form');
+  const asked = active ? params.get('form') : null;
 
   const openForm = (id?: any) => {
     const at = new URLSearchParams(params);
@@ -148,12 +161,15 @@ const AssetCategoriesTab = () => {
       toast.error(error?.response?.data?.message || 'Could not read the categories');
     } finally {
       setLoading(false);
+      setFirstRead(false);
     }
   }, []);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    // Not while hidden, and again on every return to the front: the tab
+    // stays mounted, and another tab may have changed what it shows.
+    if (active) load();
+  }, [load, active]);
 
   const save = async () => {
     if (!form?.name?.trim()) {
@@ -314,7 +330,7 @@ const AssetCategoriesTab = () => {
               onClick={() => remove(row)}
               aria-label="Remove this category"
               title="Remove — nothing is filed under it"
-              className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+              className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiTrash2 className="text-lg text-red-600" />
             </button>
@@ -324,7 +340,7 @@ const AssetCategoriesTab = () => {
     },
   ];
 
-  if (loading && !rows.length) return <Loader />;
+  if (loading && firstRead) return <Loader />;
 
   /*
    * THE FORM PAGE. One thing on it, and a way back.
@@ -345,7 +361,7 @@ const AssetCategoriesTab = () => {
         </div>
 
         {note ? (
-          <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+          <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
             {note}
           </p>
         ) : null}
@@ -371,7 +387,7 @@ const AssetCategoriesTab = () => {
   return (
     <div>
       {note ? (
-        <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
           {note}
         </p>
       ) : null}

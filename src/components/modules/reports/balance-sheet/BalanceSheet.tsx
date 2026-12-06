@@ -1,6 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { buttonClass } from '../../../../theme/buttonStyles';
+import { CARD, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -19,6 +22,8 @@ import DropdownCommon from "../../../utils/utils-functions/DropdownCommon";
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchBalanceSheet } from "./balanceSheetSlice";
+import httpService from "../../../services/httpService";
+import { API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL } from "../../../services/apiRoutes";
 import BalanceSheetPrint from "./BalanceSheetPrint";
 import BalanceSheetStatement from "./BalanceSheetStatement";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
@@ -36,6 +41,10 @@ import {
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { formatDate } from "../../../utils/utils-functions/formatDate";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { localizeReport, displayName } from '../../../../i18n/displayName';
+import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { rl } from '../../../../i18n/reportLabel';
 
 /**
  * Two ways to lay the one sheet out. The statement is the one that leaves the
@@ -85,6 +94,10 @@ const BalanceSheet = (user: any) => {
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const balanceSheetState: any = useSelector((state: any) => state.balanceSheet);
   const settings: any = useSelector((state: any) => state.settings);
+  const { code: languageCode } = useLanguage();
+  const digitsRef = useRef<HTMLDivElement>(null);
+  // Bangla digits too when the screen is in Bangla.
+  useLocalDigits(digitsRef, languageCode !== 'en');
 
   const [dropdownData, setDropdownData] = useState<any[]>([]);
   const [branchId, setBranchId] = useState<number | null>(null);
@@ -99,6 +112,21 @@ const BalanceSheet = (user: any) => {
     title: string;
     group: ReportGroup;
   } | null>(null);
+  /**
+   * Note 9's two figures and the scope they were read over. `amount` is the
+   * write-off and `received` the goods taken in without a purchase; each is
+   * null while its read is in flight or when it could not be read -- null
+   * writes no note and is never treated as a confirmed zero. `key` is the
+   * branch and period both amounts belong to, so they can only be shown against
+   * the sheet they were read for. One key for both, because one request read
+   * both and neither may land on a sheet the other does not belong to.
+   */
+  const [writeOff, setWriteOff] = useState<{
+    key: string;
+    amount: number | null;
+    received: number | null;
+    loading: boolean;
+  }>({ key: "", amount: null, received: null, loading: false });
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
 
   const printRef = useRef<HTMLDivElement>(null);
@@ -140,12 +168,17 @@ const BalanceSheet = (user: any) => {
   const apiData = useMemo(() => {
     const raw = balanceSheetState?.data;
 
-    if (raw?.data?.data?.assets) return raw.data.data;
-    if (raw?.data?.assets) return raw.data;
-    if (raw?.assets) return raw;
+    const data = raw?.data?.data?.assets
+      ? raw.data.data
+      : raw?.data?.assets
+        ? raw.data
+        : raw?.assets
+          ? raw
+          : null;
 
-    return null;
-  }, [balanceSheetState?.data]);
+    // Head names in Bangla when the screen is in Bangla.
+    return localizeReport(data, languageCode);
+  }, [balanceSheetState?.data, languageCode]);
 
   /**
    * The sectioned shape, where the server sends one.
@@ -165,20 +198,6 @@ const BalanceSheet = (user: any) => {
 
   const hasSections =
     sections.assets.length > 0 || sections.liabilities.length > 0 || sections.equity.length > 0;
-
-  // The notes are built from the same sections the sheet is drawn from, so a
-  // note's amount is the row above it and never a figure of its own.
-  const balanceSheetNotes = useMemo(
-    () =>
-      buildBalanceSheetNotes(sections, {
-        asOn: apiData?.report_date?.as_on_date
-          ? dayjs(apiData.report_date.as_on_date).format("DD/MM/YYYY")
-          : endDate
-            ? dayjs(endDate).format("DD/MM/YYYY")
-            : undefined,
-      }),
-    [sections, apiData?.report_date?.as_on_date, endDate],
-  );
 
   const assets: ReportGroup[] = Array.isArray(apiData?.assets) ? apiData.assets : [];
   const liabilities: ReportGroup[] = Array.isArray(apiData?.liabilities)
@@ -236,12 +255,6 @@ const BalanceSheet = (user: any) => {
     assets.length > 0 || liabilities.length > 0 || equity.length > 0;
   const hasBalanceSheetResponse = Boolean(apiData);
 
-  // Built once, here, and handed to whichever view is showing.
-  const sheetLines = useMemo(
-    () => buildSheetLines({ assets, liabilities, equity, sections, hasSections, totals }),
-    [assets, equity, hasSections, liabilities, sections, totals],
-  );
-
   const netProfitDebug = useMemo(() => {
     const filters = apiData?.debug?.filters || {};
     const profitLoss = apiData?.debug?.profit_loss || {};
@@ -291,6 +304,134 @@ const BalanceSheet = (user: any) => {
     };
   }, [apiData, branchId, endDate, startDate]);
 
+  /**
+   * The branch and period the sheet's own current-period result was worked out
+   * over — read off the report's debug filters, not the date pickers. The
+   * pickers can show a period the applied report does not use, and note 9's
+   * figure has to be read over the same branch and dates as the result it
+   * explains.
+   */
+  const currentScope = useMemo(
+    () => ({
+      branchId: toNum(netProfitDebug.filters.branchId),
+      startDate: netProfitDebug.filters.startDate,
+      endDate: netProfitDebug.filters.endDate,
+    }),
+    [
+      netProfitDebug.filters.branchId,
+      netProfitDebug.filters.startDate,
+      netProfitDebug.filters.endDate,
+    ],
+  );
+
+  const currentScopeKey = `${currentScope.branchId}|${currentScope.startDate}|${currentScope.endDate}`;
+  const writeOffScopeReady = Boolean(
+    currentScope.branchId && currentScope.startDate && currentScope.endDate,
+  );
+
+  /**
+   * Note 9's figure: the write-offs of the same period at cost, read from the
+   * existing read-only endpoint the Trial Balance already uses.
+   *
+   * ⚠️ A FAILURE IS NOT A ZERO. A read that fails leaves the amount null, so the
+   * note is simply left out; the sheet keeps its own figures and is not failed
+   * or cleared, and a print is not held back by a read that will not come.
+   *
+   * ⚠️ THE AMOUNT BELONGS TO ONE REPORT. The request is abandoned the moment the
+   * displayed sheet's scope changes, so an older response cannot land on newer
+   * filters; and the figure is trusted only while its own scope key still
+   * matches the sheet on screen.
+   */
+  useEffect(() => {
+    if (!hasBalanceSheetResponse || !writeOffScopeReady) {
+      setWriteOff({ key: "", amount: null, received: null, loading: false });
+      return;
+    }
+
+    let cancelled = false;
+    setWriteOff({ key: currentScopeKey, amount: null, received: null, loading: true });
+
+    (async () => {
+      try {
+        const res = await httpService.get(API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL, {
+          params: {
+            branch_id: currentScope.branchId,
+            start_date: currentScope.startDate,
+            end_date: currentScope.endDate,
+          },
+        });
+
+        if (cancelled) return;
+        setWriteOff({
+          key: currentScopeKey,
+          amount: Number(res?.data?.data?.data?.product_out) || 0,
+          received: Number(res?.data?.data?.data?.product_in) || 0,
+          loading: false,
+        });
+      } catch {
+        if (cancelled) return;
+        setWriteOff({ key: currentScopeKey, amount: null, received: null, loading: false });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentScope, currentScopeKey, hasBalanceSheetResponse, writeOffScopeReady]);
+
+  /**
+   * The figure as it stands for the sheet on screen: null unless it belongs to
+   * exactly this scope. Null writes no note.
+   */
+  const writeOffAmount = writeOff.key === currentScopeKey ? writeOff.amount : null;
+  /** The receipts of the same scope, on the same terms. Never netted against it. */
+  const stockInAmount = writeOff.key === currentScopeKey ? writeOff.received : null;
+
+  /**
+   * True while note 9's figure for the sheet on screen is still unknown — the
+   * read is in flight, or has not run for this scope yet. The sheet is not
+   * printed in that state, so a printed report never loses the note to a read
+   * that was still running.
+   */
+  const writeOffPending =
+    hasReportData && writeOffScopeReady && (writeOff.loading || writeOff.key !== currentScopeKey);
+
+  // Built once, here, and handed to whichever view is showing. It needs the
+  // stock figures because the Closing Stock row carries the stock-movement
+  // note's number, and that note exists only in a period that moved stock.
+  const sheetLines = useMemo(
+    () =>
+      buildSheetLines({
+        assets,
+        liabilities,
+        equity,
+        sections,
+        hasSections,
+        totals,
+        productOut: writeOffAmount,
+        productIn: stockInAmount,
+      }),
+    [assets, equity, hasSections, liabilities, sections, totals, writeOffAmount, stockInAmount],
+  );
+
+  // The notes are built from the same sections the sheet is drawn from, so a
+  // note's amount is the row above it and never a figure of its own. Note 9 is
+  // added only when the period's figures were read and one of them is above
+  // zero -- a period that only took stock in has the note too.
+  const balanceSheetNotes = useMemo(
+    () =>
+      buildBalanceSheetNotes(sections, {
+        asOn: apiData?.report_date?.as_on_date
+          ? dayjs(apiData.report_date.as_on_date).format(appDayjsFormat())
+          : endDate
+            ? dayjs(endDate).format(appDayjsFormat())
+            : undefined,
+        productOut: writeOffAmount,
+        productIn: stockInAmount,
+      }),
+    [sections, apiData?.report_date?.as_on_date, endDate, writeOffAmount, stockInAmount],
+  );
+
   const showDifferenceDebug = useMemo(() => {
     return (
       Math.abs(totals.difference) > 0.009 ||
@@ -304,15 +445,15 @@ const BalanceSheet = (user: any) => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(branchId),
     );
-    return selected?.name || "Selected Branch";
-  }, [dropdownData, branchId]);
+    return selected ? displayName(selected, 'name', languageCode) : "Selected Branch";
+  }, [dropdownData, branchId, languageCode]);
 
   const appliedBranchName = useMemo(() => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(netProfitDebug.filters.branchId),
     );
-    return selected?.name || branchName;
-  }, [branchName, dropdownData, netProfitDebug.filters.branchId]);
+    return selected ? displayName(selected, 'name', languageCode) : branchName;
+  }, [branchName, dropdownData, netProfitDebug.filters.branchId, languageCode]);
 
   const reportDates = useMemo(() => {
     return {
@@ -359,7 +500,7 @@ const BalanceSheet = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Balance Sheet",
+    documentTitle: rl("Balance Sheet"),
   });
 
   const handleResetFilters = () => {
@@ -367,21 +508,25 @@ const BalanceSheet = (user: any) => {
   };
 
   return (
-    <>
+    <div ref={digitsRef} className="contents">
       <HelmetTitle title="Balance Sheet" />
       <div className="mx-auto space-y-2 ">
-        <div className="pl-0 pr-1 py-3">
+        {/* `@container`: the filter row follows the panel's own width, not the
+            screen's -- inside the tab page the panel is far narrower than the
+            viewport, and keyed to the screen Report Type wrapped alone with the
+            buttons pushed to a line of their own. */}
+        <div className="@container pl-0 pr-1 py-3">
           <div className="flex flex-wrap items-end gap-3">
             <FilterMenuShell
               enabled={useFilterMenuEnabled}
               isOpen={filterOpen}
               onToggle={() => setFilterOpen((prev) => !prev)}
               menuWidthClassName="w-[min(92vw,340px)]"
-              inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+              inlineClassName="grid w-full grid-cols-1 items-end gap-3 @xl:grid-cols-2 @3xl:grid-cols-3 @7xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
             >
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Select Branch
+                  {rl("Select Branch")}
                 </label>
                 <BranchDropdown
                   branchDdl={dropdownData}
@@ -394,7 +539,7 @@ const BalanceSheet = (user: any) => {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Start Date
+                  {rl("Start Date")}
                 </label>
                 <InputDatePicker
                   selectedDate={startDate}
@@ -406,7 +551,7 @@ const BalanceSheet = (user: any) => {
 
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  End Date
+                  {rl("End Date")}
                 </label>
                 <InputDatePicker
                   selectedDate={endDate}
@@ -420,14 +565,14 @@ const BalanceSheet = (user: any) => {
                   reload, and the print follows whichever is showing. */}
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Report Type
+                  {rl("Report Type")}
                 </label>
                 <DropdownCommon
                   id="bs-sheet-view"
                   name="bs-sheet-view"
                   className=""
                   value={sheetView}
-                  data={SHEET_VIEWS}
+                  data={SHEET_VIEWS.map((view) => ({ ...view, name: rl(view.name) }))}
                   onChange={(e: any) => setSheetView(e.target.value as SheetView)}
                 />
               </div>
@@ -448,39 +593,16 @@ const BalanceSheet = (user: any) => {
                   icon={<FiRotateCcw />}
                 />
               </div>
-            </FilterMenuShell>
-
-            <div className={`${useFilterMenuEnabled ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300" : "hidden"}`}>
-              Use the filter
-            </div>
-
-            {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
-                <PrintRowsInput
-                  type="number"
-                  id="bs-per-page"
-                  label=""
-                  value={perPage}
-                  onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
-                  className="w-20! text-center"
-                />
-                <PrintFontInput
-                  type="number"
-                  id="bs-font-size"
-                  label=""
-                  value={fontSize}
-                  onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
-                  className="w-20! text-center"
-                />
-                <PrintButton
-                  label="Print"
-                  onClick={handlePrint}
-                  className="px-6"
-                  disabled={!hasReportData}
-                />
-              </div>
-            ) : (
-              <div className="flex w-full flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto xl:w-auto">
+              {/* Apply/Print sit in the grid. The two groups need about 500px
+                  together, so the cell is sized by the panel's width:
+                  - two columns (@xl): a full row of its own under the fields;
+                  - three columns (@3xl, 768px+): beside Report Type, spanning the
+                    two cells it leaves, which are wide enough from there on;
+                  - very wide (@7xl): the fifth column of a single row.
+                  Each group stays on one line; only on a phone, narrower than
+                  both together, does Print drop under Apply. */}
+              {!useFilterMenuEnabled && (
+              <div className="flex flex-wrap items-end justify-between gap-2 @xl:col-span-2 @7xl:col-span-1">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
                     label="Apply"
@@ -519,11 +641,43 @@ const BalanceSheet = (user: any) => {
                     label="Print"
                     onClick={handlePrint}
                     className="px-6"
-                    disabled={!hasReportData}
+                    disabled={!hasReportData || writeOffPending}
                   />
                 </div>
               </div>
-            )}
+              )}
+            </FilterMenuShell>
+
+            <div className={`${useFilterMenuEnabled ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300" : "hidden"}`}>
+              Use the filter
+            </div>
+
+            {useFilterMenuEnabled ? (
+              <div className="ml-auto flex items-end gap-2">
+                <PrintRowsInput
+                  type="number"
+                  id="bs-per-page"
+                  label=""
+                  value={perPage}
+                  onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
+                  className="w-20! text-center"
+                />
+                <PrintFontInput
+                  type="number"
+                  id="bs-font-size"
+                  label=""
+                  value={fontSize}
+                  onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
+                  className="w-20! text-center"
+                />
+                <PrintButton
+                  label="Print"
+                  onClick={handlePrint}
+                  className="px-6"
+                  disabled={!hasReportData || writeOffPending}
+                />
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -537,11 +691,11 @@ const BalanceSheet = (user: any) => {
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
             <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
               {balanceSheetState?.loading
-                ? "Balance sheet loading..."
-                : "No balance sheet loaded yet"}
+                ? rl("Balance sheet loading...")
+                : rl("No balance sheet loaded yet")}
             </h3>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a branch, date range, then click Load Report.
+              {rl("Select a branch, date range, then click Load Report.")}
             </p>
           </div>
         )}
@@ -556,14 +710,14 @@ const BalanceSheet = (user: any) => {
         {hasReportData && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <SummaryCard title="Total Assets" value={totals.assets} tone="emerald" />
+              <SummaryCard title={rl("Total Assets")} value={totals.assets} tone="emerald" />
               <SummaryCard
-                title="Liabilities + Equity"
+                title={rl("Liabilities + Equity")}
                 value={totals.liabilitiesAndEquity}
                 tone="blue"
               />
               <SummaryCard
-                title="Difference"
+                title={rl("Difference")}
                 value={totals.difference}
                 tone={Math.abs(totals.difference) > 0.009 ? "amber" : "slate"}
                 formatted={formatDifferenceAmount(totals.difference)}
@@ -591,9 +745,9 @@ const BalanceSheet = (user: any) => {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 px-5 py-5 lg:grid-cols-4">
-                  <DebugCard title="Assets" values={totals.assetsColumns} />
-                  <DebugCard title="Liabilities" values={totals.liabilitiesColumns} />
-                  <DebugCard title="Equity" values={totals.equityColumns} />
+                  <DebugCard title={rl("Assets")} values={totals.assetsColumns} />
+                  <DebugCard title={rl("Liabilities")} values={totals.liabilitiesColumns} />
+                  <DebugCard title={rl("Equity")} values={totals.equityColumns} />
                   <DebugCard title="Difference" values={totals.differenceColumns} highlight />
                 </div>
               </div>
@@ -604,7 +758,7 @@ const BalanceSheet = (user: any) => {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                      Balance Sheet
+                      {rl("Balance Sheet")}
                       {/* Note 1 is the basis of the whole sheet, so it hangs on the
                           sheet's own title -- every other note is pointed at by the
                           group row it explains (see balanceSheetNotes). Same place
@@ -612,12 +766,12 @@ const BalanceSheet = (user: any) => {
                       <NoteRef n={1} />
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"} to{" "}
-                      {reportDates.end ? dayjs(reportDates.end).format("DD/MM/YYYY") : "-"}
+                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"} to{" "}
+                      {reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
-                    As at {reportDates.asOn ? dayjs(reportDates.asOn).format("DD/MM/YYYY") : "-"}
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
+                    {rl("As at")} {reportDates.asOn ? dayjs(reportDates.asOn).format(appDayjsFormat()) : "-"}
                   </div>
                 </div>
               </div>
@@ -626,8 +780,8 @@ const BalanceSheet = (user: any) => {
                 {sheetView === "statement" ? (
                   <BalanceSheetStatement
                     lines={sheetLines}
-                    openingDate={reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"}
-                    closingDate={reportDates.asOn ? dayjs(reportDates.asOn).format("DD/MM/YYYY") : "-"}
+                    openingDate={reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"}
+                    closingDate={reportDates.asOn ? dayjs(reportDates.asOn).format(appDayjsFormat()) : "-"}
                     fontSize={fontSize}
                     onGroupClick={(title, group) => setSelectedGroup({ title, group })}
                   />
@@ -651,7 +805,7 @@ const BalanceSheet = (user: any) => {
             {/* The notes sit under the sheet, on screen and on paper, and the
                 sheet's own rows point at their numbers. */}
             <ReportNotes
-              title="Notes to the Balance Sheet"
+              title={rl("Notes to the Balance Sheet")}
               notes={balanceSheetNotes}
             />
           </>
@@ -663,8 +817,8 @@ const BalanceSheet = (user: any) => {
           <BalanceSheetPrint
             view={sheetView}
             branchName={branchName}
-            startDate={reportDates.start ? dayjs(reportDates.start).format("DD/MM/YYYY") : "-"}
-            endDate={reportDates.end ? dayjs(reportDates.end).format("DD/MM/YYYY") : "-"}
+            startDate={reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"}
+            endDate={reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
             assets={assets.map(normalizeGroup)}
@@ -672,6 +826,8 @@ const BalanceSheet = (user: any) => {
             equity={equity.map(normalizeGroup)}
             sections={sections}
             totals={totals}
+            productOut={writeOffAmount}
+            productIn={stockInAmount}
           />
         </div>
       </div>
@@ -682,7 +838,7 @@ const BalanceSheet = (user: any) => {
         group={selectedGroup?.group || null}
         onClose={() => setSelectedGroup(null)}
       />
-    </>
+    </div>
   );
 };
 
@@ -713,19 +869,19 @@ const DebugCard = ({
   return (
     <div className="rounded-sm border border-amber-200 bg-[rgb(var(--c-surface))] p-4 dark:border-amber-500/20">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {title}
+        {rl(title)}
       </p>
       <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-200">
         <div className="flex items-center justify-between gap-3">
-          <span>Opening</span>
+          <span>{rl("Opening")}</span>
           <span className={`font-semibold ${toneClass}`}>{formatAmount(values.opening)}</span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span>Movement</span>
+          <span>{rl("Movement")}</span>
           <span className={`font-semibold ${toneClass}`}>{formatAmount(values.movement)}</span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span>Closing</span>
+          <span>{rl("Closing")}</span>
           <span className={`font-semibold ${toneClass}`}>{formatAmount(values.closing)}</span>
         </div>
       </div>
@@ -807,7 +963,7 @@ const NetProfitDebugPanel = ({
       <div className="grid grid-cols-1 gap-4 px-5 py-5 xl:grid-cols-3">
         <div className="rounded-sm border border-sky-200 bg-[rgb(var(--c-surface))] p-4 dark:border-sky-500/20">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Balance Sheet Stock
+            {rl("Balance Sheet Stock")}
           </p>
           <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-200">
             <DebugLine label="Opening" value={values.stock.opening} />
@@ -866,19 +1022,19 @@ const SummaryCard = ({
 }) => {
   const toneMap: Record<string, string> = {
     emerald:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     blue:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     amber:
       "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100",
     slate:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
   };
 
   return (
     <div className={`rounded border px-4 py-4 shadow-sm ${toneMap[tone]}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-        {title}
+        {rl(title)}
       </p>
       <p className="mt-3 text-2xl font-semibold">{formatted ?? formatAmount(value)}</p>
     </div>
@@ -936,27 +1092,27 @@ const BalanceSheetTable = ({
     <div className="overflow-x-auto">
       <table className="w-full border-collapse" style={{ fontSize: `${fontSize}px` }}>
         <thead>
-          <tr className="bg-slate-100 dark:bg-slate-800">
+          <tr className={TABLE_HEAD}>
             <th rowSpan={2} className={`${headCell} w-16 text-center`}>
-              Serial
+              {rl("Serial")}
             </th>
             <th rowSpan={2} className={`${headCell} text-left`}>
-              Description
+              {rl("Description")}
             </th>
             <th colSpan={2} className={`${headCell} px-1 text-center`}>
-              Opening
+              {rl("Opening")}
             </th>
             <th colSpan={2} className={`${headCell} px-1 text-center`}>
-              Movement
+              {rl("Movement")}
             </th>
             <th colSpan={2} className={`${headCell} px-1 text-center`}>
-              Closing
+              {rl("Closing")}
             </th>
           </tr>
-          <tr className="bg-slate-100 dark:bg-slate-800">
+          <tr className={TABLE_HEAD}>
             {["Dr", "Cr", "Dr", "Cr", "Dr", "Cr"].map((label, index) => (
               <th key={`${label}-${index}`} className={moneyHeadCell}>
-                {label}
+                {rl(label)}
               </th>
             ))}
           </tr>
@@ -965,12 +1121,12 @@ const BalanceSheetTable = ({
           {lines.map((line, index) => {
             if (line.kind === "section") {
               return (
-                <tr key={`${line.label}-${index}`} className="bg-slate-100 dark:bg-slate-800">
+                <tr key={`${rl(line.label)}-${index}`} className="bg-slate-100 dark:bg-slate-800">
                   <td
                     colSpan={8}
                     className={`${cell} font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200`}
                   >
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                 </tr>
               );
@@ -978,13 +1134,13 @@ const BalanceSheetTable = ({
 
             if (line.kind === "subsection") {
               return (
-                <tr key={`${line.label}-${index}`} className="bg-slate-50 dark:bg-slate-800/50">
+                <tr key={`${rl(line.label)}-${index}`} className="bg-slate-50 dark:bg-slate-800/50">
                   {/* ⚠️ No indent in the worksheet: the serial is the
                       hierarchy here, so every name starts at the cell's own
                       padding and the eye reads straight down the column. The
                       statement keeps its stair -- see BalanceSheetStatement. */}
                   <td colSpan={8} className={`${cell} font-medium text-slate-600 dark:text-slate-300`}>
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                 </tr>
               );
@@ -995,16 +1151,16 @@ const BalanceSheetTable = ({
                apart from the groups it sums. */
             if (line.kind === "subtotal") {
               return (
-                <tr key={`${line.label}-${index}`}>
+                <tr key={`${rl(line.label)}-${index}`}>
                   <td className={cell} />
                   <td className={`${cell}${line.indent ? "" : " font-semibold"} text-slate-700 dark:text-slate-200`}>
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                   {(["opening", "movement", "closing"] as const).flatMap((column) => [
-                    <td key={`${line.label}-${column}-dr`} className={moneyCell}>
+                    <td key={`${rl(line.label)}-${column}-dr`} className={moneyCell}>
                       {line.side === "debit" ? formatAmount(line.columns[column]) : "-"}
                     </td>,
-                    <td key={`${line.label}-${column}-cr`} className={moneyCell}>
+                    <td key={`${rl(line.label)}-${column}-cr`} className={moneyCell}>
                       {line.side === "credit" ? formatAmount(line.columns[column]) : "-"}
                     </td>,
                   ])}
@@ -1015,14 +1171,14 @@ const BalanceSheetTable = ({
             if (line.kind === "total") {
               return (
                 <tr
-                  key={`${line.label}-${index}`}
-                  className={line.strong ? "bg-slate-100 dark:bg-slate-800" : ""}
+                  key={`${rl(line.label)}-${index}`}
+                  className={line.strong ? TABLE_FOOT : ""}
                 >
                   <td
                     colSpan={2}
                     className={`${cell} text-right font-bold text-slate-900 dark:text-[rgb(var(--c-text))]`}
                   >
-                    {line.label}
+                    {rl(line.label)}
                   </td>
                   {amountCells(line.side, line.columns, true)}
                 </tr>
@@ -1040,7 +1196,7 @@ const BalanceSheetTable = ({
                 </td>
                 <td className={`${cell} text-slate-800 dark:text-slate-100`}>
                   <div className="flex items-center justify-between gap-3">
-                    <span>{line.label}</span>
+                    <span>{rl(line.label)}</span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {line.itemCount} item{line.itemCount === 1 ? "" : "s"}
                     </span>
@@ -1054,19 +1210,19 @@ const BalanceSheetTable = ({
           {lines.length === 0 && (
             <tr>
               <td colSpan={8} className={`${cell} py-6 text-center text-slate-500`}>
-                No balance sheet data found
+                {rl("No balance sheet data found")}
               </td>
             </tr>
           )}
         </tbody>
         {lines.length > 0 && (
           <tfoot>
-            <tr className="bg-slate-100 dark:bg-slate-800">
+            <tr className={TABLE_FOOT}>
               <td
                 colSpan={2}
                 className={`${cell} text-right font-bold text-slate-900 dark:text-[rgb(var(--c-text))]`}
               >
-                Grand Total
+                {rl("Grand Total")}
               </td>
               {(["opening", "movement", "closing"] as const).flatMap((column) => [
                 <td
@@ -1121,27 +1277,27 @@ const GroupDetailsModal = ({
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3 sm:px-5 sm:py-4">
             <div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                {title}: {group.group_name || "Details"}
+                {rl(title)}: {group.group_name || "Details"}
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Clicked summary details are shown here.
+                {rl("Clicked summary details are shown here.")}
               </p>
             </div>
             <Button
               type="button"
               onClick={onClose}
-              className="rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className={buttonClass('outline', 'rounded-sm px-3 text-sm')}
             >
-              Close
+              {rl("Close")}
             </Button>
           </div>
 
-          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 sm:px-5 sm:py-4 dark:bg-slate-900/40">
+          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3 sm:px-5 sm:py-4">
             <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-              <ModalStat label="Opening" value={toNum(group.opening)} />
-              <ModalStat label="Movement" value={toNum(group.movement)} />
-              <ModalStat label="Closing" value={toNum(group.closing || group.total)} />
-              <ModalStat label="Items" value={items.length} isCount />
+              <ModalStat label={rl("Opening")} value={toNum(group.opening)} />
+              <ModalStat label={rl("Movement")} value={toNum(group.movement)} />
+              <ModalStat label={rl("Closing")} value={toNum(group.closing || group.total)} />
+              <ModalStat label={rl("Items")} value={items.length} isCount />
             </div>
           </div>
 
@@ -1150,16 +1306,16 @@ const GroupDetailsModal = ({
               <thead>
                 <tr className="sticky top-0 z-20 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm">
                   <th className="px-2 py-2 text-left text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    Particular
+                    {rl("Particular")}
                   </th>
                   <th className="w-28 px-2 py-2 text-right text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200">
-                    Opening
+                    {rl("Opening")}
                   </th>
                   <th className="w-28 px-2 py-2 text-right text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200">
-                    Movement
+                    {rl("Movement")}
                   </th>
                   <th className="w-28 px-2 py-2 text-right text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200">
-                    Closing
+                    {rl("Closing")}
                   </th>
                 </tr>
               </thead>
@@ -1190,7 +1346,7 @@ const GroupDetailsModal = ({
                       colSpan={4}
                       className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                     >
-                      No detailed items found for this summary.
+                      {rl("No detailed items found for this summary.")}
                     </td>
                   </tr>
                 )}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
@@ -69,9 +70,14 @@ const AssetVerificationTab = ({
   branchId?: number | null;
   branchName?: string;
 }) => {
+  // False while this tab sits behind another one -- see assetTabActive.
+  const active = useAssetTabActive();
+
   const [countedOn, setCountedOn] = useState(asText(new Date()));
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  // Tells the screen this tab has something to show -- see assetTabActive.
+  useAssetTabLoaded(loading);
 
   /** Only what is still to be looked at — the way the round is actually walked. */
   const [onlyLeft, setOnlyLeft] = useState(false);
@@ -99,8 +105,10 @@ const AssetVerificationTab = ({
   }, [countedOn, branchId]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    // Not while hidden, and again on every return to the front: the tab
+    // stays mounted, and another tab may have changed what it shows.
+    if (active) load();
+  }, [load, active]);
 
   /**
    * Tick one asset.
@@ -178,7 +186,7 @@ const AssetVerificationTab = ({
 
       {/* ⚠️ Untouched first and in words, because it is the number that says
           whether the count is finished. */}
-      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-stroke p-2 text-sm dark:border-strokedark">
+      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-[rgb(var(--c-border))] p-2 text-sm">
         <span className="text-black dark:text-white">
           <strong>{summary.not_looked}</strong> of {summary.total} not looked at yet
         </span>
@@ -195,7 +203,7 @@ const AssetVerificationTab = ({
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className="bg-[rgb(var(--c-table-head))] text-left">
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Asset</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">
                 Register says
@@ -211,7 +219,7 @@ const AssetVerificationTab = ({
           <tbody>
             {rows.length ? (
               rows.map((row: any) => (
-                <tr key={row.asset_id} className="border-b border-stroke dark:border-strokedark">
+                <tr key={row.asset_id} className="border-b border-[rgb(var(--c-border))]">
                   <td className="px-3 py-2">
                     <div className="text-black dark:text-white">{row.name}</div>
                     <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
@@ -257,7 +265,7 @@ const AssetVerificationTab = ({
                             className={`rounded border px-2 py-1 text-xs transition ${
                               picked
                                 ? choice.on
-                                : 'border-stroke text-gray-500 hover:text-black dark:border-strokedark dark:text-gray-400 dark:hover:text-white'
+                                : 'border-[rgb(var(--c-border))] text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
                             }`}
                           >
                             {choice.label}

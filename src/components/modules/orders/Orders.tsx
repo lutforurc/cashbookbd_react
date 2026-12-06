@@ -1,4 +1,7 @@
+import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrders } from './ordersSlice';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +13,8 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiCheckSquare, FiEye, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus } from 'react-icons/fi';
+import { INVOICE_WORKFLOW_ORDER } from '../invoices/shared/invoiceWorkflow';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import OrdersPrint from './OrdersPrint';
@@ -173,6 +177,7 @@ const normalizeOrderPrintRow = (row: any, index: number, fallbackUnit?: string) 
     pickFirstValue([row], ['date', 'invoice_date', 'inv_date', 'vr_date', 'delivery_date', 'trx_date']) ?? '-',
   vehicle_no:
     pickFirstValue([row], ['vehicle_no', 'truck_no', 'lorry_no', 'transport_no', 'car_no']) ?? '-',
+  remarks: pickFirstValue([row], ['remarks']) ?? '',
   weight:
     pickFirstValue([row], ['weight', 'delivery_qty', 'qty', 'quantity', 'trx_quantity', 'order_qty', 'net_weight']) ?? 0,
   unit:
@@ -292,6 +297,16 @@ const normalizeOrderPrintPayload = (baseOrder: any, payload: any) => {
     order_for:
       pickFirstValue(sources, ['order_for', 'party_name', 'supplier_name', 'customer_name', 'company_name', 'name']) ??
       baseOrder?.order_for,
+    // The Unicode local name, for a layout whose Print language is Bangla.
+    // Blank falls back to the English name above.
+    order_for_local:
+      pickFirstValue(sources, [
+        'order_for_local',
+        'party_name_local',
+        'customer_name_local',
+        'supplier_name_local',
+        'name_local',
+      ]) ?? baseOrder?.order_for_local,
     address:
       pickFirstValue(sources, ['address', 'party_address', 'supplier_address', 'customer_address']) ??
       baseOrder?.address,
@@ -307,6 +322,9 @@ const normalizeOrderPrintPayload = (baseOrder: any, payload: any) => {
     product_name:
       pickFirstValue(sources, ['product_name', 'item_name', 'product']) ??
       baseOrder?.product_name,
+    product_name_local:
+      pickFirstValue(sources, ['product_name_local', 'item_name_local']) ??
+      baseOrder?.product_name_local,
     total_order:
       pickFirstValue(sources, ['total_order', 'order_qty', 'quantity', 'qty']) ??
       baseOrder?.total_order,
@@ -394,6 +412,8 @@ const orderDocumentData = (order: any): DocumentData => {
 
   let runningDue = 0;
 
+  const { received_label } = orderTypeWords(order?.order_type);
+
   const products = rows.map((row) => {
     const qty = toNumber(row?.weight);
     const price = toNumber(row?.rate);
@@ -403,8 +423,16 @@ const orderDocumentData = (order: any): DocumentData => {
 
     runningDue += amount - received;
 
+    const remarks = String(row?.remarks ?? '').trim();
+    const head =
+      String(row?.vehicle_no ?? '').trim().toLowerCase() === 'cash'
+        ? `Cash ${received_label}`
+        : row?.vehicle_no;
+
     return {
       ...row,
+      // "Cash Received (IBBL-47)" -- the same words the plain print uses.
+      vehicle_no: remarks ? `${head} (${remarks})` : head,
       qty,
       price,
       amount,
@@ -912,7 +940,7 @@ const Orders = () => {
                   className={`shrink-0 rounded border px-1.5 py-1 text-left shadow-sm sm:px-2 xl:min-w-[140px] xl:px-3 xl:py-2 ${
  item.highlight
  ? 'border-amber-400 bg-amber-50 text-amber-900 dark:border-amber-400/70 dark:bg-amber-400/10 dark:text-amber-200'
- : 'border-[rgb(var(--c-border))] bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+ : `border-[rgb(var(--c-border))] ${SURFACE} text-slate-700 dark:text-slate-200`
  }`}
                 >
                   <div className="whitespace-nowrap text-[9px] font-semibold uppercase tracking-wide opacity-80 sm:text-[10px] xl:text-[11px]">
@@ -1011,6 +1039,24 @@ const Orders = () => {
   const handleOrderEdit = (row: any) => {
     persistOrdersListState();
     navigate(`/orders/edit/${row.id}`, { state: { order: row, returnToOrdersList: true } });
+  };
+
+  /**
+   * Write an invoice against this order.
+   *
+   * The order travels in the query, not router state: the sales screen reads
+   * it on every load, so a refresh (or a link shared between the two screens)
+   * still opens the same order. `order_no` is what the order DDL is searched
+   * by; `order` is the id it is matched on.
+   */
+  const handleCreateInvoice = (row: any) => {
+    persistOrdersListState();
+    const params = new URLSearchParams({
+      workflow: INVOICE_WORKFLOW_ORDER,
+      order: String(row.id),
+      order_no: String(row.order_number ?? ''),
+    });
+    navigate(`/invoice/sales?${params.toString()}`);
   };
 
   const refreshOrders = () => {
@@ -1192,24 +1238,45 @@ const Orders = () => {
       //   cellClass: 'text-right',
       render: (data: any) => (
         <p>
+          {/* The order number opens that order's own Delivery History, which is
+              where its deliveries and what is left of them are read line by
+              line. It travels in the query so a refresh opens the same order.
+              An order that has linked orders keeps its green wording and the
+              modal beside it -- that is a different question. */}
+          <Button
+            type="button"
+            title="Open this order's delivery history"
+            className={`block text-left hover:underline ${
+              (data.linked_order_count ?? data.linked_orders_count ?? 0) > 0
+                ? 'font-semibold text-green-500'
+                : ''
+            }`}
+            onClick={() =>
+              navigate(
+                `/orders/delivery-history?order=${encodeURIComponent(data.id ?? '')}` +
+                  `&order_no=${encodeURIComponent(data.order_number ?? '')}`,
+              )
+            }
+          >
+            <span className="block">{data.order_number}</span>
+          </Button>
           {(data.linked_order_count ?? data.linked_orders_count ?? 0) > 0 ? (
             <Button
               type="button"
-              className="block text-left hover:underline font-semibold text-green-500 "
+              className="block text-left text-xs text-slate-500 hover:underline dark:text-slate-400"
               onClick={() => openLinkedOrdersModal(data)}
+              title="Show the orders linked to this one"
             >
-              <span className=''> {data.order_number}</span>
+              {data.linked_order_count ?? data.linked_orders_count} linked
             </Button>
-          ) : (
-            <span className="block">{data.order_number}</span>
-          )}
+          ) : null}
           <span className="block">
             {/* One rate across different products would be meaningless. */}
             {Number(data.product_count ?? 1) > 1
               ? `${data.product_count} products`
               : `Tk. ${formatNumberOrDash(data.order_rate)}`}
           </span>
-          <span className="block">{data.order_date}</span>
+          <span className="block">{formatAppDate(data.order_date) || data.order_date}</span>
         </p>
       ),
     },
@@ -1326,6 +1393,18 @@ const Orders = () => {
       headerClass: 'text-center',
       render: (data: any) => (
         <div className="flex justify-center items-center">
+          {/* Only a sales order with something still to deliver can start an
+              invoice; a purchase order or a fully delivered one gets no button. */}
+          {Number(data?.order_type) === 2 && getOrderRemainingQuantity(data) > 0 ? (
+            <Button
+              type="button"
+              onClick={() => handleCreateInvoice(data)}
+              className="text-emerald-600 mr-2"
+              title="Create sales invoice from this order"
+            >
+              <FiFilePlus className="cursor-pointer h-5 w-5" />
+            </Button>
+          ) : null}
           <Button
             type="button"
             onClick={() => void handleOrderTransactionPrint(data)}
@@ -1361,7 +1440,7 @@ const Orders = () => {
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
  filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-[rgb(var(--c-border))] bg-white text-slate-600 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'}`}
+ ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':`border-[rgb(var(--c-border))] ${SURFACE} text-slate-600 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700`}`}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -1373,7 +1452,7 @@ const Orders = () => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
@@ -1579,7 +1658,7 @@ const Orders = () => {
                   buttonLoading={false}
                   label="New Order"
                   className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                 />
               </div>
             </div>
@@ -1625,7 +1704,7 @@ const Orders = () => {
                   buttonLoading={false}
                   label="New Order"
                   className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                 />
               </div>
             </>
@@ -1711,7 +1790,7 @@ const Orders = () => {
           }}
         >
           <div className="w-full max-w-3xl border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
-            <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-white px-4 py-3 dark:bg-slate-700">
+            <div className={`flex items-center justify-between border-b border-[rgb(var(--c-border))] ${SURFACE} px-4 py-3`}>
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                   Linked Orders
@@ -1722,7 +1801,7 @@ const Orders = () => {
               </div>
               <Button
                 type="button"
-                className="rounded-md p-1.5 text-gray-500 transition hover:bg-red-50 hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-red-200 dark:text-gray-300 dark:hover:bg-red-500/10 dark:hover:text-red-400 dark:focus:ring-red-500/30"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close linked orders modal"
                 onClick={closeLinkedOrdersModal}
               >
@@ -1739,9 +1818,9 @@ const Orders = () => {
                   0)}
               </div>
 
-              <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-900">
+              <div className={`overflow-x-auto ${CARD} shadow-sm`}>
                 <table className="w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                  <thead className="bg-gray-200 text-xs uppercase dark:bg-gray-700">
+                  <thead className={`${TABLE_HEAD} text-xs uppercase`}>
                     <tr>
                       <th className="px-3 py-2 text-center">Sl. No.</th>
                       <th className="px-3 py-2">Company Name</th>
@@ -1757,7 +1836,7 @@ const Orders = () => {
                       selectedLinkedOrder.linked_orders.map((item: any, index: number) => (
                         <tr
                           key={item.id ?? index}
-                          className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                          className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                         >
                           <td className="px-3 py-2 text-center">
                             {item.serial ?? index + 1}

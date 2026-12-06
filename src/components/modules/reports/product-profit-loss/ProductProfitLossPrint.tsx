@@ -1,5 +1,6 @@
 import React from "react";
 import dayjs from "dayjs";
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
@@ -27,12 +28,8 @@ export type ProductProfitPrintRow = {
 const formatVoucherDate = (value: string | null | undefined) => {
   if (!value) return "-";
 
-  const parsed = dayjs(value);
-  if (parsed.isValid()) {
-    return parsed.format("DD/MM/YYYY");
-  }
-
-  return value;
+  // The server sends d/m/Y ('02/12/2026'); dayjs() would read it month-first.
+  return formatAppDate(value) || value;
 };
 
 const normalizeTextList = (values: Array<unknown>) => {

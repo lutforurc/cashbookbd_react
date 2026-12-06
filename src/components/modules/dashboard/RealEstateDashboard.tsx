@@ -1,11 +1,14 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   FaBuilding,
   FaCar,
   FaExclamationTriangle,
   FaHourglassHalf,
+  FaKey,
   FaRegCalendarAlt,
   FaRegClock,
   FaUsers,
@@ -26,6 +29,7 @@ import DashboardCustomizeButton, {
 import {
   DashboardRangeBar,
   businessTypeName,
+  branchDisplayName,
   rangeCaption,
   useAutoRefresh,
   useCashBookRange,
@@ -35,6 +39,8 @@ import {
 } from './dashboardRange';
 import RangeCashCard from './RangeCashCard';
 import BranchRollCallCard from './BranchRollCallCard';
+import InterBranchTransfersCard from './InterBranchTransfersCard';
+import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
 // money(), count(), share(), CARD, CARD_HEAD and Tile moved to the shared kit so
 // the trading dashboard cannot drift away from this one on how a taka is
 // written. Nothing here changed but where they are read from.
@@ -86,6 +92,11 @@ const REAL_ESTATE_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'sales-received', title: 'Received' },
   { id: 'sales-outstanding', title: 'Outstanding' },
   { id: 'sales-buyers', title: 'Buyers' },
+  // The handover method's books (real estate steps 1-5); shown only where the
+  // company has the RE_* heads, which the API reports as books = null otherwise.
+  { id: 'books-wip', title: 'Construction WIP' },
+  { id: 'books-advance', title: 'Advance, Not Yet Income' },
+  { id: 'books-handover', title: 'Handed Over' },
   { id: 'inventory-units-left', title: 'Units Left' },
   { id: 'inventory-units-sold', title: 'Units Sold' },
   { id: 'inventory-parking-left', title: 'Parking Left' },
@@ -97,6 +108,7 @@ const REAL_ESTATE_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'installments', title: 'Installments' },
   { id: 'balance', title: 'Cash Book' },
   { id: 'balance-range', title: 'Cash Book (Range)' },
+  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
 ];
 
 
@@ -106,6 +118,7 @@ const RealEstateDashboard = () => {
   const settings = useSelector((state: any) => state.settings);
   const dashboard = useSelector((state: any) => state.dashboard);
   const me = useSelector((state: any) => state.auth?.me);
+  const { t } = useTranslation('common');
 
   // The branch on the page: the user's own, or the one a head office picked.
   const view = useViewBranch();
@@ -130,7 +143,11 @@ const RealEstateDashboard = () => {
     reset,
   } = useDashboardCustomization(
     `cashbook-real-estate-dashboard:${me?.id || 'user'}:${branchId || 'branch'}`,
-    REAL_ESTATE_DASHBOARD_WIDGETS.filter((w) => w.id !== 'all-branches' || view.isHeadOffice),
+    REAL_ESTATE_DASHBOARD_WIDGETS.filter(
+      (w) =>
+        (w.id !== 'all-branches' || view.isHeadOffice) &&
+        (w.id !== 'inter-branch-transfers' || interBranchDashboardVisible(settings)),
+    ),
     {
       dashboardKey: 'real-estate',
       branchId,
@@ -197,6 +214,7 @@ const RealEstateDashboard = () => {
   const sales = payload?.sales;
   const collection = payload?.collection;
   const installments = payload?.installments;
+  const books = payload?.books;
   const projects: any[] = Array.isArray(payload?.by_project)
     ? payload.by_project
     : [];
@@ -213,6 +231,15 @@ const RealEstateDashboard = () => {
 
   const renderWidget = (id: string): React.ReactNode => {
     switch (id) {
+      case 'inter-branch-transfers':
+        return (
+          <InterBranchTransfersCard
+            branchId={branchId}
+            tick={tick}
+            href={routes.inter_branch}
+            canAct={view.viewingOwn}
+          />
+        );
       case 'sales-booked':
         return (
           sales &&
@@ -266,6 +293,49 @@ const RealEstateDashboard = () => {
                   : '')
               }
               icon={<FaUsers className="text-[11px] text-indigo-500" />}
+            />
+          ) : null)
+        );
+      case 'books-wip':
+        return (
+          books &&
+          (isWidgetVisible('books-wip') ? (
+            <Tile
+              label={t('reDashboard.wip')}
+              value={money(books.wip)}
+              working={t('reDashboard.wipHint')}
+              icon={<FaBuilding className="text-[11px] text-sky-500" />}
+              tone="text-sky-600 dark:text-sky-400"
+            />
+          ) : null)
+        );
+      case 'books-advance':
+        return (
+          books &&
+          (isWidgetVisible('books-advance') ? (
+            <Tile
+              label={t('reDashboard.advance')}
+              value={money(books.advance)}
+              working={t('reDashboard.advanceHint')}
+              icon={<FaWallet className="text-[11px] text-amber-500" />}
+              tone="text-amber-600 dark:text-amber-400"
+            />
+          ) : null)
+        );
+      case 'books-handover':
+        return (
+          books &&
+          (isWidgetVisible('books-handover') ? (
+            <Tile
+              label={t('reDashboard.handedOver')}
+              value={count(books.handed_count)}
+              working={t('reDashboard.handedHint', {
+                revenue: money(books.revenue),
+                profit: money(books.profit),
+                landowner: count(books.landowner_count),
+              })}
+              icon={<FaKey className="text-[11px] text-indigo-500" />}
+              tone="text-indigo-600 dark:text-indigo-400"
             />
           ) : null)
         );
@@ -552,7 +622,7 @@ const RealEstateDashboard = () => {
           dashboard?.data ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <CardTitle href={links.cashBook}>{dashboard?.data?.branch?.name}</CardTitle>
+              <CardTitle href={links.cashBook}>{branchDisplayName(dashboard?.data?.branch)}</CardTitle>
               <FaWallet className="shrink-0 text-indigo-500" />
             </div>
 
@@ -566,7 +636,7 @@ const RealEstateDashboard = () => {
                     Trx Date
                   </p>
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
-                    {settings?.data?.trx_dt}
+                    {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
                   </p>
                 </div>
               </div>
@@ -638,7 +708,7 @@ const RealEstateDashboard = () => {
               : 'Reading the estate…'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={!settled} />
           <DashboardCustomizeButton
             density={density}
@@ -670,11 +740,11 @@ const RealEstateDashboard = () => {
                 key={widget.id}
                 className={
                   'min-w-0 *:h-full *:mb-0 ' +
-                  widget.id === 'all-branches'
+                  (['all-branches', 'inter-branch-transfers'].includes(widget.id)
                     ? 'col-span-full'
-                    : (['projects', 'collection', 'installments', 'balance'].includes(widget.id)
-                    ? 'xl:col-span-2'
-                    : '')
+                    : ['projects', 'collection', 'installments', 'balance'].includes(widget.id)
+                      ? 'xl:col-span-2'
+                      : '')
                 }
               >
                 {content}

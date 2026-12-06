@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
@@ -29,7 +30,7 @@ import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
 import {
   buildVoucherAutoEditState,
   getEditableVoucherNo,
-  getVoucherEditTarget,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
 import { VoucherActionButtons } from '../../vouchers';
 
@@ -316,7 +317,9 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
    */
   const handleEditVoucher = (row: any) => {
     const voucherNo = getEditableVoucherNo(row);
-    const editTarget = getVoucherEditTarget(voucherNo);
+    // The row, not the number: a return written on the Production screen is
+    // numbered 13- like any other and says so only on invoice_workflow.
+    const editTarget = getVoucherEditTargetForRow(row);
     const editState = buildVoucherAutoEditState(voucherNo);
 
     if (!voucherNo || !editTarget || !editState) {
@@ -359,7 +362,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
       render: (row: any) => (
         <div>
           <div>{row?.challan_no}</div>
-          <div>{row?.challan_date}</div>
+          <div>{formatAppDate(row?.challan_date) || row?.challan_date}</div>
           {/* What the return is against, when it says -- the returned bill. */}
           {row?.ref_invoice_no ? (
             <div className="text-xs text-bodydark2">{row.ref_invoice_no}</div>
@@ -579,7 +582,12 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               Search
             </label>
-            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full" />
+            <SearchInput
+              search={search}
+              setSearchValue={setSearchValue}
+              className="w-full"
+              onEnter={load}
+            />
           </div>
 
           <div className="order-5 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-2">
@@ -608,7 +616,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             </div>
           </div>
 
-          <div className="order-6 flex min-w-max flex-nowrap items-end gap-2 min-[1180px]:col-span-2">
+          <div className="order-6 flex flex-wrap lg:min-w-max lg:flex-nowrap items-end gap-2 min-[1180px]:col-span-2">
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}
@@ -696,8 +704,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           cfg={cfg}
           title={cfg.title}
           cashLabel={cfg.cashLabel}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

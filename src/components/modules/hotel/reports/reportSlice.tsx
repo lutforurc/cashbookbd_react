@@ -6,6 +6,7 @@ import {
   API_HOTEL_COLLECTION_URL,
   API_HOTEL_PERFORMANCE_URL,
   API_HOTEL_REGISTER_URL,
+  API_HOTEL_VAT_SUMMARY_URL,
 } from '../../../services/apiRoutes';
 
 /**
@@ -105,13 +106,33 @@ export const amenityRead = createAsyncThunk<any, Record<string, any>, { rejectVa
   },
 );
 
+/**
+ * VAT collected at each rate between two dates — the figure the person
+ * filling in the VAT return needs, grouped by the rate recorded on the lines.
+ */
+export const vatSummaryRead = createAsyncThunk<any, Record<string, any>, { rejectValue: string }>(
+  'hotelReport/vatSummaryRead',
+  async (params, { rejectWithValue }) => {
+    try {
+      const res = await httpService.get(API_HOTEL_VAT_SUMMARY_URL, { params });
+      if (res.data?.success === true) return unwrap(res);
+      return rejectWithValue(res.data?.message || 'Could not read the VAT summary');
+    } catch (error: any) {
+      return rejectWithValue(said(error, 'Could not read the VAT summary'));
+    }
+  },
+);
+
 interface ReportState {
   register: any | null;
   collection: any | null;
   performance: any | null;
   amenity: any | null;
+  vatSummary: any | null;
   loading: boolean;
   error: string | null;
+  /** Each report's own refusal, keyed by its slot -- see the rejected case. */
+  errors: Record<string, string | null>;
 }
 
 const initialState: ReportState = {
@@ -119,8 +140,10 @@ const initialState: ReportState = {
   collection: null,
   performance: null,
   amenity: null,
+  vatSummary: null,
   loading: false,
   error: null,
+  errors: {},
 };
 
 const reportSlice = createSlice({
@@ -140,22 +163,31 @@ const reportSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    const slotOf: Record<string, 'register' | 'collection' | 'performance' | 'amenity'> = {
+    const slotOf: Record<string, 'register' | 'collection' | 'performance' | 'amenity' | 'vatSummary'> = {
       [registerRead.typePrefix]: 'register',
       [collectionRead.typePrefix]: 'collection',
       [performanceRead.typePrefix]: 'performance',
       [amenityRead.typePrefix]: 'amenity',
+      [vatSummaryRead.typePrefix]: 'vatSummary',
     };
 
-    [registerRead, collectionRead, performanceRead, amenityRead].forEach((thunk: any) => {
+    [registerRead, collectionRead, performanceRead, amenityRead, vatSummaryRead].forEach((thunk: any) => {
       builder
         .addCase(thunk.pending, (state: any) => {
           state.loading = true;
           state.error = null;
+          state.errors = { ...(state.errors ?? {}), [slotOf[thunk.typePrefix]]: null };
         })
         .addCase(thunk.rejected, (state: any, action: any) => {
           state.loading = false;
           state.error = action.payload || 'Failed';
+          // ⚠️ AND UNDER ITS OWN REPORT. One shared `error` showed a failed
+          // register's sentence on whichever tab was open; `errors` keeps each
+          // report's refusal with that report.
+          state.errors = {
+            ...(state.errors ?? {}),
+            [slotOf[thunk.typePrefix]]: action.payload || 'Failed',
+          };
           // ⚠️ Blanked rather than left standing. A stale register on screen
           // under a date the server refused is a list of names attached to the
           // wrong night, and somebody would read it as an answer. The same goes
@@ -180,6 +212,10 @@ const reportSlice = createSlice({
       .addCase(amenityRead.fulfilled, (state, action) => {
         state.loading = false;
         state.amenity = action.payload;
+      })
+      .addCase(vatSummaryRead.fulfilled, (state, action) => {
+        state.loading = false;
+        state.vatSummary = action.payload;
       });
   },
 });

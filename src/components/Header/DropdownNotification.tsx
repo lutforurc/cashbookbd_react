@@ -7,6 +7,8 @@ import {
   FiCheckSquare,
   FiCreditCard,
   FiRefreshCw,
+  FiUserMinus,
+  FiWifiOff,
   FiX,
 } from 'react-icons/fi';
 import ClickOutside from '../ClickOutside';
@@ -62,6 +64,8 @@ const toIsoDate = (value?: string): string => {
 const iconForNotification = (id: string) => {
   if (id === 'due_installments') return <FiCreditCard />;
   if (id === 'subscription_expiry') return <FiCalendar />;
+  if (id === 'device_offline') return <FiWifiOff />;
+  if (id === 'device_left') return <FiUserMinus />;
   if (id === 'pending_voucher_approval' || id === 'pending_subscription_payments') {
     return <FiCheckSquare />;
   }
@@ -101,6 +105,7 @@ const DropdownNotification = () => {
     hasPermission(permissions, 'product.stock.view');
   const canViewInstallments = hasPermission(permissions, 'installment.create');
   const canApproveVoucher = hasPermission(permissions, 'voucher.approval');
+  const canManageDevices = hasPermission(permissions, 'hrm.attendance.device.manage');
   const canViewSubscriptionAdmin =
     hasPermission(permissions, 'subscription.admin') ||
     hasPermission(permissions, 'subscription.payment.approve');
@@ -167,6 +172,8 @@ const DropdownNotification = () => {
       if (item.id === 'due_installments' && !canViewInstallments) return false;
       if (item.id === 'pending_voucher_approval' && !canApproveVoucher) return false;
       if (item.id === 'pending_subscription_payments' && !canViewSubscriptionAdmin) return false;
+      // Attendance terminals: only for whoever can act on them.
+      if ((item.id === 'device_offline' || item.id === 'device_left') && !canManageDevices) return false;
       return true;
     });
   }, [
@@ -175,6 +182,7 @@ const DropdownNotification = () => {
     canViewInstallments,
     canViewStockAlerts,
     canViewSubscriptionAdmin,
+    canManageDevices,
   ]);
 
   const totalCount = items.reduce((sum, item) => sum + (item.count || 1), 0);
@@ -220,7 +228,7 @@ const DropdownNotification = () => {
         <Button
           type="button"
           onClick={() => setDropdownOpen((current) => !current)}
-          className="relative flex w-8.5 items-center justify-center rounded-full border border-[rgb(var(--c-border))] bg-gray text-slate-600 transition hover:border-primary hover:text-primary dark:bg-meta-4 dark:text-[rgb(var(--c-text))]"
+          className="relative flex w-8.5 items-center justify-center rounded-full border border-[rgb(var(--c-border))] bg-gray text-slate-600 transition hover:border-primary hover:text-primary dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:border-white/40 dark:hover:bg-white/20 dark:hover:text-white"
           aria-label="Notification center"
         >
           <FiBell className="text-lg" />
@@ -232,10 +240,10 @@ const DropdownNotification = () => {
         </Button>
 
         {dropdownOpen ? (
-          <div className="absolute -right-20 mt-2.5 flex w-80 flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-96">
+          <div className="zone-reset absolute -right-14 mt-2.5 flex w-80 flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-96">
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <div>
-                <h5 className="text-sm font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <h5 className="text-sm font-bold text-[rgb(var(--c-text))]">
                   Notification Center
                 </h5>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -271,7 +279,7 @@ const DropdownNotification = () => {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center justify-between gap-3">
-                            <span className="truncate text-sm font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                            <span className="truncate text-sm font-bold text-[rgb(var(--c-text))]">
                               {item.title}
                             </span>
                             {item.count ? (

@@ -1,3 +1,5 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useState } from 'react';
 import { FiPlus, FiSave, FiX } from 'react-icons/fi';
 import Select, { StylesConfig } from 'react-select';
@@ -181,7 +183,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-md rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-md rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
             Reference
@@ -189,7 +191,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
           <Button
             type="button"
             onClick={onClose}
-            className="rounded-sm p-1 text-gray-500 transition hover:bg-gray-100 hover:text-red-500 dark:text-gray-300 dark:hover:bg-gray-700"
+            className={`${ICON_BUTTON_QUIET} rounded-sm`}
           >
             <FiX className="text-lg" />
           </Button>
@@ -228,7 +230,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             <button
               type="button"
               onClick={() => setAdding((open) => !open)}
-              className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+              className="text-xs font-medium text-[rgb(var(--c-primary))] hover:underline"
             >
               {adding ? 'Cancel' : '+ New reference'}
             </button>
@@ -273,7 +275,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
                   buttonLoading={saving}
                   label="Add"
                   className="whitespace-nowrap text-center"
-                  icon={<FiPlus className="text-lg ml-2 mr-2" />}
+                  icon={<FiPlus className="text-lg mr-2" />}
                 />
               </div>
             </div>
@@ -287,7 +289,8 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
               onPick('');
               onClose();
             }}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            variant="outline"
+            className="rounded-sm px-4 py-2 text-sm font-medium"
           >
             Remove
           </Button>
@@ -299,7 +302,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             buttonLoading={false}
             label="Save"
             className="whitespace-nowrap text-center"
-            icon={<FiSave className="text-lg ml-2 mr-2" />}
+            icon={<FiSave className="text-lg mr-2" />}
           />
         </div>
       </div>

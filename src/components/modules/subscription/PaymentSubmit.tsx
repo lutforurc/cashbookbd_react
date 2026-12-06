@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -173,7 +174,7 @@ const PaymentSubmit: React.FC = () => {
   /**
    * The height is fixed rather than left to the padding: a select and an input
    * given the same padding do not come out the same height, and the date picker
-   * sets its own h-10. Stating it once keeps the row level. The note is left out
+   * forces h-10 over its own. Stating it once keeps the row level. The note is left out
    * -- it is sized by its rows.
    */
   const fieldClassName = `h-10 ${fieldBaseClassName}`;
@@ -184,7 +185,7 @@ const PaymentSubmit: React.FC = () => {
     <div>
       <HelmetTitle title="Submit Payment" />
 
-      <div className="mb-4 rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent">
+      <div className={`mb-4 rounded ${CARD} p-4 shadow-sm`}>
         <div className="mb-4">
           <h2 className="text-lg font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
             Subscription Payment Submit
@@ -224,7 +225,7 @@ const PaymentSubmit: React.FC = () => {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent"
+        className={`rounded ${CARD} p-4 shadow-sm`}
       >
         <div className="mb-4">
           <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
@@ -311,11 +312,13 @@ const PaymentSubmit: React.FC = () => {
           <div>
             <label className={labelClassName}>Payment Date</label>
             <InputDatePicker
- id="paid_at"
- name="paid_at"
- className="w-full text-sm font-medium"
- selectedDate={paymentDateObj}
- setSelectedDate={(date: Date | null) => {
+              id="paid_at"
+              name="paid_at"
+              // `!` because the picker's own FIELD_BASE height (--control-height)
+              // otherwise wins, and the box stood shorter than the fields beside it.
+              className={`h-10! ${fieldBaseClassName}`}
+              selectedDate={paymentDateObj}
+              setSelectedDate={(date: Date | null) => {
                 setPaymentDateObj(date);
                 setForm((prev) => ({
                   ...prev,
@@ -395,7 +398,7 @@ const PaymentSubmit: React.FC = () => {
             title={canSubmit ? undefined : 'Select a paid plan to submit a payment'}
             label="Submit"
             className="w-full whitespace-nowrap p-2 text-center disabled:cursor-not-allowed disabled:opacity-50"
-            icon={<FiSave className="text-lg ml-2 mr-2" />}
+            icon={<FiSave className="text-lg mr-2" />}
           />
           <ButtonLoading
             type="button"
@@ -403,7 +406,7 @@ const PaymentSubmit: React.FC = () => {
             buttonLoading={false}
             label="Plans"
             className="w-full whitespace-nowrap p-2 text-center"
-            icon={<FiList className="text-lg ml-2 mr-2" />}
+            icon={<FiList className="text-lg mr-2" />}
           />
           <ButtonLoading
             type="button"
@@ -411,7 +414,7 @@ const PaymentSubmit: React.FC = () => {
             buttonLoading={false}
             label="History"
             className="w-full whitespace-nowrap p-2 text-center"
-            icon={<FiClock className="text-lg ml-2 mr-2" />}
+            icon={<FiClock className="text-lg mr-2" />}
           />
           <Button
             type="button"

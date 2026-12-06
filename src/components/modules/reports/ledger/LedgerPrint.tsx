@@ -3,6 +3,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import dayjs from 'dayjs';
+import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import formatDate, { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -11,6 +12,7 @@ export type LedgerRow = {
   sl_number?: string | number;
   vr_date?: string; // already formatted string or ISO
   vr_no?: string | number;
+  cash_transaction_type?: string; // 'Cash Received' (1-) / 'Cash Payment' (2-)
   name?: string; // plain text description
   remarks?: string;
   debit?: number; // money out
@@ -46,6 +48,8 @@ const SUMMARY_ROW_NAMES = new Set([
 ]);
 
 const getLedgerRowName = (row: LedgerRow) => {
+  if (row?.cash_transaction_type) return row.cash_transaction_type;
+
   if (String(row?.name || '').trim().toLowerCase() !== 'balance') {
     return row?.name || '';
   }
@@ -253,7 +257,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                             </div>
 
                             <div className={`text-left text-[${fs}px]`}>
-                              {row?.vr_date && formatDate(dayjs(row?.vr_date).format('YYYY-MM-DD'))}
+                              {row?.vr_date && (formatAppDate(row?.vr_date) || row?.vr_date)}
                               {/* { row?.vr_date } */}
                             </div>
                           </td>

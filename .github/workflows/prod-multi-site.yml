@@ -28,16 +28,17 @@ jobs:
             cashbookbdaccountskbr,
             cashbookbdaccountsaft,
             cashbookbdaccountsemporium,
+            cashbookbd-accounts-ppd,
             cashbookbdappsaasuser,
           ]
 
     steps:
 
       # 1) Checkout
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # 2) Setup Node
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -64,6 +65,7 @@ jobs:
             cashbookbdaccountskbr) URL="https://kbr.cashbookbd.com" ;;
             cashbookbdaccountsaft) URL="https://aft.cashbookbd.com" ;;
             cashbookbdaccountsemporium) URL="https://emporium.cashbookbd.com" ;;
+            cashbookbd-accounts-ppd) URL="https://ppd.cashbookbd.com" ;;
             cashbookbdappsaasuser) URL="https://my.cashbookbd.com" ;;
             *) echo "Unknown site"; exit 1 ;;
           esac
@@ -78,10 +80,11 @@ jobs:
         run: npm run build -- --mode production
 
       # 6) Upload artifact
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.site }}
           path: dist
+          if-no-files-found: error
 
       # 7) Resolve Host
       - name: Resolve host
@@ -121,6 +124,8 @@ jobs:
               echo "dir=/home/cashbookbdaccountsaft/htdocs/accounts.aft.cashbookbd.com" ;;
             cashbookbdaccountsemporium)
               echo "dir=/home/cashbookbdaccountsemporium/htdocs/accounts.emporium.cashbookbd.com" ;;
+            cashbookbd-accounts-ppd)
+              echo "dir=/home/cashbookbd-accounts-ppd/htdocs/accounts.ppd.cashbookbd.com" ;;
             cashbookbdappsaasuser)
               echo "dir=/home/cashbookbdappsaasuser/htdocs/app.cashbookbd.com" ;;
             *) echo "Unknown site"; exit 1 ;;
@@ -134,11 +139,9 @@ jobs:
           chmod 600 ~/.ssh/key
           echo -e "Host *\n  IdentityFile ~/.ssh/key\n  StrictHostKeyChecking=accept-new" > ~/.ssh/config
 
-      # 10) Download artifact
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist-${{ matrix.site }}
-          path: dist
+      # 10) No download: upload and deploy run in this same job, so dist/ is
+      #     already on disk. The same-job download-artifact@v8 step failed
+      #     with "Artifact not found".
 
       # 11) Deploy
       - name: Deploy

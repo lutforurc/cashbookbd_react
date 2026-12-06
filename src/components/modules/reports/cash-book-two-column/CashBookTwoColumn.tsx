@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
@@ -28,10 +29,14 @@ import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
 import { hasPermission } from '../../../utils/permissionChecker';
 import {
   buildVoucherAutoEditState,
+  buildVoucherAutoEditStateForRow,
   getCombinedVoucherOpenState,
   getEditableVoucherNo,
+  getVoucherEditRouteForRow,
   getVoucherEditTarget,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
+import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRoute';
 import {
   useRemoveVoucherApproval,
   useVoucherPrint,
@@ -144,6 +149,8 @@ const CashBookTwoColumn = ({ user }: any) => {
   // shows a wrong figure is only useful if the voucher behind it can be reached
   // from the line it is on.
   const navigate = useNavigate();
+  // Trading's combined screen or Tiles', whichever this branch writes.
+  const combinedEntryRoute = useCombinedEntryRoute();
   const voucherRegistryRef = useRef<any>(null);
   const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
   const { removingApprovalId, removeVoucherApproval, getVoucherId } = useRemoveVoucherApproval();
@@ -261,6 +268,8 @@ const CashBookTwoColumn = ({ user }: any) => {
           start_date: fromText,
           end_date: toText,
           bank_account_id: bank || undefined,
+          // One row per head with its own amount, like the Cash Book.
+          split_heads: 1,
         },
       });
 
@@ -369,7 +378,7 @@ const CashBookTwoColumn = ({ user }: any) => {
         return;
       }
 
-      navigate(routes.inv_trading_combined, {
+      navigate(combinedEntryRoute, {
         state: { combinedAutoEdit: true, combinedNumber },
       });
       return;
@@ -385,15 +394,15 @@ const CashBookTwoColumn = ({ user }: any) => {
      */
     const voucherNo = getEditableVoucherNo(row);
     const openOnBankScreen = row?.is_bank_voucher === true;
-    const editTarget = getVoucherEditTarget(voucherNo, { bank: openOnBankScreen });
-    const editState = buildVoucherAutoEditState(voucherNo, { bank: openOnBankScreen });
+    const editTarget = getVoucherEditTargetForRow(row, { bank: openOnBankScreen });
+    const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
       toast.error('Edit route not found for this voucher.');
       return;
     }
 
-    navigate(editTarget.route, { state: editState });
+    navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
   const rows: any[] = report?.rows ?? [];
@@ -468,7 +477,7 @@ const CashBookTwoColumn = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-28 whitespace-nowrap',
-      render: (row: any) => (row.vr_date ? dayjs(row.vr_date).format('DD/MM/YYYY') : ''),
+      render: (row: any) => (row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''),
     },
     {
       key: 'vr_no',
@@ -704,7 +713,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+        <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
           <ButtonLoading
             onClick={() => load()}
             buttonLoading={loading}
@@ -765,7 +774,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           data={bodyRows}
           headerRows={headerRows}
           footerRows={footerRows}
-          getRowKey={(row: any) => row.mtm_id}
+          getRowKey={(row: any) => row.row_key ?? row.mtm_id}
           rowClassName={(row: any) => (row.is_opening ? 'font-semibold' : 'align-top')}
           noDataMessage="Choose a period and press Apply."
         />

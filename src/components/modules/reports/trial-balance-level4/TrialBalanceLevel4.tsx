@@ -1,6 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 
@@ -22,6 +25,9 @@ import { fetchTrialBalanceLevel4 } from "./trialBalanceLevel4Slice";
 import TrialBalanceLevel4Print from "./TrialBalanceLevel4Print";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { rl } from '../../../../i18n/reportLabel';
 
 type TrialBalanceRow = {
   key: string;
@@ -150,6 +156,10 @@ const TrialBalanceLevel4 = (user: any) => {
     (state: any) => state.trialBalanceLevel4,
   );
   const settings = useSelector((state: any) => state.settings);
+  const { code: languageCode } = useLanguage();
+  const digitsRef = useRef<HTMLDivElement>(null);
+  // Bangla digits too when the screen is in Bangla.
+  useLocalDigits(digitsRef, languageCode !== "en");
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
 
   const [dropdownData, setDropdownData] = useState<any[]>([]);
@@ -208,8 +218,16 @@ const TrialBalanceLevel4 = (user: any) => {
   }, [trialBalanceState?.data]);
 
   const rows = useMemo(() => {
-    return normalizeRows(findArrayCollection(rawReportData));
-  }, [rawReportData]);
+    const items = findArrayCollection(rawReportData);
+    // The ledger's Bangla name when the screen is in Bangla, where it has one.
+    return normalizeRows(
+      languageCode !== "en"
+        ? items.map((item: any) =>
+            item?.name_local ? { ...item, coal4_name: item.name_local, NAME: item.name_local, name: item.name_local } : item,
+          )
+        : items,
+    );
+  }, [rawReportData, languageCode]);
 
   const tableData = useMemo(() => {
     return rows.map((row, index) => ({
@@ -284,7 +302,7 @@ const TrialBalanceLevel4 = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Trial Balance Details",
+    documentTitle: rl("Trial Balance Details"),
   });
 
   const handleResetFilters = () => {
@@ -301,48 +319,48 @@ const TrialBalanceLevel4 = (user: any) => {
     },
     {
       key: "name",
-      header: "Description",
+      header: rl("Description"),
       cellClass: "w-80",
       render: (row: any) => <div className="whitespace-normal">{row.name}</div>,
     },
     {
       key: "openingDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.openingDebit)}</div>,
     },
     {
       key: "openingCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.openingCredit)}</div>,
     },
     {
       key: "movementDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.movementDebit)}</div>,
     },
     {
       key: "movementCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.movementCredit)}</div>,
     },
     {
       key: "closingDebit",
-      header: "Dr",
+      header: rl("Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.closingDebit)}</div>,
     },
     {
       key: "closingCredit",
-      header: "Cr",
+      header: rl("Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{thousandSeparator(row.closingCredit)}</div>,
@@ -352,24 +370,24 @@ const TrialBalanceLevel4 = (user: any) => {
   const headerRows = [
     [
       { label: "Sl. No", rowSpan: 2, className: "text-center" },
-      { label: "Description", rowSpan: 2 },
-      { label: "Opening", colSpan: 2, className: "text-center" },
-      { label: "Movement", colSpan: 2, className: "text-center" },
-      { label: "Closing", colSpan: 2, className: "text-center" },
+      { label: rl("Description"), rowSpan: 2 },
+      { label: rl("Opening"), colSpan: 2, className: "text-center" },
+      { label: rl("Movement"), colSpan: 2, className: "text-center" },
+      { label: rl("Closing"), colSpan: 2, className: "text-center" },
     ],
     [
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
+      { label: rl("Dr"), className: "text-center" },
+      { label: rl("Cr"), className: "text-center" },
     ],
   ];
 
   const footerRows = [
     [
-      { label: "Grand Total", colSpan: 2, className: "text-right" },
+      { label: rl("Grand Total"), colSpan: 2, className: "text-right" },
       { label: thousandSeparator(totals.openingDebit), className: "text-right" },
       { label: thousandSeparator(totals.openingCredit), className: "text-right" },
       { label: thousandSeparator(totals.movementDebit), className: "text-right" },
@@ -380,19 +398,17 @@ const TrialBalanceLevel4 = (user: any) => {
   ];
 
   return (
-    <>
+    <div ref={digitsRef} className="contents">
       <HelmetTitle title="Trial Balance Details" />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
-            <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none"}>
+            <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none"}>
               {useFilterMenuEnabled && (
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -404,7 +420,7 @@ const TrialBalanceLevel4 = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : "w-full"
                   }
                 >
@@ -412,12 +428,12 @@ const TrialBalanceLevel4 = (user: any) => {
                     className={
                       useFilterMenuEnabled
                         ? "space-y-3"
-                        : "grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+                        : "grid grid-cols-1 items-end gap-3 md:grid-cols-3"
                     }
                   >
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                        {rl("Select Branch")}
                       </label>
                       <BranchDropdown
  branchDdl={dropdownData}
@@ -430,7 +446,7 @@ const TrialBalanceLevel4 = (user: any) => {
 
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                        {rl("Start Date")}
                       </label>
                       <InputDatePicker
  selectedDate={startDate}
@@ -442,7 +458,7 @@ const TrialBalanceLevel4 = (user: any) => {
 
                     <div>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                        {rl("End Date")}
                       </label>
                       <InputDatePicker
  selectedDate={endDate}
@@ -585,7 +601,7 @@ const TrialBalanceLevel4 = (user: any) => {
               <SummaryCard title="Closing Debit" value={totals.closingDebit} tone="emerald" />
               <SummaryCard title="Closing Credit" value={totals.closingCredit} tone="blue" />
               <SummaryCard
-                title="Difference"
+                title={rl("Difference")}
                 value={totals.closingDebit - totals.closingCredit}
                 tone={
                   Math.abs(totals.closingDebit - totals.closingCredit) > 0.009
@@ -603,11 +619,11 @@ const TrialBalanceLevel4 = (user: any) => {
                       Trial Balance Rows
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"} to{" "}
-                      {endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+                      {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} to{" "}
+                      {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-slate-100 px-3 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
                     Rows: {rows.length}
                   </div>
                 </div>
@@ -631,8 +647,8 @@ const TrialBalanceLevel4 = (user: any) => {
         <div ref={printRef}>
           <TrialBalanceLevel4Print
             branchName={branchName}
-            startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : "-"}
-            endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : "-"}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
             rows={rows}
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}
@@ -640,7 +656,7 @@ const TrialBalanceLevel4 = (user: any) => {
           />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
@@ -655,19 +671,19 @@ const SummaryCard = ({
 }) => {
   const toneMap: Record<string, string> = {
     emerald:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     blue:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
     amber:
       "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100",
     slate:
-      "border-slate-200 bg-white text-slate-900 dark:border-strokedark dark:bg-boxdark dark:text-[rgb(var(--c-text))]",
+      `${CARD} text-[rgb(var(--c-text))]`,
   };
 
   return (
     <div className={`rounded border px-4 py-4 shadow-sm ${toneMap[tone]}`}>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-        {title}
+        {rl(title)}
       </p>
       <p className="mt-3 text-2xl font-semibold">{thousandSeparator(value)}</p>
     </div>

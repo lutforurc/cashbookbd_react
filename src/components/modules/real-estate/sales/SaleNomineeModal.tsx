@@ -1,3 +1,4 @@
+import { SURFACE, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 import { FiSave, FiX } from "react-icons/fi";
@@ -243,7 +244,7 @@ const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
       {/* The same corner the report's own cards and tables carry -- a modal
           that rounds itself more than the page behind it reads as a stranger. */}
-      <div className="w-full max-w-2xl rounded border-2 border-gray-900 bg-white p-6 text-gray-900 shadow-md dark:border-gray-500 dark:bg-gray-800 dark:text-gray-100">
+      <div className={`w-full max-w-2xl rounded border-2 border-[rgb(var(--c-border-strong))] ${SURFACE} p-6 text-[rgb(var(--c-text))] shadow-md`}>
         <h2 className="mb-1 text-lg font-bold">Nominee</h2>
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
           Who {unit.unit_no || unit.parking_no || "this property"} is left to.
@@ -263,7 +264,7 @@ const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
         ) : (
           <div className="max-h-80 overflow-y-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-100 text-left dark:bg-gray-900">
+              <thead className={`${TABLE_HEAD} text-left`}>
                 <tr>
                   <th className="w-8 p-2"></th>
                   <th className="p-2">Name</th>
@@ -372,14 +373,14 @@ const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
             buttonLoading={saving}
             disabled={saving || loading || available.length === 0}
             className="mt-0 w-full pb-[0.45rem] pt-[0.45rem]"
-            icon={<FiSave className="ml-2" />}
+            icon={<FiSave className="" />}
           />
           <ButtonLoading
             onClick={onClose}
             label="Close"
             disabled={saving}
             className="mt-0 w-full pb-[0.45rem] pt-[0.45rem]"
-            icon={<FiX className="ml-2" />}
+            icon={<FiX className="" />}
           />
         </div>
       </div>

@@ -5,6 +5,7 @@ import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildTrialBalanceNotes } from "./trialBalanceNotes";
+import { rl } from '../../../../i18n/reportLabel';
 
 type TrialBalancePrintRow = {
   key: string;
@@ -30,6 +31,10 @@ type TrialBalanceLevel3PrintProps = {
   endDate: string;
   fontSize?: number;
   rowsPerPage?: number;
+  /** Write-offs of the period, for note 6. */
+  productOut?: number;
+  /** Goods received without a purchase in the same period, for note 6. */
+  productIn?: number;
   rows: TrialBalancePrintRow[];
   totals: {
     openingDebit: number;
@@ -101,6 +106,8 @@ const TrialBalanceLevel3Print = React.forwardRef<
   endDate,
   fontSize,
   rowsPerPage = 20,
+  productOut,
+  productIn,
   rows,
   totals,
 }, ref) => {
@@ -114,7 +121,13 @@ const TrialBalanceLevel3Print = React.forwardRef<
   // The notes describe the paper in hand and nothing has to be passed in
   // beside it: whether ledgers are listed under their groups is the detailed
   // report's business, and the note says where to find them either way.
-  const notes = buildTrialBalanceNotes({ branchName, startDate, endDate });
+  const notes = buildTrialBalanceNotes({
+    branchName,
+    startDate,
+    endDate,
+    productOut,
+    productIn,
+  });
   const totalPages = pageCount + (notes.length ? 1 : 0);
 
   // Numbered over the whole list, once, so the serial a row carries does not
@@ -137,11 +150,11 @@ const TrialBalanceLevel3Print = React.forwardRef<
 
         <div className="mb-3 mt-3 text-center" style={{ fontSize: `${fs}px` }}>
           <h1 className="mt-1 font-bold" style={{ fontSize: `${fs + 10}px` }}>
-            Trial Balance
+            {rl("Trial Balance")}
             <NoteRef n={1} />
           </h1>
           <p>
-            Period: {startDate} to {endDate}
+            {rl("Period:")} {startDate} {rl("to")} {endDate}
           </p>
         </div>
 
@@ -165,44 +178,44 @@ const TrialBalanceLevel3Print = React.forwardRef<
                 rowSpan={2}
                 className="border border-gray-900 px-1 py-1 text-center font-semibold"
               >
-                Sl. No.
+                {rl("Sl. No.")}
               </th>
               <th
                 rowSpan={2}
                 className="border border-gray-900 px-2 py-1 text-left font-semibold whitespace-nowrap"
               >
-                Description
+                {rl("Description")}
                 <NoteRef n={3} />
               </th>
               <th colSpan={2} className="border border-gray-900 px-2 py-1 text-center font-semibold">
-                Opening
+                {rl("Opening")}
               </th>
               <th colSpan={2} className="border border-gray-900 px-2 py-1 text-center font-semibold">
-                Movement
+                {rl("Movement")}
                 <NoteRef n={2} />
               </th>
               <th colSpan={2} className="border border-gray-900 px-2 py-1 text-center font-semibold">
-                Closing
+                {rl("Closing")}
               </th>
             </tr>
             <tr>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Dr
+                {rl("Dr")}
               </th>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Cr
+                {rl("Cr")}
               </th>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Dr
+                {rl("Dr")}
               </th>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Cr
+                {rl("Cr")}
               </th>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Dr
+                {rl("Dr")}
               </th>
               <th className="border border-gray-900 px-1 py-1 text-center font-semibold">
-                Cr
+                {rl("Cr")}
               </th>
             </tr>
           </thead>
@@ -216,7 +229,7 @@ const TrialBalanceLevel3Print = React.forwardRef<
                     under the group it was summed into, and nothing else on the
                     row says which of the two it is. */}
                 <td className={`border border-gray-900 px-2 py-0.5 align-middle whitespace-nowrap ${row.child ? "pl-6" : ""}`}>
-                  {row.name}
+                  {rl(row.name)}
                 </td>
                 <td className="border border-gray-900 px-1 py-0.5 text-right">
                   {thousandSeparator(row.openingDebit)}
@@ -247,9 +260,13 @@ const TrialBalanceLevel3Print = React.forwardRef<
               <td colSpan={2}
                 className="border border-gray-900 px-2 py-0.5 text-right"
               >
-                Grand Total
+                {rl("Grand Total")}
                 <NoteRef n={4} />
                 <NoteRef n={5} />
+                {/* [6] exists only where stock moved outside the ledger; the note
+                    says as much, and a period with no such movement has no note
+                    to point at. */}
+                {(Number(productOut) > 0 || Number(productIn) > 0) && <NoteRef n={6} />}
               </td>
               {/* <td className="border border-gray-900 px-2 py-0.5"></td> */}
               <td
@@ -311,15 +328,15 @@ const TrialBalanceLevel3Print = React.forwardRef<
 
             <div className="mb-3 mt-3 text-center" style={{ fontSize: `${fs}px` }}>
               <h1 className="mt-1 font-bold" style={{ fontSize: `${fs + 10}px` }}>
-                Trial Balance
+                {rl("Trial Balance")}
               </h1>
               <p>
-                Period: {startDate} to {endDate}
+                {rl("Period:")} {startDate} {rl("to")} {endDate}
               </p>
             </div>
 
             <ReportNotes
-              title="Notes to the Trial Balance"
+              title={rl("Notes to the Trial Balance")}
               notes={notes}
               fontSize={fs}
               variant="print"

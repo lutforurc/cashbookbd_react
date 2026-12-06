@@ -1,6 +1,8 @@
 ﻿import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
@@ -199,7 +201,7 @@ const BankInformation = ({ user }: any) => {
   const bodyCell = 'border border-[rgb(var(--c-border))] px-3 py-2';
 
   return (
-    <div className="min-h-screen bg-slate-100 px-2 py-3 text-slate-900 dark:bg-[rgb(var(--c-gray-900))] dark:text-[rgb(var(--c-text))]">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title="Bank Information" />
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
@@ -253,7 +255,7 @@ const BankInformation = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="grid min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
+        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
           <ButtonLoading
           onClick={handleLoad}
             buttonLoading={loading}
@@ -301,12 +303,14 @@ const BankInformation = ({ user }: any) => {
         </div>
       </div>
 
-      {loading ? (
+      {/* The loader only stands in for an empty table: on a re-Apply the old
+          rows stay up (the Apply button spins) until the new ones replace them. */}
+      {loading && rows.length === 0 ? (
         <div className="py-12">
           <Loader />
         </div>
       ) : (
-        <div className="overflow-x-auto bg-white dark:bg-[rgb(var(--c-boxdark))]">
+        <div className={`overflow-x-auto ${SURFACE}`}>
           <table className="w-full min-w-270 table-fixed border-collapse text-sm" style={{ fontSize }}>
             {/* The widths live here rather than on the header cells. Under
                 table-fixed the browser sizes the columns off the FIRST row
@@ -325,14 +329,14 @@ const BankInformation = ({ user }: any) => {
                 columns, a row of figures with nothing between them is a row
                 that gets read off against the wrong heading. */}
             <thead>
-              <tr className="bg-slate-300 text-xs font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
                 <th rowSpan={2} className={`${headCell} align-middle`}>Sl. No.</th>
                 <th rowSpan={2} className={`${headCell} text-left align-middle`}>Bank Name</th>
                 <th colSpan={2} className={headCell}>Opening</th>
                 <th colSpan={2} className={headCell}>Movement</th>
                 <th colSpan={2} className={headCell}>Closing</th>
               </tr>
-              <tr className="bg-slate-300 text-xs font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
                 <th className={headCell}>{balanceHeads.debit}</th>
                 <th className={headCell}>{balanceHeads.credit}</th>
                 <th className={headCell}>Received</th>
@@ -347,7 +351,7 @@ const BankInformation = ({ user }: any) => {
                   const columns = splitBankRow(row);
 
                   return (
-                    <tr key={`${row.coa4_id ?? row.bank_name ?? index}-${index}`} className="bg-white dark:bg-[rgb(var(--c-boxdark))]">
+                    <tr key={`${row.coa4_id ?? row.bank_name ?? index}-${index}`} className={TABLE_BODY}>
                       <td className={`${bodyCell} text-center`}>{index + 1}</td>
                       <td className={`${bodyCell} text-sky-950 dark:text-slate-100`}>
                         {row.bank_name || '-'}
@@ -369,7 +373,7 @@ const BankInformation = ({ user }: any) => {
                 </tr>
               )}
             </tbody>
-            <tfoot className="bg-slate-100 font-bold text-slate-950 dark:bg-[rgb(var(--c-meta-4))] dark:text-[rgb(var(--c-text))]">
+            <tfoot className={TABLE_FOOT}>
               <tr className="font-bold">
                 <td colSpan={2} className={`${bodyCell} text-right`}>Total</td>
                 <td className={`${bodyCell} text-right`}>{money(totals.openingDebit, 'debit')}</td>
@@ -390,8 +394,8 @@ const BankInformation = ({ user }: any) => {
           rows={rows}
           reportType={selectedReportType}
           balanceLabels={balanceHeads}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}
         />

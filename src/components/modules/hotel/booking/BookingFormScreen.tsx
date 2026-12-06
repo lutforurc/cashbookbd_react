@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -10,24 +11,22 @@ import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../../utils/fields/InputElement';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
-import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 
 import httpService from '../../../services/httpService';
-import { API_HOTEL_GUEST_URL, API_HOTEL_PARTY_URL } from '../../../services/apiRoutes';
+import { API_HOTEL_GUEST_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import PropertyGrid from '../PropertyGrid';
 import {
   BOOKING_COLOUR_MODES,
-  BOOKING_LOOKS,
   ColourMode,
   buildTypeIndex,
   lookOf,
 } from '../layoutPalette';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { buildingDdl } from '../hotelSetupSlice';
-import { clockTime, money, useDebounced } from '../setupHelpers';
+import { clockTime, money, useDebounced, localDate } from '../setupHelpers';
 import { DdlOption, LayoutBuilding, LayoutRoom, LayoutSeat } from '../types';
 import {
   availabilityRead,
@@ -36,11 +35,14 @@ import {
   bookingUpdate,
   clearAvailability,
   hallsRead,
+  tillList,
 } from './bookingSlice';
 import { BookingType, StayKind } from './types';
 import formatDate from '../../../utils/utils-functions/formatDate';
 import { hasPermission } from '../../../utils/permissionChecker';
+import { handleInputKeyDown } from '../../../utils/utils-functions/handleKeyDown';
 import GuestProfileDrawer, { GuestKey } from './GuestProfileDrawer';
+import HallCards from './HallCards';
 
 /**
  * Taking a booking, and changing one -- its own page.
@@ -108,7 +110,7 @@ const STAY_KIND_OPTIONS: { id: StayKind; name: string }[] = [
   { id: 'house_use', name: 'House use' },
 ];
 
-const asDate = (value?: string | null) => (value ? new Date(value) : null);
+const asDate = (value?: string | null) => localDate(value);
 
 const asText = (date: Date | null) => {
   if (!date) return '';
@@ -147,32 +149,6 @@ const holdLength = (hours?: number): string => {
   return days === 1 ? 'a day' : `${days} days`;
 };
 
-/**
- * The companies this property already has on its customer list.
- *
- * ⚠️ A DROPDOWN, NEVER A TYPED NAME, and that is the whole reason it is
- * here. Typed, "ABC Traders" and "ABC traders" are two companies to every
- * query ever written afterwards, and nobody can say which is the real one. It
- * answers a party ID, so the question the desk actually asks -- who from this
- * company stayed, on which nights, and what is still owed -- has one thing to
- * group by.
- *
- * ⚠️ It answers `cust_party_infos.id`, which is what `billed_to_party_id`
- * points at. The chart dropdowns elsewhere in this app answer coa4 ids and are
- * NOT interchangeable with it.
- */
-const findParties = async (typed: string) => {
-  const res = await httpService.get(API_HOTEL_PARTY_URL, { params: { q: typed } });
-  const rows = res?.data?.data?.data ?? res?.data?.data ?? [];
-
-  return (Array.isArray(rows) ? rows : []).map((party: any) => ({
-    value: String(party.id),
-    label: party.name,
-    label_2: party.mobile || '',
-    label_3: party.idfr_code || '',
-  }));
-};
-
 const blankBooking = () => ({
   check_in_date: today(),
   check_out_date: tomorrow(),
@@ -185,7 +161,28 @@ const blankBooking = () => ({
   stated_adults: 1,
   stated_children: 0,
   notes: '',
+  // Money taken while booking -- an ADVANCE, the same receipt Folio > Receive
+  // Money writes. Empty means none.
+  advance_amount: '',
+  advance_method: 'cash',
+  advance_coa4_id: '',
+  advance_reference: '',
 });
+
+const ADVANCE_METHOD_OPTIONS = [
+  { id: 'cash', name: 'Cash' },
+  { id: 'bank', name: 'Bank' },
+  { id: 'card', name: 'Card' },
+  { id: 'mobile', name: 'Mobile' },
+];
+
+/** Which accounts "Into which account" lists for each way of paying; null = all. */
+const ADVANCE_SIDE: Record<string, 'cash' | 'bank' | null> = {
+  cash: 'cash',
+  bank: 'bank',
+  card: 'bank',
+  mobile: null,
+};
 
 const BookingFormScreen = ({ user }: any) => {
   const dispatch = useDispatch<any>();
@@ -209,6 +206,11 @@ const BookingFormScreen = ({ user }: any) => {
   // May this person give a room for nothing? Decides whether the Stay box is
   // drawn at all -- see STAY_KIND_OPTIONS.
   const mayGiveRooms = hasPermission(settings?.data?.permissions ?? [], 'hotel.booking.complimentary');
+
+  // May this person take money? The same permission as Folio > Receive Money,
+  // because an advance taken here is that same receipt and voucher.
+  const mayTakeMoney = hasPermission(settings?.data?.permissions ?? [], 'hotel.folio.bill');
+  const tills = useSelector((state: any) => state.hotelBooking.tills);
 
   const branches: any[] = branchDdlData?.protectedData?.data ?? [];
 
@@ -251,6 +253,10 @@ const BookingFormScreen = ({ user }: any) => {
   // Whose beds are on show. One room at a time -- six dormitories opened at
   // once is a wall of beds under a grid that was drawn to be glanced at.
   const [openBeds, setOpenBeds] = useState<LayoutRoom | null>(null);
+  // Arriving and leaving on the same date: a day booking. Only halls are sold
+  // by the day (by the shift) -- a room still needs a night, so the room read
+  // is not made and the halls are shown on their own.
+  const [dayOnly, setDayOnly] = useState(false);
 
   /**
    * What dropping these nights would cost, read before the clerk confirms.
@@ -286,7 +292,12 @@ const BookingFormScreen = ({ user }: any) => {
    * new booking and wrong here: the clerk could not untick them, so nothing
    * could ever be dropped.
    */
-  const [ownRooms, setOwnRooms] = useState<number[]>([]);
+  const [heldRooms, setOwnRooms] = useState<number[]>([]);
+  // ⚠️ And its own BEDS, for the same reason: a dormitory booking's beds come
+  // back "booked" by itself, and without this none of them could be let go.
+  const [heldSeats, setOwnSeats] = useState<number[]>([]);
+  /** The nights the booking held when it was opened -- see ownRooms below. */
+  const [heldStay, setHeldStay] = useState<{ from: string; to: string } | null>(null);
   const [ownSittings, setOwnSittings] = useState<string[]>([]);
 
   // What the tiles are painted by. Availability first, because that is the
@@ -400,13 +411,41 @@ const BookingFormScreen = ({ user }: any) => {
     };
   }, [dialled, branchId]);
 
-  const buildingChoices = useMemo(
-    () => (buildingOptions ?? []).map((o: DdlOption) => ({ id: o.value, name: o.label })),
-    [buildingOptions],
-  );
-
   const buildings: LayoutBuilding[] = availability?.buildings ?? [];
+
+  // The buildings a whole-property read found something to sell in. Remembered
+  // across a single-building read (which only answers for that one), so the
+  // picker drops a hall-only or empty block without losing the rest.
+  const [bookableIds, setBookableIds] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (availability && !building) setBookableIds(new Set(buildings.map((b) => String(b.id))));
+  }, [availability]);
+
+  const buildingChoices = useMemo(
+    () =>
+      (buildingOptions ?? [])
+        .filter((o: DdlOption) => !bookableIds || bookableIds.has(String(o.value)))
+        .map((o: DdlOption) => ({ id: o.value, name: o.label })),
+    [buildingOptions, bookableIds],
+  );
   const nights = availability?.nights ?? 0;
+
+  /**
+   * The rooms and beds this booking holds ON THE NIGHTS BEING LOOKED AT.
+   *
+   * ⚠️ ONLY INSIDE THE NIGHTS IT ALREADY HELD. Availability marks a room
+   * "booked" without saying by whom, so "ours" is only provably true where the
+   * nights read are nights this booking held. Moved to later dates, the same
+   * bed can be another guest's -- and offering it as ours sent the clerk to a
+   * Save the server refused with a clash. Shortening the stay keeps them ours.
+   */
+  const ownApplies =
+    !heldStay ||
+    !availability?.check_in_date ||
+    (String(availability.check_in_date).slice(0, 10) >= heldStay.from &&
+      String(availability.check_out_date).slice(0, 10) <= heldStay.to);
+  const ownRooms = ownApplies ? heldRooms : [];
+  const ownSeats = ownApplies ? heldSeats : [];
 
   const rooms: LayoutRoom[] = useMemo(
     () =>
@@ -448,8 +487,14 @@ const BookingFormScreen = ({ user }: any) => {
    */
   const forget = () => {
     dispatch(clearAvailability());
-    setPicked([]);
-    setPickedSeats([]);
+    setDayOnly(false);
+    // ⚠️ An edit keeps its rooms. Moving the departure from the 17th to the
+    // 19th is "the same three rooms, two more nights" -- wiping the picks made
+    // the clerk find and re-pick every room just to extend a stay.
+    if (!id) {
+      setPicked([]);
+      setPickedSeats([]);
+    }
     setOpenBeds(null);
   };
 
@@ -485,6 +530,8 @@ const BookingFormScreen = ({ user }: any) => {
     setForm((prev: any) => ({
       ...prev,
       booking_type: chosen,
+      // The company's name goes with the type, for the same reason as above.
+      bill_name: chosen === 'corporate' ? prev.bill_name : '',
       // Nothing is held, so there is nothing to hold ON to. The server forces
       // this as well; setting it here keeps the form from showing a state the
       // booking will not be saved in.
@@ -516,6 +563,7 @@ const BookingFormScreen = ({ user }: any) => {
         check_out_date: String(booking.check_out_date ?? '').slice(0, 10),
         booker_name: booking.booker_name ?? '',
         booker_mobile: booking.booker_mobile ?? '',
+        bill_name: booking.bill_name ?? '',
         stated_adults: booking.stated_adults ?? 0,
         stated_children: booking.stated_children ?? 0,
         notes: booking.notes ?? '',
@@ -534,6 +582,11 @@ const BookingFormScreen = ({ user }: any) => {
       );
 
       setOwnRooms((booking.room_ids ?? []).map((id: any) => Number(id)));
+      setOwnSeats((booking.seat_ids ?? []).map((id: any) => Number(id)));
+      setHeldStay({
+        from: String(booking.check_in_date ?? '').slice(0, 10),
+        to: String(booking.check_out_date ?? '').slice(0, 10),
+      });
       setOwnSittings(
         (booking.sittings ?? []).map(
           (one: any) => `${one.resource_id}|${one.slot_id}|${one.date}`,
@@ -593,7 +646,8 @@ const BookingFormScreen = ({ user }: any) => {
       return;
     }
 
-    return checkFor(form.check_in_date, form.check_out_date, true);
+    // Search on an edit keeps the rooms too -- see forget().
+    return checkFor(form.check_in_date, form.check_out_date, !id);
   };
 
   /**
@@ -610,21 +664,74 @@ const BookingFormScreen = ({ user }: any) => {
       setPickedSittings([]);
     }
 
-    try {
-      const result = await dispatch(
-        availabilityRead({
-          branch_id: branchId,
-          check_in_date: from,
-          check_out_date: to,
-          building_id: building || undefined,
-        }),
-      ).unwrap();
+    // ⚠️ THE SAME DATE TWICE IS A DAY BOOKING -- halls only. The room read
+    // insists on a night ("A stay has to be at least one night"), which is
+    // right for a room and nothing to do with a hall's morning or afternoon
+    // shift. So it is not asked; the rooms are left exactly as they are.
+    const sameDay = from === to;
+    setDayOnly(sameDay);
 
-      if (!result.free_count) {
-        toast.info('Nothing is free on those dates.');
+    if (sameDay) {
+      dispatch(clearAvailability());
+    } else {
+      try {
+        const result = await dispatch(
+          availabilityRead({
+            branch_id: branchId,
+            check_in_date: from,
+            check_out_date: to,
+            building_id: building || undefined,
+            // The booking being edited: its own nights read as free, so its
+            // rooms can be kept when the stay is made longer.
+            booking_id: id ? Number(id) : undefined,
+          }),
+        ).unwrap();
+
+        if (!result.free_count) {
+          toast.info('Nothing is free on those dates.');
+        }
+
+        // ⚠️ AN EDIT KEEPS A ROOM SOMEBODY ELSE HAS LATER -- SHORT. The read
+        // counts this booking's own nights as free, so a kept room that comes
+        // back taken is somebody else's on one of the new nights: 313 extended
+        // to the 20th while BK-…-00067 has the 19th. The save stops 313 the
+        // night before (firstTakenByOthers), and the summary prices it so --
+        // see roomNights. Only a room taken from the FIRST night has nothing
+        // left to keep, and only that one comes off.
+        if (!clearPicks) {
+          const all: LayoutRoom[] = (result.buildings ?? []).flatMap((b: LayoutBuilding) => [
+            ...b.floors.flatMap((f) => f.rooms),
+            ...b.unfloored,
+          ]);
+          const lost = all.filter(
+            (room) =>
+              room.state !== 'free' &&
+              picked.includes(room.id) &&
+              (!room.taken_from || room.taken_from <= from),
+          );
+          const lostSeats = all.flatMap((room) =>
+            (room.seats ?? [])
+              .filter((seat) => seat.state !== 'free' && pickedSeats.includes(seat.id))
+              .map((seat) => ({ seat, room })),
+          );
+
+          if (lost.length || lostSeats.length) {
+            setPicked((prev) => prev.filter((rid) => !lost.some((room) => room.id === rid)));
+            setPickedSeats((prev) => prev.filter((sid) => !lostSeats.some(({ seat }) => seat.id === sid)));
+
+            const names = [
+              ...lost.map((room) => `${room.display_name}${room.taken_by ? ` (${room.taken_by})` : ''}`),
+              ...lostSeats.map(({ seat, room }) => `${room.display_name} bed ${seat.code}`),
+            ];
+            toast.warning(
+              `Taken on these dates, so taken off this booking: ${names.join(', ')}. ` +
+                'Pick another room, or shorten the stay.',
+            );
+          }
+        }
+      } catch (error: any) {
+        toast.error(String(error));
       }
-    } catch (error: any) {
-      toast.error(String(error));
     }
 
     // ⚠️ THE SITTINGS INSIDE THE SAME NIGHTS, in one read rather than one
@@ -635,15 +742,17 @@ const BookingFormScreen = ({ user }: any) => {
     // hall, or no sittings defined, answers 404 with a sentence saying so --
     // which is true and completely uninteresting to a clerk booking rooms. It
     // is swallowed, and the hall section simply does not appear.
+    //
+    // ⚠️ THE DEPARTURE DAY COUNTS FOR A HALL (owner, 2026-10-21). A room's
+    // stay ends the morning it leaves; a hall is used on the last date too --
+    // 21 to 23 is three days of a wedding, and 21 to 21 is one day. So the
+    // halls are read from Arrival to Departure, both included.
     try {
-      const lastNight = new Date(to);
-      lastNight.setDate(lastNight.getDate() - 1);
-
       await dispatch(
         hallsRead({
           branch_id: branchId,
           date_from: from,
-          date_to: asText(lastNight),
+          date_to: to,
           building_id: building || undefined,
         }),
       ).unwrap();
@@ -665,7 +774,12 @@ const BookingFormScreen = ({ user }: any) => {
     // back from availability marked "taken" -- by this very booking -- and
     // returning early here left the tile clickable but dead: the clerk pressed
     // it and nothing happened, which reads worse than a disabled tile.
-    const ours = picked.includes(room.id) || ownRooms.includes(room.id);
+    // A dormitory is ours where any of its beds is -- it has to open, or the
+    // beds inside could never be reached to release.
+    const ours =
+      picked.includes(room.id) ||
+      ownRooms.includes(room.id) ||
+      (room.seats ?? []).some((seat) => ownSeats.includes(seat.id));
 
     if (room.blocked_reason && !ours) return;
 
@@ -680,7 +794,8 @@ const BookingFormScreen = ({ user }: any) => {
   };
 
   const toggleSeat = (seat: LayoutSeat) => {
-    if (seat.state !== 'free') return;
+    // ⚠️ Free, or already ours -- see ownSeats.
+    if (seat.state !== 'free' && !ownSeats.includes(seat.id)) return;
 
     setPickedSeats((prev) =>
       prev.includes(seat.id) ? prev.filter((id) => id !== seat.id) : [...prev, seat.id],
@@ -691,6 +806,20 @@ const BookingFormScreen = ({ user }: any) => {
     () => rooms.filter((room) => picked.includes(room.id)),
     [rooms, picked],
   );
+
+  /**
+   * The nights a picked room is actually held for. Every night of the stay,
+   * except a room kept on an edit that somebody else has from `taken_from`:
+   * it stops the night before, exactly as the save does it.
+   */
+  const roomNights = (room: LayoutRoom): number => {
+    const from = String(availability?.check_in_date ?? '').slice(0, 10);
+    if (room.state === 'free' || !room.taken_from || !from) return nights;
+    const days = Math.round(
+      (Date.parse(`${room.taken_from}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000,
+    );
+    return Math.max(0, Math.min(nights, days));
+  };
 
   /** The chosen beds, each with the room it is in, for the summary line. */
   const pickedBeds = useMemo(
@@ -740,21 +869,6 @@ const BookingFormScreen = ({ user }: any) => {
 
     return [...byHall.values()];
   }, [hallRows]);
-
-  /**
-   * What a sitting cell looks like -- the ROOM GRID's own palette.
-   *
-   * ⚠️ Teal is free and rose is booked on both halves of this screen. A
-   * second colour scheme for halls would mean learning twice which colour can
-   * be clicked, on one page, in one act.
-   */
-  const lookOfSitting = (cell: any, isChosen: boolean) => {
-    if (isChosen) return BOOKING_LOOKS.checked_in ?? BOOKING_LOOKS.booked;
-    if (cell.state === 'free') return BOOKING_LOOKS.free;
-    if (cell.state === 'closed') return BOOKING_LOOKS.closed ?? BOOKING_LOOKS.booked;
-
-    return BOOKING_LOOKS[cell.state] ?? BOOKING_LOOKS.booked;
-  };
 
   const chosenSittings = useMemo(
     () => new Set(pickedSittings.map((one) => sittingKey(one.resource_id, one.slot_id, one.date))),
@@ -809,15 +923,57 @@ const BookingFormScreen = ({ user }: any) => {
   // another -- see 2.8 and the note at the top.
   const total = useMemo(
     () =>
-      pickedRooms.reduce((sum, room) => sum + Number(room.rent ?? 0) * nights, 0) +
+      pickedRooms.reduce((sum, room) => sum + Number(room.rent ?? 0) * roomNights(room), 0) +
       pickedBeds.reduce((sum, { seat }) => sum + Number(seat.rent ?? 0) * nights, 0) +
       // ⚠️ NOT multiplied by the nights. A room earns its rent once per
       // night; a hall earns its rent once per SITTING taken, and a three-night
       // stay with one wedding in it is one hall charge. Multiplying here would
       // quote that wedding three times over.
       sittingsTotal,
-    [pickedRooms, pickedBeds, nights, sittingsTotal],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- roomNights reads availability
+    [pickedRooms, pickedBeds, nights, sittingsTotal, availability],
   );
+
+  /**
+   * ⚠️ AN ADVANCE ONLY WITH A NEW, CHARGED BOOKING. An edit takes money on the
+   * Folio, where what has already been paid is in front of the clerk -- here it
+   * would be a second advance taken blind. A walk-in is paid on its bill, and a
+   * complimentary or house-use stay has nothing to take an advance against.
+   */
+  const canTakeAdvance =
+    !form?.id && !isWalkIn && (form?.stay_kind || 'paid') === 'paid' && mayTakeMoney && Boolean(anyPicked);
+
+  useEffect(() => {
+    if (canTakeAdvance && !tills?.length) dispatch(tillList());
+  }, [dispatch, canTakeAdvance, tills?.length]);
+
+  // 'Cash (Cash in Hand)' -- the group in the label, as on the Folio.
+  //
+  // ⚠️ ONLY THE SIDE "HOW" NAMES (owner, 2026-11-17), the split Cash Received
+  // and Bank Received keep: Cash lists the cash heads, Bank and Card the bank
+  // heads. `side` comes from the server (acc_source_id 7 = cash, 8 = bank).
+  // Mobile money may be kept in either, so it lists both.
+  const advanceSide = ADVANCE_SIDE[form?.advance_method || 'cash'] ?? null;
+
+  const tillOptions = useMemo(
+    () =>
+      (tills ?? [])
+        .filter((till: any) => !advanceSide || till.side === advanceSide)
+        .map((till: any) => ({
+          id: till.id,
+          name: `${till.name} (${till.group_name})`,
+        })),
+    [tills, advanceSide],
+  );
+
+  const advance = canTakeAdvance ? Number(form?.advance_amount) || 0 : 0;
+  // The first till where none was chosen: on a property with one drawer it is
+  // the only one, and the box is beside the amount for the ones with several.
+  // A choice no longer on the list (How was changed) is not kept.
+  const advanceTill =
+    (tillOptions.some((one: any) => String(one.id) === String(form?.advance_coa4_id))
+      ? form?.advance_coa4_id
+      : '') || tillOptions[0]?.id || '';
 
   /**
    * What the form is asking for, in the server's own words.
@@ -879,8 +1035,8 @@ const BookingFormScreen = ({ user }: any) => {
     // ⚠️ Asked here as well as on the server, and the server keeps the last
     // word. This one only saves the clerk a round trip that ends in a refusal
     // -- the reason for it is in the controller, beside the rule.
-    if (!form.id && form.booking_type === 'corporate' && !billedTo?.value) {
-      toast.error('Which company is billed? Pick one from the list.');
+    if (!form.id && form.booking_type === 'corporate' && !String(form.bill_name ?? '').trim()) {
+      toast.error('Write the company name the bill is made out to.');
       return;
     }
 
@@ -888,6 +1044,28 @@ const BookingFormScreen = ({ user }: any) => {
     // sentence here saves the round trip.
     if (mayGiveRooms && form.stay_kind !== 'paid' && !String(form.stay_kind_reason ?? '').trim()) {
       toast.error('Say why the room is not charged — who it is for, or on whose word.');
+      return;
+    }
+
+    if (advance < 0) {
+      toast.error('The advance cannot be less than nothing.');
+      return;
+    }
+
+    // In poisha, never as floats -- see paymentPurpose.
+    if (advance > 0 && Math.round(advance * 100) > Math.round(total * 100)) {
+      toast.error(`The advance is more than the booking (${money(total)}).`);
+      return;
+    }
+
+    if (advance > 0 && !advanceTill) {
+      toast.error(
+        advanceSide === 'cash'
+          ? 'There is no cash account to take the advance into.'
+          : advanceSide === 'bank'
+            ? 'There is no bank account to take the advance into — add one in the chart of accounts.'
+            : 'Which cash or bank account did the advance go into?',
+      );
       return;
     }
 
@@ -943,6 +1121,11 @@ const BookingFormScreen = ({ user }: any) => {
               form.booking_type === 'corporate' && billedTo?.value
                 ? Number(billedTo.value)
                 : undefined,
+            // The company's name, typed -- what the bill is made out to.
+            bill_name:
+              form.booking_type === 'corporate'
+                ? String(form.bill_name ?? '').trim()
+                : undefined,
             status: form.status,
             booker_name: form.booker_name,
             booker_mobile: form.booker_mobile || undefined,
@@ -951,6 +1134,16 @@ const BookingFormScreen = ({ user }: any) => {
             notes: form.notes || undefined,
             ...(mayGiveRooms && form.stay_kind !== 'paid'
               ? { stay_kind: form.stay_kind, stay_kind_reason: form.stay_kind_reason }
+              : {}),
+            // Written in the booking's own transaction on the server: the
+            // booking and its advance stand or fall together.
+            ...(advance > 0
+              ? {
+                advance_amount: advance,
+                advance_method: form.advance_method || 'cash',
+                advance_coa4_id: Number(advanceTill),
+                advance_reference: String(form.advance_reference ?? '').trim() || undefined,
+              }
               : {}),
           }),
       ).unwrap();
@@ -998,25 +1191,56 @@ const BookingFormScreen = ({ user }: any) => {
           .join(' and ')}`
         : 'Book';
 
+  /**
+   * Enter walks the form, the way it does on Cash Received, and ends on the Book
+   * button, where one more Enter presses it.
+   *
+   * Built from what is drawn: a box that is not on screen cannot take the focus,
+   * and Enter would simply stop there.
+   */
+  const enterOrder = [
+    'booker_name',
+    'booker_mobile',
+    'stated_adults',
+    'stated_children',
+    form?.booking_type === 'corporate' && !form?.id ? 'bill_name' : null,
+    !isWalkIn && mayGiveRooms && form?.stay_kind !== 'paid' ? 'stay_kind_reason' : null,
+    isWalkIn ? null : 'booking_status',
+    'booking_notes',
+    canTakeAdvance ? 'advance_amount' : null,
+    canTakeAdvance ? 'advance_method' : null,
+    canTakeAdvance ? 'advance_coa4_id' : null,
+    canTakeAdvance ? 'advance_reference' : null,
+    'booking_save',
+  ].filter(Boolean) as string[];
+
+  const enterTo = (field: string) => (event: any) =>
+    handleInputKeyDown(event, enterOrder[enterOrder.indexOf(field) + 1]);
+
   return (
-    <div>
+    <div className="@container">
       <HelmetTitle title={id ? 'Edit Booking' : 'New Booking'} />
 
       <button
         type="button"
         onClick={() => navigate(backTo())}
-        className="mb-3 flex items-center gap-1.5 text-sm font-medium text-primary hover:underline dark:text-secondary"
+        className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={16} />
+        <FiArrowLeft size={18} />
         Back to bookings
       </button>
 
-      <div className="rounded-sm border border-stroke bg-white p-4 shadow-default dark:border-strokedark dark:bg-boxdark">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className={`mb-4 rounded-sm ${CARD} shadow-default p-4`}>
+        {form?.id || times || branches.length > 1 ? (
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-black dark:text-white">
-              {form?.id ? `Booking ${form.booking_no ?? ''}` : 'New Booking'}
-            </h2>
+            {/* Only a booking that exists needs a heading of its own: "New
+                Booking" is already the page's title, directly above this box. */}
+            {form?.id ? (
+              <h2 className="text-lg font-semibold text-black dark:text-white">
+                Booking {form.booking_no ?? ''}
+              </h2>
+            ) : null}
 
             {/* ⚠️ The two times, said here as well as on the list. The
                 commonest question on the telephone is "what time do we have to
@@ -1050,12 +1274,12 @@ const BookingFormScreen = ({ user }: any) => {
             </div>
           ) : null}
         </div>
+        ) : null}
 
         {reading || !form ? (
           <Loader />
         ) : (
           <>
-            <>
               {/* 0 -- WHAT IS BEING SOLD, above everything else, because it
           decides whether the rest of this form is about a room at all.
           It used to sit in section 3, which is drawn only once a room
@@ -1076,7 +1300,7 @@ const BookingFormScreen = ({ user }: any) => {
                 <DropdownCommon
                   id="booking_type"
                   name="booking_type"
-                  label="Type"
+                  label="Guest Type"
                   data={TYPE_OPTIONS}
                   value={form.booking_type}
                   onChange={chooseType}
@@ -1090,7 +1314,7 @@ const BookingFormScreen = ({ user }: any) => {
                   <DropdownCommon
                     id="stay_kind"
                     name="stay_kind"
-                    label="Stay"
+                    label="Payment Type"
                     data={
                       mayGiveRooms
                         ? STAY_KIND_OPTIONS
@@ -1120,7 +1344,7 @@ const BookingFormScreen = ({ user }: any) => {
                     <InputDatePicker
                       id="check_in_date"
                       name="check_in_date"
-                      label="Arriving"
+                      label="Arrival"
                       selectedDate={asDate(form.check_in_date)}
                       setSelectedDate={setDate('check_in_date')}
                       setCurrentDate={setDate('check_in_date')}
@@ -1129,7 +1353,7 @@ const BookingFormScreen = ({ user }: any) => {
                     <InputDatePicker
                       id="check_out_date"
                       name="check_out_date"
-                      label="Leaving"
+                      label="Departure"
                       selectedDate={asDate(form.check_out_date)}
                       setSelectedDate={setDate('check_out_date')}
                       setCurrentDate={setDate('check_out_date')}
@@ -1139,7 +1363,7 @@ const BookingFormScreen = ({ user }: any) => {
                       id="booking_building"
                       name="booking_building"
                       label="Building"
-                      data={[{ id: '', name: 'Anywhere on the property' }, ...buildingChoices]}
+                      data={[{ id: '', name: 'All' }, ...buildingChoices]}
                       value={building}
                       onChange={(e: any) => {
                         setBuilding(e.target.value);
@@ -1153,109 +1377,35 @@ const BookingFormScreen = ({ user }: any) => {
                       <ButtonLoading
                         onClick={check}
                         buttonLoading={checking}
-                        label="See what is free"
+                        label="Search"
                         variant="primary"
                         icon={<FiSearch size={16} />}
                       />
                     </div>
 
-                    {/* ⚠️ It came back to this row when the form left the list. It
-                belongs to the grid, and the grid is here now -- on the list's
-                toolbar it would be a control colouring something on another
-                page. It appears with the grid it colours and not before, in
-                the space the button leaves. */}
-                    {availability ? (
-                      <DropdownCommon
-                        id="booking_colour_mode"
-                        name="booking_colour_mode"
-                        label="Colour by"
-                        data={BOOKING_COLOUR_MODES}
-                        value={mode}
-                        onChange={(e: any) => setMode(e.target.value as ColourMode)}
-                      />
-                    ) : null}
                   </>
                 )}
               </div>
+          </>
+        )}
+      </div>
 
-              {/* ⚠️ THE BOX THE HINT USED TO POINT AT. The hint said "name the
-          company on the bill" and there was nowhere to name one, so every
-          corporate booking was refused by the server for a field the form had
-          never had. Said where it applies rather than under the dropdown for
-          ever: a hint that is always there is furniture; one that appears when
-          the answer needs it is read. */}
-              {form.booking_type === 'corporate' ? (
-                <div className="mt-2 max-w-lg">
-                  <label
-                    htmlFor="billed_to_party_id"
-                    className="mb-1 block text-sm text-black dark:text-white"
-                  >
-                    Billed to <span className="text-danger">*</span>
-                  </label>
-
-                  <DdlMultiline
-                    id="billed_to_party_id"
-                    name="billed_to_party_id"
-                    fetchOptions={findParties}
-                    defaultOptions
-                    value={billedTo}
-                    onSelect={(chosen: any) => setBilledTo(chosen)}
-                    placeholder="Search a company by name, mobile or code"
-                    isDisabled={Boolean(form.id)}
-                  />
-
-                  <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                    {form.id ? (
-                      /* ⚠️ Shown, not editable, and the sentence says where to go
-                         instead. The save on an edit does not carry this field, so a
-                         live picker here would be a control that quietly does nothing
-                         -- worse than no control, because the clerk would believe the
-                         bill had moved. Moving it IS a voucher (§6.4), which is why it
-                         belongs at check-out and not on this form. */
-                      <>
-                        Set when the booking was made. To send the bill somewhere else, move it at
-                        check-out — that is a voucher, so the money follows it.
-                      </>
-                    ) : (
-                      <>
-                        Corporate is billed to a company, not to the guest. Picked from the customer
-                        list rather than typed, so every stay this company pays for can be found under
-                        one name.
-                      </>
-                    )}
-                  </p>
-                </div>
-              ) : null}
-
-              {/* Why the room is given. Required on an unpaid kind, for the reason a
-          discount needs one: a room given away that nobody has to explain is
-          the hole a hotel's rooms go down. Written into the booking with who
-          allowed it. */}
-              {!isWalkIn && form.stay_kind && form.stay_kind !== 'paid' ? (
-                <div className="mt-2 max-w-lg">
-                  <InputElement
-                    id="stay_kind_reason"
-                    name="stay_kind_reason"
-                    label={`Why ${form.stay_kind === 'house_use' ? 'house use' : 'complimentary'}`}
-                    placeholder="Owner's guest, inspecting officer, night shift…"
-                    value={form.stay_kind_reason ?? ''}
-                    onChange={set('stay_kind_reason')}
-                    disabled={!mayGiveRooms}
-                  />
-                  <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                    The rooms are held and occupied like any other stay, but their rent is never billed —
-                    no line, no voucher, no VAT. Meals and laundry still go on the bill. In occupancy, out of
-                    ADR and RevPAR.
-                  </p>
-                </div>
-              ) : null}
-
+      {reading || !form ? null : (
+        <>
+          {/* ⚠️ TWO COLUMNS ONCE THERE IS ROOM FOR THEM, and the room is read from
+              this page rather than from the screen: with the sidebar open a
+              1500px screen has far less than 1500px here. Picking on the left,
+              what was picked and who it is for on the right -- so the total and
+              the Book button stay in sight however tall the property is, instead
+              of waiting at the bottom under every floor and every hall. */}
+          <div className="grid grid-cols-1 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_23rem]">
+            <div className={`min-w-0 rounded-sm ${CARD} shadow-default p-4`}>
               {/* A walk-in sale has nothing to look up and nothing to pick, so
           the whole middle of this form is skipped. What it needs is a
           name to bill and, afterwards, the meal itself -- which is
           added on the bill, where every charge is added. */}
               {isWalkIn ? (
-                <div className="mt-3 rounded border border-stroke p-3 text-sm text-gray-600 dark:border-strokedark dark:text-gray-300">
+                <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm text-gray-600 dark:text-gray-300">
                   No room, bed or hall is held by a walk-in sale. Save it, then open its
                   <span className="font-medium text-black dark:text-white"> Bill </span>
                   and add what was sold — restaurant, catering, laundry.
@@ -1263,28 +1413,29 @@ const BookingFormScreen = ({ user }: any) => {
               ) : null}
 
               {/* 2 -- the answer */}
-              {availability && !isWalkIn ? (
-                <div className="mt-4">
-                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 text-sm">
-                    <span className="font-medium text-black dark:text-white">
+              {(availability || dayOnly) && !isWalkIn ? (
+                <div>
+                  {/* The rooms, only when a stay of nights was asked. A day
+                      booking shows the halls alone, with a line saying why. */}
+                  {availability ? (
+                  <>
+                  <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-0">
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+                    <span className="text-lg font-semibold text-black dark:text-white">
                       {availability.free_count} free
                     </span>
-                    <span className="text-xs text-gray-700 dark:text-gray-100">
-                      {formatDate(availability.check_in_date)} → {formatDate(availability.check_out_date)} ·{' '}
+                    <span className="text-sm text-gray-700 dark:text-gray-100">
+                      {formatDate(availability.check_in_date)} → {formatDate(availability.check_out_date)},{' '}
                       {nights} {nights === 1 ? 'night' : 'nights'}
                     </span>
-                    {/* Said out loud, every time. It is the one thing about this
-                screen that somebody could reasonably get wrong. */}
-                    {/* <span className="text-xs italic text-gray-400">
-              what was free a moment ago — a room is not yours until it is booked
-            </span> */}
                   </div>
 
                   {/* The key. It carries the badge as well as the colour,
               because the colour is the half that does not survive a
               grey printer -- and because FREE and BKD are read faster
               than teal and rose are told apart. */}
-                  <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
                     {legend.map((entry) => (
                       <span key={entry.badge + entry.label} className="flex items-center gap-1.5 text-xs">
                         <span
@@ -1296,6 +1447,21 @@ const BookingFormScreen = ({ user }: any) => {
                       </span>
                     ))}
                   </div>
+                  </div>
+
+                  {/* It colours the grid, so it stands with the grid and comes and
+                      goes with it. */}
+                  <div className="w-44 shrink-0">
+                    <DropdownCommon
+                      id="booking_colour_mode"
+                      name="booking_colour_mode"
+                      label="Colour by"
+                      data={BOOKING_COLOUR_MODES}
+                      value={mode}
+                      onChange={(e: any) => setMode(e.target.value as ColourMode)}
+                    />
+                  </div>
+                  </div>
 
                   {buildings.length ? (
                     <PropertyGrid
@@ -1303,7 +1469,12 @@ const BookingFormScreen = ({ user }: any) => {
                       mode={mode}
                       typeIndex={typeIndex}
                       selectedIds={[...picked, ...(openBeds ? [openBeds.id] : [])]}
-                      ownIds={ownRooms}
+                      ownIds={[
+                        ...ownRooms,
+                        ...rooms
+                          .filter((room) => (room.seats ?? []).some((seat) => ownSeats.includes(seat.id)))
+                          .map((room) => room.id),
+                      ]}
                       onSelect={toggle}
                       // Tiles that carry a reason stop being clickable -- but
                       // keep their colour and their tooltip, because WHY is the
@@ -1335,7 +1506,7 @@ const BookingFormScreen = ({ user }: any) => {
                       }}
                     />
                   ) : (
-                    <p className="rounded border border-stroke p-4 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                    <p className="rounded border border-[rgb(var(--c-border))] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                       No rooms match. Try another building, or set the property up first.
                     </p>
                   )}
@@ -1366,7 +1537,9 @@ const BookingFormScreen = ({ user }: any) => {
                       <div className="flex flex-wrap gap-2">
                         {(rooms.find((r) => r.id === openBeds.id)?.seats ?? []).map((seat) => {
                           const chosen = pickedSeats.includes(seat.id);
-                          const free = seat.state === 'free';
+                          // A bed this booking already holds is "booked" -- by
+                          // us -- and stays pressable so it can be released.
+                          const free = seat.state === 'free' || ownSeats.includes(seat.id);
 
                           return (
                             <button
@@ -1403,6 +1576,13 @@ const BookingFormScreen = ({ user }: any) => {
                       </div>
                     </div>
                   ) : null}
+                  </>
+                  ) : (
+                    <p className="mb-2 rounded border border-dashed border-[rgb(var(--c-border))] p-3 text-sm text-gray-500 dark:text-gray-400">
+                      Arriving and leaving on the same date — a day booking. Halls are shown below by
+                      shift; a room needs at least one night, so set Departure to a later date to book one.
+                    </p>
+                  )}
 
                   {/* ⚠️ THE HALLS, INSIDE THE SAME STAY. A room is picked once
               for the whole booking; a hall is picked per DAY, because
@@ -1414,14 +1594,16 @@ const BookingFormScreen = ({ user }: any) => {
               read that fills it fails quietly for exactly that
               reason. */}
                   {hallRows.length ? (
-                    <div className="mt-4">
-                      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-sm font-medium text-black dark:text-white">
-                          Halls and function spaces
-                          <span className="ml-2 text-xs font-normal text-gray-500 dark:text-gray-300">
+                    <div className={availability ? 'mt-5 border-t border-[rgb(var(--c-border))] pt-4' : ''}>
+                      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                        <div className="flex flex-wrap items-baseline gap-x-3">
+                          <span className="text-lg font-semibold text-black dark:text-white">
+                            Halls and function spaces
+                          </span>
+                          <span className="text-sm text-gray-700 dark:text-gray-100">
                             sold by the sitting, not by the night
                           </span>
-                        </span>
+                        </div>
 
                         {pickedSittings.length ? (
                           <button
@@ -1434,175 +1616,97 @@ const BookingFormScreen = ({ user }: any) => {
                         ) : null}
                       </div>
 
-                      {/*  + W + ONE CARD PER HALL, drawn the way a BUILDING is drawn --
-                  a heading, then a row per day, then a tile per
-                  sitting. The room grid stands right above this one,
-                  and a table of tick-boxes underneath it was a second
-                  visual language on one screen: the clerk had to learn
-                  twice which colour meant taken.
-
-                  The colours are the room grid's own (layoutPalette),
-                  so teal is free and rose is booked in both halves. */}
-                      <div className="flex flex-wrap items-start gap-4">
-                        {hallCards.map((card: any) => (
-                          <div
-                            key={card.id}
-                            className="rounded border border-stroke dark:border-strokedark"
-                          >
-                            <div className="border-b border-stroke px-3 py-2 dark:border-strokedark">
-                              <div className="flex items-baseline gap-2">
-                                <span className="font-semibold text-black dark:text-white">
-                                  {card.name}
-                                </span>
-                                <span className="text-xs text-gray-300">{card.code}</span>
-                              </div>
-
-                              <div className="text-xs text-gray-500 dark:text-gray-200">
-                                {card.capacity ? `${card.capacity} seats` : 'no seating set'}
-                                {/* \u00a72.8: on a hall the rent is the price of ONE
-                            sitting. The room card beside it means the
-                            other thing by "rent". */}
-                                {card.rent === null
-                                  ? ' · no rate set'
-                                  : ` · ${money(card.rent)} a sitting`}
-                              </div>
-                            </div>
-
-                            <div className="px-3 py-2">
-                              {card.days.map((day: any) => (
-                                <div key={day.date} className="flex items-center gap-2 py-1">
-                                  {/* The day label sits where a floor number
-                              sits on the room grid, for the same
-                              reason: the eye runs down it. */}
-                                  <span className="w-16 shrink-0 text-[0.8rem] text-gray-500 dark:text-gray-200 mr-1">
-                                    {formatDate(day.date)}
-                                  </span>
-
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {day.sittings.map((cell: any) => {
-                                      const on = sittingKey(card.id, cell.slot_id, day.date);
-                                      const isChosen = chosenSittings.has(on);
-                                      const look = lookOfSitting(cell, isChosen);
-
-                                      const dead =
-                                        cell.state !== 'free'
-                                        && !isChosen
-                                        && !ownSittings.includes(on);
-
-                                      return (
-                                        <button
-                                          key={cell.slot_id}
-                                          type="button"
-                                          disabled={dead}
-                                          onClick={() => toggleSitting(card, cell, day.date)}
-                                          title={
-                                            cell.blocked_reason
-                                            || cell.taken_by
-                                            || cell.label
-                                            || cell.slot
-                                          }
-                                          className={`flex w-28 flex-col items-start gap-0.5 rounded border px-2 py-1.5 text-left ${look.className} ${dead ? 'cursor-not-allowed opacity-60' : ''
-                                            } ${isChosen ? 'ring-2 ring-primary ring-offset-1 dark:ring-offset-boxdark' : ''}`}
-                                        >
-                                          <span className="flex w-full items-baseline justify-between gap-1">
-                                            <span className="text-[0.8rem] font-semibold leading-none">
-                                              {cell.slot}
-                                            </span>
-                                            {/* Beside the colour, never
-                                        instead of it -- the same rule
-                                        the room tiles follow. */}
-                                            <span className="text-[0.5rem] font-bold uppercase leading-none opacity-70">
-                                              {look.badge}
-                                            </span>
-                                          </span>
-
-                                          {/* The reason is a sentence, not a
-                                      colour: "roof leak" and "held for
-                                      the whole day" are different
-                                      problems. */}
-                                          <span className="text-[0.55rem] leading-tight opacity-80">
-                                            {cell.blocked_reason || cell.taken_by || ''}
-                                          </span>
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <HallCards
+                        cards={hallCards}
+                        isChosen={(hall, slot, on) => chosenSittings.has(sittingKey(hall, slot, on))}
+                        isOurs={(hall, slot, on) => ownSittings.includes(sittingKey(hall, slot, on))}
+                        onToggle={toggleSitting}
+                      />
                     </div>
                   ) : null}
                 </div>
               ) : (
-                <p className="mt-4 rounded border border-dashed border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
-                  Pick the dates, then <strong>See what is free</strong>.
+                <p className="rounded border border-dashed border-[rgb(var(--c-border))] p-10 text-center text-sm text-gray-500 dark:text-gray-400">
+                  Choose the dates and press <strong>Search</strong> to see what is free.
                 </p>
               )}
+            </div>
 
-              {/* 3 -- who it is for. Drawn only once there is something to book,
-          because asking for a guest's name before there is a room to put
-          them in is a form in the wrong order. */}
-              {anyPicked || isWalkIn ? (
-                <>
-                  <div className="mt-4 max-w-6xl rounded border border-stroke p-3 dark:border-strokedark">
-                    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-sm font-medium text-black dark:text-white">
-                        {isWalkIn
-                          ? 'Walk-in sale'
-                          : [
-                            ...pickedRooms.map((room) => room.display_name),
-                            // Named by room and bed together: "GDN / 301 bed 2"
-                            // is what the clerk says out loud, and "bed 2" alone
-                            // means nothing across four dormitories.
-                            ...pickedBeds.map(({ seat, room }) => `${room.display_name} bed ${seat.code}`),
-                          ].join(', ')}
-                      </span>
-                      <span className="text-sm">
-                        {isWalkIn ? (
-                          // No rooms and no nights, so there is nothing to
-                          // price here. What it comes to is decided on the
-                          // bill, one charge at a time.
-                          <span className="text-gray-500 dark:text-gray-400">
-                            Nothing held · priced on the bill
-                          </span>
-                        ) : (
-                          <>
-                            <span className="text-gray-500 dark:text-gray-400">
-                              {anyPicked} × {nights} {nights === 1 ? 'night' : 'nights'} ·{' '}
-                            </span>
-                            {form.stay_kind && form.stay_kind !== 'paid' ? (
-                              // The tariff, struck through, and the word beside it:
-                              // what the rooms would have earned, and that they will
-                              // not.
-                              <>
-                                <span className="text-gray-400 line-through">{money(total)}</span>{' '}
-                                <span className="font-semibold text-amber-700 dark:text-amber-300">
-                                  not charged
+            {/* ⚠️ THE RAIL'S HEIGHT IS CAPPED AND ONLY ITS MIDDLE SCROLLS. Sticky
+                and taller than a laptop screen, its Book button would be
+                unreachable until the page had been scrolled past every floor.
+                top-24 clears the sticky header. */}
+            <aside className={`min-w-0 rounded-sm ${CARD} shadow-default @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col`}>
+              <h3 className="border-b border-[rgb(var(--c-border))] px-4 py-3 text-base font-semibold text-black dark:text-white">
+                Booking summary
+              </h3>
+
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                {/* 3 -- who it is for. Drawn only once there is something to book,
+                    because asking for a guest's name before there is a room to
+                    put them in is a form in the wrong order. */}
+                {anyPicked || isWalkIn ? (
+                  <>
+                    {isWalkIn ? (
+                      <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
+                        Nothing is held. The sale is priced on the bill.
+                      </p>
+                    ) : (
+                      <ul className="mb-3 divide-y divide-[rgb(var(--c-border))] text-sm">
+                        {pickedRooms.map((room) => (
+                          <li key={`room-${room.id}`} className="flex items-baseline justify-between gap-3 py-1.5">
+                            <span className="min-w-0 text-black dark:text-white">
+                              {room.display_name}
+                              {/* Kept short on an edit: somebody else has it from
+                                  this morning on -- see roomNights. */}
+                              {roomNights(room) < nights && room.taken_from ? (
+                                <span className="block text-xs text-amber-700 dark:text-amber-300">
+                                  until {formatDate(room.taken_from)} · {roomNights(room)}{' '}
+                                  {roomNights(room) === 1 ? 'night' : 'nights'}
                                 </span>
-                              </>
-                            ) : (
-                              <span className="font-semibold text-black dark:text-white">
-                                {money(total)}
+                              ) : null}
+                            </span>
+                            <span className="shrink-0 text-gray-600 dark:text-gray-300">
+                              {money(Number(room.rent ?? 0) * roomNights(room))}
+                            </span>
+                          </li>
+                        ))}
+                        {/* Named by room and bed together: "GDN / 301 bed 2" is what
+                            the clerk says out loud, and "bed 2" alone means nothing
+                            across four dormitories. */}
+                        {pickedBeds.map(({ seat, room }) => (
+                          <li key={`bed-${seat.id}`} className="flex items-baseline justify-between gap-3 py-1.5">
+                            <span className="min-w-0 text-black dark:text-white">
+                              {room.display_name} bed {seat.code}
+                            </span>
+                            <span className="shrink-0 text-gray-600 dark:text-gray-300">
+                              {money(Number(seat.rent ?? 0) * nights)}
+                            </span>
+                          </li>
+                        ))}
+                        {/* Once each: a sitting is never multiplied by the nights. */}
+                        {pickedSittings.map((one) => (
+                          <li
+                            key={sittingKey(one.resource_id, one.slot_id, one.date)}
+                            className="flex items-baseline justify-between gap-3 py-1.5"
+                          >
+                            <span className="min-w-0 text-black dark:text-white">
+                              {one.hall}, {one.sitting}
+                              <span className="block text-xs text-gray-500 dark:text-gray-400">
+                                {formatDate(one.date)}
                               </span>
-                            )}
-                          </>
-                        )}
-                      </span>
-                    </div>
+                            </span>
+                            <span className="shrink-0 text-gray-600 dark:text-gray-300">{money(one.rent)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                    {/* ⚠️ A NAME IS NOT THE SAME WIDTH AS A COUNT OF CHILDREN.
-                Four equal columns gave "0" a box as wide as the name on
-                the telephone, which is what made this block read as
-                scattered parts. Six columns, and each field takes what
-                goes in it: name and mobile two apiece, the two counts
-                one each. */}
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-                      <div className="xl:col-span-2">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="col-span-2">
                         <InputElement
                           id="booker_name"
+                          onKeyDown={enterTo('booker_name')}
                           name="booker_name"
                           label="Who is booking"
                           placeholder="The name on the telephone"
@@ -1611,9 +1715,10 @@ const BookingFormScreen = ({ user }: any) => {
                           onChange={set('booker_name')}
                         />
                       </div>
-                      <div className="xl:col-span-2">
+                      <div className="col-span-2">
                         <InputElement
                           id="booker_mobile"
+                          onKeyDown={enterTo('booker_mobile')}
                           name="booker_mobile"
                           label="Mobile"
                           placeholder="01711000000"
@@ -1631,7 +1736,9 @@ const BookingFormScreen = ({ user }: any) => {
                           <p className="mt-1 text-xs leading-snug text-primary dark:text-secondary">
                             Stayed here before — <strong>{returning.name}</strong>
                             {returning.stays > 1 ? `, ${returning.stays} stays` : ''}
-                            {returning.last_stay ? `, last ${formatDate(returning.last_stay)}` : ''}.
+                            {/* formatDate returns JSX, not text -- inside a template
+                                string it printed "last [object Object]". */}
+                            {returning.last_stay ? <>, last {formatDate(returning.last_stay)}</> : ''}.
                             {/* The two facts worth knowing before saying yes, said
                         in the same breath and not hidden in the history. */}
                             {Number(returning.no_shows) > 0 ? (
@@ -1658,6 +1765,7 @@ const BookingFormScreen = ({ user }: any) => {
                       </div>
                       <InputElement
                         id="stated_adults"
+                        onKeyDown={enterTo('stated_adults')}
                         name="stated_adults"
                         label="Adults"
                         type="number"
@@ -1668,6 +1776,7 @@ const BookingFormScreen = ({ user }: any) => {
                       />
                       <InputElement
                         id="stated_children"
+                        onKeyDown={enterTo('stated_children')}
                         name="stated_children"
                         label="Children"
                         type="number"
@@ -1676,17 +1785,76 @@ const BookingFormScreen = ({ user }: any) => {
                         value={String(form.stated_children ?? 0)}
                         onChange={set('stated_children')}
                       />
-                    </div>
+                      {/* The name the bill carries, and why a room is free: both are
+                          about who pays, so they stand with the rest of the party. */}
+                      {form.booking_type === 'corporate' ? (
+                        <div className="col-span-2">
+                  {/* ⚠️ TYPED, NOT PICKED (owner, 2026-10-26). The company's name
+                      as the bill is to carry it -- saved as bill_name, which is
+                      what the bill prints under "Billed to". */}
+                  <InputElement
+                    id="bill_name"
+                    onKeyDown={enterTo('bill_name')}
+                    name="bill_name"
+                    label="Company Name"
+                    placeholder="Company name for the bill"
+                    value={form.bill_name ?? ''}
+                    onChange={(e: any) =>
+                      setForm((prev: any) => ({ ...prev, bill_name: e.target.value }))
+                    }
+                    disabled={Boolean(form.id)}
+                  />
 
-                    <div className="mt-3 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-6">
+                  <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                    {form.id ? (
+                      /* ⚠️ Shown, not editable, and the sentence says where to go
+                         instead. The save on an edit does not carry this field, so a
+                         live picker here would be a control that quietly does nothing
+                         -- worse than no control, because the clerk would believe the
+                         bill had moved. Moving it IS a voucher (§6.4), which is why it
+                         belongs at check-out and not on this form. */
+                      <>
+                        Set when the booking was made. To send the bill somewhere else, move it at
+                        check-out — that is a voucher, so the money follows it.
+                      </>
+                    ) : (
+                      <>
+                        The bill and the other papers are made out in this name.
+                      </>
+                    )}
+                  </p>
+                </div>
+                      ) : null}
+
+                      {!isWalkIn && form.stay_kind && form.stay_kind !== 'paid' ? (
+                        <div className="col-span-2">
+                  <InputElement
+                    id="stay_kind_reason"
+                    onKeyDown={enterTo('stay_kind_reason')}
+                    name="stay_kind_reason"
+                    label={`Why ${form.stay_kind === 'house_use' ? 'house use' : 'complimentary'}`}
+                    placeholder="Owner's guest, inspecting officer, night shift…"
+                    value={form.stay_kind_reason ?? ''}
+                    onChange={set('stay_kind_reason')}
+                    disabled={!mayGiveRooms}
+                  />
+                  <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                    The rooms are held and occupied like any other stay, but their rent is never billed —
+                    no line, no voucher, no VAT. Meals and laundry still go on the bill. In occupancy, out of
+                    ADR and RevPAR.
+                  </p>
+                </div>
+                      ) : null}
+
                       {/* ⚠️ Not on a walk-in. A hold keeps a bed off sale until
                         a deadline; this sale holds no bed, so the choice
                         would mean nothing and the sweep would expire a meal
                         that has been eaten. The server forces it confirmed. */}
                       {!isWalkIn ? (
-                        <div className="xl:col-span-2">
+                        <div className="col-span-2">
                           <DropdownCommon
                             id="booking_status"
+                            onKeyDown={enterTo('booking_status')}
                             name="booking_status"
                             label="Confirmed or held"
                             data={STATUS_OPTIONS}
@@ -1696,9 +1864,10 @@ const BookingFormScreen = ({ user }: any) => {
                           />
                         </div>
                       ) : null}
-                      <div className={isWalkIn ? 'sm:col-span-2 xl:col-span-6' : 'sm:col-span-2 xl:col-span-4'}>
+                      <div className="col-span-2">
                         <InputElement
                           id="booking_notes"
+                          onKeyDown={enterTo('booking_notes')}
                           name="notes"
                           label="Notes"
                           placeholder="Late arrival, sea-facing asked for…"
@@ -1706,40 +1875,154 @@ const BookingFormScreen = ({ user }: any) => {
                           onChange={set('notes')}
                         />
                       </div>
+
+                      {/* Money taken while booking. Optional: an empty box takes
+                          nothing, and the booking saves as it always has. */}
+                      {canTakeAdvance ? (
+                        <>
+                          <div className="col-span-2 mt-1 border-t border-[rgb(var(--c-border))] pt-3 text-sm font-medium text-black dark:text-white">
+                            Advance
+                          </div>
+                          <InputElement
+                            id="advance_amount"
+                            onKeyDown={enterTo('advance_amount')}
+                            name="advance_amount"
+                            label="Amount"
+                            type="number"
+                            min={0}
+                            placeholder="0.00"
+                            value={String(form.advance_amount ?? '')}
+                            onChange={set('advance_amount')}
+                          />
+                          <DropdownCommon
+                            id="advance_method"
+                            onKeyDown={enterTo('advance_method')}
+                            name="advance_method"
+                            label="How"
+                            data={ADVANCE_METHOD_OPTIONS}
+                            value={form.advance_method || 'cash'}
+                            // A new way of paying is a new list of accounts: the
+                            // old choice is dropped, and the first of the new
+                            // list is taken until the clerk picks another.
+                            onChange={(e: any) =>
+                              setForm((prev: any) => ({
+                                ...prev,
+                                advance_method: e.target.value,
+                                advance_coa4_id: '',
+                              }))
+                            }
+                          />
+                          <div className="col-span-2">
+                            <DropdownCommon
+                              id="advance_coa4_id"
+                              onKeyDown={enterTo('advance_coa4_id')}
+                              name="advance_coa4_id"
+                              label="Into which account"
+                              data={tillOptions}
+                              value={advanceTill}
+                              onChange={set('advance_coa4_id')}
+                            />
+                          </div>
+                          <div className="col-span-2">
+                            <InputElement
+                              id="advance_reference"
+                              onKeyDown={enterTo('advance_reference')}
+                              name="advance_reference"
+                              label="Reference"
+                              placeholder="bKash TrxID, cheque no…"
+                              value={form.advance_reference ?? ''}
+                              onChange={set('advance_reference')}
+                            />
+                          </div>
+                          {advance > 0 ? (
+                            <p className="col-span-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                              Saved with the booking as an advance receipt (Cash/Bank Dr., Advance
+                              Against Booking Cr.) — money held, not income, until the nights are billed.
+                              {form.status === 'hold' ? (
+                                <> The booking is saved <strong>confirmed</strong>, since money is on it.</>
+                              ) : null}{' '}
+                              The money receipt is printed from the Folio.
+                            </p>
+                          ) : null}
+                        </>
+                      ) : null}
+                    </div>
+
+                    <p className="mt-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
+                      Guest names, NIDs and beds are recorded on arrival. All the rooms are booked
+                      together: if one has gone in the meantime, none is booked and you are told which.
+                    </p>
+                  </>
+                ) : (
+                  <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                    Rooms, beds and sittings you pick appear here.
+                  </p>
+                )}
+              </div>
+
+              {/* ⚠️ Save lives here, under the total it commits to, and never
+                  scrolls away with the fields above it. */}
+              <div className="border-t border-[rgb(var(--c-border))] px-4 py-3">
+                {anyPicked && !isWalkIn ? (
+                  <div className="mb-3 flex items-baseline justify-between gap-3">
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Total</span>
+                    {form.stay_kind && form.stay_kind !== 'paid' ? (
+                      // The tariff, struck through, and the word beside it: what
+                      // the rooms would have earned, and that they will not.
+                      <span>
+                        <span className="text-sm text-gray-400 line-through">{money(total)}</span>{' '}
+                        <span className="font-semibold text-amber-700 dark:text-amber-300">not charged</span>
+                      </span>
+                    ) : (
+                      <span className="text-xl font-semibold text-black dark:text-white">{money(total)}</span>
+                    )}
+                  </div>
+                ) : null}
+
+                {advance > 0 ? (
+                  <div className="-mt-2 mb-3 text-sm">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-gray-600 dark:text-gray-300">Advance</span>
+                      <span className="text-gray-700 dark:text-gray-200">− {money(advance)}</span>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-gray-600 dark:text-gray-300">Due</span>
+                      <span
+                        className={
+                          advance > total
+                            ? 'font-semibold text-danger dark:text-red-400'
+                            : 'font-semibold text-black dark:text-white'
+                        }
+                      >
+                        {money(Math.max(0, total - advance))}
+                      </span>
                     </div>
                   </div>
+                ) : null}
 
-                  <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                    Guest names, NIDs and which bed each takes are recorded when they arrive, not
-                    now. All the rooms are booked together — if one of them has gone in the
-                    meantime, none is booked and you are told which.
-                  </p>
-                </>
-              ) : null}
-            </>
-
-            {/* ⚠️ At the bottom, where the form ends, rather than at the top.
-                Reading down and then having to go back up to press Save is what
-                a panel on a list made people do; a page can put the button
-                after the last question. */}
-            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stroke pt-4 dark:border-strokedark">
-              <ButtonLoading
-                onClick={save}
-                buttonLoading={saving}
-                label={saveLabel}
-                variant="primary"
-                icon={<FiSave size={16} />}
-              />
-              <ButtonLoading
-                onClick={() => navigate(backTo())}
-                buttonLoading={false}
-                label="Cancel"
-                icon={<FiX size={16} />}
-              />
-            </div>
-          </>
-        )}
-      </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ButtonLoading
+                    id="booking_save"
+                    onClick={save}
+                    buttonLoading={saving}
+                    label={saveLabel}
+                    variant="primary"
+                    icon={<FiSave size={16} />}
+                    className="basis-full"
+                  />
+                  <ButtonLoading
+                    onClick={() => navigate(backTo())}
+                    buttonLoading={false}
+                    label="Cancel"
+                    icon={<FiX size={16} />}
+                    className="flex-1"
+                  />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </>
+      )}
 
       <GuestProfileDrawer guest={profileOf} branchId={branchId} onClose={() => setProfileOf(null)} />
 

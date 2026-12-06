@@ -19,7 +19,15 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiSearch } from 'react-icons/fi';
+import { FiCreditCard, FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import EmployeeIdCardDialog from './EmployeeIdCardDialog';
+import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
+
+// The row checkboxes: the app's own checkbox, a size up for a long list.
+const ROW_CHECKBOX_STYLE = { width: '1.3rem', height: '1.3rem' };
+import i18n from '../../../../i18n';
+import httpService from '../../../services/httpService';
+import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
 
 const Employees = ({ user }: any) => {
   const employees = useSelector((state) => state.employees);
@@ -41,6 +49,14 @@ const Employees = ({ user }: any) => {
   const [ddlDesignation, setDdlDesignation] = useState<any[]>([]);
   const [ddlDesignationLevel, setDdlDesignationLevel] = useState<any[]>([]);
   const [designationId, setDesignationId] = useState<number | undefined>(undefined);
+  const [departmentId, setDepartmentId] = useState<string>('');
+  // Ticked rows and the department they will be moved into.
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [assignDepartmentId, setAssignDepartmentId] = useState<string>('');
+  const [assigning, setAssigning] = useState(false);
+  // ID card dialog: open for the list (null) or for one row's employee.
+  const [idCardOpen, setIdCardOpen] = useState(false);
+  const [idCardSingle, setIdCardSingle] = useState<{ id: number; name: string } | null>(null);
   const [designationLevelId, setDesignationLevelId] = useState<number | undefined>(undefined);
   const [designationLevels, setDesignationLevels] = useState<any[]>([]);
   const designationLevelOptions = designationLevel.map((d: any) => ({
@@ -99,7 +115,7 @@ const Employees = ({ user }: any) => {
   const handleSearchButton = (e: any) => {
     setCurrentPage(1);
     setPage(1);
-    dispatch(fetchEmployees({ page, per_page: perPage, branch_id: branchId, level_ids: designationLevels.map(l => l.value), designation_id: designationId }));
+    dispatch(fetchEmployees({ page, per_page: perPage, branch_id: branchId, level_ids: designationLevels.map(l => l.value), designation_id: designationId, department_id: departmentId }));
     if (employees?.data?.total >= 0) {
       setTotalPages(Math.ceil(employees?.employees?.data?.data?.total / perPage));
       setTableData(employees?.employees?.data?.data?.data || []);
@@ -124,6 +140,7 @@ const Employees = ({ user }: any) => {
         per_page: perPage,
         search,
         branch_id: branchId,
+        department_id: departmentId,
       })
     );
   };
@@ -147,6 +164,7 @@ const Employees = ({ user }: any) => {
           per_page: perPage,
           search,
           branch_id: branchId,
+          department_id: departmentId,
         }));
       })
       .catch(console.error);
@@ -176,7 +194,58 @@ const Employees = ({ user }: any) => {
       });
   };
 
+  const toggleSelected = (id: number) =>
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const pageIds = tableData.map((row: any) => Number(row.id));
+  const allPageSelected = pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
+
+  const handleAssignDepartment = async () => {
+    if (selectedIds.length === 0) {
+      toast.error(i18n.t('uiLabel.Please select at least one employee.'));
+      return;
+    }
+    setAssigning(true);
+    try {
+      const res = await httpService.post(API_EMPLOYEE_ASSIGN_DEPARTMENT_URL, {
+        employee_ids: selectedIds,
+        department_id: assignDepartmentId === '' ? 0 : Number(assignDepartmentId),
+      });
+      if (res?.data?.success === false) {
+        toast.error(res?.data?.message || 'Update failed');
+        return;
+      }
+      toast.success(res?.data?.message || 'Updated');
+      setSelectedIds([]);
+      dispatch(fetchEmployees({ page, per_page: perPage, branch_id: branchId, level_ids: designationLevels.map(l => l.value), designation_id: designationId, department_id: departmentId }));
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || 'Update failed');
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   const columns = [
+    {
+      key: 'select',
+      header: (
+        <input
+          type="checkbox"
+          className={FIELD_CHECKBOX}
+          style={ROW_CHECKBOX_STYLE}
+          checked={allPageSelected}
+          onChange={() =>
+            setSelectedIds((prev) =>
+              allPageSelected ? prev.filter((id) => !pageIds.includes(id)) : Array.from(new Set([...prev, ...pageIds])),
+            )
+          }
+        />
+      ),
+      headerClass: 'text-center w-8',
+      cellClass: 'text-center',
+      render: (row: any) => (
+        <input type="checkbox" className={FIELD_CHECKBOX} style={ROW_CHECKBOX_STYLE} checked={selectedIds.includes(Number(row.id))} onChange={() => toggleSelected(Number(row.id))} />
+      ),
+    },
     {
       key: 'serial',
       header: 'Sl. No.',
@@ -258,6 +327,20 @@ const Employees = ({ user }: any) => {
         ),
     },
     {
+      key: 'department_name',
+      header: i18n.t('department.column', { ns: 'common' }),
+      render: (row: any) => (
+        <span>{(i18n.language !== 'en' && row.department_name_local) || row.department_name || '-'}</span>
+      ),
+    },
+    {
+      key: 'grade_name',
+      header: i18n.t('grade.column', { ns: 'common' }),
+      render: (row: any) => (
+        <span>{(i18n.language !== 'en' && row.grade_name_local) || row.grade_name || '-'}</span>
+      ),
+    },
+    {
       key: 'mobile',
       header: 'Mobile',
       render: (row: any) => (
@@ -304,7 +387,18 @@ const Employees = ({ user }: any) => {
       cellClass: 'text-center',
       render: (row: any) => (
         <>
-          <div>
+          <div className="flex items-center justify-center gap-1">
+            <button
+              type="button"
+              title={i18n.t('idCard.title', { ns: 'common' })}
+              className="text-primary"
+              onClick={() => {
+                setIdCardSingle({ id: Number(row.id), name: row.name });
+                setIdCardOpen(true);
+              }}
+            >
+              <FiCreditCard size={16} />
+            </button>
             <ActionButtons
               row={row}
               showEdit={true}
@@ -368,6 +462,13 @@ const Employees = ({ user }: any) => {
     { id: '', name: 'All Level' },
     ...(Array.isArray(ddlDesignationLevel) ? ddlDesignationLevel : []),
   ];
+  const departmentAll = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employees?.employeeSettings?.data?.data?.departments)
+      ? employees.employeeSettings.data.data.departments
+      : []),
+  ];
+
   const designationAll = [
     { id: '', name: 'All Designation' },
     ...(Array.isArray(ddlDesignation) ? ddlDesignation : []),
@@ -376,8 +477,8 @@ const Employees = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle title={'Employee List'} />
-      <div className="flex  justify-between mb-1">
-        <div className='flex'>
+      <div className="flex flex-wrap gap-y-1 lg:flex-nowrap justify-between mb-1">
+        <div className='flex flex-wrap gap-y-1 lg:flex-nowrap'>
           <div className='mr-1'>
             <div className="w-full">
               <BranchDropdown
@@ -390,6 +491,17 @@ const Employees = ({ user }: any) => {
                 branchDdl={dropdownData}
               />
             </div>
+          </div>
+          <div className='mr-1 w-60'>
+            <DropdownCommon
+              id="department_id"
+              name="department_id"
+              label=""
+              value={departmentId}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setDepartmentId(e.target.value)}
+              className="bg-transparent"
+              data={departmentAll}
+            />
           </div>
           <div className='mr-1'>
             <MultiSelectDropdown
@@ -457,13 +569,54 @@ const Employees = ({ user }: any) => {
             className="ml-1 mr-1"
           />
           <ButtonLoading
+            onClick={() => {
+              setIdCardSingle(null);
+              setIdCardOpen(true);
+            }}
+            buttonLoading={false}
+            label={i18n.t('idCard.button', { ns: 'common' })}
+            icon={<FiCreditCard className="mr-1 text-lg" />}
+            className="whitespace-nowrap mr-1"
+          />
+          <ButtonLoading
             onClick={() => navigate('/hrms/employee/add')}
             buttonLoading={false}
             label="Employee"
+            icon={<FiPlus className="mr-1 text-lg" />}
             className="whitespace-nowrap text-center mr-0"
           />
         </div>
       </div>
+
+      {selectedIds.length > 0 && (
+        <div className="mb-1 flex flex-wrap items-center gap-2 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm">
+          <span className="font-medium">
+            {selectedIds.length} {i18n.t('uiLabel.selected')}
+          </span>
+          <div className="w-60">
+            <DropdownCommon
+              id="assign_department_id"
+              name="assign_department_id"
+              label=""
+              value={assignDepartmentId}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAssignDepartmentId(e.target.value)}
+              className="bg-transparent"
+              data={[{ id: '', name: 'No Department' }, ...departmentAll.slice(1)]}
+            />
+          </div>
+          <ButtonLoading
+            onClick={handleAssignDepartment}
+            buttonLoading={assigning}
+            disabled={assigning}
+            label="Set Department"
+            icon={<FiUserCheck className="mr-2 text-lg" />}
+            className="whitespace-nowrap"
+          />
+          <button type="button" className="underline" onClick={() => setSelectedIds([])}>
+            {i18n.t('uiLabel.Clear')}
+          </button>
+        </div>
+      )}
 
       <div className="relative overflow-x-auto">
         {employees.loading == true ? <Loader /> : ''}
@@ -480,6 +633,14 @@ const Employees = ({ user }: any) => {
         ) : (
           ''
         )}
+
+        <EmployeeIdCardDialog
+          open={idCardOpen}
+          onClose={() => setIdCardOpen(false)}
+          selectedIds={selectedIds}
+          single={idCardSingle}
+          filters={{ branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
+        />
 
         {/* === Hidden Print Component === */}
         <div className="hidden">

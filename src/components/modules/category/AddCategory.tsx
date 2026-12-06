@@ -11,10 +11,15 @@ import { storeDayClose } from '../settings/settingsSlice'; // ✅ Make sure this
 import { storeCategory } from './categorySlice';
 import { setTime } from 'react-datepicker/dist/date_utils';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
+import BilingualInput from '../../utils/fields/BilingualInput';
 
 interface CategoryFormValues {
   category_name: string;
+  name_local: string;
   description: string;
+  description_local: string;
 }
 
 const AddCategory: React.FC = () => {
@@ -22,16 +27,27 @@ const AddCategory: React.FC = () => {
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state: any) => state.settings); // Adjust typing as needed
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
+  const { localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
 
   const validationSchema = Yup.object({
     category_name: Yup.string().required('Category name is required'),
+    // "Enable Bangla" on: the Bangla name is required too.
+    name_local: localCode
+      ? Yup.string().required(t('data.localRequired', { field: 'Category Name', language: localName }))
+      : Yup.string().nullable(),
     description: Yup.string().required('Description is required'),
+    description_local: localCode
+      ? Yup.string().required(t('data.localRequired', { field: 'Category Description', language: localName }))
+      : Yup.string().nullable(),
   });
 
   const formik = useFormik<CategoryFormValues>({
     initialValues: {
       category_name: '',
+      name_local: '',
       description: '',
+      description_local: '',
     },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
@@ -69,30 +85,38 @@ const AddCategory: React.FC = () => {
         onSubmit={handleSubmit}
         className="grid grid-cols-1 gap-2 w-full md:w-2/3 lg:w-1/2 justify-center mx-auto mt-5"
       >
-        <InputElement
-          id="category_name"
-          value={values.category_name}
+        <BilingualInput
           name="category_name"
+          kind="name"
+          value={values.category_name}
+          localValue={values.name_local}
           placeholder="Category Name"
           label="Enter Category Name"
-          className="mb-0"
           onChange={handleChange}
+          onLocalChange={(value) => formik.setFieldValue('name_local', value)}
         />
         {errors.category_name && touched.category_name && (
           <div className="text-red-500 text-sm">{errors.category_name}</div>
         )}
+        {errors.name_local && touched.name_local && (
+          <div className="text-red-500 text-sm">{errors.name_local}</div>
+        )}
 
-        <InputElement
-          id="description"
-          value={values.description}
+        <BilingualInput
           name="description"
+          kind="description"
+          value={values.description}
+          localValue={values.description_local}
           placeholder="Enter Category Description"
           label="Category Description"
-          className="mb-0"
           onChange={handleChange}
+          onLocalChange={(value) => formik.setFieldValue('description_local', value)}
         />
         {errors.description && touched.description && (
           <div className="text-red-500 text-sm">{errors.description}</div>
+        )}
+        {errors.description_local && touched.description_local && (
+          <div className="text-red-500 text-sm">{errors.description_local}</div>
         )}
 
         <div className="grid grid-cols-1 gap-x-1 gap-y-1 md:grid-cols-2">
@@ -102,7 +126,7 @@ const AddCategory: React.FC = () => {
             disabled={saveButtonLoading}
             label="Save"
             className="whitespace-nowrap text-center mr-0"
-            icon={<FiSave className="text-lg ml-2 mr-2" />}
+            icon={<FiSave className="text-lg mr-2" />}
           />
 
           <ButtonLoading
@@ -110,7 +134,7 @@ const AddCategory: React.FC = () => {
             buttonLoading={false}
             label="Back"
             className="whitespace-nowrap text-center mr-0"
-            icon={<FiHome className="text-lg ml-2 mr-2" />}
+            icon={<FiHome className="text-lg mr-2" />}
           />
         </div>
       </form>

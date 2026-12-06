@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { NoteRef } from "../../../utils/utils-functions/ReportNotes";
+import { profitLossNoteIndex } from "./profitLossNotes";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 type NetRow = {
@@ -33,9 +34,6 @@ type ProfitLossReportData = {
     totalCredit: number;
   };
   /**
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
    * The period's cost of goods sold, written out. A reading of the trading
    * account's own figures -- it is in no total.
    */
@@ -46,8 +44,7 @@ type ProfitLossReportData = {
     closing: number;
     total: number;
   };
-=======
->>>>>>> main
+  /**
    * What was written off as damaged or lost in this period, at FIFO cost.
    *
    * ⚠️ SHOWN, NEVER SUMMED. The money has already left the profit through a
@@ -55,10 +52,12 @@ type ProfitLossReportData = {
    * it off twice.
    */
   productOut?: number;
-<<<<<<< HEAD
-=======
->>>>>>> vite-8
->>>>>>> main
+  /**
+   * Goods received without a purchase in the same period, at the rate the books
+   * held. The other direction, and the opposite sign: this one has already
+   * raised the profit by making the closing stock larger.
+   */
+  productIn?: number;
   net: {
     grossProfit: number;
     grossLoss: number;
@@ -94,13 +93,17 @@ const ProfitLossReport = ({
   loader,
   onNetExpenseClick,
 }: ProfitLossReportProps) => {
+  // The numbers the rows below carry, from the same place the notes are
+  // numbered: a pointer and its note cannot disagree.
+  const noteIndex = profitLossNoteIndex(report);
+
   return (
     <div className="overflow-x-auto dark:bg-gray-800 dark:text-gray-300 p-3 rounded">
       {loading ? loader : null}
 
       <div className="text-center font-semibold mb-2 dark:text-[rgb(var(--c-text))] text-[rgb(var(--c-text))] p-2">
         TRADING ACCOUNT
-        <NoteRef n={1} />
+        <NoteRef n={noteIndex.basis} />
       </div>
 
       <table className="w-full text-sm">
@@ -117,7 +120,7 @@ const ProfitLossReport = ({
           <tr className="border-b border-[rgb(var(--c-border))]">
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">
               Opening Stock
-              <NoteRef n={5} />
+              <NoteRef n={noteIndex.stock} />
             </td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">{fmtZero(report.trading.opening)}</td>
@@ -127,7 +130,7 @@ const ProfitLossReport = ({
           <tr className="border-b border-[rgb(var(--c-border))]">
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">
               Closing Stock
-              <NoteRef n={5} />
+              <NoteRef n={noteIndex.stock} />
             </td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">{fmtZero(0)}</td>
@@ -276,30 +279,10 @@ const ProfitLossReport = ({
         </tbody>
       </table>
 
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
       {/* Cost of goods sold, written out. The trading account states the two
           stock figures and the purchase at opposite ends of the page and never
           says what they come to; this says it. It is a reading of those same
           figures -- nothing here is added to the totals above or below. */}
-=======
->>>>>>> main
-      {/* ⚠️ A NOTE UNDER THE TABLE, WITH NO FIGURE IN EITHER COLUMN. The money
-          is already gone -- the closing stock above is short by exactly this,
-          and the gross result has taken it off once. A row that put it in the
-          debit column would take it off a second time. */}
-      {toNum(report.productOut) > 0 ? (
-        <div className="mt-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-          <b>এ সময়ে নষ্ট / হারানো মাল ৳{thousandSeparator(toNum(report.productOut))}</b> — ক্লোজিং
-          স্টকের ভেতরে ইতিমধ্যে ধরা আছে; উপরের মুনাফা থেকে একবারই কাটা হয়েছে।
-        </div>
-      ) : null}
-
-<<<<<<< HEAD
-=======
->>>>>>> vite-8
->>>>>>> main
       <div className="text-center font-semibold mt-6 mb-2 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
         COST OF GOODS SOLD
       </div>
@@ -313,9 +296,18 @@ const ProfitLossReport = ({
               label: "Direct Acquisition Costs",
               value: report.cogs.directAcquisitionCosts,
               sign: "+",
-              note: "3",
+              note: String(noteIndex.acquisition),
             },
-            { label: "Closing Stock", value: report.cogs.closing, sign: "-" },
+            // The stock-movement note when the period moved stock either way
+            // -- the note is absent when it did neither, and so is the pointer.
+            {
+              label: "Closing Stock",
+              value: report.cogs.closing,
+              sign: "-",
+              note: noteIndex.stockMovement
+                ? String(noteIndex.stockMovement)
+                : undefined,
+            },
           ].map((line) => (
             <tr key={line.label} className="border-b border-[rgb(var(--c-border))]">
               <td className="p-2 pl-6">
@@ -330,7 +322,7 @@ const ProfitLossReport = ({
           <tr className="border-t font-semibold border-gray-600 dark:border-gray-300">
             <td className="p-2">
               = Cost of Goods Sold
-              <NoteRef n={2} />
+              <NoteRef n={noteIndex.cogs} />
             </td>
             <td className="p-2 text-right">{fmtZero(report.cogs.total)}</td>
           </tr>
@@ -421,7 +413,7 @@ const ProfitLossReport = ({
                       ) : (
                         <>{r.name}</>
                       )}
-                      <NoteRef n={4} />
+                      <NoteRef n={noteIndex.income} />
                     </td>
                     <td className="p-2 text-right">{fmtZero(toNum(r.credit))}</td>
                     <td className="p-2 text-right"></td>

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import type {
@@ -6,12 +7,15 @@ import type {
   LedgerWithProductSummary,
 } from './ledgerWithProductTypes';
 import {
-  getBalanceCreditValue,
-  getBalanceDebitValue,
+  getFooterTotals,
+  getCreditColumnValue,
+  getDebitColumnValue,
+  getInvoiceAmountValue,
   getPurchaseAmount,
   getPurchaseQty,
   getSalesAmount,
   getSalesQty,
+  getTransactionTypeLabel,
   parseAmount,
 } from './ledgerWithProductUtils';
 
@@ -48,7 +52,7 @@ export type LedgerDetailsDocumentOptions = {
 };
 
 const dateText = (value?: Date | string | null) =>
-  value ? dayjs(value).format('DD/MM/YYYY') : '';
+  value ? dayjs(value).format(appDayjsFormat()) : '';
 
 /**
  * The one line the description column opens with.
@@ -60,7 +64,9 @@ const dateText = (value?: Date | string | null) =>
  * onto a second line and read as a second remark.
  */
 const descriptionFirstLine = (row: LedgerWithProductRow) => {
-  const name = String(row?.transaction_name ?? '').trim();
+  const name = getTransactionTypeLabel(
+    row?.cash_transaction_type || row?.transaction_name,
+  );
   const item = String(row?.sales_item_name ?? '').trim();
 
   return [name, item ? `(${item})` : ''].filter(Boolean).join(' ');
@@ -104,8 +110,16 @@ export const toLedgerDetailsDocumentData = ({
     rate: Number(row?.rate || 0),
     pur_total: getPurchaseAmount(row),
     sal_total: getSalesAmount(row),
-    debit: getBalanceDebitValue(row),
-    credit: getBalanceCreditValue(row),
+    inv_amt: getInvoiceAmountValue(row),
+    debit: getDebitColumnValue(row),
+    credit: getCreditColumnValue(row),
+    // ⚠️ THE GRAND TOTAL ROW FOOTS FROM THESE, so they must be what the Debit
+    // and Credit columns draw. They used to carry the balance-movement side
+    // instead -- a sale's 4,19,860 sat in debit_full while the column drew
+    // nought -- and the printed foot then read 5,39,183.50 under a column
+    // holding 1,19,323.50.
+    debit_full: getDebitColumnValue(row),
+    credit_full: getCreditColumnValue(row),
     // Carried down from the row above, so it is read off the row the rows
     // helper already walked -- never re-added here, which is what would make it
     // a second, different balance.
@@ -117,21 +131,11 @@ export const toLedgerDetailsDocumentData = ({
     running_balance: parseAmount(row?.running_balance ?? row?.balance),
   }));
 
-  /*
-    ⚠️ THE TWO FOOTING FIGURES THE SERVER MAY SEND, PREFERRED THE WAY THE
-    SCREEN PREFERS THEM. `summary.debit` / `summary.credit` are the server's own
-    totals for this statement and the on-screen foot prints them when they are
-    there; the client's sum of the column is the fallback. DocumentPrint can
-    only sum the column (see the totals map), so on a statement where the two
-    disagree the paper's foot follows the rows -- which is the figure a reader
-    can add up for themselves.
-  */
-  const footDebit = Number.isFinite(Number(summary?.debit))
-    ? Number(summary.debit)
-    : list.reduce((sum, row) => sum + getBalanceDebitValue(row), 0);
-  const footCredit = Number.isFinite(Number(summary?.credit))
-    ? Number(summary.credit)
-    : list.reduce((sum, row) => sum + getBalanceCreditValue(row), 0);
+  // The same foot the screen shows: sums of the Debit and Credit columns, and
+  // Closing built from Opening, Sal./Pur. Amt, Inv. Amt, Debit and Credit.
+  const footer = getFooterTotals(list, summary?.opening_balance);
+  const footDebit = footer.debit;
+  const footCredit = footer.credit;
 
   return {
     basic: {
@@ -143,9 +147,22 @@ export const toLedgerDetailsDocumentData = ({
       ledger_product: productName ?? 'All',
       report_trx_type: transactionTypeLabel ?? 'All',
       opening_balance: parseAmount(summary?.opening_balance),
-      closing_balance: list.length
-        ? parseAmount(list[list.length - 1]?.running_balance ?? list[list.length - 1]?.balance)
-        : parseAmount(summary?.closing_balance),
+      closing_balance: footer.closing,
+      // ⚠️ THE TOTALS BAND HIDES A LINE WHEN `basic` HAS NO SUCH KEY, even when
+      // the running totals map carries a figure -- its `nothing()` test reads
+      // `basic[field]`, sees nought and drops the line. Without these four the
+      // printed foot showed only Opening / Debit / Credit / Closing while the
+      // screen showed Sal. Qty and Sal. Amt as well.
+      total_pur_qty: list.reduce((sum, row) => sum + getPurchaseQty(row), 0),
+      total_sal_qty: list.reduce((sum, row) => sum + getSalesQty(row), 0),
+      total_pur_total: list.reduce((sum, row) => sum + getPurchaseAmount(row), 0),
+      total_sal_total: list.reduce((sum, row) => sum + getSalesAmount(row), 0),
+      total_inv_amt: list.reduce(
+        (sum, row) => sum + getInvoiceAmountValue(row),
+        0,
+      ),
+      total_debit: footDebit,
+      total_credit: footCredit,
       branch_name: branchName ?? '',
     },
     products,

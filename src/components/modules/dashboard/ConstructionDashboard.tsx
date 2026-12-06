@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -12,7 +13,6 @@ import {
   FaCheckCircle,
   FaMinus,
   FaPlus,
-  FaSpinner,
   FaArrowDown,
   FaArrowUp,
   FaWallet,
@@ -35,6 +35,8 @@ import { FaRightToBracket } from 'react-icons/fa6';
 import CompareSingleItem from './CompareSingleItem';
 import KpiRow, { CONSTRUCTION_TILES } from './KpiRow';
 import Sparkline from './Sparkline';
+import { token } from '../../../theme/themeColors';
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import DashboardCustomizeButton, {
   DashboardWidget,
   useDashboardCustomization,
@@ -42,6 +44,7 @@ import DashboardCustomizeButton, {
 import {
   DashboardRangeBar,
   businessTypeName,
+  branchDisplayName,
   rangeCaption,
   useAutoRefresh,
   useCashBookRange,
@@ -51,6 +54,9 @@ import {
 } from './dashboardRange';
 import RangeCashCard from './RangeCashCard';
 import BranchRollCallCard from './BranchRollCallCard';
+import InterBranchTransfersCard from './InterBranchTransfersCard';
+import routes from '../../services/appRoutes';
+import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
 import { CardTitle, DASHBOARD_FADE } from './dashboardKit';
 import { Link } from 'react-router-dom';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -70,6 +76,7 @@ const CONSTRUCTION_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'kpi-vouchers', title: 'Today Vouchers' },
   { id: 'summary', title: 'Balance Summary' },
   { id: 'summary-range', title: 'Cash Book (Range)' },
+  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
   { id: 'top-purchase', title: 'Top Purchase' },
   { id: 'receive-details', title: 'Receive Details' },
   { id: 'charts', title: 'Charts' },
@@ -144,7 +151,11 @@ const ConstructionDashboard = () => {
     reset,
   } = useDashboardCustomization(
     `cashbook-construction-dashboard:${me?.id || 'user'}:${viewBranchId || 'branch'}`,
-    CONSTRUCTION_DASHBOARD_WIDGETS.filter((w) => w.id !== 'all-branches' || view.isHeadOffice),
+    CONSTRUCTION_DASHBOARD_WIDGETS.filter(
+      (w) =>
+        (w.id !== 'all-branches' || view.isHeadOffice) &&
+        (w.id !== 'inter-branch-transfers' || interBranchDashboardVisible(settings)),
+    ),
     {
       dashboardKey: 'construction',
       branchId: viewBranchId,
@@ -327,7 +338,7 @@ const ConstructionDashboard = () => {
           </h1>
           <p className="text-xs text-slate-400">{rangeCaption(range.from, range.to, refreshedAt)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={Boolean(dashboard?.isLoading)} />
           <DashboardCustomizeButton
             density={density}
@@ -353,6 +364,16 @@ const ConstructionDashboard = () => {
             <BranchRollCallCard tick={tick} rowClass={listRowClass} />
           </div>
         ) : null}
+        {interBranchDashboardVisible(settings) && isWidgetVisible('inter-branch-transfers') ? (
+          <div className="col-span-full min-w-0" style={{ order: widgetOrder('inter-branch-transfers') }}>
+            <InterBranchTransfersCard
+              branchId={view.viewBranchId}
+              tick={tick}
+              href={routes.inter_branch}
+              canAct={view.viewingOwn}
+            />
+          </div>
+        ) : null}
         {orderedWidgets.filter(widget => isWidgetVisible(widget.id)).map(widget => {
           const tile = CONSTRUCTION_TILES.find(tile => widget.id === `kpi-${tile.key}`);
           if (!tile) return null;
@@ -362,7 +383,7 @@ const ConstructionDashboard = () => {
           <>
             {dashboard.errors ? (
               <div
-                className="col-span-full flex min-h-64 flex-col items-center justify-center rounded-lg border border-rose-200 bg-white px-6 py-12 text-center shadow-sm dark:border-rose-900/60 dark:bg-gray-800"
+                className="col-span-full flex min-h-64 flex-col items-center justify-center rounded-lg border border-rose-200 bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-sm dark:border-rose-900/60"
                 role="alert"
               >
                 <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-50 text-2xl text-rose-500 dark:bg-rose-900/30 dark:text-rose-400">
@@ -377,7 +398,8 @@ const ConstructionDashboard = () => {
                     : 'Please try again.'}
                 </p>
                 <Button
-                  className="mt-5 inline-flex items-center gap-2 rounded-md bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-400 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+                  variant="default"
+                  className="mt-5 inline-flex items-center gap-2 rounded-md px-4 text-sm font-semibold"
                   onClick={() => dispatch(getDashboard(viewBranchId, { from: range.from, to: range.to }))}
                   type="button"
                 >
@@ -390,12 +412,12 @@ const ConstructionDashboard = () => {
             {/* Branch summary card */}
             {!dashboard.errors && isWidgetVisible('summary') ? (
             <div
-              className={`group relative flex min-w-0 flex-col overflow-hidden bg-white shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300 dark:bg-gray-800 dark:ring-gray-700 ${dashboardCardHeightClass}`}
+              className={`group relative flex min-w-0 flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))] transition hover:shadow-md hover:ring-slate-300 ${dashboardCardHeightClass}`}
               style={{ order: widgetOrder('summary') }}
             >
-              <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-white px-4 py-3 dark:bg-gray-800">
+              <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3">
                 <span className="min-w-0 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
-                  <CardTitle href={links.cashBook}>{dashboard?.data?.branch?.name}</CardTitle>
+                  <CardTitle href={links.cashBook}>{branchDisplayName(dashboard?.data?.branch)}</CardTitle>
                 </span>
                 <FaWallet className="shrink-0 text-indigo-500" />
               </div>
@@ -410,7 +432,7 @@ const ConstructionDashboard = () => {
                       Trx Date
                     </p>
                     <p className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
-                      {settings?.data?.trx_dt}
+                      {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
                     </p>
                   </div>
                 </div>
@@ -434,7 +456,7 @@ const ConstructionDashboard = () => {
                       push its footer past the bottom edge. */}
                   <Sparkline
                     values={summaryData?.kpis?.received?.spark ?? []}
-                    stroke="#10b981"
+                    stroke={token('emerald-500')}
                     className="h-12 min-w-0 flex-1"
                     ariaLabel="Received over the last 14 days"
                   />
@@ -456,7 +478,7 @@ const ConstructionDashboard = () => {
                   </div>
                   <Sparkline
                     values={summaryData?.kpis?.payment?.spark ?? []}
-                    stroke="#f43f5e"
+                    stroke={token('rose-500')}
                     className="h-12 min-w-0 flex-1"
                     ariaLabel="Payment over the last 14 days"
                   />
@@ -482,7 +504,7 @@ const ConstructionDashboard = () => {
                   </div>
                   <Sparkline
                     values={summaryData?.kpis?.balance?.spark ?? []}
-                    stroke="#6366f1"
+                    stroke={token('indigo-500')}
                     className="h-12 min-w-0 flex-1"
                     ariaLabel="Balance over the last 14 days"
                   />
@@ -510,7 +532,7 @@ const ConstructionDashboard = () => {
                 // The same fixed height as every other card on this page: this
                 // one had none and stood as tall as its five rows, a head
                 // shorter than the cash book beside it.
-                className={`relative flex min-w-0 flex-col overflow-hidden border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-[rgb(var(--c-gray-800))] ${dashboardCardHeightClass}`}
+                className={`relative flex min-w-0 flex-col overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm ${dashboardCardHeightClass}`}
                 style={{ order: widgetOrder('top-purchase') }}
               >
                 {/* Header */}
@@ -577,8 +599,8 @@ const ConstructionDashboard = () => {
             className={`grid min-w-0 grid-cols-1 ${dashboardCardHeightClass}`}
             style={{ order: widgetOrder('receive-details') }}
           >
-            <div className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-white shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:ring-gray-700">
-              <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-white px-4 py-3 dark:bg-gray-800">
+            <div className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))]">
+              <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3">
                 <span className="min-w-0 flex-1 truncate pr-2 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
                   {!dashboard.isLoading && dashboard?.data?.transactionText}
                 </span>
@@ -677,7 +699,7 @@ const ConstructionDashboard = () => {
                                         className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-red-50 transition hover:bg-red-100 cursor-pointer dark:bg-red-900/30"
                                       >
                                         {isLoading ? (
-                                          <FaSpinner className="animate-spin text-sm text-red-500" />
+                                          <LogoLoader size={14} />
                                         ) : successItems[itemKey] ? (
                                           <FaCheckCircle className="inline-block text-sm text-green-500" />
                                         ) : (
@@ -704,7 +726,7 @@ const ConstructionDashboard = () => {
 
             {!dashboard.errors && !hasReceiveDetails && isWidgetVisible('receive-details') ? (
               <div
-                className={`flex min-w-0 flex-col overflow-hidden bg-white shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:ring-gray-700 ${dashboardCardHeightClass}`}
+                className={`flex min-w-0 flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))] ${dashboardCardHeightClass}`}
                 style={{ order: widgetOrder('receive-details') }}
               >
                 <div className="border-b border-[rgb(var(--c-border))] px-4 py-3 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
@@ -753,7 +775,7 @@ const ConstructionDashboard = () => {
           >
             {[0, 1, 2].map((cardIndex) => (
               <div
-                className="min-w-0 animate-pulse overflow-hidden bg-white shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:ring-gray-700"
+                className="min-w-0 animate-pulse overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))]"
                 key={cardIndex}
               >
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3.5">

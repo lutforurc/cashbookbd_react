@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
@@ -22,6 +23,7 @@ import { CAT_WISE_IN_OUT_DATA_LIST_RESET } from "../../../constant/constant/cons
 import { orderType } from "../../../utils/fields/DataConstant";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
@@ -353,14 +355,14 @@ const CatWiseInOut = (user: any) => {
           )}
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto flex items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedCategoryName ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedCategoryName}>{selectedCategoryName}</span>
                 </div>
               ) : null}
               {reportType ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedReportTypeName}>{selectedReportTypeName}</span>
                 </div>
               ) : null}
@@ -389,7 +391,7 @@ const CatWiseInOut = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={buttonLoading}
@@ -450,8 +452,8 @@ const CatWiseInOut = (user: any) => {
           branchName={dropdownData?.find((b) => b.id == branchId)?.name}
           categoryName={categoryList?.find((c) => c.id == categoryId)?.name}
           reportType={orderType.find((x) => x.value == reportType)?.label}
-          startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : ""}
-          endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : ""}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ""}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
         />

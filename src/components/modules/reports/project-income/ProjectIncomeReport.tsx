@@ -1,8 +1,12 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { tabPill } from '../../../utils/others/RouteTabs';
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { FiCheckSquare, FiEdit2, FiRotateCcw } from 'react-icons/fi';
 
@@ -23,11 +27,12 @@ import {
   API_REPORT_PROJECT_INCOME_DETAIL_URL,
   API_REPORT_PROJECT_INCOME_SUMMARY_URL,
   API_REPORT_PROJECT_INCOME_UNTAGGED_URL,
+  API_REPORT_UNIT_PROFIT_URL,
 } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import ProjectIncomeReportPrint from './ProjectIncomeReportPrint';
 
-type Section = 'summary' | 'detail' | 'untagged';
+type Section = 'summary' | 'detail' | 'untagged' | 'profit';
 
 const SECTIONS: { key: Section; title: string; blurb: string }[] = [
   {
@@ -42,6 +47,12 @@ const SECTIONS: { key: Section; title: string; blurb: string }[] = [
       'Every earning by project, building and head. Project-wide income is left where it is rather than split across buildings by area — rent on a hoarding is not owed to a flat in proportion to its floor space.',
   },
   {
+    key: 'profit',
+    title: 'Unit Profit',
+    blurb:
+      'Profit on each handed-over flat: the price recognised at handover, less its share of the building\'s actual cost fixed that day. A reversed handover drops out.',
+  },
+  {
     key: 'untagged',
     title: 'Income Without a Project',
     blurb:
@@ -53,6 +64,7 @@ const URL_FOR: Record<Section, string> = {
   summary: API_REPORT_PROJECT_INCOME_SUMMARY_URL,
   detail: API_REPORT_PROJECT_INCOME_DETAIL_URL,
   untagged: API_REPORT_PROJECT_INCOME_UNTAGGED_URL,
+  profit: API_REPORT_UNIT_PROFIT_URL,
 };
 
 /** foundData() double-wraps, so the payload sits at data.data.data. */
@@ -98,11 +110,13 @@ const ProjectIncomeReport = ({ user }: any) => {
     summary: [],
     detail: [],
     untagged: [],
+    profit: [],
   });
   const [loaded, setLoaded] = useState<Record<Section, boolean>>({
     summary: false,
     detail: false,
     untagged: false,
+    profit: false,
   });
 
   const [loading, setLoading] = useState(false);
@@ -213,6 +227,7 @@ const ProjectIncomeReport = ({ user }: any) => {
 
   const handleReset = () => setFilterOpen(false);
 
+  const { t } = useTranslation('common');
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: 'Project Income Report',
@@ -227,6 +242,23 @@ const ProjectIncomeReport = ({ user }: any) => {
         direct: current.reduce((s, r) => s + Number(r.direct_income || 0), 0),
         common: current.reduce((s, r) => s + Number(r.common_income || 0), 0),
         total: current.reduce((s, r) => s + Number(r.total_income || 0), 0),
+        booked: current.reduce((s, r) => s + Number(r.booked || 0), 0),
+        handover: current.reduce((s, r) => s + Number(r.handover_revenue || 0), 0),
+        advance: current.reduce((s, r) => s + Number(r.advance_unearned || 0), 0),
+      };
+    }
+
+    if (section === 'profit') {
+      return {
+        direct: 0,
+        common: 0,
+        total: 0,
+        booked: 0,
+        handover: 0,
+        advance: 0,
+        revenue: current.reduce((s, r) => s + Number(r.revenue || 0), 0),
+        cost: current.reduce((s, r) => s + Number(r.cost || 0), 0),
+        profit: current.reduce((s, r) => s + Number(r.profit || 0), 0),
       };
     }
 
@@ -234,8 +266,36 @@ const ProjectIncomeReport = ({ user }: any) => {
       direct: 0,
       common: 0,
       total: current.reduce((s, r) => s + Number(r.amount || 0), 0),
+      booked: 0,
+      handover: 0,
+      advance: 0,
     };
   }, [current, section]);
+
+  /** Profit as a share of the price, one decimal; nothing when there is no price. */
+  const margin = (profit: any, revenue: any) =>
+    Number(revenue) > 0 ? `${((Number(profit) / Number(revenue)) * 100).toFixed(1)}%` : '-';
+
+  const profitColumns = [
+    { key: 'project_name', header: 'Project', render: (row: any) => <div>{row.project_name}</div> },
+    { key: 'building_name', header: 'Building', render: (row: any) => <div>{row.building_name}</div> },
+    {
+      key: 'unit_no',
+      header: t('unitProfit.unit'),
+      render: (row: any) => <div>{row.unit_no}{row.parking_no ? ` + ${row.parking_no}` : ''}</div>,
+    },
+    { key: 'customer', header: t('unitProfit.customer'), render: (row: any) => <div className="whitespace-normal">{row.customer}</div> },
+    {
+      key: 'handover_date',
+      header: t('unitProfit.handoverDate'),
+      render: (row: any) => <div>{row.handover_date ? dayjs(row.handover_date).format(appDayjsFormat()) : ''}</div>,
+    },
+    { key: 'vr_no', header: 'Voucher', render: (row: any) => <div>{row.vr_no}</div> },
+    { key: 'revenue', header: t('unitProfit.revenue'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{amount(row.revenue)}</div> },
+    { key: 'cost', header: t('unitProfit.cost'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{amount(row.cost)}</div> },
+    { key: 'profit', header: t('unitProfit.profit'), headerClass: 'text-right', cellClass: 'text-right font-semibold', render: (row: any) => <div>{amount(row.profit)}</div> },
+    { key: 'margin', header: t('unitProfit.margin'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{margin(row.profit, row.revenue)}</div> },
+  ];
 
   const summaryColumns = [
     {
@@ -243,6 +303,14 @@ const ProjectIncomeReport = ({ user }: any) => {
       header: 'Project',
       cellClass: 'w-72',
       render: (row: any) => <div className="whitespace-normal">{row.project_name}</div>,
+    },
+    // What was sold in the window -- the contract value, earned or not yet.
+    {
+      key: 'booked',
+      header: t('projectIncome.booked'),
+      headerClass: 'text-right',
+      cellClass: 'text-right w-40',
+      render: (row: any) => <div>{amount(row.booked)}</div>,
     },
     {
       key: 'direct_income',
@@ -264,6 +332,22 @@ const ProjectIncomeReport = ({ user }: any) => {
       headerClass: 'text-right',
       cellClass: 'text-right w-40 font-semibold',
       render: (row: any) => <div>{amount(row.total_income)}</div>,
+    },
+    // Of the total, what handovers recognised (a reversal nets it out).
+    {
+      key: 'handover_revenue',
+      header: t('projectIncome.atHandover'),
+      headerClass: 'text-right',
+      cellClass: 'text-right w-40',
+      render: (row: any) => <div>{amount(row.handover_revenue)}</div>,
+    },
+    // Sold, price held in Advance, not handed over by the end date.
+    {
+      key: 'advance_unearned',
+      header: t('projectIncome.advance'),
+      headerClass: 'text-right',
+      cellClass: 'text-right w-40',
+      render: (row: any) => <div>{amount(row.advance_unearned)}</div>,
     },
   ];
 
@@ -308,7 +392,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-32',
-      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format('DD/MM/YYYY') : ''}</div>,
+      render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div>,
     },
     {
       key: 'vr_no',
@@ -352,7 +436,7 @@ const ProjectIncomeReport = ({ user }: any) => {
           onClick={() =>
             navigate(`${routes.real_estate_project_income}?vr_no=${encodeURIComponent(row.vr_no)}`)
           }
-          className="text-blue-600 hover:text-blue-700"
+          className={iconButtonQuiet('edit')}
         >
           <FiEdit2 className="mx-auto" />
         </Button>
@@ -361,7 +445,13 @@ const ProjectIncomeReport = ({ user }: any) => {
   ];
 
   const columns =
-    section === 'summary' ? summaryColumns : section === 'detail' ? detailColumns : untaggedColumns;
+    section === 'summary'
+      ? summaryColumns
+      : section === 'detail'
+        ? detailColumns
+        : section === 'profit'
+          ? profitColumns
+          : untaggedColumns;
 
   const footerRows = !hasData
     ? undefined
@@ -369,11 +459,24 @@ const ProjectIncomeReport = ({ user }: any) => {
       ? [
           [
             { label: 'Total', className: 'text-left font-semibold' },
+            { label: amount(totals.booked), className: 'text-right font-semibold' },
             { label: amount(totals.direct), className: 'text-right font-semibold' },
             { label: amount(totals.common), className: 'text-right font-semibold' },
             { label: amount(totals.total), className: 'text-right font-semibold' },
+            { label: amount(totals.handover), className: 'text-right font-semibold' },
+            { label: amount(totals.advance), className: 'text-right font-semibold' },
           ],
         ]
+      : section === 'profit'
+        ? [
+            [
+              { label: 'Total', colSpan: 6, className: 'text-left font-semibold' },
+              { label: amount((totals as any).revenue), className: 'text-right font-semibold' },
+              { label: amount((totals as any).cost), className: 'text-right font-semibold' },
+              { label: amount((totals as any).profit), className: 'text-right font-semibold' },
+              { label: margin((totals as any).profit, (totals as any).revenue), className: 'text-right font-semibold' },
+            ],
+          ]
       : section === 'detail'
         ? [
             [
@@ -405,7 +508,6 @@ const ProjectIncomeReport = ({ user }: any) => {
               isOpen={filterOpen}
               onToggle={() => setFilterOpen((p) => !p)}
               menuWidthClassName="w-[min(92vw,340px)]"
-              inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4"
             >
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -443,37 +545,39 @@ const ProjectIncomeReport = ({ user }: any) => {
               </div>
             </FilterMenuShell>
 
-            <ButtonLoading
-              label="Apply"
-              onClick={handleApply}
-              buttonLoading={buttonLoading}
-              className="px-6"
-              icon={<FiCheckSquare />}
-            />
-            <ButtonLoading
-              label="Reset"
-              onClick={handleReset}
-              buttonLoading={false}
-              className="px-4"
-              icon={<FiRotateCcw />}
-            />
-            <PrintRowsInput
- type="number"
- label=""
- placeholder="Rows"
- className="w-20! text-center"
- value={perPage}
- onChange={(e) => setPerPage(Number(e.target.value) || 0)}
-            />
-            <PrintFontInput
- type="number"
- label=""
- placeholder="Font"
- className="w-20! text-center"
- value={fontSize}
- onChange={(e) => setFontSize(Number(e.target.value) || 12)}
-            />
-            <PrintButton label="Print" onClick={handlePrint} className="px-6" disabled={!hasData} />
+            <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
+              <ButtonLoading
+                label="Apply"
+                onClick={handleApply}
+                buttonLoading={buttonLoading}
+                className="px-6"
+                icon={<FiCheckSquare />}
+              />
+              <ButtonLoading
+                label="Reset"
+                onClick={handleReset}
+                buttonLoading={false}
+                className="px-4"
+                icon={<FiRotateCcw />}
+              />
+              <PrintRowsInput
+   type="number"
+   label=""
+   placeholder="Rows"
+   className="w-20! text-center"
+   value={perPage}
+   onChange={(e) => setPerPage(Number(e.target.value) || 0)}
+              />
+              <PrintFontInput
+   type="number"
+   label=""
+   placeholder="Font"
+   className="w-20! text-center"
+   value={fontSize}
+   onChange={(e) => setFontSize(Number(e.target.value) || 12)}
+              />
+              <PrintButton label="Print" onClick={handlePrint} className="px-6" disabled={!hasData} />
+            </div>
           </div>
         </div>
 
@@ -483,14 +587,12 @@ const ProjectIncomeReport = ({ user }: any) => {
               key={s.key}
               type="button"
               onClick={() => handleSection(s.key)}
-              className={
-                'rounded-sm border px-4 py-2 text-sm font-medium transition ' +
-                (section === s.key
-                  ? 'border-blue-500 bg-blue-500 text-white'
-                  : 'border-stroke bg-white text-slate-700 hover:border-blue-400 dark:border-strokedark dark:bg-boxdark dark:text-slate-200')
-              }
+              className={tabPill(section === s.key)}
             >
-              {s.title}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{s.title}</span>
+                <span className="col-start-1 row-start-1 text-center">{s.title}</span>
+              </span>
               {s.key === 'untagged' && rows.untagged.length > 0 ? (
                 <span className="ml-2 rounded-full bg-slate-600 px-2 py-0.5 text-xs text-white">
                   {rows.untagged.length}
@@ -501,6 +603,9 @@ const ProjectIncomeReport = ({ user }: any) => {
         </div>
 
         <p className="px-1 text-sm text-slate-500 dark:text-slate-400">{active.blurb}</p>
+        {section === 'summary' && (
+          <p className="px-1 text-sm text-slate-500 dark:text-slate-400">{t('projectIncome.columnsHint')}</p>
+        )}
 
         {loading ? (
           <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
@@ -543,8 +648,9 @@ const ProjectIncomeReport = ({ user }: any) => {
           section={section}
           rows={current}
           totals={totals}
-          startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : ''}
-          endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : ''}
+          labels={{ booked: t('projectIncome.booked'), atHandover: t('projectIncome.atHandover'), advance: t('projectIncome.advance'), unit: t('unitProfit.unit'), customer: t('unitProfit.customer'), handoverDate: t('unitProfit.handoverDate'), revenue: t('unitProfit.revenue'), cost: t('unitProfit.cost'), profit: t('unitProfit.profit'), margin: t('unitProfit.margin') }}
+          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
+          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />

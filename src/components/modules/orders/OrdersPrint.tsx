@@ -1,3 +1,4 @@
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -259,7 +260,7 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
                           <span className={`block ${row?.order_number?.length > 17 ? 'text-[0.6rem]' : ''}`}>
                             {row?.order_number?.length > 0 ? row.order_number : '-'}
                           </span>
-                          <span className="block">{row?.order_date || '-'}</span>
+                          <span className="block">{formatAppDate(row?.order_date) || row?.order_date || '-'}</span>
                         </td>
                         <td style={printTextStyle} className="border border-gray-900 px-2 py-1 text-right">
 

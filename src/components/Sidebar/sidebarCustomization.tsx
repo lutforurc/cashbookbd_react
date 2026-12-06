@@ -181,7 +181,7 @@ export const useSidebarCustomization = (
       })
       .then((response) => {
         if (cancelled) return;
-        const remote = normalize(response?.data?.data?.preferences);
+        const remote = normalize(response?.data?.data?.data?.preferences);
 
         setPreferences((current) => {
           // An empty answer means the server has never been told anything --
@@ -356,6 +356,164 @@ export const useSidebarCustomization = (
 };
 
 /**
+ * The arrangement a menu has before its user arranges it: its entries in
+ * groups, each under a heading.
+ *
+ * Written in the same ids a saved arrangement uses, dividers included -- the
+ * key in the middle of each divider is fixed, so it is the same divider for
+ * everyone and survives a rename on the arrange page. It only applies while
+ * the user's saved order says nothing about the menu: the moment they arrange
+ * it themselves, theirs is used instead, and Reset brings this back.
+ *
+ * An entry the list does not name keeps its place after everything listed,
+ * so a report added later is never lost -- it just has no group until it is
+ * given one here. A heading whose group shows nothing (a trade without
+ * installments, a role without stock rights) is hidden by the sidebar.
+ */
+export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
+  reports: [
+    'reports/cashbook',
+    'reports/ledger',
+    'reports/purchase-ledger',
+    'reports/product/stock',
+    'reports/due-installments',
+  ],
+  'branch-transfer': [
+    'divider:bxfer:Transfer',
+    'branch_transfer',
+    'branch_received',
+    'divider:bxrep:Transfer Reports',
+    'report_branch_transfer_list',
+    'report_branch_receive_list',
+    'report_branch_transfer',
+    'report_branch_receive',
+    'report_branch_stock',
+    'divider:bout:Product Out',
+    'product_out',
+    'product_out_report',
+    'product_out_reason',
+    'divider:bin:Product In',
+    'product_in',
+    'product_in_report',
+    'product_in_reason',
+    'divider:bmat:Material',
+    'material_issue',
+  ],
+  'real-estate': [
+    'real-estate/area-list',
+    'real_estate_project_list',
+    'real_estate_buildings_list',
+    'real_estate_floor_list',
+    'real_estate_floor_unit_list',
+    'real_estate_unit_types_list',
+    'real-estate/flat-layout',
+    'real-estate/unit-sales',
+    'real_estate_installment_create',
+    'real_estate_sold_units',
+    'report_sales_summary',
+    'real_estate_project_purchase',
+    'real_estate_project_labour',
+    'real_estate_project_expense',
+    'real_estate_project_income',
+    'admin/check-register',
+    'real_estate_project_summary_report',
+    'real_estate_project_cost_report',
+    'real_estate_project_income_report',
+  ],
+  hotel: [
+    'divider:hbook:Bookings',
+    'hotel_bookings',
+    'hotel_hall_bookings',
+    'hotel_calendar',
+    'divider:hops:Operations',
+    'hotel_housekeeping',
+    'hotel_amenity_issue',
+    'divider:hset:Reports & Setup',
+    'hotel_reports',
+    'hotel_booking_due',
+    'hotel_setup',
+  ],
+  'customer-supplier': [
+    'customer-supplier/list',
+    'coal1/coal1-list',
+  ],
+  vr_settings: [
+    'admin_change_date',
+    'voucher_history',
+  ],
+  products: [
+    'product/product-list',
+    'category/category-list',
+    'product_low_stock',
+  ],
+  transaction: [
+    'divider:tcash:Cash',
+    'cash_receive',
+    'accounts/cash/payment',
+    'divider:tbank:Bank',
+    'accounts/bank/receive',
+    'accounts/bank/payment',
+    'accounts/bank/reconciliation',
+    'accounts/cheque-register',
+    'divider:tgen:Journal & Others',
+    // Moved out of the Hotel menu, beside the other hand-entered vouchers.
+    'hotel_received_entry',
+    'hotel_payment_entry',
+    'accounts/journal',
+    // The transfer ledger sits with the other journal-and-others entries. It
+    // was rendered by the sidebar but never named here or in SIDEBAR_SUBMENUS,
+    // so Arrange Menu had nothing to show or reorder.
+    'accounts/inter-branch',
+    'installment_list',
+    'employee_loan',
+    'divider:tper:Period End',
+    'accounts/budget',
+    'accounts/year-closing',
+  ],
+  invoice: [
+    'divider:isale:Sales',
+    'invoice/sales',
+    'inv_sales_import',
+    'inv_delivery',
+    'inv_sales_return',
+    'divider:ipur:Purchase',
+    'invoice/purchase',
+    'inv_purchase_import',
+    'inv_purchase_return',
+    'divider:ioth:Other',
+    'inv_trading_combined',
+    'inv_tiles_combined',
+    'invoice/labour-invoice',
+  ],
+  admin: [
+    'admin/dayclose',
+    'order/order-list',
+    'admin/image-upload',
+    'company_list',
+    'user_list',
+    'roles',
+    'menu_arrangement',
+    'reseller_admin',
+    'sms_send',
+  ],
+  hrm: [
+    'divider:hemp:Employees',
+    'hrms/employees',
+    'hrms_designation_list',
+    'divider:hatt:Attendance',
+    'hrms_attendance_entries',
+    'hrms_attendance_report',
+    'hrms_attendance_setup',
+    'divider:hsal:Salary & Bonus',
+    'hrms/salary/salary-generate',
+    'hrms_salary_component_list',
+    'hrms/salary-sheet',
+    'divider:hloan:Loan',
+    'employee_loan_balance',
+  ],
+};
+
+/**
  * The same thing for the entries inside a menu.
  *
  * One record holds every menu's inner order, not one per menu: twelve records
@@ -394,7 +552,7 @@ export const useSidebarSubCustomization = (storageKey: string) => {
       .get(API_USER_DASHBOARD_PREFERENCES_URL, { params: { dashboard: 'sidebar-sub' } })
       .then((response) => {
         if (cancelled) return;
-        const remote = normalize(response?.data?.data?.preferences);
+        const remote = normalize(response?.data?.data?.data?.preferences);
 
         setPreferences((current) => {
           if (!remote.order.length && !remote.hidden.length) return current;
@@ -425,6 +583,12 @@ export const useSidebarSubCustomization = (storageKey: string) => {
 
   const key = (menuId: string, itemId: string) => `${menuId}/${itemId}`;
 
+  /** Whether the user's saved order says anything about this menu yet. */
+  const arranged = useCallback(
+    (menuId: string) => preferences.order.some((id) => id.startsWith(`${menuId}/`)),
+    [preferences.order],
+  );
+
   /**
    * Where an entry sits inside its menu, and whether it is hidden.
    *
@@ -433,18 +597,24 @@ export const useSidebarSubCustomization = (storageKey: string) => {
    * since equal flex order falls back to document order. A menu entry added in
    * a later release therefore lands at the bottom of its menu rather than
    * jumping to the top or vanishing.
+   *
+   * A menu the user has never arranged takes its place from
+   * SIDEBAR_SUB_DEFAULTS instead, when it has one there.
    */
   const slot = useCallback(
     (menuId: string, itemId: string): CSSProperties => {
       const id = key(menuId, itemId);
-      const position = preferences.order.indexOf(id);
+      const defaults = SIDEBAR_SUB_DEFAULTS[menuId];
+      const position = !arranged(menuId) && defaults
+        ? defaults.indexOf(itemId)
+        : preferences.order.indexOf(id);
 
       return {
         order: position < 0 ? 999 : position,
         display: preferences.hidden.includes(id) ? 'none' : undefined,
       };
     },
-    [preferences],
+    [preferences, arranged],
   );
 
   /**
@@ -453,19 +623,20 @@ export const useSidebarSubCustomization = (storageKey: string) => {
    * Dividers the user has put inside this menu come through too. They are not
    * in `declared` -- nothing declares them -- so they are kept on the strength
    * of being dividers, while an entry that no longer exists in the code is
-   * dropped.
+   * dropped. A menu never arranged starts from its SIDEBAR_SUB_DEFAULTS, so
+   * the arrange page shows -- and edits from -- what the sidebar shows.
    */
   const idsOf = useCallback(
     (menuId: string, declared: string[]) => {
       const prefix = `${menuId}/`;
-      const saved = preferences.order
-        .filter((id) => id.startsWith(prefix))
-        .map((id) => id.slice(prefix.length))
-        .filter((id) => declared.includes(id) || isDivider(id));
+      const source = !arranged(menuId) && SIDEBAR_SUB_DEFAULTS[menuId]
+        ? SIDEBAR_SUB_DEFAULTS[menuId]
+        : preferences.order.filter((id) => id.startsWith(prefix)).map((id) => id.slice(prefix.length));
+      const saved = source.filter((id) => declared.includes(id) || isDivider(id));
 
       return [...saved, ...declared.filter((id) => !saved.includes(id))];
     },
-    [preferences.order],
+    [preferences.order, arranged],
   );
 
   /** Write one menu's order back, leaving every other menu's untouched. */

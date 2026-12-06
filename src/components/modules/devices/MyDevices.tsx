@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiMonitor, FiRefreshCw } from 'react-icons/fi';
@@ -7,6 +8,7 @@ import Breadcrumb from '../../Breadcrumbs/Breadcrumb';
 import { logout } from '../../../features/authReducer';
 import { useDispatch } from 'react-redux';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import HelmetTitle from '../../utils/others/HelmetTitle';
 
 type Device = {
   id: number;
@@ -72,6 +74,7 @@ const MyDevices: React.FC = () => {
   return (
     <>
       <Breadcrumb pageName="My Devices" />
+      <HelmetTitle title="My Devices" />
 
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-5 pb-5 pt-6 shadow-default">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -87,7 +90,7 @@ const MyDevices: React.FC = () => {
           <Button
             type="button"
             onClick={() => fetchDevices()}
-            className="flex items-center gap-2 rounded border border-[rgb(var(--c-border))] px-3 py-2 text-sm hover:bg-gray-2 dark:hover:bg-meta-4"
+            className={buttonClass('outline', 'gap-2 px-3 text-sm')}
           >
             <FiRefreshCw /> Refresh
           </Button>

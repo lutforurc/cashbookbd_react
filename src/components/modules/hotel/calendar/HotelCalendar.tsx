@@ -1,8 +1,10 @@
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -10,7 +12,7 @@ import Loader from '../../../../common/Loader';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
-import { money } from '../setupHelpers';
+import { money, localDate } from '../setupHelpers';
 import { clearCalendar, monthRead, timelineRead } from './calendarSlice';
 
 /**
@@ -60,8 +62,6 @@ const asText = (date: Date | null) => {
 
 const today = () => asText(new Date());
 
-const TAB = 'rounded-t border-b-2 px-4 py-2 text-sm font-medium transition';
-
 /**
  * How full a night was, as a colour.
  *
@@ -88,9 +88,9 @@ const TAB = 'rounded-t border-b-2 px-4 py-2 text-sm font-medium transition';
  * cell whose number is unreadable is a cell that has thrown away the very thing
  * making the colour safe. Held together in one string so they cannot drift.
  *
- * Steps are the blue sequential ramp, monotonic in lightness:
- *   light  0.905 → 0.812 → 0.717 → 0.60 → 0.433
- *   dark   0.338 → 0.433 → 0.53  → 0.63 → 0.717
+ * Steps are the brand navy ramp (blue-N in theme/tokens.css), light to dark:
+ *   light  blue-100 → 200 → 300 → 500 → 700
+ *   dark   blue-900 → 800 → 600 → 500 → 300
  */
 const HEAT: { upTo: number; look: string }[] = [
   // ⚠️ Not transparent. An empty night is a real answer and the grid has to
@@ -98,11 +98,11 @@ const HEAT: { upTo: number; look: string }[] = [
   // border round it, and the one night that HAD sold was the only thing on
   // screen that looked like a cell at all.
   { upTo: 0, look: 'bg-slate-100/70 text-slate-600 dark:bg-white/[0.03] dark:text-slate-400' },
-  { upTo: 25, look: 'bg-[#cde2fb] text-slate-900 dark:bg-[#0d366b] dark:text-slate-100' },
-  { upTo: 50, look: 'bg-[#9ec5f4] text-slate-900 dark:bg-[#184f95] dark:text-slate-100' },
-  { upTo: 75, look: 'bg-[#6da7ec] text-slate-900 dark:bg-[#256abf] dark:text-white' },
-  { upTo: 99, look: 'bg-[#3987e5] text-white dark:bg-[#3987e5] dark:text-white' },
-  { upTo: 100, look: 'bg-[#184f95] text-white dark:bg-[#6da7ec] dark:text-slate-900' },
+  { upTo: 25, look: 'bg-blue-100 text-slate-900 dark:bg-blue-900 dark:text-slate-100' },
+  { upTo: 50, look: 'bg-blue-200 text-slate-900 dark:bg-blue-800 dark:text-slate-100' },
+  { upTo: 75, look: 'bg-blue-300 text-slate-900 dark:bg-blue-600 dark:text-white' },
+  { upTo: 99, look: 'bg-blue-500 text-white dark:bg-blue-500 dark:text-white' },
+  { upTo: 100, look: 'bg-blue-700 text-white dark:bg-blue-300 dark:text-slate-900' },
 ];
 
 const heat = (occupancy: number): string =>
@@ -147,7 +147,7 @@ const CELL: Record<string, string> = {
 
 const Figure = ({ label, value, hint }: { label: string; value: string; hint?: string }) => (
   <div
-    className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark"
+    className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center"
     title={hint}
   >
     <div className="text-lg font-semibold text-black dark:text-white">{value}</div>
@@ -160,7 +160,8 @@ const HotelCalendar = () => {
 
   const month = useSelector((state: any) => state.hotelCalendar.month);
   const timeline = useSelector((state: any) => state.hotelCalendar.timeline);
-  const loading = useSelector((state: any) => state.hotelCalendar.loading);
+  const monthLoading = useSelector((state: any) => state.hotelCalendar.monthLoading);
+  const timelineLoading = useSelector((state: any) => state.hotelCalendar.timelineLoading);
   const error = useSelector((state: any) => state.hotelCalendar.error);
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings?.data);
@@ -207,9 +208,13 @@ const HotelCalendar = () => {
   }, [view, loadTape]);
 
   const shiftMonth = (by: number) => {
-    const date = new Date(anchor);
-    date.setMonth(date.getMonth() + by);
-    setAnchor(asText(new Date(date.getFullYear(), date.getMonth(), 1)));
+    // From the month as it stands NOW, not as this render saw it: two presses
+    // landing before a re-render would otherwise both step from the same month.
+    setAnchor((current) => {
+      const date = localDate(current) ?? new Date();
+
+      return asText(new Date(date.getFullYear(), date.getMonth() + by, 1));
+    });
   };
 
   /**
@@ -226,7 +231,7 @@ const HotelCalendar = () => {
     const rows: any[][] = [];
     let week: any[] = [];
 
-    const firstWeekday = new Date(days[0].date).getDay();
+    const firstWeekday = (localDate(days[0].date) ?? new Date()).getDay();
     for (let blank = 0; blank < firstWeekday; blank += 1) week.push(null);
 
     days.forEach((day: any) => {
@@ -251,19 +256,18 @@ const HotelCalendar = () => {
     <div>
       <HelmetTitle title="Hotel Calendar" />
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         {VIEWS.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setView(item.id as 'month' | 'tape')}
-            className={`${TAB} ${
-              view === item.id
-                ? 'border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-transparent text-gray-500 dark:text-gray-400'
-            }`}
+            className={tabPill(view === item.id)}
           >
-            {item.name}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.name}</span>
+              <span className="col-start-1 row-start-1 text-center">{item.name}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -291,18 +295,18 @@ const HotelCalendar = () => {
               <Button
                 type="button"
                 onClick={() => shiftMonth(-1)}
-                className="rounded border border-stroke p-2 dark:border-strokedark"
+                className="rounded border border-[rgb(var(--c-border))] p-2"
                 title="The month before"
               >
                 <FiChevronLeft />
               </Button>
               <div className="min-w-40 text-center text-sm font-semibold text-black dark:text-white">
-                {new Date(anchor).toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
+                {(localDate(anchor) ?? new Date()).toLocaleString('en-GB', { month: 'long', year: 'numeric' })}
               </div>
               <Button
                 type="button"
                 onClick={() => shiftMonth(1)}
-                className="rounded border border-stroke p-2 dark:border-strokedark"
+                className="rounded border border-[rgb(var(--c-border))] p-2"
                 title="The month after"
               >
                 <FiChevronRight />
@@ -315,7 +319,7 @@ const HotelCalendar = () => {
               id="tape_from"
               name="from"
               label="From"
-              selectedDate={from ? new Date(from) : null}
+              selectedDate={localDate(from)}
               setSelectedDate={(d: Date | null) => setFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setFrom(asText(d))}
               className="w-full"
@@ -332,7 +336,8 @@ const HotelCalendar = () => {
         )}
       </div>
 
-      {loading && !month && !timeline ? <Loader /> : null}
+      {/* The spinner of the view on screen, not of whichever read is running. */}
+      {(view === 'month' ? monthLoading && !month : timelineLoading && !timeline) ? <Loader /> : null}
 
       {error ? (
         <p className="mb-3 rounded border border-danger bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-danger dark:bg-rose-500/15 dark:text-rose-50">
@@ -383,7 +388,7 @@ const HotelCalendar = () => {
                     {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((name) => (
                       <th
                         key={name}
-                        className="border border-stroke p-1 text-xs font-semibold text-gray-500 dark:border-strokedark dark:text-gray-400"
+                        className="border border-[rgb(var(--c-border))] p-1 text-xs font-semibold text-gray-500 dark:text-gray-400"
                       >
                         {name}
                       </th>
@@ -403,7 +408,7 @@ const HotelCalendar = () => {
                             // own text colour -- the moment one did, it would be
                             // black on the darkest blue on exactly the nights
                             // worth reading.
-                            className={`h-24 border border-stroke align-top dark:border-strokedark ${heat(
+                            className={`h-24 border border-[rgb(var(--c-border))] align-top ${heat(
                               day.occupancy,
                             )} ${day.is_past ? 'opacity-60' : ''} ${
                               // Today, drawn INSIDE the cell: an outset ring is
@@ -447,7 +452,7 @@ const HotelCalendar = () => {
                         ) : (
                           <td
                             key={`blank-${at}`}
-                            className="h-24 border border-stroke bg-gray-50 dark:border-strokedark dark:bg-boxdark"
+                            className="h-24 border border-[rgb(var(--c-border))] bg-gray-50 dark:bg-boxdark"
                           />
                         ),
                       )}
@@ -474,13 +479,13 @@ const HotelCalendar = () => {
               <table className="border-collapse text-xs">
                 <thead>
                   <tr>
-                    <th className="sticky left-0 z-10 border border-stroke bg-white p-1 text-left dark:border-strokedark dark:bg-boxdark">
+                    <th className={`sticky left-0 z-10 border border-[rgb(var(--c-border))] ${SURFACE} p-1 text-left`}>
                       Room
                     </th>
                     {timeline.dates.map((day: any) => (
                       <th
                         key={day.date}
-                        className={`w-9 border border-stroke p-1 text-center font-medium dark:border-strokedark ${
+                        className={`w-9 border border-[rgb(var(--c-border))] p-1 text-center font-medium ${
                           day.is_past ? 'text-gray-400' : 'text-gray-600 dark:text-gray-300'
                         }`}
                       >
@@ -495,7 +500,7 @@ const HotelCalendar = () => {
                 <tbody>
                   {timeline.rooms.map((room: any) => (
                     <tr key={room.id}>
-                      <th className="sticky left-0 z-10 whitespace-nowrap border border-stroke bg-white p-1 text-left font-medium text-black dark:border-strokedark dark:bg-boxdark dark:text-white">
+                      <th className={`sticky left-0 z-10 whitespace-nowrap border border-[rgb(var(--c-border))] ${SURFACE} p-1 text-left font-medium text-black dark:text-white`}>
                         {room.name}
                         <span className="ml-1 text-[0.65rem] font-normal text-gray-500 dark:text-gray-400">
                           {room.capacity} bed{room.capacity === 1 ? '' : 's'}
@@ -505,7 +510,7 @@ const HotelCalendar = () => {
                       {room.cells.map((cell: any) => (
                         <td
                           key={cell.date}
-                          className={`border border-stroke text-center dark:border-strokedark ${
+                          className={`border border-[rgb(var(--c-border))] text-center ${
                             CELL[cell.state] ?? ''
                           }`}
                           title={

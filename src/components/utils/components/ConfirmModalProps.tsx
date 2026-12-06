@@ -52,20 +52,21 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     // the nearest. form-strokedark (#3A4451) draws the edge, a heavier and
     // blurred backdrop pushes the page away, and the divider under the title
     // gives the box a structure to be seen by.
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
-        <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+    <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark">
+        <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
           {title}
         </h3>
 
         <div className="px-5 py-4">{message}</div>
 
-        <div className="flex justify-center gap-3 border-t border-[rgb(var(--c-border))] px-5 py-4">
+        <div className="flex flex-wrap justify-center gap-3 border-t border-[rgb(var(--c-border))] px-5 py-4">
           {showCancelButton ? (
             <ButtonLoading
               onClick={onCancel}
               label={cancelLabel}
-              className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 dark:bg-gray-500 dark:hover:bg-gray-600"
+              variant="outline"
+              className="whitespace-nowrap"
               icon={<FiX className="text-lg mr-2" />}
               disabled={loading}
             />
@@ -80,7 +81,10 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
             // it: a three-word label ("Move the guest") was folding onto two
             // lines inside a button sized for one, and a wrapped button
             // reads as a broken one. The dialog grows instead.
-            className={`whitespace-nowrap ${className}`}
+            // DeleteButton is white text with no background of its own; a
+            // screen that passed no colour got an invisible button. Red unless
+            // the screen chose its own background.
+            className={`whitespace-nowrap ${/\bbg-/.test(className) ? '' : 'bg-danger hover:opacity-90'} ${className}`}
           />
         </div>
       </div>

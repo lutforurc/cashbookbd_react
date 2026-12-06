@@ -1,3 +1,4 @@
+import { TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
@@ -19,6 +20,8 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
+import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
+import { useVoucherPrint } from '../../vouchers/useVoucherPrint';
 import DailyAccountBookPrint from './DailyAccountBookPrint';
 
 /**
@@ -57,38 +60,87 @@ const parseUrlDate = (said: string | null): Date | null => {
   return parts ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])) : null;
 };
 
-const SectionTable = ({ section }: { section: any }) => {
+/**
+ * A row's description, with the voucher number at its end made clickable.
+ *
+ * ⚠️ THE NUMBER IS LIFTED OUT OF THE SENTENCE, NOT SHOWN TWICE. The server
+ * writes every description to end `... - <vr_no>` (see description() in
+ * DailyAccountBook), so the tail is cut off and put back as a button -- the row
+ * reads exactly as it did, and the one part of it a click can act on is the part
+ * that looks clickable.
+ *
+ * ⚠️ AND THE ROW CARRIES `vr_no` SEPARATELY ANYWAY, so this is matching a
+ * string the server has already sent rather than parsing a number out of prose.
+ * A description that does not end that way is printed whole and stays plain --
+ * better a row nobody can click than a row that lies about what it is.
+ */
+const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) => void }) => {
+  const said = String(row?.description ?? '');
+  const vrNo = String(row?.vr_no ?? '');
+  const tail = vrNo ? ` - ${vrNo}` : '';
+
+  if (tail === '' || !said.endsWith(tail)) {
+    return <>{said}</>;
+  }
+
+  const head = said.slice(0, said.length - tail.length).replace(/[\s-]+$/, '');
+
+  return (
+    <>
+      {head && `${head} - `}
+      <button
+        type="button"
+        onClick={() => onPrint(row)}
+        title={`Print ${vrNo}`}
+        className="cursor-pointer font-medium text-primary hover:underline dark:text-[rgb(var(--c-text))]"
+      >
+        {vrNo}
+      </button>
+    </>
+  );
+};
+
+const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) => void }) => {
   const rows: any[] = section?.rows ?? [];
+
+  // ⚠️ A SECTION WITH NO ENTRIES IS NOT DRAWN AT ALL -- its heading, column
+  // headers, Total and the "No entry" line all go with it. The parent keeps
+  // this out of the grid too, so no empty frame is left behind.
+  if (!rows.length) return null;
 
   return (
     <div className="mb-4">
-      <div className="border-b border-slate-300 bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+      <div className="border-b border-[rgb(var(--c-border-strong))] bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-100">
         {section.title}
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-xs md:text-sm">
           <thead>
-            <tr className="bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-              <th className="w-10 border border-slate-200 px-2 py-1 text-center dark:border-slate-700">SL</th>
-              <th className="border border-slate-200 px-2 py-1 text-left dark:border-slate-700">Description</th>
-              <th className="w-28 border border-slate-200 px-2 py-1 text-right dark:border-slate-700">Amount</th>
+            <tr className={TABLE_HEAD}>
+              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>SL</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Description</th>
+              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>Amount</th>
             </tr>
           </thead>
           <tbody>
             {rows.length ? (
               rows.map((row: any) => (
                 <tr key={row.mtm_id} className="align-top hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                  <td className="border border-slate-200 px-2 py-1 text-center dark:border-slate-700 dark:text-slate-300">{row.sl}</td>
-                  <td className="border border-slate-200 px-2 py-1 dark:border-slate-700 dark:text-slate-300">{row.description}</td>
-                  <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
+                  <td className={`border ${TABLE_LINE} px-2 py-1 text-center align-middle dark:text-slate-300`}>{row.sl}</td>
+                  <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>
+                    <VoucherDescription row={row} onPrint={onPrint} />
+                    {/* BANK PAYMENT TO SUPPLIER: which bank paid, on its own line. */}
+                    {row.bank_name ? <div>{row.bank_name}</div> : null}
+                  </td>
+                  <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right align-middle dark:text-slate-300`}>
                     {money(row.amount)}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={3} className="border border-slate-200 px-2 py-1 text-center text-slate-400 dark:border-slate-700 dark:text-slate-300">
+                <td colSpan={3} className={`border ${TABLE_LINE} px-2 py-1 text-center text-slate-400 dark:text-slate-300`}>
                   No entry
                 </td>
               </tr>
@@ -96,10 +148,10 @@ const SectionTable = ({ section }: { section: any }) => {
           </tbody>
           <tfoot>
             <tr className="font-bold">
-              <td colSpan={2} className="border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
+              <td colSpan={2} className={`border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
                 Total
               </td>
-              <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
+              <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
                 {money(section.total)}
               </td>
             </tr>
@@ -110,58 +162,59 @@ const SectionTable = ({ section }: { section: any }) => {
   );
 };
 
-const BalanceTable = ({ title, table }: { title: string; table: any }) => (
-  <div className="mb-4">
-    <div className="border-b border-slate-300 bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-      {title}
-    </div>
+const BalanceTable = ({ title, table }: { title: string; table: any }) => {
+  const rows: any[] = table?.rows ?? [];
 
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs md:text-sm">
-        <thead>
-          <tr className="bg-slate-50 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
-            <th className="w-10 border border-slate-200 px-2 py-1 text-center dark:border-slate-700">SL</th>
-            <th className="border border-slate-200 px-2 py-1 text-left dark:border-slate-700">Account Name</th>
-            <th className="border border-slate-200 px-2 py-1 text-left dark:border-slate-700">Account Number</th>
-            <th className="border border-slate-200 px-2 py-1 text-left dark:border-slate-700">Details</th>
-            <th className="w-28 border border-slate-200 px-2 py-1 text-right dark:border-slate-700">Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(table?.rows ?? []).length ? (
-            (table?.rows ?? []).map((row: any) => (
+  // ⚠️ AN ACCOUNT TABLE WITH NO ACCOUNTS IS NOT PRINTED AT ALL -- title,
+  // column headers and its own Total go with it, so an empty Closing Bank or
+  // Mobile Bank balance leaves no heading over an empty grid.
+  if (!rows.length) return null;
+
+  return (
+    <div className="mb-4">
+      <div className="border-b border-[rgb(var(--c-border-strong))] bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+        {title}
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-xs md:text-sm">
+          <thead>
+            <tr className={TABLE_HEAD}>
+              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>SL</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Account Name</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Account Number</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Details</th>
+              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row: any) => (
               <tr key={row.sl} className="hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                <td className="border border-slate-200 px-2 py-1 text-center dark:border-slate-700 dark:text-slate-300">{row.sl}</td>
-                <td className="border border-slate-200 px-2 py-1 dark:border-slate-700 dark:text-slate-300">{row.name}</td>
-                <td className="border border-slate-200 px-2 py-1 dark:border-slate-700 dark:text-slate-300">{row.account_number}</td>
-                <td className="border border-slate-200 px-2 py-1 dark:border-slate-700 dark:text-slate-300">{row.details}</td>
-                <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
+                <td className={`border ${TABLE_LINE} px-2 py-1 text-center dark:text-slate-300`}>{row.sl}</td>
+                <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.name}</td>
+                <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.account_number}</td>
+                <td className={`border ${TABLE_LINE} px-2 py-1 dark:text-slate-300`}>{row.details}</td>
+                <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
                   {money(row.balance)}
                 </td>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={5} className="border border-slate-200 px-2 py-1 text-center text-slate-400 dark:border-slate-700 dark:text-slate-300">
-                No account
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="font-bold">
+              <td colSpan={4} className={`border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
+                Total
+              </td>
+              <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
+                {money(table?.total)}
               </td>
             </tr>
-          )}
-        </tbody>
-        <tfoot>
-          <tr className="font-bold">
-            <td colSpan={4} className="border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
-              Total
-            </td>
-            <td className="whitespace-nowrap border border-slate-200 px-2 py-1 text-right dark:border-slate-700 dark:text-slate-300">
-              {money(table?.total)}
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+          </tfoot>
+        </table>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const DailyAccountBook = ({ user }: any) => {
   const dispatch = useDispatch();
@@ -182,6 +235,12 @@ const DailyAccountBook = ({ user }: any) => {
   const [fontSize, setFontSize] = useState<number>(10);
 
   const printRef = useRef<HTMLDivElement>(null);
+
+  // ⚠️ THE SAME REGISTRY THE OTHER LEDGERS PRINT THROUGH, deliberately. It is
+  // what decides which paper a voucher number gets, and a second way of printing
+  // here would be a second place to teach the next voucher type to.
+  const voucherRegistryRef = useRef<any>(null);
+  const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
   const [params, setParams] = useSearchParams();
 
   // Whether the range in the address bar has already been run on this visit.
@@ -326,9 +385,17 @@ const DailyAccountBook = ({ user }: any) => {
   const receipt: any[] = report?.sections?.receipt ?? [];
   const payment: any[] = report?.sections?.payment ?? [];
 
-  const hasAnyRow =
-    receipt.some((section: any) => (section.rows ?? []).length > 0) ||
-    payment.some((section: any) => (section.rows ?? []).length > 0);
+  // ⚠️ A SECTION WITH NO ENTRIES IS DROPPED BEFORE IT IS DRAWN, and a side
+  // whose every section is empty is dropped whole -- banner included -- so the
+  // side that does have entries takes the width instead of leaving half a page
+  // of white. The figures the book is read from (Opening, the two totals, the
+  // closing line) are untouched.
+  const receiptSections = receipt.filter((section: any) => (section.rows ?? []).length > 0);
+  const paymentSections = payment.filter((section: any) => (section.rows ?? []).length > 0);
+  const showReceipt = receiptSections.length > 0;
+  const showPayment = paymentSections.length > 0;
+
+  const hasAnyRow = showReceipt || showPayment;
 
   if (!dropdownData.length) return <Loader />;
 
@@ -461,40 +528,50 @@ const DailyAccountBook = ({ user }: any) => {
 
       {report ? (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-slate-300 bg-slate-100 px-3 py-2 dark:border-slate-600 dark:bg-slate-800">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
             <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Opening Balance</span>
             <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.opening)}</span>
           </div>
 
           {/* ⚠️ TWO SIDES, STACKED ON A NARROW SCREEN. Held side by side on a
               phone each table is a quarter of the width and every figure wraps,
-              so below xl the payments follow the receipts down the page. */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <div>
-              <div className="mb-2 rounded bg-slate-200 py-1 text-center text-sm font-bold tracking-wide text-slate-800 dark:bg-slate-700 dark:text-slate-100">
-                RECEIPT
-              </div>
-              {receipt.map((section: any) => (
-                <SectionTable key={section.key} section={section} />
-              ))}
-            </div>
+              so below xl the payments follow the receipts down the page.
 
-            <div>
-              <div className="mb-2 rounded bg-slate-200 py-1 text-center text-sm font-bold tracking-wide text-slate-800 dark:bg-slate-700 dark:text-slate-100">
-                PAYMENT
-              </div>
-              {payment.map((section: any) => (
-                <SectionTable key={section.key} section={section} />
-              ))}
+              A side with nothing in it is not rendered at all -- its banner
+              goes with it -- and the side that remains fills the width instead
+              of sitting beside an empty column. */}
+          {showReceipt || showPayment ? (
+            <div className={`grid grid-cols-1 gap-4 ${showReceipt && showPayment ? 'xl:grid-cols-2' : ''}`}>
+              {showReceipt ? (
+                <div>
+                  <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
+                    RECEIPT
+                  </div>
+                  {receiptSections.map((section: any) => (
+                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
+                  ))}
+                </div>
+              ) : null}
+
+              {showPayment ? (
+                <div>
+                  <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
+                    PAYMENT
+                  </div>
+                  {paymentSections.map((section: any) => (
+                    <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
+                  ))}
+                </div>
+              ) : null}
             </div>
-          </div>
+          ) : null}
 
           <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded border border-slate-300 bg-slate-100 px-3 py-2 dark:border-slate-600 dark:bg-slate-800">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Receipt Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.receipt)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-slate-300 bg-slate-100 px-3 py-2 dark:border-slate-600 dark:bg-slate-800">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
               <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Payment Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.payment)}</span>
             </div>
@@ -510,15 +587,15 @@ const DailyAccountBook = ({ user }: any) => {
           <BalanceTable title="Mobile Bank Balance" table={report.mobiles} />
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            <div className="flex items-center justify-between rounded border border-slate-300 px-3 py-2 dark:border-slate-600">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Receivable Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_receivable)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-slate-300 px-3 py-2 dark:border-slate-600">
+            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
               <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Payable Amount</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_payable)}</span>
             </div>
-            <div className="flex items-center justify-between rounded border border-emerald-400 bg-emerald-50 px-3 py-2 dark:border-emerald-600 dark:bg-emerald-900/30">
+            <div className="flex items-center justify-between border border-emerald-400 bg-emerald-50 px-3 py-2 dark:border-emerald-600 dark:bg-emerald-900/30">
               <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Closing Balance</span>
               <span className="text-sm font-bold text-emerald-900 dark:text-emerald-100">{money(report.closing)}</span>
             </div>
@@ -533,6 +610,10 @@ const DailyAccountBook = ({ user }: any) => {
           fontSize={fontSize}
           rowsPerPage={rowsPerPage}
         />
+
+        {/* The paper a clicked voucher number prints -- mounted hidden, and it
+            fetches nothing until a number is actually clicked. */}
+        <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={rowsPerPage} fontSize={fontSize} />
       </div>
     </div>
   );

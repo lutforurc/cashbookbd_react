@@ -1,10 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { toast } from 'react-toastify';
 import { FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiX } from 'react-icons/fi';
+import { useReactToPrint } from 'react-to-print';
 
-import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import PrintFontInput from '../../../utils/fields/PrintFontInput';
+import InstallmentStatementPrint from './InstallmentStatementPrint';
+import { buildStatementPlan, type StatementPlan } from './installmentStatement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
@@ -18,6 +23,7 @@ import {
   API_UNIT_SALE_DDL_URL,
   API_UNIT_SALE_INSTALLMENT_CREATE_URL,
   API_UNIT_SALE_INSTALLMENT_UPDATE_URL,
+  API_UNIT_SALE_SOLD_UNITS_URL,
   API_UNIT_SALE_SUMMARY_URL,
 } from '../../../services/apiRoutes';
 import { Input } from '../../../utils/fields/FormControls';
@@ -51,6 +57,8 @@ type SaleSummary = {
     ledger_id?: number | string | null;
     name?: string | null;
     mobile?: string | null;
+    /** Present on newer summaries; the sold-unit report is the fallback. */
+    address?: string | null;
   };
   amounts?: {
     total_amount?: number;
@@ -76,6 +84,12 @@ type InstallmentRow = {
   invoice_no?: string | null;
   early_payment_date?: string | null;
   early_payment_discount?: number;
+  // Carried through for the printed statement; the on-screen editor ignores them.
+  paid_amount?: number;
+  due_amount?: number;
+  status?: string | null;
+  received_date?: string | null;
+  payments?: any[];
 };
 
 type EditableInstallmentRow = InstallmentRow & {
@@ -99,12 +113,36 @@ const normalizeMatchValue = (value: any) =>
     .trim()
     .toLowerCase();
 
+/**
+ * "Unit# ", "P# " and the like are added by the statement itself, so a label
+ * that already carries one is stripped first instead of printed twice. The
+ * number stays a string: a parking bay written "09" must keep its zero.
+ */
+const stripLabelPrefix = (value: any, pattern: RegExp) =>
+  String(value ?? '')
+    .trim()
+    .replace(pattern, '')
+    .trim();
+
 const parseDisplayDate = (value: any) => {
   if (!value) return null;
   const parsed = dayjs(value, ['DD/MM/YYYY', 'YYYY-MM-DD'], true);
   if (parsed.isValid()) return parsed.toDate();
   const fallback = dayjs(value);
   return fallback.isValid() ? fallback.toDate() : null;
+};
+
+// The API sends DD/MM/YYYY. A bare dayjs(value) reads that month-first, which
+// swaps day and month -- and Edit would then save the swapped date.
+const toRowDate = (value: any) => {
+  const parsed = parseDisplayDate(value);
+  return parsed ? dayjs(parsed).format('DD/MM/YYYY') : value;
+};
+
+// Display only: rows keep DD/MM/YYYY, which parseDisplayDate reads back on edit.
+const formatDueDate = (value: any) => {
+  const parsed = parseDisplayDate(value);
+  return parsed ? dayjs(parsed).format('DD/MM/YY') : value;
 };
 
 const sumInstallmentAmounts = (rows: InstallmentRow[]) =>
@@ -139,6 +177,11 @@ export default function RealEstateInstallmentCreate() {
   const [earlyPayment, setEarlyPayment] = useState(false);
   const [earlyDiscount, setEarlyDiscount] = useState('');
   const [earlyPaymentDate, setEarlyPaymentDate] = useState<Date | null>(null);
+
+  const printRef = useRef<HTMLDivElement>(null);
+  const [printFontSize, setPrintFontSize] = useState(8);
+  const [statementPlan, setStatementPlan] = useState<StatementPlan | null>(null);
+  const [statementLoading, setStatementLoading] = useState(false);
 
   const totalAmount = toNumber(summary?.amounts?.total_amount);
   const bookingAmount = Math.max(
@@ -175,6 +218,93 @@ export default function RealEstateInstallmentCreate() {
   }, [installmentAmount, numberOfInstallments, scheduleBaseAmount, startDate, summary]);
   const hasSavedInstallments = savedInstallments.length > 0;
   const scheduleLocked = hasSavedInstallments && previewRows.length === 0;
+
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: 'Installment Statement',
+    onAfterPrint: () => setStatementPlan(null),
+  });
+
+  const handlePrintFontSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(event.target.value, 10);
+    setPrintFontSize(Number.isFinite(value) && value > 0 ? value : 8);
+  };
+
+  /**
+   * The buyer's address lives on the customer record. The summary sometimes
+   * carries it; when it does not, the sold-unit report -- which is keyed by the
+   * same customer -- is asked for it. A failure here prints a dash rather than
+   * stopping the statement.
+   */
+  const resolveCustomerAddress = async (
+    customerId: string | number | null,
+    knownAddress?: string | null,
+  ) => {
+    const known = String(knownAddress ?? '').trim();
+    if (known) return known;
+    if (!customerId) return '';
+
+    try {
+      const response: any = await httpService.get(API_UNIT_SALE_SOLD_UNITS_URL, {
+        params: { customer_id: customerId },
+      });
+      const payload = response?.data?.data?.data;
+      const rows = Array.isArray(payload?.data) ? payload.data : [];
+      const match = rows.find((row: any) => String(row?.customer_id) === String(customerId));
+      return String(match?.customer_address ?? '').trim();
+    } catch {
+      return '';
+    }
+  };
+
+  /**
+   * The statement is built from the schedule already loaded for this sale, so
+   * the printed rows can only ever be the selected customer's own plan.
+   */
+  const startPrintStatement = async () => {
+    if (!hasSavedInstallments) {
+      toast.info('Load a saved installment plan first');
+      return;
+    }
+
+    const customerId = summary?.customer?.customer_id ?? summary?.customer?.id ?? null;
+    const parkingLabel = String(summary?.booking?.parking_label ?? '').trim();
+
+    setStatementLoading(true);
+
+    try {
+      const customerAddress = await resolveCustomerAddress(
+        customerId,
+        summary?.customer?.address,
+      );
+
+      setStatementPlan(
+        buildStatementPlan({
+          rows: savedInstallments,
+          customerName: summary?.customer?.name,
+          customerId,
+          customerAddress,
+          unitNo: stripLabelPrefix(summary?.booking?.unit_label, /^unit\s*#?\s*[:.-]?\s*/i),
+          parkingNo:
+            parkingLabel && parkingLabel !== '-'
+              ? stripLabelPrefix(parkingLabel, /^p(?:arking)?\s*#?\s*[:.-]?\s*/i)
+              : '',
+          saleDate: summary?.meta?.sale_date,
+        }),
+      );
+    } finally {
+      setStatementLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!statementPlan) return undefined;
+
+    // Waiting for the commit (and the letterhead image) before handing the node
+    // to react-to-print; printing in the click handler gets the previous DOM.
+    const timer = setTimeout(() => handlePrint(), 250);
+    return () => clearTimeout(timer);
+  }, [statementPlan]);
 
   const loadUnitSaleOptions = async (q = '') => {
     try {
@@ -283,17 +413,16 @@ export default function RealEstateInstallmentCreate() {
           id: row?.id ?? row?.installment_id ?? null,
           installment_id: row?.installment_id ?? row?.id ?? null,
           installment_no: row?.installment_no ?? row?.inst_no ?? '-',
-          due_date: dayjs(row?.due_date ?? row?.installment_date ?? row?.inst_date).isValid()
-            ? dayjs(row?.due_date ?? row?.installment_date ?? row?.inst_date).format('DD/MM/YYYY')
-            : row?.due_date ?? row?.installment_date ?? row?.inst_date ?? '',
+          due_date: toRowDate(row?.due_date ?? row?.installment_date ?? row?.inst_date ?? ''),
           amount: toNumber(row?.amount ?? row?.due_amount ?? row?.installment_amount),
           invoice_no: row?.invoice_no ?? row?.sales_invoice ?? row?.receipt_no ?? null,
-          early_payment_date: row?.early_payment_date
-            ? dayjs(row.early_payment_date).isValid()
-              ? dayjs(row.early_payment_date).format('DD/MM/YYYY')
-              : row.early_payment_date
-            : null,
+          early_payment_date: row?.early_payment_date ? toRowDate(row.early_payment_date) : null,
           early_payment_discount: toNumber(row?.early_payment_discount ?? row?.early_discount),
+          paid_amount: toNumber(row?.paid_amount ?? row?.received_amount),
+          due_amount: toNumber(row?.due_amount),
+          status: row?.status ?? null,
+          received_date: row?.received_date ?? null,
+          payments: Array.isArray(row?.payments) ? row.payments : undefined,
         }))
       : [];
   };
@@ -377,6 +506,7 @@ export default function RealEstateInstallmentCreate() {
     setSummary(null);
     setSavedInstallments([]);
     setSavedInstallmentsLoaded(false);
+    setStatementPlan(null);
     setEditingInstallmentId(null);
     setEditingRow(null);
     setInstallmentAmount('');
@@ -624,18 +754,44 @@ export default function RealEstateInstallmentCreate() {
               Create schedule after excluding booking money and down payment.
             </p>
           </div>
-          <ButtonLoading
-            onClick={(e: any) => {
-              e?.preventDefault?.();
-              resetForm();
-            }}
-            label="Reset"
-            className=""
-            icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
-          />
+          <div className="flex flex-wrap items-end gap-2">
+            <PrintFontInput
+              id="statement_font_size"
+              name="statement_font_size"
+              label="Font"
+              value={String(printFontSize)}
+              onChange={handlePrintFontSizeChange}
+              onKeyDown={(e: React.KeyboardEvent) => {
+                if (e.key === 'Enter') e.preventDefault();
+              }}
+              type="text"
+              className="font-medium text-sm w-20! text-center"
+            />
+            <PrintButton
+              onClick={startPrintStatement}
+              label="Print Installment Statement"
+              disabled={
+                !hasSavedInstallments || installmentsLoading || summaryLoading || statementLoading
+              }
+              title={
+                hasSavedInstallments
+                  ? 'Print this customer’s saved installment statement'
+                  : 'Load a saved installment plan first'
+              }
+            />
+            <ButtonLoading
+              onClick={(e: any) => {
+                e?.preventDefault?.();
+                resetForm();
+              }}
+              label="Reset"
+              className=""
+              icon={<FiRefreshCcw className="text-lg mr-2" />}
+            />
+          </div>
         </div>
 
-        <div className="rounded border border-gray-300 bg-white p-3 dark:bg-gray-800">
+        <div className={`rounded ${CARD} p-3`}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="md:col-span-5">
               <DropdownCommon
@@ -648,6 +804,7 @@ export default function RealEstateInstallmentCreate() {
                   setSelectedSaleId(saleId);
                   setSavedInstallments([]);
                   setSavedInstallmentsLoaded(false);
+                  setStatementPlan(null);
                   loadSaleSummary(saleId);
                 }}
                 className="h-[2.1rem] bg-transparent"
@@ -678,14 +835,14 @@ export default function RealEstateInstallmentCreate() {
                 buttonLoading={loadingSales || summaryLoading || installmentsLoading}
                 label="Load"
                 className="w-full"
-                icon={<FiSearch className="text-lg ml-2 mr-2" />}
+                icon={<FiSearch className="text-lg mr-2" />}
               />
             </div>
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
-          <div className="rounded border border-gray-300 bg-white p-3 dark:bg-gray-800 lg:col-span-5">
+          <div className={`rounded ${CARD} p-3 lg:col-span-5`}>
             <h3 className="mb-2 text-sm font-semibold">Sale Summary</h3>
             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <div className="rounded border border-[rgb(var(--c-border))] p-2">
@@ -717,7 +874,7 @@ export default function RealEstateInstallmentCreate() {
             </div>
           </div>
 
-          <div className={`rounded border border-gray-300 bg-white p-3 dark:bg-gray-800 lg:col-span-7 ${scheduleLocked ? 'opacity-70' : ''}`}>
+          <div className={`rounded ${CARD} p-3 lg:col-span-7 ${scheduleLocked ? 'opacity-70' : ''}`}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">Schedule</h3>
               {scheduleLocked ? (
@@ -811,15 +968,15 @@ export default function RealEstateInstallmentCreate() {
                 buttonLoading={saving}
                 label="Create Installments"
                 className=""
-                icon={<FiSave className="text-lg ml-2 mr-2" />}
+                icon={<FiSave className="text-lg mr-2" />}
               />
             </div>
           </div>
         </div>
 
-        <div className="mt-3 overflow-x-auto rounded border border-gray-300 bg-white dark:bg-gray-800">
+        <div className={`mt-3 overflow-x-auto rounded ${CARD}`}>
           <table className="w-full text-sm">
-            <thead className="bg-gray-200 dark:bg-gray-700">
+            <thead className={TABLE_HEAD}>
               <tr>
                 <th className="p-2 text-center">Inst No</th>
                 <th className="p-2 text-left">Due Date</th>
@@ -840,7 +997,7 @@ export default function RealEstateInstallmentCreate() {
                 previewRows.map((row) => (
                   <tr key={`${row.installment_no}-${row.due_date}`} className="border-t border-[rgb(var(--c-border))]">
                     <td className="p-2 text-center">{row.installment_no}</td>
-                    <td className="p-2">{row.due_date}</td>
+                    <td className="p-2">{formatDueDate(row.due_date)}</td>
                     <td className="p-2 text-right">{formatAmount(row.amount)}</td>
                     <td className="p-2 text-gray-500">-</td>
                     <td className="p-2 text-right text-gray-500">-</td>
@@ -871,7 +1028,7 @@ export default function RealEstateInstallmentCreate() {
                             className="w-36 text-sm"
                           />
                         ) : (
-                          row.due_date
+                          formatDueDate(row.due_date)
                         )}
                       </td>
                       <td className="p-2 text-right">
@@ -943,7 +1100,8 @@ export default function RealEstateInstallmentCreate() {
                               type="button"
                               onClick={cancelEditInstallment}
                               disabled={isUpdating}
-                              className="inline-flex items-center gap-1 border border-gray-500 px-3 text-xs font-semibold text-white hover:bg-gray-700 disabled:opacity-60"
+                              variant="outline"
+                              className="inline-flex items-center gap-1 px-3 text-xs font-semibold disabled:opacity-60"
                             >
                               <FiX />
                               Cancel
@@ -975,6 +1133,29 @@ export default function RealEstateInstallmentCreate() {
               )}
             </tbody>
           </table>
+        </div>
+        {/* ⚠️ OFF THE SCREEN, NOT display:none. The sheet measures its own rows
+            to work out how many fit on a page, and a hidden node measures zero.
+            The width is the printed content width (A4 less 8mm either side)
+            plus the sheet's own 2rem padding, so the measurement is taken at
+            exactly the width it will print at. */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            left: '-10000px',
+            top: 0,
+            width: 'calc(194mm + 4rem)',
+            pointerEvents: 'none',
+          }}
+        >
+          {statementPlan ? (
+            <InstallmentStatementPrint
+              ref={printRef}
+              plans={[statementPlan]}
+              fontSize={printFontSize}
+            />
+          ) : null}
         </div>
       </form>
     </>

@@ -9,7 +9,6 @@ import {
   FiHome,
   FiPlus,
   FiSave,
-  FiSearch,
   FiTrash2,
 } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -18,8 +17,6 @@ import Loader from '../../../../common/Loader';
 import { toast } from 'react-toastify';
 import { toastRefusal } from '../../../utils/refusalToast';
 
-import InputOnly from '../../../utils/fields/InputOnly';
-import { hasPermission } from '../../../utils/permissionChecker';
 import { extractVoucherNo } from '../extractVoucherNo';
 import {
   editCashReceived,
@@ -71,7 +68,6 @@ const GeneralCashReceived = () => {
   const dispatch = useDispatch();
   const cashReceived = useSelector((state: any) => state.cashReceived);
   const [formData, setFormData] = useState<ReceivedItem>(initialReceivedItem);
-  const settings = useSelector((s: any) => s.settings);
   // এই Company-তে কোনো Product tracked না থাকলে খালি তালিকা আসে এবং
   // dropdown render-ই হয় না — form তখন হুবহু আগের মতো।
   const { products: trackedProducts } = useTrackedProducts('received', undefined, false, formData.account);
@@ -371,42 +367,6 @@ const GeneralCashReceived = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
-            <div className="w-full">
-              <div className="flex w-full items-end">
-                {hasPermission(
-                  settings.data.permissions,
-                  'cash.received.edit',
-                ) && (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        <label htmlFor="search">Search Received</label>
-                        <InputOnly
- id="search"
- value={search}
- name="search"
- placeholder="Search Received"
- label=""
-                          // The height is not stated here: it comes from
-                          // FIELD_HEIGHT, which is the 34px the search button
-                          // beside it stands at.
- className="w-full py-1"
- onChange={(e) => setSearch(e.target.value)}
-                        />
-                      </div>
-                      {/* Same flush pairing as Cash Payment -- no gap, and the
-                          two borders share one line. */}
-                      <ButtonLoading
-                        onClick={searchTransaction}
-                        buttonLoading={buttonLoading}
-                        label=" "
-                        className="-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20"
-                        icon={<FiSearch className="text-lg ml-2" />}
-                      />
-                    </>
-                  )}
-              </div>
-            </div>
-
             <div className="">
               <label htmlFor="">Select cash received account</label>
               <DdlMultiline
@@ -479,7 +439,7 @@ const GeneralCashReceived = () => {
                   label="Update"
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -501,7 +461,7 @@ const GeneralCashReceived = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiPlus className="text-white text-lg ml-2 mr-2 " />
+                    <FiPlus className="text-white text-lg mr-2 " />
                   }
                 />
               )}
@@ -514,7 +474,7 @@ const GeneralCashReceived = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiEdit2 className="text-white text-lg ml-2  mr-2 " />
+                    <FiEdit2 className="text-white text-lg mr-2 " />
                   }
                 />
               ) : (
@@ -526,7 +486,7 @@ const GeneralCashReceived = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiSave className="text-white text-lg ml-2  mr-2 " />
+                    <FiSave className="text-white text-lg mr-2 " />
                   }
                 />
               )}
@@ -538,7 +498,7 @@ const GeneralCashReceived = () => {
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
-                  <FiHome className="text-white text-lg ml-2  mr-2 " />
+                  <FiHome className="text-white text-lg mr-2 " />
                 }
               />
             </div>
@@ -549,7 +509,7 @@ const GeneralCashReceived = () => {
           <table
             className={`w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`}
           >
-            <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+            <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
@@ -574,11 +534,11 @@ const GeneralCashReceived = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+            <tbody className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
               {tableData.map((row) => (
                 <tr
                   key={row.id}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
@@ -607,21 +567,21 @@ const GeneralCashReceived = () => {
                   >
                     <Button
                       onClick={() => handleDelete(Number(row.id))}
-                      className="text-red-500 ml-2 text-center"
+                      className="text-red-500 text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
 
                     <Button
                       onClick={() => receivedEditItem(Number(row.id))}
-                      className="text-green-500 ml-2 text-center"
+                      className="text-green-500 text-center text-xl ml-4"
                     >
                       <FiEdit2 className="cursor-pointer text-center" />
                     </Button>
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}

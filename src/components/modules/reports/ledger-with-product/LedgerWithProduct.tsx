@@ -1,5 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import dayjs from 'dayjs';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
@@ -43,12 +46,13 @@ import {
   useVoucherPrint,
   VoucherActionButtons,
 } from '../../vouchers';
-import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
-import { hasPermission } from '../../../utils/permissionChecker';
+import { hasAnyPermission, hasPermission } from '../../../Sidebar/permissionUtils';
+import { canEditVoucherRow } from '../../../utils/utils-functions/voucherEditPermission';
 import {
-  buildVoucherAutoEditState,
+  buildVoucherAutoEditStateForRow,
   getEditableVoucherNo,
-  getVoucherEditTarget,
+  getVoucherEditRouteForRow,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
 import { FiCheckSquare, FiDownload, FiFilter, FiRotateCcw } from 'react-icons/fi';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
@@ -61,12 +65,16 @@ import type {
 } from './ledgerWithProductTypes';
 import {
   buildRowsWithRunningBalance,
-  getBalanceCreditValue,
-  getBalanceDebitValue,
+  getFooterTotals,
+  getCreditColumnValue,
+  getDebitColumnValue,
+  getInvoiceAmountValue,
   getPurchaseAmount,
   getPurchaseQty,
   getSalesAmount,
   getSalesQty,
+  getTransactionTypeLabel,
+  isInvoiceRow,
   parseAmount,
   shouldShowZeroProductAmountMark,
   isZeroAmount,
@@ -205,12 +213,6 @@ const LedgerWithProduct = (user: any) => {
   const userPermissions = settings?.data?.permissions || [];
   const canApproveCashbook = hasAnyPermission(userPermissions, ['cashbook.approved']);
   const canRemoveApproval = hasPermission(userPermissions, 'remove.approval');
-  const canEditVoucher = hasAnyPermission(userPermissions, [
-    'sales.edit',
-    'cash.received.edit',
-    'cash.payment.edit',
-    'purchase.edit',
-  ]);
   const { removingApprovalId, removeVoucherApproval, getVoucherId } =
     useRemoveVoucherApproval();
   const [modalTitle, setModalTitle] = useState('Notice');
@@ -427,6 +429,10 @@ const LedgerWithProduct = (user: any) => {
         (sum: number, row: any) => sum + getSalesAmount(row),
         0,
       ),
+      inv_amt: rows.reduce(
+        (sum: number, row: any) => sum + getInvoiceAmountValue(row),
+        0,
+      ),
       total_amount: rows.reduce(
         (sum: number, row: any) => sum + Number(row?.total || 0),
         0,
@@ -442,24 +448,10 @@ const LedgerWithProduct = (user: any) => {
     }),
     [rawSummary, rows],
   );
-  const footerReceivedValue = Number.isFinite(Number(summary?.debit))
-    ? Number(summary.debit)
-    : rows.reduce(
-        (sum: number, row: any) => sum + getBalanceDebitValue(row),
-        0,
-      );
-  const footerPaymentValue = Number.isFinite(Number(summary?.credit))
-    ? Number(summary.credit)
-    : rows.reduce(
-        (sum: number, row: any) => sum + getBalanceCreditValue(row),
-        0,
-      );
-  const footerClosingValue = rows.length
-    ? parseAmount(
-        rows[rows.length - 1]?.running_balance ??
-          rows[rows.length - 1]?.balance,
-      )
-    : parseAmount(summary?.closing_balance);
+  const footerTotals = getFooterTotals(rows, summary?.opening_balance);
+  const footerReceivedValue = footerTotals.debit;
+  const footerPaymentValue = footerTotals.credit;
+  const footerClosingValue = footerTotals.closing;
 
   const hasLoaded = !!statementState?.data;
   const hasTransactions = rows.length > 1;
@@ -483,11 +475,14 @@ const LedgerWithProduct = (user: any) => {
   }, [dropdownData, branchId]);
 
   const transactionTypeLabel =
-    transactionType === '2'
-      ? 'Purchase'
-      : transactionType === '1'
-        ? 'Sales'
-        : 'All';
+    (
+      {
+        '1': 'Received',
+        '2': 'Payment',
+        '3': 'Sales',
+        '4': 'Purchase',
+      } as Record<string, string>
+    )[transactionType] || 'All';
   /**
    * How many rows a printed page carries, or 0 for "do not split at all".
    *
@@ -623,15 +618,15 @@ const LedgerWithProduct = (user: any) => {
      * fallback the plain Ledger takes against a server that does not send it.
      */
     const openOnBankScreen = row?.is_bank_voucher === true;
-    const editTarget = getVoucherEditTarget(voucherNo, { bank: openOnBankScreen });
-    const editState = buildVoucherAutoEditState(voucherNo, { bank: openOnBankScreen });
+    const editTarget = getVoucherEditTargetForRow(row, { bank: openOnBankScreen });
+    const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
       toast.error('Edit route not found for this voucher.');
       return;
     }
 
-    navigate(editTarget.route, { state: editState });
+    navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
   const selectedProduct = (option: any) => {
@@ -748,13 +743,16 @@ const LedgerWithProduct = (user: any) => {
       return;
     }
 
-    const dateRange = `${startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'} to ${
-      endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'
+    const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${
+      endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
     }`;
     const tableRows = rows
       .map((row) => {
         const description = [
-          row.transaction_name,
+          row.cash_transaction_type
+            ? `[${getTransactionTypeLabel(row.cash_transaction_type)}]`
+            : '',
+          getTransactionTypeLabel(row.transaction_name),
           row.sales_item_name ? `(${row.sales_item_name})` : '',
           row.remarks,
           row.order_number,
@@ -773,8 +771,9 @@ const LedgerWithProduct = (user: any) => {
           ${excelCell(Number(row.rate || 0) || '', 'td', 'right')}
           ${excelCell(getPurchaseAmount(row) || '', 'td', 'right')}
           ${excelCell(getSalesAmount(row) || '', 'td', 'right')}
-          ${excelCell(getBalanceDebitValue(row) || '', 'td', 'right')}
-          ${excelCell(getBalanceCreditValue(row) || '', 'td', 'right')}
+          ${excelCell(getInvoiceAmountValue(row) || '', 'td', 'right')}
+          ${excelCell(getDebitColumnValue(row) || '', 'td', 'right')}
+          ${excelCell(getCreditColumnValue(row) || '', 'td', 'right')}
           ${excelCell(parseAmount(row.running_balance ?? row.balance), 'td', 'right')}
         </tr>`;
       })
@@ -791,6 +790,8 @@ const LedgerWithProduct = (user: any) => {
       ${excelCell(Number(summary?.purchase_amt || 0), 'td', 'right')}
       ${excelCell('Sal. Amt', 'th')}
       ${excelCell(Number(summary?.sales_amt || 0), 'td', 'right')}
+      ${excelCell('Inv. Amt', 'th')}
+      ${excelCell(Number(summary?.inv_amt || 0), 'td', 'right')}
       ${excelCell('Debit', 'th')}
       ${excelCell(footerReceivedValue, 'td', 'right')}
       ${excelCell('Credit', 'th')}
@@ -825,9 +826,10 @@ const LedgerWithProduct = (user: any) => {
               <col style="width:105px" />
               <col style="width:105px" />
               <col style="width:105px" />
+              <col style="width:105px" />
             </colgroup>
             <tr>
-              <th colspan="13" style="border:.5pt solid rgb(var(--c-gray-300));padding:5px;text-align:center;font-size:16px;font-weight:700;">
+              <th colspan="14" style="border:.5pt solid rgb(var(--c-gray-300));padding:5px;text-align:center;font-size:16px;font-weight:700;">
                 Ledger Details
               </th>
             </tr>
@@ -865,6 +867,7 @@ const LedgerWithProduct = (user: any) => {
               ${excelCell('Rate', 'th')}
               ${excelCell('Pur. Total', 'th')}
               ${excelCell('Sal. Total', 'th')}
+              ${excelCell('Inv. Amt', 'th')}
               ${excelCell('Debit', 'th')}
               ${excelCell('Credit', 'th')}
               ${excelCell('Balance', 'th')}
@@ -917,7 +920,7 @@ const LedgerWithProduct = (user: any) => {
             >
               {row.vr_no || ''}
             </div>
-            <div>{row.vr_date || ''}</div>
+            <div>{formatAppDate(row.vr_date) || row.vr_date || ''}</div>
           </>
         );
       },
@@ -930,7 +933,9 @@ const LedgerWithProduct = (user: any) => {
       render: (row: any) => (
         <div>
           <div className="whitespace-normal">
-            {row.transaction_name}
+            {getTransactionTypeLabel(
+              row.cash_transaction_type || row.transaction_name,
+            )}
             { row.sales_item_name && (
             <span className="mt-1 text-xs text-green-400"> &nbsp;({row.sales_item_name})</span>
           )}
@@ -1080,14 +1085,33 @@ const LedgerWithProduct = (user: any) => {
       },
     },
     {
+      key: 'inv_amount',
+      header: 'Inv. Amt',
+      headerClass: 'w-[7.5%] text-right',
+      cellClass: 'w-[7.5%] text-right',
+      render: (row: any) => {
+        const invoiceAmount = getInvoiceAmountValue(row);
+
+        return (
+          <div>
+            {invoiceAmount ? thousandSeparator(invoiceAmount) : ''}
+          </div>
+        );
+      },
+    },
+    {
       key: 'debit',
       header: 'Debit',
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
-        const debitValue = getBalanceDebitValue(row);
+        const debitValue = getDebitColumnValue(row);
 
-        return <div>{debitValue ? thousandSeparator(debitValue) : '-'}</div>;
+        return (
+          <div>
+            {isInvoiceRow(row) ? '' : debitValue ? thousandSeparator(debitValue) : '-'}
+          </div>
+        );
       },
     },
     {
@@ -1096,9 +1120,13 @@ const LedgerWithProduct = (user: any) => {
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
-        const creditValue = getBalanceCreditValue(row);
+        const creditValue = getCreditColumnValue(row);
 
-        return <div>{creditValue ? thousandSeparator(creditValue) : '-'}</div>;
+        return (
+          <div>
+            {isInvoiceRow(row) ? '' : creditValue ? thousandSeparator(creditValue) : '-'}
+          </div>
+        );
       },
     },
     {
@@ -1118,6 +1146,9 @@ const LedgerWithProduct = (user: any) => {
       render: (row: any) => {
         const voucherId = getVoucherId(row);
         const isApproved = Number(row?.is_approved ?? 0) === 1;
+        // ⚠️ THE EDIT PERMISSION FOLLOWS THE ROW'S OWN VOUCHER TYPE, the same
+        // rule the plain Ledger applies and the server enforces.
+        const mayEditRow = canEditVoucherRow(userPermissions, row);
 
         return (
           <VoucherActionButtons
@@ -1130,8 +1161,8 @@ const LedgerWithProduct = (user: any) => {
             canShowRemoveApprovalAction={
               canRemoveApproval && !!row?.vr_no && voucherId > 0 && isApproved
             }
-            canShowEditAction={canEditVoucher && !isApproved}
-            canEditVoucher={canEditVoucher}
+            canShowEditAction={mayEditRow && !isApproved}
+            canEditVoucher={mayEditRow}
             confirmInline
             onApprove={handleApproveClick}
             onRemoveApproval={handleRemoveApprovalClick}
@@ -1198,6 +1229,14 @@ const LedgerWithProduct = (user: any) => {
               </div>
             ) : null}
             <div>
+              <span className="text-slate-500 dark:text-slate-400">
+                Inv. Amt:
+              </span>{' '}
+              <span className="font-semibold text-slate-800 dark:text-slate-100">
+                {thousandSeparator(Number(summary?.inv_amt || 0))}
+              </span>
+            </div>
+            <div>
               <span className="text-slate-500 dark:text-slate-400">Debit:</span>{' '}
               <span className="font-semibold text-slate-800 dark:text-slate-100">
                 {thousandSeparator(footerReceivedValue)}
@@ -1246,8 +1285,7 @@ const LedgerWithProduct = (user: any) => {
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -1259,7 +1297,7 @@ const LedgerWithProduct = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : 'w-full'
                   }
                 >
@@ -1421,16 +1459,16 @@ const LedgerWithProduct = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {partyLabel ? (
-                  <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                  <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span className="truncate" title={partyLabel}>
                       {partyLabel}
                     </span>
                   </div>
                 ) : null}
                 {selectedProductOption?.label ? (
-                  <div className="flex h-10 min-w-[180px] max-w-[280px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                  <div className={`flex h-10 min-w-[180px] max-w-[280px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span
                       className="truncate"
                       title={selectedProductOption.label}
@@ -1548,13 +1586,13 @@ const LedgerWithProduct = (user: any) => {
         </div>
 
         {statementState?.loading ? (
-          <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white p-8 shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`rounded-sm ${CARD} p-8 shadow-default`}>
             <Loader />
           </div>
         ) : null}
 
         {!statementState?.loading && !hasLoaded ? (
-          <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white px-6 py-12 text-center shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`rounded-sm ${CARD} px-6 py-12 text-center shadow-default`}>
             <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
               No statement loaded yet
             </h3>
@@ -1566,7 +1604,7 @@ const LedgerWithProduct = (user: any) => {
         ) : null}
 
         {!statementState?.loading && hasLoaded ? (
-          <div className="overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-white shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`overflow-hidden rounded-sm ${CARD} shadow-default`}>
             <Table
               columns={columns}
               data={numberedRows}
@@ -1603,8 +1641,8 @@ const LedgerWithProduct = (user: any) => {
             address={party?.manual_address}
             productName={selectedProductOption?.label || 'All'}
             transactionTypeLabel={transactionTypeLabel}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : '-'}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : '-'}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}
             rowsPerPage={effectiveRowsPerPage}
             fontSize={effectiveFontSize}
             summary={{

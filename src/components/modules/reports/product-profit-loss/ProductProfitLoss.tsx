@@ -1,5 +1,9 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import dayjs from "dayjs";
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
+import dateRangeError from "../../../utils/utils-functions/dateRangeError";
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
@@ -59,12 +63,8 @@ type PurchaseInvoiceEntry = {
 const formatVoucherDate = (value: string | null | undefined) => {
   if (!value) return "-";
 
-  const parsed = dayjs(value);
-  if (parsed.isValid()) {
-    return parsed.format("DD/MM/YYYY");
-  }
-
-  return value;
+  // The server sends d/m/Y ('02/12/2026'); dayjs() would read it month-first.
+  return formatAppDate(value) || value;
 };
 
 const normalizeTextList = (values: Array<unknown>) => {
@@ -210,9 +210,9 @@ const ProductProfitLoss = (user: any) => {
           return;
         }
 
-        const currentDate = new Date(year, month - 1, day);
-        setStartDate(currentDate);
-        setEndDate(currentDate);
+        // The month so far: a run may not span more than 31 days.
+        setStartDate(new Date(year, month - 1, 1));
+        setEndDate(new Date(year, month - 1, day));
       } catch {
         // Ignore invalid seed date and let the user choose manually.
       }
@@ -254,6 +254,12 @@ const ProductProfitLoss = (user: any) => {
 
     if (!startDate || !endDate) {
       alert("Please select start and end date");
+      return;
+    }
+
+    const rangeError = dateRangeError(startDate, endDate);
+    if (rangeError) {
+      alert(rangeError);
       return;
     }
 
@@ -306,8 +312,8 @@ const ProductProfitLoss = (user: any) => {
 
       setLastRunMeta({
         branchName: selectedBranchName,
-        startDate: dayjs(startDate).format("DD/MM/YYYY"),
-        endDate: dayjs(endDate).format("DD/MM/YYYY"),
+        startDate: dayjs(startDate).format(appDayjsFormat()),
+        endDate: dayjs(endDate).format(appDayjsFormat()),
       });
       setFilterOpen(false);
     } catch (err: any) {
@@ -526,14 +532,12 @@ const ProductProfitLoss = (user: any) => {
       <div className="space-y-3">
         <div className="pl-0 pr-1 py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
-            <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none"}>
+            <div className={useFilterMenuEnabled ? "relative shrink-0" : "min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none"}>
               {useFilterMenuEnabled && (
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -545,7 +549,7 @@ const ProductProfitLoss = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : "w-full"
                   }
                 >
@@ -553,7 +557,7 @@ const ProductProfitLoss = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? "space-y-3"
-                      : "grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
+                      : "grid grid-cols-1 items-end gap-3 md:grid-cols-3"
                   }
                 >
                     <div>
@@ -770,8 +774,8 @@ const ProductProfitLoss = (user: any) => {
           <ProductProfitLossPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format("DD/MM/YYYY") : undefined}
-            endDate={endDate ? dayjs(endDate).format("DD/MM/YYYY") : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Product Wise Profit Loss"
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}

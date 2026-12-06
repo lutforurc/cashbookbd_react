@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -13,6 +14,7 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import { getLedger } from './ledgerSlice';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import ImagePopup from '../../../utils/others/ImagePopup';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -41,15 +43,19 @@ import {
   API_HEAD_OFFICE_CASH_RECEIVED_APPROVE_URL,
   API_PRINT_TEMPLATE_URL,
 } from '../../../services/apiRoutes';
-import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
+import { hasAnyPermission, hasPermission } from '../../../Sidebar/permissionUtils';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
-import { hasPermission } from '../../../utils/permissionChecker';
+import { canEditVoucherRow } from '../../../utils/utils-functions/voucherEditPermission';
 import {
   buildVoucherAutoEditState,
+  buildVoucherAutoEditStateForRow,
   getCombinedVoucherOpenState,
   getEditableVoucherNo,
+  getVoucherEditRouteForRow,
   getVoucherEditTarget,
+  getVoucherEditTargetForRow,
 } from '../../../utils/utils-functions/voucherEditNavigation';
+import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRoute';
 import { useRemoveVoucherApproval } from '../../vouchers';
 import routes from '../../../services/appRoutes';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
@@ -96,6 +102,8 @@ const Ledger = (user: any) => {
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
+  // Trading's combined screen or Tiles', whichever this branch writes.
+  const combinedEntryRoute = useCombinedEntryRoute();
   const location = useLocation();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const ledgerData = useSelector((state) => state.ledger);
@@ -132,12 +140,6 @@ const Ledger = (user: any) => {
   const userPermissions = settings?.data?.permissions || [];
   const canApproveCashbook = hasAnyPermission(userPermissions, ['cashbook.approved']);
   const canRemoveApproval = hasPermission(userPermissions, 'remove.approval');
-  const canEditVoucher = hasAnyPermission(userPermissions, [
-    'sales.edit',
-    'cash.received.edit',
-    'cash.payment.edit',
-    'purchase.edit',
-  ]);
 
   const getLedgerRowName = (row: any) => {
     if (String(row?.name || '').trim().toLowerCase() !== 'balance') {
@@ -419,7 +421,7 @@ const Ledger = (user: any) => {
         return;
       }
 
-      navigate(routes.inv_trading_combined, {
+      navigate(combinedEntryRoute, {
         state: {
           combinedAutoEdit: true,
           combinedNumber,
@@ -438,15 +440,15 @@ const Ledger = (user: any) => {
      * falls back to the cash screens rather than guessing.
      */
     const openOnBankScreen = row?.is_bank_voucher === true;
-    const editTarget = getVoucherEditTarget(voucherNo, { bank: openOnBankScreen });
-    const editState = buildVoucherAutoEditState(voucherNo, { bank: openOnBankScreen });
+    const editTarget = getVoucherEditTargetForRow(row, { bank: openOnBankScreen });
+    const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
       toast.error('Edit route not found for this voucher.');
       return;
     }
 
-    navigate(editTarget.route, { state: editState });
+    navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
 
@@ -491,7 +493,7 @@ const Ledger = (user: any) => {
       header: 'Description',
       render: (row: any) => (
         <>
-          <p>{getLedgerRowName(row)}</p>
+          <p>{ row.cash_transaction_type ? row.cash_transaction_type : getLedgerRowName(row)}</p>
           <div className="text-sm text-gray-500 lg:max-w-150 wrap-break-word whitespace-normal block">
             <span
               className={highlightLineClass(
@@ -577,6 +579,10 @@ const Ledger = (user: any) => {
       render: (row: any) => {
         const voucherId = getVoucherId(row);
         const isApproved = Number(row?.is_approved ?? 0) === 1;
+        // ⚠️ THE EDIT PERMISSION FOLLOWS THE ROW'S OWN VOUCHER TYPE, not one
+        // generic edit right, and a type with no update endpoint (a journal)
+        // gets none at all. The server enforces both halves.
+        const mayEditRow = canEditVoucherRow(userPermissions, row);
         const canShowApproveAction = canApproveCashbook && !!row?.vr_no && voucherId > 0;
         const canShowRemoveApprovalAction = canRemoveApproval && !!row?.vr_no && voucherId > 0 && isApproved;
         return (
@@ -588,8 +594,8 @@ const Ledger = (user: any) => {
             removingApprovalId={removingApprovalId}
             canShowApproveAction={canShowApproveAction}
             canShowRemoveApprovalAction={canShowRemoveApprovalAction}
-            canShowEditAction={canEditVoucher && !isApproved}
-            canEditVoucher={canEditVoucher}
+            canShowEditAction={mayEditRow && !isApproved}
+            canEditVoucher={mayEditRow}
             confirmInline
             onApprove={handleApproveClick}
             onRemoveApproval={handleRemoveApprovalClick}
@@ -861,9 +867,9 @@ const Ledger = (user: any) => {
           )}
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto flex items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedLedgerName ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLedgerName}>{selectedLedgerName}</span>
                 </div>
               ) : null}
@@ -893,7 +899,7 @@ const Ledger = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -945,8 +951,8 @@ const Ledger = (user: any) => {
           <LedgerPrint
             ref={printRef}
             rows={tableData || []}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Ledger"
             coal4={coal4.coal4ById || undefined}
             rowsPerPage={Number(perPage)}

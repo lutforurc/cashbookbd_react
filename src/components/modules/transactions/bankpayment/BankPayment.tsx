@@ -1,16 +1,14 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import type { KeyboardEvent } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { FiEdit2, FiHome, FiPlus, FiSave, FiSearch, FiTrash2 } from 'react-icons/fi';
+import { FiEdit2, FiHome, FiPlus, FiSave, FiTrash2 } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { getCoal3ByCoal4 } from '../../chartofaccounts/levelthree/coal3Sliders';
 import useCtrlS from '../../../utils/hooks/useCtrlS';
-import { hasPermission } from '../../../utils/permissionChecker';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import useOrderFieldEnabled from '../../../utils/hooks/useOrderFieldEnabled';
 import useRemarkSuggestions from '../../../utils/hooks/useRemarkSuggestions';
 import Loader from '../../../../common/Loader';
-import InputOnly from '../../../utils/fields/InputOnly';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import CategoryDropdown from '../../../utils/utils-functions/CategoryDropdown';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -73,7 +71,6 @@ const initialPaymentItem: PaymentItem = {
 const BankPayment = () => {
   const prevDataRef = useRef(null);
   const dispatch = useDispatch();
-  const settings = useSelector((s: any) => s.settings);
   const coal3 = useSelector((s: any) => s.coal3);
   const bankPayment = useSelector((s: any) => s.bankPayment);
   const [search, setSearch] = useState('');
@@ -655,42 +652,7 @@ const BankPayment = () => {
         {isLoading && <Loader />}
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
-            {/* space-y-2 so the search row sits the same distance from the
-                fields below it as they sit from each other -- the grid spaces
-                those, and this block was spacing itself with its own mb-4. */}
             <div className="w-full space-y-2">
-              <div className="flex w-full items-end">
-                {hasPermission(
-                  settings.data.permissions,
-                  'cash.received.edit',
-                ) && (
-                    <>
-                      <div className="min-w-0 flex-1">
-                        <label htmlFor="search">
-                          Search Bank Payment Voucher
-                        </label>
-                        <InputOnly
-                          id="search"
-                          value={search}
-                          name="search"
-                          placeholder="Search Bank Payment Voucher"
-                          label=""
-                          className="py-1 w-full"
-                          onChange={(e) => setSearch(e.target.value)}
-                        />
-                      </div>
-                      {/* No gap, and -ml-px so the two borders sit on one line
-                          -- the box and its button read as one control. */}
-                      <ButtonLoading
-                        onClick={searchTransaction}
-                        buttonLoading={buttonLoading}
-                        label=" "
-                        className="-ml-px w-12 shrink-0 whitespace-nowrap border border-gray-600 text-center hover:border-blue-500 sm:w-20"
-                        icon={<FiSearch className="text-lg ml-2" />}
-                      />
-                    </>
-                  )}
-              </div>
               {/* ⚠️ The order names the party, so choosing one fills the
                   account below in and locks it. Saved on the VOUCHER
                   (acc_transaction_master.order_no), not on a row -- one bank
@@ -869,7 +831,7 @@ const BankPayment = () => {
                   label="Update"
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
-                  icon={<FiEdit2 className="text-lg ml-2 mr-2" />}
+                  icon={<FiEdit2 className="text-lg mr-2" />}
                 />
               ) : (
                 <ButtonLoading
@@ -891,7 +853,7 @@ const BankPayment = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiPlus className="text-white text-lg ml-2 mr-2 " />
+                    <FiPlus className="text-white text-lg mr-2 " />
                   }
                 />
               )}
@@ -904,7 +866,7 @@ const BankPayment = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiEdit2 className="text-white text-lg ml-2  mr-2 " />
+                    <FiEdit2 className="text-white text-lg mr-2 " />
                   }
                 />
               ) : (
@@ -916,7 +878,7 @@ const BankPayment = () => {
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
-                    <FiSave className="text-white text-lg ml-2  mr-2 " />
+                    <FiSave className="text-white text-lg mr-2 " />
                   }
                 />
               )}
@@ -928,7 +890,7 @@ const BankPayment = () => {
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
-                  <FiHome className="text-white text-lg ml-2  mr-2 " />
+                  <FiHome className="text-white text-lg mr-2 " />
                 }
               />
             </div>
@@ -939,7 +901,7 @@ const BankPayment = () => {
           <table
             className={`w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`}
           >
-            <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+            <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
@@ -964,12 +926,12 @@ const BankPayment = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+            <tbody className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
               {tableData.map((row) =>
                 row.transactionList?.map((t) => (
                   <tr
                     key={t.id}
-                    className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                    className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                   >
                     <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))]">
                       {t.accountName}
@@ -989,14 +951,14 @@ const BankPayment = () => {
                     <td className="px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center w-20">
                       <Button
                         onClick={() => handleDelete(Number(t.id))}
-                        className="text-red-500 ml-2 text-center"
+                        className="text-red-500 text-center text-xl"
                       >
                         <FiTrash2 className="cursor-pointer text-center" />
                       </Button>
 
                       <Button
                         onClick={() => paymentEditItem(Number(t.id))}
-                        className="text-green-500 ml-2 text-center"
+                        className="text-green-500 text-center text-xl ml-4"
                       >
                         <FiEdit2 className="cursor-pointer text-center" />
                       </Button>
@@ -1005,7 +967,7 @@ const BankPayment = () => {
                 )),
               )}
 
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={trackedProducts.length > 0 ? 3 : 2}

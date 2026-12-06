@@ -1,3 +1,4 @@
+import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import React, { useEffect } from 'react';
 import { FiCreditCard, FiGrid, FiRefreshCw, FiTrendingUp, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,6 +10,7 @@ import {
   fetchResellerDashboardData,
 } from './resellerSlice';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import Table from '../../utils/others/Table';
 
 const currency = (value: number | string | null | undefined, code = '') => {
@@ -132,8 +134,8 @@ const ResellerDashboard: React.FC = () => {
             perPage={10}
             noDataMessage="No client assigned yet."
             className="shadow-none"
-            theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-            tbodyClassName="dark:bg-boxdark"
+            theadClassName={TABLE_HEAD}
+            tbodyClassName={TABLE_BODY}
           />
         </section>
 
@@ -150,8 +152,8 @@ const ResellerDashboard: React.FC = () => {
             perPage={10}
             noDataMessage="No payment commission found."
             className="shadow-none"
-            theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-            tbodyClassName="dark:bg-boxdark"
+            theadClassName={TABLE_HEAD}
+            tbodyClassName={TABLE_BODY}
           />
         </section>
       </div>
@@ -169,8 +171,8 @@ const ResellerDashboard: React.FC = () => {
           perPage={10}
           noDataMessage="No reseller payment found."
           className="shadow-none"
-          theadClassName="bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2"
-          tbodyClassName="dark:bg-boxdark"
+          theadClassName={TABLE_HEAD}
+          tbodyClassName={TABLE_BODY}
         />
       </section>
     </div>
@@ -208,6 +210,6 @@ const paymentMethodLabel = (method?: string | null) => {
   return method ? labels[method] || method : '-';
 };
 
-const formatDate = (value?: string | null) => (value ? new Date(value).toLocaleDateString('en-GB') : '-');
+const formatDate = (value?: string | null) => (value ? formatAppDate(new Date(value)) || '-' : '-');
 
 export default ResellerDashboard;

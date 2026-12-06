@@ -1,7 +1,9 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
-import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
+import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,6 +15,7 @@ import { getCategoryDdl } from '../../category/categorySlice';
 import CategoryDropdown from '../../../utils/utils-functions/CategoryDropdown';
 import FieldLoading from '../../../utils/components/FieldLoading';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import StockBookPrint from './StockBookPrint';
 import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
@@ -51,6 +54,28 @@ const toNumber = (value: any) => {
 /** Has the report actually sent a value for this id? 0 is a value, "" is not. */
 const hasId = (value: any) =>
   value !== null && value !== undefined && String(value) !== '';
+
+/**
+ * Does a row belong to the product the Product box picked?
+ *
+ * ⚠️ THE BOX IS A STRICT NARROWING, NOT A HINT: one picked product answers with
+ * that product's rows and nothing else. The id decides whenever the row carries
+ * one -- it is what the box holds and what the server filters by. A row from a
+ * server a patch behind carries no id, so the picked option's own label (the
+ * product name) is the fallback there, which keeps a selection from answering
+ * with the whole list.
+ */
+const matchesProduct = (row: any, productId: string, productLabel: string) => {
+  if (!productId) return true;
+
+  const id = row?.product_id ?? row?.productId ?? row?.item_id;
+  if (id !== null && id !== undefined && String(id) !== '') {
+    return String(id) === String(productId);
+  }
+
+  const label = String(productLabel ?? '').trim();
+  return !!label && String(row?.product_name ?? '').trim() === label;
+};
 
 const brandLabelOf = (row: any) =>
   String(row?.brand_name ?? '').trim() || 'Unknown Brand';
@@ -254,31 +279,62 @@ const buildBrandGroupCategoryRows = (rows: any[]) => {
  * The Product Stock toolbar is one wrapping flex row, so a control is never
  * squeezed into a track narrower than it -- it takes the next line instead. The
  * basis decides how many share a line: a whole one per line on a phone, two
- * once the screen can hold them, three on a tablet, and a steady ~190px once
- * the sidebar is back. Every cell grows, so a line that ends short is filled by
- * its last control rather than left with a hole.
+ * from 360px, three on a tablet, and a steady ~190px once the sidebar is back.
+ *
+ * ⚠️ THE `max-w` IS THE CELL'S OWN SHARE OF THE LINE, never a fixed number of
+ * pixels. A cell grows into whatever room its line has, but only as far as one
+ * column -- `50% - half a gap` on two-a-line, `33.33% - a gap` on three,
+ * `25% - a gap` on four. A line of n cells then adds up to the container's width
+ * exactly, so no box is ever the odd one out.
+ *
+ * ⚠️ A FLAT CAP IS WHAT WENT WRONG BETWEEN 604px AND 639px. Two cells a line are
+ * ≈289px there, but the cap was 280px: Brand/Group stopped 15px short of the
+ * right edge while Product, whose cap was wider, ran to it, so two rows ended on
+ * two different edges. Given a share instead of a pixel count, every box is the
+ * same width and every row ends where the next one does.
+ *
+ * It also stops the opposite fault: with no cap at all a lone filter on the last
+ * line (End Date, usually) swelled to the full width of the screen.
  *
  * ⚠️ Written out, not composed at runtime: Tailwind reads this file as text,
  * and a class built from pieces would never be emitted.
  */
 const FILTER_CELL =
-  'min-w-0 grow basis-full min-[360px]:basis-[calc(50%-0.375rem)] min-[360px]:max-w-[280px] sm:basis-[calc(33.333%-0.5rem)] lg:basis-[190px]';
+  'min-w-0 grow basis-full min-[360px]:basis-[calc(50%-0.375rem)] min-[360px]:max-w-[calc(50%-0.375rem)] sm:basis-[calc(33.333%-0.5rem)] sm:max-w-[calc(33.333%-0.5rem)] lg:basis-[190px] lg:max-w-[calc(25%-0.5625rem)]';
 
-/** Branch leads the row, so it is allowed a little more room than the rest. */
-const BRANCH_CELL = 'min-w-0 grow basis-full sm:basis-[240px] lg:max-w-[340px] lg:basis-[260px]';
-
-/** The search box takes the spare room on its line (grow-[2]) and fills it. */
-const SEARCH_CELL = 'min-w-0 grow-[2] basis-full sm:basis-[220px] lg:max-w-[560px]';
+/**
+ * Search is the one box that reads as a sentence: it takes the whole line on a
+ * phone. From 360px up it is the same size as the filters beside it, so the row
+ * it lands on is square with the ones above.
+ */
+const SEARCH_CELL =
+  'min-w-0 grow basis-full sm:basis-[calc(33.333%-0.5rem)] sm:max-w-[calc(33.333%-0.5rem)] lg:basis-[190px] lg:max-w-[calc(25%-0.5625rem)]';
 
 /** Rows and Font stay as narrow as their boxes: they are settings, not filters. */
 const COMPACT_CELL = 'shrink-0';
 
 /**
+ * A cell inside the funnel.
+ *
+ * ⚠️ THE LINE MATHS MUST NOT APPLY THERE. The funnel stacks its controls with
+ * `space-y-3`, one per line in a ~320px panel -- so a `max-w` of a quarter of
+ * the line, which is measured against that panel, would squeeze every field to
+ * about 60px. Stacked, a cell simply takes the panel's width.
+ */
+const PANEL_CELL = 'min-w-0 w-full';
+
+/**
  * Apply, Reset and Print travel as one item, so a line too short for them moves
  * the whole group down instead of stranding a single button on its own.
+ *
+ * ⚠️ IT GROWS ON A PHONE instead of taking a line of its own (`basis-full`): the
+ * Rows and Font boxes sit at the start of that line, and a full-basis group
+ * pushed the buttons onto a second one, leaving two short rows with a hole down
+ * the right-hand side. Growing and ending at the right edge keeps the row full,
+ * with the settings at one end and the buttons at the other.
  */
 const ACTION_CELL =
-  'flex shrink-0 grow basis-full flex-wrap items-end gap-2 sm:ml-auto sm:basis-auto sm:grow-0';
+  'flex min-w-0 grow flex-wrap items-end justify-end gap-2 sm:ml-auto sm:grow-0';
 
 const ProductStock = ({ user }: any) => {
   const dispatch = useDispatch();
@@ -290,6 +346,12 @@ const ProductStock = ({ user }: any) => {
   const authUser = user?.user ?? user;
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
 
+  /**
+   * A filter cell: its share of the row normally, the panel's width inside the
+   * funnel -- see PANEL_CELL for why the two cannot be the same class.
+   */
+  const cell = (rowCell: string) => (useFilterMenuEnabled ? PANEL_CELL : rowCell);
+
   const [dropdownData, setDropdownData] = useState<any[]>([]);
   const [ddlCategory, setDdlCategory] = useState<any[]>([]);
   const [buttonLoading, setButtonLoading] = useState(false);
@@ -299,6 +361,10 @@ const ProductStock = ({ user }: any) => {
 
   const [branchId, setBranchId] = useState<number | string | ''>(authUser?.branch_id || '');
   const [categoryId, setCategoryId] = useState<number | string | null>(null);
+  // The one product this report may be narrowed to. Empty means every product
+  // the Brand/Group/Category boxes let through.
+  const [productId, setProductId] = useState<string>('');
+  const [selectedProductOption, setSelectedProductOption] = useState<any>(null);
   // Stock Details' Group box, verbatim: same switch, same dropdown, same
   // "All Groups" first entry.
   const needProductGroup = isBranchSettingOn(settings, "need_product_group");
@@ -310,6 +376,13 @@ const ProductStock = ({ user }: any) => {
   const [brandId, setBrandId] = useState<string | null>(''); // null হতে পারবে
 
   const printRef = useRef<HTMLDivElement>(null);
+  /**
+   * The Product the rows on screen were asked for -- read when the answer is
+   * drawn, not when the box changes. Picking a different product and not
+   * pressing Apply must leave the table alone; filtering the old answer by the
+   * new id would blank it and read as "this product has no stock".
+   */
+  const appliedProduct = useRef<{ id: string; label: string }>({ id: '', label: '' });
   const [perPage, setPerPage] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(11);
 
@@ -337,8 +410,14 @@ const ProductStock = ({ user }: any) => {
 
   useEffect(() => {
     if (!stock.isLoading && Array.isArray(stock?.data)) {
-      const grouped = buildBrandGroupCategoryRows(stock.data);
-      setTableData(grouped);
+      // The Product box narrows whatever the load returned, so a selection can
+      // never answer with the whole list -- see matchesProduct. It reads the
+      // product this answer was ASKED for, held in the ref.
+      const { id, label } = appliedProduct.current;
+      const visible = id
+        ? stock.data.filter((row: any) => matchesProduct(row, id, label))
+        : stock.data;
+      setTableData(buildBrandGroupCategoryRows(visible));
     } else if (!stock.isLoading) {
       setTableData([]);
     }
@@ -358,17 +437,13 @@ const ProductStock = ({ user }: any) => {
       if (authUser?.branch_id) {
         setBranchId(authUser.branch_id);
       } else {
-        // The dropdown has no "All Branch" option, so an empty value would
-        // still render the first branch while sending no branch filter at all.
+        // ⚠️ There is no Branch box on this screen any more, so the report
+        // follows the login's own branch -- and, for a login that has none, the
+        // branch the protected DDL reports as current.
         setBranchId((prev) => prev || branchDdlData.protectedData.data[0]?.id || '');
       }
     }
   }, [branchDdlData?.protectedData, authUser?.branch_id]);
-
-  const handleBranchChange = (e: any) => {
-    const val = e.target ? e.target.value : e;
-    setBranchId(val);
-  };
 
   const handleBrandChange = (selectedOption: any) => {
     setBrandId(selectedOption?.value ?? null); // "" এর বদলে null
@@ -376,6 +451,15 @@ const ProductStock = ({ user }: any) => {
 
   const handleCategoryChange = (selectedOption: any) => {
     setCategoryId(selectedOption?.value ?? null);
+  };
+
+  /**
+   * The product box: the id is what the report is filtered by, the option is
+   * kept so the picked "CODE - NAME" stays in the box between renders.
+   */
+  const handleProductChange = (selectedOption: any) => {
+    setProductId(selectedOption?.value != null ? String(selectedOption.value) : '');
+    setSelectedProductOption(selectedOption || null);
   };
 
   const handleStartDate = (date: Date | null) => setStartDate(date);
@@ -498,6 +582,11 @@ const ProductStock = ({ user }: any) => {
     setButtonLoading(true);
     setFilterOpen(false);
 
+    appliedProduct.current = {
+      id: productId || '',
+      label: selectedProductOption?.label || '',
+    };
+
     const startD = dayjs(from).format('YYYY-MM-DD');
     const endD = dayjs(to).format('YYYY-MM-DD');
 
@@ -506,6 +595,7 @@ const ProductStock = ({ user }: any) => {
       branchId,
       brandId,           // এখন null হলে null-ই যাবে
       categoryId,
+      productId,
       search,
       startDate: startD,
       endDate: endD,
@@ -516,6 +606,7 @@ const ProductStock = ({ user }: any) => {
         branchId: branchId || null,
         brandId: brandId,           // null পাঠালে ব্যাকএন্ডে সব ব্র্যান্ড আসবে (আশা করা যায়)
         categoryId,
+        productId: productId || null,
         groupId: needProductGroup ? groupId || null : null,
         search: search || undefined,
         startDate: startD,
@@ -541,6 +632,8 @@ const ProductStock = ({ user }: any) => {
     setBranchId(authUser?.branch_id || '');
     setBrandId('');
     setCategoryId('');
+    setProductId('');
+    setSelectedProductOption(null);
     setGroupId('');
     setSearchValue('');
     setPerPage(35);
@@ -738,8 +831,7 @@ const ProductStock = ({ user }: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
-                    ? 'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300' : 'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -751,12 +843,12 @@ const ProductStock = ({ user }: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
                 {/* One wrapping flex row for every control, in reading order:
-                    Branch, Brand, Group, Category, Search, the two dates, then
+                    Brand, Group, Category, Product, Search, the two dates, then
                     Rows, Font and the Apply/Reset/Print group. Nothing is
                     forced onto a fixed column count, so no control is squeezed
                     and no track is left empty -- see the cell classes above. */}
@@ -778,21 +870,6 @@ const ProductStock = ({ user }: any) => {
                     </div>
                   )}
 
-                  <div className={BRANCH_CELL}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
-                    {branchDdlData.isLoading ? (
-                      <Loader />
-                    ) : (
-                      <BranchDropdown
-                        defaultValue={authUser?.branch_id}
-                        value={String(branchId)}
-                        onChange={handleBranchChange}
-                        className="w-full text-sm p-2 border "
-                        branchDdl={dropdownData}
-                      />
-                    )}
-                  </div>
-
                   {/* ⚠️ THE THREE GATES READ `loaded`, NOT `isLoading`. A
                       slice's isLoading starts false, so the render before its
                       thunk's pending action lands is indistinguishable from a
@@ -801,7 +878,7 @@ const ProductStock = ({ user }: any) => {
                       call comes back, success or failure, so the spinner covers
                       the whole wait and nothing after it. Same reading as
                       areaSlice's, and as Stock Details'. */}
-                  <div className={FILTER_CELL}>
+                  <div className={cell(FILTER_CELL)}>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Brand</label>
                     {brand.loaded ? (
                       <CategoryDropdown
@@ -820,7 +897,7 @@ const ProductStock = ({ user }: any) => {
                       Hidden where the branch does not file products under groups
                       at all. */}
                   {needProductGroup ? (
-                    <div className={FILTER_CELL}>
+                    <div className={cell(FILTER_CELL)}>
                       <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Group</label>
                       {productGroupData.loaded ? (
                         <CategoryDropdown
@@ -836,7 +913,7 @@ const ProductStock = ({ user }: any) => {
                     </div>
                   ) : null}
 
-                  <div className={FILTER_CELL}>
+                  <div className={cell(FILTER_CELL)}>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
                     {categoryData.loaded ? (
                       <CategoryDropdown
@@ -851,12 +928,30 @@ const ProductStock = ({ user }: any) => {
                     )}
                   </div>
 
+                  {/* Product, immediately right of Category: the last and the
+                      narrowest filter -- one product out of everything the
+                      three boxes above it let through.
+
+                      ⚠️ THE SAME CELL AS THE THREE ABOVE IT. It used to be given
+                      a wider box of its own, which made the Category/Product
+                      row end further right than the Brand/Group row on every
+                      screen narrow enough for two cells a line. One width for
+                      all four keeps the columns square. */}
+                  <div className={cell(FILTER_CELL)}>
+                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Product</label>
+                    <ProductDropdown
+                      onSelect={handleProductChange}
+                      className="w-full text-sm"
+                      value={selectedProductOption}
+                    />
+                  </div>
+
                   {/* The box, immediately left of Start Date.
                       ⚠️ No button beside it: this screen has always sent the
                       box with the filters, so Apply already runs the search and
                       a second button only invited a click that did the same
                       thing twice. Enter in the box still submits. */}
-                  <div className={SEARCH_CELL} onKeyDown={handleSearchKeyDown}>
+                  <div className={cell(SEARCH_CELL)} onKeyDown={handleSearchKeyDown}>
                     <SearchInput
                       id="productStockSearch"
                       label="Search"
@@ -867,7 +962,7 @@ const ProductStock = ({ user }: any) => {
                     />
                   </div>
 
-                  <div className={FILTER_CELL}>
+                  <div className={cell(FILTER_CELL)}>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
                     <InputDatePicker
                       setCurrentDate={handleStartDate}
@@ -877,7 +972,7 @@ const ProductStock = ({ user }: any) => {
                     />
                   </div>
 
-                  <div className={FILTER_CELL}>
+                  <div className={cell(FILTER_CELL)}>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
                     <InputDatePicker
                       setCurrentDate={handleEndDate}
@@ -888,7 +983,9 @@ const ProductStock = ({ user }: any) => {
                   </div>
 
                   {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
+                    // Rows and Font are one cell, so a full line moves them down
+                    // together and Font always stands right of Rows.
+                    <div className={`${COMPACT_CELL} flex items-end gap-2`}>
                       <PrintRowsInput
                         label="Rows"
                         value={perPage.toString()}
@@ -896,11 +993,6 @@ const ProductStock = ({ user }: any) => {
                         type="text"
                         className="w-16! text-sm text-center sm:w-20!"
                       />
-                    </div>
-                  )}
-
-                  {!useFilterMenuEnabled && (
-                    <div className={COMPACT_CELL}>
                       <PrintFontInput
                         label="Font"
                         value={fontSize.toString()}
@@ -994,8 +1086,8 @@ const ProductStock = ({ user }: any) => {
           <StockBookPrint
             ref={printRef}
             rows={(tableData || []).filter((r: any) => !isHeadingRow(r) && !isGrandTotalRow(r))}
-            startDate={startDate ? dayjs(startDate).format('DD/MM/YYYY') : undefined}
-            endDate={endDate ? dayjs(endDate).format('DD/MM/YYYY') : undefined}
+            startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
+            endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
             title="Product Stock"
             rowsPerPage={perPage}
             fontSize={fontSize}

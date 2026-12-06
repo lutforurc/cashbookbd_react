@@ -1,18 +1,23 @@
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUsers, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
+import { fetchEmployeeSettings } from '../employee/employeeSlice';
 import EmployeeDropdownSearch from '../../../utils/utils-functions/EmployeeDropdownSearch';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
 import InputTimePicker from '../../../utils/fields/InputTimePicker';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
+import SideDrawer from '../../../utils/components/SideDrawer';
+import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -27,15 +32,16 @@ import {
   saveAttendanceEntry,
 } from './attendanceSlice';
 import { fetchEmployeeById } from '../employee/employeeSlice';
+import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 
 const today = new Date().toISOString().slice(0, 10);
 
-const iconButtonClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-primary text-white transition hover:bg-primary/90';
-const iconSuccessClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-success text-white transition hover:bg-success/90';
-const iconDangerClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-danger text-white transition hover:bg-danger/90';
-const iconNeutralClass = 'inline-flex h-8! w-8 items-center justify-center rounded-md bg-meta-3 text-white transition hover:bg-meta-3/90';
-const sectionLabelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]';
+const iconButtonClass = buttonClass('primary', 'h-8! w-8 rounded-md');
+const iconSuccessClass = buttonClass('success', 'h-8! w-8 rounded-md');
+const iconDangerClass = buttonClass('danger', 'h-8! w-8 rounded-md');
+const iconNeutralClass = buttonClass('success', 'h-8! w-8 rounded-md');
+const sectionLabelClass = `${FIELD_LABEL} text-sm`;
 
 const dateFromString = (value?: string | null) => {
   if (!value) return null;
@@ -202,6 +208,15 @@ const AttendanceEntries = ({ user }: any) => {
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
+  // Approving is its own permission: whoever enters a day need not approve it.
+  const canApprove = hasPermission(settings?.data?.permissions || [], 'hrm.attendance.approve');
+  const employeeSettings = useSelector((state: any) => state.employees?.employeeSettings);
+  // The list can be narrowed to one department; '' keeps everyone.
+  const [departmentId, setDepartmentId] = useState<string>('');
+  const departmentOptions = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employeeSettings?.data?.data?.departments) ? employeeSettings.data.data.departments : []),
+  ];
   const branches = branchDdlData?.protectedData?.data || [];
   const shifts = Array.isArray(attendance.shifts) ? attendance.shifts : [];
   const entries = Array.isArray(attendance.entries) ? attendance.entries : [];
@@ -220,10 +235,20 @@ const AttendanceEntries = ({ user }: any) => {
   const [pendingRows, setPendingRows] = useState<Record<string, any>>({});
   const [employeeMeta, setEmployeeMeta] = useState<any>(null);
   const [rosterMessage, setRosterMessage] = useState('');
+  const { t } = useTranslation();
+  // Drafts the API refused with entry_exists: the day already has an entry,
+  // and it is only replaced when the clerk says so here.
+  const [replaceConfirm, setReplaceConfirm] = useState<{ draft: any; existing: any }[]>([]);
+  const [replaceLoading, setReplaceLoading] = useState(false);
   // The last day of a range fill. Kept apart from the filters' own date_to:
   // this one is a thing about to be written, not a report window.
   const [rangeTo, setRangeTo] = useState('');
   const [rangeConfirm, setRangeConfirm] = useState(false);
+  const [rangeApproveConfirm, setRangeApproveConfirm] = useState(false);
+  // The entry form and the range fill live in side drawers; the page itself is
+  // the filter and the list.
+  const [entryOpen, setEntryOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const manualAttendanceEdit = (location.state as any)?.manualAttendanceEdit;
   const displayEntries = entries.map((row: any) => {
     const pendingRow = pendingRows[attendanceRowKey(row)];
@@ -233,6 +258,7 @@ const AttendanceEntries = ({ user }: any) => {
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchAttendanceShifts());
+    dispatch(fetchEmployeeSettings());
   }, [dispatch]);
 
   useEffect(() => {
@@ -275,6 +301,7 @@ const AttendanceEntries = ({ user }: any) => {
       in_time: timeOnly(manualAttendanceEdit.in_time),
       out_time: timeOnly(manualAttendanceEdit.out_time),
     });
+    setEntryOpen(true);
   }, [dispatch, manualAttendanceEdit]);
 
   useEffect(() => {
@@ -404,6 +431,7 @@ const AttendanceEntries = ({ user }: any) => {
     setPendingRows({});
     dispatch(fetchAttendanceEntries({
       ...params,
+      department_id: params.department_id ?? departmentId,
       employment_type: params.employment_type || form.employment_type,
       ...attendanceShiftFilterParams(params.shift_id, shifts),
     }));
@@ -419,11 +447,52 @@ const AttendanceEntries = ({ user }: any) => {
       drafts.map((row: any) => dispatch(saveAttendanceEntry(normalizePayload(row))).unwrap()),
     );
 
-    return {
-      saved: results.filter((result) => result.status === 'fulfilled').length,
-      failed: results.filter((result) => result.status === 'rejected').length,
-    };
+    let saved = 0;
+    let failed = 0;
+    let firstError = '';
+    const conflicts: { draft: any; existing: any }[] = [];
+    results.forEach((result, i) => {
+      if (result.status === 'rejected') {
+        failed++;
+        firstError ||= String(result.reason || '');
+      } else if (result.value?.code === 'entry_exists') {
+        conflicts.push({ draft: drafts[i], existing: result.value?.data?.data?.existing || {} });
+      } else if (result.value?.success === false) {
+        failed++;
+        firstError ||= result.value?.message || '';
+      } else {
+        saved++;
+      }
+    });
+
+    // A locked month (salary sheet made) and the like: say why, not just that.
+    if (firstError) toast.error(firstError);
+    if (conflicts.length) setReplaceConfirm(conflicts);
+
+    return { saved, failed, conflicts: conflicts.length };
   };
+
+  const handleReplaceConfirmed = async () => {
+    setReplaceLoading(true);
+    try {
+      const results = await Promise.allSettled(
+        replaceConfirm.map(({ draft }) =>
+          dispatch(saveAttendanceEntry({ ...normalizePayload(draft), update_existing: true })).unwrap(),
+        ),
+      );
+      const replaced = results.filter((r) => r.status === 'fulfilled' && r.value?.success !== false).length;
+      const refused = results.find((r) => r.status === 'rejected') as PromiseRejectedResult | undefined;
+      if (refused) toast.error(String(refused.reason || ''));
+      if (replaced) toast.success(t('attendanceEntry.replaced', { count: replaced }));
+      setReplaceConfirm([]);
+      loadEntries();
+    } finally {
+      setReplaceLoading(false);
+    }
+  };
+
+  const approvalWord = (status: string) =>
+    t(`attendanceEntry.approval_${['approved', 'rejected'].includes(status) ? status : 'pending'}`);
 
   const loadedListParams = (data = form) => ({
     branch_id: data.branch_id,
@@ -458,6 +527,7 @@ const AttendanceEntries = ({ user }: any) => {
     setFilters((prev: any) => ({ ...prev, ...params }));
     setBulkLoadedKey(bulkLoadKey());
     loadEntries(params);
+    setEntryOpen(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -524,7 +594,7 @@ const AttendanceEntries = ({ user }: any) => {
           toast.success(`Pending attendance saved. Updated: ${result.saved}${result.failed ? `, Failed: ${result.failed}` : ''}`);
           setPendingRows({});
           loadEntries(filters.include_employee_list ? filters : loadedListParams());
-        } else {
+        } else if (!result.conflicts) {
           toast.error('Pending attendance save failed');
         }
         return;
@@ -604,6 +674,157 @@ const AttendanceEntries = ({ user }: any) => {
       toast.error(error || 'Range fill failed');
     } finally {
       setBulkLoading(false);
+    }
+  };
+
+  // A range can hold a month of entries, so the approvals go out in small
+  // groups instead of all at once -- the same per-entry endpoint, paced.
+  const approveEntryRows = async (rows: any[]) => {
+    const pickMessage = (value: any) => {
+      if (typeof value === 'string') return value;
+      const errors = value?.errors ? Object.values(value.errors).flat().join(' ') : '';
+      return value?.message || value?.msg || value?.error?.message || errors || '';
+    };
+
+    let approved = 0;
+    let failed = 0;
+    let message = '';
+    for (let index = 0; index < rows.length; index += 10) {
+      const results = await Promise.allSettled(
+        rows.slice(index, index + 10).map((row: any) =>
+          dispatch(
+            approveAttendanceEntry({
+              id: row.id,
+              approval_status: 'approved',
+              remarks: 'Bulk approved from attendance list',
+            }),
+          ).unwrap(),
+        ),
+      );
+      results.forEach((result) => {
+        if (result.status === 'fulfilled') {
+          approved += 1;
+          if (!message) message = pickMessage(result.value);
+        } else {
+          failed += 1;
+          if (!message) message = String(result.reason ?? '');
+        }
+      });
+    }
+    return { approved, failed, message };
+  };
+
+  // Every day of the range, one day at a time. The daily load is the path this
+  // screen has always used, so the range cannot depend on the list endpoint
+  // reading two dates at once.
+  const rangeDays = (from?: string, to?: string) => {
+    const start = dateFromString(from);
+    const end = dateFromString(to);
+    const days: string[] = [];
+    if (!start || !end || end < start) return days;
+
+    const cursor = new Date(start);
+    while (cursor <= end && days.length < 31) {
+      days.push(dateToString(cursor));
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return days;
+  };
+
+  // One click over the whole range: read the days the Fill Range button wrote
+  // and approve what came back still pending.
+  const handleRangeApprove = async () => {
+    if (!form.attendance_date || !rangeTo) {
+      toast.error('Select the first and the last day of the range');
+      return;
+    }
+    if (rangeTo < form.attendance_date) {
+      toast.error('The last day cannot be before the first');
+      return;
+    }
+
+    const days = rangeDays(form.attendance_date, rangeTo);
+    if (days.length === 0) {
+      toast.error('Select the first and the last day of the range');
+      return;
+    }
+    if (days.length > 31) {
+      toast.error('The range can cover at most 31 days');
+      return;
+    }
+
+    setBulkApproveLoading(true);
+    try {
+      const pendingResult = await commitPendingRows();
+      if (pendingResult.failed > 0) {
+        toast.error(`Pending attendance save failed. Failed: ${pendingResult.failed}`);
+        return;
+      }
+
+      const loadDayEntries = (day: string) =>
+        dispatch(fetchAttendanceEntries({
+          branch_id: form.branch_id,
+          department_id: departmentId,
+          employment_type: form.employment_type,
+          ...attendanceShiftFilterParams(form.shift_id, shifts),
+          date_from: day,
+          date_to: day,
+        })).unwrap();
+      const pendingOnes = (rows: any) =>
+        (Array.isArray(rows) ? rows : []).filter(
+          (row: any) => row?.id && !row?.is_leave_day && row?.approval_status !== 'approved',
+        );
+
+      const approvableEntries: any[] = [];
+      for (const day of days) {
+        approvableEntries.push(...pendingOnes(await loadDayEntries(day)));
+      }
+
+      if (approvableEntries.length === 0) {
+        toast.info('No pending attendance found in this range');
+        setRangeApproveConfirm(false);
+        return;
+      }
+
+      const outcome = await approveEntryRows(approvableEntries);
+
+      // The HTTP code only says the request arrived. Reading the days back is
+      // what says whether the entries turned approved.
+      const touchedDays = Array.from(
+        new Set(approvableEntries.map((row: any) => String(row.attendance_date || '').slice(0, 10))),
+      ).filter((day) => days.includes(day));
+      let stillPending = 0;
+      for (const day of touchedDays) {
+        stillPending += pendingOnes(await loadDayEntries(day)).length;
+      }
+      const approvedCount = Math.max(0, approvableEntries.length - stillPending);
+
+      setRangeApproveConfirm(false);
+
+      const reloadParams = {
+        branch_id: form.branch_id,
+        employment_type: form.employment_type,
+        ...attendanceShiftFilterParams(form.shift_id, shifts),
+        date_from: form.attendance_date,
+        date_to: rangeTo,
+      };
+      setFilters((prev: any) => ({ ...prev, ...reloadParams }));
+      loadEntries(reloadParams);
+
+      const savedText = pendingResult.saved ? ` Saved: ${pendingResult.saved}.` : '';
+      if (approvedCount > 0) {
+        toast.success(
+          `Range approval completed.${savedText} Approved: ${approvedCount}${stillPending ? `, Still pending: ${stillPending}` : ''}`,
+        );
+      } else {
+        toast.error(
+          outcome.message || `The server accepted ${approvableEntries.length} requests but none of the entries turned approved`,
+        );
+      }
+    } catch (error: any) {
+      toast.error(error || 'Range approval failed');
+    } finally {
+      setBulkApproveLoading(false);
     }
   };
 
@@ -760,6 +981,40 @@ const AttendanceEntries = ({ user }: any) => {
     { key: 'employee_name', header: 'Employee' },
     { key: 'employment_type', header: 'Type', render: (row: any) => row.employment_type || '-' },
     { key: 'shift_name', header: 'Shift', render: (row: any) => row.shift_name || '-' },
+    {
+      key: 'attendance_source',
+      header: 'Source',
+      /**
+       * ⚠️ WHERE THE ROW CAME FROM, not just that there is one. A face terminal
+       * files rows here on its own, and a day the office corrected by hand looks
+       * identical without this -- which is exactly the question asked when a
+       * figure is disputed.
+       */
+      render: (row: any) => {
+        const source = String(row.attendance_source || '').trim();
+
+        // A row the list invented (an employee with no entry that day) has no
+        // source at all; calling it "Manual" was a lie the column told.
+        if (!source) {
+          return <span className="text-slate-400">—</span>;
+        }
+
+        const label =
+          source === 'biometric'
+            ? 'Face'
+            : source === 'manual'
+              ? 'Manual'
+              : source.charAt(0).toUpperCase() + source.slice(1);
+        const tone =
+          source === 'biometric'
+            ? 'bg-primary/10 text-primary'
+            : 'bg-slate-500/10 text-slate-600 dark:text-slate-300';
+
+        return (
+          <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>
+        );
+      },
+    },
     { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) || '-' },
     { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) || '-' },
     {
@@ -809,22 +1064,24 @@ const AttendanceEntries = ({ user }: any) => {
                     in_time: timeOnly(row.in_time),
                     out_time: timeOnly(row.out_time),
                   });
+                  setAdvancedOpen(false);
+                  setEntryOpen(true);
                 }}
-                className={`${iconButtonClass} disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400`}
+                className={iconButtonClass}
               >
                 <FiEdit2 />
               </Button>
-              {row.id && row.status === 'rejected' && (
+              {canApprove && row.id && row.status === 'rejected' && (
                 <Button type="button" title="Cancel rejected" onClick={() => handleApproval(row, 'approved', 'Rejected attendance restored')} className={iconNeutralClass}>
                   <FiRefreshCcw />
                 </Button>
               )}
-              {row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
+              {canApprove && row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
                 <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconSuccessClass}>
                   <FiCheck />
                 </Button>
               )}
-              {row.id && row.approval_status !== 'rejected' && (
+              {canApprove && row.id && row.approval_status !== 'rejected' && (
                 <Button
                   type="button"
                   title={row.approval_status === 'approved' ? 'Cancel approval' : 'Reject'}
@@ -861,24 +1118,14 @@ const AttendanceEntries = ({ user }: any) => {
       {/* The walkthrough sits beside the heading, as it does on every other
           screen that has one, and only where the branch asked for them. */}
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Manual Attendance" screen="attendance-entry" />
+        <HelmetTitle title="Attendance Register" screen="attendance-entry" />
       </div>
 
       {attendance.loading && <Loader />}
 
-      <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
-        <div className="flex items-center gap-3 border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
-            <FiEdit2 className="h-5 w-5" />
-          </span>
-          <div>
-            <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Attendance Entry</h3>
-            <p className="text-xs text-bodydark2">Single or bulk daily attendance</p>
-          </div>
-        </div>
-        <div className="p-3 sm:p-4">
+      <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title="Attendance Entry">
         <form onSubmit={handleSubmit}>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
             <label className={sectionLabelClass}>Employee</label>
             <EmployeeDropdownSearch
@@ -888,6 +1135,7 @@ const AttendanceEntries = ({ user }: any) => {
               value={form.employee_id ? { value: form.employee_id, label: form.employee_name || `Employee #${form.employee_id}` } : null}
               onSelect={handleEmployeeSelect}
               searchParams={{
+                for_manual_attendance: 1,
                 branch_id: form.branch_id,
                 shift_id: form.shift_id,
                 employment_type: form.employment_type,
@@ -904,7 +1152,7 @@ const AttendanceEntries = ({ user }: any) => {
  branchDdl={branches}
  value={form.branch_id?.toString() ?? ''}
  onChange={handleChange(setForm)}
- className="w-full font-medium text-sm p-1.5"
+ className="w-full"
             />
           </div>
           <DropdownCommon id="shift_id" name="shift_id" label="Shift" value={form.shift_id?.toString()} data={[{ id: '', name: 'Select Shift' }, ...shifts]} onChange={handleShiftChange} className="" />
@@ -970,11 +1218,15 @@ const AttendanceEntries = ({ user }: any) => {
             icon={<FiSearch className="mr-2" />}
           />
         </div>
+        </form>
+      </SideDrawer>
 
-        {/* A whole range in one go, under the day's own buttons: one day is
-            still the flow above, and this only adds a second way to say how
-            far the same entry should reach. */}
-        <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-3 md:grid-cols-4">
+      {/* A whole range in one go. It writes the same entry the Attendance
+          Entry drawer holds (type, shift, times, status), so those settings
+          come from there; this only says how far that entry should reach. */}
+      <SideDrawer open={advancedOpen} onClose={() => setAdvancedOpen(false)} title="Advanced">
+        <h3 className="mb-2 text-base font-semibold">Fill Date Range</h3>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {/* The same date the day above runs on -- one value in two boxes, so
               the sheet on screen and the first day of the fill cannot differ. */}
           <InputDatePicker
@@ -995,24 +1247,40 @@ const AttendanceEntries = ({ user }: any) => {
             setCurrentDate={(date) => setRangeTo(dateToString(date))}
             className="w-full"
           />
-          <div className="flex items-end">
+          <div className="flex flex-wrap items-end gap-2 sm:col-span-2">
+            {/* The confirm box (z-50) cannot show over the drawer, so the
+                drawer steps aside before it asks. */}
             <ButtonLoading
               type="button"
-              onClick={() => setRangeConfirm(true)}
+              onClick={() => {
+                setAdvancedOpen(false);
+                setRangeConfirm(true);
+              }}
               buttonLoading={bulkLoading}
               label="Fill Range"
               className=""
               icon={<FiCheck className="mr-2" />}
             />
+            {canApprove && <ButtonLoading
+              type="button"
+              onClick={() => {
+                setAdvancedOpen(false);
+                setRangeApproveConfirm(true);
+              }}
+              buttonLoading={bulkApproveLoading}
+              disabled={bulkApproveLoading || !rangeTo}
+              label="Approve Range"
+              variant="success"
+              icon={<FiCheck className="mr-2" />}
+            />}
           </div>
-          <p className="self-end pb-2 text-xs text-bodydark2">
+          <p className="text-xs text-bodydark2 sm:col-span-2">
             Every day from the first to the last, at most 31 days and never past today. Holidays are written as
-            holidays, and a day that already has an entry keeps it.
+            holidays, and a day that already has an entry keeps it. Employee type, shift, times and status come
+            from the Attendance Entry drawer.
           </p>
         </div>
-        </form>
-        </div>
-      </div>
+      </SideDrawer>
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex items-center gap-3 border-b border-[rgb(var(--c-border))] px-4 py-2.5 sm:px-6">
@@ -1052,7 +1320,7 @@ const AttendanceEntries = ({ user }: any) => {
  branchDdl={branches}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange(setFilters)}
- className="w-full font-medium text-sm p-1.5"
+ className="w-full"
           />
         </div>
         <div className="flex flex-wrap items-end gap-2 xl:flex-nowrap">
@@ -1065,7 +1333,7 @@ const AttendanceEntries = ({ user }: any) => {
           />
         {/* </div>
         <div className="flex items-end"> */}
-          <ButtonLoading
+          {canApprove && <ButtonLoading
             type="button"
             onClick={handleBulkApprove}
             buttonLoading={bulkApproveLoading}
@@ -1073,7 +1341,7 @@ const AttendanceEntries = ({ user }: any) => {
             label="Bulk Approve"
             className ="min-w-[135px] whitespace-nowrap px-4"
             icon={<FiCheck className="mr-2" />}
-          />
+          />}
           <ButtonLoading
             type="button"
             onClick={openBulkClearConfirm}
@@ -1096,9 +1364,44 @@ const AttendanceEntries = ({ user }: any) => {
             </span>
             <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Attendance List</h3>
           </div>
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {displayEntries.length} entries
-          </span>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <div className="w-48">
+              <DropdownCommon
+                id="list_department_id"
+                name="list_department_id"
+                value={departmentId}
+                data={departmentOptions}
+                onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
+                  setDepartmentId(e.target.value);
+                  loadEntries({ ...filters, department_id: e.target.value });
+                }}
+                className="bg-transparent"
+              />
+            </div>
+            <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              {displayEntries.length} entries
+            </span>
+            <ButtonLoading
+              type="button"
+              onClick={() => {
+                setEntryOpen(false);
+                setAdvancedOpen(true);
+              }}
+              label="Advanced"
+              className=""
+              icon={<FiCheck className="mr-2" />}
+            />
+            <ButtonLoading
+              type="button"
+              onClick={() => {
+                setAdvancedOpen(false);
+                setEntryOpen(true);
+              }}
+              label="Attendance Entry"
+              className=""
+              icon={<FiEdit2 className="mr-2" />}
+            />
+          </div>
         </div>
         <Table columns={columns} data={displayEntries} />
       </div>
@@ -1125,6 +1428,31 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Fill Range"
         onCancel={() => setRangeConfirm(false)}
         onConfirm={handleRangeSubmit}
+        className="bg-primary hover:bg-primary/90"
+      />
+
+      {/* The same days as the fill above, approved as they stand: pending
+          entries in the range, and nothing already approved is touched. */}
+      <ConfirmModal
+        show={rangeApproveConfirm}
+        title="Confirm Range Approval"
+        message={
+          <>
+            Approve every pending attendance entry from
+            <span className="mt-1 block font-bold">
+              {chartDate(form.attendance_date)} to {chartDate(rangeTo)} — {rangeDayCount(form.attendance_date, rangeTo)} days
+            </span>
+            <span className="mt-1 block">
+              Entries already approved are left as they are. Rejected entries in the range will be approved too.
+            </span>
+          </>
+        }
+        loading={bulkApproveLoading}
+        cancelLabel="Cancel"
+        confirmLabel="Approve Range"
+        onCancel={() => setRangeApproveConfirm(false)}
+        onConfirm={handleRangeApprove}
+        className="bg-success hover:bg-success/90"
       />
 
       <ConfirmModal
@@ -1143,7 +1471,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Confirm"
         onCancel={() => setShowBulkClearConfirm(false)}
         onConfirm={handleBulkClearApprovedEntries}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
       <ConfirmModal
         show={Boolean(deleteConfirmRow)}
@@ -1164,7 +1492,34 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Confirm"
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
+      />
+
+      {/* The API never overwrites a day silently: it says what is there. */}
+      <ConfirmModal
+        show={replaceConfirm.length > 0}
+        title={t('attendanceEntry.existsTitle')}
+        message={
+          <>
+            {replaceConfirm.map(({ draft, existing }, i) => (
+              <span key={i} className="mt-1 block">
+                {t('attendanceEntry.existsMessage', {
+                  name: existing.employee_name || draft.employee_name || '',
+                  date: chartDate(existing.attendance_date || draft.attendance_date),
+                  in: existing.in_time || '—',
+                  out: existing.out_time || '—',
+                  approval: approvalWord(existing.approval_status),
+                })}
+              </span>
+            ))}
+          </>
+        }
+        loading={replaceLoading}
+        cancelLabel={t('attendanceEntry.no')}
+        confirmLabel={t('attendanceEntry.replaceYes')}
+        onCancel={() => setReplaceConfirm([])}
+        onConfirm={handleReplaceConfirmed}
+        className="bg-primary hover:bg-primary/90"
       />
     </div>
   );

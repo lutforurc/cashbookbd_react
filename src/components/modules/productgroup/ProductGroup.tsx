@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
@@ -11,8 +12,12 @@ import { deleteProductGroup, getProductGroup, storeProductGroup } from './produc
 import Table from '../../utils/others/Table';
 import InputElement from '../../utils/fields/InputElement';
 import { toast } from 'react-toastify';
+import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
+import BilingualInput from '../../utils/fields/BilingualInput';
+import { displayName } from '../../../i18n/displayName';
 
-const emptyEditForm = { id: '', group_name: '', description: '' };
+const emptyEditForm = { id: '', group_name: '', name_local: '', description: '', description_local: '' };
 
 /**
  * Product Group list -- Category List's own shape, with one difference: the
@@ -32,6 +37,8 @@ const ProductGroup = () => {
   const [buttonLoading, setButtonLoading] = useState(false);
   const [tableData, setTableData] = useState<any[]>([]);
   const [editForm, setEditForm] = useState<any>(emptyEditForm);
+  const { code: languageCode, localCode, localName } = useLanguage();
+  const { t } = useTranslation('common');
   const [editOpen, setEditOpen] = useState(false);
   const [editLoading, setEditLoading] = useState(false);
   const [deleteRow, setDeleteRow] = useState<any>(null);
@@ -96,7 +103,9 @@ const ProductGroup = () => {
     setEditForm({
       id: row.id,
       group_name: row.name || '',
+      name_local: row.name_local || '',
       description: row.description || '',
+      description_local: row.description_local || '',
     });
     setEditOpen(true);
   };
@@ -112,8 +121,17 @@ const ProductGroup = () => {
   };
 
   const handleEditSave = () => {
+    if (localCode && !(editForm.name_local || '').trim()) {
+      // "Enable Bangla" on: the Bangla name is required too.
+      toast.info(t('data.localRequired', { field: 'Group Name', language: localName }));
+      return;
+    }
     if (!editForm.group_name.trim()) {
       toast.info('Group name is required');
+      return;
+    }
+    if (localCode && !(editForm.description_local || '').trim()) {
+      toast.info(t('data.localRequired', { field: 'Group Description', language: localName }));
       return;
     }
     if (!editForm.description.trim()) {
@@ -167,10 +185,13 @@ const ProductGroup = () => {
     {
       key: 'name',
       header: 'Group Name',
+      // The Bangla name on a Bangla screen; English where there is none.
+      render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'description',
       header: 'Group Description',
+      render: (row: any) => displayName(row, 'description', languageCode),
     },
     {
       key: 'action',
@@ -182,7 +203,7 @@ const ProductGroup = () => {
           <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
             <FiEdit2 className="cursor-pointer" />
           </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500 ml-2" title="Delete">
+          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
             <FiTrash2 className="cursor-pointer" />
           </Button>
         </div>
@@ -251,7 +272,7 @@ const ProductGroup = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="text-slate-400 transition hover:text-slate-700 dark:hover:text-white"
+                className={ICON_BUTTON_QUIET}
                 aria-label="Close"
               >
                 <FiX />
@@ -260,23 +281,27 @@ const ProductGroup = () => {
 
             <div className="space-y-3 p-5">
               <div>
-                <InputElement
-                  id="group_name"
+                <BilingualInput
                   name="group_name"
+                  kind="name"
                   label="Group Name"
                   placeholder="Group Name"
                   value={editForm.group_name}
+                  localValue={editForm.name_local || ''}
                   onChange={handleEditChange}
+                  onLocalChange={(value) => setEditForm((prev: any) => ({ ...prev, name_local: value }))}
                 />
               </div>
               <div>
-                <InputElement
-                  id="description"
+                <BilingualInput
                   name="description"
+                  kind="description"
                   label="Group Description"
                   placeholder="Group Description"
                   value={editForm.description}
+                  localValue={editForm.description_local || ''}
                   onChange={handleEditChange}
+                  onLocalChange={(value) => setEditForm((prev: any) => ({ ...prev, description_local: value }))}
                 />
               </div>
             </div>
@@ -285,7 +310,7 @@ const ProductGroup = () => {
               <Button
                 type="button"
                 onClick={closeEdit}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>
@@ -296,7 +321,7 @@ const ProductGroup = () => {
                 disabled={editLoading}
                 label={editForm.id ? 'Update' : 'Save'}
                 className="px-6"
-                icon={<FiRefreshCcw className="text-lg ml-2 mr-2" />}
+                icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
             </div>
           </div>
@@ -325,7 +350,7 @@ const ProductGroup = () => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

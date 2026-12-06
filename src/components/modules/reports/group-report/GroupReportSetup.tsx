@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FIELD_HEIGHT_REM, FIELD_SELECT, withFieldHeight } from '../../../../theme/fieldStyles';
 import Select from 'react-select';
@@ -146,7 +147,7 @@ const GroupReportSetup = () => {
           type="button"
           onClick={() => handleDelete(item.id)}
           disabled={deletingId === item.id}
-          className="inline-flex items-center justify-center p-2 text-red-500 transition-colors hover:text-red-300 disabled:opacity-50"
+          className={iconButtonQuiet('danger')}
           aria-label={`Remove ${item.name}`}
         >
           <FaTrash />

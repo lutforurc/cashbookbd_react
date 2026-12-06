@@ -1,8 +1,19 @@
 import React from 'react'
 import dayjs from 'dayjs';
+import { formatAppDate, isDefaultDateFormat } from './appDate';
+
+/**
+ * Branch Date Format: on the default (dd/mm/yyyy) every helper below answers
+ * exactly as it always did; any other choice is answered by formatAppDate,
+ * falling back to the text as given when it cannot be read.
+ */
+const inBranchFormat = (value: unknown, opts?: { time?: boolean }): string | null =>
+  isDefaultDateFormat() ? null : formatAppDate(value, opts) || String(value ?? '');
 
 function formatDate(dateString: string) {
     if (!dateString) return "";
+    const custom = inBranchFormat(dateString);
+    if (custom !== null) return <>{custom}</>;
     const [year, month, day] = dateString.split('-');
     return (
         <>
@@ -17,6 +28,8 @@ export default formatDate;
 
 function formatBdShortDate(dateString?: string): string {
   if (!dateString) return "-";
+  const custom = inBranchFormat(dateString);
+  if (custom !== null) return custom;
 
   try {
     const [day, month, year] = dateString.split("/");
@@ -48,6 +61,8 @@ export { formatDateBdToUsd }
 
 function formatDateUsdToBd(dateString?: string | null) {
   if (!dateString || !dayjs(dateString).isValid()) return ""; // ফাঁকা বা invalid date handle
+  const custom = inBranchFormat(dateString);
+  if (custom !== null) return custom;
 
   const [year, month, day] = dateString.split('-');
   const shortYear = year.slice(-2);
@@ -60,6 +75,8 @@ export { formatDateUsdToBd };
 
 function formatLongDateUsdToBd(dateString: string) {
   if (!dateString) return "-";
+  const custom = inBranchFormat(dateString);
+  if (custom !== null) return custom;
 
   try {
     const [day, month, year] = dateString.split("/");
@@ -78,6 +95,8 @@ export { formatLongDateUsdToBd }
 
 function chartDate(dateString: string) {
   if (!dateString) return "";
+  const custom = inBranchFormat(dateString);
+  if (custom !== null) return custom;
   const [year, month, day] = dateString.split("-");
   return `${day}/${month}/${year}`;
 }
@@ -163,6 +182,8 @@ export { chartMonth };
  */
 function formatDayMonthYear(value?: string | null): string {
   if (!value) return '-';
+  const custom = inBranchFormat(String(value).trim().slice(0, 10));
+  if (custom !== null) return custom;
 
   // Trims a timestamp down to its date before matching.
   const text = String(value).trim().slice(0, 10);
@@ -228,6 +249,10 @@ function chartDateTime(dateString: string) {
 
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return "";
+  if (!isDefaultDateFormat()) {
+    const pad2 = (n: number) => n.toString().padStart(2, "0");
+    return `${formatAppDate(date)} ${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  }
 
   const pad = (n: number) => n.toString().padStart(2, "0");
 

@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import useLocalStorage from './useLocalStorage';
+import { applyMode, useLook } from '../theme/design';
+import type { ColorMode } from '../theme/design';
 
 /**
  * Light or dark, and the one place that decides it.
@@ -12,24 +12,17 @@ import useLocalStorage from './useLocalStorage';
  * <html> is also the only element that exists before React mounts, which is
  * what lets the snippet in index.html paint the right theme on the first frame
  * instead of flashing white.
+ *
+ * The deciding itself is in theme/design.ts since the new design arrived: the
+ * looks are one at a time, so choosing light or dark here also switches the new
+ * design off, and while it is on this reports light -- which is what the page is.
  */
-type ColorMode = 'light' | 'dark';
 
 /**
  * Declared as a tuple, not inferred. Without it TypeScript widens the return to
  * an array of "string or setter" and every caller has to prove the second entry
  * is callable before using it.
  */
-const useColorMode = (): [ColorMode, (value: ColorMode) => void] => {
-  const [colorMode, setColorMode] = useLocalStorage<ColorMode>('color-theme', 'light');
-
-  useEffect(() => {
-    const root = window.document.documentElement.classList;
-
-    colorMode === 'dark' ? root.add('dark') : root.remove('dark');
-  }, [colorMode]);
-
-  return [colorMode, setColorMode];
-};
+const useColorMode = (): [ColorMode, (value: ColorMode) => void] => [useLook().mode, applyMode];
 
 export default useColorMode;

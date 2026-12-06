@@ -1,6 +1,7 @@
 ﻿import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
@@ -186,7 +187,7 @@ const GodownStockReport = ({ user }: any) => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
@@ -224,7 +225,7 @@ const GodownStockReport = ({ user }: any) => {
               <th className="w-[150px] px-3 py-3 text-right font-semibold">Stock (Qty)</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700">
+          <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
             {rows.length ? (
               rows.map((row, index) => (
                 <tr
@@ -261,7 +262,7 @@ const GodownStockReport = ({ user }: any) => {
           Warehouse: {warehouseOptions.find(w => w.id === String(godownId))?.name || 'All Warehouse'}
         </h3>
         {endDate && (
-          <p className="mb-4 text-sm text-gray-600">End Date: {dayjs(endDate).format("DD/MM/YYYY")}</p>
+          <p className="mb-4 text-sm text-gray-600">End Date: {dayjs(endDate).format(appDayjsFormat())}</p>
         )}
 
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 border border-gray-400">

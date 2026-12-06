@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React from 'react';
 import { FiX } from 'react-icons/fi';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -35,7 +36,7 @@ const SmsTemplatePreviewModal: React.FC<SmsTemplatePreviewModalProps> = ({
           <Button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-[rgb(var(--c-border))] p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+            className={`${ICON_BUTTON_QUIET} rounded-sm border border-[rgb(var(--c-border))]`}
           >
             <FiX className="h-4 w-4" />
           </Button>

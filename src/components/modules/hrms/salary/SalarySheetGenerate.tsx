@@ -23,6 +23,8 @@ import {
   API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL,
   API_ATTENDANCE_MONTHLY_SUMMARY_URL,
 } from "../../../services/apiRoutes";
+import { fetchPayrollEngine } from '../payroll/payrollSlice';
+import ComponentSalaryGenerate from '../payroll/ComponentSalaryGenerate';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 /* ================= TYPES ================= */
@@ -318,6 +320,9 @@ const SalarySheetGenerate = ({ user }: any) => {
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
   const employeeSettings = useSelector((state: any) => state.employees);
+  // Which engine the chosen branch runs. Defaults to 'legacy' in the slice, so
+  // a failed read leaves the screen on the path that is always safe.
+  const payrollEngine = useSelector((state: any) => state.payroll?.engine ?? 'legacy');
 
   const [employees, setEmployees] = useState<SalaryRow[]>([]);
   const [branchId, setBranchId] = useState<string | number>(user?.branch_id ?? "");
@@ -343,6 +348,7 @@ const SalarySheetGenerate = ({ user }: any) => {
    */
   const [rowToRemove, setRowToRemove] = useState<SalaryRow | null>(null);
   const [designationLevels, setDesignationLevels] = useState<any[]>([]);
+  const [departmentId, setDepartmentId] = useState<string>('');
   const [draggingRowId, setDraggingRowId] = useState<number | null>(null);
   const roundUpToNearestTen = (value: number) => Math.ceil(value / 10) * 10;
   /** Nearest, not up: 947 becomes 950 and 944 becomes 940. */
@@ -360,6 +366,18 @@ const SalarySheetGenerate = ({ user }: any) => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchEmployeeSettings());
   }, [dispatch, user]);
+
+  /**
+   * Ask which engine this branch runs whenever the branch changes.
+   *
+   * ⚠️ A BRANCH WITH NO FLAG ANSWERS 'legacy', and everything below this line
+   * behaves exactly as it did before the component engine existed.
+   */
+  useEffect(() => {
+    if (!branchId) return;
+
+    dispatch(fetchPayrollEngine(branchId));
+  }, [dispatch, branchId]);
 
   useEffect(() => {
     if (!updateContext?.fromSalarySheet) return;
@@ -384,6 +402,14 @@ const SalarySheetGenerate = ({ user }: any) => {
     label: d.name,
   }));
 
+  // Departments come with the employee settings (empty before the patch).
+  const departmentOptions = [
+    { id: '', name: 'All Department' },
+    ...(Array.isArray(employeeSettings?.employeeSettings?.data?.data?.departments)
+      ? employeeSettings.employeeSettings.data.data.departments
+      : []),
+  ];
+
   const withSequence = (items: SalaryRow[]) =>
     items.map((item, index) => ({
       ...item,
@@ -394,19 +420,39 @@ const SalarySheetGenerate = ({ user }: any) => {
     const monthInfo = parseMonthId(monthId);
     if (!monthInfo) return new Map<string, AttendanceSalarySummary>();
 
+    // Who is on the sheet (owner, 2026-12-02): the monthly sheet is monthly AND
+    // shifting staff; the overtime ("Daily Basis") sheet is every daily
+    // labourer plus overtime-eligible staff. The attendance screens filter by
+    // one value at a time, so each group is asked for on its own and merged.
+    const groups: Record<string, any>[] = salarySheetType === "overtime"
+      ? [{ overtime_eligible: 1 }, { employment_type: "daily" }]
+      : [{ employment_type: "monthly" }, { employment_type: "shifting" }];
+    // Leaves and the monthly summary were never narrowed on the overtime sheet.
+    const sheetGroups = salarySheetType === "monthly" ? groups : [{}];
+
+    const fetchRows = async (url: string, params: Record<string, any>, filters: Record<string, any>[], pick: (response: any) => any[]) => {
+      const responses = await Promise.all(filters.map((filter) => httpService.get(url, { params: { ...params, ...filter } })));
+      const seen = new Set<string>();
+      // A daily labourer who is also overtime-eligible comes back twice.
+      return responses.flatMap(pick).filter((row: any) => {
+        const key = row?.id != null ? String(row.id) : JSON.stringify(row);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    };
+
     const attendanceParams = {
       branch_id: branchId,
       date_from: monthInfo.date_from,
       date_to: monthInfo.date_to,
       approval_status: "",
       status: "",
-      ...(salarySheetType === "overtime" ? { overtime_eligible: 1 } : { employment_type: "monthly" }),
       per_page: 1000,
     };
 
     const leaveParams = {
       branch_id: branchId,
-      ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : {}),
       date_from: monthInfo.date_from,
       date_to: monthInfo.date_to,
       per_page: 1000,
@@ -414,19 +460,18 @@ const SalarySheetGenerate = ({ user }: any) => {
 
     const monthlySummaryParams = {
       branch_id: branchId,
-      ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : {}),
       month: String(monthInfo.monthIndex + 1),
       year: String(monthInfo.year),
     };
 
     const [monthlySummaryResult, attendanceResult, leaveResult] = await Promise.allSettled([
-      httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, { params: monthlySummaryParams }),
-      httpService.get(API_ATTENDANCE_ENTRY_REPORT_URL, { params: attendanceParams }),
-      httpService.get(API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL, { params: leaveParams }),
+      fetchRows(API_ATTENDANCE_MONTHLY_SUMMARY_URL, monthlySummaryParams, sheetGroups, monthlySummaryRowsFromResponse),
+      fetchRows(API_ATTENDANCE_ENTRY_REPORT_URL, attendanceParams, groups, attendanceRowsFromResponse),
+      fetchRows(API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL, leaveParams, sheetGroups, leaveRowsFromResponse),
     ]);
 
     const monthlySummaryMap = buildAttendanceSummaryMapFromMonthlyRows(
-      monthlySummaryResult.status === "fulfilled" ? monthlySummaryRowsFromResponse(monthlySummaryResult.value) : [],
+      monthlySummaryResult.status === "fulfilled" ? monthlySummaryResult.value : [],
       monthInfo,
     );
 
@@ -434,8 +479,8 @@ const SalarySheetGenerate = ({ user }: any) => {
       throw attendanceResult.status === "rejected" ? attendanceResult.reason : leaveResult.reason;
     }
 
-    const attendanceRows = attendanceRowsFromResponse(attendanceResult.value);
-    const leaveRows = leaveRowsFromResponse(leaveResult.value);
+    const attendanceRows = attendanceResult.value;
+    const leaveRows = leaveResult.value;
 
     if (salarySheetType === "monthly" && monthlySummaryMap.size > 0) return monthlySummaryMap;
 
@@ -458,9 +503,10 @@ const SalarySheetGenerate = ({ user }: any) => {
         salaryView({
           branch_id: Number(branchId),
           level_ids: designationLevels.map((l: any) => l.value),
+          department_id: departmentId,
           month_id: monthId,
           salary_sheet_type: salarySheetType,
-          ...(salarySheetType === "monthly" ? { employment_type: "monthly" } : { overtime_eligible: 1 }),
+          // Who is on which sheet is the server's rule (salaryView).
         })
       ).unwrap();
 
@@ -977,6 +1023,47 @@ const SalarySheetGenerate = ({ user }: any) => {
   };
 
   /* ================= UI ================= */
+
+  /**
+   * A branch switched to the component engine gets the component screen.
+   *
+   * ⚠️ EVERYTHING BELOW IS THE OLD SCREEN, UNCHANGED. This early return is the
+   * entire switch: no flag, or a failed read, and the code path is exactly what
+   * shipped before -- which is what makes the rollout reversible.
+   */
+  if (payrollEngine === 'components') {
+    return (
+      <div>
+        <HelmetTitle title="Salary Generate" />
+        <ComponentSalaryGenerate
+          user={user}
+          branchId={branchId}
+          monthId={monthId}
+          monthText={monthText}
+          salarySheetType={salarySheetType}
+          branchDropdown={dropdownData}
+          designationLevels={designationLevels}
+          departmentId={departmentId}
+          departmentOptions={departmentOptions}
+          onDepartmentChange={setDepartmentId}
+          designationLevelOptions={designationLevelOptions}
+          onBranchChange={(value) => setBranchId(value)}
+          onMonthChange={handleOnMonthChange}
+          onSheetTypeChange={(e) => {
+            setSalarySheetType(e.target.value);
+            setEmployees([]);
+            setSearched(false);
+          }}
+          onLevelsChange={setDesignationLevels}
+          onGenerated={() => {
+            setEmployees([]);
+            setSearched(false);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
       <HelmetTitle title="Salary Generate" />
@@ -984,7 +1071,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       {/* ===== Top Bar ===== */}
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <div className="max-w-280 flex ">
+        <div className="max-w-280 flex flex-wrap gap-y-2 lg:flex-nowrap">
           <BranchDropdown
             defaultValue={branchId?.toString()}
             onChange={(e: any) => {
@@ -994,6 +1081,17 @@ const SalarySheetGenerate = ({ user }: any) => {
             className="w-60 font-medium text-sm p-2 mr-2 "
             branchDdl={dropdownData}
           />
+
+          <div className="mr-2">
+            <DropdownCommon
+              id="department_id"
+              name="department_id"
+              value={departmentId}
+              data={departmentOptions}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              className="h-[2.3rem] min-w-40 bg-transparent"
+            />
+          </div>
 
           <div className="mr-2 w-full">
             <MultiSelectDropdown
@@ -1134,7 +1232,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         loading={saveButtonLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleSalaryGenerate}
-        className="bg-blue-400 hover:bg-blue-500"
+        className="bg-primary hover:bg-primary/90"
       />
 
       {/* The trash button used to drop the row on the first click, with a whole
@@ -1155,7 +1253,7 @@ const SalarySheetGenerate = ({ user }: any) => {
         }
         onCancel={() => setRowToRemove(null)}
         onConfirm={handleRemoveRow}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

@@ -54,10 +54,10 @@ export const constructionPurchaseStore = (data: formData, callback?: (message: s
     .catch((err) => {
       dispatch({
         type: PURCHASE_CONSTRUCTION_STORE_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message, false);
+        callback((err?.response?.data?.message || err.message), false);
       }
     });
 };
@@ -92,10 +92,10 @@ export const constructionPurchaseUpdate = (data: formData, callback?: (message: 
     .catch((err) => {
       dispatch({
         type: PURCHASE_CONSTRUCTION_UPDATE_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message);
+        callback((err?.response?.data?.message || err.message));
       }
     });
 };
@@ -131,10 +131,10 @@ export const constructionPurchaseEdit = (data: editData, callback?: (message: st
     .catch((err) => {
       dispatch({
         type: PURCHASE_CONSTRUCTION_EDIT_ERROR,
-        payload: err.message,
+        payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback(err.message);
+        callback((err?.response?.data?.message || err.message));
       }
     });
 };

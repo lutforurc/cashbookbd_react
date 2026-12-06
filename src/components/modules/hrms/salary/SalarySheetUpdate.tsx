@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -206,6 +207,19 @@ const buildAttendanceSummaryMapFromMonthlyRows = (rows: any[], monthDays: number
 const isDailyLabour = (employmentType?: string) =>
   String(employmentType || "").toLowerCase().includes("daily");
 
+/**
+ * The server's own rule (SalaryController::attendanceDeductionAmount): penalty
+ * days (repeated late / early-out) x one day of (basic + allowance) / 30, to
+ * the nearest 10. Absent and half days are NOT here -- the prorated basic has
+ * already taken them out. Used when an employee is added on this screen, so
+ * what the row shows is what the sheet saves.
+ */
+const penaltyDeductionAmount = (penaltyDays: number, baseGross: number) => {
+  if (penaltyDays <= 0 || baseGross <= 0) return 0;
+  const perDay = Math.round((baseGross / 30) * 100) / 100;
+  return Math.round((penaltyDays * perDay) / 10) * 10;
+};
+
 const getSheetTypeFromSource = (source: any, rows?: any[]) => {
   const sources = [
     source,
@@ -294,16 +308,19 @@ const SalarySheetUpdate = (user: any) => {
     const year = Number(sourceRow.payment_month.substring(2));
     if (!branchId || !month || !year) return;
 
-    httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, {
-      params: {
-        branch_id: branchId,
-        employment_type: "monthly",
-        month: String(month),
-        year: String(year),
-      },
-    })
-      .then((response: any) => {
-        setAttendanceSummaries(buildAttendanceSummaryMapFromMonthlyRows(monthlySummaryRowsFromResponse(response), selectedMonthDays));
+    // The monthly sheet is monthly AND shifting staff (owner, 2026-12-02); the
+    // summary filters one type at a time, so both are asked for.
+    Promise.all(["monthly", "shifting"].map((employmentType) =>
+      httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, {
+        params: {
+          branch_id: branchId,
+          employment_type: employmentType,
+          month: String(month),
+          year: String(year),
+        },
+      })))
+      .then((responses: any[]) => {
+        setAttendanceSummaries(buildAttendanceSummaryMapFromMonthlyRows(responses.flatMap(monthlySummaryRowsFromResponse), selectedMonthDays));
       })
       .catch(() => {
         setAttendanceSummaries(new Map());
@@ -392,7 +409,8 @@ const SalarySheetUpdate = (user: any) => {
         loan_deduction: Number(row.loan_deduction) || 0,
         attendance_deduction_amount: isDailyLabour(row.employment_type || history.employment_type || row.employee?.employment_type || salaryViewEmployee?.employment_type)
           ? 0
-          : pickNumber(liveSources, ["attendance_deduction_amount"], 0),
+          // The monthly summary always stores 0 here; the saved salary row holds the real amount.
+          : pickNumber([row, history], ["attendance_deduction_amount"], 0),
         attendance_absent_days: pickNumber(liveSources, ["attendance_absent_days"], 0),
         attendance_unpaid_leave_days: pickNumber(liveSources, ["attendance_unpaid_leave_days"], 0),
         attendance_half_days: pickNumber(liveSources, ["attendance_half_days"], 0),
@@ -459,6 +477,13 @@ const SalarySheetUpdate = (user: any) => {
     const overtimeAmount = isOvertimeSheet ? Number(summary?.overtime_amount ?? employee.overtime_amount ?? 0) : 0;
     const workingDays = Number(summary?.working_days ?? selectedMonthDays) || 0;
     const loanDeduction = Number(employee.loan_balance ?? employee.loan_deduction) || 0;
+    // The monthly summary stores 0 as the amount; work it out from the penalty days.
+    const attendanceDeduction = isDailyLabour(employee.employment_type)
+      ? 0
+      : penaltyDeductionAmount(
+          Number(summary?.attendance_late_deduction_days || 0) + Number(summary?.attendance_early_out_deduction_days || 0),
+          proratedAmount(basicSalary, workingDays) + proratedAmount(othersAllowance, workingDays),
+        );
 
     setRows((prev) =>
       withSequence([
@@ -476,7 +501,7 @@ const SalarySheetUpdate = (user: any) => {
           overtime_minutes: overtimeMinutes,
           overtime_amount: overtimeAmount,
           loan_deduction: loanDeduction,
-          attendance_deduction_amount: isDailyLabour(employee.employment_type) ? 0 : Number(summary?.attendance_deduction_amount || 0),
+          attendance_deduction_amount: attendanceDeduction,
           attendance_absent_days: Number(summary?.attendance_absent_days || 0),
           attendance_unpaid_leave_days: Number(summary?.attendance_unpaid_leave_days || 0),
           attendance_half_days: Number(summary?.attendance_half_days || 0),
@@ -487,7 +512,7 @@ const SalarySheetUpdate = (user: any) => {
           month_days: selectedMonthDays,
           payment_amount: 0,
           gross_salary: proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount,
-          net_salary: Math.max(0, proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount - loanDeduction - (isDailyLabour(employee.employment_type) ? 0 : Number(summary?.attendance_deduction_amount || 0))),
+          net_salary: Math.max(0, proratedAmount(basicSalary, workingDays) + (isOvertimeSheet ? 0 : proratedAmount(othersAllowance, workingDays)) + overtimeAmount - loanDeduction - attendanceDeduction),
           history: {
             id: employee.id,
             employee_id: employee.id,
@@ -916,7 +941,7 @@ const SalarySheetUpdate = (user: any) => {
     <div>
       <HelmetTitle title="Salary Sheet Update" />
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           {/* <h1 className="text-xl font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
             Salary Sheet Update
@@ -958,7 +983,8 @@ const SalarySheetUpdate = (user: any) => {
               })
             }
             label="Back"
-            className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 px-6 py-1"
+            variant="outline"
+            className="whitespace-nowrap px-6 py-1"
             icon={<FiArrowLeft className="mr-1" />}
           />
           <ButtonLoading
@@ -973,35 +999,35 @@ const SalarySheetUpdate = (user: any) => {
         </div>
       </div>
       <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-6">
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Basic</div>
           <div className="font-semibold">{thousandSeparator(totals.basic)}</div>
         </div>
         {isOvertimeSheet ? (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className={`${CARD} p-3`}>
             <div className="text-xs dark:text-slate-300 text-slate-700">OT Amount</div>
             <div className="font-semibold">{thousandSeparator(totals.overtime)}</div>
             <div className="text-xs text-slate-500">OT Hr. {formatOtHours(totals.overtimeMinutes)}</div>
           </div>
         ) : (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+          <div className={`${CARD} p-3`}>
             <div className="text-xs dark:text-slate-300 text-slate-700">Allowance</div>
             <div className="font-semibold">{thousandSeparator(totals.allowance)}</div>
           </div>
         )}
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Gross</div>
           <div className="font-semibold">{thousandSeparator(totals.gross)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Loan</div>
           <div className="font-semibold">{thousandSeparator(totals.loan)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Att. Ded</div>
           <div className="font-semibold">{thousandSeparator(totals.attendance)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+        <div className={`${CARD} p-3`}>
           <div className="text-xs dark:text-slate-300 text-slate-700">Net</div>
           <div className="font-semibold">{thousandSeparator(totals.net)}</div>
         </div>
@@ -1056,7 +1082,7 @@ const SalarySheetUpdate = (user: any) => {
           setSelectedDeleteRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

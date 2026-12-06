@@ -1,3 +1,5 @@
+import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FiBook, FiCheckSquare, FiClock, FiEdit2, FiEye, FiList, FiPlus, FiPlusSquare, FiPrinter, FiRefreshCcw, FiSearch, FiSquare, FiTrash2, FiUsers, FiX } from "react-icons/fi";
@@ -28,6 +30,8 @@ import PartyLedgerModal from "./PartyLedgerModal";
 import { formatMobile, useMobileFormat } from "../../utils/utils-functions/mobileFormat";
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { isBranchSettingOn } from "../../utils/userFeatureSettings";
+import { useLanguage } from "../../../i18n/useLanguage";
+import { displayName } from "../../../i18n/displayName";
 // The branch's own staff, for the "handled by" filter. The DDL endpoint is the
 // one the Installment screens already pick a field officer from.
 import { getEmployeesDDL } from "../hrms/employee/employeeSlice";
@@ -58,6 +62,7 @@ const CustomerSupplier = () => {
   const settings = useSelector((state: any) => state.settings);
   const mobileFormat = useMobileFormat();
   const dispatch = useDispatch();
+  const { code } = useLanguage();
 
   /**
    * Where the list is -- in the address bar, not only in this component.
@@ -80,7 +85,19 @@ const CustomerSupplier = () => {
 
   const search = searchParams.get("search") ?? "";
   const page = readNumber("page", 1);
-  const perPage = readNumber("per_page", 10);
+  /**
+   * "All" is `per_page=0`, which the API answers as every row it matched. It
+   * cannot go through `readNumber`: that one rejects nought, because a page
+   * number of nought means nothing, and reading it back turned the choice into
+   * the ten-row default the moment the address was written.
+   */
+  const readPerPage = () => {
+    const raw = searchParams.get("per_page");
+    if (raw === null || raw === "") return 10;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : 10;
+  };
+  const perPage = readPerPage();
   // The classification rides in the address bar with the rest of the list's
   // position. Held in state alone it would be dropped the moment the reader
   // paged, searched or came back from an edit -- each of those rewrites the
@@ -125,8 +142,9 @@ const CustomerSupplier = () => {
 
         Object.entries(next).forEach(([key, value]) => {
           // An empty search or a first page is the default; leaving it out
-          // keeps the address readable.
-          if (value === null || value === "" || value === 0) {
+          // keeps the address readable. `per_page=0` is the exception: it is
+          // "All", not the default, so it has to be kept.
+          if (value === null || value === "" || (value === 0 && key !== "per_page")) {
             params.delete(key);
           } else {
             params.set(key, String(value));
@@ -174,7 +192,10 @@ const CustomerSupplier = () => {
   const customerPageData = customers?.customer || {};
   const tableData = Array.isArray(customerPageData?.data) ? customerPageData.data : [];
   const totalRecords = Number(customerPageData?.total || customers?.total || 0);
-  const totalPages = Math.max(1, Number(customerPageData?.last_page || Math.ceil(totalRecords / perPage) || 1));
+  // With "All" (perPage 0) the whole set is one page; dividing by it would make
+  // the fallback infinite, so only a real page size is asked to count pages.
+  const computedPages = perPage > 0 ? Math.ceil(totalRecords / perPage) : 1;
+  const totalPages = Math.max(1, Number(customerPageData?.last_page || computedPages || 1));
   // One reading of the branch's opening switch, so the two places below cannot
   // drift apart the way `settings?.data?.branch?.is_opening == 1` and
   // isBranchSettingOn() had on the Product list.
@@ -776,16 +797,29 @@ const CustomerSupplier = () => {
     setPrintingList(true);
 
     try {
+      /**
+       * ⚠️ THE PRINT ASKS FOR THE WHOLE FILTERED SET, IN THE SCREEN'S OWN TERMS.
+       *
+       * It used to build a body of its own: `page: 1`, the search, the client
+       * type -- and no employee at all, so a list narrowed to one person's
+       * customers came out as somebody else's. It also sized the request from
+       * `totalRecords`, the meta the list happened to be holding: stale or
+       * empty, that collapsed to the screen's page size, and the sheet carried
+       * ten of fourteen names.
+       *
+       * So: the same filters the list sends (including the 'none' that asks for
+       * the customers nobody holds), and `per_page: 0`, which the API answers
+       * as every row it matched -- same shape as any page, serials from 1,
+       * totals intact.
+       */
       const body: Record<string, any> = {
-        // Never fewer than the screen's own page: a list that has not answered
-        // yet reads total 0, and asking for nought rows would print nothing
-        // rather than the row that is there.
-        per_page: Math.max(totalRecords, perPage),
+        per_page: 0,
         page: 1,
         search,
       };
 
       if (partyTypeId) body.party_type_id = partyTypeId;
+      if (employeeId) body.handle_by_employee_id = employeeId;
 
       const { data } = await httpService.post(API_CONTACT_DETAILS_LIST_URL, body);
       const rows = data?.data?.data?.data;
@@ -795,16 +829,40 @@ const CustomerSupplier = () => {
         return;
       }
 
-      // The sheet says which list it is: an empty box and "All Types" are
-      // choices too, and four hundred names with no heading look like every
-      // customer the company has.
+      /**
+       * The sheet says which list it is: an empty box and "All Types" are
+       * choices too, and four hundred names with no heading look like every
+       * customer the company has.
+       *
+       * ⚠️ A TYPE THAT IS SET IS NEVER PRINTED AS "All Types". The lookup used
+       * to fall back to it whenever the id did not match exactly -- a padded or
+       * handed-over value -- so a narrowed list could go out under a heading
+       * saying it was not narrowed. Trimmed, and an unknown id prints as itself
+       * rather than as a lie.
+       */
+      const typeValue = String(partyTypeId ?? '').trim();
       const typeName =
-        CUSTOMER_TYPE_FILTER.find((entry) => String(entry.id) === String(partyTypeId))?.name ||
-        'All Types';
+        CUSTOMER_TYPE_FILTER.find((entry) => String(entry.id) === typeValue)?.name ??
+        (typeValue || 'All Types');
+
+      // And whose customers, when that is what the list was narrowed to.
+      const employeeName = employeeId
+        ? employeeFilterData.find((entry) => String(entry.id) === String(employeeId))?.name ||
+          employeeId
+        : null;
+
+      // The count is the set the sheet actually holds, so a short sheet cannot
+      // be mistaken for a filter that matched little.
+      const count = `${rows.length} ${rows.length === 1 ? 'customer' : 'customers'}`;
 
       setPrintRows(rows);
       setPrintFilterLine(
-        [`Client Type: ${typeName}`, search.trim() ? `Search: ${search.trim()}` : null]
+        [
+          `Client Type: ${typeName}`,
+          employeeName ? `Employee: ${employeeName}` : null,
+          search.trim() ? `Search: ${search.trim()}` : null,
+          count,
+        ]
           .filter(Boolean)
           .join('  |  '),
       );
@@ -887,6 +945,7 @@ const CustomerSupplier = () => {
         <InputElement
           type="number"   // 🔥 FIX HERE
           placeholder="Opening"
+          allowNegative
           value={editedRows[row.id]?.openingbalance ?? row.openingbalance ?? ""}
           className="text-right w-20"
           onChange={(e) =>
@@ -987,6 +1046,7 @@ const CustomerSupplier = () => {
     {
       key: "name",
       header: "Name",
+      render: (row: any) => displayName(row, 'name', code),
     },
     {
       key: "national_id",
@@ -1001,6 +1061,8 @@ const CustomerSupplier = () => {
     {
       key: "manual_address",
       header: "Address",
+      render: (row: any) =>
+        displayName(row, 'manual_address', code, 'address_local'),
     },
     /**
      * Who looks after this customer, beside the address -- which is where a
@@ -1171,6 +1233,7 @@ const CustomerSupplier = () => {
 
           <SelectOption
             onChange={handleSelectChange}
+            value={perPage === 0 ? '' : String(perPage)}
             className="mr-1 md:mr-2"
           />
 
@@ -1234,7 +1297,7 @@ const CustomerSupplier = () => {
           <PrintButton
             onClick={handlePrintList}
             label="Print"
-            className="ml-2 whitespace-nowrap"
+            className="whitespace-nowrap"
             disabled={printingList}
           />
         </div>
@@ -1244,7 +1307,7 @@ const CustomerSupplier = () => {
           buttonLoading={false}
           label="Add Customer"
           className="whitespace-nowrap text-center mr-0"
-          icon={<FiPlus className="text-lg ml-2 mr-2" />}
+          icon={<FiPlus className="text-lg mr-2" />}
         />
       </div>
 
@@ -1286,7 +1349,7 @@ const CustomerSupplier = () => {
           ref={rowMenuPanelRef}
           style={rowMenuPos}
           role="menu"
-          className="z-50 flex w-max flex-nowrap items-center gap-2 overflow-x-auto rounded-sm border border-[rgb(var(--c-border))] bg-white px-2 py-1 shadow-lg dark:bg-[rgb(var(--c-boxdark))]"
+          className={`z-50 flex w-max flex-nowrap items-center gap-2 overflow-x-auto rounded-sm ${CARD} px-2 py-1 shadow-lg`}
         >
           {rowMenuRow.guarantors?.length > 0 && (
             <Button
@@ -1413,7 +1476,7 @@ const CustomerSupplier = () => {
         }
         cancelLabel="Cancel"
         confirmLabel="Confirm"
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingCustomerId === deleteConfirmRow?.id}
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
@@ -1449,7 +1512,7 @@ const CustomerSupplier = () => {
         }
         cancelLabel="Cancel"
         confirmLabel="Delete"
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingOpeningId === openingDeleteRow?.id}
         onCancel={() => setOpeningDeleteRow(null)}
         onConfirm={handleOpeningDeleteConfirmed}
@@ -1458,17 +1521,17 @@ const CustomerSupplier = () => {
       {historyCustomer && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[900px] max-h-[85vh]
+ w-[900px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1477,7 +1540,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setHistoryCustomer(null)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1486,10 +1549,9 @@ const CustomerSupplier = () => {
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2 w-44">When</th>
@@ -1564,19 +1626,19 @@ const CustomerSupplier = () => {
 
           {/* ===== Modal Box ===== */}
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[800px] max-h-[85vh]
+ w-[800px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
 
             {/* ===== Header ===== */}
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1585,7 +1647,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setShowGuarantorModal(false)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1597,10 +1659,9 @@ const CustomerSupplier = () => {
 
                 {/* ===== Table Head ===== */}
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2">Name</th>
@@ -1651,17 +1712,17 @@ const CustomerSupplier = () => {
       {showNomineeModal && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-50">
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[1100px] max-h-[85vh]
+ w-[1100px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1670,7 +1731,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setShowNomineeModal(false)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1679,10 +1740,9 @@ const CustomerSupplier = () => {
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full table-fixed text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2">Name</th>

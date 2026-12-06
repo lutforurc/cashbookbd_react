@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -24,6 +24,19 @@ import routes from "../../../services/appRoutes";
 import { FiSearch } from "react-icons/fi";
 import * as XLSX from "xlsx";
 import { Select } from '../../../utils/fields/FormControls';
+import { rl } from '../../../../i18n/reportLabel';
+import { toLocalMonth } from '../../../../i18n/mapper';
+import i18n from '../../../../i18n';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import httpService from '../../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
+import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
+import { toSalarySheetDocumentData } from './salarySheetDocumentData';
+import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { DepartmentSummary, groupByDepartment, hasDepartments } from './departmentGroups';
 
 const getSalaryHistory = (history?: string | Record<string, any>) => {
   if (!history) return {};
@@ -56,9 +69,19 @@ const SalarySheet = ({ user }: any) => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // Bangla digits on a Bangla screen, the same rule every report follows: the
+  // conversion happens over the rendered text, so nothing parsed back holds a
+  // Bangla digit. See useLocalDigits.
+  const { code: languageCode } = useLanguage();
+  const digitsRef = useRef<HTMLDivElement>(null);
+  useLocalDigits(digitsRef, languageCode !== 'en');
+
   const [perPage, setPerPage] = useState<number>(0);
+  // Print the monthly sheet department by department, with a summary page.
+  const [groupByDept, setGroupByDept] = useState(false);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [tableData, setTableData] = useState<any[]>([]);
+  const printGrouped = groupByDept && hasDepartments(Array.isArray(tableData) ? tableData : []);
   const [meta, setMeta] = useState<any[]>([]);
   const [dropdownData, setDropdownData] = useState<any[]>([]);
   const [branchId, setBranchId] = useState<string | number>(user?.branch_id ?? "");
@@ -121,16 +144,73 @@ const SalarySheet = ({ user }: any) => {
     dispatch(fetchSalarySheet({ branch_id: branchId, year_id: yearId })).unwrap();
   };
 
+  // The branch's own layout from Settings -> Paper Layout -> Salary Sheet, when
+  // one is saved; otherwise the sheet's own paper, exactly as before.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; docs: { section?: string; data: DocumentData }[] } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: "Salary Sheet Print",
+    onAfterPrint: () => setDesignDoc(null),
+  });
   useEffect(() => {
-    if (shouldPrint && printRef.current && tableData?.length > 0) {
+    if (!designDoc) return undefined;
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
+  useEffect(() => {
+    if (!(shouldPrint && printRef.current && tableData?.length > 0)) return;
+    setShouldPrint(false);
+
+    if (printSalarySheetType === "overtime") {
       handlePrintAction();
-      setShouldPrint(false);
+      return;
     }
+
+    (async () => {
+      let layout: any = null;
+      try {
+        const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/salary_sheet`, {
+          params: { branch_id: branchId || settings?.data?.branch?.id },
+        });
+        layout = response?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (!layout) {
+        handlePrintAction();
+        return;
+      }
+
+      const template = normalizeTemplate(layout, 'salary_sheet');
+      // The layout's own Print language wins; otherwise the screen's.
+      const local = template.language === 'local' || languageCode !== 'en';
+      const docOf = (rows: any[]) => ({
+        ...toSalarySheetDocumentData({
+          rows,
+          local,
+          branchName: selectedBranch?.name,
+          vrNo: salary?.salarySheet?.vr_no,
+          vrDate: salary?.salarySheet?.vr_date,
+        }),
+        branch: selectedBranch,
+      });
+      setDesignDoc({
+        template: { ...template, rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+        docs: printGrouped
+          ? groupByDepartment(tableData, local).map((g) => ({ section: g.name, data: docOf(g.rows) }))
+          : [{ data: docOf(tableData) }],
+      });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldPrint, tableData]);
 
   const branchColumn = {
     key: "branch_name",
-    header: "Branch Name",
+    header: rl("Branch Name"),
     render: (row: any) => row.main_trx?.branch?.name ?? "",
   };
 
@@ -236,47 +316,57 @@ const SalarySheet = ({ user }: any) => {
   const columns = [
     {
       key: "serial_no",
-      header: "Sl. No.",
+      header: rl("Sl. No."),
       headerClass: "text-center",
       cellClass: "text-center",
     },
     ...(!branchId ? [branchColumn] : []),
     {
       key: "payment_month",
-      header: "Payment Month",
+      header: rl("Payment Month"),
       render: (row: any) => (
         <span
           className="cursor-pointer font-semibold text-blue-600 hover:underline dark:text-blue-400"
           onClick={() => handlePrint(row)}
           title="Click to print salary sheet"
         >
-          {formatPaymentMonth(row.payment_month)}
+          {/* "October 2026" -> "অক্টোবর 2026" on a Bangla screen: the English
+              spelling is what formatPaymentMonth returns, so it is handed to
+              toLocalMonth, which reads a month by name. */}
+          {toLocalMonth(formatPaymentMonth(row.payment_month), i18n.language)}
         </span>
       ),
     },
     {
       key: "total_employee",
-      header: "Employees",
+      header: rl("Employees"),
       headerClass: "text-right",
       cellClass: "text-right",
     },
     {
       key: "gross_salary",
-      header: "Gross Salary",
+      header: rl("Gross Salary"),
       headerClass: "text-right",
       cellClass: "text-right font-medium text-slate-700 dark:text-slate-200",
       render: (row: any) => thousandSeparator(row.gross_salary),
     },
     {
+      key: "overtime_amount",
+      header: rl("OT Amount"),
+      headerClass: "text-right",
+      cellClass: "text-right text-slate-700 dark:text-slate-200",
+      render: (row: any) => (Number(row.overtime_amount) ? thousandSeparator(row.overtime_amount) : "-"),
+    },
+    {
       key: "net_salary",
-      header: "Net Salary",
+      header: rl("Net Salary"),
       headerClass: "text-right",
       cellClass: "text-right font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]",
       render: (row: any) => thousandSeparator(row.net_salary),
     },
     {
       key: "total_deduction",
-      header: "Loan Ded.",
+      header: rl("Loan Ded."),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -290,7 +380,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "payment_amount",
-      header: "Payment Amount",
+      header: rl("Payment Amount"),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -304,7 +394,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "due",
-      header: "Due",
+      header: rl("Due"),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -318,7 +408,7 @@ const SalarySheet = ({ user }: any) => {
     },
     {
       key: "action",
-      header: "Action",
+      header: rl("Action"),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -327,7 +417,7 @@ const SalarySheet = ({ user }: any) => {
         return (
           <>
             {dueAmount === 0 ? (
-              <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Paid</span>
+              <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{rl("Paid")}</span>
             ) : (
               <Select
                 defaultValue=""
@@ -338,10 +428,10 @@ const SalarySheet = ({ user }: any) => {
                 }}
                 className={`${FIELD_SELECT} min-w-28 px-2 py-1 text-sm`}
               >
-                <option value="">Select</option>
-                <option value="update">Update</option>
-                <option value="excel">Excel</option>
-                <option value="payment">Payment</option>
+                <option value="">{rl("Select")}</option>
+                <option value="update">{rl("Update")}</option>
+                <option value="excel">{rl("Excel")}</option>
+                <option value="payment">{rl("Payment")}</option>
               </Select>
             )}
           </>
@@ -412,8 +502,8 @@ const SalarySheet = ({ user }: any) => {
   };
 
   return (
-    <div>
-      <HelmetTitle title={"Salary Sheet"} />
+    <div ref={digitsRef}>
+      <HelmetTitle title={rl("Salary Sheet")} />
 
       <div className="flex overflow-x-auto justify-between mb-2">
         <div className="flex">
@@ -453,6 +543,10 @@ const SalarySheet = ({ user }: any) => {
         </div>
 
         <div className="flex">
+          <label className="mr-2 flex items-center gap-1 whitespace-nowrap text-sm">
+            <input type="checkbox" checked={groupByDept} onChange={(e) => setGroupByDept(e.target.checked)} />
+            {rl('Group by Department')}
+          </label>
           <div className="mr-2">
             <PrintRowsInput
  id="perPage"
@@ -483,6 +577,18 @@ const SalarySheet = ({ user }: any) => {
 
         {/* === Hidden Print Component === */}
         <div className="hidden">
+          {designDoc ? (
+            <div ref={designDocRef}>
+              {designDoc.docs.map((doc, index) => (
+                <React.Fragment key={index}>
+                  {doc.section ? <h3 className="text-center font-bold">{rl('Department')}: {doc.section}</h3> : null}
+                  <DocumentPrint template={designDoc.template} data={doc.data} />
+                  <div style={{ pageBreakAfter: "always" }} />
+                </React.Fragment>
+              ))}
+              {printGrouped ? <DepartmentSummary groups={groupByDepartment(tableData, languageCode !== 'en')} fontSize={fontSize} /> : null}
+            </div>
+          ) : null}
           {printSalarySheetType === "overtime" ? (
             <OvertimeSalarySheetPrint
               ref={printRef}
@@ -495,6 +601,27 @@ const SalarySheet = ({ user }: any) => {
               vr_no={salary?.salarySheet?.vr_no}
               vr_date={salary?.salarySheet?.vr_date}
             />
+          ) : printGrouped ? (
+            <div ref={printRef}>
+              {groupByDepartment(tableData, languageCode !== 'en').map((group) => (
+                <React.Fragment key={group.key || 'none'}>
+                  <SalarySheetPrint
+                    rows={group.rows}
+                    meta={meta}
+                    rowsPerPage={perPage}
+                    fontSize={fontSize}
+                    branchName={selectedBranch?.name}
+                    printBranch={selectedBranch}
+                    vr_no={salary?.salarySheet?.vr_no}
+                    vr_date={salary?.salarySheet?.vr_date}
+                    section={group.name}
+                    totalLabel="Department Total"
+                  />
+                  <div style={{ pageBreakAfter: "always" }} />
+                </React.Fragment>
+              ))}
+              <DepartmentSummary groups={groupByDepartment(tableData, languageCode !== 'en')} fontSize={fontSize} />
+            </div>
           ) : (
             <SalarySheetPrint
               ref={printRef}

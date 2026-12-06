@@ -182,7 +182,8 @@ const CompanySchemeReceivable = () => {
   const branchOptions = useMemo(
     () => [
       { id: '0', name: 'All Branch' },
-      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string }>).map((b) => ({
+      ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
+        ...b,
         id: String(b.id),
         name: b.name,
       })),
@@ -668,7 +669,7 @@ const CompanySchemeReceivable = () => {
             className={
               useFilterMenuEnabled
                 ? 'ml-auto grid grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2'
-                : 'grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto'
+                : 'grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto'
             }
           >
             {buttons}
@@ -680,7 +681,7 @@ const CompanySchemeReceivable = () => {
         <div className="mb-3 overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-stroke text-left dark:border-strokedark">
+              <tr className="border-b border-[rgb(var(--c-border))] text-left">
                 <th className="py-1 pr-2">Company</th>
                 <th className="py-1 pr-2 text-right">IMEIs</th>
                 <th className="py-1 pr-2 text-right">Open</th>
@@ -693,7 +694,7 @@ const CompanySchemeReceivable = () => {
               {summary.map((s) => (
                 <tr
                   key={s.party_coa4_id}
-                  className="cursor-pointer border-b border-stroke hover:bg-gray-50 dark:border-strokedark dark:hover:bg-meta-4"
+                  className="cursor-pointer border-b border-[rgb(var(--c-border))] hover:bg-gray-50 dark:hover:bg-meta-4"
                   title="Open this company"
                   onClick={() => {
                     setPartyId(s.party_coa4_id);
@@ -819,7 +820,7 @@ const CompanySchemeReceivable = () => {
                 buttonLoading={receiving}
                 label={`Receive ${pickedCount ? thousandSeparator(pickedTotal) : ''}`}
                 className="whitespace-nowrap"
-                icon={<FiDownload className="text-lg ml-2 mr-2" />}
+                icon={<FiDownload className="text-lg mr-2" />}
               />
               {lastReceipt ? (
                 <ButtonLoading
@@ -827,7 +828,7 @@ const CompanySchemeReceivable = () => {
                   buttonLoading={false}
                   label={`Print ${lastReceipt.vr_no}`}
                   className="whitespace-nowrap"
-                  icon={<FiPrinter className="text-lg ml-2 mr-2" />}
+                  icon={<FiPrinter className="text-lg mr-2" />}
                 />
               ) : null}
             </div>

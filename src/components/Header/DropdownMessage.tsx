@@ -59,7 +59,7 @@ const DropdownMessage = () => {
         {/* <!-- Dropdown Start --> */}
         {/* {dropdownOpen && (
           <div
-            className={`absolute -right-16 mt-2.5 flex h-90 w-75 flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-80`}
+            className={`zone-reset absolute -right-16 mt-2.5 flex h-90 w-75 flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default sm:right-0 sm:w-80`}
           >
             <div className="px-4.5 py-3">
               <h5 className="text-sm font-medium text-bodydark2">Messages</h5>
@@ -76,7 +76,7 @@ const DropdownMessage = () => {
                   </div>
 
                   <div>
-                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       Mariya Desoja
                     </h6>
                     <p className="text-sm">I like your confidence 💪</p>
@@ -94,7 +94,7 @@ const DropdownMessage = () => {
                   </div>
 
                   <div>
-                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       Robert Jhon
                     </h6>
                     <p className="text-sm">Can you share your offer?</p>
@@ -112,7 +112,7 @@ const DropdownMessage = () => {
                   </div>
 
                   <div>
-                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       Henry Dholi
                     </h6>
                     <p className="text-sm">I cam across your profile and...</p>
@@ -130,7 +130,7 @@ const DropdownMessage = () => {
                   </div>
 
                   <div>
-                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       Cody Fisher
                     </h6>
                     <p className="text-sm">I’m waiting for you response!</p>
@@ -148,7 +148,7 @@ const DropdownMessage = () => {
                   </div>
 
                   <div>
-                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                    <h6 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       Mariya Desoja
                     </h6>
                     <p className="text-sm">I like your confidence 💪</p>

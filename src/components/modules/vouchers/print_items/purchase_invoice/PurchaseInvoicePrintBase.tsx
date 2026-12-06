@@ -1,5 +1,6 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../../../utils/utils-functions/thousandSeparator';
 import { formatTransportationNumber } from '../../../../utils/utils-functions/formatRoleName';
@@ -148,7 +149,7 @@ const getPurchaseMeta = (data: any) => {
     purchaseInWord:
       data?.inword ||
       purchaseMaster?.inword ||
-      `${numberToWords(netAmount)} Only`.trim(),
+      numberToWords(netAmount),
   };
 };
 
@@ -224,9 +225,13 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
 
                 <div className="text-right space-y-1">
                   <div><span className="font-semibold">Voucher No:</span> {data?.vr_no}</div>
+                  {/* The supplier's own bill number, where the purchase was entered against one. */}
+                  {meta.purchaseMaster?.invoice_number && (
+                    <div><span className="font-semibold">Bill No:</span> {meta.purchaseMaster.invoice_number}</div>
+                  )}
                   <div>
                     <span className="font-semibold">Date:</span>{' '}
-                    {dayjs(meta.purchaseMaster?.invoice_date || meta.purchaseMaster?.transact_date || data?.vr_date).format('DD/MM/YYYY')}
+                    {dayjs(meta.purchaseMaster?.invoice_date || meta.purchaseMaster?.transact_date || data?.vr_date).format(appDayjsFormat())}
                   </div>
                 </div>
               </div>

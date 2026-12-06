@@ -6,6 +6,7 @@ import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
+import ToggleSwitch from '../../../utils/fields/ToggleSwitch';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import Table from '../../../utils/others/Table';
@@ -17,7 +18,7 @@ import httpService from '../../../services/httpService';
 import { API_HOTEL_PARTY_URL } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import { formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
-import { money } from '../setupHelpers';
+import { money, localDate } from '../setupHelpers';
 import { checkoutRead, checkoutSave, clearCheckout } from './bookingSlice';
 
 /**
@@ -88,12 +89,18 @@ const CheckOutScreen = () => {
   const { id } = useParams();
 
   const plan = useSelector((state: any) => state.hotelBooking.checkout);
-  const loading = useSelector((state: any) => state.hotelBooking.loading);
+  const loading = useSelector((state: any) => state.hotelBooking.checkoutLoading);
   const saving = useSelector((state: any) => state.hotelBooking.saving);
+  // The server's own sentence when it refuses a departure -- see the !plan
+  // branch below.
+  const refusal = useSelector((state: any) => state.hotelBooking.error);
 
   const [departure, setDeparture] = useState<string>(today());
   const [party, setParty] = useState<any>(null);
   const [reason, setReason] = useState('');
+  // Bill-wise due: leave the balance on the booking instead of naming a party.
+  // On by default: where the branch allows it, bill-wise due is the normal way out.
+  const [leaveOwing, setLeaveOwing] = useState(true);
   const [asking, setAsking] = useState(false);
 
   /**
@@ -145,7 +152,12 @@ const CheckOutScreen = () => {
   // Already on the booking, so a corporate stay taken on the telephone does not
   // have to be looked up again at the desk.
   const alreadyBilledTo = booking?.billed_to_party_id;
-  const needsParty = closing && balance > 0 && !party && !alreadyBilledTo;
+  // The server's answer: bill-wise branch, the permission, a balance that is there.
+  const canLeaveOwing = !!plan?.can_checkout_due;
+  const leavingOwing = canLeaveOwing && leaveOwing && !party;
+  const needsParty = closing && balance > 0 && !party && !alreadyBilledTo && !leavingOwing;
+  // Who let them go, and why, is the whole record of a balance left on a booking.
+  const needsReason = leavingOwing && !alreadyBilledTo && !reason.trim();
 
   /**
    * Tick a room on or off.
@@ -230,6 +242,7 @@ const CheckOutScreen = () => {
         setPicked(null);
         setParty(null);
         setReason('');
+        setLeaveOwing(true);
 
         return;
       }
@@ -253,18 +266,29 @@ const CheckOutScreen = () => {
         <button
           type="button"
           onClick={() => navigate(routes.hotel_bookings)}
-          className="mb-3 flex items-center gap-1.5 text-sm font-medium text-primary hover:underline dark:text-secondary"
+          className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
         >
-          <FiArrowLeft size={15} /> Back to bookings
+          <FiArrowLeft size={18} /> Back to bookings
         </button>
 
         {/* The server refuses a departure it cannot make sense of -- a day
             after the booking ends, or one nobody slept -- and says why. The
-            date box stays so the desk can answer it rather than go back. */}
-        <p className="rounded border border-stroke p-6 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+            date box stays so the desk can answer it rather than go back.
+
+            ⚠️ ITS SENTENCE IS SHOWN, not replaced. "Try another date" under a
+            refusal like "these guests do not arrive until the 27th" sends the
+            clerk round a date box that can never answer it. The fixed wording
+            stays below as the way forward. */}
+        {refusal ? (
+          <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
+            {refusal}
+          </p>
+        ) : null}
+
+        <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           {picked
-            ? `The rooms you picked cannot be checked out on ${departure}. Try another date, or go back to every room.`
-            : `This stay cannot be checked out on ${departure}. Try another date, or open the booking to extend it.`}
+            ? `The rooms you picked cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or go back to every room.`
+            : `This stay cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or open the booking to extend it.`}
         </p>
 
         {/* ⚠️ THE WAY OUT OF A CORNER. A refused date wipes the plan, and the
@@ -288,7 +312,7 @@ const CheckOutScreen = () => {
             id="departure_retry"
             name="departure_date"
             label="Leaving on"
-            selectedDate={departure ? new Date(departure) : null}
+            selectedDate={localDate(departure)}
             setSelectedDate={(d: Date | null) => setDeparture(asText(d) || today())}
             setCurrentDate={(d: Date | null) => setDeparture(asText(d) || today())}
             className="w-full"
@@ -305,9 +329,9 @@ const CheckOutScreen = () => {
       <button
         type="button"
         onClick={() => navigate(routes.hotel_bookings)}
-        className="mb-3 flex items-center gap-1.5 text-sm font-medium text-primary hover:underline dark:text-secondary"
+        className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={15} /> Back to bookings
+        <FiArrowLeft size={18} /> Back to bookings
       </button>
 
       {/* ⚠️ The amber "not in the accounts" banner came down on 2026-08-26,
@@ -323,7 +347,7 @@ const CheckOutScreen = () => {
         </p>
       ) : null}
 
-      <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
             <div className="text-lg font-semibold text-black dark:text-white">
@@ -331,7 +355,9 @@ const CheckOutScreen = () => {
             </div>
             <div className="text-sm text-gray-500 dark:text-gray-400">
               {booking?.booker_name} · booked {formatDayMonthYear(booking?.check_in_date)} →{' '}
-              {plan.booked_out_on}
+              {/* The same DD/MM/YYYY as the arrival beside it -- the plan
+                  sends the server's YYYY-MM-DD. */}
+              {formatDayMonthYear(plan.booked_out_on)}
             </div>
           </div>
 
@@ -371,10 +397,23 @@ const CheckOutScreen = () => {
         {/* ⚠️ The figure above is not the folio's. Said here rather than left
             for somebody to discover by comparing two screens. */}
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-          This counts the {plan.nights_to_bill}{' '}
-          {plan.nights_to_bill === 1 ? 'night' : 'nights'}{' '}
-          {closing ? '' : `in the ${plan.rooms_leaving === 1 ? 'room' : 'rooms'} leaving `}
-          still to be billed. The folio will not show them until check-out puts them on it.
+          {plan.same_day ? (
+            <>
+              They arrived and are leaving on the same day, so no night was slept — but the{' '}
+              <strong className="text-black dark:text-white">
+                night of {formatDayMonthYear(plan.last_night_billed)}
+              </strong>{' '}
+              was taken and is charged. Everything after it goes back on the market.
+            </>
+          ) : (
+            <>
+              This counts the {plan.nights_to_bill}{' '}
+              {plan.nights_to_bill === 1 ? 'night' : 'nights'}{' '}
+              {closing ? '' : `in the ${plan.rooms_leaving === 1 ? 'room' : 'rooms'} leaving `}
+              still to be billed. The folio will not show them until check-out puts them on
+              it.
+            </>
+          )}
           {closing ? null : (
             <>
               {' '}
@@ -390,7 +429,7 @@ const CheckOutScreen = () => {
           desk decides WHO is leaving before it decides anything else. Shown
           only where there is a choice to make — one room needs no picker. */}
       {rooms.length > 1 ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Which rooms are leaving?
           </div>
@@ -409,10 +448,10 @@ const CheckOutScreen = () => {
                   key={roomId}
                   className={`flex items-start gap-2 rounded border p-2 text-sm ${
                     gone
-                      ? 'cursor-not-allowed border-stroke opacity-60 dark:border-strokedark'
+                      ? 'cursor-not-allowed border-[rgb(var(--c-border))] opacity-60'
                       : room.chosen
                         ? 'cursor-pointer border-primary bg-primary/5 dark:border-secondary'
-                        : 'cursor-pointer border-stroke dark:border-strokedark'
+                        : 'cursor-pointer border-[rgb(var(--c-border))]'
                   }`}
                 >
                   <input
@@ -475,7 +514,7 @@ const CheckOutScreen = () => {
           id="departure_date"
           name="departure_date"
           label="Leaving on"
-          selectedDate={departure ? new Date(departure) : null}
+          selectedDate={localDate(departure)}
           setSelectedDate={(d: Date | null) => setDeparture(asText(d) || today())}
           setCurrentDate={(d: Date | null) => setDeparture(asText(d) || today())}
           className="w-full"
@@ -484,19 +523,37 @@ const CheckOutScreen = () => {
         <div className="md:col-span-2 flex items-end">
           {/* The check-out day is not a night (spec: 15th to 18th is three
               nights). Worth saying beside the date, because the desk reads the
-              box as "last night here" at least once. */}
+              box as "last night here" at least once.
+
+              ⚠️ EXCEPT ON A SAME-DAY DEPARTURE, where it is the opposite and
+              the screen has to say so: they go the day they came, no night was
+              slept, and the one night they took the room for is on the bill. */}
           <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
-            The day they leave is not charged as a night.
-            {plan.leaving_early ? (
+            {plan.same_day ? (
               <>
-                {' '}
-                <strong className="text-danger dark:text-red-400">
-                  {plan.nights_released} bed-{plan.nights_released === 1 ? 'night' : 'nights'}
+                They are leaving on the day they arrived. The{' '}
+                <strong className="text-black dark:text-white">
+                  night of {formatDayMonthYear(plan.last_night_billed)}
                 </strong>{' '}
-                will go back on the market — this is an early departure.
+                is still charged — the room was taken for it and could not be sold to
+                anybody else. Cancel the booking instead if the room was never really used.
               </>
             ) : (
-              ' They are leaving on the day the booking ends, so nothing goes back.'
+              <>
+                The day they leave is not charged as a night.
+                {plan.leaving_early ? (
+                  <>
+                    {' '}
+                    <strong className="text-danger dark:text-red-400">
+                      {plan.nights_released} bed-
+                      {plan.nights_released === 1 ? 'night' : 'nights'}
+                    </strong>{' '}
+                    will go back on the market — this is an early departure.
+                  </>
+                ) : (
+                  ' They are leaving on the day the booking ends, so nothing goes back.'
+                )}
+              </>
             )}
           </p>
         </div>
@@ -507,7 +564,7 @@ const CheckOutScreen = () => {
           fill it in and put a paid stay on an account; one on a partial
           check-out invites them to bill a company for a stay still running. */}
       {closing && balance > 0 ? (
-        <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Who owes the {money(balance)}?
           </div>
@@ -531,9 +588,29 @@ const CheckOutScreen = () => {
             />
           </div>
 
+          {canLeaveOwing && !alreadyBilledTo ? (
+            <div className="mt-3">
+              <ToggleSwitch
+                id="leave_owing"
+                name="leave_owing"
+                checked={leaveOwing && !party}
+                disabled={!!party}
+                onChange={(e) => setLeaveOwing(e.target.checked)}
+                labelClassName="text-sm font-medium text-black dark:text-white"
+                label={`${money(balance)} owing on this booking`}
+              />
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                The guest leaves without paying. The balance stays on the booking and can be
+                collected, billed to a party or written off from its folio. A reason is needed.
+              </p>
+            </div>
+          ) : null}
+
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Settle it on the folio instead if the guest is paying now. A balance cannot be
-            left against nobody — there would be no account to chase it on.
+            Settle it on the folio instead if the guest is paying now.{' '}
+            {canLeaveOwing
+              ? 'Or leave it owing on the booking, with a reason.'
+              : 'A balance cannot be left against nobody — there would be no account to chase it on.'}
           </p>
         </div>
       ) : null}
@@ -572,7 +649,7 @@ const CheckOutScreen = () => {
         <InputElement
           id="checkout_reason"
           name="reason"
-          label="Note (optional)"
+          label={leavingOwing ? 'Reason for leaving it owing' : 'Note (optional)'}
           placeholder="Left a day early — family emergency"
           value={reason}
           onChange={(e: any) => setReason(e.target.value)}
@@ -602,8 +679,9 @@ const CheckOutScreen = () => {
           // cannot fix from this screen: the chart has no heads to post to.
           disabled={
             needsParty
+            || needsReason
             || (closing && balance < 0)
-            || !plan.rooms_leaving
+            || (!closing && !plan.rooms_leaving)
             || !!plan.chart_missing?.length
           }
         />
@@ -611,7 +689,11 @@ const CheckOutScreen = () => {
           <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
             Name the party carrying the balance first.
           </span>
-        ) : !plan.rooms_leaving ? (
+        ) : needsReason ? (
+          <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
+            Say why the guest is leaving with a balance.
+          </span>
+        ) : !closing && !plan.rooms_leaving ? (
           // The button is dead and the reason is not on the screen otherwise:
           // every room ticked has already been let go.
           <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
@@ -671,6 +753,16 @@ const CheckOutScreen = () => {
               </span>
             ) : null}
 
+            {/* The same-day charge, said before the button rather than argued
+                about at the counter. */}
+            {plan.same_day ? (
+              <span className="mt-2 block">
+                They arrived and leave on the same day, so no night was slept — the night of{' '}
+                {formatDayMonthYear(plan.last_night_billed)} is charged anyway, because the
+                room was taken for it.
+              </span>
+            ) : null}
+
             {plan.billed_ahead ? (
               <span className="mt-2 block text-danger dark:text-red-400">
                 {plan.billed_ahead} of those {plan.billed_ahead === 1 ? 'night is' : 'nights are'}{' '}
@@ -695,6 +787,11 @@ const CheckOutScreen = () => {
                 The stay goes on in {plan.rooms_staying}{' '}
                 {plan.rooms_staying === 1 ? 'room' : 'rooms'}, so nothing is settled
                 today. {money(balance)} stands on the bill.
+              </span>
+            ) : balance > 0 && leavingOwing && !alreadyBilledTo ? (
+              <span className="mt-2 block">
+                {money(balance)} will stay <strong className="text-black dark:text-white">owing on this booking</strong>,
+                to be collected, billed to a party or written off later.
               </span>
             ) : balance > 0 ? (
               <span className="mt-2 block">

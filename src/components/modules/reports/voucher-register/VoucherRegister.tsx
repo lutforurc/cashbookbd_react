@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -11,6 +12,7 @@ import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import Table from '../../../utils/others/Table';
+import VoucherAudit, { createdByOf, createdAtOf } from '../../../utils/others/VoucherAudit';
 import httpService from '../../../services/httpService';
 import {
   API_REPORT_VOUCHER_REGISTER_URL,
@@ -211,7 +213,7 @@ const VoucherRegister = ({ user }: any) => {
     {
       key: 'sl',
       header: 'Sl No.',
-      cellClass: 'w-20 whitespace-nowrap',
+      cellClass: 'w-10 whitespace-nowrap',
       render: (row: any) => row.sl,
     },
     {
@@ -245,19 +247,24 @@ const VoucherRegister = ({ user }: any) => {
       key: 'vr_date',
       header: 'Date',
       cellClass: 'w-28 whitespace-nowrap',
-      render: (row: any) => dayjs(row.vr_date).format('DD/MM/YYYY'),
+      render: (row: any) => dayjs(row.vr_date).format(appDayjsFormat()),
     },
     {
       key: 'vr_no',
       header: 'Voucher#',
       cellClass: 'w-32 whitespace-nowrap',
       render: (row: any) => (
-        <span
-          className="cursor-pointer hover:underline"
-          onClick={() => handleVoucherPrint({ ...row, mtm_id: row.mtm_id })}
-        >
-          {row.vr_no}
-        </span>
+        <div>
+          <span
+            className="cursor-pointer hover:underline"
+            onClick={() => handleVoucherPrint({ ...row, mtm_id: row.mtm_id })}
+          >
+            {row.vr_no}
+          </span>
+          {/* Who wrote the voucher, straight under its number. Renders nothing
+              on a server that has not sent the author yet. */}
+          <VoucherAudit createdBy={createdByOf(row)} createdAt={createdAtOf(row)} />
+        </div>
       ),
     },
     { key: 'particulars', header: 'Particulars' },
@@ -373,7 +380,7 @@ const VoucherRegister = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="flex items-end gap-2 xl:ml-auto">
+        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}
