@@ -358,3 +358,13 @@ export const QUOTATION_REPORT_TABS: RouteTab[] = [
   { label: 'Conversion Summary', path: routes.quotation_report_conversion, permission: 'quotation.report' },
   { label: 'Expiring Soon', path: routes.quotation_report_expiring, permission: 'quotation.report' },
 ];
+
+// ---- LPG Business: the six reports as tabs; the sidebar also lists each one.
+export const LPG_REPORT_TABS: RouteTab[] = [
+  { label: 'Cylinder Stock', path: routes.lpg_report_stock, permission: 'lpg.report' },
+  { label: 'Other-Brand Empties', path: routes.lpg_report_other_brand_empties, permission: 'lpg.report' },
+  { label: 'Customer Owed', path: routes.lpg_report_customer_owed, permission: 'lpg.report' },
+  { label: 'Company Owed', path: routes.lpg_report_company_owed, permission: 'lpg.report' },
+  { label: 'Daily LPG Sales', path: routes.lpg_report_daily_sales, permission: 'lpg.report' },
+  { label: 'Cylinder Ledger', path: routes.lpg_report_cylinder_ledger, permission: 'lpg.report' },
+];

@@ -1,0 +1,297 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useReactToPrint } from 'react-to-print';
+import { FiCheckSquare } from 'react-icons/fi';
+
+import {
+  ButtonLoading,
+  PrintButton,
+} from '../../../pages/UiElements/CustomButtons';
+import Loader from '../../../common/Loader';
+import Table from '../../utils/others/Table';
+import PadPrinting from '../../utils/utils-functions/PadPrinting';
+import PrintFooter from '../../utils/utils-functions/PrintFooter';
+import PrintStyles from '../../utils/utils-functions/PrintStyles';
+import httpService from '../../services/httpService';
+import { API_LPG_CYLINDERS_URL } from '../../services/apiRoutes';
+import {
+  money,
+  reportError,
+  rowsOf,
+  unwrap,
+} from '../quotation/reports/quotationReportShared';
+
+export {
+  asText,
+  money,
+  reportError,
+  rowsOf,
+  showDate,
+  unwrap,
+} from '../quotation/reports/quotationReportShared';
+
+export const SECTION =
+  'rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3';
+
+/** A count: whole numbers stay whole, no thousand commas needed on cylinders. */
+export const qty = (n: any) => {
+  const v = Number(n) || 0;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+};
+
+/** "Brand 12 Kg" for a cylinder row, whatever names the API used. */
+export const cylinderName = (row: any) =>
+  row?.cylinder_name ||
+  [row?.brand_name ?? row?.brand, row?.size_name ?? row?.size]
+    .filter(Boolean)
+    .join(' ') ||
+  '';
+
+/** The branch's cylinders (GET lpg/cylinders), for dropdowns and the setup tables. */
+export const useLpgCylinderList = (reloadKey = 0) => {
+  const { t } = useTranslation();
+  const [list, setList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    setLoading(true);
+    httpService
+      .get(API_LPG_CYLINDERS_URL)
+      .then((response: any) => live && setList(rowsOf(unwrap(response))))
+      .catch((error: any) => live && reportError(error, t('lpg:loadFailed')))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [reloadKey, t]);
+
+  return { list, loading };
+};
+
+/** One report column. `num` right-aligns, formats as a count (or money) and totals it in the footer. */
+export type LpgColumn = {
+  key: string;
+  header: string;
+  num?: 'qty' | 'money';
+  render?: (row: any, index: number) => ReactNode;
+};
+
+type ReportProps = {
+  title: string;
+  url: string;
+  /** Query sent with the GET; a new object triggers nothing, Apply does. */
+  params?: Record<string, any>;
+  /** Filters drawn left of Apply / Print. */
+  filters?: ReactNode;
+  /** A line under the printed title (dates, party). */
+  subtitle?: string;
+  columns: LpgColumn[];
+  /** Load once on open, without waiting for Apply. */
+  autoLoad?: boolean;
+  landscape?: boolean;
+  /** Rows out of the answer, when they are not simply its list. */
+  rowsFrom?: (payload: any) => any[];
+};
+
+const cellOf = (c: LpgColumn, r: any, i: number) =>
+  c.render
+    ? c.render(r, i)
+    : c.num === 'money'
+      ? money(r[c.key])
+      : c.num
+        ? qty(r[c.key])
+        : (r[c.key] ?? '');
+
+/**
+ * Every LPG report is the same page (the caller draws HelmetTitle, so the
+ * title row's help button finds the screen): filters, Apply, Print, one table, and the
+ * same table again on the printed paper. Only the columns and the URL differ.
+ */
+export function LpgReport({
+  title,
+  url,
+  params = {},
+  filters,
+  subtitle,
+  columns,
+  autoLoad,
+  landscape,
+  rowsFrom,
+}: ReportProps) {
+  const { t } = useTranslation();
+  const [rows, setRows] = useState<any[] | null>(null);
+  const [loading, setLoading] = useState(false);
+  const printRef = useRef<HTMLDivElement>(null);
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const response = await httpService.get(url, {
+        params: paramsRef.current,
+      });
+      const payload = unwrap(response);
+      setRows(rowsFrom ? rowsFrom(payload) : rowsOf(payload));
+    } catch (error: any) {
+      reportError(error, t('lpg:loadFailed'));
+      setRows(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (autoLoad) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: title,
+  });
+  const list = Array.isArray(rows) ? rows : [];
+  const sum = (key: string) =>
+    list.reduce((s, r) => s + (Number(r[key]) || 0), 0);
+  const firstNum = columns.findIndex((c) => c.num);
+  const totals =
+    list.length && firstNum > 0
+      ? columns
+          .slice(firstNum)
+          .map((c) =>
+            c.num === 'money'
+              ? money(sum(c.key))
+              : c.num
+                ? qty(sum(c.key))
+                : '',
+          )
+      : null;
+
+  const tableColumns = [
+    {
+      key: '__sl',
+      header: t('lpg:col.sl'),
+      width: 56,
+      render: (_r: any, i: number) => i + 1,
+    },
+    ...columns.map((c) => ({
+      key: c.key,
+      header: c.header,
+      headerClass: c.num ? 'text-right' : undefined,
+      cellClass: c.num ? 'text-right' : undefined,
+      render: (r: any, i: number) => cellOf(c, r, i),
+    })),
+  ];
+
+  const footerRows = totals
+    ? [
+        [
+          {
+            label: t('lpg:total'),
+            colSpan: firstNum + 1,
+            className: 'text-right font-semibold',
+          },
+          ...totals.map((label) => ({
+            label,
+            className: 'text-right font-semibold',
+          })),
+        ],
+      ]
+    : [];
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-end gap-3">
+        {filters}
+        <div className="flex flex-wrap items-end gap-2">
+          <ButtonLoading
+            onClick={load}
+            buttonLoading={loading}
+            label={t('lpg:apply')}
+            icon={<FiCheckSquare />}
+            className="px-6"
+          />
+          <PrintButton
+            onClick={handlePrint}
+            label={t('lpg:print')}
+            className="px-6"
+            disabled={!list.length}
+          />
+        </div>
+      </div>
+
+      {loading ? <Loader /> : null}
+
+      <Table
+        columns={tableColumns}
+        data={list}
+        footerRows={footerRows}
+        getRowKey={(r: any, i: number) => r.id ?? i}
+        noDataMessage={rows ? t('lpg:noData') : t('lpg:pressApply')}
+      />
+
+      <div className="hidden">
+        <div ref={printRef} className="p-8 text-sm text-gray-900 print-root">
+          <PrintStyles orientation={landscape ? 'landscape' : 'portrait'} />
+          <div className="print-page">
+            <PadPrinting />
+            <h1 className="text-center text-2xl font-bold">{title}</h1>
+            {subtitle ? (
+              <div className="mb-2 text-center text-xs">{subtitle}</div>
+            ) : null}
+            <table className="w-full border-collapse" style={{ fontSize: 10 }}>
+              <thead className="bg-gray-100">
+                <tr>
+                  {tableColumns.map((c) => (
+                    <th
+                      key={c.key}
+                      className={`border border-gray-900 px-1.5 py-1 ${c.headerClass ?? 'text-left'}`}
+                    >
+                      {c.header}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((r, i) => (
+                  <tr key={r.id ?? i} className="avoid-break">
+                    {tableColumns.map((c) => (
+                      <td
+                        key={c.key}
+                        className={`border border-gray-900 px-1.5 py-1 ${c.cellClass ?? ''}`}
+                      >
+                        {c.render(r, i)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+              {totals ? (
+                <tfoot>
+                  <tr className="font-semibold">
+                    <td
+                      colSpan={firstNum + 1}
+                      className="border border-gray-900 px-1.5 py-1 text-right"
+                    >
+                      {t('lpg:total')}
+                    </td>
+                    {totals.map((label, i) => (
+                      <td
+                        key={i}
+                        className="border border-gray-900 px-1.5 py-1 text-right"
+                      >
+                        {label}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              ) : null}
+            </table>
+            <PrintFooter fixed fontSize={10} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

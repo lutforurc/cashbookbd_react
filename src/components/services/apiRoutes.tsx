@@ -916,6 +916,31 @@ export const API_QUOTATION_SETTINGS_URL = `${API_BASE_URL}/quotation/settings`;
 export const API_QUOTATION_REPORT_REGISTER_URL = `${API_BASE_URL}/quotation/reports/register`;
 export const API_QUOTATION_REPORT_CONVERSION_URL = `${API_BASE_URL}/quotation/reports/conversion`;
 export const API_QUOTATION_REPORT_EXPIRING_URL = `${API_BASE_URL}/quotation/reports/expiring`;
+// LPG Business module (own main menu). {id} goes at the end where the URL ends in '/'.
+export const API_LPG_CYLINDERS_URL = `${API_BASE_URL}/lpg/cylinders`; // GET list, POST create; POST .../{id} update
+export const API_LPG_CYLINDER_STATUS_URL = (id: number | string) => `${API_BASE_URL}/lpg/cylinders/${id}/status`;
+export const API_LPG_BRANDS_URL = `${API_BASE_URL}/lpg/brands`;
+export const API_LPG_SIZES_URL = `${API_BASE_URL}/lpg/sizes`;
+export const API_LPG_EXCHANGE_RULES_URL = `${API_BASE_URL}/lpg/exchange-rules`;
+export const API_LPG_OPENING_STOCK_URL = `${API_BASE_URL}/lpg/opening-stock`;
+export const API_LPG_OWED_OPENING_URL = `${API_BASE_URL}/lpg/owed-opening`;
+export const API_LPG_VOUCHERS_URL = `${API_BASE_URL}/lpg/vouchers`; // GET list; GET .../{id}
+export const API_LPG_VOUCHER_DELETE_URL = (id: number | string) => `${API_BASE_URL}/lpg/vouchers/${id}/delete`;
+export const API_LPG_PURCHASE_URL = `${API_BASE_URL}/lpg/purchase`; // POST; .../{id} update
+export const API_LPG_SALE_URL = `${API_BASE_URL}/lpg/sale`;
+export const API_LPG_EMPTY_RECEIVED_URL = `${API_BASE_URL}/lpg/empty-received`;
+export const API_LPG_EMPTY_RETURNED_URL = `${API_BASE_URL}/lpg/empty-returned`;
+export const API_LPG_DAMAGED_URL = `${API_BASE_URL}/lpg/damaged`;
+export const API_LPG_SWAP_URL = `${API_BASE_URL}/lpg/swap`;
+export const API_LPG_PARTY_OWED_URL = `${API_BASE_URL}/lpg/party-owed`;
+export const API_LPG_STOCK_URL = `${API_BASE_URL}/lpg/stock`;
+export const API_LPG_DASHBOARD_URL = `${API_BASE_URL}/lpg/dashboard`;
+export const API_LPG_REPORT_STOCK_URL = `${API_BASE_URL}/lpg/reports/stock`;
+export const API_LPG_REPORT_OTHER_BRAND_EMPTIES_URL = `${API_BASE_URL}/lpg/reports/other-brand-empties`;
+export const API_LPG_REPORT_CUSTOMER_OWED_URL = `${API_BASE_URL}/lpg/reports/customer-owed`;
+export const API_LPG_REPORT_COMPANY_OWED_URL = `${API_BASE_URL}/lpg/reports/company-owed`;
+export const API_LPG_REPORT_DAILY_SALES_URL = `${API_BASE_URL}/lpg/reports/daily-sales`;
+export const API_LPG_REPORT_CYLINDER_LEDGER_URL = `${API_BASE_URL}/lpg/reports/cylinder-ledger`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;

@@ -155,6 +155,26 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'quotation_settings', title: "Quotation Settings" },
     { id: 'quotation_print_designer', title: "Print Design" },
   ],
+  'lpg': [
+    { id: 'lpg_dashboard', title: "Dashboard" },
+    { id: 'lpg_cylinders', title: "Cylinders" },
+    { id: 'lpg_exchange_settings', title: "Exchange Settings" },
+    { id: 'lpg_opening_stock', title: "Opening Stock" },
+    { id: 'lpg_owed_opening', title: "Owed Opening" },
+    { id: 'lpg_sale', title: "LPG Sale" },
+    { id: 'lpg_purchase', title: "Refill Purchase" },
+    { id: 'lpg_empty_received', title: "Empty Received" },
+    { id: 'lpg_empty_returned', title: "Empty Returned" },
+    { id: 'lpg_damaged', title: "Damaged" },
+    { id: 'lpg_swap', title: "Brand Swap" },
+    { id: 'lpg_vouchers', title: "Voucher List" },
+    { id: 'lpg_report_stock', title: "Cylinder Stock" },
+    { id: 'lpg_report_other_brand_empties', title: "Other-Brand Empties" },
+    { id: 'lpg_report_customer_owed', title: "Customer Owed" },
+    { id: 'lpg_report_company_owed', title: "Company Owed" },
+    { id: 'lpg_report_daily_sales', title: "Daily LPG Sales" },
+    { id: 'lpg_report_cylinder_ledger', title: "Cylinder Ledger" },
+  ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
     { id: 'requisition_create', title: "Create" },
@@ -231,6 +251,7 @@ export const SIDEBAR_MENUS = [
   { id: 'product_tracking', title: 'Product Tracking' },
   { id: 'company_scheme', title: 'Company Scheme' },
   { id: 'quotation', title: 'Quotation' },
+  { id: 'lpg', title: 'LPG Business' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -270,7 +291,7 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import { FaBluetooth, FaRegStar, FaGear, FaBuilding } from 'react-icons/fa6';
+import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/fa6';
 import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
@@ -307,6 +328,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   product_tracking: <ProductTrackingMenuIcon className="text-orange-500" />,
   company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
   quotation: <FiFileText className="text-teal-600" />,
+  lpg: <FaFire className="text-orange-500" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -1955,6 +1977,191 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             <li style={subSlot('quotation', 'quotation_print_designer')}>
                               <NavLink to={routes.quotation_print_designer} className={subMenuLinkClass}>
                                 {ml("Print Design")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* LPG Business: its own main menu (owner, 6 Dec 2026). Two doors:
+                  an lpg.* key AND the branch's LPG Business module switch. */}
+              {hasMenuPermission(permissions, 'lpg') &&
+                isModuleOn(settings?.data?.branch, 'lpg') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('lpg', pathname)}
+                  menuId="lpg"
+                  style={menuSlot('lpg')}
+                  open={openMenu === 'lpg'}
+                  handleClick={() => handleMenuClick('lpg')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('lpg', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FaFire className="text-orange-500" />
+                        {ml("LPG Business")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('lpg').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {hasPermission(permissions, 'lpg.view') && (
+                            <li style={subSlot('lpg', 'lpg_dashboard')}>
+                              <NavLink to={routes.lpg_dashboard} className={subMenuLinkClass}>
+                                {ml("Dashboard")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_cylinders')}>
+                              <NavLink to={routes.lpg_cylinders} className={subMenuLinkClass}>
+                                {ml("Cylinders")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_exchange_settings')}>
+                              <NavLink to={routes.lpg_exchange_settings} className={subMenuLinkClass}>
+                                {ml("Exchange Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_opening_stock')}>
+                              <NavLink to={routes.lpg_opening_stock} className={subMenuLinkClass}>
+                                {ml("Opening Stock")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_owed_opening')}>
+                              <NavLink to={routes.lpg_owed_opening} className={subMenuLinkClass}>
+                                {ml("Owed Opening")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.sale') && (
+                            <li style={subSlot('lpg', 'lpg_sale')}>
+                              <NavLink to={routes.lpg_sale} className={subMenuLinkClass}>
+                                {ml("LPG Sale")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.purchase') && (
+                            <li style={subSlot('lpg', 'lpg_purchase')}>
+                              <NavLink to={routes.lpg_purchase} className={subMenuLinkClass}>
+                                {ml("Refill Purchase")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_empty_received')}>
+                              <NavLink to={routes.lpg_empty_received} className={subMenuLinkClass}>
+                                {ml("Empty Received")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_empty_returned')}>
+                              <NavLink to={routes.lpg_empty_returned} className={subMenuLinkClass}>
+                                {ml("Empty Returned")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_damaged')}>
+                              <NavLink to={routes.lpg_damaged} className={subMenuLinkClass}>
+                                {ml("Damaged")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_swap')}>
+                              <NavLink to={routes.lpg_swap} className={subMenuLinkClass}>
+                                {ml("Brand Swap")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.view') && (
+                            <li style={subSlot('lpg', 'lpg_vouchers')}>
+                              <NavLink to={routes.lpg_vouchers} className={subMenuLinkClass}>
+                                {ml("Voucher List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_stock')}>
+                              <NavLink to={routes.lpg_report_stock} className={subMenuLinkClass}>
+                                {ml("Cylinder Stock")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_other_brand_empties')}>
+                              <NavLink to={routes.lpg_report_other_brand_empties} className={subMenuLinkClass}>
+                                {ml("Other-Brand Empties")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_customer_owed')}>
+                              <NavLink to={routes.lpg_report_customer_owed} className={subMenuLinkClass}>
+                                {ml("Customer Owed")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_company_owed')}>
+                              <NavLink to={routes.lpg_report_company_owed} className={subMenuLinkClass}>
+                                {ml("Company Owed")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_daily_sales')}>
+                              <NavLink to={routes.lpg_report_daily_sales} className={subMenuLinkClass}>
+                                {ml("Daily LPG Sales")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_cylinder_ledger')}>
+                              <NavLink to={routes.lpg_report_cylinder_ledger} className={subMenuLinkClass}>
+                                {ml("Cylinder Ledger")}
                               </NavLink>
                             </li>
                           )}

@@ -132,7 +132,8 @@
       "Help": "সাহায্য",
       "Old Software": "Old Software",
       "Reseller Dashboard": "Reseller Dashboard",
-      "Invoice": "ইনভয়েস"
+      "Invoice": "ইনভয়েস",
+      "LPG Business": "এলপিজি ব্যবসা"
     },
     "hints": {
       "Quotation": "কোটেশন মেনু দেখায়: কাস্টমার ও সম্ভাব্য ক্রেতার জন্য দামের প্রস্তাব, তার রিভিশন, আর গৃহীত কোটেশন থেকে বিক্রয় ইনভয়েস।",
@@ -148,7 +149,8 @@
       "Help": "Help মেনু দেখায়: প্রতিটি স্ক্রিনের ব্যবহার নির্দেশিকা।",
       "Old Software": "Old Software মেনু দেখায়: পুরনো ERP থেকে আনা রেকর্ড ও হিসাব।",
       "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।",
-      "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।"
+      "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।",
+      "LPG Business": "এলপিজি ব্যবসা মেনু দেখায়: সিলিন্ডার সেটআপ ও দাম, এলপিজি বিক্রয় ও রিফিল ক্রয়, খালি গ্রহণ ও ফেরত, কাস্টমার ও কোম্পানির কাছে পাওনা সিলিন্ডার, আর এলপিজি রিপোর্ট।"
     }
   },
   "importFile": {
@@ -1124,7 +1126,25 @@
     "Chart of Accounts": "হিসাব তালিকা",
     "Analytics": "বিশ্লেষণ",
     "Customer Dashboard": "গ্রাহক ড্যাশবোর্ড",
-    "Help": "সহায়তা"
+    "Help": "সহায়তা",
+    "LPG Business": "এলপিজি ব্যবসা",
+    "Cylinders": "সিলিন্ডার",
+    "Exchange Settings": "এক্সচেঞ্জ সেটিংস",
+    "Opening Stock": "প্রারম্ভিক স্টক",
+    "Owed Opening": "পাওনা প্রারম্ভিক",
+    "LPG Sale": "এলপিজি বিক্রয়",
+    "Refill Purchase": "রিফিল ক্রয়",
+    "Empty Received": "খালি গ্রহণ",
+    "Empty Returned": "খালি ফেরত",
+    "Damaged": "নষ্ট",
+    "Brand Swap": "ব্র্যান্ড বদল",
+    "Voucher List": "ভাউচার তালিকা",
+    "Cylinder Stock": "সিলিন্ডার স্টক",
+    "Other-Brand Empties": "অন্য ব্র্যান্ডের খালি",
+    "Customer Owed": "কাস্টমারের পাওনা",
+    "Company Owed": "কোম্পানির পাওনা",
+    "Daily LPG Sales": "দৈনিক এলপিজি বিক্রয়",
+    "Cylinder Ledger": "সিলিন্ডার লেজার"
   },
   "tabLabel": {
     "Quotation Register": "কোটেশন রেজিস্টার",
@@ -1309,7 +1329,13 @@
     "Out Reasons": "বহির্গমন কারণ",
     "Product In": "পণ্য আগমন",
     "Stock In Register": "মজুদ আগমন রেজিস্টার",
-    "In Reasons": "আগমন কারণ"
+    "In Reasons": "আগমন কারণ",
+    "Cylinder Stock": "সিলিন্ডার স্টক",
+    "Other-Brand Empties": "অন্য ব্র্যান্ডের খালি",
+    "Customer Owed": "কাস্টমারের পাওনা",
+    "Company Owed": "কোম্পানির পাওনা",
+    "Daily LPG Sales": "দৈনিক এলপিজি বিক্রয়",
+    "Cylinder Ledger": "সিলিন্ডার লেজার"
   },
   "uiLabel": {
     "Columns": "কলাম",

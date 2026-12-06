@@ -132,7 +132,8 @@
       "Help": "Help",
       "Old Software": "Old Software",
       "Reseller Dashboard": "Reseller Dashboard",
-      "Invoice": "Invoice"
+      "Invoice": "Invoice",
+      "LPG Business": "LPG Business"
     },
     "hints": {
       "Quotation": "Shows the Quotation menu: price quotes for customers and prospects, their revisions, and turning an accepted quote into a sales invoice.",
@@ -148,7 +149,8 @@
       "Help": "Shows the Help menu: the user manual of every screen.",
       "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
       "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission.",
-      "Invoice": "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice."
+      "Invoice": "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice.",
+      "LPG Business": "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports."
     }
   },
   "importFile": {
@@ -1124,7 +1126,25 @@
     "Chart of Accounts": "Chart of Accounts",
     "Analytics": "Analytics",
     "Customer Dashboard": "Customer Dashboard",
-    "Help": "Help"
+    "Help": "Help",
+    "LPG Business": "LPG Business",
+    "Cylinders": "Cylinders",
+    "Exchange Settings": "Exchange Settings",
+    "Opening Stock": "Opening Stock",
+    "Owed Opening": "Owed Opening",
+    "LPG Sale": "LPG Sale",
+    "Refill Purchase": "Refill Purchase",
+    "Empty Received": "Empty Received",
+    "Empty Returned": "Empty Returned",
+    "Damaged": "Damaged",
+    "Brand Swap": "Brand Swap",
+    "Voucher List": "Voucher List",
+    "Cylinder Stock": "Cylinder Stock",
+    "Other-Brand Empties": "Other-Brand Empties",
+    "Customer Owed": "Customer Owed",
+    "Company Owed": "Company Owed",
+    "Daily LPG Sales": "Daily LPG Sales",
+    "Cylinder Ledger": "Cylinder Ledger"
   },
   "tabLabel": {
     "Quotation Register": "Quotation Register",
@@ -1309,7 +1329,13 @@
     "Out Reasons": "Out Reasons",
     "Product In": "Product In",
     "Stock In Register": "Stock In Register",
-    "In Reasons": "In Reasons"
+    "In Reasons": "In Reasons",
+    "Cylinder Stock": "Cylinder Stock",
+    "Other-Brand Empties": "Other-Brand Empties",
+    "Customer Owed": "Customer Owed",
+    "Company Owed": "Company Owed",
+    "Daily LPG Sales": "Daily LPG Sales",
+    "Cylinder Ledger": "Cylinder Ledger"
   },
   "uiLabel": {
     "Columns": "Columns",

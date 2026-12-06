@@ -197,7 +197,7 @@ import AttendanceSetup from './components/modules/hrms/attendance/AttendanceSetu
 import AttendanceEntries from './components/modules/hrms/attendance/AttendanceEntries';
 import AttendanceReport from './components/modules/hrms/attendance/AttendanceReport';
 import RouteTabs from './components/utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS } from './components/services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS } from './components/services/tabGroups';
 import AttendanceAuditHistory from './components/modules/hrms/attendance/AttendanceAuditHistory';
 import AttendanceDevices from './components/modules/hrms/attendance/AttendanceDevices';
 import UnmatchedPunches from './components/modules/hrms/attendance/UnmatchedPunches';
@@ -321,6 +321,21 @@ import QuotationSettings from './components/modules/quotation/QuotationSettings'
 import QuotationRegister from './components/modules/quotation/reports/QuotationRegister';
 import ConversionSummary from './components/modules/quotation/reports/ConversionSummary';
 import ExpiringSoon from './components/modules/quotation/reports/ExpiringSoon';
+import LpgDashboard from './components/modules/lpg/LpgDashboard';
+import LpgCylinders from './components/modules/lpg/LpgCylinders';
+import LpgExchangeSettings from './components/modules/lpg/LpgExchangeSettings';
+import LpgOpeningStock from './components/modules/lpg/LpgOpeningStock';
+import LpgOwedOpening from './components/modules/lpg/LpgOwedOpening';
+import LpgSaleForm from './components/modules/lpg/LpgSaleForm';
+import LpgPurchaseForm from './components/modules/lpg/LpgPurchaseForm';
+import LpgAdjustForm from './components/modules/lpg/LpgAdjustForm';
+import LpgVoucherList from './components/modules/lpg/LpgVoucherList';
+import LpgVoucherView from './components/modules/lpg/LpgVoucherView';
+import LpgStockReport from './components/modules/lpg/reports/LpgStockReport';
+import LpgOtherBrandEmpties from './components/modules/lpg/reports/LpgOtherBrandEmpties';
+import LpgOwedReport from './components/modules/lpg/reports/LpgOwedReport';
+import LpgDailySales from './components/modules/lpg/reports/LpgDailySales';
+import LpgCylinderLedger from './components/modules/lpg/reports/LpgCylinderLedger';
 import SendSms from './components/modules/sms/SendSms';
 import SmsTemplateList from './components/modules/sms/SmsTemplateList';
 import SmsTemplateCreate from './components/modules/sms/SmsTemplateCreate';
@@ -1228,6 +1243,48 @@ function App() {
                 <Route path={routes.quotation_report_register} element={<QuotationRegister />} />
                 <Route path={routes.quotation_report_conversion} element={<ConversionSummary />} />
                 <Route path={routes.quotation_report_expiring} element={<ExpiringSoon />} />
+              </Route>
+            </Route>
+
+            {/* LPG Business: its own menu. Gated by the branch's LPG Business
+                module switch too (DefaultLayout via MENU_ROUTES; the API refuses it). */}
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.view']} loading={permissionsLoading} />}>
+              <Route path={routes.lpg_dashboard} element={<LpgDashboard />} />
+              <Route path={routes.lpg_vouchers} element={<LpgVoucherList />} />
+              <Route path={routes.lpg_voucher_view} element={<LpgVoucherView />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.setup']} loading={permissionsLoading} />}>
+              <Route path={routes.lpg_cylinders} element={<LpgCylinders />} />
+              <Route path={routes.lpg_exchange_settings} element={<LpgExchangeSettings />} />
+              <Route path={routes.lpg_opening_stock} element={<LpgOpeningStock />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.sale']} loading={permissionsLoading} />}>
+              <Route path={routes.lpg_sale} element={<LpgSaleForm />} />
+              <Route path={routes.lpg_sale_edit} element={<LpgSaleForm />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.purchase']} loading={permissionsLoading} />}>
+              <Route path={routes.lpg_purchase} element={<LpgPurchaseForm />} />
+              <Route path={routes.lpg_purchase_edit} element={<LpgPurchaseForm />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.adjust']} loading={permissionsLoading} />}>
+              <Route path={routes.lpg_owed_opening} element={<LpgOwedOpening />} />
+              <Route path={routes.lpg_empty_received} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
+              <Route path={routes.lpg_empty_received_edit} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
+              <Route path={routes.lpg_empty_returned} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
+              <Route path={routes.lpg_empty_returned_edit} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
+              <Route path={routes.lpg_damaged} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
+              <Route path={routes.lpg_damaged_edit} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
+              <Route path={routes.lpg_swap} element={<LpgAdjustForm key="swap" kind="swap" />} />
+              <Route path={routes.lpg_swap_edit} element={<LpgAdjustForm key="swap" kind="swap" />} />
+            </Route>
+            <Route element={<RouteTabs tabs={LPG_REPORT_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.report']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_report_stock} element={<LpgStockReport />} />
+                <Route path={routes.lpg_report_other_brand_empties} element={<LpgOtherBrandEmpties />} />
+                <Route path={routes.lpg_report_customer_owed} element={<LpgOwedReport key="customer" side="customer" />} />
+                <Route path={routes.lpg_report_company_owed} element={<LpgOwedReport key="company" side="company" />} />
+                <Route path={routes.lpg_report_daily_sales} element={<LpgDailySales />} />
+                <Route path={routes.lpg_report_cylinder_ledger} element={<LpgCylinderLedger />} />
               </Route>
             </Route>
 

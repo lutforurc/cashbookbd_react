@@ -148,6 +148,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'quotation': [
     '/quotation',
   ],
+  // One prefix: setup, forms, lists and reports.
+  'lpg': [
+    '/lpg',
+  ],
   'requisition': [
     routes.requisition,
     routes.requisition_create,

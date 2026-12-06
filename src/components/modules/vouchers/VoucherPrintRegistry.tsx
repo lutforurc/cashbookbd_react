@@ -8,6 +8,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { isModuleOn } from '../branch/branchModules';
+import { LPG_TRX_ROUTES, LPG_VOUCHER_PREFIXES, lpgVoucherIdFor } from '../lpg/lpgTrxShared';
 
 import { electronicsSalesPrint } from '../invoices/sales/electronicsSalesSlice';
 import httpService from '../../services/httpService';
@@ -155,6 +158,8 @@ export const VoucherPrintRegistry = forwardRef(
   ({ rowsPerPage, fontSize }: Props, ref: any) => {
     const dispatch = useDispatch();
     const { t } = useTranslation('common');
+    const navigate = useNavigate();
+    const lpgOn = useSelector((s: any) => isModuleOn(s.settings?.data?.branch, 'lpg'));
 
     /* ================= STORE DATA ================= */
     const voucherData = useSelector(
@@ -332,8 +337,9 @@ export const VoucherPrintRegistry = forwardRef(
       printVoucherDoc(() => activeRef.current?.current ?? null);
 
     /* ================= PUBLIC METHOD ================= */
-    useImperativeHandle(ref, () => ({
-      printVoucher(row: any) {
+    useImperativeHandle(ref, () => {
+      const api = {
+      printVoucher(row: any, skipLpg = false) {
         const mtmId = getPrintMtmId(row);
         if (!row?.vr_no) {
           toast.error('Invalid voucher data');
@@ -365,6 +371,20 @@ export const VoucherPrintRegistry = forwardRef(
         const voucherType = Number.isNaN(parsedVoucherType)
           ? rawVoucherType
           : String(parsedVoucherType);
+
+        /**
+         * An LPG voucher (invoice_workflow 'lpg') has its own paper: the LPG
+         * voucher view, printed there. Its numbers share the sales, purchase,
+         * cash and Product Out series, plus 14- (Cylinder Transaction), so on an
+         * LPG branch the number is looked up first; not found falls through.
+         */
+        if (!skipLpg && lpgOn && LPG_VOUCHER_PREFIXES.includes(voucherType)) {
+          void lpgVoucherIdFor(String(row.vr_no)).then((lpgId) => {
+            if (lpgId) navigate(`${LPG_TRX_ROUTES.view(lpgId)}?print=1`);
+            else api.printVoucher(row, true);
+          });
+          return;
+        }
 
         /**
          * Fetch the voucher, then print whichever paper the switch named.
@@ -552,7 +572,9 @@ export const VoucherPrintRegistry = forwardRef(
               .catch(() => toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`));
         }
       },
-    }));
+      };
+      return api;
+    });
 
     /* ================= HIDDEN PRINT COMPONENTS ================= */
     return (
