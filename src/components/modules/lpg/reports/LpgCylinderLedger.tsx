@@ -111,9 +111,10 @@ export default function LpgCylinderLedger() {
           {
             key: 'date',
             header: t('lpg:col.date'),
+            width: 80,
             render: (r) => (r.date ? showDate(r.date) : ''),
           },
-          { key: 'vr_no', header: t('lpg:col.voucherNo') },
+          { key: 'vr_no', header: t('lpg:col.voucherNo'), width: 130 },
           {
             key: 'type',
             header: t('lpg:col.type'),
@@ -135,6 +136,8 @@ export default function LpgCylinderLedger() {
           {
             key: 'balance',
             header: t('lpg:col.balance'),
+            width: 70,
+            right: true,
             render: (r) => (r.balance === undefined ? '' : qty(r.balance)),
           },
         ]}

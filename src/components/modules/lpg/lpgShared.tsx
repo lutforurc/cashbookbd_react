@@ -93,6 +93,10 @@ export type LpgColumn = {
   key: string;
   header: string;
   num?: 'qty' | 'money';
+  /** A narrow column (px), on screen and on paper. */
+  width?: number;
+  /** Right-aligned without being totalled (a running balance). */
+  right?: boolean;
   render?: (row: any, index: number) => ReactNode;
 };
 
@@ -191,14 +195,17 @@ export function LpgReport({
     {
       key: '__sl',
       header: t('lpg:col.sl'),
-      width: 56,
+      width: 40,
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (_r: any, i: number) => i + 1,
     },
     ...columns.map((c) => ({
       key: c.key,
       header: c.header,
-      headerClass: c.num ? 'text-right' : undefined,
-      cellClass: c.num ? 'text-right' : undefined,
+      width: c.width,
+      headerClass: c.num || c.right ? 'text-right' : undefined,
+      cellClass: c.num || c.right ? 'text-right' : undefined,
       render: (r: any, i: number) => cellOf(c, r, i),
     })),
   ];
@@ -268,6 +275,7 @@ export function LpgReport({
                     <th
                       key={c.key}
                       className={`border border-gray-900 px-1.5 py-1 ${c.headerClass ?? 'text-left'}`}
+                      style={c.width ? { width: c.width } : undefined}
                     >
                       {c.header}
                     </th>
