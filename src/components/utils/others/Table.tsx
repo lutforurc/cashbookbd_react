@@ -422,7 +422,7 @@ const Table: React.FC<TableProps> = ({
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', fit);
     };
-  }, [stickyHeader, stickyReserve, data.length]);
+  }, [stickyHeader, stickyReserve, data?.length]);
   /**
    * ⚠️ --c-border, THE TABLE'S OWN EDGE COLOUR, and it is deliberately quiet.
    * It is the token the rest of the grid and every card in the app already

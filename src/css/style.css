@@ -4,6 +4,7 @@
    new design's navy bar and menu) -- but not in a panel that has stepped back
    out of the zone. See theme/tokens.css, `.dark-zone` and `.zone-reset`. */
 @custom-variant dark (&:is(.dark *, .dark-zone *:not(.zone-reset, .zone-reset *)));
+@custom-variant modern (&:where(html[data-design='brand'] *));
 
 /* Bangla script only: Latin text keeps Satoshi. */
 @font-face {
