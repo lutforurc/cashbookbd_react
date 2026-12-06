@@ -4840,7 +4840,7 @@ const salarySheetPaperBangla = (): PrintTemplate => {
       ...(one.text !== undefined ? { text: bn(one.text) } : {}),
       ...(one.totalRowLabel !== undefined ? { totalRowLabel: bn(one.totalRowLabel) } : {}),
       ...(one.items ? { items: one.items.map((item: any) => ({ ...item, label: bn(item.label) })) } : {}),
-      ...(one.columns
+      ...(Array.isArray(one.columns)
         ? { columns: one.columns.map((column: any) => ({ ...column, label: bn(column.label), group: bn(column.group) })) }
         : {}),
     })),
