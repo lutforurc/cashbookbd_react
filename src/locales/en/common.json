@@ -4258,7 +4258,12 @@
     "Gross profit as a share of sales. Rent, wages and everything else are not deducted": "Gross profit as a share of sales. Rent, wages and everything else are not deducted",
     "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.",
     "Check/Ref No": "Check/Ref No",
-    "Collected": "Collected"
+    "Collected": "Collected",
+    "Payment Ledger": "Payment Ledger",
+    "Open Register": "Open Register",
+    "Total Received": "Total Received",
+    "Booking": "Booking",
+    "No payments or installment collections yet.": "No payments or installment collections yet."
   },
   "customerLocal": {
     "father": "Relation's Name",

@@ -881,13 +881,13 @@
   "sales-summary": {
     "title": "বিক্রির সারসংক্ষেপ",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "06/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রকল্পের ইউনিট কেনা প্রতিটি ক্রেতার কেনা, পরিশোধ ও বাকি এক সারিতে দেখা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Sales → Sales Summary", "steps": ["Location, Project ও Building নির্বাচন করুন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।", "Action-এর Payment ledger দিয়ে পরিশোধের বিবরণ খোলে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
+      { "heading": "ফল পড়া", "steps": ["Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।", "Action-এর Payment Ledger চাপলে ক্রেতার বুকিং, ডাউন পেমেন্ট ও কিস্তি আদায় তারিখ অনুযায়ী একটি পপআপে দেখা যায়; রিফান্ড বাদ দিয়ে নিচে Total Received, যা এই রিপোর্টের Received Amt-এর সমান।", "পপআপের Open Register চাপলে ওই ক্রেতার Cheque / Receive Register খোলে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "Location/Project/Building ভুল বাছলে অন্য প্রকল্পের ক্রেতা আসবে।" }
     ]
   },

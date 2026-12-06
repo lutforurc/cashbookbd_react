@@ -4258,7 +4258,12 @@
     "Gross profit as a share of sales. Rent, wages and everything else are not deducted": "বিক্রয়ের অংশ হিসেবে গ্রস মুনাফা। ভাড়া, মজুরি ও অন্যান্য কিছু বাদ দেওয়া হয়নি।",
     "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "এই শাখার কাছে গ্রাহকদের প্রাপ্য, বিয়োগ এই শাখার সরবরাহকারীদের প্রতি দেয়। অগ্রিম দেওয়া টাকা এগুলোর সাথে মেলানো হয় না — ঋণে থাকা পক্ষ আলাদা পক্ষ, এবং প্রতিটি পক্ষের অগ্রিম তার নিজের কার্ডে দেখানো হয়।",
     "Check/Ref No": "চেক/রেফারেন্স নং",
-    "Collected": "আদায় হয়েছে"
+    "Collected": "আদায় হয়েছে",
+    "Payment Ledger": "পরিশোধের খতিয়ান",
+    "Open Register": "রেজিস্টার খুলুন",
+    "Total Received": "মোট প্রাপ্তি",
+    "Booking": "বুকিং",
+    "No payments or installment collections yet.": "এই ক্রেতার কোনো পরিশোধ বা কিস্তি আদায় এখনো নেই।"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
