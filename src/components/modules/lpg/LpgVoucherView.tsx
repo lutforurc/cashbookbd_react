@@ -10,6 +10,7 @@ import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
+import { qty } from './lpgShared';
 
 /** One LPG voucher, read-only, with its own print. */
 const LpgVoucherView = () => {
@@ -143,12 +144,12 @@ const LpgVoucherView = () => {
                       <td className={td}>
                         {item ? l.product_name || l.name || `#${l.product_id}` : cylLabel(l)}
                         {parts.length > 1 ? (
-                          <div className="text-xs opacity-75">{parts.map(([key, value]) => `${t(`lpgTrx:${key}`)} ${Number(value).toLocaleString('en-US')}`).join(' + ')}</div>
+                          <div className="text-xs opacity-75">{parts.map(([key, value]) => `${t(`lpgTrx:${key}`)} ${money(value)}`).join(' + ')}</div>
                         ) : null}
                       </td>
                       <td className={`${td} ${fit}`}>{l.kind === 'package' ? t('lpgTrx:newCylinder') : t(`lpgTrx:kinds.${l.kind}`, l.kind)}</td>
                       <td className={`${td} ${fit} text-right`}>
-                        {Number(l.qty)}
+                        {qty(l.qty)}
                         {item && l.unit_name ? ` ${l.unit_name}` : ''}
                       </td>
                       <td className={`${td} ${fit} text-right`}>{priced && rate ? money(rate) : '—'}</td>
@@ -182,7 +183,7 @@ const LpgVoucherView = () => {
                     {t(`lpgTrx:kinds.${l.kind}`, l.kind)}
                     {l.kind === 'damaged' && l.item ? ` (${t(`lpgTrx:${l.item === 'full' ? 'full' : 'empty'}`)})` : ''}
                   </td>
-                  <td className={`${td} text-right`}>{Number(l.qty)}</td>
+                  <td className={`${td} text-right`}>{qty(l.qty)}</td>
                   <td className={`${td} text-right`}>{Number(l.gas_rate) ? money(l.gas_rate) : ''}</td>
                   <td className={`${td} text-right`}>{Number(l.cylinder_rate) ? money(l.cylinder_rate) : ''}</td>
                   <td className={`${td} text-right`}>{Number(l.charge) ? money(l.charge) : ''}</td>
@@ -209,7 +210,7 @@ const LpgVoucherView = () => {
                     <td className={td}>{i + 1}</td>
                     <td className={td}>{l.product_name || l.name || `#${l.product_id}`}</td>
                     <td className={`${td} text-right`}>
-                      {Number(l.qty)} {l.unit_name || ''}
+                      {qty(l.qty)} {l.unit_name || ''}
                     </td>
                     <td className={`${td} text-right`}>{money(l.rate ?? l.gas_rate)}</td>
                     <td className={`${td} text-right`}>{money(l.amount)}</td>
@@ -230,7 +231,7 @@ const LpgVoucherView = () => {
               ) : null}
               {Array.isArray(v.owed_now) && v.owed_now.length ? (
                 <p className="mt-1">
-                  {t('lpgTrx:owedNow')}: {v.owed_now.map((o: any) => `${o.size_name}: ${Number(o.owed)}`).join(', ')}
+                  {t('lpgTrx:owedNow')}: {v.owed_now.map((o: any) => `${o.size_name}: ${qty(o.owed)}`).join(', ')}
                 </p>
               ) : null}
             </div>

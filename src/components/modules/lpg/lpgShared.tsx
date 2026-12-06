@@ -14,6 +14,7 @@ import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import httpService from '../../services/httpService';
 import { API_LPG_CYLINDERS_URL } from '../../services/apiRoutes';
+import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import {
   money,
   reportError,
@@ -33,10 +34,11 @@ export {
 export const SECTION =
   'rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3';
 
-/** A count: whole numbers stay whole, no thousand commas needed on cylinders. */
+/** A count through the app's thousandSeparator ("-" for zero, commas); whole counts drop the ".00". */
 export const qty = (n: any) => {
   const v = Number(n) || 0;
-  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+  const s = thousandSeparator(v);
+  return Number.isInteger(v) ? s.replace(/\.0+$/, '') : s;
 };
 
 /** "Brand 12 Kg" for a cylinder row, whatever names the API used. */

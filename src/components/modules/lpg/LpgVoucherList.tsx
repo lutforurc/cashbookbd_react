@@ -16,6 +16,7 @@ import { tabPill } from '../../utils/others/RouteTabs';
 import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, ROW_ICON_CHIP, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
+import { qty } from './lpgShared';
 
 const PER_PAGE = 20;
 const iso = (d: Date | null) => (d ? dayjs(d).format('YYYY-MM-DD') : undefined);
@@ -163,8 +164,8 @@ const LpgVoucherList = () => {
                     {lpgList(row.lines)
                       .map((l: any) =>
                         l.kind === 'item'
-                          ? `${l.product_name ?? ''} ×${Number(l.qty)}`
-                          : `${l.brand_name ?? ''} ${l.size_name ?? ''} ${t(`lpgTrx:kinds.${l.kind}`, l.kind)} ×${Number(l.qty)}`,
+                          ? `${l.product_name ?? ''} ×${qty(l.qty)}`
+                          : `${l.brand_name ?? ''} ${l.size_name ?? ''} ${t(`lpgTrx:kinds.${l.kind}`, l.kind)} ×${qty(l.qty)}`,
                       )
                       .join(', ') || '-'}
                   </td>

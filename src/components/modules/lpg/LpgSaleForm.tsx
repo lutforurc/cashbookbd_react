@@ -10,6 +10,7 @@ import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import QuickCustomerModal from '../invoices/sales/QuickCustomerModal';
+import { qty } from './lpgShared';
 import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
@@ -291,7 +292,7 @@ const LpgSaleForm = () => {
               {owed.length
                 ? owed.map((o, i) => (
                     <span key={i} className="mr-3 font-medium">
-                      {o.size_name}: {n(o.owed)}
+                      {o.size_name}: {qty(o.owed)}
                     </span>
                   ))
                 : t('lpgTrx:owedNone')}
