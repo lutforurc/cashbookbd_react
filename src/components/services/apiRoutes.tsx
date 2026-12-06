@@ -567,6 +567,8 @@ export const API_REPORT_MISMATCH_LIST_URL = `${API_BASE_URL}/reports/mismatch/li
 export const API_REPORT_MISMATCH_FIX_URL = `${API_BASE_URL}/reports/mismatch/fix`;
 export const API_DEMO_STATUS_URL = `${API_BASE_URL}/demo/status`;
 export const API_DEMO_REFRESH_URL = `${API_BASE_URL}/demo/refresh`;
+export const API_DEMO_CARDS_URL = `${API_BASE_URL}/demo/cards`;
+export const API_DEMO_LOGIN_URL = `${API_BASE_URL}/demo/login`;
 // HRMS Mismatch Payment url
 export const API_REPORT_HRM_MISMATCH_PAYMENT_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/data`;
 export const API_REPORT_HRM_MISMATCH_PAYMENT_DELETE_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/delete`;

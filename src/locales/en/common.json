@@ -6929,5 +6929,20 @@
     "confirm2": "Do you really want to load demo data? All the previous data will be deleted.",
     "confirm3": "Asking one last time: do you want to load demo data? The previous data will be deleted and cannot be brought back.",
     "typeDelete": "Type DELETE to confirm"
+  },
+  "demoLogin": {
+    "title": "Try a demo business",
+    "hint": "Pick a business to sign in to its demo. The demo is reset with fresh figures every day.",
+    "cards": {
+      "tiles": "Tiles & Sanitary",
+      "electronics": "Electronics",
+      "lpg": "LPG",
+      "realestate": "Real Estate",
+      "hotel": "Hotel",
+      "manufacturing": "Manufacturing",
+      "hrm": "Attendance & Salary",
+      "trading": "Trading",
+      "general": "General Business"
+    }
   }
 }

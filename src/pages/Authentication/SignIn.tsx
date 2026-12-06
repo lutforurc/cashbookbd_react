@@ -71,13 +71,9 @@ const SignIn: React.FC = () => {
 
   const handleCheckPassword = () => setCheckPassword((p) => !p);
 
-  /**
-   * Fills the form from a demo account. It stops at the fields on purpose: the
-   * visitor reads what was entered and presses Sign In themselves, so a stray
-   * tap on the demo table never signs anyone in.
-   */
-  const handleUseDemoAccount = (loginId: string, password: string) => {
-    setFormData((prev) => ({ ...prev, loginId, password }));
+  /** A staging demo card: signs straight in as that demo (no password on the page). */
+  const handleDemoLogin = (demo: string) => {
+    dispatch(login({ loginId: '', password: '', demo, callback: () => { } }) as any);
   };
 
   const submitLogin = () => {
@@ -414,9 +410,8 @@ const SignIn: React.FC = () => {
                 </form>
               </div>
 
-              {/* Staging only, and only on the exact demo hostname -- see
-                  DemoLoginAccounts, which renders nothing anywhere else. */}
-              <DemoLoginAccounts onUseLogin={handleUseDemoAccount} />
+              {/* Staging/local only: the server lists no demos anywhere else. */}
+              <DemoLoginAccounts onDemoLogin={handleDemoLogin} />
 
               {/* Was black-at-80% in light and white-at-20% in dark -- the same
                   line, near-solid on one theme and almost gone on the other. */}

@@ -309,6 +309,7 @@ import { resolveAssetUrl } from '../services/resolveAssetUrl';
 import { hasMenuPermission } from './hasMenuPermission';
 import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
+import LanguageSwitcher from '../Header/LanguageSwitcher';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { useVarIsDark } from '../../theme/design';
 
@@ -3646,7 +3647,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               )}
             </ul>
             {isTopbar ? (
-              <div className="mb-1 flex shrink-0 items-center">
+              <div className="mb-1 flex shrink-0 items-center gap-3">
+                <LanguageSwitcher />
                 <DropdownUser />
               </div>
             ) : null}
