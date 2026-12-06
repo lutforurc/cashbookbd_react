@@ -7,6 +7,7 @@ import {
   FiEyeOff,
   FiMenu,
   FiMinus,
+  FiSliders,
   FiTrash2,
 } from 'react-icons/fi';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
@@ -872,6 +873,9 @@ export const TableBandEditor: React.FC<{
   const move = (from: number, to: number) =>
     onChange({ ...band, columns: reorder(band.columns, from, to) });
   const rowId = (index: number) => `col-${index}`;
+  // One column open at a time: its second-line settings show, the rest stay
+  // one tidy line each (owner, 6 Dec 2026).
+  const [openColumn, setOpenColumn] = React.useState<number | null>(null);
 
   const update = (index: number, patch: Partial<TableColumn>) => {
     const next = band.columns.slice();
@@ -939,7 +943,7 @@ export const TableBandEditor: React.FC<{
             <FiMenu className="shrink-0 text-slate-400" />
 
             <span
-              className="w-24 shrink-0 truncate text-xs text-slate-500 dark:text-slate-400"
+              className="w-20 shrink-0 truncate text-xs text-slate-500 dark:text-slate-400"
               title={fieldName(column.field)}
             >
               {fieldName(column.field)}
@@ -950,7 +954,7 @@ export const TableBandEditor: React.FC<{
               draggable={false}
               placeholder={fieldName(column.field)}
               onChange={(event) => update(index, { label: event.target.value })}
-              className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+              className="min-w-20 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
             />
 
             {/* Widths are shares, not millimetres. They need not add up: the
@@ -964,14 +968,14 @@ export const TableBandEditor: React.FC<{
               draggable={false}
               title="Width share"
               onChange={(event) => update(index, { width: Number(event.target.value) })}
-              className="w-16 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+              className="w-14 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
             />
 
             <Select
               value={column.align ?? (isNumericField(column.field) ? 'right' : 'left')}
               draggable={false}
               onChange={(event) => update(index, { align: event.target.value as Align })}
-              className="w-24 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+              className="w-20 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
             >
               {ALIGN_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -980,24 +984,6 @@ export const TableBandEditor: React.FC<{
               ))}
             </Select>
 
-            {/* Where this column sits in a row taller than it is -- the
-                counterpart of the control beside it, and only visible on a
-                paper whose rows are of different heights. */}
-            <Select
-              value={column.valign ?? ''}
-              draggable={false}
-              title="Vertical align"
-              onChange={(event) =>
-                update(index, { valign: (event.target.value || undefined) as Valign })
-              }
-              className="w-20 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
-            >
-              {VALIGN_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name}
-                </option>
-              ))}
-            </Select>
 
             <MoveButtons index={index} count={band.columns.length} onMove={move} />
 
@@ -1012,6 +998,42 @@ export const TableBandEditor: React.FC<{
             >
               <FiTrash2 />
             </Button>
+
+            <Button
+              type="button"
+              draggable={false}
+              title={openColumn === index ? 'Fewer settings' : 'More settings'}
+              onClick={() => setOpenColumn(openColumn === index ? null : index)}
+              className="rounded p-1 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+            >
+              <FiSliders className={openColumn === index ? 'text-primary' : ''} />
+            </Button>
+
+            {openColumn === index ? (
+            <>
+            <div className="flex w-full items-center gap-2 pl-6">
+              <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
+                Vertical align
+              </span>
+            {/* Where this column sits in a row taller than it is -- the
+                counterpart of the control beside it, and only visible on a
+                paper whose rows are of different heights. */}
+            <Select
+              value={column.valign ?? ''}
+              draggable={false}
+              title="Vertical align"
+              onChange={(event) =>
+                update(index, { valign: (event.target.value || undefined) as Valign })
+              }
+              className="w-28 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+            >
+              {VALIGN_OPTIONS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </Select>
+            </div>
 
             {/* ⚠️ A SECOND LINE IN THE SAME CELL, not another column.
                 A hotel bill wants the room on one line and what the room offers
@@ -1098,6 +1120,8 @@ export const TableBandEditor: React.FC<{
                 }
                 onChange={(pattern) => update(index, { pattern })}
               />
+            ) : null}
+            </>
             ) : null}
           </li>
         ))}

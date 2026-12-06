@@ -9,11 +9,13 @@ import {
   FiEye,
   FiEyeOff,
   FiLayout,
+  FiMaximize2,
   FiMenu,
   FiPrinter,
   FiRotateCcw,
   FiSave,
   FiTrash2,
+  FiX,
 } from 'react-icons/fi';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -242,6 +244,44 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
   const paperWidth = PAPER_WIDTH_PX[template.pageSize ?? 'a4'][template.orientation];
   const [previewScale, setPreviewScale] = useState(0.6);
+  // The preview can step aside to give the part being edited the room (owner,
+  // 6 Dec 2026); the choice is remembered. "Larger view" shows it full size.
+  const [showPreview, setShowPreview] = useState(() => localStorage.getItem('printDesigner.preview') !== '0');
+  const [bigPreview, setBigPreview] = useState(false);
+  // Its width, dragged by the edge on its left and remembered.
+  const [previewWidth, setPreviewWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('printDesigner.previewWidth'));
+    return saved >= 260 && saved <= 900 ? saved : 340;
+  });
+  useEffect(() => {
+    localStorage.setItem('printDesigner.previewWidth', String(previewWidth));
+  }, [previewWidth]);
+  const startResize = (event: React.PointerEvent) => {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = previewWidth;
+    const onMove = (move: PointerEvent) =>
+      setPreviewWidth(Math.min(900, Math.max(260, startWidth - (move.clientX - startX))));
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.userSelect = '';
+    };
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+  useEffect(() => {
+    localStorage.setItem('printDesigner.preview', showPreview ? '1' : '0');
+  }, [showPreview]);
+  useEffect(() => {
+    if (!bigPreview) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setBigPreview(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [bigPreview]);
   const [paperHeight, setPaperHeight] = useState(0);
 
   // Re-measured on anything that changes either side of the sum: the panel
@@ -269,7 +309,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     observer.observe(shell);
     observer.observe(paper);
     return () => observer.disconnect();
-  }, [paperWidth, loading]);
+  }, [paperWidth, loading, showPreview]);
 
   /**
    * What "unchanged" means, in one place.
@@ -1032,9 +1072,14 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       {loading ? (
         <Loader />
       ) : (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            showPreview ? 'xl:grid-cols-[240px_minmax(0,1fr)_var(--pd-preview)]' : 'xl:grid-cols-[240px_minmax(0,1fr)]'
+          }`}
+          style={{ '--pd-preview': `${previewWidth}px` } as React.CSSProperties}
+        >
           {/* --------------------- the parts --------------------- */}
-          <div className={`${PANEL} xl:col-span-3`}>
+          <div className={PANEL}>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <FiLayout /> Parts of the paper
             </h3>
@@ -1138,18 +1183,59 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           </div>
 
           {/* --------------------- its settings --------------------- */}
-          <div className={`${PANEL} xl:col-span-4`}>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {selected ? bandName(selected) : 'Nothing chosen'}
-            </h3>
+          <div className={`${PANEL} min-w-0`}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {selected ? bandName(selected) : 'Nothing chosen'}
+              </h3>
+              {showPreview ? null : (
+                <Button
+                  type="button"
+                  onClick={() => setShowPreview(true)}
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-primary hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiEye /> Show preview
+                </Button>
+              )}
+            </div>
             {bandEditor()}
           </div>
 
           {/* --------------------- the paper --------------------- */}
-          <div className={`${PANEL} xl:col-span-5`}>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              What it will look like
-            </h3>
+          {showPreview ? (
+          <div className={`${PANEL} relative xl:sticky xl:top-20 xl:self-start`}>
+            {/* Drag to make the preview wider or narrower. */}
+            <div
+              title="Drag to resize"
+              onPointerDown={startResize}
+              onDoubleClick={() => setPreviewWidth(340)}
+              className="absolute left-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
+            >
+              <span className="absolute left-1/2 top-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-400" />
+            </div>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                What it will look like
+              </h3>
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  title="Larger view"
+                  onClick={() => setBigPreview(true)}
+                  className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiMaximize2 />
+                </Button>
+                <Button
+                  type="button"
+                  title="Hide preview"
+                  onClick={() => setShowPreview(false)}
+                  className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiEyeOff />
+                </Button>
+              </div>
+            </div>
 
             {/* Scaled, not shrunk. The paper is laid out at its true width and
                 a transform stands it down to fit the panel, so every measurement
@@ -1194,6 +1280,28 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               prints the real challan, so what is here is what comes out of the printer.
             </p>
           </div>
+          ) : null}
+
+          {bigPreview ? (
+            <div
+              className="fixed inset-0 z-99999 flex justify-center overflow-auto bg-black/60 p-6"
+              onClick={() => setBigPreview(false)}
+            >
+              <div className="relative h-max" onClick={(event) => event.stopPropagation()}>
+                <Button
+                  type="button"
+                  title="Close"
+                  onClick={() => setBigPreview(false)}
+                  className="absolute -right-3 -top-3 z-10 rounded-full bg-white p-1.5 text-slate-700 shadow"
+                >
+                  <FiX />
+                </Button>
+                <div className="bg-white shadow-lg" style={{ width: paperWidth, padding: '38px 0' }}>
+                  <DocumentPrint template={template} data={sampleFor(docType)} preview />
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           {/* Test Print takes this copy, not the one on show.
               The visible preview carries a page height and dashed rules between
