@@ -553,16 +553,16 @@ export default function UnitSalePaymentList() {
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]" onClick={() => setViewRow(null)}>
             <div className={`${CARD} w-full max-w-md overflow-hidden rounded-xl shadow-2xl`} onClick={(e) => e.stopPropagation()}>
-              <div className="flex items-start justify-between gap-3 bg-[rgb(var(--c-primary)_/_0.08)] px-5 py-4">
+              <div className="flex items-start justify-between gap-3 bg-[rgb(var(--c-button))] px-5 py-4 text-white">
                 <div className="min-w-0">
-                  <div className="text-xs font-medium uppercase tracking-wide text-[rgb(var(--c-text-muted))]">{t('uiLabel.Payment Details')}</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-white/75">{t('uiLabel.Payment Details')}</div>
                   <div className="mt-1 text-2xl font-bold tabular-nums">৳ {thousandSeparator(Number(viewRow.amount || 0))}</div>
-                  <div className="mt-1 truncate text-sm text-[rgb(var(--c-text-muted))]">{viewRow.receipt_no || '-'}</div>
+                  <div className="mt-1 truncate text-sm text-white/75">{viewRow.receipt_no || '-'}</div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <IconButton icon={<FiX className="h-4 w-4" />} className={ROW_ICON_CHIP} title={t('uiLabel.Close')} onClick={() => setViewRow(null)} />
+                  <IconButton icon={<FiX className="h-4 w-4" />} className="h-8 w-8 rounded-md border border-white/30 text-white! hover:bg-white/15" title={t('uiLabel.Close')} onClick={() => setViewRow(null)} />
                   {statusText ? (
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${collected ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}`}>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold bg-white ${collected ? 'text-emerald-700' : 'text-amber-700'}`}>
                       {statusText}
                     </span>
                   ) : null}
