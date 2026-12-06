@@ -867,7 +867,7 @@
     "updated": "01/12/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "এক মাসের হাজিরা প্রথমে সংখ্যায়, তারপর দিনভিত্তিক গ্রিডে দেখা যায় — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ।",
+    "intro": "এক মাসের হাজিরা প্রথমে দিনভিত্তিক গ্রিডে — প্রতি কর্মচারীর পাশে ১ থেকে ৩১ তারিখ — তারপর সংখ্যায় দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ hrm.attendance.monthly.view permission থাকলে।"] },
       {
@@ -881,8 +881,8 @@
       {
         "heading": "দুই ট্যাব",
         "steps": [
-          "Monthly Attendance Summary-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
-          "Attendance for the Month গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
+          "স্ক্রিন খুললে প্রথম ট্যাব Attendance for the Month খোলা থাকে; এই গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
+          "দ্বিতীয় ট্যাব Monthly Attendance Summary-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
           "Print A4 চাপলে মাসিক শিট ছাপা হয়।",
           "Excel চাপলে যে ট্যাব খোলা আছে সেটাই .xlsx ফাইলে নামে — Summary হলে সংখ্যাগুলো, গ্রিড হলে প্রতিটি দিনের চিহ্ন (✓ ! ✕ ½ L H W) ও তার ব্যাখ্যা।",
           "যে কর্মচারীর এই মাসের বেতন শিট তৈরি হয়ে গেছে, Load করলে তাঁর জমা থাকা মাসিক সারাংশ আর নতুন করে লেখা হয় না — শিট যেভাবে পড়েছিল সেভাবেই থাকে।"

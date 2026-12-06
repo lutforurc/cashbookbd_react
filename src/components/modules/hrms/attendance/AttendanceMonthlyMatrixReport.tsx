@@ -253,7 +253,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     month: String(now.getMonth() + 1),
     year: String(now.getFullYear()),
   });
-  const [activeTab, setActiveTab] = useState<'summary' | 'matrix'>('summary');
+  const [activeTab, setActiveTab] = useState<'summary' | 'matrix'>('matrix');
 
   const monthIndex = Math.max(0, Number(filters.month || 1) - 1);
   const year = Number(filters.year || now.getFullYear());
@@ -707,18 +707,18 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       {/* Tabs */}
       <div>
         <div className={TAB_BAR}>
-          <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
-            <FiGrid className="h-4 w-4" />
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
-              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
-            </span>
-          </button>
           <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
             <span className="grid">
               <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
               <span className="col-start-1 row-start-1 text-center">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
+            <FiGrid className="h-4 w-4" />
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
+              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
             </span>
           </button>
         </div>

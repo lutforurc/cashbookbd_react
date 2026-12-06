@@ -38,6 +38,9 @@ const SignIn: React.FC = () => {
     window.location.origin === 'https://app.cashbookbd.com' ||
     window.location.origin === 'https://accounts.staging.cashbookbd.com' ||
     window.location.origin === 'http://localhost:5173';
+  // Same rule the API uses for the demo cards (DemoService: host contains "staging").
+  // Staging shows no Google / New Company, nor the "or continue with" line.
+  const isStaging = hostname.toLowerCase().includes('staging');
 
   const prevLocation = useLocation();
   const dispatch = useDispatch();
@@ -393,6 +396,7 @@ const SignIn: React.FC = () => {
 
                     {/* Register and Google stand side by side, as two equal
                         pills: Google on the left, Register on the right. */}
+                    {!isStaging && (
                     <GoogleSignInButton
                       before={
                         shouldShowCompanyRegistration ? (
@@ -406,6 +410,7 @@ const SignIn: React.FC = () => {
                         ) : undefined
                       }
                     />
+                    )}
 
                 </form>
               </div>
