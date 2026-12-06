@@ -137,5 +137,8 @@
   "addItem": "আনুষঙ্গিক যোগ করুন",
   "itemsTotal": "আইটেম",
   "cylinderLinesTotal": "সিলিন্ডার (গ্যাস + খোল)",
-  "cylinderNotItem": "এলপিজি সিলিন্ডার উপরের সিলিন্ডার লাইনে দিন।"
+  "cylinderNotItem": "এলপিজি সিলিন্ডার উপরের সিলিন্ডার লাইনে দিন।",
+  "description": "বিবরণ",
+  "newCylinder": "নতুন সিলিন্ডার",
+  "gas": "গ্যাস"
 }

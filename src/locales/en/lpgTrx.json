@@ -137,5 +137,8 @@
   "addItem": "Add accessory",
   "itemsTotal": "Items",
   "cylinderLinesTotal": "Cylinders (gas + shells)",
-  "cylinderNotItem": "LPG cylinders go on the cylinder lines above."
+  "cylinderNotItem": "LPG cylinders go on the cylinder lines above.",
+  "description": "Description",
+  "newCylinder": "New cylinder",
+  "gas": "Gas"
 }

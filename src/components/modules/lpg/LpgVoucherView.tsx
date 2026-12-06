@@ -22,7 +22,13 @@ const LpgVoucherView = () => {
   const [v, setV] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
-  const print = useReactToPrint({ contentRef: printRef, documentTitle: v?.vr_no || 'LPG' });
+  // A Refill Purchase prints on one table, so it fits A4 portrait; other types keep their paper.
+  const isPurchase = Number(v?.type) === 1;
+  const print = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: v?.vr_no || 'LPG',
+    pageStyle: isPurchase ? '@page { size: A4 portrait; margin: 10mm; }' : undefined,
+  });
 
   useEffect(() => {
     setLoading(true);
@@ -51,6 +57,9 @@ const LpgVoucherView = () => {
   const who = v?.customer?.name ? v.customer : v?.party_name ? { name: v.party_name } : null;
   const th = 'border border-[rgb(var(--c-border))] px-2 py-1 font-medium print:border-black';
   const td = 'border border-[rgb(var(--c-border))] px-2 py-1 print:border-black';
+  // Shrinks a column to its content, leaving the free width to Description.
+  const fit = 'w-[1%] whitespace-nowrap';
+  const cylLabel = (l: any) => l.cylinder_name || `${l.brand_name ?? ''} ${l.size_name ?? ''}`.trim() || `#${l.lpg_cylinder_id}`;
   const totals: [string, any][] = v
     ? ([
         ['gasTotal', v.gas_amount],
@@ -60,7 +69,7 @@ const LpgVoucherView = () => {
         ['discount', v.discount],
         ['total', v.total],
         ['paid', v.paid],
-      ] as [string, any][]).filter(([key, value]) => key === 'total' || Number(value))
+      ] as [string, any][]).filter(([key, value]) => key === 'total' || (isPurchase && key === 'paid') || Number(value))
     : [];
 
   return (
@@ -106,6 +115,51 @@ const LpgVoucherView = () => {
             ) : null}
           </div>
 
+          {isPurchase ? (
+            <table className="mb-3 w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th className={`${th} ${fit}`}>#</th>
+                  <th className={th}>{t('lpgTrx:description')}</th>
+                  <th className={`${th} ${fit}`}>{t('lpgTrx:kind')}</th>
+                  <th className={`${th} ${fit} text-right`}>{t('lpgTrx:qty')}</th>
+                  <th className={`${th} ${fit} text-right`}>{t('lpgTrx:rate')}</th>
+                  <th className={`${th} ${fit} text-right`}>{t('lpgTrx:amount')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...lines, ...itemLines].map((l: any, i: number) => {
+                  const item = l.kind === 'item';
+                  const parts = [
+                    ['gas', l.gas_rate],
+                    ['cylinder', l.cylinder_rate],
+                    ['exchangeCharge', l.charge],
+                  ].filter(([, value]) => Number(value));
+                  const rate = item ? Number(l.rate ?? l.gas_rate) : parts.reduce((s, [, value]) => s + Number(value), 0);
+                  const priced = Number(l.amount) !== 0;
+                  return (
+                    <tr key={l.id ?? i} className="align-top">
+                      <td className={`${td} ${fit}`}>{i + 1}</td>
+                      <td className={td}>
+                        {item ? l.product_name || l.name || `#${l.product_id}` : cylLabel(l)}
+                        {parts.length > 1 ? (
+                          <div className="text-xs opacity-75">{parts.map(([key, value]) => `${t(`lpgTrx:${key}`)} ${Number(value).toLocaleString('en-US')}`).join(' + ')}</div>
+                        ) : null}
+                      </td>
+                      <td className={`${td} ${fit}`}>{l.kind === 'package' ? t('lpgTrx:newCylinder') : t(`lpgTrx:kinds.${l.kind}`, l.kind)}</td>
+                      <td className={`${td} ${fit} text-right`}>
+                        {Number(l.qty)}
+                        {item && l.unit_name ? ` ${l.unit_name}` : ''}
+                      </td>
+                      <td className={`${td} ${fit} text-right`}>{priced && rate ? money(rate) : '—'}</td>
+                      <td className={`${td} ${fit} text-right`}>{priced ? money(l.amount) : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          ) : (
+          <>
           <table className="mb-3 w-full border-collapse text-left">
             <thead>
               <tr>
@@ -123,7 +177,7 @@ const LpgVoucherView = () => {
               {lines.map((l: any, i: number) => (
                 <tr key={l.id ?? i}>
                   <td className={td}>{i + 1}</td>
-                  <td className={td}>{l.cylinder_name || `${l.brand_name ?? ''} ${l.size_name ?? ''}`.trim() || `#${l.lpg_cylinder_id}`}</td>
+                  <td className={td}>{cylLabel(l)}</td>
                   <td className={td}>
                     {t(`lpgTrx:kinds.${l.kind}`, l.kind)}
                     {l.kind === 'damaged' && l.item ? ` (${t(`lpgTrx:${l.item === 'full' ? 'full' : 'empty'}`)})` : ''}
@@ -164,6 +218,8 @@ const LpgVoucherView = () => {
               </tbody>
             </table>
           ) : null}
+          </>
+          )}
 
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-md">
