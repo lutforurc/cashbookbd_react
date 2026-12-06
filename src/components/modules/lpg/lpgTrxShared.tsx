@@ -145,18 +145,45 @@ export const CylinderSelect = ({
   const options = data.filter((d) => String(d.id) !== '').map((d) => ({ value: String(d.id), label: d.name, search: d.search ?? '' }));
   const selected = options.find((o) => o.value === String(value ?? '')) ?? null;
 
+  // The theme's searchable dropdown look (DdlMultiline / ProductDropdown), so
+  // the cylinder box matches the customer and product boxes beside it.
   const styles: StylesConfig<any> = {
     control: (base, state) => ({
       ...base,
       minHeight: FIELD_HEIGHT_REM,
       borderRadius: 0,
-      boxShadow: state.isFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : 'none',
-      fontSize: '0.875rem',
-      borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : 'rgb(var(--c-border-strong))',
-      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
+      borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : dark ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+      color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      boxShadow: state.isFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : '',
+      fontSize: '0.9rem',
+      '&:hover': { borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : dark ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))' },
     }),
-    menuPortal: (base) => ({ ...base, zIndex: 1000 }),
-    option: (base) => ({ ...base, fontSize: '0.85rem' }),
+    option: (base, { isFocused, isSelected }) => ({
+      ...base,
+      whiteSpace: 'normal',
+      backgroundColor: isFocused
+        ? dark ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-gray-200))'
+        : isSelected
+          ? dark ? 'rgb(var(--c-gray-600))' : 'rgb(var(--c-gray-300))'
+          : dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
+      color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      fontSize: '0.8rem',
+      '&:hover': {
+        backgroundColor: dark ? 'rgb(var(--c-gray-600))' : 'rgb(var(--c-gray-300))',
+        color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      },
+    }),
+    menu: (base) => ({
+      ...base,
+      zIndex: 1000,
+      backgroundColor: dark ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-white))',
+      borderColor: dark ? 'rgb(var(--c-bodydark2))' : 'rgb(var(--c-black-2))',
+    }),
+    menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+    placeholder: (base) => ({ ...base, color: 'rgb(var(--c-gray-400))' }),
+    singleValue: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
+    input: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
   };
 
   return (
