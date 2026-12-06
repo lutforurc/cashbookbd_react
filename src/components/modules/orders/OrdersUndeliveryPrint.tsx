@@ -264,8 +264,11 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                     </tbody>
                   )}
 
+                  {/* A plain tbody, not a tfoot: the browser repeats a tfoot at
+                      the foot of every printed page, and these totals belong
+                      once, on the last sheet only. */}
                   {isLast && groupsArr.length > 0 ? (
-                    <tfoot>
+                    <tbody className="avoid-break">
                       <tr className="font-semibold">
                         <td style={{ fontSize: fs }} colSpan={4} className={`${td} text-right`}>
                           {t('uiLabel.In Total')}
@@ -304,7 +307,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                           </td>
                         </tr>
                       ))}
-                    </tfoot>
+                    </tbody>
                   ) : null}
                 </table>
               </div>
