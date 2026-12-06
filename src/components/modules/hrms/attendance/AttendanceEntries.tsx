@@ -1,6 +1,6 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
-import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUsers, FiX } from 'react-icons/fi';
+import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUser, FiUsers, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -34,6 +34,8 @@ import {
 import { fetchEmployeeById } from '../employee/employeeSlice';
 import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -252,6 +254,8 @@ const AttendanceEntries = ({ user }: any) => {
   // the filter and the list.
   const [entryOpen, setEntryOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Register = many employees per day; single = one employee, a month or a day.
+  const [tab, setTab] = useState<'register' | 'single'>('register');
   const manualAttendanceEdit = (location.state as any)?.manualAttendanceEdit;
   const displayEntries = entries.map((row: any) => {
     const pendingRow = pendingRows[attendanceRowKey(row)];
@@ -1153,6 +1157,21 @@ const AttendanceEntries = ({ user }: any) => {
         <HelmetTitle title="Attendance Register" screen="attendance-entry" />
       </div>
 
+      <div className={TAB_BAR}>
+        {([
+          { key: 'register', label: t('attendanceSingle.tabRegister'), icon: <FiUsers /> },
+          { key: 'single', label: t('attendanceSingle.tabSingle'), icon: <FiUser /> },
+        ] as const).map((item) => (
+          <button key={item.key} type="button" onClick={() => setTab(item.key)} className={tabPill(tab === item.key)}>
+            {item.icon}
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'single' && <SingleEmployeeAttendance user={user} />}
+
+      <div className={tab === 'single' ? 'hidden' : ''}>
       {attendance.loading && <Loader />}
 
       <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title="Attendance Entry">
@@ -1302,7 +1321,6 @@ const AttendanceEntries = ({ user }: any) => {
               buttonLoading={bulkApproveLoading}
               disabled={bulkApproveLoading || !rangeTo}
               label="Approve Range"
-              variant="success"
               icon={<FiCheck className="mr-2" />}
             />}
           </div>
@@ -1484,7 +1502,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Approve Range"
         onCancel={() => setRangeApproveConfirm(false)}
         onConfirm={handleRangeApprove}
-        className="bg-success hover:bg-success/90"
+        className="bg-primary hover:bg-primary/90"
       />
 
       <ConfirmModal
@@ -1573,6 +1591,7 @@ const AttendanceEntries = ({ user }: any) => {
         onConfirm={handleReplaceConfirmed}
         className="bg-primary hover:bg-primary/90"
       />
+      </div>
     </div>
   );
 };
