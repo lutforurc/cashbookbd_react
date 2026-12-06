@@ -25,6 +25,9 @@ import {
 } from './lpgShared';
 
 /** The tiles, in order: where the number sits in GET lpg/dashboard, and whether it is money. */
+/** The last dashboard this session loaded, so a return trip doesn't start from a blank page. */
+let lastDashboard: { branchId: any; data: any } | null = null;
+
 const TILES: { key: string; read: (d: any) => any; money?: boolean }[] = [
   { key: 'full_stock', read: (d) => d?.full_stock },
   { key: 'empty_stock', read: (d) => d?.empty_stock },
@@ -77,7 +80,9 @@ export default function LpgDashboard() {
   const permissions = useSelector(
     (s: any) => s.settings?.data?.permissions ?? [],
   );
-  const [data, setData] = useState<any>(null);
+  const branchId = useSelector((s: any) => s.settings?.data?.branch?.id);
+  // Coming back shows the last figures at once; fresh ones fade in when they arrive.
+  const [data, setData] = useState<any>(() => (lastDashboard?.branchId === branchId ? lastDashboard.data : null));
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -85,13 +90,18 @@ export default function LpgDashboard() {
     setLoading(true);
     httpService
       .get(API_LPG_DASHBOARD_URL)
-      .then((response: any) => live && setData(unwrap(response)))
+      .then((response: any) => {
+        if (!live) return;
+        const fresh = unwrap(response);
+        lastDashboard = { branchId, data: fresh };
+        setData(fresh);
+      })
       .catch((error: any) => live && reportError(error, t('lpg:loadFailed')))
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
-  }, [t]);
+  }, [t, branchId]);
 
   const [lowOpen, setLowOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -126,10 +136,10 @@ export default function LpgDashboard() {
   return (
     <div>
       <HelmetTitle title={t('lpg:dash.title')} />
-      {loading ? <Loader /> : null}
+      {loading && !data ? <Loader /> : null}
 
       {data ? (
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className={`mb-5 grid grid-cols-2 gap-3 transition-opacity duration-500 md:grid-cols-3 xl:grid-cols-5 ${loading ? 'opacity-50' : 'opacity-100'}`}>
           {TILES.map((tile) => (
             <div key={tile.key} className={SECTION}>
               <div className="text-xs text-gray-500 dark:text-gray-400">
