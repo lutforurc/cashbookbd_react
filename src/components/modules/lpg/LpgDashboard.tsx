@@ -13,6 +13,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import httpService from '../../services/httpService';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import { API_LPG_DASHBOARD_URL } from '../../services/apiRoutes';
 import {
   SECTION,
@@ -87,12 +88,8 @@ export default function LpgDashboard() {
 
   /** By brand; low-but-not-zero first (inside a brand and across brands), then out of stock. */
   const groups = useMemo(() => {
-    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const rows = lowStock
-      .filter((c) => {
-        const name = `${c.brand_name ?? ''} ${c.size_name ?? ''}`.toLowerCase();
-        return words.every((w) => name.includes(w));
-      })
+      .filter((c) => matchesWords(`${c.brand_name ?? ''} ${c.size_name ?? ''} ${c.bangla_name ?? ''}`, search))
       .sort(
         (a, b) =>
           Number(Number(a.full) <= 0) - Number(Number(b.full) <= 0) ||

@@ -7,6 +7,7 @@ import routes from '../../services/appRoutes';
 import { failToast, unwrap } from '../quotation/quotationShared';
 import useLocalStorage from '../../../hooks/useLocalStorage';
 import { FIELD_HEIGHT_REM, FIELD_LABEL, withFieldHeight } from '../../../theme/fieldStyles';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 
 export { day, failToast, money, unwrap, ROW_ICON_CHIP } from '../quotation/quotationShared';
 
@@ -208,10 +209,10 @@ export const CylinderSelect = ({
           if (e.key === 'Enter' && menuOpen) window.setTimeout(() => onKeyDown?.(e), 0);
           else onKeyDown?.(e);
         }}
-        filterOption={(option: any, input: string) => {
-          const text = `${option.label ?? ''} ${option.data?.search ?? ''}`.toLowerCase();
-          return input.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
-        }}
+        // Both names, Bangla digits folded, every word (searchText.ts). The
+        // search text, not the label, so the stock counts in the label don't
+        // make "12" find a cylinder holding 12 full.
+        filterOption={(option: any, input: string) => matchesWords(option.data?.search || option.label, input)}
         styles={withFieldHeight(styles)}
         menuPortalTarget={document.body}
       />

@@ -4,6 +4,7 @@ import useLocalStorage from '../../../hooks/useLocalStorage';
 import { TrackedProduct } from './useTrackedProducts';
 import { Select as FormSelect } from '../../utils/fields/FormControls';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { wordFilterOption } from '../../utils/utils-functions/searchText';
 
 interface Props {
   id?: string;
@@ -136,6 +137,7 @@ const TrackedProductField: React.FC<Props> = ({
         className="cash-react-select-container w-full"
         classNamePrefix="cash-react-select"
         options={options}
+        filterOption={wordFilterOption}
         value={selected}
         isClearable
         placeholder="-- No Product --"

@@ -11,6 +11,7 @@ import useLocalStorage from '../../../../hooks/useLocalStorage';
 import httpService from '../../../services/httpService';
 import { API_REFERRERS_URL } from '../../../services/apiRoutes';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../../theme/fieldStyles';
+import { wordFilterOption } from '../../../utils/utils-functions/searchText';
 
 const BLANK = { name: '', mobile: '', address: '' };
 
@@ -210,6 +211,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             className="cash-react-select-container w-full"
             classNamePrefix="cash-react-select"
             options={options}
+            filterOption={wordFilterOption}
             value={options.find((option) => option.value === picked) ?? null}
             placeholder="Type a name or mobile"
             styles={withFieldHeight(styles)}

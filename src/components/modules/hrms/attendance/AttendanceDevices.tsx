@@ -33,6 +33,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
@@ -215,14 +216,16 @@ const AttendanceDevices = ({ user }: any) => {
   );
 
   const visibleMembers = useMemo(() => {
-    const q = memberSearch.trim().toLowerCase();
     return members.filter(
       (r) =>
         (memberFilter === 'all' ||
           (memberFilter === 'noface' ? r.status === 'both' && r.user?.has_face === 0 : r.status === memberFilter)) &&
-        (!q ||
+        matchesWords(
           [r.code, r.mapping?.employee_name, r.user?.name, r.mapping?.employee_serial, r.pending?.employee_name, r.pending?.employee_serial]
-            .some((v) => String(v ?? '').toLowerCase().includes(q))),
+            .filter(Boolean)
+            .join(' '),
+          memberSearch,
+        ),
     );
   }, [members, memberSearch, memberFilter]);
   const [mappingLoading, setMappingLoading] = useState(false);

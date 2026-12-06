@@ -16,6 +16,7 @@ import FormToggleField from '../../utils/utils-functions/FormToggleField';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import httpService from '../../services/httpService';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import {
   API_LPG_BRANDS_URL,
   API_LPG_CYLINDERS_URL,
@@ -221,7 +222,6 @@ export default function LpgCylinders() {
   };
 
   const all = Array.isArray(list) ? list : [];
-  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   // Sizes present in the list, smallest first ("5.5 Kg" before "12 Kg").
   const sizeNames = Array.from(new Set(all.map((r: any) => String(r.size_name ?? '')).filter(Boolean))).sort(
     (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b),
@@ -232,8 +232,7 @@ export default function LpgCylinders() {
     if ((show === 'on' && !on) || (show === 'off' && on)) return false;
     if (sizeFilter && String(r.size_name ?? '') !== sizeFilter) return false;
     if (brandFilter && String(r.brand_name ?? '') !== brandFilter) return false;
-    const text = `${r.brand_name ?? ''} ${r.size_name ?? ''} ${r.bangla_name ?? ''}`.toLowerCase();
-    return words.every((w) => text.includes(w) || text.replace(/\s+/g, '').includes(w));
+    return matchesWords(`${r.brand_name ?? ''} ${r.size_name ?? ''} ${r.bangla_name ?? ''}`, search);
   });
   rows.sort(
     (a: any, b: any) =>

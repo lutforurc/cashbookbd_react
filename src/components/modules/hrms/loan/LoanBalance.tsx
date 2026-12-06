@@ -10,6 +10,7 @@ import SelectOption from '../../../utils/utils-functions/SelectOption';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import SearchInput from '../../../utils/fields/SearchInput';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { FiSearch } from 'react-icons/fi';
 import { useTranslation } from 'react-i18next';
@@ -101,11 +102,8 @@ const LoanBalance = (user: any) => {
   }, [employeeLoan?.loanBalanceData]);
 
   const filteredRows = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-    if (!keyword) return normalizedRows;
-
     return normalizedRows.filter((row) =>
-      [
+      matchesWords([
         row.employee_name,
         row.branch,
         row.designation,
@@ -113,10 +111,7 @@ const LoanBalance = (user: any) => {
         String(row.total_payment),
         String(row.installment),
         String(row.balance),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(keyword),
+      ].join(' '), search),
     );
   }, [normalizedRows, search]);
 

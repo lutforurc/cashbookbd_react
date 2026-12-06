@@ -3,6 +3,7 @@ import AsyncSelect from "react-select/async";
 import useLocalStorage from "../../../hooks/useLocalStorage";
 import { StylesConfig } from "react-select";
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { matchesWords } from './searchText';
 
 interface OptionType {
   value: string;
@@ -39,9 +40,7 @@ const DdlDynamicMultiline: React.FC<DropdownProps> = ({
     callback: (options: OptionType[]) => void
   ) => {
     if (inputValue.length >= 3) {
-      const filtered = data.filter((item) =>
-        item.label.toLowerCase().includes(inputValue.toLowerCase())
-      );
+      const filtered = data.filter((item) => matchesWords(item.label, inputValue));
       callback(filtered);
     } else {
       callback([]);

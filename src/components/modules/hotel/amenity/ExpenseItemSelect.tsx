@@ -1,6 +1,7 @@
 import Select, { StylesConfig } from 'react-select';
 import useLocalStorage from '../../../../hooks/useLocalStorage';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../../theme/fieldStyles';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 
 /**
  * Pick one expense item (Assets → Items, kind Expense) -- meat, soap, shampoo.
@@ -80,14 +81,8 @@ const ExpenseItemSelect = ({ id, items, value, onSelect, showOnHand, placeholder
       onChange={(option: any) => onSelect(option?.item ?? null)}
       // Name, code and head all match what is typed.
       filterOption={(option: any, input: string) => {
-        const term = input.trim().toLowerCase();
         const item: ExpenseItem = option.data.item;
-        return (
-          !term ||
-          [item.name, item.code, item.head_name].some((text) =>
-            String(text ?? '').toLowerCase().includes(term),
-          )
-        );
+        return matchesWords([item.name, item.code, item.head_name].filter(Boolean).join(' '), input);
       }}
       formatOptionLabel={(option: any, { context }) =>
         context === 'menu' ? (

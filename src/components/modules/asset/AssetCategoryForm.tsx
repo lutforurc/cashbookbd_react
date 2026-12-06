@@ -2,6 +2,7 @@ import { FiSave } from 'react-icons/fi';
 
 import InputElement from '../../utils/fields/InputElement';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { FIELD_HELP, FIELD_LABEL } from '../../../theme/fieldStyles';
 
@@ -66,10 +67,7 @@ const headOptions = (heads: any[]): HeadOption[] => [
 const searchHeads = (heads: any[]) => {
   const options = headOptions(heads);
   return (typed: string) => {
-    const q = typed.trim().toLowerCase();
-    return Promise.resolve(
-      q ? options.filter((option) => option.label.toLowerCase().includes(q)) : options,
-    );
+    return Promise.resolve(options.filter((option) => matchesWords(option.label, typed)));
   };
 };
 

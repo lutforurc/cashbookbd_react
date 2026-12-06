@@ -6,6 +6,7 @@ import { FiChevronRight } from 'react-icons/fi';
 
 import InputDatePicker from '../../utils/fields/DatePicker';
 import InputElement from '../../utils/fields/InputElement';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import Loader from '../../../common/Loader';
 
 import AssetCarePanel from './AssetCarePanel';
@@ -100,11 +101,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
 
   const summary = data?.summary ?? { assets: 0, out: 0, in_hand: 0, movements: 0 };
 
-  const matches = (row: any) =>
-    !search.trim() ||
-    [row.name, row.code, row.with, row.at]
-      .filter(Boolean)
-      .some((one: string) => String(one).toLowerCase().includes(search.trim().toLowerCase()));
+  const matches = (row: any) => matchesWords([row.name, row.code, row.with, row.at].filter(Boolean).join(' '), search);
 
   const out = (data?.out ?? []).filter(matches);
 

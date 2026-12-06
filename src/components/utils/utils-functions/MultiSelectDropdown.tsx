@@ -6,6 +6,7 @@ import Select, {
 } from 'react-select';
 import useLocalStorage from '../../../hooks/useLocalStorage';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { wordFilterOption } from './searchText';
 
 interface Option {
   value: number | string;
@@ -168,6 +169,7 @@ const MultiSelectDropdown = ({
     <Select
       isMulti
       options={options}
+      filterOption={wordFilterOption}
       value={value}
       onChange={(selected) => onChange(selected as Option[])}
       isDisabled={isDisabled}
