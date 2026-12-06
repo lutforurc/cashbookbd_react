@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useReactToPrint } from 'react-to-print';
 import { Link } from 'react-router-dom';
-import { FiAlertTriangle, FiChevronRight } from 'react-icons/fi';
+import { FiAlertTriangle, FiChevronRight, FiX } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
-import SideDrawer from '../../utils/components/SideDrawer';
 import SearchInput from '../../utils/fields/SearchInput';
-import { Button } from '../../../pages/UiElements/CustomButtons';
+import { Button, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import PadPrinting from '../../utils/utils-functions/PadPrinting';
+import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import httpService from '../../services/httpService';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -92,6 +94,8 @@ export default function LpgDashboard() {
 
   const [lowOpen, setLowOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const printRef = useRef<HTMLDivElement>(null);
+  const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('lpg:dash.lowStock') });
 
   const lowStock: any[] = Array.isArray(data?.low_stock) ? data.low_stock : [];
   const outCount = lowStock.filter((c) => Number(c.full) <= 0).length;
@@ -173,22 +177,22 @@ export default function LpgDashboard() {
         </button>
       ) : null}
 
-      <SideDrawer
-        open={lowOpen}
-        onClose={() => setLowOpen(false)}
-        title={t('lpg:dash.lowStock')}
-        width="max-w-[560px]"
-        footer={
-          <Button
-            type="button"
-            variant="default"
-            className="px-6"
-            onClick={() => setLowOpen(false)}
+      {lowOpen ? (
+        <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm" onClick={() => setLowOpen(false)}>
+          <div
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark"
+            onClick={(e) => e.stopPropagation()}
           >
-            {t('lpg:dash.close')}
-          </Button>
-        }
-      >
+            <div className="flex items-center gap-3 border-b border-[rgb(var(--c-border))] px-5 py-3">
+              <h3 className="flex-1 text-lg font-semibold">
+                {t('lpg:dash.lowStock')} <span className="text-sm font-normal text-gray-500">({lowStock.length})</span>
+              </h3>
+              <PrintButton onClick={handlePrint} label={t('lpg:print')} disabled={!groups.length} />
+              <button type="button" onClick={() => setLowOpen(false)} className="rounded p-1 text-xl hover:bg-black/5 dark:hover:bg-white/10" title={t('lpg:dash.close')}>
+                <FiX />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-5 py-4">
         <SearchInput
           search={search}
           setSearchValue={setSearch}
@@ -243,7 +247,49 @@ export default function LpgDashboard() {
             </div>
           ) : null}
         </div>
-      </SideDrawer>
+            </div>
+            <div className="flex justify-end border-t border-[rgb(var(--c-border))] px-5 py-3">
+              <Button type="button" variant="default" className="px-6" onClick={() => setLowOpen(false)}>
+                {t('lpg:dash.close')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <div className="hidden">
+        <div ref={printRef} className="p-8 text-sm text-gray-900 print-root">
+          <PrintStyles orientation="portrait" />
+          <div className="print-page">
+            <PadPrinting />
+            <h1 className="text-center text-2xl font-bold">{t('lpg:dash.lowStock')}</h1>
+            <table className="mt-2 w-full border-collapse" style={{ fontSize: 11 }}>
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="w-10 border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.sl')}</th>
+                  <th className="border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.brand')}</th>
+                  <th className="w-24 border border-gray-900 px-1.5 py-1 text-left">{t('lpg:col.size')}</th>
+                  <th className="w-20 border border-gray-900 px-1.5 py-1 text-right">{t('lpg:col.full')}</th>
+                  <th className="w-24 border border-gray-900 px-1.5 py-1 text-right">{t('lpg:dash.alertAtCol')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {groups
+                  .flatMap(([, rows]) => rows)
+                  .map((c: any, i: number) => (
+                    <tr key={c.lpg_cylinder_id} className="avoid-break">
+                      <td className="border border-gray-900 px-1.5 py-1">{i + 1}</td>
+                      <td className="border border-gray-900 px-1.5 py-1">{c.brand_name}</td>
+                      <td className="border border-gray-900 px-1.5 py-1">{c.size_name}</td>
+                      <td className="border border-gray-900 px-1.5 py-1 text-right">{qty(c.full)}</td>
+                      <td className="border border-gray-900 px-1.5 py-1 text-right">{qty(c.low_stock_at ?? 5)}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
 
       <h2 className="mb-2 text-base font-semibold">
         {t('lpg:dash.shortcuts')}

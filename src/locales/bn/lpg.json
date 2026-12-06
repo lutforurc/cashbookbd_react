@@ -105,6 +105,7 @@
     },
     "lowStock": "স্টক কম",
     "alertAt": "সতর্কতা {{qty}}টিতে",
+    "alertAtCol": "সতর্কতার সীমা",
     "lowCount": "{{n}}টি সিলিন্ডার",
     "outOfStock": "স্টক শেষ",
     "low": "কম",

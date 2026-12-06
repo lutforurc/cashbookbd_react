@@ -105,6 +105,7 @@
     },
     "lowStock": "Running low",
     "alertAt": "alert at {{qty}}",
+    "alertAtCol": "Alert at",
     "lowCount": "{{n}} cylinders",
     "outOfStock": "Out of stock",
     "low": "Low",
