@@ -15,9 +15,14 @@ import PrintRowsInput from '../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import httpService from '../../services/httpService';
-import { API_DELIVERY_REPORT_URL } from '../../services/apiRoutes';
+import { API_DELIVERY_REPORT_URL, API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import DeliveryReportPrint, { deliveryDate, deliveryStatusLabel } from './DeliveryReportPrint';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import DocumentPrint from '../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
+import { toDeliveryReportDocumentData } from './deliveryReportDocumentData';
 
 /** 'YYYY-MM-DD' <-> Date, the translation the rest of the app makes. */
 const asDate = (value: string) => (value ? new Date(value) : null);
@@ -75,10 +80,69 @@ const DeliveryReport = () => {
   const [fontSize, setFontSize] = useState<number>(10);
   const printRef = useRef<HTMLDivElement>(null);
 
-  const handlePrint = useReactToPrint({
+  const printBespoke = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('delivery.report.title'),
   });
+
+  // The branch's own layout from Paper Layout, when one is saved. Set at the
+  // click, printed once it is on the page, cleared after -- DueList's shape.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: t('delivery.report.title'),
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
+  /**
+   * Print: the branch's saved `delivery_report` layout where there is one, and
+   * the report's own paper where there is not. Any failure -- none saved,
+   * server behind, connection dropped -- falls through to the own paper. Rows
+   * and Font are the screen's, over the layout.
+   */
+  const handlePrint = async () => {
+    let layout: any = null;
+    try {
+      const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/delivery_report`, {
+        params: { branch_id: branchParam || undefined },
+      });
+      layout = response?.data?.data?.data?.layout ?? null;
+    } catch {
+      layout = null;
+    }
+
+    if (!layout || !rows.length) {
+      printBespoke();
+      return;
+    }
+
+    const statusWords: Record<string, string> = {
+      complete: t('delivery.reportStatus.complete'),
+      partial: t('delivery.reportStatus.partial'),
+      none: t('delivery.reportStatus.none'),
+      closed: t('delivery.reportStatus.closed'),
+    };
+    const template = normalizeTemplate(layout, 'delivery_report');
+    setDesignDoc({
+      template: { ...template, rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+      data: toDeliveryReportDocumentData({
+        rows,
+        startDate: from ? dayjs(from).format(appDayjsFormat()) : undefined,
+        endDate: to ? dayjs(to).format(appDayjsFormat()) : undefined,
+        statusFilter: statusWords[status] ?? t('delivery.report.all'),
+        invoiceFilter: mode === 'all' ? t('delivery.report.allInvoices') : t('delivery.report.deliveryInvoices'),
+        t,
+      }),
+    });
+  };
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -362,6 +426,7 @@ const DeliveryReport = () => {
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />
+        {designDoc ? <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} /> : null}
       </div>
     </>
   );

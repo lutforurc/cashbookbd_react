@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { FiCheckSquare } from 'react-icons/fi';
 
-import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -12,6 +12,7 @@ import { Tile } from '../../dashboard/dashboardKit';
 import httpService from '../../../services/httpService';
 import { API_QUOTATION_REPORT_CONVERSION_URL } from '../../../services/apiRoutes';
 import { asText, money, reportError, unwrap } from './quotationReportShared';
+import { toConversionDocumentData, useDesignedPrint } from './quotationReportPrint';
 
 const count = (n: any) => (Number(n) || 0).toLocaleString('en-IN');
 const percent = (n: any) => `${(Number(n) || 0).toFixed(1)}%`;
@@ -23,6 +24,7 @@ export default function ConversionSummary() {
   const [endDate, setEndDate] = useState<Date | null>(new Date());
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const designed = useDesignedPrint('quotation_conversion', t('quotationReport.conversion.title'));
 
   const load = async () => {
     setLoading(true);
@@ -75,6 +77,12 @@ export default function ConversionSummary() {
           <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
+        <PrintButton
+          onClick={() => designed.print(toConversionDocumentData({ data, startDate, endDate, count, percent }))}
+          label={t('quotationReport.print')}
+          className="px-6"
+          disabled={!data}
+        />
       </div>
 
       {loading ? <Loader /> : null}
@@ -99,6 +107,7 @@ export default function ConversionSummary() {
       ) : (
         <p className="text-sm text-slate-500">{t('quotationReport.pressApply')}</p>
       )}
+      {designed.node}
     </div>
   );
 }

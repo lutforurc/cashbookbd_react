@@ -12,6 +12,7 @@ export default function LpgOtherBrandEmpties() {
       <HelmetTitle title={t('lpg:report.otherBrand.title')} />
       <LpgReport
         title={t('lpg:report.otherBrand.title')}
+        docType="lpg_other_brand_empties"
         url={API_LPG_REPORT_OTHER_BRAND_EMPTIES_URL}
         autoLoad
         columns={[

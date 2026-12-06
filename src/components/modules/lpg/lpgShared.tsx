@@ -3,6 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { FiArrowLeft, FiCheckSquare } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import DocumentPrint from '../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
+import type { LpgDocType } from '../../utils/print-designer/papers/lpgPapers';
 import routes from '../../services/appRoutes';
 
 import {
@@ -15,7 +21,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import httpService from '../../services/httpService';
-import { API_LPG_CYLINDERS_URL } from '../../services/apiRoutes';
+import { API_LPG_CYLINDERS_URL, API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import {
   money,
@@ -115,6 +121,8 @@ type ReportProps = {
   landscape?: boolean;
   /** Rows out of the answer, when they are not simply its list. */
   rowsFrom?: (payload: any) => any[];
+  /** Its Paper Layout paper. A saved layout prints through it; none saved = the paper below, as before. */
+  docType: LpgDocType;
 };
 
 const cellOf = (c: LpgColumn, r: any, i: number) =>
@@ -141,6 +149,7 @@ export function LpgReport({
   autoLoad,
   landscape,
   rowsFrom,
+  docType,
 }: ReportProps) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<any[] | null>(null);
@@ -170,10 +179,73 @@ export function LpgReport({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePrint = useReactToPrint({
+  const printBespoke = useReactToPrint({
     contentRef: printRef,
     documentTitle: title,
   });
+
+  // The branch's own layout (Settings -> Paper Layout), when one is saved: set
+  // at the click, printed once on the page, cleared after.
+  const settings = useSelector((state: any) => state.settings);
+  const [designDoc, setDesignDoc] = useState<{
+    template: PrintTemplate;
+    data: DocumentData;
+  } | null>(null);
+  const designRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designRef,
+    documentTitle: title,
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
+  // Owner rule: no saved layout (or any failure fetching it) = the bespoke paper.
+  const handlePrint = async () => {
+    let layout: any = null;
+    try {
+      const response = await httpService.get(
+        `${API_PRINT_TEMPLATE_URL}/${docType}`,
+        { params: { branch_id: settings?.data?.branch?.id } },
+      );
+      layout = response?.data?.data?.data?.layout ?? null;
+    } catch {
+      layout = null;
+    }
+    if (!layout) {
+      printBespoke();
+      return;
+    }
+    // Row keys are `lpg_` + the column's key (see papers/lpgPapers.ts): counts
+    // and money as figures, the rest as the screen writes them.
+    setDesignDoc({
+      template: normalizeTemplate(layout, docType),
+      data: {
+        basic: { lpg_title: title, lpg_subtitle: subtitle ?? '' },
+        products: list.map((r, i) => ({
+          sl: i + 1,
+          ...Object.fromEntries(
+            columns.map((c) => {
+              const cell = c.num
+                ? Number(r[c.key]) || 0
+                : c.right
+                  ? r[c.key]
+                  : cellOf(c, r, i);
+              return [
+                `lpg_${c.key}`,
+                typeof cell === 'object' && cell !== null ? '' : cell,
+              ];
+            }),
+          ),
+        })),
+      },
+    });
+  };
   const list = Array.isArray(rows) ? rows : [];
   const sum = (key: string) =>
     list.reduce((s, r) => s + (Number(r[key]) || 0), 0);
@@ -256,6 +328,12 @@ export function LpgReport({
         data={list}
         footerRows={footerRows}
         getRowKey={(r: any, i: number) => r.id ?? i}
+        // A row with any figure below zero gets a light tint (owner, 6 Dec 2026).
+        rowClassName={(r: any) =>
+          columns.some((c) => (c.num || c.right) && Number(r[c.key]) < 0)
+            ? 'bg-red-50 dark:bg-red-900/20'
+            : ''
+        }
         noDataMessage={rows ? t('lpg:noData') : t('lpg:pressApply')}
       />
 
@@ -320,6 +398,13 @@ export function LpgReport({
             <PrintFooter fixed fontSize={10} />
           </div>
         </div>
+        {designDoc ? (
+          <DocumentPrint
+            ref={designRef}
+            template={designDoc.template}
+            data={designDoc.data}
+          />
+        ) : null}
       </div>
     </div>
   );

@@ -32,6 +32,7 @@ export default function LpgOwedReport({
         }
       />
       <LpgReport
+        docType={customer ? 'lpg_customer_owed' : 'lpg_company_owed'}
         title={
           customer
             ? t('lpg:report.customerOwed.title')

@@ -16,6 +16,23 @@
  * which is a separate mode and not this one.
  */
 
+import {
+  ALL_LPG_LINE_FIELDS,
+  LPG_INFO_FIELDS,
+  LPG_PAPER_LIST,
+  isLpgDocType,
+  lpgLineFields,
+  lpgPaper,
+  lpgPresets,
+  type LpgDocType,
+} from './papers/lpgPapers';
+import {
+  DELIVERY_REPORT_INFO_FIELDS,
+  DELIVERY_REPORT_LINE_FIELDS,
+  DELIVERY_REPORT_PRESETS,
+  deliveryReportPaper,
+} from './papers/deliveryReportPapers';
+
 /**
  * Which paper. One renderer draws all of them; what differs is the field
  * catalogue each may draw from and the layout it starts out with.
@@ -36,7 +53,27 @@
  * against PrintTemplateController::DOC_TYPES. A new one needs a row in both
  * lists, and renaming one orphans every layout saved under the old name.
  */
+import {
+  QUOTATION_CONVERSION_INFO_FIELDS,
+  QUOTATION_CONVERSION_LINE_FIELDS,
+  QUOTATION_CONVERSION_PRESETS,
+  QUOTATION_EXPIRING_INFO_FIELDS,
+  QUOTATION_EXPIRING_LINE_FIELDS,
+  QUOTATION_EXPIRING_PRESETS,
+  QUOTATION_REGISTER_INFO_FIELDS,
+  QUOTATION_REGISTER_LINE_FIELDS,
+  QUOTATION_REGISTER_PRESETS,
+  QUOTATION_REPORT_INFO_FIELDS,
+  QUOTATION_REPORT_LINE_FIELDS,
+  quotationConversionPaper,
+  quotationExpiringPaper,
+  quotationRegisterPaper,
+} from './papers/quotationReportPapers';
+
 export type DocType =
+  | 'quotation_register'
+  | 'quotation_expiring'
+  | 'quotation_conversion'
   | 'sales_challan'
   | 'sales_order'
   | 'hotel_money_receipt'
@@ -56,7 +93,9 @@ export type DocType =
   | 'product_stock'
   | 'stock_details'
   | 'salary_sheet'
-  | 'quotation';
+  | 'quotation'
+  | 'delivery_report'
+  | LpgDocType;
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -165,6 +204,29 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'quotation',
     name: 'Quotation',
     hint: 'The price offer a customer gets before the sale: products, rates, VAT, validity and terms.',
+  },
+  {
+    id: 'quotation_register',
+    name: 'Quotation Register',
+    hint: 'The report: every quotation in a period, its status, total and the invoices made from it.',
+  },
+  {
+    id: 'quotation_expiring',
+    name: 'Quotations Expiring Soon',
+    hint: 'The report: open quotations running out soon, and those already past their date.',
+  },
+  {
+    id: 'quotation_conversion',
+    name: 'Quotation Conversion Summary',
+    hint: 'The report: how many quotations became sales in a period, and by whom.',
+  },
+  // The six LPG reports -- see papers/lpgPapers.ts.
+  ...LPG_PAPER_LIST,
+  // See papers/deliveryReportPapers.ts.
+  {
+    id: 'delivery_report',
+    name: 'Delivery Report',
+    hint: 'Which invoices are fully delivered, which partly, and which not yet.',
   },
 ];
 
@@ -919,8 +981,9 @@ export type FieldDef = {
    *   date     DD/MM/YYYY, the way the desk reads a date
    *   words    the figure at `from`, spelled out
    *   percent  a rate as somebody says it -- "15%", "7.5%"
+   *   count    a figure like money, but a whole count drops its ".00" (LPG cylinders)
    */
-  format?: 'money' | 'money2' | 'date' | 'words' | 'percent';
+  format?: 'money' | 'money2' | 'date' | 'words' | 'percent' | 'count';
   /** For `format: 'words'` -- which key holds the figure to spell. */
   from?: string;
 };
@@ -2429,6 +2492,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   // keys on top, because most of the challan's keys resolve on this report to a
   // nought that reads as a figure. See the note on LEDGER_DETAILS_INFO_FIELDS.
   if (docType === 'ledger_details') return LEDGER_DETAILS_INFO_FIELDS;
+  if (isLpgDocType(docType)) return LPG_INFO_FIELDS;
   // Its own catalogue for the same reason Ledger Details has one: most of the
   // challan's keys resolve on this report to a nought that reads as a figure.
   if (docType === 'ledger') return LEDGER_REPORT_INFO_FIELDS;
@@ -2438,7 +2502,11 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_INFO_FIELDS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_INFO_FIELDS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_INFO_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_FIELDS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_FIELDS;
   if (docType === 'sales_invoice') return SALES_INVOICE_FIELD_CATALOG;
@@ -2482,6 +2550,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'stock_details') return STOCK_DETAILS_LINE_FIELDS;
   if (isLedger(docType)) return LEDGER_LINE_FIELDS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_LINE_FIELDS;
+  if (isLpgDocType(docType)) return lpgLineFields(docType);
   if (docType === 'ledger') return LEDGER_REPORT_LINE_FIELDS;
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
@@ -2489,7 +2558,11 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_LINE_FIELDS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_LINE_FIELDS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_LINE_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_LINE_FIELDS;
   // A money receipt has none: it is one payment, and a table on it would be the
   // bill -- which is precisely the document a receipt must not become.
@@ -2559,6 +2632,12 @@ const byKey = (list: FieldDef[]) =>
  * asks them without knowing which document it is drawing.
  */
 const ALL_INFO_BY_KEY = byKey([
+  // The three Quotation reports: own qt_* keys, shared ones renamed by whatever follows.
+  ...QUOTATION_REPORT_INFO_FIELDS,
+  // Delivery Report first: its own keys, and the shared ones it names are renamed by those below.
+  ...DELIVERY_REPORT_INFO_FIELDS,
+  // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
+  ...LPG_INFO_FIELDS,
   // First: it shares its keys with the sales invoice and renames none of them.
   ...QUOTATION_FIELD_CATALOG,
   // ⚠️ FIRST, not last, and it shares every key it has with a catalogue below --
@@ -2595,6 +2674,9 @@ const ALL_INFO_BY_KEY = byKey([
 ]);
 
 const ALL_LINE_BY_KEY = byKey([
+  ...QUOTATION_REPORT_LINE_FIELDS,
+  ...DELIVERY_REPORT_LINE_FIELDS,
+  ...ALL_LPG_LINE_FIELDS,
   ...QUOTATION_LINE_FIELDS,
   // First for the reason the info map above is: every key it has is shared --
   // product, qty, rate, debit, credit, the balance -- so it adds nothing and
@@ -4919,6 +5001,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'sales_ledger') return SALES_LEDGER_PRESETS;
   if (docType === 'purchase_ledger') return PURCHASE_LEDGER_PRESETS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_PRESETS;
+  if (isLpgDocType(docType)) return lpgPresets(docType);
   if (docType === 'ledger') return LEDGER_REPORT_PRESETS;
   if (docType === 'due_list') return DUE_LIST_PRESETS;
   if (docType === 'product_stock') return PRODUCT_STOCK_PRESETS;
@@ -4928,7 +5011,11 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_PRESETS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_PRESETS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_PRESETS;
   if (docType === 'hotel_bill') return HOTEL_BILL_PRESETS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_PRESETS;
   return CHALLAN_PRESETS;
@@ -4938,6 +5025,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'sales_ledger') return ledgerHeading('sales_ledger', 'Sales Ledger');
   if (docType === 'purchase_ledger') return ledgerHeading('purchase_ledger', 'Purchase Ledger');
   if (docType === 'ledger_details') return ledgerStatement();
+  if (isLpgDocType(docType)) return lpgPaper(docType);
   if (docType === 'ledger') return ledgerReport();
   if (docType === 'due_list') return dueListPaper();
   if (docType === 'product_stock') return productStockPaper();
@@ -4947,7 +5035,11 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'salary_sheet') return salarySheetPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
+  if (docType === 'delivery_report') return deliveryReportPaper();
   if (docType === 'quotation') return quotationPaper();
+  if (docType === 'quotation_register') return quotationRegisterPaper();
+  if (docType === 'quotation_expiring') return quotationExpiringPaper();
+  if (docType === 'quotation_conversion') return quotationConversionPaper();
   if (docType === 'hotel_bill') return hotelBill();
   if (docType === 'hotel_money_receipt') return hotelReceipt();
   if (docType === 'sales_invoice') return salesInvoice();

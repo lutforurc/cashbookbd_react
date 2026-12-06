@@ -32,6 +32,7 @@ export default function LpgCylinderLedger() {
       <HelmetTitle title={t('lpg:report.ledger.title')} />
       <LpgReport
         title={t('lpg:report.ledger.title')}
+        docType="lpg_cylinder_ledger"
         url={API_LPG_REPORT_CYLINDER_LEDGER_URL}
         params={{
           from: asText(from),
@@ -101,6 +102,7 @@ export default function LpgCylinderLedger() {
                   ...cylinders.map((c) => ({
                     id: String(c.id),
                     name: withBangla(cylinderName(c), c),
+                    search: `${cylinderName(c)} ${c.bangla_name ?? ''}`,
                   })),
                 ]}
               />

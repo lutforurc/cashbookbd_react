@@ -29,6 +29,7 @@ import {
   showDate,
   unwrap,
 } from './quotationReportShared';
+import { toRegisterDocumentData, useDesignedPrint } from './quotationReportPrint';
 
 const STATUSES = [1, 2, 3, 4, 5, 7];
 
@@ -80,6 +81,8 @@ export default function QuotationRegister() {
   };
 
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('quotationReport.register.title') });
+  // The branch's saved Paper Layout, if any; none saved = handlePrint's own sheet.
+  const designed = useDesignedPrint('quotation_register', t('quotationReport.register.title'));
 
   const list = rows ?? [];
   const grand = totals?.total ?? list.reduce((sum, row) => sum + (Number(row.total) || 0), 0);
@@ -153,7 +156,22 @@ export default function QuotationRegister() {
         <div className="flex flex-wrap items-end gap-2">
           <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('quotationReport.reset')} icon={<FiRotateCcw />} className="px-4" />
-          <PrintButton onClick={handlePrint} label={t('quotationReport.print')} className="px-6" disabled={!list.length} />
+          <PrintButton
+            onClick={() =>
+              designed.print(
+                toRegisterDocumentData({
+                  rows: list,
+                  grandTotal: Number(grand) || 0,
+                  startDate,
+                  endDate,
+                  customerLabel: customer?.label ?? '',
+                  statusLabel: status ? t(`quotationReport.status.${status}`) : t('quotationReport.allStatus'),
+                  t,
+                }),
+                handlePrint,
+              )
+            }
+            label={t('quotationReport.print')} className="px-6" disabled={!list.length} />
         </div>
       </div>
 
@@ -167,6 +185,7 @@ export default function QuotationRegister() {
         noDataMessage={rows ? t('quotationReport.noData') : t('quotationReport.pressApply')}
       />
 
+      {designed.node}
       <div className="hidden">
         <div ref={printRef} className="p-8 text-sm text-gray-900 print-root">
           <PrintStyles orientation="landscape" />

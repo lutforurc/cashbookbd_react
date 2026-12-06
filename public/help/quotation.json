@@ -212,7 +212,7 @@
   "quotation-register": {
     "title": "কোটেশন রেজিস্টার (Quotation Register)",
     "module": "Quotation",
-    "updated": "05/12/2026",
+    "updated": "06/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -243,7 +243,7 @@
         "heading": "বাটনগুলো",
         "steps": [
           "Reset — তারিখ ও ফিল্টার আগের মতো করে দেয়।",
-          "Print — স্ক্রিনের সব সারি নিয়ে রেজিস্টারের কাগজ বের করে।"
+          "Print — স্ক্রিনের সব সারি নিয়ে রেজিস্টারের কাগজ বের করে। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Register” নির্বাচন করে সেভ করুন। কিছু সেভ না থাকলে আগের মতোই ছাপা হয়।"
         ]
       }
     ]
@@ -251,7 +251,7 @@
   "quotation-conversion-summary": {
     "title": "কোটেশন থেকে বিক্রির সারাংশ (Conversion Summary)",
     "module": "Quotation",
-    "updated": "05/12/2026",
+    "updated": "06/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -281,13 +281,19 @@
         "steps": [
           "নিচের তালিকায় প্রত্যেক ব্যবহারকারী কতগুলো কোটেশন দিয়েছেন, কতগুলো ইনভয়েস হয়েছে, হার কত এবং মোট টাকা কত — তা দেখায়।"
         ]
+      },
+      {
+        "heading": "প্রিন্ট",
+        "steps": [
+          "Apply-এর পর Print চাপলে কার্ডের সংখ্যাগুলো আর ব্যবহারকারী অনুযায়ী তালিকা এক কাগজে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Conversion Summary” নির্বাচন করে সেভ করুন।"
+        ]
       }
     ]
   },
   "quotation-expiring": {
     "title": "শীঘ্রই মেয়াদ শেষ হবে এমন কোটেশন (Expiring Soon)",
     "module": "Quotation",
-    "updated": "05/12/2026",
+    "updated": "06/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -304,6 +310,12 @@
           "কোটেশন নম্বরে ক্লিক করলে কোটেশনটি খোলে।"
         ],
         "warning": "মেয়াদ শেষ হলেও কোটেশন থেকে ইনভয়েস করা যায় — এটি শুধু সতর্কতা।"
+      },
+      {
+        "heading": "প্রিন্ট",
+        "steps": [
+          "Print চাপলে দুটি তালিকা একই কাগজে, আলাদা শিরোনামের নিচে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotations Expiring Soon” নির্বাচন করে সেভ করুন।"
+        ]
       }
     ]
   }

@@ -12,6 +12,7 @@ export default function LpgStockReport() {
       <HelmetTitle title={t('lpg:report.stock.title')} />
       <LpgReport
         title={t('lpg:report.stock.title')}
+        docType="lpg_stock"
         url={API_LPG_REPORT_STOCK_URL}
         autoLoad
         landscape

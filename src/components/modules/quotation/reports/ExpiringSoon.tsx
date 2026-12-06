@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import dayjs from 'dayjs';
 
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -10,6 +9,8 @@ import Table from '../../../utils/others/Table';
 import httpService from '../../../services/httpService';
 import { API_QUOTATION_REPORT_EXPIRING_URL } from '../../../services/apiRoutes';
 import { StatusBadge, money, partyText, reportError, rowsOf, showDate, unwrap } from './quotationReportShared';
+import { PrintButton } from '../../../../pages/UiElements/CustomButtons';
+import { daysLeftOf, toExpiringDocumentData, useDesignedPrint } from './quotationReportPrint';
 
 const DAY_CHOICES = [3, 7, 15, 30];
 
@@ -22,6 +23,7 @@ export default function ExpiringSoon() {
   const [days, setDays] = useState(7);
   const [rows, setRows] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const designed = useDesignedPrint('quotation_expiring', t('quotationReport.expiring.title'));
 
   useEffect(() => {
     let live = true;
@@ -49,7 +51,6 @@ export default function ExpiringSoon() {
     };
   }, [days, t]);
 
-  const today = dayjs().startOf('day');
   const list = rows ?? [];
   const soon = list.filter((r) => !r.is_expired);
   const expired = list.filter((r) => r.is_expired);
@@ -74,7 +75,7 @@ export default function ExpiringSoon() {
       header: t('quotationReport.col.daysLeft'),
       headerClass: 'text-right',
       cellClass: 'text-right',
-      render: (r: any) => r.days_left ?? (r.valid_until ? dayjs(r.valid_until).startOf('day').diff(today, 'day') : ''),
+      render: (r: any) => daysLeftOf(r),
     },
     { key: 'status', header: t('quotationReport.col.status'), render: (r: any) => <StatusBadge row={r} /> },
     { key: 'total', header: t('quotationReport.col.total'), headerClass: 'text-right', cellClass: 'text-right', render: (r: any) => money(r.total) },
@@ -95,6 +96,12 @@ export default function ExpiringSoon() {
             data={DAY_CHOICES.map((n) => ({ id: String(n), name: t('quotationReport.expiring.days', { count: n }) }))}
           />
         </div>
+        <PrintButton
+          onClick={() => designed.print(toExpiringDocumentData({ soon, expired, days, t }))}
+          label={t('quotationReport.print')}
+          className="px-6"
+          disabled={!list.length}
+        />
       </div>
 
       {loading ? <Loader /> : null}
@@ -104,6 +111,7 @@ export default function ExpiringSoon() {
 
       <h2 className="mb-2 mt-5 text-base font-semibold text-red-600">{t('quotationReport.expiring.already')}</h2>
       <Table columns={columns} data={expired} getRowKey={(r: any) => r.id} noDataMessage={t('quotationReport.noData')} />
+      {designed.node}
     </div>
   );
 }

@@ -19,6 +19,7 @@ export default function LpgDailySales() {
       <HelmetTitle title={t('lpg:report.dailySales.title')} />
       <LpgReport
         title={t('lpg:report.dailySales.title')}
+        docType="lpg_daily_sales"
         url={API_LPG_REPORT_DAILY_SALES_URL}
         params={{ from: asText(from), to: asText(to) }}
         subtitle={`${showDate(from)} — ${showDate(to)}`}
