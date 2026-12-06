@@ -4256,7 +4256,9 @@
     "Purchase cost of what is still on hand — not what it would sell for": "Purchase cost of what is still on hand — not what it would sell for",
     "What this period's purchase bills put on the books, less what the godown took in. Positive means more was paid for than arrived — normal trading, in either direction, and the reason this band's gross profit matches the Profit & Loss report.": "What this period's purchase bills put on the books, less what the godown took in. Positive means more was paid for than arrived — normal trading, in either direction, and the reason this band's gross profit matches the Profit & Loss report.",
     "Gross profit as a share of sales. Rent, wages and everything else are not deducted": "Gross profit as a share of sales. Rent, wages and everything else are not deducted",
-    "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card."
+    "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.",
+    "Check/Ref No": "Check/Ref No",
+    "Collected": "Collected"
   },
   "customerLocal": {
     "father": "Relation's Name",

@@ -199,7 +199,7 @@
     "video": "",
     "intro": "ইউনিট বিক্রয়ের বিপরীতে নেওয়া চেক ও রিসিভের তালিকা।",
     "sections": [
-      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।"] },
+      { "heading": "তালিকা", "menu": "Admin → Cheque / Receive Register", "steps": ["Payment Mode ও Cheque Status নির্বাচন করুন; Date From ও Date To দিন।", "Search (Receipt, Name, Mobile) বক্সে লিখে Search করুন।", "প্রতিটি দলে Payment Date, Receipt No, Payment Mode, Check/Ref No, Bank Name ও Branch Name দেখা যায়।", "Action-এর চোখ (View) বোতামে চাপলে সেই পেমেন্টের পুরো বিবরণ একটি ছোট জানালায় দেখা যায়; পেন্সিল (Edit) বোতামে সংশোধন করুন।"] },
       { "heading": "সতর্কতা", "warning": "Add New দিয়ে নতুন রিসিভ; তালিকার Action থেকেই সংশোধন করুন।" }
     ]
   },

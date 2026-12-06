@@ -4256,7 +4256,9 @@
     "Purchase cost of what is still on hand — not what it would sell for": "হাতে থাকা পণ্যের ক্রয় খরচ — যা বিক্রি হবে তার দাম নয়",
     "What this period's purchase bills put on the books, less what the godown took in. Positive means more was paid for than arrived — normal trading, in either direction, and the reason this band's gross profit matches the Profit & Loss report.": "এই সময়ের ক্রয় বিল বইয়ে যা যোগ করেছে, বিয়োগ গুদামে যা ঢুকেছে। ধনাত্মক মানে যা এসেছে তার চেয়ে বেশি দাম দেওয়া হয়েছে — উভয় দিকেই স্বাভাবিক ট্রেডিং, এবং এ কারণেই এই ব্যান্ডের গ্রস মুনাফা লাভ-ক্ষতি রিপোর্টের সাথে মেলে।",
     "Gross profit as a share of sales. Rent, wages and everything else are not deducted": "বিক্রয়ের অংশ হিসেবে গ্রস মুনাফা। ভাড়া, মজুরি ও অন্যান্য কিছু বাদ দেওয়া হয়নি।",
-    "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "এই শাখার কাছে গ্রাহকদের প্রাপ্য, বিয়োগ এই শাখার সরবরাহকারীদের প্রতি দেয়। অগ্রিম দেওয়া টাকা এগুলোর সাথে মেলানো হয় না — ঋণে থাকা পক্ষ আলাদা পক্ষ, এবং প্রতিটি পক্ষের অগ্রিম তার নিজের কার্ডে দেখানো হয়।"
+    "What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card.": "এই শাখার কাছে গ্রাহকদের প্রাপ্য, বিয়োগ এই শাখার সরবরাহকারীদের প্রতি দেয়। অগ্রিম দেওয়া টাকা এগুলোর সাথে মেলানো হয় না — ঋণে থাকা পক্ষ আলাদা পক্ষ, এবং প্রতিটি পক্ষের অগ্রিম তার নিজের কার্ডে দেখানো হয়।",
+    "Check/Ref No": "চেক/রেফারেন্স নং",
+    "Collected": "আদায় হয়েছে"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
