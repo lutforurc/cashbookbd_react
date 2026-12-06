@@ -826,14 +826,14 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 onClick={() => printSample()}
                 label="Test Print"
                 size="sm"
-                className="whitespace-nowrap"
+                className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiPrinter className="mr-1" />}
               />
               <ButtonLoading
                 onClick={resetToDefault}
                 label="Reset"
                 size="sm"
-                className="whitespace-nowrap"
+                className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiRotateCcw className="mr-1" />}
               />
               {/* ⚠️ Wrapped, not passed. `onClick={save}` would hand the click
@@ -847,7 +847,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 buttonLoading={saving}
                 disabled={saving || !dirty}
                 variant="primary"
-                className="whitespace-nowrap"
+                className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiSave className="mr-1" />}
               />
             </div>
@@ -928,7 +928,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 label="New layout"
                 size="sm"
                 disabled={saving || deleting}
-                className="whitespace-nowrap"
+                className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiCopy className="mr-1" />}
               />
 
@@ -943,7 +943,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   buttonLoading={saving}
                   disabled={saving || deleting}
                   variant="primary"
-                  className="whitespace-nowrap"
+                  className="min-w-36 justify-center whitespace-nowrap"
                   icon={<FiCheckCircle className="mr-1" />}
                 />
               ) : null}
@@ -954,7 +954,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 size="sm"
                 buttonLoading={deleting}
                 disabled={!layoutId || saving || deleting}
-                className="whitespace-nowrap"
+                className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiTrash2 className="mr-1" />}
               />
             </div>
