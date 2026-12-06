@@ -359,7 +359,25 @@ export const QUOTATION_REPORT_TABS: RouteTab[] = [
   { label: 'Expiring Soon', path: routes.quotation_report_expiring, permission: 'quotation.report' },
 ];
 
-// ---- LPG Business: the six reports as tabs; the sidebar also lists each one.
+// ---- LPG Business: Setup, Transactions and Reports, each one sidebar entry (owner, 6 Dec 2026).
+export const LPG_SETUP_TABS: RouteTab[] = [
+  { label: 'Cylinders', path: routes.lpg_cylinders, permission: 'lpg.setup' },
+  { label: 'Exchange Settings', path: routes.lpg_exchange_settings, permission: 'lpg.setup' },
+  { label: 'Opening Stock', path: routes.lpg_opening_stock, permission: 'lpg.setup' },
+  { label: 'Owed Opening', path: routes.lpg_owed_opening, permission: 'lpg.adjust' },
+];
+
+// `forms`: each form's edit page (/lpg/sale/12) and the voucher view light their tab.
+export const LPG_TRX_TABS: RouteTab[] = [
+  { label: 'LPG Sale', path: routes.lpg_sale, permission: 'lpg.sale', forms: true },
+  { label: 'Refill Purchase', path: routes.lpg_purchase, permission: 'lpg.purchase', forms: true },
+  { label: 'Empty Received', path: routes.lpg_empty_received, permission: 'lpg.adjust', forms: true },
+  { label: 'Empty Returned', path: routes.lpg_empty_returned, permission: 'lpg.adjust', forms: true },
+  { label: 'Damaged', path: routes.lpg_damaged, permission: 'lpg.adjust', forms: true },
+  { label: 'Brand Swap', path: routes.lpg_swap, permission: 'lpg.adjust', forms: true },
+  { label: 'Voucher List', path: routes.lpg_vouchers, permission: 'lpg.view', forms: true },
+];
+
 export const LPG_REPORT_TABS: RouteTab[] = [
   { label: 'Cylinder Stock', path: routes.lpg_report_stock, permission: 'lpg.report' },
   { label: 'Other-Brand Empties', path: routes.lpg_report_other_brand_empties, permission: 'lpg.report' },

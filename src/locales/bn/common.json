@@ -1145,7 +1145,8 @@
     "Company Owed": "কোম্পানির পাওনা",
     "Daily LPG Sales": "দৈনিক এলপিজি বিক্রয়",
     "Cylinder Ledger": "সিলিন্ডার লেজার",
-    "Demo Data": "ডেমো ডাটা"
+    "Demo Data": "ডেমো ডাটা",
+    "Transactions": "লেনদেন"
   },
   "tabLabel": {
     "Quotation Register": "কোটেশন রেজিস্টার",
@@ -1336,7 +1337,18 @@
     "Customer Owed": "কাস্টমারের পাওনা",
     "Company Owed": "কোম্পানির পাওনা",
     "Daily LPG Sales": "দৈনিক এলপিজি বিক্রয়",
-    "Cylinder Ledger": "সিলিন্ডার লেজার"
+    "Cylinder Ledger": "সিলিন্ডার লেজার",
+    "Cylinders": "সিলিন্ডার",
+    "Exchange Settings": "এক্সচেঞ্জ সেটিংস",
+    "Opening Stock": "প্রারম্ভিক স্টক",
+    "Owed Opening": "পাওনা প্রারম্ভিক",
+    "LPG Sale": "এলপিজি বিক্রয়",
+    "Refill Purchase": "রিফিল ক্রয়",
+    "Empty Received": "খালি গ্রহণ",
+    "Empty Returned": "খালি ফেরত",
+    "Damaged": "নষ্ট",
+    "Brand Swap": "ব্র্যান্ড বদল",
+    "Voucher List": "ভাউচার তালিকা"
   },
   "uiLabel": {
     "Columns": "কলাম",

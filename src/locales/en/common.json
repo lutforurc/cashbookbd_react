@@ -1145,7 +1145,8 @@
     "Company Owed": "Company Owed",
     "Daily LPG Sales": "Daily LPG Sales",
     "Cylinder Ledger": "Cylinder Ledger",
-    "Demo Data": "Demo Data"
+    "Demo Data": "Demo Data",
+    "Transactions": "Transactions"
   },
   "tabLabel": {
     "Quotation Register": "Quotation Register",
@@ -1336,7 +1337,18 @@
     "Customer Owed": "Customer Owed",
     "Company Owed": "Company Owed",
     "Daily LPG Sales": "Daily LPG Sales",
-    "Cylinder Ledger": "Cylinder Ledger"
+    "Cylinder Ledger": "Cylinder Ledger",
+    "Cylinders": "Cylinders",
+    "Exchange Settings": "Exchange Settings",
+    "Opening Stock": "Opening Stock",
+    "Owed Opening": "Owed Opening",
+    "LPG Sale": "LPG Sale",
+    "Refill Purchase": "Refill Purchase",
+    "Empty Received": "Empty Received",
+    "Empty Returned": "Empty Returned",
+    "Damaged": "Damaged",
+    "Brand Swap": "Brand Swap",
+    "Voucher List": "Voucher List"
   },
   "uiLabel": {
     "Columns": "Columns",

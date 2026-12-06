@@ -15,6 +15,7 @@
         "steps": [
           "LPG Business একটি আলাদা মূল মেনু। মেনুটি শুধু সেই ব্রাঞ্চে দেখায় যেখানে Branch Settings → Modules-এ LPG Business চালু করা আছে (শুরুতে বন্ধ থাকে)।",
           "প্রথমবার LPG Business চালু করে Branch সেভ করলে প্রচলিত সব ব্র্যান্ড × সাইজের সিলিন্ডার নিজে থেকে যোগ হয়: Bashundhara, Omera, Jamuna, Totalgaz, Beximco, G-Gas, Petromax, Fresh, Universal, Navana, LP Gas Ltd; সাইজ 5.5 Kg, 12 Kg, 15 Kg, 20 Kg, 22 Kg, 25 Kg, 30 Kg, 33 Kg, 35 Kg, 45 Kg। শুধু সিলিন্ডার (চুলা বা বার্নার নয়), দাম 0, সবগুলো চালু। কোনো স্টক, ভাউচার বা হিসাব হয় না।",
+          "মেনুতে চারটি লাইন: Dashboard, Setup, Transactions, Reports। Setup, Transactions বা Reports চাপলে সেই গ্রুপের প্রথম স্ক্রিন খোলে, আর উপরে গ্রুপের সব স্ক্রিন ট্যাব হিসেবে থাকে; ট্যাব টেনে নিজের মতো সাজানো যায়।",
           "Setup: Cylinders, Exchange Settings, Opening Stock, Owed Opening।",
           "Transactions: LPG Sale, Refill Purchase, Empty Received, Empty Returned, Damaged, Brand Swap, Voucher List।",
           "Reports: Cylinder Stock, Other-Brand Empties, Customer Owed, Company Owed, Daily LPG Sales, Cylinder Ledger।",
@@ -66,7 +67,7 @@
     "sections": [
       {
         "heading": "নতুন সিলিন্ডার",
-        "menu": "LPG Business → Cylinders",
+        "menu": "LPG Business → Setup → Cylinders tab",
         "steps": [
           "Add Cylinder চাপুন।",
           "Brand ঘরে তালিকা থেকে ব্র্যান্ড নির্বাচন করুন, অথবা নতুন নাম লিখুন — নতুন নাম হলে ব্র্যান্ডটি তৈরি হয়ে যায়।",
@@ -131,7 +132,7 @@
     "sections": [
       {
         "heading": "নিয়ম",
-        "menu": "LPG Business → Exchange Settings",
+        "menu": "LPG Business → Setup → Exchange Settings tab",
         "steps": [
           "যে ব্র্যান্ড বিক্রি হচ্ছে, তার নিজের খালি সব সময় বিনা চার্জে নেওয়া হয়।",
           "অন্য ব্র্যান্ডের খালি শুধু তখনই নেওয়া যায়, যখন সেই ব্র্যান্ড × সাইজের Accept চালু। বন্ধ থাকলে বিক্রয়ে সেই ব্র্যান্ড নির্বাচন করা যায় না।",
@@ -154,7 +155,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Opening Stock",
+        "menu": "LPG Business → Setup → Opening Stock tab",
         "steps": [
           "প্রতিটি সারিতে Full, Empty ও Damaged ঘরে সংখ্যা লিখুন। না থাকলে খালি রাখুন।",
           "Value Each ঘরে দেখায় প্রতিটি ভরা ও খালির মূল্য কত ধরা হবে: ভরা = গ্যাস ক্রয়মূল্য + সিলিন্ডারের খরচ, খালি = সিলিন্ডারের খরচ।",
@@ -176,7 +177,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Owed Opening",
+        "menu": "LPG Business → Setup → Owed Opening tab",
         "steps": [
           "তারিখ, পার্টি (কাস্টমার বা কোম্পানি) ও সিলিন্ডার নির্বাচন করুন।",
           "Who owes: Party owes us — কাস্টমার আপনার সিলিন্ডার নিয়েছেন কিন্তু কেনেননি, বা কোম্পানির কাছে আপনার খালি আছে যার বদলে ভরা পাবেন। We owe the party — উল্টোটা।",
@@ -198,7 +199,7 @@
     "sections": [
       {
         "heading": "কাস্টমার",
-        "menu": "LPG Business → LPG Sale",
+        "menu": "LPG Business → Transactions → LPG Sale tab",
         "steps": [
           "কাস্টমার নির্বাচন করুন, অথবা Cash customer। নাম থাকা কাস্টমার হলে নিচে দেখায় তিনি এখন কোন সাইজের কয়টি সিলিন্ডার পাওনা আছেন।",
           "Cash customer হলে Paid পুরো বিল, বদলানো যায় না।",
@@ -255,7 +256,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Refill Purchase",
+        "menu": "LPG Business → Transactions → Refill Purchase tab",
         "steps": [
           "সাপ্লায়ার (এলপিজি কোম্পানি) নির্বাচন করুন।",
           "প্রতিটি লাইনে Cylinder, Empties sent (পাঠানো খালি), Fulls received (পাওয়া ভরা), New cylinders (সিলিন্ডারসহ নতুন কেনা), গ্যাসের দাম ও সিলিন্ডারের দাম। দাম সেটআপ থেকে আসে, বদলানো যায়। Cylinder ঘরে লিখে খুঁজুন, যেমন \"bash 12\" বা \"বসুন্ধরা ১২\" লিখলে Bashundhara 12 Kg আসে (তালিকায় বাংলা নামও দেখায়); শব্দগুলো যেকোনো ক্রমে লেখা যায়।",
@@ -291,7 +292,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Empty Received",
+        "menu": "LPG Business → Transactions → Empty Received tab",
         "steps": [
           "কাস্টমার, সিলিন্ডার ও পরিমাণ লিখে সেভ করুন।",
           "খালি স্টকে বাড়ে, কাস্টমারের পাওনা সিলিন্ডার কমে। কোনো টাকার হিসাব হয় না।"
@@ -311,7 +312,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Empty Returned",
+        "menu": "LPG Business → Transactions → Empty Returned tab",
         "steps": [
           "পার্টি (কাস্টমার বা কোম্পানি), সিলিন্ডার ও পরিমাণ লিখে সেভ করুন।",
           "খালি স্টক থেকে কমে, পার্টির পাওনা হিসাবে যোগ হয়। কোনো টাকার হিসাব হয় না।"
@@ -331,7 +332,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Damaged",
+        "menu": "LPG Business → Transactions → Damaged tab",
         "steps": [
           "সিলিন্ডার, Full বা Empty, পরিমাণ ও নোট লিখে সেভ করুন।",
           "স্টক থেকে কমে, আর Product Out (damage/loss)-এর মতো ক্ষতি হিসেবে খরচে যায়।",
@@ -353,7 +354,7 @@
     "sections": [
       {
         "heading": "লেখা",
-        "menu": "LPG Business → Brand Swap",
+        "menu": "LPG Business → Transactions → Brand Swap tab",
         "steps": [
           "Give: কোন ব্র্যান্ড × সাইজ কয়টি দিচ্ছেন। Get: কোনটি কয়টি পাচ্ছেন।",
           "টাকা লাগলে We receive বা We pay আর টাকার পরিমাণ নির্বাচন করুন; তখন পার্টি দিতে হয়।",
@@ -374,7 +375,7 @@
     "sections": [
       {
         "heading": "খোঁজা",
-        "menu": "LPG Business → Voucher List",
+        "menu": "LPG Business → Transactions → Voucher List tab",
         "steps": [
           "উপরের ট্যাব থেকে ধরন নির্বাচন করুন: All, Refill Purchase, Sale, Empty Received, Empty Returned, Damaged, Brand Swap, Owed Opening।",
           "From / To তারিখ, পার্টি, অথবা Search ঘরে ভাউচার নম্বর বা নোট লিখে Search চাপুন। Reset সব খালি করে।",
@@ -410,7 +411,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Cylinder Stock",
+        "menu": "LPG Business → Reports → Cylinder Stock tab",
         "steps": [
           "Full ও Empty: গুদামে হাতে থাকা। Damaged: নষ্ট।",
           "At Customers: কাস্টমারের কাছে পাওনা। At Company: কোম্পানির কাছে পাওনা।",
@@ -432,7 +433,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Other-Brand Empties",
+        "menu": "LPG Business → Reports → Other-Brand Empties tab",
         "steps": [
           "প্রতিটি ব্র্যান্ড × সাইজে হাতে খালি, প্রতিটির মূল্য (সিলিন্ডারের খরচ) আর মোট মূল্য।",
           "এগুলো Brand Swap দিয়ে অন্য ডিলারের সাথে বদলানো বা ফেরত দেওয়া যায়।",
@@ -453,7 +454,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Customer Owed",
+        "menu": "LPG Business → Reports → Customer Owed tab",
         "steps": [
           "খালি ছাড়া দেওয়া ভরা থেকে পরে ফেরত আনা খালি বাদ দিলে পাওনা। পাওনা মাইনাস হলে কাস্টমারের সিলিন্ডার আমাদের কাছে আছে।",
           "Account Payable-এর অধীনের পার্টি এখানে নয়, Company Owed-এ দেখায়।",
@@ -476,7 +477,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Company Owed",
+        "menu": "LPG Business → Reports → Company Owed tab",
         "steps": [
           "পাঠানো খালি থেকে পাওয়া ভরা বাদ দিলে পাওনা।",
           "Account Payable-এর অধীনের পার্টি (সাপ্লায়ার/কোম্পানি) এখানে দেখায়; বাকি সবাই Customer Owed-এ।",
@@ -498,7 +499,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Daily LPG Sales",
+        "menu": "LPG Business → Reports → Daily LPG Sales tab",
         "steps": [
           "From ও To তারিখ দিয়ে Apply চাপুন।",
           "প্রতিটি দিনে Refill, Package, Cylinder Only-র সংখ্যা; Gas Amount, Cylinder Amount, Items (চুলা, বার্নার ইত্যাদি আনুষঙ্গিক), Exchange Charge, Discount ও Total।",
@@ -520,7 +521,7 @@
     "sections": [
       {
         "heading": "পড়া",
-        "menu": "LPG Business → Cylinder Ledger",
+        "menu": "LPG Business → Reports → Cylinder Ledger tab",
         "steps": [
           "From ও To তারিখ, পার্টি অথবা সিলিন্ডার (অন্তত একটি) নির্বাচন করে Apply চাপুন।",
           "প্রথম সারিতে শুরুর তারিখের আগের প্রারম্ভিক পাওনা।",

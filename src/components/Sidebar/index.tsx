@@ -157,23 +157,9 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   ],
   'lpg': [
     { id: 'lpg_dashboard', title: "Dashboard" },
-    { id: 'lpg_cylinders', title: "Cylinders" },
-    { id: 'lpg_exchange_settings', title: "Exchange Settings" },
-    { id: 'lpg_opening_stock', title: "Opening Stock" },
-    { id: 'lpg_owed_opening', title: "Owed Opening" },
-    { id: 'lpg_sale', title: "LPG Sale" },
-    { id: 'lpg_purchase', title: "Refill Purchase" },
-    { id: 'lpg_empty_received', title: "Empty Received" },
-    { id: 'lpg_empty_returned', title: "Empty Returned" },
-    { id: 'lpg_damaged', title: "Damaged" },
-    { id: 'lpg_swap', title: "Brand Swap" },
-    { id: 'lpg_vouchers', title: "Voucher List" },
-    { id: 'lpg_report_stock', title: "Cylinder Stock" },
-    { id: 'lpg_report_other_brand_empties', title: "Other-Brand Empties" },
-    { id: 'lpg_report_customer_owed', title: "Customer Owed" },
-    { id: 'lpg_report_company_owed', title: "Company Owed" },
-    { id: 'lpg_report_daily_sales', title: "Daily LPG Sales" },
-    { id: 'lpg_report_cylinder_ledger', title: "Cylinder Ledger" },
+    { id: 'lpg_cylinders', title: "Setup" },
+    { id: 'lpg_sale', title: "Transactions" },
+    { id: 'lpg_report_stock', title: "Reports" },
   ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
@@ -296,7 +282,7 @@ import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/
 import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS } from '../services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, LPG_REPORT_TABS } from '../services/tabGroups';
 import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { useSelector } from 'react-redux';
 import { useMenuLabel } from '../../i18n/menuLabel';
@@ -2048,122 +2034,33 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'lpg.setup') && (
+                          {tabsFor(LPG_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('lpg', 'lpg_cylinders')}>
-                              <NavLink to={routes.lpg_cylinders} className={subMenuLinkClass}>
-                                {ml("Cylinders")}
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_SETUP_TABS, pathname) })}
+                              >
+                                {ml("Setup")}
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'lpg.setup') && (
-                            <li style={subSlot('lpg', 'lpg_exchange_settings')}>
-                              <NavLink to={routes.lpg_exchange_settings} className={subMenuLinkClass}>
-                                {ml("Exchange Settings")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.setup') && (
-                            <li style={subSlot('lpg', 'lpg_opening_stock')}>
-                              <NavLink to={routes.lpg_opening_stock} className={subMenuLinkClass}>
-                                {ml("Opening Stock")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.adjust') && (
-                            <li style={subSlot('lpg', 'lpg_owed_opening')}>
-                              <NavLink to={routes.lpg_owed_opening} className={subMenuLinkClass}>
-                                {ml("Owed Opening")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.sale') && (
+                          {tabsFor(LPG_TRX_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('lpg', 'lpg_sale')}>
-                              <NavLink to={routes.lpg_sale} className={subMenuLinkClass}>
-                                {ml("LPG Sale")}
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_TRX_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_TRX_TABS, pathname) })}
+                              >
+                                {ml("Transactions")}
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'lpg.purchase') && (
-                            <li style={subSlot('lpg', 'lpg_purchase')}>
-                              <NavLink to={routes.lpg_purchase} className={subMenuLinkClass}>
-                                {ml("Refill Purchase")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.adjust') && (
-                            <li style={subSlot('lpg', 'lpg_empty_received')}>
-                              <NavLink to={routes.lpg_empty_received} className={subMenuLinkClass}>
-                                {ml("Empty Received")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.adjust') && (
-                            <li style={subSlot('lpg', 'lpg_empty_returned')}>
-                              <NavLink to={routes.lpg_empty_returned} className={subMenuLinkClass}>
-                                {ml("Empty Returned")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.adjust') && (
-                            <li style={subSlot('lpg', 'lpg_damaged')}>
-                              <NavLink to={routes.lpg_damaged} className={subMenuLinkClass}>
-                                {ml("Damaged")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.adjust') && (
-                            <li style={subSlot('lpg', 'lpg_swap')}>
-                              <NavLink to={routes.lpg_swap} className={subMenuLinkClass}>
-                                {ml("Brand Swap")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.view') && (
-                            <li style={subSlot('lpg', 'lpg_vouchers')}>
-                              <NavLink to={routes.lpg_vouchers} className={subMenuLinkClass}>
-                                {ml("Voucher List")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
+                          {tabsFor(LPG_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('lpg', 'lpg_report_stock')}>
-                              <NavLink to={routes.lpg_report_stock} className={subMenuLinkClass}>
-                                {ml("Cylinder Stock")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
-                            <li style={subSlot('lpg', 'lpg_report_other_brand_empties')}>
-                              <NavLink to={routes.lpg_report_other_brand_empties} className={subMenuLinkClass}>
-                                {ml("Other-Brand Empties")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
-                            <li style={subSlot('lpg', 'lpg_report_customer_owed')}>
-                              <NavLink to={routes.lpg_report_customer_owed} className={subMenuLinkClass}>
-                                {ml("Customer Owed")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
-                            <li style={subSlot('lpg', 'lpg_report_company_owed')}>
-                              <NavLink to={routes.lpg_report_company_owed} className={subMenuLinkClass}>
-                                {ml("Company Owed")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
-                            <li style={subSlot('lpg', 'lpg_report_daily_sales')}>
-                              <NavLink to={routes.lpg_report_daily_sales} className={subMenuLinkClass}>
-                                {ml("Daily LPG Sales")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'lpg.report') && (
-                            <li style={subSlot('lpg', 'lpg_report_cylinder_ledger')}>
-                              <NavLink to={routes.lpg_report_cylinder_ledger} className={subMenuLinkClass}>
-                                {ml("Cylinder Ledger")}
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_REPORT_TABS, pathname) })}
+                              >
+                                {ml("Reports")}
                               </NavLink>
                             </li>
                           )}

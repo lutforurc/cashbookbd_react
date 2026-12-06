@@ -198,7 +198,7 @@ import AttendanceSetup from './components/modules/hrms/attendance/AttendanceSetu
 import AttendanceEntries from './components/modules/hrms/attendance/AttendanceEntries';
 import AttendanceReport from './components/modules/hrms/attendance/AttendanceReport';
 import RouteTabs from './components/utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS } from './components/services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS, LPG_SETUP_TABS, LPG_TRX_TABS } from './components/services/tabGroups';
 import AttendanceAuditHistory from './components/modules/hrms/attendance/AttendanceAuditHistory';
 import AttendanceDevices from './components/modules/hrms/attendance/AttendanceDevices';
 import UnmatchedPunches from './components/modules/hrms/attendance/UnmatchedPunches';
@@ -1251,32 +1251,40 @@ function App() {
                 module switch too (DefaultLayout via MENU_ROUTES; the API refuses it). */}
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.view']} loading={permissionsLoading} />}>
               <Route path={routes.lpg_dashboard} element={<LpgDashboard />} />
-              <Route path={routes.lpg_vouchers} element={<LpgVoucherList />} />
-              <Route path={routes.lpg_voucher_view} element={<LpgVoucherView />} />
             </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.setup']} loading={permissionsLoading} />}>
-              <Route path={routes.lpg_cylinders} element={<LpgCylinders />} />
-              <Route path={routes.lpg_exchange_settings} element={<LpgExchangeSettings />} />
-              <Route path={routes.lpg_opening_stock} element={<LpgOpeningStock />} />
+            <Route element={<RouteTabs tabs={LPG_SETUP_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.setup']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_cylinders} element={<LpgCylinders />} />
+                <Route path={routes.lpg_exchange_settings} element={<LpgExchangeSettings />} />
+                <Route path={routes.lpg_opening_stock} element={<LpgOpeningStock />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.adjust']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_owed_opening} element={<LpgOwedOpening />} />
+              </Route>
             </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.sale']} loading={permissionsLoading} />}>
-              <Route path={routes.lpg_sale} element={<LpgSaleForm />} />
-              <Route path={routes.lpg_sale_edit} element={<LpgSaleForm />} />
-            </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.purchase']} loading={permissionsLoading} />}>
-              <Route path={routes.lpg_purchase} element={<LpgPurchaseForm />} />
-              <Route path={routes.lpg_purchase_edit} element={<LpgPurchaseForm />} />
-            </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.adjust']} loading={permissionsLoading} />}>
-              <Route path={routes.lpg_owed_opening} element={<LpgOwedOpening />} />
-              <Route path={routes.lpg_empty_received} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
-              <Route path={routes.lpg_empty_received_edit} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
-              <Route path={routes.lpg_empty_returned} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
-              <Route path={routes.lpg_empty_returned_edit} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
-              <Route path={routes.lpg_damaged} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
-              <Route path={routes.lpg_damaged_edit} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
-              <Route path={routes.lpg_swap} element={<LpgAdjustForm key="swap" kind="swap" />} />
-              <Route path={routes.lpg_swap_edit} element={<LpgAdjustForm key="swap" kind="swap" />} />
+            <Route element={<RouteTabs tabs={LPG_TRX_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.sale']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_sale} element={<LpgSaleForm />} />
+                <Route path={routes.lpg_sale_edit} element={<LpgSaleForm />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.purchase']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_purchase} element={<LpgPurchaseForm />} />
+                <Route path={routes.lpg_purchase_edit} element={<LpgPurchaseForm />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.adjust']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_empty_received} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
+                <Route path={routes.lpg_empty_received_edit} element={<LpgAdjustForm key="empty_received" kind="empty-received" />} />
+                <Route path={routes.lpg_empty_returned} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
+                <Route path={routes.lpg_empty_returned_edit} element={<LpgAdjustForm key="empty_returned" kind="empty-returned" />} />
+                <Route path={routes.lpg_damaged} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
+                <Route path={routes.lpg_damaged_edit} element={<LpgAdjustForm key="damaged" kind="damaged" />} />
+                <Route path={routes.lpg_swap} element={<LpgAdjustForm key="swap" kind="swap" />} />
+                <Route path={routes.lpg_swap_edit} element={<LpgAdjustForm key="swap" kind="swap" />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.view']} loading={permissionsLoading} />}>
+                <Route path={routes.lpg_vouchers} element={<LpgVoucherList />} />
+                <Route path={routes.lpg_voucher_view} element={<LpgVoucherView />} />
+              </Route>
             </Route>
             <Route element={<RouteTabs tabs={LPG_REPORT_TABS} />}>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['lpg.report']} loading={permissionsLoading} />}>
