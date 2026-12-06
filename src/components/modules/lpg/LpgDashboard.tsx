@@ -9,6 +9,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
 import { Button, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import LpgDashboardCharts from './LpgDashboardCharts';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -26,6 +27,8 @@ import {
 
 /** The tiles, in order: where the number sits in GET lpg/dashboard, and whether it is money. */
 /** The last dashboard this session loaded, so a return trip doesn't start from a blank page. */
+const LIVE_EVERY_MS = 30000;
+
 let lastDashboard: { branchId: any; data: any } | null = null;
 
 const TILES: { key: string; read: (d: any) => any; money?: boolean }[] = [
@@ -84,22 +87,33 @@ export default function LpgDashboard() {
   // Coming back shows the last figures at once; fresh ones fade in when they arrive.
   const [data, setData] = useState<any>(() => (lastDashboard?.branchId === branchId ? lastDashboard.data : null));
   const [loading, setLoading] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
+  // Live: the figures and charts refresh every 30 seconds while the tab is in
+  // view, quietly -- no loader, and a failed refresh keeps the last figures.
   useEffect(() => {
     let live = true;
-    setLoading(true);
-    httpService
-      .get(API_LPG_DASHBOARD_URL)
-      .then((response: any) => {
-        if (!live) return;
-        const fresh = unwrap(response);
-        lastDashboard = { branchId, data: fresh };
-        setData(fresh);
-      })
-      .catch((error: any) => live && reportError(error, t('lpg:loadFailed')))
-      .finally(() => live && setLoading(false));
+    const load = (quiet: boolean) => {
+      if (!quiet) setLoading(true);
+      httpService
+        .get(API_LPG_DASHBOARD_URL)
+        .then((response: any) => {
+          if (!live) return;
+          const fresh = unwrap(response);
+          lastDashboard = { branchId, data: fresh };
+          setData(fresh);
+          setUpdatedAt(new Date());
+        })
+        .catch((error: any) => live && !quiet && reportError(error, t('lpg:loadFailed')))
+        .finally(() => live && !quiet && setLoading(false));
+    };
+    load(false);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') load(true);
+    }, LIVE_EVERY_MS);
     return () => {
       live = false;
+      window.clearInterval(timer);
     };
   }, [t, branchId]);
 
@@ -137,6 +151,17 @@ export default function LpgDashboard() {
     <div>
       <HelmetTitle title={t('lpg:dash.title')} />
       {loading && !data ? <Loader /> : null}
+
+      {updatedAt ? (
+        <div className="mb-2 flex items-center justify-end gap-2 text-xs text-gray-500 dark:text-gray-400">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+          </span>
+          <span className="font-medium text-green-600 dark:text-green-400">{t('lpg:dash.live')}</span>
+          <span>· {t('lpg:dash.updatedAt', { time: updatedAt.toLocaleTimeString() })}</span>
+        </div>
+      ) : null}
 
       {data ? (
         <div className={`mb-5 grid grid-cols-2 gap-3 transition-opacity duration-500 md:grid-cols-3 xl:grid-cols-5 ${loading ? 'opacity-50' : 'opacity-100'}`}>
@@ -302,6 +327,8 @@ export default function LpgDashboard() {
           </div>
         </div>
       </div>
+
+      {data?.charts ? <LpgDashboardCharts charts={data.charts} /> : null}
 
       <h2 className="mb-2 text-base font-semibold">
         {t('lpg:dash.shortcuts')}

@@ -119,6 +119,7 @@ export default function LpgExchangeSettings() {
       key: 'charge',
       header: t('lpg:col.charge'),
       width: 160,
+      headerClass: 'text-right',
       render: (r: any) => (
         <InputElement
           id={`lpgCharge${r.id}`}
@@ -126,6 +127,7 @@ export default function LpgExchangeSettings() {
           type="number"
           min={0}
           placeholder="0"
+          className="text-right"
           value={ruleOf(r.id).charge}
           disabled={!ruleOf(r.id).accept}
           onChange={(e) => setRule(r.id, { charge: e.target.value })}

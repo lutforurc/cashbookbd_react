@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FiCheckSquare, FiRefreshCcw, FiSearch, FiTrash2, FiX } from "react-icons/fi";
@@ -34,6 +35,7 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
  * holds rather than a copy that can drift away from it.
  */
 const AccountOpeningBalance = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const settings = useSelector((state: any) => state.settings);
@@ -321,8 +323,7 @@ const AccountOpeningBalance = () => {
       <>
         <HelmetTitle title="Account Opening Balance" />
         <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 text-center text-slate-600 shadow-default dark:text-slate-300">
-          Opening balances are switched off for this branch. Turn them on in the
-          branch settings to record what cash and the bank accounts started with.
+          {t('openingOff.accounts')}
         </div>
       </>
     );

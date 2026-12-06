@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
 import { useSelector } from 'react-redux';
@@ -146,6 +147,7 @@ const rowsFromWorkbook = (workbook: XLSX.WorkBook): SheetRow[] | null => {
 const toNumber = (value: string) => Number(String(value ?? '').replace(/,/g, '')) || 0;
 
 const CustomerOpeningImport = () => {
+  const { t } = useTranslation('common');
   const settings = useSelector((state: any) => state.settings);
   const [rows, setRows] = useState<GridRow[]>([]);
   const [pasteText, setPasteText] = useState('');
@@ -418,7 +420,7 @@ const CustomerOpeningImport = () => {
 
       {!openingOn && (
         <div className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-transparent dark:text-amber-300">
-          Opening balances are switched off for this branch. Turn them on in the branch settings to import.
+          {t('openingOff.customers')}
         </div>
       )}
 

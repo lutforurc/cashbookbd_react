@@ -119,6 +119,7 @@ export default function LpgOpeningStock() {
       key: k,
       header: t(`lpg:col.${k}`),
       width: 130,
+      headerClass: 'text-right',
       render: (r: any) => (
         <InputElement
           id={`lpgOpen${k}${idOf(r)}`}
@@ -127,6 +128,7 @@ export default function LpgOpeningStock() {
           min={0}
           step="1"
           placeholder="0"
+          className="text-right"
           value={valueOf(r, k)}
           onChange={(e) => setValue(r, k, e.target.value)}
         />

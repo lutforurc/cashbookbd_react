@@ -6970,5 +6970,10 @@
       "import": "Import Management",
       "rodcement": "Rod & Cement"
     }
+  },
+  "openingOff": {
+    "accounts": "Opening balances are switched off for this branch. Turn them on in the branch settings to record what cash and the bank accounts started with.",
+    "customers": "Opening balances are switched off for this branch. Turn them on in the branch settings to import.",
+    "stock": "Opening stock is switched off for this branch. Turn it on in the branch settings to import."
   }
 }

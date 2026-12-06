@@ -111,7 +111,24 @@
     "low": "Low",
     "viewList": "View list",
     "close": "Close",
-    "searchCylinder": "Search brand or size..."
+    "searchCylinder": "Search brand or size...",
+    "live": "Live",
+    "updatedAt": "updated {{time}}",
+    "charts": {
+      "daily": "Sales — last 30 days",
+      "sales": "Sales",
+      "todayBrand": "Cylinders sold today by brand",
+      "cylinders": "Cylinders",
+      "mix": "This month: where the money came from",
+      "gas": "Gas",
+      "cylinder": "Cylinder",
+      "charge": "Exchange charge",
+      "total": "Total",
+      "stock": "Stock by brand",
+      "bySize": "This month: cylinders sold by size",
+      "refill": "Refill",
+      "package": "New (package)"
+    }
   },
   "cyl": {
     "title": "LPG Cylinders",
