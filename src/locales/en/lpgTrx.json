@@ -141,5 +141,6 @@
   "description": "Description",
   "newCylinder": "New cylinder",
   "gas": "Gas",
+  "emptyReceivedLine": "Empty received",
   "addNewCustomer": "+ Add New Customer"
 }

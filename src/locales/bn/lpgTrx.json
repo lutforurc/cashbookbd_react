@@ -141,5 +141,6 @@
   "description": "বিবরণ",
   "newCylinder": "নতুন সিলিন্ডার",
   "gas": "গ্যাস",
+  "emptyReceivedLine": "খালি ফেরত এল",
   "addNewCustomer": "+ নতুন কাস্টমার যোগ করুন"
 }

@@ -11,6 +11,8 @@ import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
 import { qty } from './lpgShared';
+import PadPrinting from '../../utils/utils-functions/PadPrinting';
+import PrintFooter from '../../utils/utils-functions/PrintFooter';
 
 /** One LPG voucher, read-only, with its own print. */
 const LpgVoucherView = () => {
@@ -23,12 +25,13 @@ const LpgVoucherView = () => {
   const [v, setV] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
-  // A Refill Purchase prints on one table, so it fits A4 portrait; other types keep their paper.
-  const isPurchase = Number(v?.type) === 1;
+  // Refill Purchase and Sale show on one table, so they fit A4 portrait; other types keep their paper.
+  const isSale = Number(v?.type) === 2;
+  const oneTable = isSale || Number(v?.type) === 1;
   const print = useReactToPrint({
     contentRef: printRef,
     documentTitle: v?.vr_no || 'LPG',
-    pageStyle: isPurchase ? '@page { size: A4 portrait; margin: 10mm; }' : undefined,
+    pageStyle: oneTable ? '@page { size: A4 portrait; margin: 10mm; }' : undefined,
   });
 
   useEffect(() => {
@@ -61,6 +64,18 @@ const LpgVoucherView = () => {
   // Shrinks a column to its content, leaving the free width to Description.
   const fit = 'w-[1%] whitespace-nowrap';
   const cylLabel = (l: any) => l.cylinder_name || `${l.brand_name ?? ''} ${l.size_name ?? ''}`.trim() || `#${l.lpg_cylinder_id}`;
+  // A sale's returned empties ride under the refill of their size, as the sale form pairs them;
+  // one with no refill of its size keeps its own row.
+  const size = (l: any) => String(l.pack_size_id ?? l.size_name);
+  const rows: any[] = lines.filter((l: any) => l.kind !== 'empty_in').map((l: any) => ({ ...l, empties: [] }));
+  lines
+    .filter((l: any) => l.kind === 'empty_in')
+    .forEach((e: any) => {
+      const sameSize = rows.filter((r) => r.kind === 'refill' && size(r) === size(e));
+      const host = sameSize.find((r) => !r.empties.length) ?? sameSize[0];
+      if (host) host.empties.push(e);
+      else rows.push({ ...e, empties: [] });
+    });
   const totals: [string, any][] = v
     ? ([
         ['gasTotal', v.gas_amount],
@@ -70,7 +85,7 @@ const LpgVoucherView = () => {
         ['discount', v.discount],
         ['total', v.total],
         ['paid', v.paid],
-      ] as [string, any][]).filter(([key, value]) => key === 'total' || (isPurchase && key === 'paid') || Number(value))
+      ] as [string, any][]).filter(([key, value]) => key === 'total' || (oneTable && key === 'paid') || Number(value))
     : [];
 
   return (
@@ -89,9 +104,14 @@ const LpgVoucherView = () => {
       {v && (
         <div ref={printRef} className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 text-sm print:border-0 print:p-6 print:text-black">
           <div className="mb-3 text-center">
-            <p className="text-lg font-semibold">{branch.name || ''}</p>
-            {branch.address ? <p>{branch.address}</p> : null}
-            {branch.phone ? <p>{branch.phone}</p> : null}
+            <div className="print:hidden">
+              <p className="text-lg font-semibold">{branch.name || ''}</p>
+              {branch.address ? <p>{branch.address}</p> : null}
+              {branch.phone ? <p>{branch.phone}</p> : null}
+            </div>
+            <div className="hidden print:block">
+              <PadPrinting />
+            </div>
             <p className="mt-1 text-base font-semibold underline">{t(`lpgTrx:types.${LPG_VOUCHER_TYPES[Number(v.type)] ?? 'sale'}`)}</p>
           </div>
           <div className="mb-3 grid grid-cols-2 gap-1">
@@ -116,7 +136,7 @@ const LpgVoucherView = () => {
             ) : null}
           </div>
 
-          {isPurchase ? (
+          {oneTable ? (
             <table className="mb-3 w-full border-collapse text-left">
               <thead>
                 <tr>
@@ -129,7 +149,7 @@ const LpgVoucherView = () => {
                 </tr>
               </thead>
               <tbody>
-                {[...lines, ...itemLines].map((l: any, i: number) => {
+                {[...rows, ...itemLines].map((l: any, i: number) => {
                   const item = l.kind === 'item';
                   const parts = [
                     ['gas', l.gas_rate],
@@ -137,7 +157,9 @@ const LpgVoucherView = () => {
                     ['exchangeCharge', l.charge],
                   ].filter(([, value]) => Number(value));
                   const rate = item ? Number(l.rate ?? l.gas_rate) : parts.reduce((s, [, value]) => s + Number(value), 0);
-                  const priced = Number(l.amount) !== 0;
+                  const empties: any[] = l.empties ?? [];
+                  const amount = empties.reduce((s, e) => s + Number(e.amount || 0), Number(l.amount || 0));
+                  const priced = amount !== 0;
                   return (
                     <tr key={l.id ?? i} className="align-top">
                       <td className={`${td} ${fit}`}>{i + 1}</td>
@@ -146,14 +168,24 @@ const LpgVoucherView = () => {
                         {parts.length > 1 ? (
                           <div className="text-xs opacity-75">{parts.map(([key, value]) => `${t(`lpgTrx:${key}`)} ${money(value)}`).join(' + ')}</div>
                         ) : null}
+                        {empties.map((e, k) => (
+                          <div key={e.id ?? k} className="text-xs opacity-75">
+                            {t('lpgTrx:emptyReceivedLine')}: {cylLabel(e)} × {qty(e.qty)}
+                            {Number(e.amount) ? ` · ${t('lpgTrx:exchangeCharge')} ${money(e.amount)}` : ''}
+                          </div>
+                        ))}
                       </td>
-                      <td className={`${td} ${fit}`}>{l.kind === 'package' ? t('lpgTrx:newCylinder') : t(`lpgTrx:kinds.${l.kind}`, l.kind)}</td>
+                      <td className={`${td} ${fit}`}>
+                        {l.kind === 'package'
+                          ? t('lpgTrx:newCylinder')
+                          : t(`lpgTrx:kinds.${isSale && l.kind === 'empty_in' ? 'empty_back' : l.kind}`, l.kind)}
+                      </td>
                       <td className={`${td} ${fit} text-right`}>
                         {qty(l.qty)}
                         {item && l.unit_name ? ` ${l.unit_name}` : ''}
                       </td>
                       <td className={`${td} ${fit} text-right`}>{priced && rate ? money(rate) : '—'}</td>
-                      <td className={`${td} ${fit} text-right`}>{priced ? money(l.amount) : '—'}</td>
+                      <td className={`${td} ${fit} text-right`}>{priced ? money(amount) : '—'}</td>
                     </tr>
                   );
                 })}
@@ -257,6 +289,9 @@ const LpgVoucherView = () => {
           <div className="mt-12 hidden justify-between print:flex">
             <span className="border-t border-black px-4 pt-1">{t('lpgTrx:customerSign')}</span>
             <span className="border-t border-black px-4 pt-1">{t('lpgTrx:authorisedSign')}</span>
+          </div>
+          <div className="hidden print:block">
+            <PrintFooter fixed fontSize={10} />
           </div>
         </div>
       )}
