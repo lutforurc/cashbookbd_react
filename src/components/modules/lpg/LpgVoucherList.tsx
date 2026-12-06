@@ -16,7 +16,7 @@ import { tabPill } from '../../utils/others/RouteTabs';
 import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, ROW_ICON_CHIP, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
-import { qty } from './lpgShared';
+import { LpgBackButton, qty } from './lpgShared';
 
 const PER_PAGE = 20;
 const iso = (d: Date | null) => (d ? dayjs(d).format('YYYY-MM-DD') : undefined);
@@ -96,6 +96,7 @@ const LpgVoucherList = () => {
   return (
     <div className="pb-6">
       <HelmetTitle title={t('lpgTrx:titles.list')} />
+      <div className="mb-3"><LpgBackButton /></div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-2">
         {['', ...Object.keys(LPG_VOUCHER_TYPES)].map((key) => (

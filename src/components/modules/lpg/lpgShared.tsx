@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
-import { FiCheckSquare } from 'react-icons/fi';
+import { FiArrowLeft, FiCheckSquare } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
+import routes from '../../services/appRoutes';
 
 import {
   ButtonLoading,
@@ -30,6 +32,21 @@ export {
   showDate,
   unwrap,
 } from '../quotation/reports/quotationReportShared';
+
+/** Straight back to the LPG dashboard, on the screens its "Go to" row opens. */
+export const LpgBackButton = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <ButtonLoading
+      onClick={() => navigate(routes.lpg_dashboard)}
+      buttonLoading={false}
+      label={t('lpg:backToDashboard')}
+      icon={<FiArrowLeft />}
+      className="mr-0 whitespace-nowrap"
+    />
+  );
+};
 
 export const SECTION =
   'rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3';
@@ -220,6 +237,7 @@ export function LpgReport({
             className="px-6"
             disabled={!list.length}
           />
+          <LpgBackButton />
         </div>
       </div>
 

@@ -31,6 +31,7 @@ import {
   rowsOf,
   unwrap,
   useLpgCylinderList,
+  LpgBackButton,
 } from './lpgShared';
 
 const PRICES = [
@@ -292,6 +293,8 @@ export default function LpgCylinders() {
   return (
     <div>
       <HelmetTitle title={t('lpg:cyl.title')} />
+
+      <div className="mb-3"><LpgBackButton /></div>
 
       <div className="mb-3 flex flex-wrap items-end justify-end gap-2">
         <div className="w-full sm:w-48">

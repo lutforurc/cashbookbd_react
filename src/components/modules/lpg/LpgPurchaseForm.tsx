@@ -12,6 +12,7 @@ import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import LpgTrxItems, { blankItem, itemApiLines, itemsFromSaved, itemsTotal, type LpgItemLine } from './lpgTrxItems';
+import { LpgBackButton } from './lpgShared';
 import { LPG_TRX_API, LPG_TRX_ROUTES, ROW_ICON_CHIP, SECTION, TD, TH, CylinderSelect, cylOptionsOf, failToast, lpgList, money, unwrap, useLpgCylinders } from './lpgTrxShared';
 
 type Line = { key: number; cyl: string; empty_out: string; full_in: string; new_qty: string; gas_rate: string; cylinder_rate: string };
@@ -142,6 +143,7 @@ const LpgPurchaseForm = () => {
   return (
     <div className="pb-6">
       <HelmetTitle title={editing ? t('lpgTrx:titles.purchaseEdit') : t('lpgTrx:titles.purchase')} />
+      <div className="mb-3"><LpgBackButton /></div>
       {loading ? <Loader /> : null}
 
       <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-3">

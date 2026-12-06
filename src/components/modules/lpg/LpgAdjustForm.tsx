@@ -12,6 +12,7 @@ import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
+import { LpgBackButton } from './lpgShared';
 import { LPG_TRX_API, LPG_TRX_ROUTES, SECTION, CylinderSelect, cylOptionsOf, failToast, lpgList, unwrap, useLpgCylinders } from './lpgTrxShared';
 
 export type LpgAdjustKind = 'empty-received' | 'empty-returned' | 'damaged' | 'swap';
@@ -119,6 +120,7 @@ const LpgAdjustForm = ({ kind }: { kind: LpgAdjustKind }) => {
   return (
     <div className="pb-6">
       <HelmetTitle title={t(`lpgTrx:titles.${titleKey}`)} />
+      <div className="mb-3"><LpgBackButton /></div>
       {loading ? <Loader /> : null}
       <p className="mb-3 text-sm text-[rgb(var(--c-text-muted))]">{t(`lpgTrx:hints.${titleKey}`)}</p>
 

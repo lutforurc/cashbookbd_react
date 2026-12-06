@@ -189,5 +189,6 @@
     "ledger": {
       "title": "Cylinder Ledger"
     }
-  }
+  },
+  "backToDashboard": "Back to Dashboard"
 }
