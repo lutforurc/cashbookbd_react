@@ -157,7 +157,7 @@ export default function LpgOwedOpening() {
             />
           </div>
           <div>
-            <label className={`${FIELD_LABEL} block text-sm`}>
+            <label className={`${FIELD_LABEL} text-left text-sm`}>
               {t('lpg:col.party')}
             </label>
             <DdlMultiline
