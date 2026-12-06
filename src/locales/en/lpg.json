@@ -91,7 +91,6 @@
   },
   "dash": {
     "title": "LPG Dashboard",
-    "shortcuts": "Go to",
     "tiles": {
       "full_stock": "Full Cylinders",
       "empty_stock": "Empty Cylinders",

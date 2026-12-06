@@ -33,7 +33,7 @@ export {
   unwrap,
 } from '../quotation/reports/quotationReportShared';
 
-/** Straight back to the LPG dashboard, on the screens its "Go to" row opens. */
+/** Straight back to the LPG dashboard, on the LPG screens. */
 export const LpgBackButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();

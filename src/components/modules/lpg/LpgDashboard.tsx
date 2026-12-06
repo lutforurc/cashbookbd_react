@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import { Link } from 'react-router-dom';
 import { FiAlertTriangle, FiChevronRight, FiX } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -14,8 +13,6 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import httpService from '../../services/httpService';
-import routes from '../../services/appRoutes';
-import { hasPermission } from '../../utils/permissionChecker';
 import { API_LPG_DASHBOARD_URL } from '../../services/apiRoutes';
 import {
   SECTION,
@@ -43,46 +40,9 @@ const TILES: { key: string; read: (d: any) => any; money?: boolean }[] = [
   { key: 'month_total', read: (d) => d?.month?.total, money: true },
 ];
 
-const SHORTCUTS: { label: string; path: string; permission: string }[] = [
-  { label: 'lpg:menu.sale', path: routes.lpg_sale, permission: 'lpg.sale' },
-  {
-    label: 'lpg:menu.purchase',
-    path: routes.lpg_purchase,
-    permission: 'lpg.purchase',
-  },
-  {
-    label: 'lpg:menu.emptyReceived',
-    path: routes.lpg_empty_received,
-    permission: 'lpg.adjust',
-  },
-  {
-    label: 'lpg:menu.vouchers',
-    path: routes.lpg_vouchers,
-    permission: 'lpg.view',
-  },
-  {
-    label: 'lpg:menu.stock',
-    path: routes.lpg_report_stock,
-    permission: 'lpg.report',
-  },
-  {
-    label: 'lpg:menu.customerOwed',
-    path: routes.lpg_report_customer_owed,
-    permission: 'lpg.report',
-  },
-  {
-    label: 'lpg:menu.cylinders',
-    path: routes.lpg_cylinders,
-    permission: 'lpg.setup',
-  },
-];
-
-/** The day at a glance: stock, today's sales, cylinders owed both ways, plus the usual doors. */
+/** The day at a glance: stock, today's sales, cylinders owed both ways */
 export default function LpgDashboard() {
   const { t } = useTranslation();
-  const permissions = useSelector(
-    (s: any) => s.settings?.data?.permissions ?? [],
-  );
   const branchId = useSelector((s: any) => s.settings?.data?.branch?.id);
   // Coming back shows the last figures at once; fresh ones fade in when they arrive.
   const [data, setData] = useState<any>(() => (lastDashboard?.branchId === branchId ? lastDashboard.data : null));
@@ -330,22 +290,6 @@ export default function LpgDashboard() {
 
       {data?.charts ? <LpgDashboardCharts charts={data.charts} /> : null}
 
-      <h2 className="mb-2 text-base font-semibold">
-        {t('lpg:dash.shortcuts')}
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {SHORTCUTS.filter((s) => hasPermission(permissions, s.permission)).map(
-          (s) => (
-            <Link
-              key={s.path}
-              to={s.path}
-              className={`${SECTION} text-sm font-medium text-primary hover:underline`}
-            >
-              {t(s.label)}
-            </Link>
-          ),
-        )}
-      </div>
     </div>
   );
 }
