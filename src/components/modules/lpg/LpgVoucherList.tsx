@@ -105,16 +105,6 @@ const LpgVoucherList = () => {
       </div>
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <div className="w-full md:w-40">
-          <InputDatePicker id="lpgFrom" name="from" label={t('lpgTrx:from')} selectedDate={from} setSelectedDate={setFrom} setCurrentDate={() => undefined} isClearable className="w-full" />
-        </div>
-        <div className="w-full md:w-40">
-          <InputDatePicker id="lpgTo" name="to" label={t('lpgTrx:to')} selectedDate={to} setSelectedDate={setTo} setCurrentDate={() => undefined} isClearable className="w-full" />
-        </div>
-        <div className="w-full md:w-64">
-          <label className="mb-1 block text-sm">{t('lpgTrx:party')}</label>
-          <DdlMultiline id="lpgListParty" name="party" acType={'3'} placeholder={t('lpgTrx:anyParty')} value={party} onSelect={(o: any) => setParty(o?.value ? { value: o.value, label: o.label } : null)} />
-        </div>
         <div className="w-full md:w-60">
           <InputElement
             id="lpgSearch"
@@ -126,6 +116,16 @@ const LpgVoucherList = () => {
             onKeyDown={(e) => e.key === 'Enter' && void load(1)}
             className="w-full"
           />
+        </div>
+        <div className="w-full md:w-40">
+          <InputDatePicker id="lpgFrom" name="from" label={t('lpgTrx:from')} selectedDate={from} setSelectedDate={setFrom} setCurrentDate={() => undefined} isClearable className="w-full" />
+        </div>
+        <div className="w-full md:w-40">
+          <InputDatePicker id="lpgTo" name="to" label={t('lpgTrx:to')} selectedDate={to} setSelectedDate={setTo} setCurrentDate={() => undefined} isClearable className="w-full" />
+        </div>
+        <div className="w-full md:w-64">
+          <label className="mb-1 block text-sm">{t('lpgTrx:party')}</label>
+          <DdlMultiline id="lpgListParty" name="party" acType={'3'} placeholder={t('lpgTrx:anyParty')} value={party} onSelect={(o: any) => setParty(o?.value ? { value: o.value, label: o.label } : null)} />
         </div>
         <ButtonLoading onClick={() => void load(1)} buttonLoading={loading} label={t('lpgTrx:searchButton')} className="mr-0 whitespace-nowrap" icon={<FiSearch className="text-lg" />} />
         <ButtonLoading onClick={reset} buttonLoading={false} label={t('lpgTrx:reset')} className="mr-0 whitespace-nowrap" icon={<FiRotateCcw className="text-lg" />} />
