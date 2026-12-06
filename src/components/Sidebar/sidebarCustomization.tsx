@@ -510,10 +510,9 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
     'quotation_print_designer',
   ],
   lpg: [
-    'lpg_dashboard',
-    'lpg_cylinders',
     'lpg_sale',
     'lpg_report_stock',
+    'lpg_cylinders',
   ],
   hrm: [
     'divider:hemp:Employees',

@@ -47,6 +47,8 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'dashboard': [
     { id: 'dashboard', title: "Dashboard" },
     { id: 'delivery_dashboard', title: "Delivery System" },
+    // Moved here from LPG Business (owner, 6 Dec 2026).
+    { id: 'lpg_dashboard', title: "LPG Dashboard" },
   ],
   'transaction': [
     { id: 'cash_receive', title: "Cash Received" },
@@ -156,10 +158,9 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'quotation_print_designer', title: "Print Design" },
   ],
   'lpg': [
-    { id: 'lpg_dashboard', title: "Dashboard" },
-    { id: 'lpg_cylinders', title: "Setup" },
     { id: 'lpg_sale', title: "Transactions" },
     { id: 'lpg_report_stock', title: "Reports" },
+    { id: 'lpg_cylinders', title: "Setup" },
   ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
@@ -840,6 +841,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className={subMenuLinkClass}
                             >
                               {ml("Delivery System")}
+                            </NavLink>
+                          </li>
+                        )}
+                        {hasPermission(permissions, 'lpg.view') && isModuleOn(settings?.data?.branch, 'lpg') && (
+                          <li style={subSlot('dashboard', 'lpg_dashboard')}>
+                            <NavLink to={routes.lpg_dashboard} className={subMenuLinkClass}>
+                              {ml("LPG Dashboard")}
                             </NavLink>
                           </li>
                         )}
@@ -1980,7 +1988,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               {hasMenuPermission(permissions, 'lpg') &&
                 isModuleOn(settings?.data?.branch, 'lpg') && (
                 <SidebarLinkGroup
-                  activeCondition={isMenuActive('lpg', pathname)}
+                  activeCondition={isMenuActive('lpg', pathname) && pathname !== routes.lpg_dashboard}
                   menuId="lpg"
                   style={menuSlot('lpg')}
                   open={openMenu === 'lpg'}
@@ -1990,7 +1998,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                     <React.Fragment>
                       <NavLink
                         to="#"
-                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('lpg', pathname) &&
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('lpg', pathname) && pathname !== routes.lpg_dashboard &&
                           'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                           }`}
                         onClick={(e) => {
@@ -2027,13 +2035,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
-                          {hasPermission(permissions, 'lpg.view') && (
-                            <li style={subSlot('lpg', 'lpg_dashboard')}>
-                              <NavLink to={routes.lpg_dashboard} className={subMenuLinkClass}>
-                                {ml("Dashboard")}
-                              </NavLink>
-                            </li>
-                          )}
                           {tabsFor(LPG_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('lpg', 'lpg_cylinders')}>
                               <NavLink

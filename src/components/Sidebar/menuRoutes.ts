@@ -17,6 +17,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'dashboard': [
     '/dashboard',
     routes.delivery_dashboard,
+    routes.lpg_dashboard,
   ],
   'transaction': [
     routes.cash_receive,

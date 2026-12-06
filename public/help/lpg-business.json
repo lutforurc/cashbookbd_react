@@ -15,7 +15,7 @@
         "steps": [
           "LPG Business একটি আলাদা মূল মেনু। মেনুটি শুধু সেই ব্রাঞ্চে দেখায় যেখানে Branch Settings → Modules-এ LPG Business চালু করা আছে (শুরুতে বন্ধ থাকে)।",
           "প্রথমবার LPG Business চালু করে Branch সেভ করলে প্রচলিত সব ব্র্যান্ড × সাইজের সিলিন্ডার নিজে থেকে যোগ হয়: Bashundhara, Omera, Jamuna, Totalgaz, Beximco, G-Gas, Petromax, Fresh, Universal, Navana, LP Gas Ltd; সাইজ 5.5 Kg, 12 Kg, 15 Kg, 20 Kg, 22 Kg, 25 Kg, 30 Kg, 33 Kg, 35 Kg, 45 Kg। শুধু সিলিন্ডার (চুলা বা বার্নার নয়), দাম 0, সবগুলো চালু। কোনো স্টক, ভাউচার বা হিসাব হয় না।",
-          "মেনুতে চারটি লাইন: Dashboard, Setup, Transactions, Reports। Setup, Transactions বা Reports চাপলে সেই গ্রুপের প্রথম স্ক্রিন খোলে, আর উপরে গ্রুপের সব স্ক্রিন ট্যাব হিসেবে থাকে; ট্যাব টেনে নিজের মতো সাজানো যায়।",
+          "মেনুতে তিনটি লাইন: Transactions, Reports, Setup। এলপিজি ড্যাশবোর্ড আছে মূল Dashboard মেনুতে (Dashboard → LPG Dashboard)। Setup, Transactions বা Reports চাপলে সেই গ্রুপের প্রথম স্ক্রিন খোলে, আর উপরে গ্রুপের সব স্ক্রিন ট্যাব হিসেবে থাকে; ট্যাব টেনে নিজের মতো সাজানো যায়।",
           "Setup: Cylinders, Exchange Settings, Opening Stock, Owed Opening।",
           "Transactions: LPG Sale, Refill Purchase, Empty Received, Empty Returned, Damaged, Brand Swap, Voucher List।",
           "Reports: Cylinder Stock, Other-Brand Empties, Customer Owed, Company Owed, Daily LPG Sales, Cylinder Ledger।",
