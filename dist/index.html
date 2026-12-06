@@ -3,7 +3,9 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <script>
@@ -19,7 +21,22 @@
     (function () {
       try {
         var stored = window.localStorage.getItem('color-theme');
-        if (stored && stored.replace(/^"|"$/g, '') === 'dark') {
+        var dark = !!stored && stored.replace(/^"|"$/g, '') === 'dark';
+
+        /* The design, for the same reason: someone on the new design must
+         * not watch the classic one flash past on every load.
+         *
+         * The looks are one at a time (src/theme/look.ts): the new design is
+         * light, so it never takes the dark class. A browser that stored both
+         * before that rule keeps dark as the mode to go back to. */
+        var design = window.localStorage.getItem('ui-design');
+        if (design === 'brand') {
+          document.documentElement.setAttribute('data-design', 'brand');
+          if (dark) {
+            window.localStorage.setItem('color-theme-before-design', 'dark');
+            window.localStorage.setItem('color-theme', '"light"');
+          }
+        } else if (dark) {
           document.documentElement.classList.add('dark');
         }
 
@@ -47,11 +64,11 @@
       }
     })();
   </script>
-  <script type="module" crossorigin src="/assets/index-BUUWU6mV.js"></script>
+  <script type="module" crossorigin src="/assets/index-BxC5Gql4.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BWaJ3C7D.js">
-  <link rel="modulepreload" crossorigin href="/assets/react-vendors-BgPjImvW.js">
+  <link rel="modulepreload" crossorigin href="/assets/react-vendors-2aR-Pjpp.js">
   <link rel="stylesheet" crossorigin href="/assets/react-vendors-JZBX-CPW.css">
-  <link rel="stylesheet" crossorigin href="/assets/index-Cq9n967T.css">
+  <link rel="stylesheet" crossorigin href="/assets/index-CJb9uSlw.css">
 </head>
 
 <body>
