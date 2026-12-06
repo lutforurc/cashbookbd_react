@@ -88,6 +88,8 @@ const cardTone = (label: string) => {
 
 const EmployeeAttendanceReport = ({ user }: any) => {
   const { t } = useTranslation();
+  const statusText = (value?: string) =>
+    value && value !== '-' ? t(`hrmAttReport.status_${value}`, { defaultValue: normalizeStatus(value) }) : '-';
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -116,7 +118,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
 
   const loadReport = (currentFilters = filters) => {
     if (!currentFilters.employee_id) {
-      toast.error('Please select employee');
+      toast.error(t('hrmAttReport.selectEmployee'));
       return;
     }
 
@@ -204,46 +206,46 @@ const EmployeeAttendanceReport = ({ user }: any) => {
   }), [displayRows]);
 
   const cards = [
-    { label: 'Total Days', value: summary.days || 0 },
-    { label: 'Present', value: summary.present || 0 },
-    { label: 'Absent', value: summary.absent || 0 },
-    { label: 'Leave', value: summary.leave || 0 },
-    { label: 'Late', value: summary.late || 0 },
-    { label: 'Early Out', value: summary.early_out || 0 },
-    { label: 'Half Day', value: summary.half_day || 0 },
-    { label: 'Holiday', value: (summary.holiday || 0) + (summary.weekly_holiday || 0) },
+    { label: 'Total Days', text: t('hrmHolidayCal.totalDays'), value: summary.days || 0 },
+    { label: 'Present', text: t('attendanceReport.present'), value: summary.present || 0 },
+    { label: 'Absent', text: t('attendanceReport.absent'), value: summary.absent || 0 },
+    { label: 'Leave', text: t('attendanceReport.leave'), value: summary.leave || 0 },
+    { label: 'Late', text: t('attendanceReport.late'), value: summary.late || 0 },
+    { label: 'Early Out', text: t('attendanceReport.earlyOut'), value: summary.early_out || 0 },
+    { label: 'Half Day', text: t('attendanceReport.halfDay'), value: summary.half_day || 0 },
+    { label: 'Holiday', text: t('attendanceReport.holiday'), value: (summary.holiday || 0) + (summary.weekly_holiday || 0) },
   ];
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('hrmAttReport.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: 'Date', render: (row: any) => chartDate(row.attendance_date) },
-    { key: 'employee_name', header: 'Employee', render: (row: any) => row.employee_name || filters.employee_name || '-' },
-    { key: 'branch_name', header: 'Branch', render: (row: any) => row.branch_name || branchNameFromId(branches, row.branch_id) },
-    { key: 'shift_name', header: 'Shift', render: (row: any) => row.shift_name || '-' },
-    { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) },
-    { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) },
-    { key: 'work_minutes', header: 'Minutes', render: (row: any) => row.work_minutes || '-' },
-    { key: 'status', header: 'Status', render: (row: any) => normalizeStatus(row.status) },
-    { key: 'approval_status', header: 'Approval', render: (row: any) => normalizeStatus(row.approval_status) },
-    { key: 'remarks', header: 'Remarks', render: (row: any) => row.remarks || '-' },
+    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'employee_name', header: t('uiLabel.Employee'), render: (row: any) => row.employee_name || filters.employee_name || '-' },
+    { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => row.branch_name || branchNameFromId(branches, row.branch_id) },
+    { key: 'shift_name', header: t('attendanceReport.shift'), render: (row: any) => row.shift_name || '-' },
+    { key: 'in_time', header: t('hrmAttReport.in'), render: (row: any) => timeOnly(row.in_time) },
+    { key: 'out_time', header: t('hrmAttReport.out'), render: (row: any) => timeOnly(row.out_time) },
+    { key: 'work_minutes', header: t('hrmAttReport.minutes'), render: (row: any) => row.work_minutes || '-' },
+    { key: 'status', header: t('uiLabel.Status'), render: (row: any) => statusText(row.status) },
+    { key: 'approval_status', header: t('uiLabel.Approval'), render: (row: any) => statusText(row.approval_status) },
+    { key: 'remarks', header: t('hrmAttReport.remarks'), render: (row: any) => row.remarks || '-' },
   ];
 
   const handleExcel = () => {
-    const employeeName = filters.employee_name || `Employee #${filters.employee_id}`;
+    const employeeName = filters.employee_name || `${t('uiLabel.Employee')} #${filters.employee_id}`;
     exportExcel(`employee-attendance-${excelFileSlug(employeeName)}-${filters.date_from}-${filters.date_to}`, {
       titleLines: [
-        'Employee Attendance Report',
-        `Employee: ${employeeName}`,
-        `Period: ${filters.date_from} to ${filters.date_to}`,
-        cards.map((card) => `${card.label}: ${card.value}`).join('   '),
+        t('hrmAttReport.employeeTitle'),
+        `${t('uiLabel.Employee')}: ${employeeName}`,
+        `${t('hrmAttReport.period')}: ${t('hrmAttReport.periodRange', { from: filters.date_from, to: filters.date_to })}`,
+        cards.map((card) => `${card.text}: ${card.value}`).join('   '),
       ],
-      headers: ['Sl. No.', 'Date', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Minutes', 'Status', 'Approval', 'Remarks'],
+      headers: columns.map((column) => column.header),
       rows: displayRows.map((row: any, index: number) => [
         index + 1,
         String(row.attendance_date || '').slice(0, 10),
@@ -253,28 +255,28 @@ const EmployeeAttendanceReport = ({ user }: any) => {
         timeOnly(row.in_time),
         timeOnly(row.out_time),
         Number.isFinite(Number(row.work_minutes)) ? Number(row.work_minutes) : '-',
-        normalizeStatus(row.status),
-        normalizeStatus(row.approval_status),
+        statusText(row.status),
+        statusText(row.approval_status),
         row.remarks || '-',
       ]),
-      sheetName: 'Employee Attendance',
+      sheetName: t('hrmAttReport.employeeSheet'),
     });
   };
 
   return (
     <div>
-      <HelmetTitle title="Employee Attendance Report" />
+      <HelmetTitle title={t('hrmAttReport.employeeTitle')} />
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-6">
         <div className="md:col-span-2">
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Employee</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Employee')}</label>
           <EmployeeDropdownSearch
             id="employee_attendance_employee_id"
             name="employee_id"
-            placeholder="Search Employee"
-            value={filters.employee_id ? { value: filters.employee_id, label: filters.employee_name || `Employee #${filters.employee_id}` } : null}
+            placeholder={t('hrmAttReport.searchEmployee')}
+            value={filters.employee_id ? { value: filters.employee_id, label: filters.employee_name || `${t('uiLabel.Employee')} #${filters.employee_id}` } : null}
             onSelect={(option: any) =>
               setFilters((prev: any) => ({
                 ...prev,
@@ -287,7 +289,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
         <InputDatePicker
           id="date_from"
           name="date_from"
-          label="From"
+          label={t('uiLabel.From')}
           selectedDate={dateFromString(filters.date_from)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
@@ -296,14 +298,14 @@ const EmployeeAttendanceReport = ({ user }: any) => {
         <InputDatePicker
           id="date_to"
           name="date_to"
-          label="To"
+          label={t('uiLabel.To')}
           selectedDate={dateFromString(filters.date_to)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           className="w-full"
         />
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Branch')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
@@ -313,11 +315,11 @@ const EmployeeAttendanceReport = ({ user }: any) => {
  className="w-full font-medium text-sm p-1.5"
           />
         </div>
-        <DropdownCommon id="status" name="status" label="Status" value={filters.status} data={statusOptions} onChange={handleChange(setFilters)} className="" />
+        <DropdownCommon id="status" name="status" label={t('uiLabel.Status')} value={filters.status} data={statusOptions.map((o) => ({ ...o, name: o.id ? statusText(o.id) : t('hrmAttReport.allStatus') }))} onChange={handleChange(setFilters)} className="" />
         <div className="flex items-end gap-2">
           <Button type="button" onClick={() => loadReport()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
-            Load
+            {t('uiLabel.Load')}
           </Button>
           <ButtonLoading
             label={t('uiLabel.Excel')}
@@ -338,7 +340,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
               <span className={`absolute inset-y-0 left-0 w-1 ${tone.bar}`} />
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
                 <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
-                {card.label}
+                {card.text}
               </div>
               <div className={`mt-1 text-xl font-bold ${tone.value}`}>{card.value}</div>
             </div>

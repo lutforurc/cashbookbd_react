@@ -122,6 +122,12 @@ export const MENU_PERMISSIONS = {
   ],
   // Company scheme: the receivable lists. The sale itself is Invoice -> Sales.
   company_scheme: ['company.scheme.view', 'company.scheme.receipts.view'],
+  // Quotation. The group also needs the branch's Quotation module switch on
+  // (quotation_module) -- see the sidebar.
+  quotation: ['quotation.view', 'quotation.create', 'quotation.edit', 'quotation.convert', 'quotation.report'],
+  // LPG Business. The group also needs the branch's LPG Business module switch on
+  // (lpg_business_module) -- see the sidebar.
+  lpg: ['lpg.view', 'lpg.setup', 'lpg.purchase', 'lpg.sale', 'lpg.adjust', 'lpg.report'],
   products: [
     'brand.list',
     'category.view',

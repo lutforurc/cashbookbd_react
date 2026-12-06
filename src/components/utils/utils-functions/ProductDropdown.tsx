@@ -8,6 +8,7 @@ import { hasPermission } from '../permissionChecker';
 import { settingOn } from '../userFeatureSettings';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
 import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 
 interface OptionType {
   value: string;
@@ -37,6 +38,9 @@ interface OptionType {
       present -- for a branch that turned the switch on, since working it out
       is the one detail that costs the search anything. */
   balance?: string;
+  /** Sold on invoices that wait for a delivery but not delivered yet -- still
+      inside `balance`. Sent beside the balance; 0 outside Tiles branches. */
+  committed_qty?: number;
 }
 
 interface DropdownProps {
@@ -93,6 +97,7 @@ const ProductDropdown: React.FC<DropdownProps> = ({
   // The company's local language. Null when it is switched off, and the Bangla
   // line is then not drawn at all -- the picker reads as it did.
   const { localCode } = useLanguage();
+  const { t } = useTranslation('common');
   const permissions = settings?.data?.permissions || [];
   const canSeePurchasePrice = hasPermission(permissions, 'product.purchase.price.view');
 
@@ -137,7 +142,16 @@ const ProductDropdown: React.FC<DropdownProps> = ({
       { setting: 'product_ddl_show_purchase_price', label: 'Purchase Price', short: 'Purchase', value: option.label_3, allowed: canSeePurchasePrice },
       { setting: 'product_ddl_show_sales_price', label: 'Sales Price', short: 'Sales', value: option.label_4, allowed: true },
       { setting: 'product_ddl_show_unit', label: 'Unit', short: 'Unit', value: option.label_5, allowed: true },
-      { setting: 'product_ddl_show_balance', label: 'Balance', short: 'Balance', value: option.balance, allowed: true },
+      {
+        setting: 'product_ddl_show_balance',
+        label: 'Balance',
+        short: 'Balance',
+        value:
+          option.balance && Number(option.committed_qty) > 0
+            ? `${option.balance} (${t('stockCommitted.ddl', { qty: option.committed_qty })})`
+            : option.balance,
+        allowed: true,
+      },
     ].filter((field) => field.allowed && ddlOn(field.setting) && field.value);
   const themeMode = useLocalStorage('color-theme', 'light');
   const darkMode = themeMode[0] === 'dark';
@@ -245,6 +259,7 @@ const ProductDropdown: React.FC<DropdownProps> = ({
             // stock of zero has to keep its line: `0` would be dropped by the
             // truthiness filter in ddlDetails above, `'0'` is not.
             balance: item.balance === null || item.balance === undefined ? '' : String(item.balance),
+            committed_qty: Number(item.committed_qty) || 0,
           }));
           // Remembered so the box keeps the code and the Bangla name after the
           // screen takes over the value -- see withCode().

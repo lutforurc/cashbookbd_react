@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
@@ -21,9 +22,15 @@ import LineMeasurementCell from '../../utils/utils-functions/LineMeasurement';
  * including a partial trip.
  */
 const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) => {
+  const { t } = useTranslation('common');
   const delivery = data?.delivery;
   const voucher = data?.voucher;
   const lines = delivery?.details || [];
+  // The customer and the bill the goods went out against. Read off the
+  // delivery first (find() carries them), then the envelope; '-' on an API
+  // that sends neither yet.
+  const customerName = delivery?.customer?.name || data?.customer?.name || '-';
+  const invoiceNo = delivery?.invoice_no || data?.invoice_no || '';
 
   /**
    * The quantity that actually left on THIS trip, with the product's own unit
@@ -79,40 +86,45 @@ const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) 
         </div>
 
         <h1 className="mt-3 mb-4 text-center text-2xl font-bold uppercase">
-          Delivery Challan
+          {t('delivery.print.title')}
         </h1>
 
         <div className="mb-2 flex justify-between">
           <div>
             <div>
-              <strong>Vr. No.:</strong> {voucher?.vr_no || '-'}
+              <strong>{t('delivery.print.vrNo')}</strong> {voucher?.vr_no || '-'}
             </div>
             <div>
-              <strong>Date:</strong> {delivery.delivery_date || '-'}
+              <strong>{t('delivery.print.date')}</strong> {delivery.delivery_date || '-'}
             </div>
+            {invoiceNo ? (
+              <div>
+                <strong>{t('delivery.print.invoiceNo')}</strong> {invoiceNo}
+              </div>
+            ) : null}
           </div>
           <div className="text-right">
             <div>
-              <strong>Challan:</strong> {delivery.challan_no || '-'}
+              <strong>{t('delivery.print.challan')}</strong> {delivery.challan_no || '-'}
             </div>
             <div>
-              <strong>Vehicle:</strong> {delivery.vehicle_no || '-'}
+              <strong>{t('delivery.print.vehicle')}</strong> {delivery.vehicle_no || '-'}
             </div>
           </div>
         </div>
 
         <div className="mb-3">
           <div>
-            <strong>Customer:</strong> {delivery.customer?.name || '-'}
+            <strong>{t('delivery.print.customer')}</strong> {customerName}
           </div>
           {delivery.driver_name ? (
             <div>
-              <strong>Driver:</strong> {delivery.driver_name} {delivery.driver_mobile || ''}
+              <strong>{t('delivery.print.driver')}</strong> {delivery.driver_name} {delivery.driver_mobile || ''}
             </div>
           ) : null}
           {delivery.receiver_name ? (
             <div>
-              <strong>Receiver:</strong> {delivery.receiver_name} {delivery.receiver_mobile || ''}
+              <strong>{t('delivery.print.receiver')}</strong> {delivery.receiver_name} {delivery.receiver_mobile || ''}
             </div>
           ) : null}
         </div>
@@ -120,10 +132,10 @@ const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) 
         <table className="w-full border-collapse border border-black text-xs">
           <thead>
             <tr>
-              <th className="border border-black px-1 text-center">Sl.</th>
-              <th className="border border-black px-1 text-left">Product</th>
-              <th className="border border-black px-1 text-right">Meas.</th>
-              <th className="border border-black px-1 text-right">Quantity</th>
+              <th className="border border-black px-1 text-center">{t('delivery.col.sl')}</th>
+              <th className="border border-black px-1 text-left">{t('delivery.col.product')}</th>
+              <th className="border border-black px-1 text-right">{t('delivery.print.meas')}</th>
+              <th className="border border-black px-1 text-right">{t('delivery.print.quantity')}</th>
             </tr>
           </thead>
           <tbody>
@@ -149,11 +161,11 @@ const DeliveryPrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref) 
           </tbody>
         </table>
 
-        {delivery.notes ? <div className="mt-3">Note: {delivery.notes}</div> : null}
+        {delivery.notes ? <div className="mt-3">{t('delivery.print.note')} {delivery.notes}</div> : null}
 
         <div className="mt-10 flex justify-between">
-          <div>Receiver's Signature</div>
-          <div>Authorised Signature</div>
+          <div>{t('delivery.print.receiverSign')}</div>
+          <div>{t('delivery.print.authorisedSign')}</div>
         </div>
 
         <PrintFooter />

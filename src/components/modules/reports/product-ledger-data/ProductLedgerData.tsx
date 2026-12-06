@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -90,6 +91,7 @@ const numberOrZero = (value: any) => {
 };
 
 const ProductLedgerData = (user: any) => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -333,6 +335,9 @@ const ProductLedgerData = (user: any) => {
           {row?.rowType === 'opening'
             ? 'Opening'
             : aliasValue(row, ['invoice_no', 'invoice', 'vr_no', 'label'], '-')}
+          {row?.invoice_ref ? (
+            <div className="text-xs text-slate-500 dark:text-slate-400">{t('deliveryInvoiceRef', { no: row?.invoice_ref })}</div>
+          ) : null}
         </div>
       ),
     },

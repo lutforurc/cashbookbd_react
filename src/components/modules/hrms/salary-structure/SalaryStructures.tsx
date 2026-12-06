@@ -18,7 +18,8 @@ import { fetchSalaryStructures, setSalaryStructureStatus } from './salaryStructu
 import PayrollEngineSwitch from './PayrollEngineSwitch';
 
 const SalaryStructures = () => {
-  const { i18n } = useTranslation('common');
+  const { t, i18n } = useTranslation('common');
+  const k = (key: string) => t(`hrmSalaryStruct.${key}`);
   const navigate = useNavigate();
   const dispatch = useDispatch<any>();
   const structureState = useSelector((state: any) => state.salaryStructure);
@@ -82,30 +83,30 @@ const SalaryStructures = () => {
 
     try {
       await dispatch(setSalaryStructureStatus({ id: row.id, status: nextStatus })).unwrap();
-      toast.success(nextStatus ? 'Structure enabled' : 'Structure disabled');
+      toast.success(nextStatus ? k('enabled') : k('disabled'));
       await dispatch(fetchSalaryStructures({ search, page: currentPage, per_page: perPage })).unwrap();
     } catch (err: any) {
-      toast.error(err || 'Failed to change status');
+      toast.error(err || k('statusFailed'));
     }
   };
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: k('sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Structure',
+      header: k('structure'),
       render: (row: any) => (
         <>
           <div className="font-semibold">
             {(i18n.language !== 'en' && row.name_local) || row.name}
             {Number(row.is_default) === 1 ? (
               <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-300">
-                Default
+                {k('default')}
               </span>
             ) : null}
           </div>
@@ -115,18 +116,18 @@ const SalaryStructures = () => {
     },
     {
       key: 'description',
-      header: 'Description',
+      header: k('description'),
       render: (row: any) => row.description || '-',
     },
     {
       key: 'component_count',
-      header: 'Pay Heads',
+      header: k('payHeads'),
       headerClass: 'text-right',
       cellClass: 'text-right',
     },
     {
       key: 'status',
-      header: 'Status',
+      header: k('status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -135,13 +136,13 @@ const SalaryStructures = () => {
             Number(row.status) === 1 ? 'text-green-700' : 'text-red-700'
           }`}
         >
-          {Number(row.status) === 1 ? 'Active' : 'Inactive'}
+          {Number(row.status) === 1 ? k('active') : k('inactive')}
         </span>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: k('action'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list.
@@ -159,7 +160,7 @@ const SalaryStructures = () => {
 
   return (
     <div>
-      <HelmetTitle title="Salary Structures" />
+      <HelmetTitle title={k('listTitle')} />
       <PayrollEngineSwitch />
 
       <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
@@ -169,7 +170,7 @@ const SalaryStructures = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={k('search')}
             className="whitespace-nowrap"
             icon={<FiSearch size={15} />}
           />
@@ -178,7 +179,7 @@ const SalaryStructures = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.hrms_salary_structure_create)}
           buttonLoading={false}
-          label="New Structure"
+          label={k('newStructure')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-lg mr-2" />}
         />

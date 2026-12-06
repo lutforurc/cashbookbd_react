@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { FiCheck, FiRefreshCcw, FiSave, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -63,6 +64,7 @@ const LeaveApplications = ({ user }: any) => {
   const leaveTypes = Array.isArray(attendance.leaveTypes) ? attendance.leaveTypes : [];
   const leaveApplications = Array.isArray(attendance.leaveApplications) ? attendance.leaveApplications : [];
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
+  const { t } = useTranslation();
 
   const [form, setForm] = useState<any>({ ...initialForm, branch_id: userBranchId });
   const [filters, setFilters] = useState<any>({ date_from: today, date_to: today, branch_id: userBranchId });
@@ -95,21 +97,21 @@ const LeaveApplications = ({ user }: any) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.employee_id || !form.leave_type_id) {
-      toast.error('Please select employee and leave type');
+      toast.error(t('hrmLeaveApp.selectEmployeeAndType'));
       return;
     }
     if (form.from_date && form.to_date && form.from_date > form.to_date) {
-      toast.error('To date must be after from date');
+      toast.error(t('hrmLeaveApp.toAfterFrom'));
       return;
     }
     setButtonLoading(true);
     try {
       const response = await dispatch(saveLeaveApplication(payload(form))).unwrap();
-      toast.success(response?.message || 'Leave application saved successfully');
+      toast.success(response?.message || t('hrmLeaveApp.saved'));
       reset();
       loadApplications();
     } catch (error: any) {
-      toast.error(error || 'Failed to save leave application');
+      toast.error(error || t('hrmLeaveApp.saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -124,37 +126,37 @@ const LeaveApplications = ({ user }: any) => {
           remarks: approval_status === 'approved' ? 'Approved from leave list' : 'Rejected from leave list',
         }),
       ).unwrap();
-      toast.success(response?.message || 'Leave approval updated');
+      toast.success(response?.message || t('hrmLeaveApp.approvalUpdated'));
       loadApplications();
     } catch (error: any) {
-      toast.error(error || 'Approval failed');
+      toast.error(error || t('hrmLeaveApp.approvalFailed'));
     }
   };
 
   const columns = [
     // The API answers in YYYY-MM-DD; the office reads dates the other way round,
     // the same way the pickers above this table show them.
-    { key: 'from_date', header: 'From', render: (row: any) => formatDateUsdToBd(row.from_date) },
-    { key: 'to_date', header: 'To', render: (row: any) => formatDateUsdToBd(row.to_date) },
-    { key: 'employee_name', header: 'Employee' },
-    { key: 'leave_type_name', header: 'Leave Type' },
-    { key: 'requested_days', header: 'Days' },
-    { key: 'approved_paid_days', header: 'Paid' },
-    { key: 'approved_unpaid_days', header: 'Unpaid' },
-    { key: 'approval_status', header: 'Approval' },
-    { key: 'reason', header: 'Reason' },
+    { key: 'from_date', header: t('hrmLeaveApp.from'), render: (row: any) => formatDateUsdToBd(row.from_date) },
+    { key: 'to_date', header: t('hrmLeaveApp.to'), render: (row: any) => formatDateUsdToBd(row.to_date) },
+    { key: 'employee_name', header: t('hrmLeaveApp.employee') },
+    { key: 'leave_type_name', header: t('hrmLeaveApp.leaveType') },
+    { key: 'requested_days', header: t('hrmLeaveApp.days') },
+    { key: 'approved_paid_days', header: t('hrmLeaveApp.paid') },
+    { key: 'approved_unpaid_days', header: t('hrmLeaveApp.unpaid') },
+    { key: 'approval_status', header: t('hrmLeaveApp.approval'), render: (row: any) => (row.approval_status ? t(`attendanceEntry.approval_${['approved', 'rejected'].includes(row.approval_status) ? row.approval_status : 'pending'}`) : '-') },
+    { key: 'reason', header: t('hrmLeaveApp.reason') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmLeaveApp.action'),
       render: (row: any) => (
         <div className="flex items-center gap-2">
           {canApprove && row.approval_status !== 'approved' && (
-            <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
+            <Button type="button" title={t('hrmLeaveApp.approve')} onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
               <FiCheck />
             </Button>
           )}
           {canApprove && row.approval_status !== 'rejected' && (
-            <Button type="button" title="Reject" onClick={() => handleApproval(row, 'rejected')} className={iconButtonClass}>
+            <Button type="button" title={t('hrmLeaveApp.reject')} onClick={() => handleApproval(row, 'rejected')} className={iconButtonClass}>
               <FiX />
             </Button>
           )}
@@ -165,18 +167,18 @@ const LeaveApplications = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Leave Applications" />
+      <HelmetTitle title={t('hrmLeaveApp.title')} />
       {attendance.loading && <Loader />}
 
       <form onSubmit={handleSubmit} className="mb-4">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Employee</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmLeaveApp.employee')}</label>
             <EmployeeDropdownSearch
               id="leave_employee_id"
               name="employee_id"
-              placeholder="Search Employee"
-              value={form.employee_id ? { value: form.employee_id, label: form.employee_name || `Employee #${form.employee_id}` } : null}
+              placeholder={t('hrmLeaveApp.searchEmployee')}
+              value={form.employee_id ? { value: form.employee_id, label: form.employee_name || t('hrmLeaveApp.employeeNo', { id: form.employee_id }) } : null}
               onSelect={(option: any) =>
                 setForm((prev: any) => ({
                   ...prev,
@@ -187,20 +189,20 @@ const LeaveApplications = ({ user }: any) => {
             />
           </div>
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmLeaveApp.branch')}</label>
             <BranchDropdown
  name="branch_id"
- branchDdl={[{ id: '', name: 'Select Branch' }, ...branches]}
+ branchDdl={[{ id: '', name: t('hrmLeaveApp.selectBranch') }, ...branches]}
  value={form.branch_id?.toString() ?? ''}
  onChange={handleChange(setForm)}
  className="w-full font-medium text-sm p-1.5"
             />
           </div>
-          <DropdownCommon id="leave_type_id" name="leave_type_id" label="Leave Type" value={form.leave_type_id?.toString()} data={[{ id: '', name: 'Select Leave Type' }, ...leaveTypes]} onChange={handleChange(setForm)} className="" />
+          <DropdownCommon id="leave_type_id" name="leave_type_id" label={t('hrmLeaveApp.leaveType')} value={form.leave_type_id?.toString()} data={[{ id: '', name: t('hrmLeaveApp.selectLeaveType') }, ...leaveTypes]} onChange={handleChange(setForm)} className="" />
           <InputDatePicker
             id="from_date"
             name="from_date"
-            label="From Date"
+            label={t('hrmLeaveApp.fromDate')}
             selectedDate={dateFromString(form.from_date)}
             setSelectedDate={(date) => setForm((prev: any) => ({ ...prev, from_date: dateToString(date) }))}
             setCurrentDate={(date) => setForm((prev: any) => ({ ...prev, from_date: dateToString(date) }))}
@@ -209,19 +211,19 @@ const LeaveApplications = ({ user }: any) => {
           <InputDatePicker
             id="to_date"
             name="to_date"
-            label="To Date"
+            label={t('hrmLeaveApp.toDate')}
             selectedDate={dateFromString(form.to_date)}
             setSelectedDate={(date) => setForm((prev: any) => ({ ...prev, to_date: dateToString(date) }))}
             setCurrentDate={(date) => setForm((prev: any) => ({ ...prev, to_date: dateToString(date) }))}
             className="w-full"
           />
-          <InputElement name="reason" label="Reason" value={form.reason || ''} onChange={handleChange(setForm)} />
+          <InputElement name="reason" label={t('hrmLeaveApp.reason')} value={form.reason || ''} onChange={handleChange(setForm)} />
           {/* The free cell beside Reason, bottom-aligned with the fields. */}
           <div className="mt-1 flex gap-2 md:mt-0 md:self-end">
-            <ButtonLoading type="submit" buttonLoading={buttonLoading} label="Apply" className={commandButtonClass} icon={<FiSave className="mr-2" />} />
+            <ButtonLoading type="submit" buttonLoading={buttonLoading} label={t('hrmLeaveApp.apply')} className={commandButtonClass} icon={<FiSave className="mr-2" />} />
             <Button type="button" onClick={reset} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
               <FiRefreshCcw className="mr-2" />
-              Reset
+              {t('hrmLeaveApp.reset')}
             </Button>
           </div>
         </div>
@@ -231,7 +233,7 @@ const LeaveApplications = ({ user }: any) => {
         <InputDatePicker
           id="date_from"
           name="date_from"
-          label="From"
+          label={t('hrmLeaveApp.from')}
           selectedDate={dateFromString(filters.date_from)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
@@ -240,17 +242,17 @@ const LeaveApplications = ({ user }: any) => {
         <InputDatePicker
           id="date_to"
           name="date_to"
-          label="To"
+          label={t('hrmLeaveApp.to')}
           selectedDate={dateFromString(filters.date_to)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           className="w-full"
         />
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmLeaveApp.branch')}</label>
           <BranchDropdown
  name="branch_id"
- branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+ branchDdl={[{ id: '', name: t('hrmLeaveApp.allBranches') }, ...branches]}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange(setFilters)}
  className="w-full font-medium text-sm p-1.5"
@@ -258,7 +260,7 @@ const LeaveApplications = ({ user }: any) => {
         </div>
         <div className="flex items-end">
           <Button type="button" onClick={() => loadApplications()} className={commandButtonClass}>
-            Load
+            {t('hrmLeaveApp.load')}
           </Button>
         </div>
       </div>

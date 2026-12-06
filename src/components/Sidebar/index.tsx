@@ -146,6 +146,35 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'company_scheme_receivable', title: "Receivable" },
     { id: 'company_scheme_receipts', title: "Receipts" },
   ],
+  'quotation': [
+    { id: 'quotation_list', title: "Quotation List" },
+    { id: 'quotation_new', title: "New Quotation" },
+    { id: 'quotation_report_register', title: "Quotation Register" },
+    { id: 'quotation_report_conversion', title: "Conversion Summary" },
+    { id: 'quotation_report_expiring', title: "Expiring Soon" },
+    { id: 'quotation_settings', title: "Quotation Settings" },
+    { id: 'quotation_print_designer', title: "Print Design" },
+  ],
+  'lpg': [
+    { id: 'lpg_dashboard', title: "Dashboard" },
+    { id: 'lpg_cylinders', title: "Cylinders" },
+    { id: 'lpg_exchange_settings', title: "Exchange Settings" },
+    { id: 'lpg_opening_stock', title: "Opening Stock" },
+    { id: 'lpg_owed_opening', title: "Owed Opening" },
+    { id: 'lpg_sale', title: "LPG Sale" },
+    { id: 'lpg_purchase', title: "Refill Purchase" },
+    { id: 'lpg_empty_received', title: "Empty Received" },
+    { id: 'lpg_empty_returned', title: "Empty Returned" },
+    { id: 'lpg_damaged', title: "Damaged" },
+    { id: 'lpg_swap', title: "Brand Swap" },
+    { id: 'lpg_vouchers', title: "Voucher List" },
+    { id: 'lpg_report_stock', title: "Cylinder Stock" },
+    { id: 'lpg_report_other_brand_empties', title: "Other-Brand Empties" },
+    { id: 'lpg_report_customer_owed', title: "Customer Owed" },
+    { id: 'lpg_report_company_owed', title: "Company Owed" },
+    { id: 'lpg_report_daily_sales', title: "Daily LPG Sales" },
+    { id: 'lpg_report_cylinder_ledger', title: "Cylinder Ledger" },
+  ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
     { id: 'requisition_create', title: "Create" },
@@ -190,6 +219,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'vr_settings': [
     { id: 'admin_change_date', title: "Corrections" },
     { id: 'voucher_history', title: "Audit" },
+    { id: 'demo_data', title: "Demo Data" },
   ],
   'hrm': [
     { id: 'hrms/employees', title: "Employees" },
@@ -221,6 +251,8 @@ export const SIDEBAR_MENUS = [
   { id: 'financial_statement', title: 'Financial Report' },
   { id: 'product_tracking', title: 'Product Tracking' },
   { id: 'company_scheme', title: 'Company Scheme' },
+  { id: 'quotation', title: 'Quotation' },
+  { id: 'lpg', title: 'LPG Business' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -249,6 +281,7 @@ import {
   FiChevronUp,
   FiEye,
   FiEyeOff,
+  FiFileText,
   FiMenu,
   FiGrid,
   FiHelpCircle,
@@ -259,7 +292,7 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import { FaBluetooth, FaRegStar, FaGear, FaBuilding } from 'react-icons/fa6';
+import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/fa6';
 import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
@@ -276,6 +309,7 @@ import { resolveAssetUrl } from '../services/resolveAssetUrl';
 import { hasMenuPermission } from './hasMenuPermission';
 import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
+import LanguageSwitcher from '../Header/LanguageSwitcher';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { useVarIsDark } from '../../theme/design';
 
@@ -295,6 +329,8 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   financial_statement: <FiPieChart className="text-fuchsia-500" />,
   product_tracking: <ProductTrackingMenuIcon className="text-orange-500" />,
   company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
+  quotation: <FiFileText className="text-teal-600" />,
+  lpg: <FaFire className="text-orange-500" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -1844,6 +1880,300 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 </SidebarLinkGroup>
               )}
 
+              {/* Quotation: its own main menu (owner, 5 Dec 2026), not under
+                  Sales. Two doors: a quotation.* key AND the branch's Quotation
+                  module switch. */}
+              {hasMenuPermission(permissions, 'quotation') &&
+                isModuleOn(settings?.data?.branch, 'quotation') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('quotation', pathname)}
+                  menuId="quotation"
+                  style={menuSlot('quotation')}
+                  open={openMenu === 'quotation'}
+                  handleClick={() => handleMenuClick('quotation')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('quotation', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiFileText className="text-teal-600" />
+                        {ml("Quotation")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('quotation').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {hasPermission(permissions, 'quotation.view') && (
+                            <li style={subSlot('quotation', 'quotation_list')}>
+                              <NavLink to={routes.quotation_list} className={subMenuLinkClass}>
+                                {ml("Quotation List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.create') && (
+                            <li style={subSlot('quotation', 'quotation_new')}>
+                              <NavLink to={routes.quotation_new} className={subMenuLinkClass}>
+                                {ml("New Quotation")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_register')}>
+                              <NavLink to={routes.quotation_report_register} className={subMenuLinkClass}>
+                                {ml("Quotation Register")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_conversion')}>
+                              <NavLink to={routes.quotation_report_conversion} className={subMenuLinkClass}>
+                                {ml("Conversion Summary")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_expiring')}>
+                              <NavLink to={routes.quotation_report_expiring} className={subMenuLinkClass}>
+                                {ml("Expiring Soon")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_settings')}>
+                              <NavLink to={routes.quotation_settings} className={subMenuLinkClass}>
+                                {ml("Quotation Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_print_designer')}>
+                              <NavLink to={routes.quotation_print_designer} className={subMenuLinkClass}>
+                                {ml("Print Design")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* LPG Business: its own main menu (owner, 6 Dec 2026). Two doors:
+                  an lpg.* key AND the branch's LPG Business module switch. */}
+              {hasMenuPermission(permissions, 'lpg') &&
+                isModuleOn(settings?.data?.branch, 'lpg') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('lpg', pathname)}
+                  menuId="lpg"
+                  style={menuSlot('lpg')}
+                  open={openMenu === 'lpg'}
+                  handleClick={() => handleMenuClick('lpg')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('lpg', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FaFire className="text-orange-500" />
+                        {ml("LPG Business")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('lpg').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {hasPermission(permissions, 'lpg.view') && (
+                            <li style={subSlot('lpg', 'lpg_dashboard')}>
+                              <NavLink to={routes.lpg_dashboard} className={subMenuLinkClass}>
+                                {ml("Dashboard")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_cylinders')}>
+                              <NavLink to={routes.lpg_cylinders} className={subMenuLinkClass}>
+                                {ml("Cylinders")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_exchange_settings')}>
+                              <NavLink to={routes.lpg_exchange_settings} className={subMenuLinkClass}>
+                                {ml("Exchange Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.setup') && (
+                            <li style={subSlot('lpg', 'lpg_opening_stock')}>
+                              <NavLink to={routes.lpg_opening_stock} className={subMenuLinkClass}>
+                                {ml("Opening Stock")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_owed_opening')}>
+                              <NavLink to={routes.lpg_owed_opening} className={subMenuLinkClass}>
+                                {ml("Owed Opening")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.sale') && (
+                            <li style={subSlot('lpg', 'lpg_sale')}>
+                              <NavLink to={routes.lpg_sale} className={subMenuLinkClass}>
+                                {ml("LPG Sale")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.purchase') && (
+                            <li style={subSlot('lpg', 'lpg_purchase')}>
+                              <NavLink to={routes.lpg_purchase} className={subMenuLinkClass}>
+                                {ml("Refill Purchase")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_empty_received')}>
+                              <NavLink to={routes.lpg_empty_received} className={subMenuLinkClass}>
+                                {ml("Empty Received")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_empty_returned')}>
+                              <NavLink to={routes.lpg_empty_returned} className={subMenuLinkClass}>
+                                {ml("Empty Returned")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_damaged')}>
+                              <NavLink to={routes.lpg_damaged} className={subMenuLinkClass}>
+                                {ml("Damaged")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.adjust') && (
+                            <li style={subSlot('lpg', 'lpg_swap')}>
+                              <NavLink to={routes.lpg_swap} className={subMenuLinkClass}>
+                                {ml("Brand Swap")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.view') && (
+                            <li style={subSlot('lpg', 'lpg_vouchers')}>
+                              <NavLink to={routes.lpg_vouchers} className={subMenuLinkClass}>
+                                {ml("Voucher List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_stock')}>
+                              <NavLink to={routes.lpg_report_stock} className={subMenuLinkClass}>
+                                {ml("Cylinder Stock")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_other_brand_empties')}>
+                              <NavLink to={routes.lpg_report_other_brand_empties} className={subMenuLinkClass}>
+                                {ml("Other-Brand Empties")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_customer_owed')}>
+                              <NavLink to={routes.lpg_report_customer_owed} className={subMenuLinkClass}>
+                                {ml("Customer Owed")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_company_owed')}>
+                              <NavLink to={routes.lpg_report_company_owed} className={subMenuLinkClass}>
+                                {ml("Company Owed")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_daily_sales')}>
+                              <NavLink to={routes.lpg_report_daily_sales} className={subMenuLinkClass}>
+                                {ml("Daily LPG Sales")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'lpg.report') && (
+                            <li style={subSlot('lpg', 'lpg_report_cylinder_ledger')}>
+                              <NavLink to={routes.lpg_report_cylinder_ledger} className={subMenuLinkClass}>
+                                {ml("Cylinder Ledger")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
               {/* Production (Manufacturing). Two doors, both must be open: the
                   user holds one of the Production keys, AND the branch has its
                   Manufacture switch on. The switch is what keeps the whole
@@ -2976,6 +3306,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
+
+                          {/* User 1 only; the screen and the API check the staging/local host. */}
+                          {Number(settings?.data?.user?.id) === 1 && (
+                            <li style={subSlot('vr_settings', 'demo_data')}>
+                              <NavLink to={routes.demo_data} className={subMenuLinkClass}>
+                                {ml("Demo Data")}
+                              </NavLink>
+                            </li>
+                          )}
                         </ul>
                       </div>
                     </React.Fragment>
@@ -3308,7 +3647,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               )}
             </ul>
             {isTopbar ? (
-              <div className="mb-1 flex shrink-0 items-center">
+              <div className="mb-1 flex shrink-0 items-center gap-3">
+                <LanguageSwitcher />
                 <DropdownUser />
               </div>
             ) : null}

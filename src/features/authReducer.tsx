@@ -1,5 +1,6 @@
 import {
   API_LOGIN_URL,
+  API_DEMO_LOGIN_URL,
   API_LOGOUT_URL,
   API_CSRF_COOKIES,
   API_AUTH_CHECK_URL,
@@ -107,17 +108,19 @@ interface InitialLoginData {
   password: string;
   remember?: boolean | string;
   callback?: (response: any) => void;
+  /** A staging demo card's key: signs in as that demo, no password. */
+  demo?: string;
 }
 
-export const login = ({ loginId, password, remember, callback }: InitialLoginData) => async (dispatch: any) => {
+export const login = ({ loginId, password, remember, callback, demo }: InitialLoginData) => async (dispatch: any) => {
     dispatch({ type: 'AUTH/login/pending' });
 
     try {
       await httpService.get(API_CSRF_COOKIES);
 
       const response = await httpService.post(
-        API_LOGIN_URL,
-        {
+        demo ? API_DEMO_LOGIN_URL : API_LOGIN_URL,
+        demo ? { demo } : {
           email: loginId,
           phone: loginId,
           mobile: loginId,

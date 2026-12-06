@@ -144,6 +144,14 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.company_scheme_receivable,
     routes.company_scheme_receipts,
   ],
+  // One prefix: list, new, edit, view, settings, reports and the paper layout.
+  'quotation': [
+    '/quotation',
+  ],
+  // One prefix: setup, forms, lists and reports.
+  'lpg': [
+    '/lpg',
+  ],
   'requisition': [
     routes.requisition,
     routes.requisition_create,
@@ -301,6 +309,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.voucher_history,
     routes.voucher_activity,
     routes.report_mismatch,
+    routes.demo_data,
   ],
   'hrm': [
     // Every HRM screen sits under /hrms -- add/edit forms and the attendance

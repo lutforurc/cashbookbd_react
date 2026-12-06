@@ -1,6 +1,6 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
-import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUsers, FiX } from 'react-icons/fi';
+import { FiCheck, FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiUser, FiUsers, FiX } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -34,6 +34,8 @@ import {
 import { fetchEmployeeById } from '../employee/employeeSlice';
 import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -152,9 +154,9 @@ const approvalBadgeClass = (status: string) => {
   return map[status] || 'bg-warning/10 text-warning';
 };
 
-const StatusBadge = ({ value, tone }: { value: string; tone: string }) => (
+const StatusBadge = ({ value, tone, label }: { value: string; tone: string; label?: string }) => (
   <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${tone}`}>
-    {String(value || '-').replace(/_/g, ' ')}
+    {label || String(value || '-').replace(/_/g, ' ')}
   </span>
 );
 
@@ -240,6 +242,9 @@ const AttendanceEntries = ({ user }: any) => {
   // and it is only replaced when the clerk says so here.
   const [replaceConfirm, setReplaceConfirm] = useState<{ draft: any; existing: any }[]>([]);
   const [replaceLoading, setReplaceLoading] = useState(false);
+  // An approved day the clerk wants to change: asked first, because the change
+  // sends it back to pending for re-approval (the API wants confirm_approved).
+  const [approvedEditRow, setApprovedEditRow] = useState<any | null>(null);
   // The last day of a range fill. Kept apart from the filters' own date_to:
   // this one is a thing about to be written, not a report window.
   const [rangeTo, setRangeTo] = useState('');
@@ -249,6 +254,8 @@ const AttendanceEntries = ({ user }: any) => {
   // the filter and the list.
   const [entryOpen, setEntryOpen] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Register = many employees per day; single = one employee, a month or a day.
+  const [tab, setTab] = useState<'register' | 'single'>('register');
   const manualAttendanceEdit = (location.state as any)?.manualAttendanceEdit;
   const displayEntries = entries.map((row: any) => {
     const pendingRow = pendingRows[attendanceRowKey(row)];
@@ -288,21 +295,26 @@ const AttendanceEntries = ({ user }: any) => {
     setFilters(nextFilters);
     dispatch(fetchAttendanceEntries(nextFilters));
 
+    const editRow = { ...manualAttendanceEdit, attendance_date: editDate };
     if (manualAttendanceEdit.approval_status === 'approved') {
-      toast.error('Approved attendance cannot be changed');
+      setApprovedEditRow(editRow);
       return;
     }
 
+    openEdit(editRow);
+  }, [dispatch, manualAttendanceEdit]);
+
+  const openEdit = (row: any) => {
     setForm({
       ...initialForm,
-      ...manualAttendanceEdit,
-      attendance_date: editDate,
-      employee_name: manualAttendanceEdit.employee_name,
-      in_time: timeOnly(manualAttendanceEdit.in_time),
-      out_time: timeOnly(manualAttendanceEdit.out_time),
+      ...row,
+      employee_name: row.employee_name,
+      in_time: timeOnly(row.in_time),
+      out_time: timeOnly(row.out_time),
     });
+    setAdvancedOpen(false);
     setEntryOpen(true);
-  }, [dispatch, manualAttendanceEdit]);
+  };
 
   useEffect(() => {
     if (!form.employee_id || !form.attendance_date || employeeMeta?.employment_type !== 'shifting') return;
@@ -444,7 +456,11 @@ const AttendanceEntries = ({ user }: any) => {
     if (drafts.length === 0) return { saved: 0, failed: 0 };
 
     const results = await Promise.allSettled(
-      drafts.map((row: any) => dispatch(saveAttendanceEntry(normalizePayload(row))).unwrap()),
+      // An approved day the clerk confirmed is that very row: no second
+      // "already exists, replace?" question for it.
+      drafts.map((row: any) =>
+        dispatch(saveAttendanceEntry(normalizePayload(row.confirm_approved ? { ...row, update_existing: true } : row))).unwrap(),
+      ),
     );
 
     let saved = 0;
@@ -476,8 +492,13 @@ const AttendanceEntries = ({ user }: any) => {
     setReplaceLoading(true);
     try {
       const results = await Promise.allSettled(
-        replaceConfirm.map(({ draft }) =>
-          dispatch(saveAttendanceEntry({ ...normalizePayload(draft), update_existing: true })).unwrap(),
+        replaceConfirm.map(({ draft, existing }) =>
+          dispatch(saveAttendanceEntry({
+            ...normalizePayload(draft),
+            update_existing: true,
+            // The dialog said the day is approved and goes back to pending.
+            ...(existing?.approval_status === 'approved' ? { confirm_approved: true } : {}),
+          })).unwrap(),
         ),
       );
       const replaced = results.filter((r) => r.status === 'fulfilled' && r.value?.success !== false).length;
@@ -532,8 +553,8 @@ const AttendanceEntries = ({ user }: any) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.id && form.approval_status === 'approved') {
-      toast.error('Approved attendance cannot be changed');
+    if (form.id && form.approval_status === 'approved' && !form.confirm_approved) {
+      setApprovedEditRow(form);
       return;
     }
     if (!form.employee_id) {
@@ -761,15 +782,28 @@ const AttendanceEntries = ({ user }: any) => {
         return;
       }
 
-      const loadDayEntries = (day: string) =>
-        dispatch(fetchAttendanceEntries({
-          branch_id: form.branch_id,
-          department_id: departmentId,
-          employment_type: form.employment_type,
-          ...attendanceShiftFilterParams(form.shift_id, shifts),
-          date_from: day,
-          date_to: day,
-        })).unwrap();
+      // Every row of the day, page by page: the list answers 100 at most per
+      // page (20 by default), and a day past that left people pending.
+      const loadDayEntries = async (day: string) => {
+        const perPage = 100;
+        const all: any[] = [];
+        for (let page = 1; page <= 50; page++) {
+          const rows = await dispatch(fetchAttendanceEntries({
+            branch_id: form.branch_id,
+            department_id: departmentId,
+            employment_type: form.employment_type,
+            ...attendanceShiftFilterParams(form.shift_id, shifts),
+            date_from: day,
+            date_to: day,
+            per_page: perPage,
+            page,
+          })).unwrap();
+          const list = Array.isArray(rows) ? rows : [];
+          all.push(...list);
+          if (list.length < perPage) break;
+        }
+        return all;
+      };
       const pendingOnes = (rows: any) =>
         (Array.isArray(rows) ? rows : []).filter(
           (row: any) => row?.id && !row?.is_leave_day && row?.approval_status !== 'approved',
@@ -1001,9 +1035,9 @@ const AttendanceEntries = ({ user }: any) => {
 
         const label =
           source === 'biometric'
-            ? 'Face'
+            ? t('attendanceEntry.sourceFace')
             : source === 'manual'
-              ? 'Manual'
+              ? t('attendanceEntry.sourceManual')
               : source.charAt(0).toUpperCase() + source.slice(1);
         const tone =
           source === 'biometric'
@@ -1027,7 +1061,13 @@ const AttendanceEntries = ({ user }: any) => {
       header: 'Status',
       render: (row: any) => {
         const value = displayStatus(row);
-        return <StatusBadge value={value} tone={statusBadgeClass(value)} />;
+        return (
+          <StatusBadge
+            value={value}
+            tone={statusBadgeClass(value)}
+            label={value ? t(`hrmAttReport.status_${value}`, { defaultValue: String(value).replace(/_/g, ' ') }) : ''}
+          />
+        );
       },
     },
     {
@@ -1035,7 +1075,12 @@ const AttendanceEntries = ({ user }: any) => {
       header: 'Approval',
       render: (row: any) => {
         const value = row.__pending ? 'pending save' : row.approval_status;
-        return <StatusBadge value={value} tone={approvalBadgeClass(value)} />;
+        const label = row.__pending
+          ? t('attendanceEntry.pendingSave')
+          : value
+            ? t(`hrmAttReport.status_${value}`, { defaultValue: String(value).replace(/_/g, ' ') })
+            : '';
+        return <StatusBadge value={value} tone={approvalBadgeClass(value)} label={label} />;
       },
     },
     {
@@ -1049,23 +1094,14 @@ const AttendanceEntries = ({ user }: any) => {
             <>
               <Button
                 type="button"
-                title={row.approval_status === 'approved' ? 'Approved attendance cannot be changed' : 'Edit'}
-                disabled={row.approval_status === 'approved'}
+                title={t('attendanceEntry.edit')}
                 onClick={() => {
                   if (row.approval_status === 'approved') {
-                    toast.error('Approved attendance cannot be changed');
+                    setApprovedEditRow(row);
                     return;
                   }
 
-                  setForm({
-                    ...initialForm,
-                    ...row,
-                    employee_name: row.employee_name,
-                    in_time: timeOnly(row.in_time),
-                    out_time: timeOnly(row.out_time),
-                  });
-                  setAdvancedOpen(false);
-                  setEntryOpen(true);
+                  openEdit(row);
                 }}
                 className={iconButtonClass}
               >
@@ -1121,6 +1157,21 @@ const AttendanceEntries = ({ user }: any) => {
         <HelmetTitle title="Attendance Register" screen="attendance-entry" />
       </div>
 
+      <div className={TAB_BAR}>
+        {([
+          { key: 'register', label: t('attendanceSingle.tabRegister'), icon: <FiUsers /> },
+          { key: 'single', label: t('attendanceSingle.tabSingle'), icon: <FiUser /> },
+        ] as const).map((item) => (
+          <button key={item.key} type="button" onClick={() => setTab(item.key)} className={tabPill(tab === item.key)}>
+            {item.icon}
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'single' && <SingleEmployeeAttendance user={user} />}
+
+      <div className={tab === 'single' ? 'hidden' : ''}>
       {attendance.loading && <Loader />}
 
       <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title="Attendance Entry">
@@ -1189,7 +1240,7 @@ const AttendanceEntries = ({ user }: any) => {
           <ButtonLoading
             type="submit"
             buttonLoading={buttonLoading}
-            disabled={form.id && form.approval_status === 'approved'}
+            disabled={form.id && form.approval_status === 'approved' && !form.confirm_approved}
             label={form.employee_id ? 'Update Single' : 'Save Single'}
             // className={commandButtonClass}
             className =""
@@ -1270,7 +1321,6 @@ const AttendanceEntries = ({ user }: any) => {
               buttonLoading={bulkApproveLoading}
               disabled={bulkApproveLoading || !rangeTo}
               label="Approve Range"
-              variant="success"
               icon={<FiCheck className="mr-2" />}
             />}
           </div>
@@ -1288,8 +1338,8 @@ const AttendanceEntries = ({ user }: any) => {
             <FiSearch className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Filter &amp; Approval</h3>
-            <p className="text-xs text-bodydark2">Load entries and approve in bulk</p>
+            <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('attendanceEntry.filterTitle')}</h3>
+            <p className="text-xs text-bodydark2">{t('attendanceEntry.filterHint')}</p>
           </div>
         </div>
         <div className="p-3 sm:p-4">
@@ -1452,7 +1502,7 @@ const AttendanceEntries = ({ user }: any) => {
         confirmLabel="Approve Range"
         onCancel={() => setRangeApproveConfirm(false)}
         onConfirm={handleRangeApprove}
-        className="bg-success hover:bg-success/90"
+        className="bg-primary hover:bg-primary/90"
       />
 
       <ConfirmModal
@@ -1495,6 +1545,25 @@ const AttendanceEntries = ({ user }: any) => {
         className="bg-danger hover:bg-danger/90"
       />
 
+      {/* An approved day changes only once the clerk knows it goes back to
+          pending; the API refuses the edit without confirm_approved. */}
+      <ConfirmModal
+        show={Boolean(approvedEditRow)}
+        title={t('attendanceEntry.approvedEditTitle')}
+        message={t('attendanceEntry.approvedEditMessage', {
+          name: approvedEditRow?.employee_name || '',
+          date: approvedEditRow?.attendance_date ? chartDate(approvedEditRow.attendance_date) : '',
+        })}
+        cancelLabel={t('attendanceEntry.no')}
+        confirmLabel={t('attendanceEntry.approvedEditYes')}
+        onCancel={() => setApprovedEditRow(null)}
+        onConfirm={() => {
+          openEdit({ ...approvedEditRow, confirm_approved: true });
+          setApprovedEditRow(null);
+        }}
+        className="bg-primary hover:bg-primary/90"
+      />
+
       {/* The API never overwrites a day silently: it says what is there. */}
       <ConfirmModal
         show={replaceConfirm.length > 0}
@@ -1510,6 +1579,7 @@ const AttendanceEntries = ({ user }: any) => {
                   out: existing.out_time || '—',
                   approval: approvalWord(existing.approval_status),
                 })}
+                {existing.approval_status === 'approved' && ` ${t('attendanceEntry.existsApprovedNote')}`}
               </span>
             ))}
           </>
@@ -1521,6 +1591,7 @@ const AttendanceEntries = ({ user }: any) => {
         onConfirm={handleReplaceConfirmed}
         className="bg-primary hover:bg-primary/90"
       />
+      </div>
     </div>
   );
 };

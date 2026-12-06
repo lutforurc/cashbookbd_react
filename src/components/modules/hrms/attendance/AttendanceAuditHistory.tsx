@@ -2,6 +2,7 @@ import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -19,13 +20,13 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
 const today = new Date().toISOString().slice(0, 10);
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
-const actionOptions = [
-  { id: '', name: 'All Actions' },
-  { id: 'submitted', name: 'Submitted' },
-  { id: 'corrected', name: 'Corrected' },
-  { id: 'approved', name: 'Approved' },
-  { id: 'rejected', name: 'Rejected' },
-  { id: 'cancelled', name: 'Cleared/Cancelled' },
+const actionOptionsOf = (t: (key: string) => string) => [
+  { id: '', name: t('hrmAudit.allActions') },
+  { id: 'submitted', name: t('hrmAudit.submitted') },
+  { id: 'corrected', name: t('hrmAudit.corrected') },
+  { id: 'approved', name: t('hrmAudit.approved') },
+  { id: 'rejected', name: t('hrmAudit.rejected') },
+  { id: 'cancelled', name: t('hrmAudit.clearedCancelled') },
 ];
 
 const dateFromString = (value?: string | null) => {
@@ -83,6 +84,10 @@ const AttendanceAuditHistory = ({ user }: any) => {
   const auditHistory = attendance.auditHistory || {};
   const rows = Array.isArray(auditHistory?.data) ? auditHistory.data : [];
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
+  const { t } = useTranslation();
+  const actionOptions = actionOptionsOf(t);
+  // Stored words (present, half_day...) shown in the screen's language.
+  const statusWord = (value?: string) => t(`hrmAudit.status_${value || 'none'}`, { defaultValue: normalizeLabel(value) });
 
   const [employeeOption, setEmployeeOption] = useState<any>(null);
   const [filters, setFilters] = useState<any>({
@@ -129,34 +134,34 @@ const AttendanceAuditHistory = ({ user }: any) => {
     }, {});
 
     return [
-      { label: 'Total', value: auditHistory?.total || rows.length },
-      { label: 'Approved', value: counts.approved || 0 },
-      { label: 'Rejected', value: counts.rejected || 0 },
-      { label: 'Cleared', value: counts.cancelled || 0 },
+      { label: t('hrmAudit.total'), value: auditHistory?.total || rows.length },
+      { label: t('hrmAudit.approved'), value: counts.approved || 0 },
+      { label: t('hrmAudit.rejected'), value: counts.rejected || 0 },
+      { label: t('hrmAudit.cleared'), value: counts.cancelled || 0 },
     ];
-  }, [auditHistory?.total, rows]);
+  }, [auditHistory?.total, rows, t]);
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('hrmAudit.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_entry_id', header: 'Entry ID', render: (row: any) => row.attendance_entry_id || '-' },
+    { key: 'attendance_entry_id', header: t('hrmAudit.entryId'), render: (row: any) => row.attendance_entry_id || '-' },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmAudit.action'),
       render: (row: any) => (
         <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${actionBadgeClass(row.action)}`}>
-          {normalizeLabel(row.action === 'cancelled' ? 'cleared' : row.action)}
+          {row.action === 'cancelled' ? t('hrmAudit.cleared') : actionOptions.find((o) => o.id === row.action)?.name || normalizeLabel(row.action)}
         </span>
       ),
     },
     {
       key: 'employee_name',
-      header: 'Employee',
+      header: t('hrmAudit.employee'),
       render: (row: any) => (
         <div>
           <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{row.employee_name || '-'}</div>
@@ -164,21 +169,21 @@ const AttendanceAuditHistory = ({ user }: any) => {
         </div>
       ),
     },
-    { key: 'branch_name', header: 'Branch/Project', render: (row: any) => row.branch_name || '-' },
-    { key: 'attendance_date', header: 'Attendance Date', render: (row: any) => (row.attendance_date ? chartDate(row.attendance_date) : '-') },
-    { key: 'attendance_status', header: 'Status', render: (row: any) => normalizeLabel(row.attendance_status || row.approval_status) },
-    { key: 'action_by_name', header: 'Action By', render: (row: any) => row.action_by_name || row.action_by || '-' },
-    { key: 'action_at', header: 'Action Time', render: (row: any) => formatDateTime(row.action_at) },
+    { key: 'branch_name', header: t('hrmAudit.branchProject'), render: (row: any) => row.branch_name || '-' },
+    { key: 'attendance_date', header: t('hrmAudit.attendanceDate'), render: (row: any) => (row.attendance_date ? chartDate(row.attendance_date) : '-') },
+    { key: 'attendance_status', header: t('hrmAudit.status'), render: (row: any) => statusWord(row.attendance_status || row.approval_status) },
+    { key: 'action_by_name', header: t('hrmAudit.actionBy'), render: (row: any) => row.action_by_name || row.action_by || '-' },
+    { key: 'action_at', header: t('hrmAudit.actionTime'), render: (row: any) => formatDateTime(row.action_at) },
     {
       key: 'remarks',
-      header: 'Remarks',
+      header: t('hrmAudit.remarks'),
       render: (row: any) => <span className="whitespace-normal wrap-break-word">{row.remarks || '-'}</span>,
     },
   ];
 
   return (
     <div>
-      <HelmetTitle title="Attendance Audit History" />
+      <HelmetTitle title={t('hrmAudit.title')} />
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
@@ -186,7 +191,7 @@ const AttendanceAuditHistory = ({ user }: any) => {
           <InputDatePicker
             id="date_from"
             name="date_from"
-            label="From"
+            label={t('hrmAudit.from')}
             selectedDate={dateFromString(filters.date_from)}
             setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
             setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
@@ -195,30 +200,30 @@ const AttendanceAuditHistory = ({ user }: any) => {
           <InputDatePicker
             id="date_to"
             name="date_to"
-            label="To"
+            label={t('hrmAudit.to')}
             selectedDate={dateFromString(filters.date_to)}
             setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
             setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
             className="w-full"
           />
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch/Project</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmAudit.branchProject')}</label>
             <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
- branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+ branchDdl={[{ id: '', name: t('hrmAudit.allBranches') }, ...branches]}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
  className="w-full font-medium text-sm p-2"
             />
           </div>
-          <DropdownCommon id="action" name="action" label="Action" value={filters.action} data={actionOptions} onChange={handleChange} className="font-medium" />
+          <DropdownCommon id="action" name="action" label={t('hrmAudit.action')} value={filters.action} data={actionOptions} onChange={handleChange} className="font-medium" />
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Employee</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmAudit.employee')}</label>
             <EmployeeDropdownSearch
               name="employee_id"
               value={employeeOption}
-              placeholder="Search employee"
+              placeholder={t('hrmAudit.searchEmployee')}
               searchParams={{ branch_id: filters.branch_id || undefined }}
               onSelect={(option: any) => {
                 setEmployeeOption(option);
@@ -230,17 +235,17 @@ const AttendanceAuditHistory = ({ user }: any) => {
           <InputElement
  id="search"
  name="search"
- label="Search"
+ label={t('hrmAudit.search')}
  value={filters.search}
  onChange={handleChange}
- placeholder="Entry, employee, remarks"
+ placeholder={t('hrmAudit.searchPh')}
  className=""
           />
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button type="button" onClick={() => loadHistory()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
-            Load
+            {t('hrmAudit.load')}
           </Button>
           <Button
             type="button"
@@ -261,7 +266,7 @@ const AttendanceAuditHistory = ({ user }: any) => {
             className={buttonClass('outline', 'px-5 text-sm')}
           >
             <FiSearch className="mr-2" />
-            Reset
+            {t('hrmAudit.reset')}
           </Button>
         </div>
       </div>
@@ -277,12 +282,12 @@ const AttendanceAuditHistory = ({ user }: any) => {
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">Audit History</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{t('hrmAudit.heading')}</h3>
           <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {auditHistory?.total || rows.length} records
+            {t('hrmAudit.records', { count: auditHistory?.total || rows.length })}
           </span>
         </div>
-        <Table columns={columns} data={rows} perPage={20} noDataMessage="No attendance audit history found" />
+        <Table columns={columns} data={rows} perPage={20} noDataMessage={t('hrmAudit.noData')} />
       </div>
     </div>
   );

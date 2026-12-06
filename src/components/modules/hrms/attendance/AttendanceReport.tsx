@@ -181,12 +181,23 @@ type AttendanceReportProps = {
 
 const AttendanceReport = ({
   user,
-  reportTitle = 'Daily Attendance Report',
+  reportTitle: reportTitleProp,
   defaultStatus = '',
   reportType = 'daily',
   showTitle = true,
 }: AttendanceReportProps) => {
   const { t } = useTranslation();
+  // English titles handed in by the routes are shown in the screen's language.
+  const titleKeys: Record<string, string> = {
+    'Daily Attendance Report': 'hrmAttReport.dailyTitle',
+    'Overtime Report': 'hrmAttReport.overtimeTitle',
+  };
+  const reportTitle = reportTitleProp
+    ? (titleKeys[reportTitleProp] ? t(titleKeys[reportTitleProp]) : reportTitleProp)
+    : t('hrmAttReport.dailyTitle');
+  // A stored status (present, half_day...) as words in the screen's language.
+  const statusText = (value?: string) =>
+    value ? t(`hrmAttReport.status_${value}`, { defaultValue: normalizeStatus(value) }) : '-';
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -520,14 +531,14 @@ const AttendanceReport = ({
   const overtimeMatrixTitle = useMemo(() => {
     const start = parseLocalDate(filters.date_from);
     const end = parseLocalDate(filters.date_to);
-    if (!start || !end) return 'Overtime Report';
+    if (!start || !end) return t('hrmAttReport.overtimeTitle');
 
     if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-      return `Overtime for the Month of ${monthNames[start.getMonth()]} ${start.getFullYear()}`;
+      return t('hrmAttReport.overtimeMonth', { month: t(`uiLabel.${monthNames[start.getMonth()]}`), year: start.getFullYear() });
     }
 
-    return `Overtime from ${filters.date_from} to ${filters.date_to}`;
-  }, [filters.date_from, filters.date_to]);
+    return t('hrmAttReport.overtimeRange', { from: filters.date_from, to: filters.date_to });
+  }, [filters.date_from, filters.date_to, t]);
 
   const handleOvertimePrint = useReactToPrint({
     contentRef: overtimePrintRef,
@@ -535,75 +546,75 @@ const AttendanceReport = ({
   });
 
   const cards = [
-    { label: 'Active Employee', value: summary.active_employees || 0 },
-    { label: 'Attendance Entry', value: summary.total_entries || 0 },
-    { label: 'Absent/Missing', value: summary.absent || 0 },
-    { label: 'Present', value: summary.present || 0 },
-    { label: 'Half Day', value: summary.half_day || 0 },
-    { label: 'Leave', value: summary.leave || 0 },
-    { label: 'Late', value: summary.late || 0 },
+    { label: 'Active Employee', text: t('hrmAttReport.activeEmployee'), value: summary.active_employees || 0 },
+    { label: 'Attendance Entry', text: t('uiLabel.Attendance Entry'), value: summary.total_entries || 0 },
+    { label: 'Absent/Missing', text: t('hrmAttReport.absentMissing'), value: summary.absent || 0 },
+    { label: 'Present', text: t('attendanceReport.present'), value: summary.present || 0 },
+    { label: 'Half Day', text: t('attendanceReport.halfDay'), value: summary.half_day || 0 },
+    { label: 'Leave', text: t('attendanceReport.leave'), value: summary.leave || 0 },
+    { label: 'Late', text: t('attendanceReport.late'), value: summary.late || 0 },
     ...(reportType === 'late'
-      ? [{ label: 'Late Deduction Days', value: Math.floor(Number(summary.late || 0) / 3) }]
+      ? [{ label: 'Late Deduction Days', text: t('hrmAttReport.lateDeductionDays'), value: Math.floor(Number(summary.late || 0) / 3) }]
       : []),
-    { label: 'Early Out', value: summary.early_out || 0 },
+    { label: 'Early Out', text: t('attendanceReport.earlyOut'), value: summary.early_out || 0 },
     ...(reportType === 'early_out'
-      ? [{ label: 'Early Out Deduction Days', value: Math.floor(Number(summary.early_out || 0) / 3) }]
+      ? [{ label: 'Early Out Deduction Days', text: t('hrmAttReport.earlyOutDeductionDays'), value: Math.floor(Number(summary.early_out || 0) / 3) }]
       : []),
     ...(reportType === 'overtime'
       ? [
-          { label: 'OT Hr.', value: formatOtHours(summary.overtime_minutes || 0) },
-          { label: 'OT Amount', value: Number(summary.overtime_amount || 0).toLocaleString() },
+          { label: 'OT Hr.', text: t('attendanceReport.otHours'), value: formatOtHours(summary.overtime_minutes || 0) },
+          { label: 'OT Amount', text: t('uiLabel.OT Amount'), value: Number(summary.overtime_amount || 0).toLocaleString() },
         ]
       : []),
-    { label: 'Pending Approval', value: summary.pending_approval || 0 },
-    { label: 'Approved', value: summary.approved || 0 },
-    { label: 'Rejected', value: summary.rejected || 0 },
+    { label: 'Pending Approval', text: t('hrmAttReport.pendingApproval'), value: summary.pending_approval || 0 },
+    { label: 'Approved', text: t('uiLabel.Approved'), value: summary.approved || 0 },
+    { label: 'Rejected', text: t('uiLabel.Rejected'), value: summary.rejected || 0 },
   ];
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('hrmAttReport.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: 'Date', render: (row: any) => chartDate(row.attendance_date) },
-    { key: 'employee_serial', header: 'ID' },
-    { key: 'employee_name', header: 'Employee' },
-    { key: 'branch_name', header: 'Branch', render: (row: any) => row.branch_name || '-' },
-    { key: 'shift_name', header: 'Shift', render: (row: any) => row.shift_name || '-' },
-    { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) },
-    { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) },
-    { key: 'work_minutes', header: 'Hour', render: (row: any) => formatWorkTime(row.work_minutes) },
+    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'employee_serial', header: t('uiLabel.ID') },
+    { key: 'employee_name', header: t('uiLabel.Employee') },
+    { key: 'branch_name', header: t('uiLabel.Branch'), render: (row: any) => row.branch_name || '-' },
+    { key: 'shift_name', header: t('attendanceReport.shift'), render: (row: any) => row.shift_name || '-' },
+    { key: 'in_time', header: t('hrmAttReport.in'), render: (row: any) => timeOnly(row.in_time) },
+    { key: 'out_time', header: t('hrmAttReport.out'), render: (row: any) => timeOnly(row.out_time) },
+    { key: 'work_minutes', header: t('hrmAttReport.hour'), render: (row: any) => formatWorkTime(row.work_minutes) },
     ...(reportType === 'overtime'
       ? [
-          { key: 'overtime_minutes', header: 'OT Hr.', render: (row: any) => formatOtHours(row.overtime_minutes || 0) },
-          { key: 'overtime_amount', header: 'OT Amount', render: (row: any) => Number(row.overtime_amount || 0).toLocaleString() },
+          { key: 'overtime_minutes', header: t('attendanceReport.otHours'), render: (row: any) => formatOtHours(row.overtime_minutes || 0) },
+          { key: 'overtime_amount', header: t('uiLabel.OT Amount'), render: (row: any) => Number(row.overtime_amount || 0).toLocaleString() },
         ]
       : []),
-    { key: 'status', header: 'Status', render: (row: any) => normalizeStatus(row.status) },
-    { key: 'approval_status', header: 'Approval', render: (row: any) => normalizeStatus(row.approval_status) },
+    { key: 'status', header: t('uiLabel.Status'), render: (row: any) => statusText(row.status) },
+    { key: 'approval_status', header: t('uiLabel.Approval'), render: (row: any) => statusText(row.approval_status) },
   ];
 
-  const branchLabel = filters.branch_id ? branchNameFromId(branches, filters.branch_id) : 'All Branches';
-  const periodLabel = `${filters.date_from || ''} to ${filters.date_to || ''}`;
+  const branchLabel = filters.branch_id ? branchNameFromId(branches, filters.branch_id) : t('uiLabel.All Branches');
+  const periodLabel = t('hrmAttReport.periodRange', { from: filters.date_from || '', to: filters.date_to || '' });
 
   const handleExcel = () => {
     if (reportType === 'overtime') {
       const dayHeaders = overtimeDates.map((date) => String(Number(date.slice(8, 10))));
       exportExcel(`overtime-${filters.date_from}-${filters.date_to}`, {
-        titleLines: [overtimeMatrixTitle, `Branch: ${branchLabel}`],
-        headers: ['#', 'Name', ...dayHeaders, 'Total'],
+        titleLines: [overtimeMatrixTitle, `${t('uiLabel.Branch')}: ${branchLabel}`],
+        headers: ['#', t('uiLabel.Name'), ...dayHeaders, t('uiLabel.Total')],
         rows: overtimeMatrixRows.map((employee, index) => {
           const hours = overtimeDates.map((date) => Number(Number(employee.dates[date] || 0).toFixed(2)));
           const total = hours.reduce((sum, value) => sum + value, 0);
           return [index + 1, employee.employee_name || '-', ...hours, Number(total.toFixed(2))];
         }),
         footer: overtimeMatrixRows.length
-          ? ['', 'Total', ...overtimeDayTotals.map((value) => Number(value.toFixed(2))), Number(overtimeGrandTotal.toFixed(2))]
+          ? ['', t('uiLabel.Total'), ...overtimeDayTotals.map((value) => Number(value.toFixed(2))), Number(overtimeGrandTotal.toFixed(2))]
           : undefined,
-        sheetName: 'Overtime',
+        sheetName: t('hrmAttReport.overtimeSheet'),
       });
       return;
     }
@@ -618,8 +629,8 @@ const AttendanceReport = ({
       ? [{
           titleLines: [
             groupBy === 'shift' ? t('attendanceReport.groupTitleShift') : t('attendanceReport.groupTitleType'),
-            `Branch: ${branchLabel}`,
-            `Period: ${periodLabel}`,
+            `${t('uiLabel.Branch')}: ${branchLabel}`,
+            `${t('hrmAttReport.period')}: ${periodLabel}`,
           ],
           headers: groupColumnHeaders,
           rows: groupTotals.map((group) => [group.label, ...groupCells(group.totals)]),
@@ -629,8 +640,8 @@ const AttendanceReport = ({
       : [];
 
     exportExcel(`${excelFileSlug(reportTitle)}-${filters.date_from}-${filters.date_to}`, {
-      titleLines: [reportTitle, `Branch: ${branchLabel}`, `Period: ${periodLabel}`, ...filterLines],
-      headers: ['Sl. No.', 'Date', 'ID', 'Employee', 'Branch', 'Shift', 'In', 'Out', 'Hour', 'Status', 'Approval'],
+      titleLines: [reportTitle, `${t('uiLabel.Branch')}: ${branchLabel}`, `${t('hrmAttReport.period')}: ${periodLabel}`, ...filterLines],
+      headers: columns.map((column) => column.header),
       rows: displayRows.map((row: any, index: number) => [
         index + 1,
         String(row.attendance_date || '').slice(0, 10),
@@ -641,8 +652,8 @@ const AttendanceReport = ({
         timeOnly(row.in_time),
         timeOnly(row.out_time),
         formatWorkTime(row.work_minutes),
-        normalizeStatus(row.status),
-        normalizeStatus(row.approval_status),
+        statusText(row.status),
+        statusText(row.approval_status),
       ]),
       sheetName: reportTitle,
     }, groupSheet);
@@ -668,7 +679,7 @@ const AttendanceReport = ({
         <InputDatePicker
           id="date_from"
           name="date_from"
-          label="From"
+          label={t('uiLabel.From')}
           selectedDate={dateFromString(filters.date_from)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
@@ -677,14 +688,14 @@ const AttendanceReport = ({
         <InputDatePicker
           id="date_to"
           name="date_to"
-          label="To"
+          label={t('uiLabel.To')}
           selectedDate={dateFromString(filters.date_to)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           className="w-full"
         />
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Branch')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
@@ -694,8 +705,8 @@ const AttendanceReport = ({
  className="w-full font-medium text-sm p-1.5"
           />
         </div>
-        <DropdownCommon id="status" name="status" label="Status" value={filters.status} data={statusOptions} onChange={handleChange(setFilters)} className="" />
-        <DropdownCommon id="approval_status" name="approval_status" label="Approval" value={filters.approval_status} data={approvalOptions} onChange={handleChange(setFilters)} className="" />
+        <DropdownCommon id="status" name="status" label={t('uiLabel.Status')} value={filters.status} data={statusOptions.map((o) => ({ ...o, name: o.id ? statusText(o.id) : t('hrmAttReport.allStatus') }))} onChange={handleChange(setFilters)} className="" />
+        <DropdownCommon id="approval_status" name="approval_status" label={t('uiLabel.Approval')} value={filters.approval_status} data={approvalOptions.map((o) => ({ ...o, name: o.id ? statusText(o.id) : t('hrmAttReport.allApproval') }))} onChange={handleChange(setFilters)} className="" />
         {isDaily && (
           <>
             <DropdownCommon id="shift_id" name="shift_id" label={t('attendanceReport.shift')} value={filters.shift_id} data={shiftOptions} onChange={handleChange(setFilters)} className="" />
@@ -714,7 +725,7 @@ const AttendanceReport = ({
         <div className="flex items-end gap-2">
           <Button type="button" onClick={loadReport} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
-            Load
+            {t('uiLabel.Load')}
           </Button>
           {reportType !== 'overtime' && excelButton}
         </div>
@@ -735,7 +746,7 @@ const AttendanceReport = ({
               <span className={`absolute inset-y-0 left-0 w-1 ${tone.bar}`} />
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
                 <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
-                {card.label}
+                {card.text}
               </div>
               <div className={`mt-1 text-xl font-bold ${tone.value}`}>{card.value}</div>
             </div>
@@ -746,7 +757,7 @@ const AttendanceReport = ({
             <PrintRowsInput
               id="overtime_rows"
               name="overtime_rows"
-              label="Rows"
+              label={t('uiLabel.Rows')}
               type="text"
               value={overtimeRowsPerPage}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -757,7 +768,7 @@ const AttendanceReport = ({
             <PrintFontInput
               id="overtime_font"
               name="overtime_font"
-              label="Font"
+              label={t('uiLabel.Font')}
               type="text"
               value={overtimePrintFontSize}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -767,7 +778,7 @@ const AttendanceReport = ({
               className="font-medium text-sm w-16!"
             />
             <PrintButton
-              label="Print"
+              label={t('uiLabel.Print')}
               onClick={handleOvertimePrint}
               className="px-5"
               disabled={attendance.loading || employeeState.loading}

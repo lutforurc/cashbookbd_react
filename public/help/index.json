@@ -262,6 +262,7 @@
         "installment-delete",
         "recycle-bin",
         "report-mismatch",
+        "demo-data",
         "voucher-history",
         "voucher-activity"
       ]
@@ -453,6 +454,45 @@
         "production-free-goods",
         "production-expiry",
         "production-costing"
+      ]
+    },
+    {
+      "id": "quotation",
+      "title": "Quotation",
+      "file": "quotation.json",
+      "topics": [
+        "quotation-list",
+        "quotation-form",
+        "quotation-view",
+        "quotation-settings",
+        "quotation-register",
+        "quotation-conversion-summary",
+        "quotation-expiring"
+      ]
+    },
+    {
+      "id": "lpg",
+      "title": "LPG Business",
+      "file": "lpg-business.json",
+      "topics": [
+        "lpg-dashboard",
+        "lpg-cylinders",
+        "lpg-exchange-settings",
+        "lpg-opening-stock",
+        "lpg-owed-opening",
+        "lpg-sale",
+        "lpg-purchase",
+        "lpg-empty-received",
+        "lpg-empty-returned",
+        "lpg-damaged",
+        "lpg-swap",
+        "lpg-vouchers",
+        "lpg-report-stock",
+        "lpg-report-other-brand-empties",
+        "lpg-report-customer-owed",
+        "lpg-report-company-owed",
+        "lpg-report-daily-sales",
+        "lpg-report-cylinder-ledger"
       ]
     }
   ]

@@ -3,6 +3,7 @@ import {
   API_DELIVERY_PENDING_URL,
   API_DELIVERY_STORE_URL,
   API_DELIVERY_EDIT_URL,
+  API_DELIVERY_UPDATE_URL,
   API_DELIVERY_CANCEL_URL,
   API_DELIVERY_LIST_URL,
 } from '../../services/apiRoutes';
@@ -20,7 +21,7 @@ export const DELIVERY_ERROR = 'DELIVERY_ERROR';
 
 /** What is still to deliver on an invoice, line by line. */
 export const deliveryLoadPending = (
-  data: { mtmId: string },
+  data: { mtmId?: string; invoice_no?: string },
   callback?: (message: string, pending?: any) => void,
 ) => (dispatch: any) => {
   dispatch({ type: DELIVERY_PENDING });
@@ -45,10 +46,11 @@ export const deliveryLoadPending = (
 export const deliveryStore = (
   data: any,
   callback?: (message: string, saved?: any, response?: any) => void,
+  url: string = API_DELIVERY_STORE_URL,
 ) => (dispatch: any) => {
   dispatch({ type: DELIVERY_PENDING });
   httpService
-    .post(API_DELIVERY_STORE_URL, data)
+    .post(url, data)
     .then((res) => {
       const _data = res.data;
       if (_data.success) {
@@ -66,6 +68,12 @@ export const deliveryStore = (
       if (typeof callback === 'function') callback(err.message);
     });
 };
+
+/** Save an edited delivery: the same answers as a new one, shortage included. */
+export const deliveryUpdate = (
+  data: any,
+  callback?: (message: string, saved?: any, response?: any) => void,
+) => deliveryStore(data, callback, API_DELIVERY_UPDATE_URL);
 
 export const deliveryEdit = (data: { id: string }, callback?: (message: string, delivery?: any) => void) => (dispatch: any) => {
   dispatch({ type: DELIVERY_PENDING });

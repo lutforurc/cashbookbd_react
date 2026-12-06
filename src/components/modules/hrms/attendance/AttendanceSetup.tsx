@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { FiClock, FiCreditCard, FiEdit2, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -34,55 +35,58 @@ import {
 } from './attendanceSlice';
 import { chartDate, formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 
-const tabs = [
-  { key: 'shift', label: 'Shift', icon: FiClock },
-  { key: 'policy', label: 'Policy', icon: FiFileText },
-  { key: 'roster', label: 'Roster', icon: FiUsers },
-  { key: 'weekly', label: 'Weekly Holiday', icon: FiRepeat },
-  { key: 'holiday', label: 'Holiday', icon: FiSun },
-  { key: 'leave', label: 'Leave Type', icon: FiUmbrella },
-  { key: 'rules', label: 'OT & Pay Rules', icon: FiCreditCard },
+// Option lists take t so their words follow the screen's language.
+type T = (key: string, options?: any) => string;
+
+const tabsOf = (t: T) => [
+  { key: 'shift', label: t('hrmSetup.tabShift'), icon: FiClock },
+  { key: 'policy', label: t('hrmSetup.tabPolicy'), icon: FiFileText },
+  { key: 'roster', label: t('hrmSetup.tabRoster'), icon: FiUsers },
+  { key: 'weekly', label: t('hrmSetup.tabWeekly'), icon: FiRepeat },
+  { key: 'holiday', label: t('hrmSetup.tabHoliday'), icon: FiSun },
+  { key: 'leave', label: t('hrmSetup.tabLeave'), icon: FiUmbrella },
+  { key: 'rules', label: t('hrmSetup.tabRules'), icon: FiCreditCard },
 ];
 
-const dayOptions = [
-  { id: '', name: 'Select Day' },
-  { id: 0, name: 'Sunday' },
-  { id: 1, name: 'Monday' },
-  { id: 2, name: 'Tuesday' },
-  { id: 3, name: 'Wednesday' },
-  { id: 4, name: 'Thursday' },
-  { id: 5, name: 'Friday' },
-  { id: 6, name: 'Saturday' },
+const dayOptionsOf = (t: T) => [
+  { id: '', name: t('hrmSetup.selectDay') },
+  { id: 0, name: t('hrmSetup.sunday') },
+  { id: 1, name: t('hrmSetup.monday') },
+  { id: 2, name: t('hrmSetup.tuesday') },
+  { id: 3, name: t('hrmSetup.wednesday') },
+  { id: 4, name: t('hrmSetup.thursday') },
+  { id: 5, name: t('hrmSetup.friday') },
+  { id: 6, name: t('hrmSetup.saturday') },
 ];
 
-const holidayTypes = [
-  { id: 'government', name: 'Government' },
-  { id: 'festival', name: 'Festival' },
-  { id: 'company', name: 'Company' },
-  { id: 'optional', name: 'Optional' },
-  { id: 'project', name: 'Project' },
-  { id: 'weekly', name: 'Weekly' },
-  { id: 'other', name: 'Other' },
+const holidayTypesOf = (t: T) => [
+  { id: 'government', name: t('hrmSetup.typeGovernment') },
+  { id: 'festival', name: t('hrmSetup.typeFestival') },
+  { id: 'company', name: t('hrmSetup.typeCompany') },
+  { id: 'optional', name: t('hrmSetup.optional') },
+  { id: 'project', name: t('hrmSetup.typeProject') },
+  { id: 'weekly', name: t('hrmSetup.typeWeekly') },
+  { id: 'other', name: t('hrmSetup.typeOther') },
   // Not a day off: the office closed early that day, so a half day on this
   // date does not cost anybody the Attendance Bonus.
-  { id: 'half_day', name: 'Declared Half Day (working day)' },
+  { id: 'half_day', name: t('hrmSetup.typeHalfDay') },
 ];
 
-const yesNo = [
-  { id: 1, name: 'Yes' },
-  { id: 0, name: 'No' },
+const yesNoOf = (t: T) => [
+  { id: 1, name: t('common.yes') },
+  { id: 0, name: t('common.no') },
 ];
 
-const employmentTypes = [
-  { id: 'monthly', name: 'Monthly Employee' },
-  { id: 'daily', name: 'Daily Labour' },
-  { id: 'shifting', name: 'Shift Based Employee' },
+const employmentTypesOf = (t: T) => [
+  { id: 'monthly', name: t('hrmSetup.monthlyEmployee') },
+  { id: 'daily', name: t('hrmSetup.dailyLabour') },
+  { id: 'shifting', name: t('hrmSetup.shiftEmployee') },
 ];
 
-const rosterStatuses = [
-  { id: 'scheduled', name: 'Scheduled' },
-  { id: 'completed', name: 'Completed' },
-  { id: 'cancelled', name: 'Cancelled' },
+const rosterStatusesOf = (t: T) => [
+  { id: 'scheduled', name: t('hrmSetup.scheduled') },
+  { id: 'completed', name: t('hrmSetup.completed') },
+  { id: 'cancelled', name: t('hrmSetup.cancelled') },
 ];
 
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
@@ -138,20 +142,20 @@ const initialRules = {
   pay_absent_deduction: '1',
 };
 
-const otBasisOptions = [
-  { id: 'total', name: 'Worked time minus shift length' },
-  { id: 'after_shift_end', name: 'Only after shift end' },
+const otBasisOptionsOf = (t: T) => [
+  { id: 'total', name: t('hrmSetup.otBasisTotal') },
+  { id: 'after_shift_end', name: t('hrmSetup.otBasisAfterEnd') },
 ];
 
-const roundingOptions = [
-  { id: 'minute', name: 'Exact minutes' },
-  { id: 'half_hour', name: 'Half hour' },
-  { id: 'hour', name: 'Whole hour' },
+const roundingOptionsOf = (t: T) => [
+  { id: 'minute', name: t('hrmSetup.roundMinute') },
+  { id: 'half_hour', name: t('hrmSetup.roundHalfHour') },
+  { id: 'hour', name: t('hrmSetup.roundHour') },
 ];
 
-const roundAtOptions = [
-  { id: 'up', name: 'Round up' },
-  { id: 'down', name: 'Round down' },
+const roundAtOptionsOf = (t: T) => [
+  { id: 'up', name: t('hrmSetup.roundUp') },
+  { id: 'down', name: t('hrmSetup.roundDown') },
 ];
 
 const initialWeekly = {
@@ -224,6 +228,16 @@ const AttendanceSetup = ({ user }: any) => {
   const dispatch = useDispatch<any>();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
+  const { t } = useTranslation();
+  const tabs = tabsOf(t);
+  const dayOptions = dayOptionsOf(t);
+  const holidayTypes = holidayTypesOf(t);
+  const yesNo = yesNoOf(t);
+  const employmentTypes = employmentTypesOf(t);
+  const rosterStatuses = rosterStatusesOf(t);
+  const otBasisOptions = otBasisOptionsOf(t);
+  const roundingOptions = roundingOptionsOf(t);
+  const roundAtOptions = roundAtOptionsOf(t);
 
   const [activeTab, setActiveTab] = useState('shift');
   const [buttonLoading, setButtonLoading] = useState(false);
@@ -242,7 +256,7 @@ const AttendanceSetup = ({ user }: any) => {
   }, [dispatch]);
 
   const branches = branchDdlData?.protectedData?.data || [];
-  const branchDropdownData = [{ id: '', name: 'All Branch' }, ...branches];
+  const branchDropdownData = [{ id: '', name: t('hrmSetup.allBranch') }, ...branches];
   const shifts = Array.isArray(attendance.shifts) ? attendance.shifts : [];
   const policies = Array.isArray(attendance.policies) ? attendance.policies : [];
   const rosters = Array.isArray(attendance.rosters) ? attendance.rosters : [];
@@ -297,7 +311,7 @@ const AttendanceSetup = ({ user }: any) => {
       });
       setRulesForm(next);
     } catch (error: any) {
-      toast.error(error || 'Failed to load rules');
+      toast.error(error || t('hrmSetup.failedLoadRules'));
     }
   };
 
@@ -321,7 +335,7 @@ const AttendanceSetup = ({ user }: any) => {
       reset();
       refresh();
     } catch (error: any) {
-      toast.error(error || 'Failed to save');
+      toast.error(error || t('hrmSetup.failedSave'));
     } finally {
       setButtonLoading(false);
     }
@@ -329,7 +343,7 @@ const AttendanceSetup = ({ user }: any) => {
 
   const branchField = (name: string, value: any, onChange: any) => (
     <div>
-      <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch</label>
+      <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmSetup.branch')}</label>
       <BranchDropdown
         defaultValue={value?.toString()}
         onChange={(e: any) => {
@@ -366,7 +380,7 @@ const AttendanceSetup = ({ user }: any) => {
       <ButtonLoading
         type="submit"
         buttonLoading={buttonLoading}
-        label={isEdit ? 'Update' : 'Save'}
+        label={isEdit ? t('hrmSetup.update') : t('common.save')}
         className={`${commandButtonClass} whitespace-nowrap`}
         icon={<FiSave className="mr-2" />}
       />
@@ -376,20 +390,20 @@ const AttendanceSetup = ({ user }: any) => {
         className={`inline-flex items-center justify-center ${commandButtonClass}`}
       >
         <FiRefreshCcw className="mr-2" />
-        Reset
+        {t('hrmSetup.reset')}
       </Button>
     </div>
   );
 
   const shiftColumns = [
-    { key: 'name', header: 'Shift' },
-    { key: 'start_time', header: 'Start' },
-    { key: 'end_time', header: 'End' },
-    { key: 'grace_minutes', header: 'Grace' },
-    { key: 'half_day_minutes', header: 'Half Day' },
+    { key: 'name', header: t('hrmSetup.shift') },
+    { key: 'start_time', header: t('hrmSetup.start') },
+    { key: 'end_time', header: t('hrmSetup.end') },
+    { key: 'grace_minutes', header: t('hrmSetup.grace') },
+    { key: 'half_day_minutes', header: t('hrmSetup.halfDay') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button type="button" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} className={iconButtonClass}>
           <FiEdit2 />
@@ -399,14 +413,14 @@ const AttendanceSetup = ({ user }: any) => {
   ];
 
   const policyColumns = [
-    { key: 'name', header: 'Policy' },
-    { key: 'employment_type', header: 'Type', render: (row: any) => employmentTypes.find((item) => item.id === row.employment_type)?.name || row.employment_type || '-' },
-    { key: 'default_shift_id', header: 'Default Shift', render: (row: any) => shifts.find((shift: any) => String(shift.id) === String(row.default_shift_id || row.shift_id))?.name || '-' },
-    { key: 'standard_work_minutes', header: 'Standard Min' },
-    { key: 'overtime_enabled', header: 'OT', render: (row: any) => (Number(row.overtime_enabled) ? 'Yes' : 'No') },
+    { key: 'name', header: t('hrmSetup.policy') },
+    { key: 'employment_type', header: t('hrmSetup.type'), render: (row: any) => employmentTypes.find((item) => item.id === row.employment_type)?.name || row.employment_type || '-' },
+    { key: 'default_shift_id', header: t('hrmSetup.defaultShift'), render: (row: any) => shifts.find((shift: any) => String(shift.id) === String(row.default_shift_id || row.shift_id))?.name || '-' },
+    { key: 'standard_work_minutes', header: t('hrmSetup.standardMin') },
+    { key: 'overtime_enabled', header: t('hrmSetup.ot'), render: (row: any) => (Number(row.overtime_enabled) ? t('common.yes') : t('common.no')) },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button type="button" onClick={() => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' })} className={iconButtonClass}>
           <FiEdit2 />
@@ -416,14 +430,14 @@ const AttendanceSetup = ({ user }: any) => {
   ];
 
   const rosterColumns = [
-    { key: 'duty_date', header: 'Duty Date', render: (row: any) => chartDate(row.duty_date) },
-    { key: 'employee_name', header: 'Employee', render: (row: any) => row.employee_name || row.employee?.name || '-' },
-    { key: 'branch_id', header: 'Branch', render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || '-' },
-    { key: 'shift_id', header: 'Shift', render: (row: any) => row.shift_name || shifts.find((shift: any) => String(shift.id) === String(row.shift_id))?.name || '-' },
-    { key: 'status', header: 'Status' },
+    { key: 'duty_date', header: t('hrmSetup.dutyDate'), render: (row: any) => chartDate(row.duty_date) },
+    { key: 'employee_name', header: t('hrmSetup.employee'), render: (row: any) => row.employee_name || row.employee?.name || '-' },
+    { key: 'branch_id', header: t('hrmSetup.branch'), render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || '-' },
+    { key: 'shift_id', header: t('hrmSetup.shift'), render: (row: any) => row.shift_name || shifts.find((shift: any) => String(shift.id) === String(row.shift_id))?.name || '-' },
+    { key: 'status', header: t('hrmSetup.status'), render: (row: any) => rosterStatuses.find((s) => s.id === row.status)?.name || row.status || '-' },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button
           type="button"
@@ -442,13 +456,13 @@ const AttendanceSetup = ({ user }: any) => {
   ];
 
   const weeklyColumns = [
-    { key: 'day_of_week', header: 'Day', render: (row: any) => dayOptions.find((d) => String(d.id) === String(row.day_of_week))?.name || '-' },
-    { key: 'branch_id', header: 'Branch', render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || 'All Branches' },
-    { key: 'is_enabled', header: 'Enabled', render: (row: any) => (Number(row.is_enabled) ? 'Yes' : 'No') },
-    { key: 'remarks', header: 'Remarks' },
+    { key: 'day_of_week', header: t('hrmSetup.day'), render: (row: any) => dayOptions.find((d) => String(d.id) === String(row.day_of_week))?.name || '-' },
+    { key: 'branch_id', header: t('hrmSetup.branch'), render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || t('hrmSetup.allBranches') },
+    { key: 'is_enabled', header: t('hrmSetup.enabled'), render: (row: any) => (Number(row.is_enabled) ? t('common.yes') : t('common.no')) },
+    { key: 'remarks', header: t('hrmSetup.remarks') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button type="button" onClick={() => setWeeklyForm({ ...initialWeekly, ...row })} className={iconButtonClass}>
           <FiEdit2 />
@@ -458,18 +472,18 @@ const AttendanceSetup = ({ user }: any) => {
   ];
 
   const holidayColumns = [
-    { key: 'holiday_date', header: 'Date', 
+    { key: 'holiday_date', header: t('hrmSetup.date'), 
       render: (row: any) => {
         const date = chartDate(row.holiday_date); 
         return date;
       }
      },
-    { key: 'holiday_name', header: 'Holiday' },
-    { key: 'holiday_type', header: 'Type' },
-    { key: 'branch_id', header: 'Branch', render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || 'All Branches' },
+    { key: 'holiday_name', header: t('hrmSetup.holiday') },
+    { key: 'holiday_type', header: t('hrmSetup.type'), render: (row: any) => holidayTypes.find((h) => h.id === row.holiday_type)?.name || row.holiday_type || '-' },
+    { key: 'branch_id', header: t('hrmSetup.branch'), render: (row: any) => branches.find((b: any) => String(b.id) === String(row.branch_id))?.name || t('hrmSetup.allBranches') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button type="button" onClick={() => setHolidayForm({ ...initialHoliday, ...row })} className={iconButtonClass}>
           <FiEdit2 />
@@ -479,13 +493,13 @@ const AttendanceSetup = ({ user }: any) => {
   ];
 
   const leaveColumns = [
-    { key: 'name', header: 'Leave Type' },
-    { key: 'code', header: 'Code' },
-    { key: 'yearly_quota', header: 'Quota' },
-    { key: 'is_paid', header: 'Paid', render: (row: any) => (Number(row.is_paid) ? 'Yes' : 'No') },
+    { key: 'name', header: t('hrmSetup.leaveType') },
+    { key: 'code', header: t('hrmSetup.code') },
+    { key: 'yearly_quota', header: t('hrmSetup.quota') },
+    { key: 'is_paid', header: t('hrmSetup.paid'), render: (row: any) => (Number(row.is_paid) ? t('common.yes') : t('common.no')) },
     {
       key: 'action',
-      header: 'Action',
+      header: t('hrmSetup.action'),
       render: (row: any) => (
         <Button type="button" onClick={() => setLeaveTypeForm({ ...initialLeaveType, ...row })} className={iconButtonClass}>
           <FiEdit2 />
@@ -496,7 +510,7 @@ const AttendanceSetup = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Attendance Setup" />
+      <HelmetTitle title={t('hrmSetup.title')} />
       {attendance.loading && <Loader />}
 
       <div className="flex flex-col md:flex-row md:gap-4">
@@ -530,27 +544,26 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveAttendanceShift, shiftForm, () => setShiftForm(initialShift), 'Shift saved successfully');
+            saveAndRefresh(saveAttendanceShift, shiftForm, () => setShiftForm(initialShift), t('hrmSetup.shiftSaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
-            <InputElement name="name" label="Shift Name" value={shiftForm.name} onChange={handleChange(setShiftForm)} />
-            <InputElement name="code" label="Code" value={shiftForm.code} onChange={handleChange(setShiftForm)} />
-            <InputTimePicker name="start_time" label="Start Time" value={shiftForm.start_time} onChange={handleChange(setShiftForm)} />
-            <InputTimePicker name="end_time" label="End Time" value={shiftForm.end_time} onChange={handleChange(setShiftForm)} />
-            <InputElement name="grace_minutes" label="Grace Minutes" type="number" value={shiftForm.grace_minutes} onChange={handleChange(setShiftForm)} />
-            <InputElement name="half_day_minutes" label="Half Day Minutes" type="number" value={shiftForm.half_day_minutes} onChange={handleChange(setShiftForm)} />
-            <InputElement name="early_out_minutes" label="Early Out Minutes" type="number" value={shiftForm.early_out_minutes} onChange={handleChange(setShiftForm)} />
-            <DropdownCommon id="is_night_shift" name="is_night_shift" label="Night Shift" value={shiftForm.is_night_shift?.toString()} data={yesNo} onChange={handleChange(setShiftForm)} className="" />
-            <InputElement name="night_cutoff_minutes" label="After-midnight Cut-off (min)" type="number" placeholder="Off" value={shiftForm.night_cutoff_minutes ?? ''} onChange={handleChange(setShiftForm)} />
-            <InputTimePicker name="break_start" label="Break Start (lunch)" value={shiftForm.break_start ?? ''} onChange={handleChange(setShiftForm)} />
-            <InputTimePicker name="break_end" label="Break End" value={shiftForm.break_end ?? ''} onChange={handleChange(setShiftForm)} />
+            <InputElement name="name" label={t('hrmSetup.shiftName')} value={shiftForm.name} onChange={handleChange(setShiftForm)} />
+            <InputElement name="code" label={t('hrmSetup.code')} value={shiftForm.code} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="start_time" label={t('hrmSetup.startTime')} value={shiftForm.start_time} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="end_time" label={t('hrmSetup.endTime')} value={shiftForm.end_time} onChange={handleChange(setShiftForm)} />
+            <InputElement name="grace_minutes" label={t('hrmSetup.graceMinutes')} type="number" value={shiftForm.grace_minutes} onChange={handleChange(setShiftForm)} />
+            <InputElement name="half_day_minutes" label={t('hrmSetup.halfDayMinutes')} type="number" value={shiftForm.half_day_minutes} onChange={handleChange(setShiftForm)} />
+            <InputElement name="early_out_minutes" label={t('hrmSetup.earlyOutMinutes')} type="number" value={shiftForm.early_out_minutes} onChange={handleChange(setShiftForm)} />
+            <DropdownCommon id="is_night_shift" name="is_night_shift" label={t('hrmSetup.nightShift')} value={shiftForm.is_night_shift?.toString()} data={yesNo} onChange={handleChange(setShiftForm)} className="" />
+            <InputElement name="night_cutoff_minutes" label={t('hrmSetup.nightCutoff')} type="number" placeholder={t('hrmSetup.off')} value={shiftForm.night_cutoff_minutes ?? ''} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="break_start" label={t('hrmSetup.breakStart')} value={shiftForm.break_start ?? ''} onChange={handleChange(setShiftForm)} />
+            <InputTimePicker name="break_end" label={t('hrmSetup.breakEnd')} value={shiftForm.break_end ?? ''} onChange={handleChange(setShiftForm)} />
           </div>
           <p className="mb-3 text-xs text-slate-500">
-            After-midnight cut-off: শিফট শুরুর এত মিনিট আগের পাঞ্চ আগের দিনের বের হওয়া ধরা হবে। 08:00 শিফটে 60 দিলে রাত ১টার
-            পাঞ্চ আগের দিনের, সকাল ৭:৫০ আজকের ঢোকা। খালি রাখলে বন্ধ।
+            {t('hrmSetup.hintCutoff')}
             <br />
-            Break Start/End: বিরতির যতটুকু সময় কর্মী উপস্থিত ছিল, শুধু ততটুকু কাজের সময় থেকে বাদ যায় — ১২টায় চলে গেলে কিছুই কাটে না। খালি রাখলে কিছু বাদ যায় না।
+            {t('hrmSetup.hintBreak')}
           </p>
           {renderActions(Boolean(shiftForm.id), () => setShiftForm(initialShift))}
         </form>
@@ -560,24 +573,24 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveAttendancePolicy, policyForm, () => setPolicyForm(initialPolicy), 'Attendance policy saved successfully');
+            saveAndRefresh(saveAttendancePolicy, policyForm, () => setPolicyForm(initialPolicy), t('hrmSetup.policySaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
-            <InputElement name="name" label="Policy Name" value={policyForm.name} onChange={handleChange(setPolicyForm)} />
-            <DropdownCommon id="employment_type" name="employment_type" label="Employee Type" value={policyForm.employment_type} data={employmentTypes} onChange={handleChange(setPolicyForm)} className="" />
+            <InputElement name="name" label={t('hrmSetup.policyName')} value={policyForm.name} onChange={handleChange(setPolicyForm)} />
+            <DropdownCommon id="employment_type" name="employment_type" label={t('hrmSetup.employeeType')} value={policyForm.employment_type} data={employmentTypes} onChange={handleChange(setPolicyForm)} className="" />
             {branchField('branch_id', policyForm.branch_id, handleChange(setPolicyForm))}
-            <DropdownCommon id="default_shift_id" name="default_shift_id" label="Default Shift" value={policyForm.default_shift_id?.toString()} data={[{ id: '', name: 'Select Shift' }, ...shifts]} onChange={handleChange(setPolicyForm)} className="" />
-            <InputElement name="standard_work_minutes" label="Standard Work Minutes" type="number" value={policyForm.standard_work_minutes} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="minimum_work_minutes" label="Minimum Work Minutes" type="number" value={policyForm.minimum_work_minutes} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="half_day_minutes" label="Half Day Minutes" type="number" value={policyForm.half_day_minutes} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="grace_minutes" label="Grace Minutes" type="number" value={policyForm.grace_minutes} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="early_out_minutes" label="Early Out Minutes" type="number" value={policyForm.early_out_minutes} onChange={handleChange(setPolicyForm)} />
-            <DropdownCommon id="overtime_enabled" name="overtime_enabled" label="Overtime" value={policyForm.overtime_enabled?.toString()} data={yesNo} onChange={handleChange(setPolicyForm)} className="" />
-            <InputElement name="overtime_after_minutes" label="OT After Minutes" type="number" value={policyForm.overtime_after_minutes} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="late_deduction_after_count" label="Late Deduction Count" type="number" value={policyForm.late_deduction_after_count} onChange={handleChange(setPolicyForm)} />
-            <InputElement name="early_out_deduction_after_count" label="Early Out Deduction Count" type="number" value={policyForm.early_out_deduction_after_count} onChange={handleChange(setPolicyForm)} />
-            <DropdownCommon id="status" name="status" label="Status" value={policyForm.status?.toString()} data={yesNo} onChange={handleChange(setPolicyForm)} className="" />
+            <DropdownCommon id="default_shift_id" name="default_shift_id" label={t('hrmSetup.defaultShift')} value={policyForm.default_shift_id?.toString()} data={[{ id: '', name: t('hrmSetup.selectShift') }, ...shifts]} onChange={handleChange(setPolicyForm)} className="" />
+            <InputElement name="standard_work_minutes" label={t('hrmSetup.standardWorkMinutes')} type="number" value={policyForm.standard_work_minutes} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="minimum_work_minutes" label={t('hrmSetup.minimumWorkMinutes')} type="number" value={policyForm.minimum_work_minutes} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="half_day_minutes" label={t('hrmSetup.halfDayMinutes')} type="number" value={policyForm.half_day_minutes} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="grace_minutes" label={t('hrmSetup.graceMinutes')} type="number" value={policyForm.grace_minutes} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="early_out_minutes" label={t('hrmSetup.earlyOutMinutes')} type="number" value={policyForm.early_out_minutes} onChange={handleChange(setPolicyForm)} />
+            <DropdownCommon id="overtime_enabled" name="overtime_enabled" label={t('hrmSetup.overtime')} value={policyForm.overtime_enabled?.toString()} data={yesNo} onChange={handleChange(setPolicyForm)} className="" />
+            <InputElement name="overtime_after_minutes" label={t('hrmSetup.otAfterMinutes')} type="number" value={policyForm.overtime_after_minutes} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="late_deduction_after_count" label={t('hrmSetup.lateDeductionCount')} type="number" value={policyForm.late_deduction_after_count} onChange={handleChange(setPolicyForm)} />
+            <InputElement name="early_out_deduction_after_count" label={t('hrmSetup.earlyOutDeductionCount')} type="number" value={policyForm.early_out_deduction_after_count} onChange={handleChange(setPolicyForm)} />
+            <DropdownCommon id="status" name="status" label={t('hrmSetup.status')} value={policyForm.status?.toString()} data={yesNo} onChange={handleChange(setPolicyForm)} className="" />
           </div>
           {renderActions(Boolean(policyForm.id), () => setPolicyForm(initialPolicy))}
         </form>
@@ -587,17 +600,17 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveShiftRoster, rosterForm, () => setRosterForm(initialRoster), 'Shift roster saved successfully');
+            saveAndRefresh(saveShiftRoster, rosterForm, () => setRosterForm(initialRoster), t('hrmSetup.rosterSaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
             <div>
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Employee</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('hrmSetup.employee')}</label>
               <EmployeeDropdownSearch
                 id="roster_employee_id"
                 name="employee_id"
-                placeholder="Search Employee"
-                value={rosterForm.employee_id ? { value: rosterForm.employee_id, label: rosterForm.employee_name || `Employee #${rosterForm.employee_id}` } : null}
+                placeholder={t('hrmSetup.searchEmployee')}
+                value={rosterForm.employee_id ? { value: rosterForm.employee_id, label: rosterForm.employee_name || t('hrmSetup.employeeNo', { id: rosterForm.employee_id }) } : null}
                 onSelect={(option: any) =>
                   setRosterForm((prev: any) => ({
                     ...prev,
@@ -608,23 +621,23 @@ const AttendanceSetup = ({ user }: any) => {
               />
             </div>
             {branchField('branch_id', rosterForm.branch_id, handleChange(setRosterForm))}
-            <DropdownCommon id="shift_id" name="shift_id" label="Shift" value={rosterForm.shift_id?.toString()} data={[{ id: '', name: 'Select Shift' }, ...shifts]} onChange={handleChange(setRosterForm)} className="" />
+            <DropdownCommon id="shift_id" name="shift_id" label={t('hrmSetup.shift')} value={rosterForm.shift_id?.toString()} data={[{ id: '', name: t('hrmSetup.selectShift') }, ...shifts]} onChange={handleChange(setRosterForm)} className="" />
             <InputDatePicker
               id="duty_date"
               name="duty_date"
-              label="Duty Date"
+              label={t('hrmSetup.dutyDate')}
               selectedDate={dateFromString(rosterForm.duty_date)}
               setSelectedDate={(date) => setRosterForm((prev: any) => ({ ...prev, duty_date: dateToString(date) }))}
               setCurrentDate={(date) => setRosterForm((prev: any) => ({ ...prev, duty_date: dateToString(date) }))}
               className="w-full"
             />
-            <DropdownCommon id="roster_status" name="status" label="Status" value={rosterForm.status} data={rosterStatuses} onChange={handleChange(setRosterForm)} className="" />
-            <InputElement name="remarks" label="Remarks" value={rosterForm.remarks || ''} onChange={handleChange(setRosterForm)} />
+            <DropdownCommon id="roster_status" name="status" label={t('hrmSetup.status')} value={rosterForm.status} data={rosterStatuses} onChange={handleChange(setRosterForm)} className="" />
+            <InputElement name="remarks" label={t('hrmSetup.remarks')} value={rosterForm.remarks || ''} onChange={handleChange(setRosterForm)} />
           </div>
           <div className="mt-auto flex flex-wrap justify-between gap-2">
             {renderActions(Boolean(rosterForm.id), () => setRosterForm(initialRoster))}
             <Button type="button" onClick={() => dispatch(fetchShiftRosters(rosterForm.duty_date ? { duty_date: rosterForm.duty_date } : {}))} className={commandButtonClass}>
-              Load Roster
+              {t('hrmSetup.loadRoster')}
             </Button>
           </div>
         </form>
@@ -634,18 +647,18 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveWeeklyHoliday, weeklyForm, () => setWeeklyForm(initialWeekly), 'Weekly holiday saved successfully');
+            saveAndRefresh(saveWeeklyHoliday, weeklyForm, () => setWeeklyForm(initialWeekly), t('hrmSetup.weeklySaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
             {branchField('branch_id', weeklyForm.branch_id, handleChange(setWeeklyForm))}
-            <InputElement name="branch_type_id" label="Branch Type ID" value={weeklyForm.branch_type_id} onChange={handleChange(setWeeklyForm)} />
-            <DropdownCommon id="day_of_week" name="day_of_week" label="Day" value={weeklyForm.day_of_week?.toString()} data={dayOptions} onChange={handleChange(setWeeklyForm)} className="" />
-            <DropdownCommon id="is_enabled" name="is_enabled" label="Enabled" value={weeklyForm.is_enabled?.toString()} data={yesNo} onChange={handleChange(setWeeklyForm)} className="" />
+            <InputElement name="branch_type_id" label={t('hrmSetup.branchTypeId')} value={weeklyForm.branch_type_id} onChange={handleChange(setWeeklyForm)} />
+            <DropdownCommon id="day_of_week" name="day_of_week" label={t('hrmSetup.day')} value={weeklyForm.day_of_week?.toString()} data={dayOptions} onChange={handleChange(setWeeklyForm)} className="" />
+            <DropdownCommon id="is_enabled" name="is_enabled" label={t('hrmSetup.enabled')} value={weeklyForm.is_enabled?.toString()} data={yesNo} onChange={handleChange(setWeeklyForm)} className="" />
             <InputDatePicker
               id="effective_from"
               name="effective_from"
-              label="Effective From"
+              label={t('hrmSetup.effectiveFrom')}
               selectedDate={dateFromString(weeklyForm.effective_from)}
               setSelectedDate={(date) => setWeeklyForm((prev: any) => ({ ...prev, effective_from: dateToString(date) }))}
               setCurrentDate={(date) => setWeeklyForm((prev: any) => ({ ...prev, effective_from: dateToString(date) }))}
@@ -654,13 +667,13 @@ const AttendanceSetup = ({ user }: any) => {
             <InputDatePicker
               id="effective_to"
               name="effective_to"
-              label="Effective To"
+              label={t('hrmSetup.effectiveTo')}
               selectedDate={dateFromString(weeklyForm.effective_to)}
               setSelectedDate={(date) => setWeeklyForm((prev: any) => ({ ...prev, effective_to: dateToString(date) }))}
               setCurrentDate={(date) => setWeeklyForm((prev: any) => ({ ...prev, effective_to: dateToString(date) }))}
               className="w-full"
             />
-            <InputElement name="remarks" label="Remarks" value={weeklyForm.remarks || ''} onChange={handleChange(setWeeklyForm)} />
+            <InputElement name="remarks" label={t('hrmSetup.remarks')} value={weeklyForm.remarks || ''} onChange={handleChange(setWeeklyForm)} />
           </div>
           {renderActions(Boolean(weeklyForm.id), () => setWeeklyForm(initialWeekly))}
         </form>
@@ -670,26 +683,26 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveHoliday, holidayForm, () => setHolidayForm(initialHoliday), 'Holiday saved successfully');
+            saveAndRefresh(saveHoliday, holidayForm, () => setHolidayForm(initialHoliday), t('hrmSetup.holidaySaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
             {branchField('branch_id', holidayForm.branch_id, handleChange(setHolidayForm))}
-            <InputElement name="branch_type_id" label="Branch Type ID" value={holidayForm.branch_type_id} onChange={handleChange(setHolidayForm)} />
+            <InputElement name="branch_type_id" label={t('hrmSetup.branchTypeId')} value={holidayForm.branch_type_id} onChange={handleChange(setHolidayForm)} />
             <InputDatePicker
               id="holiday_date"
               name="holiday_date"
-              label="Holiday Date"
+              label={t('hrmSetup.holidayDate')}
               selectedDate={dateFromString(holidayForm.holiday_date)}
               setSelectedDate={(date) => setHolidayForm((prev: any) => ({ ...prev, holiday_date: dateToString(date) }))}
               setCurrentDate={(date) => setHolidayForm((prev: any) => ({ ...prev, holiday_date: dateToString(date) }))}
               className="w-full"
             />
-            <InputElement name="holiday_name" label="Holiday Name" value={holidayForm.holiday_name} onChange={handleChange(setHolidayForm)} />
-            <DropdownCommon id="holiday_type" name="holiday_type" label="Holiday Type" value={holidayForm.holiday_type} data={holidayTypes} onChange={handleChange(setHolidayForm)} className="" />
-            <DropdownCommon id="is_paid" name="is_paid" label="Paid" value={holidayForm.is_paid?.toString()} data={yesNo} onChange={handleChange(setHolidayForm)} className="" />
-            <DropdownCommon id="is_optional" name="is_optional" label="Optional" value={holidayForm.is_optional?.toString()} data={yesNo} onChange={handleChange(setHolidayForm)} className="" />
-            <InputElement name="remarks" label="Remarks" value={holidayForm.remarks || ''} onChange={handleChange(setHolidayForm)} />
+            <InputElement name="holiday_name" label={t('hrmSetup.holidayName')} value={holidayForm.holiday_name} onChange={handleChange(setHolidayForm)} />
+            <DropdownCommon id="holiday_type" name="holiday_type" label={t('hrmSetup.holidayType')} value={holidayForm.holiday_type} data={holidayTypes} onChange={handleChange(setHolidayForm)} className="" />
+            <DropdownCommon id="is_paid" name="is_paid" label={t('hrmSetup.paid')} value={holidayForm.is_paid?.toString()} data={yesNo} onChange={handleChange(setHolidayForm)} className="" />
+            <DropdownCommon id="is_optional" name="is_optional" label={t('hrmSetup.optional')} value={holidayForm.is_optional?.toString()} data={yesNo} onChange={handleChange(setHolidayForm)} className="" />
+            <InputElement name="remarks" label={t('hrmSetup.remarks')} value={holidayForm.remarks || ''} onChange={handleChange(setHolidayForm)} />
           </div>
           {renderActions(Boolean(holidayForm.id), () => setHolidayForm(initialHoliday))}
         </form>
@@ -699,31 +712,31 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveAttendanceRules, rulesForm, () => undefined, 'Attendance rules saved successfully');
+            saveAndRefresh(saveAttendanceRules, rulesForm, () => undefined, t('hrmSetup.rulesSaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
             {branchField('branch_id', rulesForm.branch_id, handleChange(setRulesForm))}
-            <DropdownCommon id="ot_basis" name="ot_basis" label="Overtime Counted" value={rulesForm.ot_basis} data={otBasisOptions} onChange={handleChange(setRulesForm)} className="" />
-            <DropdownCommon id="ot_count_early_arrival" name="ot_count_early_arrival" label="Early Arrival is Overtime" value={rulesForm.ot_count_early_arrival} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
-            <DropdownCommon id="ot_rounding" name="ot_rounding" label="Overtime Rounding" value={rulesForm.ot_rounding} data={roundingOptions} onChange={handleChange(setRulesForm)} className="" />
-            <InputElement name="ot_round_threshold" label="Round Up After (minutes)" type="number" value={rulesForm.ot_round_threshold} onChange={handleChange(setRulesForm)} />
-            <DropdownCommon id="ot_round_at_threshold" name="ot_round_at_threshold" label="Exactly at Threshold" value={rulesForm.ot_round_at_threshold} data={roundAtOptions} onChange={handleChange(setRulesForm)} className="" />
-            <DropdownCommon id="ot_holiday_all" name="ot_holiday_all" label="Holiday Work is All Overtime" value={rulesForm.ot_holiday_all} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
-            <InputElement name="ot_holiday_multiplier" label="Holiday OT Rate (x)" type="number" value={rulesForm.ot_holiday_multiplier} onChange={handleChange(setRulesForm)} />
-            <DropdownCommon id="pay_late_deduction" name="pay_late_deduction" label="Deduct Pay for Late / Early Out" value={rulesForm.pay_late_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
-            <DropdownCommon id="pay_absent_deduction" name="pay_absent_deduction" label="Deduct Pay for Absence" value={rulesForm.pay_absent_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_basis" name="ot_basis" label={t('hrmSetup.overtimeCounted')} value={rulesForm.ot_basis} data={otBasisOptions} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_count_early_arrival" name="ot_count_early_arrival" label={t('hrmSetup.earlyArrivalOt')} value={rulesForm.ot_count_early_arrival} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_rounding" name="ot_rounding" label={t('hrmSetup.otRounding')} value={rulesForm.ot_rounding} data={roundingOptions} onChange={handleChange(setRulesForm)} className="" />
+            <InputElement name="ot_round_threshold" label={t('hrmSetup.roundUpAfter')} type="number" value={rulesForm.ot_round_threshold} onChange={handleChange(setRulesForm)} />
+            <DropdownCommon id="ot_round_at_threshold" name="ot_round_at_threshold" label={t('hrmSetup.exactlyAtThreshold')} value={rulesForm.ot_round_at_threshold} data={roundAtOptions} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="ot_holiday_all" name="ot_holiday_all" label={t('hrmSetup.holidayAllOt')} value={rulesForm.ot_holiday_all} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <InputElement name="ot_holiday_multiplier" label={t('hrmSetup.holidayOtRate')} type="number" value={rulesForm.ot_holiday_multiplier} onChange={handleChange(setRulesForm)} />
+            <DropdownCommon id="pay_late_deduction" name="pay_late_deduction" label={t('hrmSetup.deductLate')} value={rulesForm.pay_late_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
+            <DropdownCommon id="pay_absent_deduction" name="pay_absent_deduction" label={t('hrmSetup.deductAbsence')} value={rulesForm.pay_absent_deduction} data={yesNo} onChange={handleChange(setRulesForm)} className="" />
           </div>
           <ul className="mb-3 list-disc pl-5 text-xs text-slate-500">
-            <li>উদাহরণ: শিফট ৫টায় শেষ, Only after shift end + Whole hour + 30 দিলে ৫:৪০-এ গেলে ১ ঘণ্টা, ৫:২৫-এ গেলে ০।</li>
-            <li>ছুটির দিনে (সাপ্তাহিক বা তালিকার) কাজ করলে পুরো সময়টাই ওভারটাইম, রেট গুণ করে।</li>
-            <li>নতুন নিয়ম পরের সেভ বা পাঞ্চ থেকে খাটে। পুরোনো দিন বদলাতে Devices স্ক্রিনের Rebuild Days।</li>
+            <li>{t('hrmSetup.rulesHint1')}</li>
+            <li>{t('hrmSetup.rulesHint2')}</li>
+            <li>{t('hrmSetup.rulesHint3')}</li>
           </ul>
           <div className="mt-auto">
             <ButtonLoading
               type="submit"
               buttonLoading={buttonLoading}
-              label="Save Rules"
+              label={t('hrmSetup.saveRules')}
               className={`${commandButtonClass} whitespace-nowrap`}
               icon={<FiSave className="mr-2" />}
             />
@@ -735,18 +748,18 @@ const AttendanceSetup = ({ user }: any) => {
         <form className="flex flex-1 flex-col"
           onSubmit={(e) => {
             e.preventDefault();
-            saveAndRefresh(saveLeaveType, leaveTypeForm, () => setLeaveTypeForm(initialLeaveType), 'Leave type saved successfully');
+            saveAndRefresh(saveLeaveType, leaveTypeForm, () => setLeaveTypeForm(initialLeaveType), t('hrmSetup.leaveTypeSaved'));
           }}
         >
           <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
-            <InputElement name="name" label="Leave Type" value={leaveTypeForm.name} onChange={handleChange(setLeaveTypeForm)} />
-            <InputElement name="code" label="Code" value={leaveTypeForm.code} onChange={handleChange(setLeaveTypeForm)} />
-            <InputElement name="yearly_quota" label="Yearly Quota" type="number" value={leaveTypeForm.yearly_quota} onChange={handleChange(setLeaveTypeForm)} />
-            <InputElement name="sort_order" label="Sort Order" type="number" value={leaveTypeForm.sort_order} onChange={handleChange(setLeaveTypeForm)} />
-            <DropdownCommon id="is_paid" name="is_paid" label="Paid" value={leaveTypeForm.is_paid?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
-            <DropdownCommon id="allow_half_day" name="allow_half_day" label="Allow Half Day" value={leaveTypeForm.allow_half_day?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
-            <DropdownCommon id="allow_backdated" name="allow_backdated" label="Allow Backdated" value={leaveTypeForm.allow_backdated?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
-            <DropdownCommon id="requires_attachment" name="requires_attachment" label="Attachment" value={leaveTypeForm.requires_attachment?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
+            <InputElement name="name" label={t('hrmSetup.leaveType')} value={leaveTypeForm.name} onChange={handleChange(setLeaveTypeForm)} />
+            <InputElement name="code" label={t('hrmSetup.code')} value={leaveTypeForm.code} onChange={handleChange(setLeaveTypeForm)} />
+            <InputElement name="yearly_quota" label={t('hrmSetup.yearlyQuota')} type="number" value={leaveTypeForm.yearly_quota} onChange={handleChange(setLeaveTypeForm)} />
+            <InputElement name="sort_order" label={t('hrmSetup.sortOrder')} type="number" value={leaveTypeForm.sort_order} onChange={handleChange(setLeaveTypeForm)} />
+            <DropdownCommon id="is_paid" name="is_paid" label={t('hrmSetup.paid')} value={leaveTypeForm.is_paid?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
+            <DropdownCommon id="allow_half_day" name="allow_half_day" label={t('hrmSetup.allowHalfDay')} value={leaveTypeForm.allow_half_day?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
+            <DropdownCommon id="allow_backdated" name="allow_backdated" label={t('hrmSetup.allowBackdated')} value={leaveTypeForm.allow_backdated?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
+            <DropdownCommon id="requires_attachment" name="requires_attachment" label={t('hrmSetup.attachment')} value={leaveTypeForm.requires_attachment?.toString()} data={yesNo} onChange={handleChange(setLeaveTypeForm)} className="" />
           </div>
           {renderActions(Boolean(leaveTypeForm.id), () => setLeaveTypeForm(initialLeaveType))}
         </form>

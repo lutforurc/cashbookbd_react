@@ -161,6 +161,8 @@ const PAPER_WIDTH_PX = {
 const ROUTE_OF: Partial<Record<DocType, string>> = {
   sales_challan: routes.print_template_designer,
   sales_order: routes.order_template_designer,
+  // Its own menu's route (Quotation → Print Designer).
+  quotation: '/quotation/print-designer',
 };
 
 /**

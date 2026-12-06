@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -58,6 +59,7 @@ const formatCellNumber = (value: any) => {
 };
 
 const ProductStatement = (user: any) => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -207,6 +209,9 @@ const ProductStatement = (user: any) => {
           }}
         >
           {row?.is_opening ? 'Opening' : row?.invoice_no || '-'}
+          {row?.invoice_ref ? (
+            <div className="text-xs text-slate-500 dark:text-slate-400">{t('deliveryInvoiceRef', { no: row?.invoice_ref })}</div>
+          ) : null}
         </div>
       ),
     },

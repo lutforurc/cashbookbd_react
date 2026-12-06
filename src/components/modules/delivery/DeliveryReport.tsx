@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
@@ -26,10 +28,13 @@ const asText = (date: Date | null) =>
     ).padStart(2, '0')}`
     : '';
 
+/** The server's row cap (DeliveryService::report limit). */
+const REPORT_ROW_LIMIT = 500;
+
 // The words come from the print, so the screen and the paper cannot disagree;
 // only the colour is the screen's own.
-const statusMeta = (status: string) => {
-  const label = deliveryStatusLabel(status);
+const statusMeta = (status: string, t: (key: string) => string) => {
+  const label = deliveryStatusLabel(status, t);
   switch (status) {
     case 'complete':
       return { label, cls: 'text-green-600 font-semibold' };
@@ -37,6 +42,8 @@ const statusMeta = (status: string) => {
       return { label, cls: 'text-amber-600 font-semibold' };
     case 'none':
       return { label, cls: 'text-red-600 font-semibold' };
+    case 'closed':
+      return { label, cls: 'text-slate-600 font-semibold' };
     default:
       return { label, cls: 'text-gray-500' };
   }
@@ -52,8 +59,13 @@ const statusMeta = (status: string) => {
  * see them too.
  */
 const DeliveryReport = () => {
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const { t } = useTranslation('common');
+  // The dashboard's links carry its window (and branch), so the report opens
+  // on the same invoices the dashboard was counting.
+  const [searchParams] = useSearchParams();
+  const branchParam = searchParams.get('branch') || '';
+  const [from, setFrom] = useState(searchParams.get('from') || '');
+  const [to, setTo] = useState(searchParams.get('to') || '');
   const [status, setStatus] = useState('');
   const [mode, setMode] = useState('delivery');
   const [rows, setRows] = useState<any[]>([]);
@@ -65,7 +77,7 @@ const DeliveryReport = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Delivery Report',
+    documentTitle: t('delivery.report.title'),
   });
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,25 +90,34 @@ const DeliveryReport = () => {
     setFontSize(Number.isNaN(value) ? 10 : value);
   };
 
-  const fetchReport = () => {
+  const runReport = (body: Record<string, any>) => {
     setLoading(true);
     httpService
-      .post(API_DELIVERY_REPORT_URL, {
-        from: from || undefined,
-        to: to || undefined,
-        status: status || undefined,
-        mode,
-      })
+      .post(API_DELIVERY_REPORT_URL, { ...body, branch_id: branchParam || undefined })
       .then((res) => {
+        // A refusal rides HTTP 200 with success:false.
+        if (res?.data?.success === false) {
+          toast.error(res?.data?.message || t('delivery.report.loadFailed'));
+          setRows([]);
+          return;
+        }
         const data = res?.data?.data?.data;
         setRows(Array.isArray(data) ? data : []);
       })
       .catch((err) => {
-        toast.error(err?.message || 'Could not load the report');
+        toast.error(err?.message || t('delivery.report.loadFailed'));
         setRows([]);
       })
       .finally(() => setLoading(false));
   };
+
+  const fetchReport = () =>
+    runReport({
+      from: from || undefined,
+      to: to || undefined,
+      status: status || undefined,
+      mode,
+    });
 
   useEffect(() => {
     fetchReport();
@@ -107,16 +128,11 @@ const DeliveryReport = () => {
     setTo('');
     setStatus('');
     setMode('delivery');
-    setLoading(true);
-    httpService
-      .post(API_DELIVERY_REPORT_URL, { mode: 'delivery' })
-      .then((res) => setRows(res?.data?.data?.data ?? []))
-      .catch(() => setRows([]))
-      .finally(() => setLoading(false));
+    runReport({ mode: 'delivery' });
   };
 
   const summary = useMemo(() => {
-    const counts = { complete: 0, partial: 0, none: 0 };
+    const counts = { complete: 0, partial: 0, none: 0, closed: 0 };
     rows.forEach((row) => {
       if (counts[row.status] !== undefined) counts[row.status] += 1;
     });
@@ -129,9 +145,10 @@ const DeliveryReport = () => {
         (acc, row) => ({
           ordered: acc.ordered + Number(row.ordered || 0),
           delivered: acc.delivered + Number(row.delivered || 0),
+          cancelled: acc.cancelled + Number(row.cancelled || 0),
           pending: acc.pending + Number(row.pending || 0),
         }),
-        { ordered: 0, delivered: 0, pending: 0 },
+        { ordered: 0, delivered: 0, cancelled: 0, pending: 0 },
       ),
     [rows],
   );
@@ -139,16 +156,16 @@ const DeliveryReport = () => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl. No',
+      header: t('delivery.col.sl'),
       width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
-    { key: 'vr_no', header: 'Invoice No', width: '130px', headerClass: 'text-center', cellClass: 'text-center' },
+    { key: 'vr_no', header: t('delivery.col.invoiceNo'), width: '130px', headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('delivery.col.date'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -156,12 +173,12 @@ const DeliveryReport = () => {
     },
     {
       key: 'customer_name',
-      header: 'Customer',
+      header: t('delivery.col.customer'),
       render: (row: any) => <span>{row.customer_name || '-'}</span>,
     },
     {
       key: 'ordered',
-      header: 'Ordered',
+      header: t('delivery.col.ordered'),
       width: '100px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -169,15 +186,23 @@ const DeliveryReport = () => {
     },
     {
       key: 'delivered',
-      header: 'Delivered',
+      header: t('delivery.col.delivered'),
       width: '100px',
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => thousandSeparator(Number(row.delivered || 0)),
     },
     {
+      key: 'cancelled',
+      header: t('delivery.col.cancelled'),
+      width: '100px',
+      headerClass: 'text-right',
+      cellClass: 'text-right',
+      render: (row: any) => thousandSeparator(Number(row.cancelled || 0)),
+    },
+    {
       key: 'pending',
-      header: 'Pending',
+      header: t('delivery.col.pending'),
       width: '100px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -185,12 +210,12 @@ const DeliveryReport = () => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('delivery.col.status'),
       width: '160px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
-        const meta = statusMeta(row.status);
+        const meta = statusMeta(row.status, t);
         return <span className={meta.cls}>{meta.label}</span>;
       },
     },
@@ -199,14 +224,14 @@ const DeliveryReport = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Delivery Report" />
+        <HelmetTitle title={t('delivery.report.title')} />
       </div>
 
       <div className="print:hidden mb-3 grid grid-cols-1 md:grid-cols-6 gap-2 items-end rounded border border-[rgb(var(--c-border))] p-3">
         <InputDatePicker
           id="from"
           name="from"
-          label="From"
+          label={t('delivery.report.from')}
           className="font-medium text-sm w-full"
           selectedDate={asDate(from)}
           setSelectedDate={(date: Date | null) => setFrom(asText(date))}
@@ -215,40 +240,41 @@ const DeliveryReport = () => {
         <InputDatePicker
           id="to"
           name="to"
-          label="To"
+          label={t('delivery.report.to')}
           className="font-medium text-sm w-full"
           selectedDate={asDate(to)}
           setSelectedDate={(date: Date | null) => setTo(asText(date))}
           setCurrentDate={() => undefined}
         />
         <div>
-          <label className="block text-sm">Status</label>
+          <label className="block text-sm">{t('delivery.col.status')}</label>
           <select
             className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
-            <option value="">All</option>
-            <option value="complete">Complete</option>
-            <option value="partial">Partial</option>
-            <option value="none">Not delivered</option>
+            <option value="">{t('delivery.report.all')}</option>
+            <option value="complete">{t('delivery.reportStatus.complete')}</option>
+            <option value="partial">{t('delivery.reportStatus.partial')}</option>
+            <option value="none">{t('delivery.reportStatus.none')}</option>
+            <option value="closed">{t('delivery.reportStatus.closed')}</option>
           </select>
         </div>
         <div>
-          <label className="block text-sm">Invoices</label>
+          <label className="block text-sm">{t('delivery.report.invoices')}</label>
           <select
             className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
             value={mode}
             onChange={(e) => setMode(e.target.value)}
           >
-            <option value="delivery">Delivery invoices</option>
-            <option value="all">All invoices</option>
+            <option value="delivery">{t('delivery.report.deliveryInvoices')}</option>
+            <option value="all">{t('delivery.report.allInvoices')}</option>
           </select>
         </div>
         <ButtonLoading
           onClick={fetchReport}
           buttonLoading={loading}
-          label="Search"
+          label={t('delivery.report.search')}
           responsiveLabel="xl"
           className="whitespace-nowrap"
           icon={<FiSearch className="text-lg mr-2" />}
@@ -256,7 +282,7 @@ const DeliveryReport = () => {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('delivery.report.reset')}
           responsiveLabel="xl"
           className="whitespace-nowrap"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -265,11 +291,20 @@ const DeliveryReport = () => {
 
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div className="text-sm">
-          <span className="text-green-600">Complete: {summary.complete}</span>
+          <span className="text-green-600">{t('delivery.reportStatus.complete')}: {summary.complete}</span>
           {'  ·  '}
-          <span className="text-amber-600">Partial: {summary.partial}</span>
+          <span className="text-amber-600">{t('delivery.reportStatus.partial')}: {summary.partial}</span>
           {'  ·  '}
-          <span className="text-red-600">Not delivered: {summary.none}</span>
+          <span className="text-red-600">{t('delivery.reportStatus.none')}: {summary.none}</span>
+          {summary.closed > 0 && (
+            <>
+              {'  ·  '}
+              <span className="text-slate-600">{t('delivery.reportStatus.closed')}: {summary.closed}</span>
+            </>
+          )}
+          {rows.length >= REPORT_ROW_LIMIT && (
+            <div className="mt-1 text-xs text-amber-600">{t('delivery.report.limitNote', { n: REPORT_ROW_LIMIT })}</div>
+          )}
         </div>
 
         {/* Rows, Font and Print -- the Cash Book's own three controls. */}
@@ -292,7 +327,7 @@ const DeliveryReport = () => {
             type="text"
             className="font-medium text-sm w-20! text-center"
           />
-          <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={rows.length === 0} />
+          <PrintButton onClick={handlePrint} label={t('delivery.report.print')} className="px-6" disabled={rows.length === 0} />
         </div>
       </div>
 
@@ -300,14 +335,15 @@ const DeliveryReport = () => {
         columns={columns}
         data={rows}
         getRowKey={(row) => row.mtm_id}
-        noDataMessage={loading ? 'Loading...' : 'No invoices found.'}
+        noDataMessage={loading ? t('delivery.loading') : t('delivery.report.noInvoices')}
         footerRows={
           rows.length
             ? [
                 [
-                  { label: 'Total', colSpan: 4, className: 'text-right' },
+                  { label: t('delivery.report.total'), colSpan: 4, className: 'text-right' },
                   { label: thousandSeparator(totals.ordered), className: 'text-right' },
                   { label: thousandSeparator(totals.delivered), className: 'text-right' },
+                  { label: thousandSeparator(totals.cancelled), className: 'text-right' },
                   { label: thousandSeparator(totals.pending), className: 'text-right' },
                   { label: '' },
                 ],

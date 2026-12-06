@@ -1,4 +1,5 @@
 import React from 'react';
+import { toast } from 'react-toastify';
 import {
   BRANCH_EDIT_ERROR,
   BRANCH_EDIT_PENDING,
@@ -101,6 +102,8 @@ export const updateBranch = (data: any, callback: any) => (dispatch: any) => {
     .then((res) => {
       let _data = res.data;
       if (_data.success) {
+        // e.g. LPG Business on, but its default cylinders could not be added.
+        if (_data.data?.warning) toast.warning(_data.data.warning);
         dispatch({
           type: BRANCH_UPDATE_SUCCESS,
           payload: _data.message,
@@ -202,6 +205,8 @@ export const storeBranch = (data: any, callback: any) => (dispatch: any) => {
     .then((res) => {
       let _data = res.data;
       if (_data.success) {
+        // e.g. LPG Business on, but its default cylinders could not be added.
+        if (_data.data?.warning) toast.warning(_data.data.warning);
         dispatch({
           type: BRANCH_STORE_SUCCESS,
           payload: _data.data.data,

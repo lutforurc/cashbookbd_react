@@ -55,7 +55,8 @@ export type DocType =
   | 'company_scheme_receipts'
   | 'product_stock'
   | 'stock_details'
-  | 'salary_sheet';
+  | 'salary_sheet'
+  | 'quotation';
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -159,6 +160,11 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'stock_details',
     name: 'Stock Details',
     hint: 'The same stocktake with each product’s rate and value beside it.',
+  },
+  {
+    id: 'quotation',
+    name: 'Quotation',
+    hint: 'The price offer a customer gets before the sale: products, rates, VAT, validity and terms.',
   },
 ];
 
@@ -1411,6 +1417,8 @@ export const SALES_INVOICE_FIELD_CATALOG: FieldDef[] = [
   { key: 'vr_no', name: 'Invoice No', group: 'voucher' },
   { key: 'vr_date', name: 'Invoice Date', group: 'voucher', format: 'date' },
   { key: 'order_number', name: 'Order Number', group: 'voucher' },
+  // "Ref: QT-2612-00001" when the invoice came from a quotation, else blank.
+  { key: 'quotation_ref', name: 'Quotation Ref', group: 'voucher' },
   { key: 'delivery_location', name: 'Delivery Location', group: 'voucher' },
   { key: 'vehicle_no', name: 'Vehicle No', group: 'transport' },
   // The figures a Tiles and Sanitary shop writes beside the system's own --
@@ -1524,6 +1532,60 @@ export const SALES_INVOICE_LINE_FIELDS: FieldDef[] = [
   { key: 'packaging_text', name: 'Packaging', group: 'line' },
   { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
   { key: 'amount', name: 'Amount', group: 'line', numeric: true, format: 'money' },
+];
+
+/**
+ * The Quotation -- a price offer, not a voucher. Nothing on it is posted.
+ *
+ * Party, branch, discount and total keys reuse the sales invoice's names
+ * (same facts); the rest are the quotation's own. The keys are what
+ * quotationDocument.ts fills from GET quotation/show/{id}. `net_amount` is the
+ * quotation's total, so `amount_words` spells it with no rule of its own.
+ */
+export const QUOTATION_FIELD_CATALOG: FieldDef[] = [
+  { key: 'party_name', name: 'Customer / Prospect Name', group: 'party' },
+  { key: 'mobile', name: 'Mobile', group: 'party' },
+  { key: 'manual_address', name: 'Address', group: 'party' },
+
+  { key: 'quotation_no', name: 'Quotation No', group: 'voucher' },
+  { key: 'revision', name: 'Revision', group: 'voucher' },
+  { key: 'quotation_date', name: 'Quotation Date', group: 'voucher', format: 'date' },
+  { key: 'valid_until', name: 'Valid Until', group: 'voucher', format: 'date' },
+  { key: 'status_label', name: 'Status', group: 'voucher' },
+  { key: 'terms', name: 'Terms & Conditions', group: 'voucher' },
+  { key: 'notes', name: 'Notes', group: 'voucher' },
+  { key: 'created_by', name: 'Prepared By', group: 'voucher' },
+  { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
+  { key: 'branch_name', name: 'Branch', group: 'voucher' },
+  { key: 'branch_address', name: 'Branch Address', group: 'voucher' },
+  { key: 'printed_at', name: 'Print Time', group: 'voucher' },
+
+  { key: 'blank', name: 'Blank line', group: 'manual' },
+  { key: 'rule', name: 'Line', group: 'rule' },
+
+  { key: 'subtotal', name: 'Subtotal', group: 'total', numeric: true, format: 'money' },
+  { key: 'discount_amount', name: 'Discount', group: 'total', numeric: true, format: 'money' },
+  { key: 'vat_amount', name: 'TDS / VAT', group: 'total', numeric: true, format: 'money' },
+  // "(5%)" when the VAT / discount was typed as a percent, blank when Fixed --
+  // a token in a totals label: "TDS / VAT {vat_percent_text} Tk.".
+  { key: 'vat_percent_text', name: 'VAT %', group: 'total' },
+  { key: 'discount_percent_text', name: 'Discount %', group: 'total' },
+  { key: 'net_amount', name: 'Total', group: 'total', numeric: true, format: 'money' },
+  { key: 'amount_words', name: 'Amount In Words', group: 'total', format: 'words', from: 'net_amount' },
+  { key: 'line_count', name: 'Number of Items', group: 'total', numeric: true },
+];
+
+/** One product line of a quotation. VAT and discount are one amount each on the whole quote, not per line. */
+export const QUOTATION_LINE_FIELDS: FieldDef[] = [
+  { key: 'sl', name: 'Sl. No.', group: 'line' },
+  { key: 'product_name', name: 'Product Name', group: 'line' },
+  { key: 'code', name: 'Code', group: 'line' },
+  { key: 'description', name: 'Description', group: 'line' },
+  { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
+  { key: 'unit', name: 'Unit', group: 'line' },
+  { key: 'qty_unit', name: 'Quantity + Unit', group: 'line' },
+  { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'amount', name: 'Line Total', group: 'line', numeric: true, format: 'money' },
 ];
 
 /**
@@ -2376,6 +2438,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
+  if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
   if (docType === 'hotel_bill') return HOTEL_BILL_FIELDS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_FIELDS;
   if (docType === 'sales_invoice') return SALES_INVOICE_FIELD_CATALOG;
@@ -2426,6 +2489,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
+  if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_LINE_FIELDS;
   // A money receipt has none: it is one payment, and a table on it would be the
   // bill -- which is precisely the document a receipt must not become.
@@ -2495,6 +2559,8 @@ const byKey = (list: FieldDef[]) =>
  * asks them without knowing which document it is drawing.
  */
 const ALL_INFO_BY_KEY = byKey([
+  // First: it shares its keys with the sales invoice and renames none of them.
+  ...QUOTATION_FIELD_CATALOG,
   // ⚠️ FIRST, not last, and it shares every key it has with a catalogue below --
   // debit, credit, balance, and the voucher/party words all mean here what they
   // mean everywhere. First, it names nothing and renames nothing; anything it
@@ -2529,6 +2595,7 @@ const ALL_INFO_BY_KEY = byKey([
 ]);
 
 const ALL_LINE_BY_KEY = byKey([
+  ...QUOTATION_LINE_FIELDS,
   // First for the reason the info map above is: every key it has is shared --
   // product, qty, rate, debit, credit, the balance -- so it adds nothing and
   // renames nothing.
@@ -3473,6 +3540,117 @@ const salesInvoice = (): PrintTemplate => ({
       show: true,
       space: 50,
       items: [{ label: 'Authorized Signature', field: 'printed_by' }],
+    }),
+  ],
+});
+
+/**
+ * The Quotation's built-in layout: pad, title, who and which quote, the lines,
+ * the figures, the terms, and two signatures.
+ */
+const quotationPaper = (): PrintTemplate => ({
+  version: 1,
+  docType: 'quotation',
+  orientation: 'portrait',
+  pageSize: 'a4',
+  fontSize: 13,
+  rowsPerPage: 0,
+  marginLeft: MARGIN_LEFT,
+  marginRight: MARGIN_RIGHT,
+  showFooter: true,
+  bands: [
+    band<HeaderBand>({ id: 'header', type: 'header', show: true }),
+    band<TitleBand>({
+      id: 'title',
+      type: 'title',
+      show: true,
+      text: 'Quotation',
+      align: 'center',
+      scale: 1.5,
+      underline: false,
+    }),
+    band<InfoBand>({
+      id: 'info',
+      type: 'info',
+      show: true,
+      columns: 2,
+      layout: 'rows',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'party_name', label: 'Name' },
+        { field: 'quotation_no', label: 'Quotation No' },
+        { field: 'mobile', label: 'Mobile', hideIfEmpty: true },
+        { field: 'quotation_date', label: 'Date' },
+        { field: 'manual_address', label: 'Address', hideIfEmpty: true },
+        { field: 'valid_until', label: 'Valid Until', hideIfEmpty: true },
+        { field: 'revision', label: 'Revision', hideIfEmpty: true },
+      ],
+    }),
+    band<TableBand>({
+      id: 'table',
+      type: 'table',
+      show: true,
+      bordered: true,
+      repeatHeader: true,
+      fillerRows: 0,
+      totalRow: false,
+      totalRowLabel: 'Total',
+      columns: [
+        { field: 'sl', label: '#', width: 5, align: 'center' },
+        { field: 'product_name', label: 'Product', width: 56, align: 'left', subField: 'description' },
+        { field: 'qty_unit', label: 'Qty', width: 11, align: 'center' },
+        { field: 'price', label: 'Rate', width: 12, align: 'right' },
+        { field: 'amount', label: 'Total', width: 16, align: 'right' },
+      ],
+    }),
+    band<TotalsBand>({
+      id: 'totals',
+      type: 'totals',
+      show: true,
+      align: 'right',
+      layout: 'rows',
+      items: [
+        { field: 'subtotal', label: 'Subtotal Tk.' },
+        { field: 'vat_amount', label: 'TDS / VAT {vat_percent_text} Tk.', hideIfEmpty: true },
+        { field: 'discount_amount', label: 'Discount {discount_percent_text} Tk.', hideIfEmpty: true },
+        { field: 'net_amount', label: 'Total Tk.', ruleAbove: true },
+      ],
+    }),
+    band<InfoBand>({
+      id: 'amount-words',
+      type: 'info',
+      show: true,
+      columns: 1,
+      layout: 'inline',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'amount_words', label: 'In Words', hideIfEmpty: true },
+        { field: 'notes', label: 'Notes', hideIfEmpty: true },
+      ],
+    }),
+    band<NotesBand>({
+      id: 'terms',
+      type: 'notes',
+      show: true,
+      text: '{terms}',
+      align: 'left',
+      boxed: true,
+    }),
+    band<SignatureBand>({
+      id: 'signature',
+      type: 'signature',
+      show: true,
+      space: 50,
+      items: [
+        { label: 'Prepared by', field: 'created_by' },
+        { label: 'Authorised signature' },
+      ],
     }),
   ],
 });
@@ -4701,6 +4879,15 @@ export const ORDER_PRESETS: PresetDef[] = [
   },
 ];
 
+export const QUOTATION_PRESETS: PresetDef[] = [
+  {
+    id: 'standard',
+    name: 'Standard Quotation',
+    hint: 'Pad, the offered lines with VAT, the total in words, terms and two signatures.',
+    build: quotationPaper,
+  },
+];
+
 /**
  * The hotel's papers ship with one layout each rather than a shelf of them.
  *
@@ -4741,6 +4928,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
+  if (docType === 'quotation') return QUOTATION_PRESETS;
   if (docType === 'hotel_bill') return HOTEL_BILL_PRESETS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_PRESETS;
   return CHALLAN_PRESETS;
@@ -4759,6 +4947,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'salary_sheet') return salarySheetPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
+  if (docType === 'quotation') return quotationPaper();
   if (docType === 'hotel_bill') return hotelBill();
   if (docType === 'hotel_money_receipt') return hotelReceipt();
   if (docType === 'sales_invoice') return salesInvoice();
