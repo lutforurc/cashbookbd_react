@@ -142,7 +142,31 @@ const LpgVoucherView = () => {
                 </tr>
               </thead>
               <tbody>
-                {[...rows, ...itemLines].map((l: any, i: number) => {
+                {[...rows, ...itemLines]
+                  // An other-brand empty's exchange charge is a line of its own (owner, 6 Dec 2026).
+                  .flatMap((l: any) => [
+                    l,
+                    ...(l.kind === 'item' ? [] : (l.empties ?? []))
+                      .filter((e: any) => Number(e.amount))
+                      .map((e: any) => ({ ...e, id: `charge-${e.id ?? l.id}`, chargeLine: true })),
+                  ])
+                  .map((l: any, i: number) => {
+                  if (l.chargeLine) {
+                    const n = Number(l.qty) || 1;
+                    return (
+                      <tr key={l.id} className="align-top">
+                        <td className={`${td} ${fit}`}>{i + 1}</td>
+                        <td className={td}>
+                          {t('lpgTrx:exchangeCharge')}
+                          <div className="text-xs opacity-75">{t('lpgTrx:emptyReceivedLine')}: {cylLabel(l)}</div>
+                        </td>
+                        <td className={`${td} ${fit} text-left`}>{t('lpgTrx:exchangeCharge')}</td>
+                        <td className={`${td} ${fit} text-right`}>{qty(l.qty)}</td>
+                        <td className={`${td} ${fit} text-right`}>{money(Number(l.amount) / n)}</td>
+                        <td className={`${td} ${fit} text-right`}>{money(l.amount)}</td>
+                      </tr>
+                    );
+                  }
                   const item = l.kind === 'item';
                   const parts = [
                     ['gas', l.gas_rate],
@@ -150,8 +174,8 @@ const LpgVoucherView = () => {
                     ['exchangeCharge', l.charge],
                   ].filter(([, value]) => Number(value));
                   const rate = item ? Number(l.rate ?? l.gas_rate) : parts.reduce((s, [, value]) => s + Number(value), 0);
-                  const empties: any[] = l.empties ?? [];
-                  const amount = empties.reduce((s, e) => s + Number(e.amount || 0), Number(l.amount || 0));
+                  const empties: any[] = item ? [] : l.empties ?? [];
+                  const amount = Number(l.amount || 0);
                   const priced = amount !== 0;
                   return (
                     <tr key={l.id ?? i} className="align-top">
@@ -164,7 +188,6 @@ const LpgVoucherView = () => {
                         {empties.map((e, k) => (
                           <div key={e.id ?? k} className="text-xs opacity-75">
                             {t('lpgTrx:emptyReceivedLine')}: {cylLabel(e)} × {qty(e.qty)}
-                            {Number(e.amount) ? ` · ${t('lpgTrx:exchangeCharge')} ${money(e.amount)}` : ''}
                           </div>
                         ))}
                       </td>
