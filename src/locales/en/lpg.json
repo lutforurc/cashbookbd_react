@@ -138,6 +138,8 @@
     "showAll": "All",
     "sizeFilter": "Size",
     "allSizes": "All sizes",
+    "brandFilter": "Brand",
+    "allBrands": "All brands",
     "showOn": "Active only",
     "showOff": "Inactive only",
     "delete": "Delete",

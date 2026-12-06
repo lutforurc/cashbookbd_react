@@ -72,6 +72,7 @@ export default function LpgCylinders() {
   const [search, setSearch] = useState('');
   const [show, setShow] = useState('all');
   const [sizeFilter, setSizeFilter] = useState('');
+  const [brandFilter, setBrandFilter] = useState('');
   const [askSeed, setAskSeed] = useState(false);
   const [toDelete, setToDelete] = useState<any>(null);
   const [busy, setBusy] = useState(false);
@@ -208,13 +209,20 @@ export default function LpgCylinders() {
   const sizeNames = Array.from(new Set(all.map((r: any) => String(r.size_name ?? '')).filter(Boolean))).sort(
     (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b),
   );
+  const brandNames = Array.from(new Set(all.map((r: any) => String(r.brand_name ?? '')).filter(Boolean))).sort((a, b) => a.localeCompare(b));
   const rows = all.filter((r: any) => {
     const on = Number(r.status ?? 1) === 1;
     if ((show === 'on' && !on) || (show === 'off' && on)) return false;
     if (sizeFilter && String(r.size_name ?? '') !== sizeFilter) return false;
+    if (brandFilter && String(r.brand_name ?? '') !== brandFilter) return false;
     const text = `${r.brand_name ?? ''} ${r.size_name ?? ''}`.toLowerCase();
     return words.every((w) => text.includes(w) || text.replace(/\s+/g, '').includes(w));
   });
+  rows.sort(
+    (a: any, b: any) =>
+      String(a.brand_name ?? '').localeCompare(String(b.brand_name ?? '')) ||
+      (parseFloat(a.size_name) || 0) - (parseFloat(b.size_name) || 0),
+  );
 
   const columns = [
     {
@@ -286,7 +294,7 @@ export default function LpgCylinders() {
       <HelmetTitle title={t('lpg:cyl.title')} />
 
       <div className="mb-3 flex flex-wrap items-end justify-end gap-2">
-        <div className="w-full sm:w-56">
+        <div className="w-full sm:w-48">
           <InputElement
             id="lpgCylSearch"
             name="search"
@@ -296,7 +304,7 @@ export default function LpgCylinders() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="w-full sm:w-40">
+        <div className="w-full sm:w-36">
           <DropdownCommon
             id="lpgCylShow"
             name="show"
@@ -311,6 +319,16 @@ export default function LpgCylinders() {
           />
         </div>
         <div className="w-full sm:w-40">
+          <DropdownCommon
+            id="lpgCylBrand"
+            name="brand"
+            label={t('lpg:cyl.brandFilter')}
+            value={brandFilter}
+            onChange={(e) => setBrandFilter(e.target.value)}
+            data={[{ id: '', name: t('lpg:cyl.allBrands') }, ...brandNames.map((b) => ({ id: b, name: b }))]}
+          />
+        </div>
+        <div className="w-full sm:w-36">
           <DropdownCommon
             id="lpgCylSize"
             name="size"
