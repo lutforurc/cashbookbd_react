@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
@@ -341,10 +342,10 @@ const UnitFittings = () => {
       )}
 
       {buildingId && (
-        <div className="overflow-x-auto rounded border border-stroke bg-white dark:border-strokedark dark:bg-boxdark">
+        <div className={`overflow-x-auto rounded ${CARD}`}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-stroke text-left dark:border-strokedark">
+              <tr className="border-b border-[rgb(var(--c-border))] text-left">
                 <th className="p-2 text-center font-medium">{t('unitFittings.slNo')}</th>
                 <th className="p-2 font-medium">{t('unitFittings.unit')}</th>
                 <th className="p-2 text-right font-medium">{t('unitFittings.size')}</th>
@@ -357,7 +358,7 @@ const UnitFittings = () => {
             </thead>
             <tbody>
               {rows.map((r, index) => (
-                <tr key={r.unit_id} className={`border-b border-stroke dark:border-strokedark ${open?.unit?.id === r.unit_id ? 'bg-primary/5' : ''}`}>
+                <tr key={r.unit_id} className={`border-b border-[rgb(var(--c-border))] ${open?.unit?.id === r.unit_id ? 'bg-primary/5' : ''}`}>
                   <td className="p-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{index + 1}</td>
                   <td className="p-2 font-medium">{r.unit_no}{r.floor ? <span className="ml-1 text-xs text-[rgb(var(--c-text-muted))]">({r.floor})</span> : null}</td>
                   <td className="p-2 text-right tabular-nums">{Number(r.size_sqft) || '-'}</td>
@@ -470,7 +471,7 @@ const UnitFittings = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-stroke text-left dark:border-strokedark">
+                    <tr className="border-b border-[rgb(var(--c-border))] text-left">
                       <th className="min-w-[11rem] p-1 font-medium">{t('unitFittings.defaultItem')}</th>
                       <th className="w-20 p-1 text-right font-medium">{t('fittings.qty')}</th>
                       <th className="w-24 p-1 text-right font-medium">{t('unitFittings.defaultRate')}</th>
@@ -485,7 +486,7 @@ const UnitFittings = () => {
                     {open.lines.map((l: any, index: number) => {
                       const charge = chargeOf(l);
                       return (
-                        <tr key={index} className={`border-b border-stroke align-top dark:border-strokedark ${isChanged(l) ? 'bg-amber-50 dark:bg-amber-500/10' : ''}`}>
+                        <tr key={index} className={`border-b border-[rgb(var(--c-border))] align-top ${isChanged(l) ? 'bg-amber-50 dark:bg-amber-500/10' : ''}`}>
                           <td className="p-1">
                             <div className="font-medium">{l.product_name}</div>
                             {l.brands ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{l.brands}</div> : null}
@@ -496,7 +497,7 @@ const UnitFittings = () => {
                             <div className="flex items-start gap-1">
                               <div className="min-w-0 flex-1"><ProductPick id={l.new_product_id} name={l.new_product_name} onChange={(p) => pickNew(index, p)} /></div>
                               {l.new_product_id ? (
-                                <button type="button" title={t('unitFittings.noChange')} className="mt-2 text-rose-600" onClick={() => pickNew(index, null)}>
+                                <button type="button" title={t('unitFittings.noChange')} className="mt-2 text-danger" onClick={() => pickNew(index, null)}>
                                   <FiX />
                                 </button>
                               ) : null}

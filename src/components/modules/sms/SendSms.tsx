@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -176,7 +177,7 @@ const SendSms = (user: any) => {
           </div>
           {smsState?.loading ? (
             <div className="absolute inset-0 flex items-start justify-center pt-10">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-t-transparent" />
+              <LogoLoader size={32} />
             </div>
           ) : null}
         </div>

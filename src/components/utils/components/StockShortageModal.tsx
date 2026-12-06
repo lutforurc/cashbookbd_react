@@ -1,11 +1,14 @@
 import { FiAlertCircle, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../utils-functions/thousandSeparator';
+import { useTranslation } from 'react-i18next';
 
 export type StockShortageRow = {
   name: string;
   available: number;
   requested: number;
+  /** Already sold on undelivered invoices, and taken off `available`. */
+  committed?: number;
 };
 
 export type StockShortage = {
@@ -53,6 +56,8 @@ const StockShortageModal = ({
   onCancel,
   onContinue,
 }: Props) => {
+  const { t } = useTranslation('common');
+
   if (!warning) return null;
 
   const hasRows = warning.rows?.length > 0;
@@ -68,7 +73,7 @@ const StockShortageModal = ({
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
           <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
@@ -76,7 +81,7 @@ const StockShortageModal = ({
           </h3>
         </div>
 
-        <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
+        <div className="px-4 py-4 text-sm text-[rgb(var(--c-text))]">
           {hasRows ? (
             <>
               <p>Not enough stock for</p>
@@ -88,6 +93,9 @@ const StockShortageModal = ({
                     <span className="font-semibold text-danger">
                       Available {thousandSeparator(Number(row.available))}
                     </span>
+                    {Number(row.committed) > 0
+                      ? ` (${t('stockCommitted.row', { qty: thousandSeparator(Number(row.committed)) })})`
+                      : ''}
                     {', '}
                     <span className="font-semibold text-warning">
                       Requested {thousandSeparator(Number(row.requested))}
@@ -120,7 +128,8 @@ const StockShortageModal = ({
           <Button
             type="button"
             onClick={onCancel}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            variant="outline"
+            className="rounded-sm px-4 text-sm font-medium"
           >
             {blocked ? 'Close' : 'Cancel'}
           </Button>

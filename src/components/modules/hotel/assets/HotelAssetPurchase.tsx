@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { buttonClass, ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -29,7 +31,7 @@ import {
   API_HOTEL_ASSET_PURCHASE_URL,
   API_PURCHASE_ADVANCE_URL,
 } from '../../../services/apiRoutes';
-import { FIELD_HEIGHT, FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import HotelVoucherList from '../payments/HotelVoucherList';
 
@@ -474,7 +476,7 @@ const HotelAssetPurchase = () => {
             onClick={() => setListOpen((open) => !open)}
             label={listOpen ? 'Hide list' : 'List'}
             variant="ghost"
-            className="border border-stroke px-3 dark:border-strokedark"
+            className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiList size={16} />}
           />
           <ButtonLoading
@@ -488,7 +490,7 @@ const HotelAssetPurchase = () => {
             }
             label={lastVoucher ? `Print ${lastVoucher}` : 'Print'}
             variant="ghost"
-            className="border border-stroke px-3 dark:border-strokedark"
+            className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiPrinter size={16} />}
           />
         </div>
@@ -521,7 +523,7 @@ const HotelAssetPurchase = () => {
             type="button"
             onClick={() => setSavedVoucher('')}
             aria-label="Dismiss"
-            className="text-gray-500 hover:text-gray-700 dark:text-gray-400"
+            className={ICON_BUTTON_QUIET}
           >
             <FiX size={16} />
           </button>
@@ -530,7 +532,7 @@ const HotelAssetPurchase = () => {
 
       {/* What head it lands on. No date box: the server books every voucher on
           the branch's transaction date. */}
-      <div className="mb-3 grid grid-cols-1 gap-3 rounded border border-stroke p-3 md:grid-cols-2 dark:border-strokedark">
+      <div className="mb-3 grid grid-cols-1 gap-3 rounded border border-[rgb(var(--c-border))] p-3 md:grid-cols-2">
         <DropdownCommon
           id="accountHead"
           name="accountHead"
@@ -557,7 +559,7 @@ const HotelAssetPurchase = () => {
       </div>
 
       {/* What is being bought. */}
-      <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
           <div className="md:col-span-5">
             <DropdownCommon
@@ -644,7 +646,7 @@ const HotelAssetPurchase = () => {
             expense head on purpose rather than in the middle of a bill. */}
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
+            <thead className={`${TABLE_HEAD} text-xs uppercase`}>
               <tr>
                 <th scope="col" className="w-14 px-2 py-2 text-left">SL</th>
                 <th scope="col" className="px-2 py-2 text-left">Item</th>
@@ -659,7 +661,7 @@ const HotelAssetPurchase = () => {
                 <tr
                   key={row.id}
                   className={
-                    'border-b border-stroke dark:border-strokedark ' +
+                    'border-b border-[rgb(var(--c-border))] ' +
                     (editingId === row.id
                       ? 'bg-blue-50 dark:bg-blue-950'
                       : 'text-gray-900 dark:text-[rgb(var(--c-text))]')
@@ -690,7 +692,7 @@ const HotelAssetPurchase = () => {
                         aria-label="Edit item"
                         title="Change this line"
                         onClick={() => editLine(row)}
-                        className="text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                        className={iconButtonQuiet('edit')}
                       >
                         <FiEdit2 size={15} />
                       </button>
@@ -702,7 +704,7 @@ const HotelAssetPurchase = () => {
                           setRows((prev) => prev.filter((item) => item.id !== row.id));
                           if (editingId === row.id) cancelEdit();
                         }}
-                        className="text-rose-600 hover:text-rose-700 dark:text-rose-400"
+                        className={iconButtonQuiet('danger')}
                       >
                         <FiTrash2 size={15} />
                       </button>
@@ -728,7 +730,7 @@ const HotelAssetPurchase = () => {
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {/* Where the money came from, and who it went to. */}
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
             Payment Details
           </h2>
@@ -738,7 +740,7 @@ const HotelAssetPurchase = () => {
           <div
             role="radiogroup"
             aria-label="Payment mode"
-            className="mb-2 grid grid-cols-2 overflow-hidden rounded border border-stroke sm:grid-cols-4 dark:border-strokedark"
+            className="mb-2 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))] sm:grid-cols-4"
           >
             {[
               { value: CASH_MODE, label: 'Cash', icon: <FiDollarSign size={16} /> },
@@ -752,11 +754,7 @@ const HotelAssetPurchase = () => {
                 role="radio"
                 aria-checked={mode === item.value}
                 onClick={() => setMode(item.value as Mode)}
-                className={`${FIELD_HEIGHT} inline-flex items-center justify-center gap-2 text-sm font-medium ${
-                  mode === item.value
-                    ? 'bg-primary text-white'
-                    : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-meta-4'
-                }`}
+                className={buttonClass(mode === item.value ? 'primary' : 'ghost', 'gap-2 text-sm')}
               >
                 {item.icon}
                 {item.label}
@@ -885,7 +883,7 @@ const HotelAssetPurchase = () => {
         </div>
 
         {/* What it adds up to. */}
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
             Transaction Totals
           </h2>
@@ -907,7 +905,7 @@ const HotelAssetPurchase = () => {
             </span>
           </div>
 
-          <div className="my-1 border-t border-stroke dark:border-strokedark" />
+          <div className="my-1 border-t border-[rgb(var(--c-border))]" />
 
           <div className="flex items-center justify-between py-1.5">
             <span className="text-base font-semibold text-black dark:text-white">
@@ -939,7 +937,7 @@ const HotelAssetPurchase = () => {
           onClick={reset}
           label="Reset"
           variant="ghost"
-          className="border border-stroke px-3 dark:border-strokedark"
+          className="border border-[rgb(var(--c-border))] px-3"
           icon={<FiRefreshCcw size={16} />}
         />
         <ButtonLoading

@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
@@ -80,7 +81,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
             </Button>
             <Button
               onClick={onClose}
-              className="flex w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-strokedark"
+              className={`${ICON_BUTTON_QUIET} w-8 rounded-full`}
             >
               <FiX />
             </Button>

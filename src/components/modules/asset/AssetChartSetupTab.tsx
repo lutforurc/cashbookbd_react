@@ -115,7 +115,7 @@ const AssetChartSetupTab = () => {
 
   return (
     <div>
-      <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+      <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
         Fixed assets need four group heads and two heads of their own. The two per-category ones
         — what a thing cost, and the depreciation written off it — are made for each category;
         the yearly charge and the gain or loss on a sale are one head for the whole company and

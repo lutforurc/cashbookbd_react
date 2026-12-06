@@ -52,7 +52,7 @@ const Pagination: React.FC<PaginationProps> = ({
   };
 
   return (
-    <div className="pl-30 md:pl-0 flex items-center justify-end space-x-2 mt-4">
+    <div className="flex flex-wrap items-center justify-end gap-2 mt-4">
       {/* Previous Button */}
       <Button
         variant="default"
@@ -68,7 +68,8 @@ const Pagination: React.FC<PaginationProps> = ({
         typeof page === 'number' ? (
           <Button
             key={index}
-            className={`px-3 py-1 rounded-xs text-white ${currentPage === page ? 'bg-blue-500' : 'bg-gray-700 hover:bg-blue-500 '}`}
+            variant={currentPage === page ? 'primary' : 'outline'}
+            className="px-3 py-1 rounded-xs"
             onClick={() => handlePageChange(page)}
           >
             {page}

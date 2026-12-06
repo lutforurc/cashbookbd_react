@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +53,7 @@ export const ImportModal = ({
       >
         <div className="flex items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h2 className="text-base font-semibold text-[rgb(var(--c-text))]">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1.5 transition hover:bg-[rgb(var(--c-page))]" aria-label={t('importFile.close')} title={t('importFile.close')}>
+          <button type="button" onClick={onClose} className={`${ICON_BUTTON_QUIET} rounded`} aria-label={t('importFile.close')} title={t('importFile.close')}>
             <FiX />
           </button>
         </div>

@@ -7,7 +7,8 @@ import { FaHouse, FaTrash } from 'react-icons/fa6';
 import { FiCheckSquare } from 'react-icons/fi';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
-import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import Table from '../../../utils/others/Table';
 import httpService from '../../../services/httpService';
 import { API_REPORT_GROUP_SETUP_URL } from '../../../services/apiRoutes';
@@ -139,18 +140,13 @@ const GroupReportSetup = () => {
     {
       key: 'action',
       header: 'Action',
-      headerClass: 'w-32 text-center',
+      width: '70px',
+      headerClass: 'text-center',
       cellClass: 'text-center',
       render: (item: GroupItem) => (
-        <Button
-          type="button"
-          onClick={() => handleDelete(item.id)}
-          disabled={deletingId === item.id}
-          className="inline-flex items-center justify-center p-2 text-red-500 transition-colors hover:text-red-300 disabled:opacity-50"
-          aria-label={`Remove ${item.name}`}
-        >
-          <FaTrash />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FaTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={`Remove ${item.name}`} disabled={deletingId === item.id} onClick={() => handleDelete(item.id)} />
+        </div>
       ),
     },
   ];

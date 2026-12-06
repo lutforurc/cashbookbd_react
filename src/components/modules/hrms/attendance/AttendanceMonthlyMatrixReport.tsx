@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
@@ -252,7 +253,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     month: String(now.getMonth() + 1),
     year: String(now.getFullYear()),
   });
-  const [activeTab, setActiveTab] = useState<'summary' | 'matrix'>('summary');
+  const [activeTab, setActiveTab] = useState<'summary' | 'matrix'>('matrix');
 
   const monthIndex = Math.max(0, Number(filters.month || 1) - 1);
   const year = Number(filters.year || now.getFullYear());
@@ -683,7 +684,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className="min-w-60">
           <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="ml-auto flex items-end gap-2 max-md:ml-0">
+        <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}
@@ -704,32 +705,22 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex">
-        <div className="inline-flex flex-wrap gap-1 rounded-xl border border-[rgb(var(--c-border))] bg-slate-100 p-1 dark:bg-slate-800/60">
-          <Button
-            type="button"
-            onClick={() => setActiveTab('summary')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'summary'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
-            <FiGrid className="h-4 w-4" />
-            Monthly Attendance Summary
-          </Button>
-          <Button
-            type="button"
-            onClick={() => setActiveTab('matrix')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ${
-              activeTab === 'matrix'
-                ? 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100 dark:bg-slate-700 dark:text-blue-300 dark:ring-slate-600'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
-            }`}
-          >
+      <div>
+        <div className={TAB_BAR}>
+          <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            Attendance for the Month of {monthNames[monthIndex]} {year}
-          </Button>
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+              <span className="col-start-1 row-start-1 text-center">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
+            </span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
+            <FiGrid className="h-4 w-4" />
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
+              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
+            </span>
+          </button>
         </div>
       </div>
 
@@ -767,7 +758,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
               font-size: 13px;
               font-weight: 800;
               line-height: 1;
-              box-shadow: 0 1px 3px rgba(15, 23, 42, 0.3);
+              box-shadow: 0 1px 3px rgb(var(--c-slate-900) / 0.3);
               transition: transform 0.12s ease;
             }
 
@@ -821,13 +812,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-100)); }
             .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-purple-100)); }
 
-            .dark .attendance-monthly-screen .cell-tint-present { background: rgba(34, 197, 94, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-late { background: rgba(236, 72, 153, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-absent { background: rgba(239, 68, 68, 0.22); }
-            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgba(148, 163, 184, 0.16); }
-            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgba(167, 139, 250, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-leave { background: rgba(234, 179, 8, 0.20); }
-            .dark .attendance-monthly-screen .cell-tint-half { background: rgba(139, 92, 246, 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-present { background: rgb(var(--c-green-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-late { background: rgb(var(--c-pink-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-absent { background: rgb(var(--c-red-500) / 0.22); }
+            .dark .attendance-monthly-screen .cell-tint-weekly { background: rgb(var(--c-slate-400) / 0.16); }
+            .dark .attendance-monthly-screen .cell-tint-holiday { background: rgb(var(--c-violet-400) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-leave { background: rgb(var(--c-yellow-500) / 0.20); }
+            .dark .attendance-monthly-screen .cell-tint-half { background: rgb(var(--c-violet-500) / 0.22); }
 
             .attendance-monthly-screen .legend-chip {
               display: inline-flex;

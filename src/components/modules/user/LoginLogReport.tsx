@@ -1,3 +1,4 @@
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
@@ -361,7 +362,7 @@ const LoginLogReport: React.FC = () => {
           </div>
           {loading ? (
             <div className="absolute inset-0 flex items-start justify-center pt-10">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-t-transparent" />
+              <LogoLoader size={32} />
             </div>
           ) : null}
         </div>

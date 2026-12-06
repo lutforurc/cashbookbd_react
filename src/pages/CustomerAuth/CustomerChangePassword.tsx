@@ -1,3 +1,4 @@
+import LogoLoader from '../../common/Loader/LogoLoader';
 import { useEffect, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -70,16 +71,16 @@ const CustomerChangePassword = () => {
   };
 
   const fieldClass =
-    "w-full rounded-lg border border-stroke bg-transparent py-2.5 pl-11 pr-12 text-[rgb(var(--c-text))] outline-none transition focus:border-primary focus-visible:shadow-none dark:border-form-strokedark dark:bg-form-input dark:text-[rgb(var(--c-text))] dark:focus:border-primary";
+    "w-full rounded-lg border border-[rgb(var(--c-border-strong))] bg-transparent py-2.5 pl-11 pr-12 text-[rgb(var(--c-text))] outline-none transition focus:border-focus focus-visible:shadow-none dark:bg-form-input";
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10 dark:bg-boxdark-2">
+    <div className="flex min-h-screen items-center justify-center bg-[rgb(var(--c-page))] px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 text-center">
           <span className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-primary/20">
             <FiShield className="h-7 w-7" />
           </span>
-          <h1 className="text-2xl font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+          <h1 className="text-2xl font-semibold text-[rgb(var(--c-text))]">
             Set a New Password
           </h1>
           {mustChange && (
@@ -92,7 +93,7 @@ const CustomerChangePassword = () => {
           )}
         </div>
 
-        <div className="rounded-xl bg-[rgb(var(--c-surface))] p-6 shadow-default sm:p-7">
+        <div className="rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-default sm:p-7">
           {formError && (
             <div
               role="alert"
@@ -123,7 +124,7 @@ const CustomerChangePassword = () => {
                     <div className="mb-4">
                       <label
                         htmlFor="current_password"
-                        className="mb-2.5 block font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
+                        className="mb-2.5 block font-medium text-[rgb(var(--c-text))]"
                       >
                         Current Password
                       </label>
@@ -161,7 +162,7 @@ const CustomerChangePassword = () => {
                   <div className="mb-4">
                     <label
                       htmlFor="password"
-                      className="mb-2.5 block font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
+                      className="mb-2.5 block font-medium text-[rgb(var(--c-text))]"
                     >
                       New Password
                     </label>
@@ -202,7 +203,7 @@ const CustomerChangePassword = () => {
                   <div className="mb-5">
                     <label
                       htmlFor="password_confirmation"
-                      className="mb-2.5 block font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
+                      className="mb-2.5 block font-medium text-[rgb(var(--c-text))]"
                     >
                       Confirm Password
                     </label>
@@ -237,7 +238,7 @@ const CustomerChangePassword = () => {
                   >
                     {isSubmitting ? (
                       <>
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                        <LogoLoader size={16} className="text-white" />
                         Saving...
                       </>
                     ) : (

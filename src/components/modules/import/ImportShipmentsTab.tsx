@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useTranslation } from 'react-i18next';
 import { FiAlertTriangle, FiPlus, FiTrash2 } from 'react-icons/fi';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -125,7 +126,7 @@ const ImportShipmentsTab = ({ shipments, setShipments, items, readOnly }: Props)
               <button
                 type="button"
                 onClick={() => window.confirm(t('importFile.confirmRemoveShipment')) && setShipments((list) => list.filter((x) => x.key !== s.key))}
-                className="rounded p-1.5 text-[rgb(var(--c-danger))] transition hover:bg-[rgb(var(--c-page))]"
+                className={iconButtonQuiet('danger', 'rounded')}
                 aria-label={t('importFile.removeShipment')}
                 title={t('importFile.removeShipment')}
               >

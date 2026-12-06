@@ -1,3 +1,4 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { useDispatch, useSelector } from 'react-redux';
@@ -95,7 +96,7 @@ const ChangeHistory = (user: any) => {
 
       <div className="max-w-5xl mx-auto mt-6">
         {/* {branchName && ( */}
-        {historyList.length > 0 && <div className="border rounded-lg pl-4 pt-2 pb-2 mb-4 bg-white dark:bg-gray-900 border-[rgb(var(--c-border))]">
+        {historyList.length > 0 && <div className={`border rounded-lg pl-4 pt-2 pb-2 mb-4 ${SURFACE} border-[rgb(var(--c-border))]`}>
 
           <p className="text-green-600 dark:text-green-400 font-semibold">Branch: {historyList[0]?.branch_info?.name}</p>
         </div>}
@@ -119,7 +120,7 @@ const ChangeHistory = (user: any) => {
         loading={loading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleFetchConfirmed}
-        className="bg-blue-600 hover:bg-blue-700"
+        className="bg-primary hover:bg-primary/90"
       />
     </>
   );

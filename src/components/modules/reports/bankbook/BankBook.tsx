@@ -486,6 +486,9 @@ const BankBook = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '100px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => {
         const voucherId = getVoucherId(row);
         const isApproved = Number(row?.is_approved ?? 0) === 1;
@@ -634,7 +637,7 @@ const BankBook = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}

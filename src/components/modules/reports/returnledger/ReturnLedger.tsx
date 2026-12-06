@@ -507,6 +507,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     {
       key: 'action',
       header: 'Action',
+      width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -616,7 +617,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             </div>
           </div>
 
-          <div className="order-6 flex min-w-max flex-nowrap items-end gap-2 min-[1180px]:col-span-2">
+          <div className="order-6 flex flex-wrap lg:min-w-max lg:flex-nowrap items-end gap-2 min-[1180px]:col-span-2">
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}

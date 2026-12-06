@@ -3,6 +3,8 @@ import { FiEye } from "react-icons/fi";
 import Pagination from "../utils-functions/Pagination";
 import ToggleSwitch from "../fields/ToggleSwitch";
 import { rl } from "../../../i18n/reportLabel";
+import { CARD, SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from "../../../theme/surfaceStyles";
+import { rowActionClass } from "../../../theme/buttonStyles";
 
 export interface TableHeaderCell {
   label: React.ReactNode;
@@ -112,6 +114,14 @@ interface TableProps {
    */
   sort?: SortChoice | null;
   onSortChange?: (next: SortChoice | null) => void;
+  /**
+   * Keep the heading row in view: the rows scroll inside a box that ends at
+   * the bottom of the window, so the page above (tabs, title, filters) and the
+   * column names stay put. Off by default; print is never clipped.
+   */
+  stickyHeader?: boolean;
+  /** Pixels kept free under the box for what sits below the table (a Save button). */
+  stickyReserve?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -181,9 +191,9 @@ const headerText = (column: Column): string =>
 const SORT_BUTTON_BASE =
   'flex h-5 w-5 items-center justify-center rounded-sm border text-[10px] leading-none transition-colors';
 
-const SORT_BUTTON_ON = 'border-indigo-600 bg-indigo-600 text-white';
+const SORT_BUTTON_ON = 'border-primary bg-primary text-white';
 const SORT_BUTTON_OFF =
-  'border-[rgb(var(--c-border))] text-gray-500 hover:bg-indigo-50 dark:text-gray-400 dark:hover:bg-gray-700';
+  `${TABLE_LINE} text-[rgb(var(--c-text-muted))] hover:bg-[rgb(var(--c-page))]`;
 
 /**
  * The pair of arrows beside one column's switch.
@@ -279,17 +289,17 @@ export const TableColumnsPanel: React.FC<{
     // ⚠️ WIDER ONLY WHERE SORTING IS OFFERED. The arrows need the room -- and a
     // panel grown for every one of ninety-odd reports, none of which asked for
     // them, would be a layout change nobody made a decision about.
-    className={`z-50 overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-white p-2 shadow-lg dark:bg-[rgb(var(--c-boxdark))] ${
+    className={`z-50 overflow-y-auto rounded-sm ${CARD} p-2 shadow-lg ${
       sortingOn ? 'w-72' : 'w-64'
     }`}
   >
     <div className="mb-1 flex items-center justify-between border-b border-[rgb(var(--c-border))] pb-1">
-      <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{rl("Columns")}</span>
+      <span className="text-xs font-semibold text-[rgb(var(--c-text-muted))]">{rl("Columns")}</span>
       <button
         type="button"
         onClick={onShowAll}
         disabled={!hiddenCount}
-        className="text-xs text-indigo-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline dark:text-indigo-400 dark:disabled:text-gray-500"
+        className="text-xs text-blue-600 hover:underline disabled:cursor-not-allowed disabled:text-gray-400 disabled:no-underline dark:text-blue-400 dark:disabled:text-gray-500"
       >
         {rl("Show all")}
       </button>
@@ -330,7 +340,7 @@ export const TableColumnsPanel: React.FC<{
               labelClassName={
                 'min-w-0 truncate text-xs ' +
                 (sortKey && sortedKey === sortKey
-                  ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                  ? 'font-semibold text-blue-600 dark:text-blue-400'
                   : 'text-gray-700 dark:text-gray-300')
               }
             />
@@ -363,7 +373,7 @@ export const TableColumnsPanel: React.FC<{
           type="button"
           onClick={() => onSortChange?.(null)}
           title="Back to the list's own order"
-          className="w-full rounded-sm px-1 py-1 text-left text-xs text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-gray-700"
+          className={rowActionClass('outline', 'w-full rounded-sm')}
         >
           Reset sorting
         </button>
@@ -393,7 +403,26 @@ const Table: React.FC<TableProps> = ({
   bordered = true,
   sort = null,
   onSortChange,
+  stickyHeader = false,
+  stickyReserve = 24,
 }) => {
+  // stickyHeader: the box reaches from where it starts down to the window's
+  // bottom edge, measured, so it fits whatever sits above it on each screen.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [scrollMax, setScrollMax] = React.useState<number | undefined>(undefined);
+  React.useLayoutEffect(() => {
+    if (!stickyHeader) return;
+    const fit = () => {
+      const top = scrollRef.current?.getBoundingClientRect().top ?? 0;
+      setScrollMax(Math.max(240, Math.floor(window.innerHeight - top - stickyReserve)));
+    };
+    const frame = requestAnimationFrame(fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fit);
+    };
+  }, [stickyHeader, stickyReserve, data.length]);
   /**
    * ⚠️ --c-border, THE TABLE'S OWN EDGE COLOUR, and it is deliberately quiet.
    * It is the token the rest of the grid and every card in the app already
@@ -403,7 +432,7 @@ const Table: React.FC<TableProps> = ({
    * is accepted: the rules are there to guide the eye down the figures, and the
    * figures are in the body.
    */
-  const cell = bordered ? "border border-[rgb(var(--c-border))]" : "";
+  const cell = bordered ? `border ${TABLE_LINE}` : "";
 
   const [page, setPage] = React.useState(1);
   const rows = Array.isArray(data) ? data : [];
@@ -659,7 +688,7 @@ const Table: React.FC<TableProps> = ({
             aria-label="Show or hide columns"
             aria-haspopup="true"
             aria-expanded={menuOpen}
-            className="flex items-center gap-1 rounded-sm border border-[rgb(var(--c-border))] px-2 py-1 text-xs text-gray-600 hover:bg-indigo-50 dark:text-gray-300 dark:hover:bg-gray-700"
+            className={rowActionClass('outline', 'gap-1 rounded-sm')}
           >
             <FiEye size={14} />
             Columns{hiddenCount ? ` (${hiddenCount})` : ''}
@@ -686,7 +715,11 @@ const Table: React.FC<TableProps> = ({
         />
       ) : null}
 
-      <div className="overflow-x-auto">
+      <div
+        ref={scrollRef}
+        className={stickyHeader ? 'overflow-auto print:max-h-none! print:overflow-visible' : 'overflow-x-auto'}
+        style={stickyHeader && scrollMax ? { maxHeight: scrollMax } : undefined}
+      >
         <table
           className={`min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
           style={tableStyle}
@@ -701,7 +734,7 @@ const Table: React.FC<TableProps> = ({
             ))}
           </colgroup>
 
-        <thead className={`bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300 ${theadClassName || ""}`}>
+        <thead className={`${TABLE_HEAD} text-xs uppercase ${stickyHeader ? 'sticky top-0 z-10' : ''} ${theadClassName || ""}`}>
           {headerRows && headerRows.length > 0 ? (
             headerRows.map((row, rowIndex) => (
               <tr key={rowIndex}>
@@ -731,7 +764,7 @@ const Table: React.FC<TableProps> = ({
           )}
         </thead>
 
-        <tbody className={`divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700 ${tbodyClassName || ""}`}>
+        <tbody className={`divide-y divide-[rgb(var(--c-border))] ${TABLE_BODY} ${tbodyClassName || ""}`}>
           {Array.isArray(visibleData) && visibleData.length > 0 ? (
             visibleData.map((row, rowIndex) => {
               const absoluteIndex = startIndex + rowIndex;
@@ -743,7 +776,7 @@ const Table: React.FC<TableProps> = ({
                   <tr
                     {...(getRowProps ? getRowProps(row, absoluteIndex) : {})}
                     onClick={() => onRowClick?.(row, absoluteIndex)}
-                    className={`transition-colors hover:bg-indigo-50 dark:hover:bg-gray-700 ${
+                    className={`transition-colors hover:bg-blue-50 dark:hover:bg-gray-700 ${
                       onRowClick ? "cursor-pointer " : ""
                     }${
                       typeof rowClassName === 'function'
@@ -786,7 +819,7 @@ const Table: React.FC<TableProps> = ({
         </tbody>
 
         {footerRows && footerRows.length > 0 ? (
-          <tfoot className="bg-slate-50 text-sm font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+          <tfoot className={`${TABLE_FOOT} text-sm`}>
             {footerRows.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {withoutHidden(row).map((footerCell, cellIndex) => (
@@ -806,7 +839,7 @@ const Table: React.FC<TableProps> = ({
         </table>
       </div>
       {pageSize > 0 && totalRows > pageSize ? (
-        <div className="border-t border-[rgb(var(--c-border))] bg-white px-3 py-3 text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+        <div className={`border-t ${TABLE_LINE} ${SURFACE} px-3 py-3 text-sm text-[rgb(var(--c-text-muted))]`}>
           {/* <span>
             Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, totalRows)} of {totalRows}
           </span> */}

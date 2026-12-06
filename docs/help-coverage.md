@@ -8,9 +8,9 @@
 > এই ফাইলটি ধরেই কাজ আবার শুরু করা যাবে; নতুন কোনো route এলে এটিতে সারি যোগ করতে হবে,
 > নাহলে `npm run help:check` ব্যর্থ হবে।
 
-- মোট route: **317**
-- done: **300**
-- skipped: **17**
+- মোট route: **375**
+- done: **357**
+- skipped: **18**
 - বাকি: **0**
 
 | Screen | Menu path | Route | Topic | Status |
@@ -276,6 +276,7 @@
 | real_estate_floor_unit_list | Real Estate → Unit → Unit List | `/real-estate/unit/list` | `realestate-unit-list` | done |
 | public_register | — | `/register` | — | skipped: public registration |
 | public_register_otp | — | `/register/otp` | — | skipped: public registration |
+| onboarding_business | — | `/onboarding/business` | — | skipped: first-time business form, before the software opens |
 | ageing_report | Reports → Ledger & Due → Ageing | `/reports/ageing` | `ageing` | done |
 | audit_trail | VR Settings → Audit → Audit Trail | `/reports/audit-trail` | `audit-trail` | done |
 | balance_sheet | Reports → Balance Sheet | `/reports/balance-sheet` | `balance-sheet` | done |
@@ -340,6 +341,40 @@
 | print_template_designer | Admin → Company & Branch → Paper Layout | `/settings/challan-layout` | `print-layout` | done |
 | menu_arrangement | Admin → Settings → Arrange Menu | `/settings/menu-arrangement` | `menu-arrangement` | done |
 | order_template_designer | Admin → Company & Branch → Paper Layout (Order paper) | `/settings/order-layout` | `print-layout` | done |
+| quotation_list | Quotation → Quotation List | `/quotation/list` | `quotation-list` | done |
+| quotation_new | Quotation → New Quotation | `/quotation/new` | `quotation-form` | done |
+| quotation_edit | Quotation → Quotation List → Edit | `/quotation/edit/:id` | `quotation-form` | done |
+| quotation_view | Quotation → Quotation List → open a quotation | `/quotation/view/:id` | `quotation-view` | done |
+| quotation_settings | Quotation → Quotation Settings | `/quotation/settings` | `quotation-settings` | done |
+| quotation_report_register | Quotation → Quotation Register | `/quotation/reports/register` | `quotation-register` | done |
+| quotation_report_conversion | Quotation → Conversion Summary | `/quotation/reports/conversion` | `quotation-conversion-summary` | done |
+| quotation_report_expiring | Quotation → Expiring Soon | `/quotation/reports/expiring` | `quotation-expiring` | done |
+| quotation_print_designer | Quotation → Print Designer | `/quotation/print-designer` | `print-layout` | done |
+| lpg_dashboard | LPG Business → Dashboard | `/lpg/dashboard` | `lpg-dashboard` | done |
+| lpg_cylinders | LPG Business → Cylinders | `/lpg/cylinders` | `lpg-cylinders` | done |
+| lpg_exchange_settings | LPG Business → Exchange Settings | `/lpg/exchange-settings` | `lpg-exchange-settings` | done |
+| lpg_opening_stock | LPG Business → Opening Stock | `/lpg/opening-stock` | `lpg-opening-stock` | done |
+| lpg_owed_opening | LPG Business → Owed Opening | `/lpg/owed-opening` | `lpg-owed-opening` | done |
+| lpg_sale | LPG Business → LPG Sale | `/lpg/sale` | `lpg-sale` | done |
+| lpg_sale_edit | LPG Business → Voucher List → Edit (LPG Sale) | `/lpg/sale/:id` | `lpg-sale` | done |
+| lpg_purchase | LPG Business → Refill Purchase | `/lpg/purchase` | `lpg-purchase` | done |
+| lpg_purchase_edit | LPG Business → Voucher List → Edit (Refill Purchase) | `/lpg/purchase/:id` | `lpg-purchase` | done |
+| lpg_empty_received | LPG Business → Empty Received | `/lpg/empty-received` | `lpg-empty-received` | done |
+| lpg_empty_received_edit | LPG Business → Voucher List → Edit (Empty Received) | `/lpg/empty-received/:id` | `lpg-empty-received` | done |
+| lpg_empty_returned | LPG Business → Empty Returned | `/lpg/empty-returned` | `lpg-empty-returned` | done |
+| lpg_empty_returned_edit | LPG Business → Voucher List → Edit (Empty Returned) | `/lpg/empty-returned/:id` | `lpg-empty-returned` | done |
+| lpg_damaged | LPG Business → Damaged | `/lpg/damaged` | `lpg-damaged` | done |
+| lpg_damaged_edit | LPG Business → Voucher List → Edit (Damaged) | `/lpg/damaged/:id` | `lpg-damaged` | done |
+| lpg_swap | LPG Business → Brand Swap | `/lpg/swap` | `lpg-swap` | done |
+| lpg_swap_edit | LPG Business → Voucher List → Edit (Brand Swap) | `/lpg/swap/:id` | `lpg-swap` | done |
+| lpg_vouchers | LPG Business → Voucher List | `/lpg/vouchers` | `lpg-vouchers` | done |
+| lpg_voucher_view | LPG Business → Voucher List → open a voucher | `/lpg/vouchers/:id/view` | `lpg-vouchers` | done |
+| lpg_report_stock | LPG Business → Cylinder Stock | `/lpg/reports/stock` | `lpg-report-stock` | done |
+| lpg_report_other_brand_empties | LPG Business → Other-Brand Empties | `/lpg/reports/other-brand-empties` | `lpg-report-other-brand-empties` | done |
+| lpg_report_customer_owed | LPG Business → Customer Owed | `/lpg/reports/customer-owed` | `lpg-report-customer-owed` | done |
+| lpg_report_company_owed | LPG Business → Company Owed | `/lpg/reports/company-owed` | `lpg-report-company-owed` | done |
+| lpg_report_daily_sales | LPG Business → Daily LPG Sales | `/lpg/reports/daily-sales` | `lpg-report-daily-sales` | done |
+| lpg_report_cylinder_ledger | LPG Business → Cylinder Ledger | `/lpg/reports/cylinder-ledger` | `lpg-report-cylinder-ledger` | done |
 | product_tracking_settings | Settings → Product Tracking | `/settings/product-tracking` | `product-tracking-settings` | done |
 | software_info | Admin → Company & Branch → Software Information | `/settings/software-info` | `software-info` | done |
 | sms_send | Admin → SMS → SMS Logs | `/sms/send` | `sms-log` | done |
@@ -350,6 +385,7 @@
 | somity_monthly_report | Reports → Installment & Somity → Monthly Report | `/somity-report/monthly-report` | `somity-monthly-report` | done |
 | somity_stock_details | Reports → Stock → Stock Details | `/somity-report/stock-details` | `closing-stock` | done |
 | subscription_admin | Subscription → Subscription Admin | `/subscription/admin` | `subscription-admin` | done |
+| subscription_onboarding_incomplete | User menu → Onboarding Incomplete | `/subscription/admin/onboarding-incomplete` | `subscription-onboarding-incomplete` | done |
 | subscription_plan_list | Subscription → Subscription Admin → Plan List | `/subscription/admin/plans` | `subscription-plans` | done |
 | subscription_plan_edit | Subscription → Plans → Edit | `/subscription/admin/plans/edit/:id` | `subscription-plan-form` | done |
 | subscription_plan_entry | Subscription → Plans → New Plan | `/subscription/admin/plans/entry` | `subscription-plan-form` | done |
@@ -363,6 +399,7 @@
 | add_permission | Admin → Roles & Permissions → Add Permission | `/user-management/create-permission` | `add-permission` | done |
 | add_role | Admin → Roles & Permissions → Add Roles | `/user-management/create-role` | `add-role` | done |
 | roles | Admin → Roles & Permissions → Roles | `/user-management/roles` | `roles` | done |
+| role_dashboard_cards | Admin → Roles & Permissions → Roles → Dashboard Cards | `/user-management/roles/:id/dashboard-cards` | `role-dashboard-cards` | done |
 | user_add | Users → Add User | `/user/add-user` | `user-form` | done |
 | company_user_list | Admin → Users → Company User | `/user/company-users` | `company-users` | done |
 | user_login_log | Admin → Users → Login History | `/user/login-log` | `login-log` | done |
@@ -372,6 +409,7 @@
 | installment_delete | VR Settings → Corrections → Installment Delete | `/vr-settings/installment-delete` | `installment-delete` | done |
 | recyclebin | VR Settings → Corrections → Recycle Bin | `/vr-settings/recyclebin` | `recycle-bin` | done |
 | report_mismatch | VR Settings → Audit → Report Mismatch | `/vr-settings/report-mismatch` | `report-mismatch` | done |
+| demo_data | VR Settings → Demo Data | `/vr-settings/demo-data` | `demo-data` | done |
 | voucher_activity | VR Settings → Audit → Log Changes | `/vr-settings/voucher-activity` | `voucher-activity` | done |
 | voucher_delete | VR Settings → Corrections → Voucher Delete | `/vr-settings/voucher-delete` | `voucher-delete` | done |
 | voucher_history | VR Settings → Audit → History | `/vr-settings/voucher-history` | `voucher-history` | done |

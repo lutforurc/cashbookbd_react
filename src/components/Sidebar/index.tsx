@@ -47,6 +47,11 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'dashboard': [
     { id: 'dashboard', title: "Dashboard" },
     { id: 'delivery_dashboard', title: "Delivery System" },
+    // Owner's rule (6 Dec 2026): every module's dashboard sits here, under the
+    // main Dashboard -- never inside its own module menu.
+    { id: 'lpg_dashboard', title: "LPG Dashboard" },
+    { id: 'import_dashboard', title: "Import Dashboard" },
+    { id: 'reseller', title: "Reseller Dashboard" },
   ],
   'transaction': [
     { id: 'cash_receive', title: "Cash Received" },
@@ -97,7 +102,6 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'production_expiry', title: "Near Expiry" },
   ],
   'import': [
-    { id: 'import_dashboard', title: "Dashboard" },
     { id: 'import_file_list', title: "Import Files" },
     { id: 'import_hs_code', title: "HS Codes" },
     { id: 'import_settings', title: "Import Settings" },
@@ -146,6 +150,20 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'company_scheme_receivable', title: "Receivable" },
     { id: 'company_scheme_receipts', title: "Receipts" },
   ],
+  'quotation': [
+    { id: 'quotation_list', title: "Quotation List" },
+    { id: 'quotation_new', title: "New Quotation" },
+    { id: 'quotation_report_register', title: "Quotation Register" },
+    { id: 'quotation_report_conversion', title: "Conversion Summary" },
+    { id: 'quotation_report_expiring', title: "Expiring Soon" },
+    { id: 'quotation_settings', title: "Quotation Settings" },
+    { id: 'quotation_print_designer', title: "Print Design" },
+  ],
+  'lpg': [
+    { id: 'lpg_sale', title: "Transactions" },
+    { id: 'lpg_report_stock', title: "Reports" },
+    { id: 'lpg_cylinders', title: "Setup" },
+  ],
   'requisition': [
     { id: 'requisition', title: "Requisitions" },
     { id: 'requisition_create', title: "Create" },
@@ -190,6 +208,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'vr_settings': [
     { id: 'admin_change_date', title: "Corrections" },
     { id: 'voucher_history', title: "Audit" },
+    { id: 'demo_data', title: "Demo Data" },
   ],
   'hrm': [
     { id: 'hrms/employees', title: "Employees" },
@@ -213,14 +232,15 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
 
 export const SIDEBAR_MENUS = [
   { id: 'dashboard', title: 'Dashboard' },
-  { id: 'reseller', title: 'Reseller Dashboard' },
   { id: 'transaction', title: 'Transaction' },
   { id: 'invoice', title: 'Invoice' },
   { id: 'branch-transfer', title: 'Branch Transfer' },
   { id: 'reports', title: 'Reports' },
-  { id: 'financial_statement', title: 'Financial Statement' },
+  { id: 'financial_statement', title: 'Financial Report' },
   { id: 'product_tracking', title: 'Product Tracking' },
   { id: 'company_scheme', title: 'Company Scheme' },
+  { id: 'quotation', title: 'Quotation' },
+  { id: 'lpg', title: 'LPG Business' },
   { id: 'requisition', title: 'Requisition' },
   { id: 'production', title: 'Production' },
   { id: 'import', title: 'Import' },
@@ -249,6 +269,7 @@ import {
   FiChevronUp,
   FiEye,
   FiEyeOff,
+  FiFileText,
   FiMenu,
   FiGrid,
   FiHelpCircle,
@@ -259,11 +280,11 @@ import {
   FiUser,
   FiUsers,
 } from 'react-icons/fi';
-import { FaBluetooth, FaRegStar, FaGear, FaBuilding } from 'react-icons/fa6';
+import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/fa6';
 import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS } from '../services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, LPG_REPORT_TABS } from '../services/tabGroups';
 import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { useSelector } from 'react-redux';
 import { useMenuLabel } from '../../i18n/menuLabel';
@@ -276,7 +297,9 @@ import { resolveAssetUrl } from '../services/resolveAssetUrl';
 import { hasMenuPermission } from './hasMenuPermission';
 import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
+import LanguageSwitcher from '../Header/LanguageSwitcher';
 import { Button } from '../../pages/UiElements/CustomButtons';
+import { useVarIsDark } from '../../theme/design';
 
 /**
  * The glyph each menu carries, declared once.
@@ -294,6 +317,8 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   financial_statement: <FiPieChart className="text-fuchsia-500" />,
   product_tracking: <ProductTrackingMenuIcon className="text-orange-500" />,
   company_scheme: <CompanySchemeMenuIcon className="text-yellow-500" />,
+  quotation: <FiFileText className="text-teal-600" />,
+  lpg: <FaFire className="text-orange-500" />,
   requisition: <RequisitionMenuIcon className="text-teal-500" />,
   'real-estate': <FaBuilding className="text-rose-500" />,
   hotel: <HotelMenuIcon className="text-pink-500" />,
@@ -412,6 +437,9 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
     settings?.data?.env,
   );
   const [logoFailed, setLogoFailed] = useState(false);
+  // The menu is deep navy in the new design and white in the classic one; its
+  // labels follow the colour actually in force (see theme/design.ts).
+  const zone = useVarIsDark('--c-sidebar') ? ' dark-zone' : '';
   const showCompanyName = !companyLogo || logoFailed;
   // Stand-in mark for tenants with no logo: initials of the first two words,
   // so the name never sits against the sidebar edge on its own.
@@ -614,8 +642,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
       ref={sidebar}
       className={
         isTopbar
-          ? 'topbar-menu sticky top-0 isolate z-9998 w-full border-b border-stroke bg-[rgb(var(--c-sidebar))] dark:border-strokedark'
-          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-screen flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`
+          ? 'topbar-menu sticky top-0 isolate z-9998 w-full border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))]' + zone
+          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-screen flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}${zone}`
       }
     >
       {!isTopbar ? (
@@ -655,7 +683,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   />
                 </>
               )}
-              <span className="block truncate text-lg font-bold leading-tight text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <span className="block truncate text-lg font-bold leading-tight text-[rgb(var(--c-text))]">
                 {companyName}
               </span>
             </span>
@@ -666,7 +694,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               setSidebarCollapsed((current) => !current);
               setOpenMenu(null);
             }}
-            className={`hidden w-9 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-slate-600 shadow-sm transition hover:bg-gray-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-meta-4 lg:flex ${sidebarCollapsed ?'lg: lg:w-8 lg:flex-none':''}`}
+            className={`hidden w-9 items-center justify-center rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-slate-600 shadow-sm transition hover:bg-gray-100 hover:text-slate-900 dark:border-white/20 dark:bg-white/10 dark:text-white dark:shadow-none dark:hover:border-white/40 dark:hover:bg-white/20 dark:hover:text-white lg:flex ${sidebarCollapsed ?'lg: lg:w-8 lg:flex-none':''}`}
             title={sidebarCollapsed ? 'Show menu labels' : 'Show icons only'}
             aria-label={sidebarCollapsed ? 'Show menu labels' : 'Show icons only'}
           >
@@ -745,14 +773,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             {entry.title}
                           </span>
                         ) : null}
-                        <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                        <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                       </li>
                     ) : null,
                   )
                 : null}
 
-              {/* Dashboard */}
-              {!isTopbar ? (
+              {/* Dashboard: the main one, then each module's own dashboard. */}
+              {(
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('dashboard', pathname)}
                   menuId="dashboard"
@@ -792,11 +820,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                         <li style={subSlot('dashboard', 'dashboard')}>
@@ -807,7 +835,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             {ml("Dashboard")}
                           </NavLink>
                         </li>
-                        {deductStockOnDelivery && hasPermission(permissions, 'delivery.dashboard.view') && (
+                        {deductStockOnDelivery && hasPermission(permissions, 'delivery.dashboard.view') && isModuleOn(settings?.data?.branch, 'invoice') && (
                           <li style={subSlot('dashboard', 'delivery_dashboard')}>
                             <NavLink
                               to={routes.delivery_dashboard}
@@ -817,24 +845,32 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </NavLink>
                           </li>
                         )}
+                        {hasPermission(permissions, 'lpg.view') && isModuleOn(settings?.data?.branch, 'lpg') && (
+                          <li style={subSlot('dashboard', 'lpg_dashboard')}>
+                            <NavLink to={routes.lpg_dashboard} className={subMenuLinkClass}>
+                              {ml("LPG Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
+                        {hasMenuPermission(permissions, 'import') && String(settings?.data?.branch?.import_module) === '1' && hasPermission(permissions, 'import.file.view') && (
+                          <li style={subSlot('dashboard', 'import_dashboard')}>
+                            <NavLink to={routes.import_dashboard} className={subMenuLinkClass}>
+                              {ml("Import Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
+                        {hasMenuPermission(permissions, 'reseller') && isModuleOn(settings?.data?.branch, 'reseller') && (
+                          <li style={subSlot('dashboard', 'reseller')}>
+                            <NavLink to={routes.reseller_dashboard} className={subMenuLinkClass}>
+                              {ml("Reseller Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
                       </ul>
                     </div>
                     </React.Fragment>
                   )}
                 </SidebarLinkGroup>
-              ) : null}
-              {hasMenuPermission(permissions, 'reseller') && (
-                <li style={menuSlot('reseller')}>
-                  <NavLink
-                    to={routes.reseller_dashboard}
-                    className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${pathname === routes.reseller_dashboard &&
-                      'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
-                      }`}
-                  >
-                    <ResellerMenuIcon className="text-amber-500" />
-                    {ml("Reseller Dashboard")}
-                  </NavLink>
-                </li>
               )}
               {/* Transaction */}
               {hasMenuPermission(permissions, 'transaction') && (
@@ -879,11 +915,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'cash.received.create') && showSeparateReceived && (
@@ -983,7 +1019,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'hrm.loan.create') && (
+                          {hasPermission(permissions, 'hrm.loan.create') && isModuleOn(settings?.data?.branch, 'hrm') && (
                             <li style={subSlot('transaction', 'employee_loan')}>
                               <NavLink
                                 to={routes.employee_loan}
@@ -1068,7 +1104,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               )}
 
               {/* Invoice */}
-              {showInvoiceMenu && (
+              {showInvoiceMenu && isModuleOn(settings?.data?.branch, 'invoice') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('invoice', pathname)}
                   menuId="invoice"
@@ -1110,11 +1146,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'purchase.create') && (
@@ -1192,7 +1228,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           )}
 
 
-                          {hasPermission(permissions, 'labour.invoice.create') && (
+                          {hasPermission(permissions, 'labour.invoice.create') && isModuleOn(settings?.data?.branch, 'labour_items') && (
                             <li style={subSlot('invoice', 'invoice/labour-invoice')}>
                               <NavLink
                                 to="/invoice/labour-invoice"
@@ -1305,47 +1341,47 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
-                          {tabsFor(BT_TRANSFER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(BT_TRANSFER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('branch-transfer', 'branch_transfer')}>
                               <NavLink
-                                to={tabsFor(sortTabs(BT_TRANSFER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(BT_TRANSFER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(BT_TRANSFER_TABS, pathname) })}
                               >
                                 {ml("Transfer")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(BT_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(BT_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('branch-transfer', 'report_branch_transfer')}>
                               <NavLink
-                                to={tabsFor(sortTabs(BT_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(BT_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(BT_REPORT_TABS, pathname) })}
                               >
                                 {ml("Transfer Reports")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(BT_PRODUCT_OUT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(BT_PRODUCT_OUT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('branch-transfer', 'material_issue')}>
                               <NavLink
-                                to={tabsFor(sortTabs(BT_PRODUCT_OUT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(BT_PRODUCT_OUT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(BT_PRODUCT_OUT_TABS, pathname) })}
                               >
                                 {ml("Product Out")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(BT_PRODUCT_IN_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(BT_PRODUCT_IN_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('branch-transfer', 'product_in')}>
                               <NavLink
-                                to={tabsFor(sortTabs(BT_PRODUCT_IN_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(BT_PRODUCT_IN_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(BT_PRODUCT_IN_TABS, pathname) })}
                               >
                                 {ml("Product In")}
@@ -1402,57 +1438,57 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
-                          {tabsFor(REPORT_CASH_BANK_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(REPORT_CASH_BANK_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('reports', 'reports/cashbook')}>
                               <NavLink
-                                to={tabsFor(sortTabs(REPORT_CASH_BANK_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(REPORT_CASH_BANK_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(REPORT_CASH_BANK_TABS, pathname) })}
                               >
                                 {ml("Cash & Bank")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(REPORT_INSTALLMENT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(REPORT_INSTALLMENT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('reports', 'reports/due-installments')}>
                               <NavLink
-                                to={tabsFor(sortTabs(REPORT_INSTALLMENT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(REPORT_INSTALLMENT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(REPORT_INSTALLMENT_TABS, pathname) })}
                               >
                                 {ml("Installment & Somity")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(REPORT_LEDGER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(REPORT_LEDGER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('reports', 'reports/ledger')}>
                               <NavLink
-                                to={tabsFor(sortTabs(REPORT_LEDGER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(REPORT_LEDGER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(REPORT_LEDGER_TABS, pathname) })}
                               >
                                 {ml("Ledger & Due")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(REPORT_STOCK_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(REPORT_STOCK_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('reports', 'reports/product/stock')}>
                               <NavLink
-                                to={tabsFor(sortTabs(REPORT_STOCK_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(REPORT_STOCK_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(REPORT_STOCK_TABS, pathname) })}
                               >
                                 {ml("Stock")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(REPORT_SALES_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(REPORT_SALES_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('reports', 'reports/purchase-ledger')}>
                               <NavLink
-                                to={tabsFor(sortTabs(REPORT_SALES_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(REPORT_SALES_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(REPORT_SALES_TABS, pathname) })}
                               >
                                 {ml("Purchase & Sales")}
@@ -1494,7 +1530,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                         }}
                       >
                         <FiPieChart className="text-fuchsia-500" />
-                        {ml("Financial Statement")}
+                        {ml("Financial Report")}
                         <FiChevronRight
                           className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
                             }`}
@@ -1513,47 +1549,47 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
-                          {tabsFor(FIN_PROFIT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(FIN_PROFIT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('financial_statement', 'product_profit_loss')}>
                               <NavLink
-                                to={tabsFor(sortTabs(FIN_PROFIT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(FIN_PROFIT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(FIN_PROFIT_TABS, pathname) })}
                               >
                                 {ml("Profit Analysis")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(FIN_PERIODIC_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(FIN_PERIODIC_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('financial_statement', 'profit_loss_date_wise')}>
                               <NavLink
-                                to={tabsFor(sortTabs(FIN_PERIODIC_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(FIN_PERIODIC_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(FIN_PERIODIC_TABS, pathname) })}
                               >
                                 {ml("Periodic Statements")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(FIN_TRIAL_BALANCE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(FIN_TRIAL_BALANCE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('financial_statement', 'trial_balance_level4')}>
                               <NavLink
-                                to={tabsFor(sortTabs(FIN_TRIAL_BALANCE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(FIN_TRIAL_BALANCE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(FIN_TRIAL_BALANCE_TABS, pathname) })}
                               >
                                 {ml("Trial Balance")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(FIN_FINAL_ACCOUNTS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(FIN_FINAL_ACCOUNTS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('financial_statement', 'profit_loss')}>
                               <NavLink
-                                to={tabsFor(sortTabs(FIN_FINAL_ACCOUNTS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(FIN_FINAL_ACCOUNTS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(FIN_FINAL_ACCOUNTS_TABS, pathname) })}
                               >
                                 {ml("Final Accounts")}
@@ -1581,7 +1617,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 rather than an accounts one: looking an old bill up at the
                 counter should not require the rights to write vouchers.
               */}
-              {hasMenuPermission(permissions, 'legacy') && (
+              {hasMenuPermission(permissions, 'legacy') && isModuleOn(settings?.data?.branch, 'legacy') && (
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('legacy', pathname)}
                   menuId="legacy"
@@ -1623,11 +1659,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -1717,11 +1753,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'product.tracking.settings.view') && (
@@ -1806,11 +1842,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'company.scheme.view') && (
@@ -1830,6 +1866,204 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                                 className={subMenuLinkClass}
                               >
                                 {ml("Receipts")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* Quotation: its own main menu (owner, 5 Dec 2026), not under
+                  Sales. Two doors: a quotation.* key AND the branch's Quotation
+                  module switch. */}
+              {hasMenuPermission(permissions, 'quotation') &&
+                isModuleOn(settings?.data?.branch, 'quotation') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('quotation', pathname)}
+                  menuId="quotation"
+                  style={menuSlot('quotation')}
+                  open={openMenu === 'quotation'}
+                  handleClick={() => handleMenuClick('quotation')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('quotation', pathname) &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiFileText className="text-teal-600" />
+                        {ml("Quotation")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('quotation').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {hasPermission(permissions, 'quotation.view') && (
+                            <li style={subSlot('quotation', 'quotation_list')}>
+                              <NavLink to={routes.quotation_list} className={subMenuLinkClass}>
+                                {ml("Quotation List")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.create') && (
+                            <li style={subSlot('quotation', 'quotation_new')}>
+                              <NavLink to={routes.quotation_new} className={subMenuLinkClass}>
+                                {ml("New Quotation")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_register')}>
+                              <NavLink to={routes.quotation_report_register} className={subMenuLinkClass}>
+                                {ml("Quotation Register")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_conversion')}>
+                              <NavLink to={routes.quotation_report_conversion} className={subMenuLinkClass}>
+                                {ml("Conversion Summary")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.report') && (
+                            <li style={subSlot('quotation', 'quotation_report_expiring')}>
+                              <NavLink to={routes.quotation_report_expiring} className={subMenuLinkClass}>
+                                {ml("Expiring Soon")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_settings')}>
+                              <NavLink to={routes.quotation_settings} className={subMenuLinkClass}>
+                                {ml("Quotation Settings")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {hasPermission(permissions, 'quotation.edit') && (
+                            <li style={subSlot('quotation', 'quotation_print_designer')}>
+                              <NavLink to={routes.quotation_print_designer} className={subMenuLinkClass}>
+                                {ml("Print Design")}
+                              </NavLink>
+                            </li>
+                          )}
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
+              )}
+
+              {/* LPG Business: its own main menu (owner, 6 Dec 2026). Two doors:
+                  an lpg.* key AND the branch's LPG Business module switch. */}
+              {hasMenuPermission(permissions, 'lpg') &&
+                isModuleOn(settings?.data?.branch, 'lpg') && (
+                <SidebarLinkGroup
+                  activeCondition={isMenuActive('lpg', pathname) && pathname !== routes.lpg_dashboard}
+                  menuId="lpg"
+                  style={menuSlot('lpg')}
+                  open={openMenu === 'lpg'}
+                  handleClick={() => handleMenuClick('lpg')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('lpg', pathname) && pathname !== routes.lpg_dashboard &&
+                          'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FaFire className="text-orange-500" />
+                        {ml("LPG Business")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('lpg').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          {tabsFor(LPG_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
+                            <li style={subSlot('lpg', 'lpg_cylinders')}>
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_SETUP_TABS, pathname) })}
+                              >
+                                {ml("Setup")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {tabsFor(LPG_TRX_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
+                            <li style={subSlot('lpg', 'lpg_sale')}>
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_TRX_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_TRX_TABS, pathname) })}
+                              >
+                                {ml("Transactions")}
+                              </NavLink>
+                            </li>
+                          )}
+                          {tabsFor(LPG_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
+                            <li style={subSlot('lpg', 'lpg_report_stock')}>
+                              <NavLink
+                                to={tabsFor(sortTabs(LPG_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(LPG_REPORT_TABS, pathname) })}
+                              >
+                                {ml("Reports")}
                               </NavLink>
                             </li>
                           )}
@@ -1984,7 +2218,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               {hasMenuPermission(permissions, 'import') &&
                 String(settings?.data?.branch?.import_module) === '1' && (
                 <SidebarLinkGroup
-                  activeCondition={isMenuActive('import', pathname)}
+                  activeCondition={isMenuActive('import', pathname) && pathname !== routes.import_dashboard}
                   menuId="import"
                   style={menuSlot('import')}
                   open={openMenu === 'import'}
@@ -1994,7 +2228,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                     <React.Fragment>
                       <NavLink
                         to="#"
-                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('import', pathname) &&
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('import', pathname) && pathname !== routes.import_dashboard &&
                           'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                           }`}
 
@@ -2017,16 +2251,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           }`}
                       >
                         <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
-                          {hasPermission(permissions, 'import.file.view') && (
-                            <li style={subSlot('import', 'import_dashboard')}>
-                              <NavLink
-                                to={routes.import_dashboard}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Dashboard")}
-                              </NavLink>
-                            </li>
-                          )}
                           {hasPermission(permissions, 'import.file.view') && (
                             <li style={subSlot('import', 'import_file_list')}>
                               <NavLink
@@ -2060,10 +2284,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           {/* Reports: a heading (it takes the first report's slot and sits just above it), then one link per report. */}
                           {hasPermission(permissions, 'import.report') && (
                             <li style={{ ...subSlot('import', 'import_report_register'), gridColumn: '1 / -1' }} className="mt-2 flex items-center gap-2">
-                              <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                              <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                 {ml("Reports")}
                               </span>
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           )}
                           {hasPermission(permissions, 'import.report') && (
@@ -2187,11 +2411,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'requisition.view') && (
@@ -2277,48 +2501,48 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
-                            {tabsFor(RE_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                            {tabsFor(RE_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                               <li style={subSlot('real-estate', 'real-estate/area-list')}>
                                 <NavLink
-                                  to={tabsFor(sortTabs(RE_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                  to={tabsFor(sortTabs(RE_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                   className={() => subMenuLinkClass({ isActive: inTabGroup(RE_SETUP_TABS, pathname) })}
                                 >
                                   {ml("Setup")}
                                 </NavLink>
                               </li>
                             )}
-                            {tabsFor(RE_SALES_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                            {tabsFor(RE_SALES_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                               <li style={subSlot('real-estate', 'real-estate/unit-sales')}>
                                 <NavLink
-                                  to={tabsFor(sortTabs(RE_SALES_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                  to={tabsFor(sortTabs(RE_SALES_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                   className={() => subMenuLinkClass({ isActive: inTabGroup(RE_SALES_TABS, pathname) })}
                                 >
                                   {ml("Sales")}
                                 </NavLink>
                               </li>
                             )}
-                            {tabsFor(RE_PROJECT_ENTRY_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                            {tabsFor(RE_PROJECT_ENTRY_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                               <li style={subSlot('real-estate', 'real_estate_project_expense')}>
                                 <NavLink
-                                  to={tabsFor(sortTabs(RE_PROJECT_ENTRY_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                  to={tabsFor(sortTabs(RE_PROJECT_ENTRY_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                   className={() => subMenuLinkClass({ isActive: inTabGroup(RE_PROJECT_ENTRY_TABS, pathname) })}
                                 >
                                   {ml("Project Entry")}
                                 </NavLink>
                               </li>
                             )}
-                            {tabsFor(RE_PROJECT_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                            {tabsFor(RE_PROJECT_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                               <li style={subSlot('real-estate', 'real_estate_project_summary_report')}>
                                 <NavLink
-                                  to={tabsFor(sortTabs(RE_PROJECT_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                  to={tabsFor(sortTabs(RE_PROJECT_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                   className={() => subMenuLinkClass({ isActive: inTabGroup(RE_PROJECT_REPORT_TABS, pathname) })}
                                 >
                                   {ml("Project Reports")}
@@ -2390,11 +2614,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2469,11 +2693,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2612,38 +2836,38 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
-                          {tabsFor(CLASSIFICATION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(CLASSIFICATION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('products', 'category/category-list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(CLASSIFICATION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(CLASSIFICATION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(CLASSIFICATION_TABS, pathname) })}
                               >
                                 {ml("Classification")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(PRODUCT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(PRODUCT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('products', 'product/product-list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(PRODUCT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(PRODUCT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(PRODUCT_TABS, pathname) })}
                               >
                                 {ml("Products")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(STOCK_ALERT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(STOCK_ALERT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('products', 'product_low_stock')}>
                               <NavLink
-                                to={tabsFor(sortTabs(STOCK_ALERT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(STOCK_ALERT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(STOCK_ALERT_TABS, pathname) })}
                               >
                                 {ml("Stock Alerts")}
@@ -2701,11 +2925,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
@@ -2780,18 +3004,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
-                          {tabsFor(COMPANY_BRANCH_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(COMPANY_BRANCH_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'company_list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(COMPANY_BRANCH_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(COMPANY_BRANCH_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(COMPANY_BRANCH_TABS, pathname) })}
                               >
                                 {ml("Company & Branch")}
@@ -2799,10 +3023,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </li>
                           )}
 
-                          {tabsFor(ADMIN_SETTINGS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ADMIN_SETTINGS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'menu_arrangement')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ADMIN_SETTINGS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ADMIN_SETTINGS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ADMIN_SETTINGS_TABS, pathname) })}
                               >
                                 {ml("Settings")}
@@ -2810,50 +3034,50 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </li>
                           )}
 
-                          {tabsFor(USER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(USER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'user_list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(USER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(USER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(USER_TABS, pathname) })}
                               >
                                 {ml("Users")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(PLATFORM_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(PLATFORM_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'reseller_admin')}>
                               <NavLink
-                                to={tabsFor(sortTabs(PLATFORM_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(PLATFORM_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(PLATFORM_TABS, pathname) })}
                               >
                                 {ml("Platform")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(ROLE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ROLE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'roles')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ROLE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ROLE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ROLE_TABS, pathname) })}
                               >
                                 {ml("Roles & Permissions")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(DAILY_CONTROL_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(DAILY_CONTROL_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'admin/dayclose')}>
                               <NavLink
-                                to={tabsFor(sortTabs(DAILY_CONTROL_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(DAILY_CONTROL_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(DAILY_CONTROL_TABS, pathname) })}
                               >
                                 {ml("Daily Control")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(ORDER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ORDER_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'order/order-list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ORDER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ORDER_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ORDER_TABS, pathname) })}
                               >
                                 {ml("Orders")}
@@ -2866,10 +3090,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
 
 
                           {/* voucher.photo.upload */}
-                          {tabsFor(UPLOAD_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(UPLOAD_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'admin/image-upload')}>
                               <NavLink
-                                to={tabsFor(sortTabs(UPLOAD_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(UPLOAD_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(UPLOAD_TABS, pathname) })}
                               >
                                 {ml("Uploads")}
@@ -2878,10 +3102,10 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           )}
                           {/* bulk.photo.upload */}
 
-                          {tabsFor(SMS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(SMS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('admin', 'sms_send')}>
                               <NavLink
-                                to={tabsFor(sortTabs(SMS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(SMS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(SMS_TABS, pathname) })}
                               >
                                 {ml("SMS")}
@@ -2942,18 +3166,18 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
 
-                          {tabsFor(VR_CORRECTION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(VR_CORRECTION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('vr_settings', 'admin_change_date')}>
                               <NavLink
-                                to={tabsFor(sortTabs(VR_CORRECTION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(VR_CORRECTION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(VR_CORRECTION_TABS, pathname) })}
                               >
                                 {ml("Corrections")}
@@ -2962,13 +3186,22 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           )}
 
 
-                          {tabsFor(VR_AUDIT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(VR_AUDIT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('vr_settings', 'voucher_history')}>
                               <NavLink
-                                to={tabsFor(sortTabs(VR_AUDIT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(VR_AUDIT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(VR_AUDIT_TABS, pathname) })}
                               >
                                 {ml("Audit")}
+                              </NavLink>
+                            </li>
+                          )}
+
+                          {/* User 1 only; the screen and the API check the staging/local host. */}
+                          {Number(settings?.data?.user?.id) === 1 && (
+                            <li style={subSlot('vr_settings', 'demo_data')}>
+                              <NavLink to={routes.demo_data} className={subMenuLinkClass}>
+                                {ml("Demo Data")}
                               </NavLink>
                             </li>
                           )}
@@ -3020,11 +3253,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'employee.view') && (
@@ -3037,80 +3270,80 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(DESIGNATION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(DESIGNATION_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms_designation_list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(DESIGNATION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(DESIGNATION_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(DESIGNATION_TABS, pathname) })}
                               >
                                 {ml("Structure")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(ATTENDANCE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ATTENDANCE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms_attendance_entries')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ATTENDANCE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ATTENDANCE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ATTENDANCE_TABS, pathname) })}
                               >
                                 {ml("Attendance")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(ATTENDANCE_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ATTENDANCE_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms_attendance_report')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ATTENDANCE_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ATTENDANCE_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ATTENDANCE_REPORT_TABS, pathname) })}
                               >
                                 {ml("Attendance Reports")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(ATTENDANCE_SETTINGS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(ATTENDANCE_SETTINGS_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms_attendance_setup')}>
                               <NavLink
-                                to={tabsFor(sortTabs(ATTENDANCE_SETTINGS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(ATTENDANCE_SETTINGS_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(ATTENDANCE_SETTINGS_TABS, pathname) })}
                               >
                                 {ml("Attendance Settings")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(SALARY_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(SALARY_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms_salary_component_list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(SALARY_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(SALARY_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(SALARY_SETUP_TABS, pathname) })}
                               >
                                 {ml("Salary Setup")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(SALARY_GENERATE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(SALARY_GENERATE_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms/salary/salary-generate')}>
                               <NavLink
-                                to={tabsFor(sortTabs(SALARY_GENERATE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(SALARY_GENERATE_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(SALARY_GENERATE_TABS, pathname) })}
                               >
                                 {ml("Salary & Bonus Generate")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(LOAN_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(LOAN_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'employee_loan_balance')}>
                               <NavLink
-                                to={tabsFor(sortTabs(LOAN_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(LOAN_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(LOAN_TABS, pathname) })}
                               >
                                 {ml("Loan")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(SALARY_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(SALARY_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('hrm', 'hrms/salary-sheet')}>
                               <NavLink
-                                to={tabsFor(sortTabs(SALARY_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(SALARY_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(SALARY_REPORT_TABS, pathname) })}
                               >
                                 {ml("Salary Reports")}
@@ -3168,27 +3401,27 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
-                          {tabsFor(PARTY_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(PARTY_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('customer-supplier', 'customer-supplier/list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(PARTY_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(PARTY_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(PARTY_TABS, pathname) })}
                               >
                                 {ml("Customers")}
                               </NavLink>
                             </li>
                           )}
-                          {tabsFor(COA_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id).length > 0 && (
+                          {tabsFor(COA_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('customer-supplier', 'coal1/coal1-list')}>
                               <NavLink
-                                to={tabsFor(sortTabs(COA_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id)[0].path}
+                                to={tabsFor(sortTabs(COA_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(COA_TABS, pathname) })}
                               >
                                 {ml("Chart of Accounts")}
@@ -3247,11 +3480,11 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                               className="mt-2 flex items-center gap-2 first:mt-0"
                             >
                               {entry.title ? (
-                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2">
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
                                   {entry.title}
                                 </span>
                               ) : null}
-                              <span className="h-px min-w-0 flex-1 bg-stroke dark:bg-strokedark" />
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
                             </li>
                           ))}
                           {hasPermission(permissions, 'analytics.comparison') && (
@@ -3304,7 +3537,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               )}
             </ul>
             {isTopbar ? (
-              <div className="mb-1 flex shrink-0 items-center">
+              <div className="mb-1 flex shrink-0 items-center gap-3">
+                <LanguageSwitcher />
                 <DropdownUser />
               </div>
             ) : null}

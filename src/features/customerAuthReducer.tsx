@@ -108,7 +108,9 @@ export const customerCheck = (): any => (dispatch: Dispatch<AnyAction>) => {
         type: 'AUTH/CUSTOMER/login/error',
         payload: { message: 'Please login to continue.' },
       });
-      removeData();
+      // Only a 401 means the token is bad; a 429/5xx/network error keeps it,
+      // so a reload restores the session instead of signing the customer out.
+      if (error?.response?.status === 401) removeData();
     });
 };
 

@@ -172,7 +172,7 @@ const ComputerAccessories = () => {
           </h1>
           <p className="text-xs text-slate-400">{rangeCaption(range.from, range.to, refreshedAt)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={Boolean(summary?.isLoading)} />
           <DashboardCustomizeButton
             density={density}
@@ -282,7 +282,7 @@ const ComputerAccessories = () => {
 
             if (widget.id === 'top-sales') {
               return (
-              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700">
+              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] dark:text-[rgb(var(--c-text))]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">
@@ -367,7 +367,7 @@ const ComputerAccessories = () => {
 
             if (widget.id === 'top-purchase') {
               return (
-              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-white text-[rgb(var(--c-text))] shadow-sm ring-1 ring-slate-200 dark:bg-gray-800 dark:text-[rgb(var(--c-text))] dark:ring-gray-700">
+              <div key={widget.id} className="relative flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-sm ring-1 ring-[rgb(var(--c-border))] dark:text-[rgb(var(--c-text))]">
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">

@@ -95,7 +95,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
       */}
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-stroke text-left text-xs uppercase text-gray-500 dark:border-strokedark dark:text-gray-400">
+          <tr className="border-b border-[rgb(var(--c-border))] text-left text-xs uppercase text-gray-500 dark:text-gray-400">
             <th className="py-1.5 pr-2">Seat</th>
             <th className="py-1.5 pr-2">Rent per night</th>
             <th className="py-1.5" />
@@ -109,7 +109,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
             return (
               <tr
                 key={seat.id}
-                className={`border-b border-stroke dark:border-strokedark ${off ? 'opacity-60' : ''}`}
+                className={`border-b border-[rgb(var(--c-border))] ${off ? 'opacity-60' : ''}`}
               >
                 <td className="whitespace-nowrap py-1.5 pr-2 font-medium text-black dark:text-white">
                   {seat.name ? `${seat.code} · ${seat.name}` : `Seat ${seat.code}`}

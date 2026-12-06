@@ -1,9 +1,14 @@
+import LogoLoader from '../../common/Loader/LogoLoader';
 import React from 'react';
-import { FiArrowRightCircle, FiCheck, FiPrinter } from 'react-icons/fi';
+import {
+  FiArrowLeft, FiArrowRight, FiCalendar, FiCheck, FiCheckCircle, FiCheckSquare, FiClock,
+  FiDownload, FiEdit2, FiEye, FiPlay, FiPlus, FiPrinter, FiRefreshCw, FiRotateCcw, FiSave,
+  FiSearch, FiSend, FiTool, FiTrash2, FiUpload, FiX,
+} from 'react-icons/fi';
 import { BUTTON_BASE, BUTTON_HEIGHT, BUTTON_VARIANT, ButtonVariant } from '../../theme/buttonStyles';
 
 /** The row width below which a responsive label gives way to its icon. */
-export type ResponsiveLabelAt = 'lg' | 'xl' | '2xl';
+export type ResponsiveLabelAt = 'sm' | 'lg' | 'xl' | '2xl';
 
 // Define the props for the Button component
 interface ButtonProps {
@@ -20,7 +25,7 @@ interface ButtonProps {
   /**
    * Drops to the icon alone when the row is narrower than a container width:
    * `true` is 42rem (`@2xl`, a row of five), `'xl'` 36rem (a row of four),
-   * `'lg'` 32rem (a row of three). The row must carry `@container`. For button
+   * `'lg'` 32rem (a row of three), `'sm'` 24rem (three small buttons). The row must carry `@container`. For button
    * rows that sit in a half-width column, where the labels stop fitting long
    * before the screen is small -- and stop needing to go at a width that
    * depends on how many buttons share the row.
@@ -187,6 +192,42 @@ export const TabButton: React.FC<TabButtonProps> = ({
   </button>
 );
 
+/**
+ * The icon a button gets when its caller names none, read off its label: the
+ * first word of the label that is listed here decides, English or Bangla, any
+ * case. A label nothing here knows gets a plain tick.
+ */
+const LABEL_ICONS: [React.ComponentType<{ className?: string }>, string[]][] = [
+  [FiPlay, ['run', 'process', 'generate', 'execute']],
+  [FiCheckSquare, ['apply', 'show', 'load', 'filter', 'প্রয়োগ']],
+  [FiEye, ['view', 'preview', 'দেখুন']],
+  [FiSearch, ['search', 'find', 'খুঁজুন']],
+  [FiSave, ['save', 'saving', 'update', 'submit', 'post', 'সেভ', 'সংরক্ষণ', 'আপডেট', 'হালনাগাদ', 'পোস্ট']],
+  [FiRotateCcw, ['reset', 'রিসেট']],
+  [FiRefreshCw, ['reload', 'refresh', 'রিফ্রেশ']],
+  [FiPrinter, ['print', 'প্রিন্ট']],
+  [FiPlus, ['add', 'new', 'যোগ']],
+  [FiTrash2, ['delete', 'remove', 'discard', 'মুছুন']],
+  [FiArrowLeft, ['back', 'ফিরে']],
+  [FiArrowRight, ['next', 'পরের']],
+  [FiCheckCircle, ['confirm', 'approve', 'receive', 'নিশ্চিত']],
+  [FiDownload, ['download', 'export', 'excel', 'pdf', 'ডাউনলোড']],
+  [FiUpload, ['upload', 'import', 'আপলোড']],
+  [FiSend, ['send', 'পাঠান']],
+  [FiEdit2, ['edit', 'editing', 'সম্পাদনা', 'এডিট']],
+  [FiTool, ['fix', 'adjust']],
+  [FiX, ['cancel', 'close', 'বাতিল', 'বন্ধ']],
+  [FiClock, ['history']],
+  [FiCalendar, ['date']],
+];
+const ICON_BY_WORD = new Map(LABEL_ICONS.flatMap(([Icon, words]) => words.map((w) => [w, Icon] as const)));
+
+const defaultIconFor = (label: string) => {
+  const word = label.toLowerCase().split(/[^\p{L}\p{M}]+/u).find((w) => ICON_BY_WORD.has(w));
+  const Icon = (word && ICON_BY_WORD.get(word)) || FiCheck;
+  return <Icon className="h-5 w-5" />;
+};
+
 // Button component definition
 
 export const ButtonLoading: React.FC<ButtonProps> = ({
@@ -207,7 +248,7 @@ export const ButtonLoading: React.FC<ButtonProps> = ({
 }) => {
   const safeLabel = typeof label === 'string' || typeof label === 'number' ? String(label) : '';
 
-  const resolvedIcon = icon ? icon : <FiArrowRightCircle className="h-5 w-5" />;
+  const resolvedIcon = icon ? icon : defaultIconFor(safeLabel);
   const hasLabel = safeLabel.trim().length > 0;
   const isSmall = size === 'sm';
 
@@ -221,6 +262,7 @@ export const ButtonLoading: React.FC<ButtonProps> = ({
   // icon-only PrintButton has.
   const at: ResponsiveLabelAt | null = responsiveLabel === true ? '2xl' : responsiveLabel || null;
   const RESPONSIVE = {
+    sm: { sm: 'px-1.5 @sm:px-2 py-1', md: 'min-w-13 px-2 @sm:px-5', label: 'hidden @sm:inline', icon: '@sm:mr-2' },
     lg: { sm: 'px-1.5 @lg:px-2 py-1', md: 'min-w-13 px-2 @lg:px-5', label: 'hidden @lg:inline', icon: '@lg:mr-2' },
     xl: { sm: 'px-1.5 @xl:px-2 py-1', md: 'min-w-13 px-2 @xl:px-5', label: 'hidden @xl:inline', icon: '@xl:mr-2' },
     '2xl': { sm: 'px-1.5 @2xl:px-2 py-1', md: 'min-w-13 px-2 @2xl:px-5', label: 'hidden @2xl:inline', icon: '@2xl:mr-2' },
@@ -386,24 +428,5 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
 
 
 const Spinner = ({ small = false, className = 'mr-2' }: { small?: boolean; className?: string }) => (
-  <svg
-    className={`${small ? 'h-3.5 w-3.5' : 'h-5 w-5'} animate-spin text-white ${className}`}
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-  >
-    <circle
-      className="opacity-20"
-      cx="12"
-      cy="12"
-      r="10"
-      stroke="currentColor"
-      strokeWidth="4"
-    />
-    <path
-      className="opacity-80"
-      fill="currentColor"
-      d="M12 2a10 10 0 00-3.95.81l1.5 3.28A6 6 0 0118 12h4a10 10 0 00-10-10z"
-    />
-  </svg>
+  <LogoLoader size={small ? 14 : 20} className={`shrink-0 text-white ${className}`} />
 );

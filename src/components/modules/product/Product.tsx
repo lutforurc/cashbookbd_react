@@ -1,8 +1,10 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteProduct, deleteProductOpening, deleteProductWithPurchase, getProduct, saveProductInlineFields, updateProductQtyRate } from './productSlice';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
 import { FiCheckSquare, FiClock, FiDownload, FiEdit2, FiPlus, FiTrash, FiTrash2, FiX } from 'react-icons/fi';
@@ -948,42 +950,23 @@ const Product = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: deleteWithOpeningInvoice ? '180px' : '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
         if (isGroupRow(row)) return '';
         return (
-          <div className="flex justify-center items-center gap-2">
-            {/* All three as Button, the way Category List does it: two bare
-                icons beside one Button (which stands a control-height tall)
-                sat higher than the bin. The clock stands where a book icon
-                that did nothing used to. */}
-            <Button
-              type="button"
-              title="Change log"
-              className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
-              onClick={() => handleShowHistory(row)}
-            >
-              <FiClock size={15} />
-            </Button>
-            <Button type="button" onClick={() => handleProductEdit(row)} className="text-blue-500" title="Edit">
-              <FiEdit2 className="cursor-pointer" />
-            </Button>
-            <Button type="button" onClick={() => setDeleteRow(row)} className="text-red-500" title="Delete">
-              <FiTrash2 className="cursor-pointer" />
-            </Button>
+          <div className="flex flex-nowrap items-center justify-center gap-2">
+            {/* Icon chips, the way Category List does it. The clock stands
+                where a book icon that did nothing used to. */}
+            <IconButton icon={<FiClock className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Change log" onClick={() => handleShowHistory(row)} />
+            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => handleProductEdit(row)} />
+            <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(row)} />
             {/* The deeper delete: the product AND the one old opening invoice
                 that brought it in. The server refuses unless the owner's
                 conditions all hold. */}
             {deleteWithOpeningInvoice && (
-              <Button
-                type="button"
-                onClick={() => setPurchaseDeleteRow(row)}
-                className="text-red-700 dark:text-red-400"
-                title="Delete with opening invoice"
-              >
-                <FiTrash className="cursor-pointer" />
-              </Button>
+              <IconButton icon={<FiTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete with opening invoice" onClick={() => setPurchaseDeleteRow(row)} />
             )}
           </div>
         );
@@ -1363,7 +1346,7 @@ const Product = (user: any) => {
               100% -- it claimed the whole row and squeezed the filters to their
               min-content (the search box down to 26px). Sized to its buttons,
               it leaves the rest of the row to them. */}
-          <div className="flex w-full items-center lg:w-auto lg:flex-none">
+          <div className="flex w-full flex-wrap items-center gap-y-2 lg:w-auto lg:flex-none">
             <div className="mr-2">
               <PrintRowsInput
                 id="perPage"
@@ -1394,7 +1377,8 @@ const Product = (user: any) => {
               type="button"
               title="Clear search, filters and page"
               onClick={handleReset}
-              className="whitespace-nowrap border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+              variant="outline"
+              className="whitespace-nowrap px-4 text-sm font-medium"
             >
               Reset
             </Button>
@@ -1467,15 +1451,15 @@ const Product = (user: any) => {
 
       {historyProduct && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
-          <div className="bg-white dark:bg-gray-800 rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
-            <div className="flex justify-between items-center px-4 py-3 bg-gray-300 dark:bg-gray-700 border-b border-[rgb(var(--c-border))]">
+          <div className="bg-[rgb(var(--c-surface))] rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
+            <div className="flex justify-between items-center px-4 py-3 bg-[rgb(var(--c-table-head))] border-b border-[rgb(var(--c-border))]">
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
                 Change Log — {historyProduct?.name}
               </h2>
 
               <Button
                 onClick={() => setHistoryProduct(null)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1483,7 +1467,7 @@ const Product = (user: any) => {
 
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
-                <thead className="text-xs uppercase bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-300 border-b border-[rgb(var(--c-border))]">
+                <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))] border-b border-[rgb(var(--c-border))]">
                   <tr>
                     <th className="px-3 py-2 w-44">When</th>
                     <th className="px-3 py-2 w-40">Who</th>
@@ -1585,7 +1569,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setOpeningDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -1627,7 +1612,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>
@@ -1672,7 +1658,8 @@ const Product = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setPurchaseDeleteRow(null)}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                variant="outline"
+                className="px-4 text-sm font-medium"
               >
                 Cancel
               </Button>

@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -14,9 +15,12 @@ import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { deleteDesignationLevel, fetchDesignationLevels } from './designationLevelSlice';
 import { FiSearch, FiEdit2, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const DesignationLevels = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const k = (key: string) => t(`hrmDesigLevel.${key}`);
   const dispatch = useDispatch<any>();
   const designationLevelState = useSelector((state: any) => state.designationLevel);
 
@@ -83,32 +87,32 @@ const DesignationLevels = () => {
   const handleDelete = async (id: number) => {
     try {
       const response = await dispatch(deleteDesignationLevel(id)).unwrap();
-      toast.success(response?.message || 'Designation level deleted successfully');
+      toast.success(response?.message || k('deleted'));
       await refreshList(currentPage, perPage);
     } catch (err: any) {
-      toast.error(err || 'Failed to delete designation level');
+      toast.error(err || k('deleteFailed'));
     }
   };
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: k('sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Level Name',
+      header: k('levelName'),
     },
     {
       key: 'description',
-      header: 'Description',
+      header: k('description'),
       render: (row: any) => <span>{row.description || '-'}</span>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: k('status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -119,13 +123,14 @@ const DesignationLevels = () => {
               : 'text-red-700'
           }`}
         >
-          {Number(row.status) === 1 ? 'Active' : 'Inactive'}
+          {Number(row.status) === 1 ? k('active') : k('inactive')}
         </span>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: k('action'),
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -133,9 +138,9 @@ const DesignationLevels = () => {
           <button
             type="button"
             onClick={() => navigate(`${ROUTES.hrms_designation_level_edit_base}/${row.id}`)}
-            title="Edit"
-            aria-label="Edit"
-            className="inline-flex items-center justify-center rounded p-1 text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            title={k('edit')}
+            aria-label={k('edit')}
+            className={iconButtonQuiet('edit', 'rounded')}
           >
             <FiEdit2 className="text-xl" />
           </button>
@@ -153,7 +158,7 @@ const DesignationLevels = () => {
 
   return (
     <div>
-      <HelmetTitle title="Designation Level List" />
+      <HelmetTitle title={k('listTitle')} />
 
       <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
         <div className="flex">
@@ -162,7 +167,7 @@ const DesignationLevels = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={k('search')}
             className="whitespace-nowrap"
              icon={<FiSearch size={15} />}
           />
@@ -171,7 +176,7 @@ const DesignationLevels = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.hrms_designation_level_create)}
           buttonLoading={false}
-          label="New Level"
+          label={k('newLevel')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-lg mr-2" />}
         />

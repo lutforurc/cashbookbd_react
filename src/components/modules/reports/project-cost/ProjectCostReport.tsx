@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { tabPill } from '../../../utils/others/RouteTabs';
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
@@ -379,7 +381,7 @@ const ProjectCostReport = ({ user }: any) => {
                 `${routes.real_estate_project_expense}?vr_no=${encodeURIComponent(row.vr_no)}`,
               )
             }
-            className="text-blue-600 hover:text-blue-700"
+            className={iconButtonQuiet('edit')}
           >
             <FiEdit2 className="mx-auto" />
           </Button>
@@ -464,7 +466,7 @@ const ProjectCostReport = ({ user }: any) => {
               </div>
             </FilterMenuShell>
 
-            <div className="grid min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
+            <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
               <ButtonLoading
                 label="Apply"
                 onClick={handleApply}
@@ -509,14 +511,12 @@ const ProjectCostReport = ({ user }: any) => {
               key={s.key}
               type="button"
               onClick={() => handleSection(s.key)}
-              className={
-                'rounded-sm border px-4 py-2 text-sm font-medium transition ' +
-                (section === s.key
-                  ? 'border-blue-500 bg-blue-500 text-white'
-                  : 'border-stroke bg-white text-slate-700 hover:border-blue-400 dark:border-strokedark dark:bg-boxdark dark:text-slate-200')
-              }
+              className={tabPill(section === s.key)}
             >
-              {s.title}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{s.title}</span>
+                <span className="col-start-1 row-start-1 text-center">{s.title}</span>
+              </span>
               {s.key === 'untagged' && rows.untagged.length > 0 ? (
                 <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">
                   {rows.untagged.length}

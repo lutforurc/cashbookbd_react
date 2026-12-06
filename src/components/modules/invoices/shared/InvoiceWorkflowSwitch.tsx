@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { TabButton } from '../../../../pages/UiElements/CustomButtons';
 import {
   INVOICE_WORKFLOW_ORDER,
@@ -31,7 +32,7 @@ const WORKFLOWS: InvoiceWorkflow[] = [
  * screen opens that form directly, exactly as it did before Both existed.
  */
 const InvoiceWorkflowSwitch = ({ value, onChange }: InvoiceWorkflowSwitchProps) => (
-  <div className="mb-3 flex flex-wrap items-center gap-3 rounded-sm border border-stroke bg-white px-4 py-3 dark:border-strokedark dark:bg-boxdark">
+  <div className={`mb-3 flex flex-wrap items-center gap-3 rounded-sm ${CARD} px-4 py-3`}>
     <span className="text-xs font-semibold uppercase tracking-wide text-bodydark2">
       Invoice Form
     </span>

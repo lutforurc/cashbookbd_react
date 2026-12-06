@@ -11,7 +11,7 @@ const SelectGroupOne: React.FC = () => {
 
   return (
     <div className="mb-4.5">
-      <label className="mb-2.5 block text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+      <label className="mb-2.5 block text-[rgb(var(--c-text))]">
         {' '}
         Subject{' '}
       </label>
@@ -24,7 +24,7 @@ const SelectGroupOne: React.FC = () => {
             changeTextColor();
           }}
           className={`relative z-20 w-full appearance-none rounded border border-[rgb(var(--c-border))] bg-transparent py-3 px-5 outline-none transition focus:border-primary active:border-primary dark:bg-form-input dark:focus:border-primary ${
- isOptionSelected ? 'text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]' : ''
+ isOptionSelected ? 'text-[rgb(var(--c-text))]' : ''
  }`}
         >
           <option value="" disabled className="text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">

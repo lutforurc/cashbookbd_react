@@ -102,7 +102,7 @@ const monthStart = () => {
 
 /** One figure with its name under it — the row of counts at the top. */
 const Count = ({ label, value, tone }: { label: string; value: number; tone?: string }) => (
-  <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+  <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
     <div className={`text-lg font-semibold ${tone ?? 'text-black dark:text-white'}`}>{value}</div>
     <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
   </div>
@@ -134,7 +134,7 @@ const Figure = ({
     className={`rounded border px-3 py-2 ${
       lead
         ? 'border-primary bg-primary/5 dark:border-secondary dark:bg-secondary/10'
-        : 'border-stroke dark:border-strokedark'
+        : 'border-[rgb(var(--c-border))]'
     }`}
   >
     <div
@@ -668,14 +668,20 @@ const HotelReports = () => {
           onClick={() => setTab('register')}
           className={tabPill(tab === 'register')}
         >
-          Guest register
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Guest register</span>
+            <span className="col-start-1 row-start-1 text-center">Guest register</span>
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
           className={tabPill(tab === 'collection')}
         >
-          Collection
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Collection</span>
+            <span className="col-start-1 row-start-1 text-center">Collection</span>
+          </span>
         </button>
 
         <button
@@ -683,7 +689,10 @@ const HotelReports = () => {
           onClick={() => setTab('vat')}
           className={tabPill(tab === 'vat')}
         >
-          VAT by rate
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">VAT by rate</span>
+            <span className="col-start-1 row-start-1 text-center">VAT by rate</span>
+          </span>
         </button>
 
         {/* Only on a property that lets rooms. The server refuses the figures
@@ -694,7 +703,10 @@ const HotelReports = () => {
             onClick={() => setTab('performance')}
             className={tabPill(tab === 'performance')}
           >
-            Performance
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Performance</span>
+              <span className="col-start-1 row-start-1 text-center">Performance</span>
+            </span>
           </button>
         ) : null}
 
@@ -706,7 +718,10 @@ const HotelReports = () => {
           onClick={() => setTab('amenity')}
           className={tabPill(tab === 'amenity')}
         >
-          Amenity &amp; issues
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Amenity &amp; issues</span>
+            <span className="col-start-1 row-start-1 text-center">Amenity &amp; issues</span>
+          </span>
         </button>
       </div>
 
@@ -870,7 +885,7 @@ const HotelReports = () => {
                 className="mb-3"
               />
 
-              <p className="mb-6 rounded border border-stroke bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:bg-meta-4/40 dark:text-gray-300">
+              <p className="mb-6 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
                 {/* ⚠️ Every sentence here is something somebody would otherwise
                     read backwards off the table above. */}
                 Expected is <strong>per night</strong>: per-room lines once for each room-night,
@@ -983,7 +998,7 @@ const HotelReports = () => {
                 ) : null}
               </div>
 
-              <p className="mb-4 rounded border border-stroke bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:bg-meta-4/40 dark:text-gray-300">
+              <p className="mb-4 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
                 {/* ⚠️ Every one of these three sentences is a figure somebody
                     would otherwise argue about in a meeting, so they are said
                     on the report rather than left in the code. */}
@@ -1116,13 +1131,13 @@ const HotelReports = () => {
           {totals ? (
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:max-w-2xl">
               <Count label="Receipts" value={totals.count} />
-              <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+              <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-black dark:text-white">
                   {money(totals.received)}
                 </div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">Taken</div>
               </div>
-              <div className="rounded border border-stroke px-3 py-2 text-center dark:border-strokedark">
+              <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-danger dark:text-red-400">
                   {money(totals.refunded)}
                 </div>

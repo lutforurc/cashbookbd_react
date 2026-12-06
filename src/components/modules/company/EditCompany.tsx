@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
-import { FIELD_FILE_BUTTON } from '../../../theme/fieldStyles';
+import { FIELD_FILE_BUTTON, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { FiSave, FiArrowLeft } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -20,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 
 /** Matches the textarea in the product form, so both read as the same field. */
 const TEXTAREA_CLASS =
-  'block w-full resize-y rounded-xs border border-gray-300 bg-white p-2 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-boxdark dark:text-[rgb(var(--c-text))] dark:focus:border-blue-400';
+  `${FIELD_TEXTAREA} block w-full resize-y p-2 text-sm`;
 
 /**
  * Matches PhotoInput, which is how every other upload in the app is drawn --

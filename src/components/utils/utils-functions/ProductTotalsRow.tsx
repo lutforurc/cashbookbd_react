@@ -75,7 +75,7 @@ const ProductTotalsRow: React.FC<ProductTotalsRowProps> = ({
   }
 
   return (
-    <tr className="bg-[rgb(var(--c-table-body))] border-b font-bold dark:border-gray-700">
+    <tr className="bg-[rgb(var(--c-table-body))] border-b font-bold border-[rgb(var(--c-border))]">
       {cells}
     </tr>
   );

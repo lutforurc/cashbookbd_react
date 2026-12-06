@@ -2,7 +2,8 @@ import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
 import { FiPrinter, FiSearch, FiTrash2 } from 'react-icons/fi';
@@ -245,23 +246,14 @@ const Recyclebin = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex justify-center items-center">
-          <Button
-            type="button"
-            onClick={() => handlePrintRecycle(row)}
-            title="Print Preview"
-          >
-            <FiPrinter className="text-blue-500 text-lg font-bold" />
-          </Button>
-          <Button onClick={() => handleRestoreRecycle(row)}>
-            <FaRecycle className="text-green-500 text-lg font-bold" />
-          </Button>
-          <Button onClick={() => handleRemoveRecycle(row)}>
-            <FiTrash2 className="text-red-500 text-lg" />
-          </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiPrinter className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Print Preview" onClick={() => handlePrintRecycle(row)} />
+          <IconButton icon={<FaRecycle className="h-4 w-4" />} tone="success" className={ROW_ICON_CHIP} onClick={() => handleRestoreRecycle(row)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} onClick={() => handleRemoveRecycle(row)} />
         </div>
       ),
     },
@@ -315,7 +307,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* Restore Modal */}
@@ -334,7 +326,7 @@ const Recyclebin = () => {
           setSelectedRow(null);
         }}
         onConfirm={handleRestoreConfirmed}
-        className="bg-green-600 hover:bg-green-700"
+        className="bg-success hover:bg-success/90"
       />
 
       <VoucherPrintRegistry

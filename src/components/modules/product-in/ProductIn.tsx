@@ -627,7 +627,7 @@ const ProductIn = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-3">
         {isUpdatingLine ? (
           <ButtonLoading
             onClick={handleUpdateProduct}
@@ -690,7 +690,7 @@ const ProductIn = () => {
               const zeroRated = lineValue(row) <= 0;
 
               return (
-                <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+                <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                   <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
                     {index + 1}
                   </td>
@@ -726,7 +726,7 @@ const ProductIn = () => {
               );
             })}
             {formData.items.length === 0 && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={7} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   No product added
                 </td>

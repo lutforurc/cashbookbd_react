@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -333,7 +334,7 @@ const OrdersDeliveryHistory: React.FC = () => {
     <div>
       <HelmetTitle title={'Delivery History'} />
 
-      <div className="mb-3 rounded-sm border border-[rgb(var(--c-border))] bg-white p-3 dark:bg-slate-800">
+      <div className={`mb-3 rounded-sm ${CARD} p-3`}>
         {/* One row that wraps: the order box takes what is left, the buttons
             and the print controls follow it; on a phone they drop below. */}
         <div className="flex flex-wrap items-end gap-2">
@@ -393,7 +394,7 @@ const OrdersDeliveryHistory: React.FC = () => {
       {isLoading ? <Loader /> : null}
 
       {!isLoading && !history ? (
-        <p className="rounded-sm border border-[rgb(var(--c-border))] bg-white p-6 text-center text-sm text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+        <p className={`rounded-sm ${CARD} p-6 text-center text-sm text-slate-500 dark:text-slate-400`}>
           Pick an order, then tap Apply to see every delivery against it.
         </p>
       ) : null}
@@ -469,7 +470,7 @@ const SummaryBox: React.FC<{ label: string; value: string; highlight?: boolean }
   value,
   highlight = false,
 }) => (
-  <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+  <div className={`rounded-sm ${CARD} px-3 py-2`}>
     <div className="truncate text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
       {label}
     </div>

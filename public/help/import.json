@@ -190,7 +190,7 @@
     "sections": [
       {
         "heading": "উপরের ঘরগুলো",
-        "menu": "Import → Dashboard",
+        "menu": "Dashboard → Import Dashboard",
         "steps": [
           "চালু ফাইল: যেসব ফাইল এখনো Post বা বন্ধ হয়নি।",
           "পথে থাকা মাল: Shipped ধাপের ফাইলগুলোর টাকায় মোট দাম।",

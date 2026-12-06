@@ -1,5 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { isModuleOn } from '../../modules/branch/branchModules';
 import TutorialVideoLink, { deriveScreenKey } from './TutorialVideoLink';
 import HelpButton from '../../help/HelpButton';
 import { helpTopicForPath } from '../../help/helpTopicForPath';
@@ -29,6 +31,8 @@ interface HelmetParam {
    * one its open tab belongs to. Left off, the topic is read from the route.
    */
   helpTopic?: string;
+  /** Sits at the left end of the title row (a Back button), so it costs no line of its own. */
+  left?: React.ReactNode;
 }
 
 /**
@@ -39,7 +43,7 @@ interface HelmetParam {
  * the video list has never seen registers itself the first time a platform
  * operator opens it. See TutorialVideoLink.
  */
-const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, helpTopic }) => {
+const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, helpTopic, left }) => {
   // useLocation, not window.location. The browser URL changes the moment a
   // navigation starts, so a screen that navigates away -- a form redirecting to
   // its list after a save -- could render once more and read the path it was
@@ -48,19 +52,23 @@ const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, help
   const { pathname } = useLocation();
   const screenKey = screen || deriveScreenKey(pathname);
   const topic = helpTopic ?? helpTopicForPath(pathname);
+  // Help switched off for the branch: no "?" on any screen either (owner, 4 Dec 2026).
+  const helpOn = isModuleOn(useSelector((s: any) => s.settings?.data?.branch), 'help');
 
   return (
     <div>
 
       {title !== 'Dashboard' && title !== 'Construction Dashboard' &&
-        (<div className="flex items-center justify-center gap-2">
+        (<div className={`relative flex flex-wrap items-center justify-center gap-2 ${left ? 'min-h-10' : ''}`}>
+          {/* Phones: its own line under the title; wider screens: the row's left end. */}
+          {left ? <div className="order-last w-full md:absolute md:left-0 md:top-1/2 md:w-auto md:-translate-y-1/2">{left}</div> : null}
           <h1 className="text-xl text-black-2 dark:text-[rgb(var(--c-text))] font-bold">
             {title}
           </h1>
           <TutorialVideoLink screen={screenKey} title={String(title || '')} />
           {/* One help button for every screen, in the title row beside the
               video link. The dialog it opens is the layout's single modal. */}
-          {topic ? <HelpButton topic={topic} /> : null}
+          {topic && helpOn ? <HelpButton topic={topic} /> : null}
           {children}
         </div>)
       }

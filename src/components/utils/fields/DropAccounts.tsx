@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { getCoal4Ddl } from '../../../modules/extrasliders/coal4Sliders';
+import { getCoal4Ddl } from '../../modules/chartofaccounts/levelfour/coal4Sliders';
 import { FIELD_BASE } from '../../../theme/fieldStyles';
 import { Input } from './FormControls';
 
@@ -76,29 +76,29 @@ const DropAccounts: React.FC<DropAccountsProps> = ({ setSelectValue, account, se
             </div>
 
             {isShow && (
-                <div className="absolute z-10 w-full mt-1 overflow-auto bg-white border border-gray-300 rounded-lg max-h-60">
+                <div className="absolute z-10 w-full mt-1 overflow-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] rounded-lg max-h-60">
                     <ul className="py-1">
                         {data && data.length > 0 ? (
                             data.map((item: any) => (
                                 <li
                                     key={item.id}
                                     onClick={() => handleSelection(item)}
-                                    className="flex items-center p-2 cursor-pointer hover:bg-gray-100"
+                                    className="flex items-center p-2 cursor-pointer hover:bg-[rgb(var(--c-page))]"
                                 >
                                     <div className="flex items-center space-x-2">
                                         <i className="icon ni ni-offer text-gray-500"></i>
                                         <div>
-                                            <span className="block font-medium text-gray-700">{item.name}</span>
-                                            {secondLine && <span className="text-xs text-gray-500">{item[secondLine]}</span>}
-                                            {thirdLine && <span className="text-xs text-gray-500">{item[thirdLine]}</span>}
+                                            <span className="block font-medium text-[rgb(var(--c-text))]">{item.name}</span>
+                                            {secondLine && <span className="text-xs text-[rgb(var(--c-text-muted))]">{item[secondLine]}</span>}
+                                            {thirdLine && <span className="text-xs text-[rgb(var(--c-text-muted))]">{item[thirdLine]}</span>}
                                         </div>
                                     </div>
                                 </li>
                             ))
                         ) : (
-                            <li className="flex items-center p-2 cursor-pointer hover:bg-gray-100" onClick={() => handleShow(false)}>
+                            <li className="flex items-center p-2 cursor-pointer hover:bg-[rgb(var(--c-page))]" onClick={() => handleShow(false)}>
                                 <i className="icon ni ni-offer text-gray-500"></i>
-                                <span className="ml-2 text-gray-700">No data found</span>
+                                <span className="ml-2 text-[rgb(var(--c-text))]">No data found</span>
                             </li>
                         )}
                     </ul>

@@ -1,3 +1,4 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiCheck, FiLock, FiPrinter, FiRotateCcw } from 'react-icons/fi';
@@ -297,26 +298,26 @@ const BankReconciliation = () => {
           the bank has not caught up with, and what the bank should therefore
           say. The difference sits at the foot in words, because it is the line
           the whole screen exists to produce. */}
-      <div className="mb-4 rounded border border-stroke p-3 text-sm dark:border-strokedark">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1">
           <span className="text-gray-600 dark:text-gray-300">What the books say</span>
           <span className="font-medium text-black dark:text-white">
             {money(totals.book_balance ?? 0)}
           </span>
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 dark:border-strokedark">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1">
           <span className="text-gray-600 dark:text-gray-300">
             add — cheques written, not yet presented
           </span>
           <span className="text-black dark:text-white">{money(totals.uncleared_out ?? 0)}</span>
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 dark:border-strokedark">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1">
           <span className="text-gray-600 dark:text-gray-300">
             less — paid in, not yet credited
           </span>
           <span className="text-black dark:text-white">{money(totals.uncleared_in ?? 0)}</span>
         </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-stroke py-1 font-semibold dark:border-strokedark">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[rgb(var(--c-border))] py-1 font-semibold">
           <span className="text-black dark:text-white">so the bank should say</span>
           <span className="text-black dark:text-white">{money(totals.expected_bank ?? 0)}</span>
         </div>
@@ -364,7 +365,7 @@ const BankReconciliation = () => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left`}>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Date</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Voucher</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">What it was</th>
@@ -382,7 +383,7 @@ const BankReconciliation = () => {
           <tbody>
             {rows.length ? (
               rows.map((row: any) => (
-                <tr key={row.id} className="border-b border-stroke dark:border-strokedark">
+                <tr key={row.id} className="border-b border-[rgb(var(--c-border))]">
                   <td className="px-3 py-2 text-sm text-black dark:text-white">
                     {onTheDay(String(row.vr_date).slice(0, 10))}
                   </td>
@@ -429,7 +430,7 @@ const BankReconciliation = () => {
 
       {/* The months already signed, newest first — and the way back into one. */}
       {history.length ? (
-        <div className="mt-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             Months already done
           </div>
@@ -438,7 +439,7 @@ const BankReconciliation = () => {
             .map((one: any) => (
               <div
                 key={one.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {onTheDay(String(one.statement_date).slice(0, 10))} · bank{' '}

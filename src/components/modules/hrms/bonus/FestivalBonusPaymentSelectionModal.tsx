@@ -1,3 +1,4 @@
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckCircle, FiPrinter } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -6,6 +7,7 @@ import Checkbox from "../../../utils/fields/Checkbox";
 import InputElement from "../../../utils/fields/InputElement";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { formatPaymentMonth } from "../../../utils/utils-functions/formatDate";
+import { useTranslation } from "react-i18next";
 
 type BonusHistory = {
   name?: string;
@@ -61,6 +63,7 @@ const FestivalBonusPaymentSelectionModal = ({
   onPrint,
   onSubmit,
 }: Props) => {
+  const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [paymentValues, setPaymentValues] = useState<Record<number, string>>({});
 
@@ -132,7 +135,7 @@ const FestivalBonusPaymentSelectionModal = ({
 
   const handleSubmit = () => {
     if (selectedIds.length === 0) {
-      toast.info("Please select employee");
+      toast.info(t('hrmBonus.pleaseSelectEmployee'));
       return;
     }
 
@@ -156,27 +159,29 @@ const FestivalBonusPaymentSelectionModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/55 px-4 py-6 backdrop-blur-[2px] md:px-6 md:py-8">
-      <div className="h-full w-full max-w-6xl overflow-y-auto border border-amber-200 bg-slate-50 p-5 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+      <div className="h-full w-full max-w-6xl overflow-y-auto border border-amber-200 bg-[rgb(var(--c-page))] p-5 shadow-2xl dark:border-slate-700">
         <div className="mb-4 flex items-start justify-between gap-4 border border-amber-200 bg-linear-to-r from-amber-50 via-white to-emerald-50 px-5 py-4 shadow-sm dark:border-slate-700 dark:bg-slate-800/95">
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-              Festival Bonus Payment
+              {t('hrmBonus.paymentTitle')}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              {bonusTitle || "Festival Bonus"} {paymentMonth ? `for ${formatPaymentMonth(paymentMonth)}` : ""}
+              {paymentMonth
+                ? t('hrmBonus.titleForMonth', { title: bonusTitle || t('hrmBonus.festivalBonus'), month: formatPaymentMonth(paymentMonth) })
+                : bonusTitle || t('hrmBonus.festivalBonus')}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <ButtonLoading
               onClick={onPrint}
-              label="Print List"
+              label={t('uiLabel.Print List')}
               icon={<FiPrinter className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-600 px-4 py-2 hover:bg-slate-700"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={onClose}
-              label="Back"
+              label={t('uiLabel.Back')}
               icon={<FiArrowLeft className="h-4 w-4" />}
               variant="primary"
               className="whitespace-nowrap px-4 py-2"
@@ -190,34 +195,34 @@ const FestivalBonusPaymentSelectionModal = ({
             name="bonus_select_all"
             checked={isAllSelected}
             onChange={(e: ChangeEvent<HTMLInputElement>) => toggleAll(e.target.checked)}
-            label={`Select All Payable (${payableRows.length})`}
+            label={t('hrmBonus.selectAllPayable', { n: payableRows.length })}
             className="text-sm font-medium text-slate-700 dark:text-slate-200"
           />
 
           <div className="text-sm text-slate-700 dark:text-slate-200">
-            Selected: <span className="font-semibold">{selectedSummary.count}</span>
+            {t('hrmBonus.selectedLabel')} <span className="font-semibold">{selectedSummary.count}</span>
             {" | "}
-            Amount: <span className="font-semibold">{thousandSeparator(selectedSummary.amount)}</span>
+            {t('hrmBonus.amountLabel')} <span className="font-semibold">{thousandSeparator(selectedSummary.amount)}</span>
           </div>
         </div>
 
         {hasInvalidSelection && (
           <div className="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-            Selected payment amount must be greater than 0 and cannot exceed the due bonus.
+            {t('hrmBonus.invalidSelection')}
           </div>
         )}
 
-        <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-800">
+        <div className={`overflow-x-auto ${CARD} shadow-sm`}>
           <table className="min-w-full text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-slate-700 dark:text-slate-100">
+            <thead className={TABLE_HEAD}>
               <tr>
-                <th className="w-6 px-3 py-3 text-center">Mark</th>
-                <th className="w-6 px-3 py-3 text-center">SL</th>
-                <th className="px-3 py-3 text-left">Employee</th>
-                <th className="px-3 py-3 text-right">Bonus</th>
-                <th className="px-3 py-3 text-right">Paid</th>
-                <th className="px-3 py-3 text-right">Due</th>
-                <th className="px-3 py-3 text-right">Pay Amount</th>
+                <th className="w-6 px-3 py-3 text-center">{t('uiLabel.Mark')}</th>
+                <th className="w-6 px-3 py-3 text-center">{t('uiLabel.SL')}</th>
+                <th className="px-3 py-3 text-left">{t('uiLabel.Employee')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Bonus')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Paid')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Due')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Pay Amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -288,23 +293,24 @@ const FestivalBonusPaymentSelectionModal = ({
           </table>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+        <div className={`mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${CARD} px-4 py-3 shadow-sm`}>
           <div className="text-sm text-slate-600 dark:text-slate-300">
-            Tick selected employees for partial or full bonus payment.
+            {t('hrmBonus.tickHint')}
           </div>
 
           <div className="flex gap-2">
             <ButtonLoading
               onClick={onClose}
-              label="Back"
+              label={t('uiLabel.Back')}
               icon={<FiArrowLeft className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-500 px-4 py-2 hover:bg-slate-600"
+              variant="outline"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={handleSubmit}
               buttonLoading={loading}
               disabled={loading || hasInvalidSelection}
-              label="Pay Selected"
+              label={t('uiLabel.Pay Selected')}
               // Same tick as the salary modal -- it is the same last step.
               icon={<FiCheckCircle className="h-4 w-4" />}
               variant="success"

@@ -334,7 +334,7 @@ const ProductionScheme = () => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+          <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
             <tr>
               <th className="px-2 py-2">{t('production.scheme.name')}</th>
               <th className="px-2 py-2">{t('production.scheme.product')}</th>
@@ -349,7 +349,7 @@ const ProductionScheme = () => {
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.name}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {row.product_name || ''} {row.product_code ? `(${row.product_code})` : ''}
@@ -395,7 +395,7 @@ const ProductionScheme = () => {
               </tr>
             ))}
             {!rows.length && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={9} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   {loading ? t('production.scheme.loading') : t('production.scheme.noScheme')}
                 </td>

@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -164,7 +165,7 @@ const ProjectSummaryReport = ({ user }: any) => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
@@ -207,7 +208,7 @@ const ProjectSummaryReport = ({ user }: any) => {
               <th className="w-[110px] px-3 py-3 text-right font-semibold">P&L</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700">
+          <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
             {projectData.length ? (
               projectData.map((project, idx) => {
                 const pl = project.total_income - project.total_expense;
@@ -237,7 +238,7 @@ const ProjectSummaryReport = ({ user }: any) => {
             )}
           </tbody>
           {projectData.length ? (
-            <tfoot className="bg-slate-50 text-sm font-semibold text-slate-800 dark:bg-slate-900/40 dark:text-slate-100">
+            <tfoot className={`${TABLE_FOOT} text-sm`}>
               <tr>
                 <td className="px-3 py-3">Total</td>
                 <td className="px-3 py-3 text-right">{fmt(totals.expense)}</td>

@@ -1,3 +1,4 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -14,7 +15,8 @@ import CategoryDropdown from '../../utils/utils-functions/CategoryDropdown';
 import { formatRoleNameForCashBook } from '../../utils/utils-functions/formatRoleName';
 import ToggleSwitch from '../../utils/utils-functions/ToggleSwitch';
 import { toast } from 'react-toastify';
-import { FiCheckSquare, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiLayout, FiPlus } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import { getSettings } from '../settings/settingsSlice';
 
 interface Permission {
@@ -64,6 +66,8 @@ const Roles = () => {
   const navigate = useNavigate();
   const rolesPermissions = useSelector((state: any) => state.userManagement);
   const auth = useSelector((state: any) => state.auth);
+  const { t } = useTranslation('common');
+  const canManageDashboardCards = useSelector((state: any) => state.settings?.data?.can_manage_dashboard_cards);
   const [roles, setRoles] = useState<Role[]>([]);
   // The themed Select wants {id, name}; the roles already carry both.
   const roleOptions = useMemo(
@@ -85,9 +89,13 @@ const Roles = () => {
   const [roleId, setRoleId] = useState<number>(0);
   const [updating, setUpdating] = useState(false);
   const [addingRole, setAddingRole] = useState(false);
-  const rolePermissions = Array.isArray(rolesPermissions.selectedPermissions?.data?.data)
-    ? rolesPermissions.selectedPermissions.data.data
-    : [];
+  // Memoised: a fresh [] on every render is a new dependency for the effect
+  // below, which sets state, which renders again -- "Maximum update depth".
+  const selectedPermissionsData = rolesPermissions.selectedPermissions?.data?.data;
+  const rolePermissions = useMemo(
+    () => (Array.isArray(selectedPermissionsData) ? selectedPermissionsData : []),
+    [selectedPermissionsData],
+  );
   const currentCompanyId = Number(auth?.me?.company_id || 0);
   const isSoftwareCompanyUser = currentCompanyId <= 1;
   const isCompanyBoundRoleView = roles.length === 1;
@@ -262,6 +270,14 @@ const Roles = () => {
         {!isReadonlyRole && (
           <ButtonLoading className="p-2 w-30" icon={<FiCheckSquare />} onClick={handleUpdatePermissions} buttonLoading={updating} label="Update" />
         )}
+        {canManageDashboardCards && selectedRole && (
+          <ButtonLoading
+            className="p-2"
+            icon={<FiLayout size={16} />}
+            onClick={() => navigate(routes.role_dashboard_cards.replace(':id', String(selectedRole.id)))}
+            label={t('roleDashboardCards.button')}
+          />
+        )}
         {!isCompanyBoundRoleView && (
           <ButtonLoading className="p-2 w-40" icon={<FiPlus size={16} className="mr-2" />} onClick={() => navigate(routes.add_role)} buttonLoading={addingRole} label="Add Role" />
         )}
@@ -342,7 +358,7 @@ const Roles = () => {
           return (
             <div
               key={group}
-              className="mb-5 p-4 rounded-xl border shadow-sm bg-white dark:bg-gray-800 dark:border-gray-600"
+              className={`mb-5 p-4 rounded-xl ${CARD} shadow-sm`}
             >
               <div className="flex items-center justify-between mb-3 border-b pb-2 border-[rgb(var(--c-border))]">
                 <h3 className="text-base font-semibold text-gray-800 dark:text-gray-100">

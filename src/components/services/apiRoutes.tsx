@@ -144,6 +144,16 @@ export const API_FORGOT_PASSWORD_RESET_URL = `${API_BASE_URL}/forgot-password/re
 export const API_REGISTER_BUSINESS_TYPES_URL = `${API_BASE_URL}/register/business-types`;
 export const API_REGISTER_REQUEST_OTP_URL = `${API_BASE_URL}/register/request-otp`;
 export const API_REGISTER_VERIFY_OTP_URL = `${API_BASE_URL}/register/verify-otp`;
+// "Continue with mobile": sign-up and sign-in by a code sent to a number.
+export const API_AUTH_OTP_REQUEST_URL = `${API_BASE_URL}/auth/otp/request`;
+export const API_AUTH_OTP_VERIFY_URL = `${API_BASE_URL}/auth/otp/verify`;
+// "Continue with Google": the client id (null = not offered here), and the sign-in.
+export const API_AUTH_GOOGLE_CONFIG_URL = `${API_BASE_URL}/auth/google/config`;
+export const API_AUTH_GOOGLE_URL = `${API_BASE_URL}/auth/google`;
+// The one form an account without a company may send.
+export const API_ONBOARDING_BUSINESS_URL = `${API_BASE_URL}/onboarding/business`;
+export const API_ONBOARDING_MOBILE_REQUEST_OTP_URL = `${API_BASE_URL}/onboarding/mobile/request-otp`;
+export const API_ONBOARDING_MOBILE_VERIFY_OTP_URL = `${API_BASE_URL}/onboarding/mobile/verify-otp`;
 export const API_SUBSCRIPTION_PLANS_URL = `${API_BASE_URL}/subscription/plans`;
 export const API_SUBSCRIPTION_CURRENT_URL = `${API_BASE_URL}/subscription/current`;
 export const API_SUBSCRIPTION_PAYMENT_HISTORY_URL = `${API_BASE_URL}/subscription/payments`;
@@ -155,6 +165,7 @@ export const API_SUBSCRIPTION_ADMIN_PAYMENTS_URL = `${API_BASE_URL}/admin/subscr
 export const API_SUBSCRIPTION_ADMIN_APPROVE_PAYMENT_URL = `${API_BASE_URL}/admin/subscription/payments`;
 export const API_SUBSCRIPTION_ADMIN_ASSIGN_URL = `${API_BASE_URL}/admin/subscription/assign`;
 export const API_SUBSCRIPTION_ADMIN_PLANS_URL = `${API_BASE_URL}/admin/subscription/plans`;
+export const API_SUBSCRIPTION_ADMIN_ONBOARDING_INCOMPLETE_URL = `${API_BASE_URL}/admin/subscription/onboarding-incomplete`;
 export const API_RESELLER_ADMIN_BASE_URL = `${API_BASE_URL}/admin/resellers`;
 export const API_RESELLER_ADMIN_OVERVIEW_URL = `${API_RESELLER_ADMIN_BASE_URL}/overview`;
 export const API_RESELLER_ADMIN_COMPANIES_URL = `${API_RESELLER_ADMIN_BASE_URL}/companies`;
@@ -234,6 +245,10 @@ export const API_USER_CHANGE_PASSWORD_URL = `${API_BASE_URL}/user/change-passwor
 export const API_USER_TOGGLE_STATUS_URL = `${API_BASE_URL}/user/toggle-status`;
 export const API_USER_CHECK = `${API_BASE_URL}/user/user-check`;
 export const API_PROFILE_PHOTO_URL = `${API_BASE_URL}/user/profile-photo`;
+// The signed-in user's own name and phone.
+export const API_PROFILE_UPDATE_URL = `${API_BASE_URL}/user/profile-update`;
+// Sends the code a new phone number must be proven with.
+export const API_PROFILE_PHONE_OTP_URL = `${API_BASE_URL}/user/profile-phone-otp`;
 export const API_PROFILE_COVER_URL = `${API_BASE_URL}/user/profile-cover`;
 
 // Admin Notifications (platform admin broadcasts)
@@ -542,6 +557,7 @@ export const API_PRODUCT_TRACKING_SUMMARY_URL = `${API_BASE_URL}/reports/product
 // Date Wise Report url
 export const API_DATE_WISE_TOTAL_URL = `${API_BASE_URL}/reports/date-wise-total-data`;
 export const API_SOMITY_COLLECTION_SHEET_URL = `${API_BASE_URL}/somity-report/collection-sheet`;
+export const API_SOMITY_DDL_URL = `${API_BASE_URL}/somity-report/ddl`;
 export const API_SOMITY_MONTHLY_REPORT_DATA_URL = `${API_BASE_URL}/somity-report/monthly-report/data`;
 
 // Mitch Match url
@@ -549,6 +565,10 @@ export const API_REPORT_MITCH_MATCH_URL = `${API_BASE_URL}/reports/mitch-match/d
 // Report Mismatch url (VR Settings) -- the list and the repair for one row
 export const API_REPORT_MISMATCH_LIST_URL = `${API_BASE_URL}/reports/mismatch/list`;
 export const API_REPORT_MISMATCH_FIX_URL = `${API_BASE_URL}/reports/mismatch/fix`;
+export const API_DEMO_STATUS_URL = `${API_BASE_URL}/demo/status`;
+export const API_DEMO_REFRESH_URL = `${API_BASE_URL}/demo/refresh`;
+export const API_DEMO_CARDS_URL = `${API_BASE_URL}/demo/cards`;
+export const API_DEMO_LOGIN_URL = `${API_BASE_URL}/demo/login`;
 // HRMS Mismatch Payment url
 export const API_REPORT_HRM_MISMATCH_PAYMENT_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/data`;
 export const API_REPORT_HRM_MISMATCH_PAYMENT_DELETE_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/delete`;
@@ -741,10 +761,14 @@ export const API_ELECTRONICS_SALES_INVOICE_PRINT_URL = `${API_BASE_URL}/electron
 export const API_DELIVERY_PENDING_URL = `${API_BASE_URL}/delivery/pending`;
 export const API_DELIVERY_STORE_URL = `${API_BASE_URL}/delivery/store`;
 export const API_DELIVERY_EDIT_URL = `${API_BASE_URL}/delivery/edit`;
+export const API_DELIVERY_UPDATE_URL = `${API_BASE_URL}/delivery/update`;
 export const API_DELIVERY_CANCEL_URL = `${API_BASE_URL}/delivery/cancel`;
 export const API_DELIVERY_LIST_URL = `${API_BASE_URL}/delivery/list`;
 export const API_DELIVERY_REPORT_URL = `${API_BASE_URL}/delivery/report`;
 export const API_DELIVERY_PRINT_DATA_URL = `${API_BASE_URL}/delivery/print-data`;
+export const API_DELIVERY_CANCEL_REMAINING_URL = `${API_BASE_URL}/delivery/cancel-remaining`;
+export const API_DELIVERY_CANCEL_REMAINING_REVERSE_URL = `${API_BASE_URL}/delivery/cancel-remaining/reverse`;
+export const API_DELIVERY_CANCEL_REMAINING_PRINT_URL = `${API_BASE_URL}/delivery/cancel-remaining/print-data`;
 
 //
 export const API_CONSTRUCTION_DDL_LABOUR_URL = `${API_BASE_URL}/construction/ddl/labour-list`;
@@ -877,6 +901,52 @@ export const API_EMPLOYEE_EDIT_URL = `${API_BASE_URL}/hrms/employee/edit/`;
 export const API_EMPLOYEE_UPDATE_URL = `${API_BASE_URL}/hrms/employee/update/`;
 export const API_EMPLOYEE_FROM_UI_URL = `${API_BASE_URL}/hrms/employee/update/ui/`;
 export const API_EMPLOYEE_ASSIGN_DEPARTMENT_URL = `${API_BASE_URL}/hrms/employee/assign-department`;
+// POST multipart `photo`, then the employee id: /hrms/employee/photo/{id}
+export const API_EMPLOYEE_PHOTO_URL = `${API_BASE_URL}/hrms/employee/photo/`;
+// GET reads, POST (multipart) saves the branch's ID card wording and signature.
+export const API_EMPLOYEE_ID_CARD_SETTINGS_URL = `${API_BASE_URL}/hrms/employee/id-card/settings`;
+
+// Quotation module (own main menu). {id} goes at the end where the URL ends in '/'.
+export const API_QUOTATION_LIST_URL = `${API_BASE_URL}/quotation/list`;
+export const API_QUOTATION_SHOW_URL = `${API_BASE_URL}/quotation/show/`;
+export const API_QUOTATION_STORE_URL = `${API_BASE_URL}/quotation/store`;
+export const API_QUOTATION_UPDATE_URL = `${API_BASE_URL}/quotation/update/`;
+export const API_QUOTATION_STATUS_URL = `${API_BASE_URL}/quotation/status/`;
+export const API_QUOTATION_REVISE_URL = `${API_BASE_URL}/quotation/revise/`;
+export const API_QUOTATION_COPY_URL = `${API_BASE_URL}/quotation/copy/`;
+export const API_QUOTATION_PREFILL_URL = `${API_BASE_URL}/quotation/prefill/`;
+export const API_QUOTATION_CUSTOMER_MATCH_URL = `${API_BASE_URL}/quotation/customer-match`;
+export const API_QUOTATION_SETTINGS_URL = `${API_BASE_URL}/quotation/settings`;
+export const API_QUOTATION_REPORT_REGISTER_URL = `${API_BASE_URL}/quotation/reports/register`;
+export const API_QUOTATION_REPORT_CONVERSION_URL = `${API_BASE_URL}/quotation/reports/conversion`;
+export const API_QUOTATION_REPORT_EXPIRING_URL = `${API_BASE_URL}/quotation/reports/expiring`;
+// LPG Business module (own main menu). {id} goes at the end where the URL ends in '/'.
+export const API_LPG_CYLINDERS_URL = `${API_BASE_URL}/lpg/cylinders`; // GET list, POST create; POST .../{id} update
+export const API_LPG_CYLINDER_STATUS_URL = (id: number | string) => `${API_BASE_URL}/lpg/cylinders/${id}/status`;
+export const API_LPG_CYLINDERS_SEED_URL = `${API_BASE_URL}/lpg/cylinders/seed-defaults`; // POST: the default brand x size set
+export const API_LPG_CYLINDER_DELETE_URL = (id: number | string) => `${API_BASE_URL}/lpg/cylinders/${id}/delete`;
+export const API_LPG_BRANDS_URL = `${API_BASE_URL}/lpg/brands`;
+export const API_LPG_SIZES_URL = `${API_BASE_URL}/lpg/sizes`;
+export const API_LPG_EXCHANGE_RULES_URL = `${API_BASE_URL}/lpg/exchange-rules`;
+export const API_LPG_OPENING_STOCK_URL = `${API_BASE_URL}/lpg/opening-stock`;
+export const API_LPG_OWED_OPENING_URL = `${API_BASE_URL}/lpg/owed-opening`;
+export const API_LPG_VOUCHERS_URL = `${API_BASE_URL}/lpg/vouchers`; // GET list; GET .../{id}
+export const API_LPG_VOUCHER_DELETE_URL = (id: number | string) => `${API_BASE_URL}/lpg/vouchers/${id}/delete`;
+export const API_LPG_PURCHASE_URL = `${API_BASE_URL}/lpg/purchase`; // POST; .../{id} update
+export const API_LPG_SALE_URL = `${API_BASE_URL}/lpg/sale`;
+export const API_LPG_EMPTY_RECEIVED_URL = `${API_BASE_URL}/lpg/empty-received`;
+export const API_LPG_EMPTY_RETURNED_URL = `${API_BASE_URL}/lpg/empty-returned`;
+export const API_LPG_DAMAGED_URL = `${API_BASE_URL}/lpg/damaged`;
+export const API_LPG_SWAP_URL = `${API_BASE_URL}/lpg/swap`;
+export const API_LPG_PARTY_OWED_URL = `${API_BASE_URL}/lpg/party-owed`;
+export const API_LPG_STOCK_URL = `${API_BASE_URL}/lpg/stock`;
+export const API_LPG_DASHBOARD_URL = `${API_BASE_URL}/lpg/dashboard`;
+export const API_LPG_REPORT_STOCK_URL = `${API_BASE_URL}/lpg/reports/stock`;
+export const API_LPG_REPORT_OTHER_BRAND_EMPTIES_URL = `${API_BASE_URL}/lpg/reports/other-brand-empties`;
+export const API_LPG_REPORT_CUSTOMER_OWED_URL = `${API_BASE_URL}/lpg/reports/customer-owed`;
+export const API_LPG_REPORT_COMPANY_OWED_URL = `${API_BASE_URL}/lpg/reports/company-owed`;
+export const API_LPG_REPORT_DAILY_SALES_URL = `${API_BASE_URL}/lpg/reports/daily-sales`;
+export const API_LPG_REPORT_CYLINDER_LEDGER_URL = `${API_BASE_URL}/lpg/reports/cylinder-ledger`;
 export const API_EMPLOYEE_STATUS_URL = `${API_BASE_URL}/hrms/employee/status`;
 export const API_HRMS_DESIGNATION_LEVEL_LIST_URL = `${API_BASE_URL}/hrms/designation-levels/list`;
 export const API_HRMS_DESIGNATION_LEVEL_STORE_URL = `${API_BASE_URL}/hrms/designation-levels/store`;
@@ -1156,6 +1226,7 @@ export const API_UNIT_SALE_SOLD_UNITS_URL = `${API_BASE_URL}/real-estate/unit-sa
 // above, because it answers to its own permission: reading what every buyer of
 // a project paid is not handed out with the right to enter a sale.
 export const API_REAL_ESTATE_SALES_SUMMARY_URL = `${API_BASE_URL}/real-estate/reports/sales-summary`;
+export const API_REAL_ESTATE_BUYER_LEDGER_URL = `${API_BASE_URL}/real-estate/unit-sale/buyer-ledger`;
 export const API_UNIT_SALE_ALLOTMENT_LETTER_URL = `${API_BASE_URL}/real-estate/unit-sale/allotment-letter/`;
 // One buyer's nominee list while the booking is still being typed — suffix the
 // customer's chart-of-account id, the same value the sale is saved with.

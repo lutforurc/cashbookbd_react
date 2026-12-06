@@ -200,7 +200,7 @@ const BusinessSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
                       {rl("Description")}
                     </th>
                     {months.map((month, mi) => (
-                      <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} style={{ fontSize: fs }} className={`${cell} text-center align-middle`}>
+                      <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} style={{ fontSize: fs }} className={`${cell} text-right align-middle`}>
                         {i18n.language !== 'en' ? toLocalMonth(month.month, i18n.language) : month.label}
                         {mi > 0 && <div>{rl("Closing")}</div>}
                       </th>
@@ -209,8 +209,8 @@ const BusinessSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
                   <tr>
                     {months.map((month, mi) => (
                       <React.Fragment key={`${month.month}-head`}>
-                        {mi === 0 && <th style={{ fontSize: fs }} className={`${cell} text-center`}>{rl("Opening")}</th>}
-                        {mi === 0 && <th style={{ fontSize: fs }} className={`${cell} text-center`}>{rl("Closing")}</th>}
+                        {mi === 0 && <th style={{ fontSize: fs }} className={`${cell} text-right`}>{rl("Opening")}</th>}
+                        {mi === 0 && <th style={{ fontSize: fs }} className={`${cell} text-right`}>{rl("Closing")}</th>}
                       </React.Fragment>
                     ))}
                   </tr>

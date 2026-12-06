@@ -1,10 +1,13 @@
+import { TABLE_BODY, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
-import { FiCreditCard, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
+import { FiCreditCard, FiEdit2, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -89,10 +92,13 @@ const ResellerAdmin: React.FC = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '80px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (reseller: Reseller) => (
-        <Button type="button" className="text-primary hover:underline" onClick={() => editReseller(reseller)}>
-          Edit
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => editReseller(reseller)} />
+        </div>
       ),
     },
   ];
@@ -104,8 +110,8 @@ const ResellerAdmin: React.FC = () => {
   }));
   const tableClassNames = {
     className: 'shadow-none',
-    theadClassName: 'bg-gray-2 text-slate-500 dark:bg-meta-4 dark:text-bodydark2',
-    tbodyClassName: 'dark:bg-boxdark',
+    theadClassName: TABLE_HEAD,
+    tbodyClassName: TABLE_BODY,
   };
   const assignedCompanyColumns = [
     { key: 'company', header: 'Company' },
@@ -115,6 +121,9 @@ const ResellerAdmin: React.FC = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '110px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (company: any) => (
         <Button
           type="button"
@@ -416,7 +425,7 @@ const ResellerAdmin: React.FC = () => {
                 <Button
                   type="button"
                   onClick={resetForm}
-                  className="rounded-sm border border-[rgb(var(--c-border))] px-4 text-sm text-slate-600 hover:bg-gray-2 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                  className={buttonClass('outline', 'px-4 text-sm')}
                 >
                   Cancel
                 </Button>
@@ -594,7 +603,7 @@ const Field = ({ label, className = '', ...props }: any) => (
   <InputElement
     {...props}
  label={label}
- className={`${className}`}
+ className={className}
   />
 );
 

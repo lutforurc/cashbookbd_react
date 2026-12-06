@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -20,6 +21,7 @@ import { rl } from '../../../../i18n/reportLabel';
 import InputElement from '../../../utils/fields/InputElement';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Salary Generate, priced by the component engine.
@@ -76,6 +78,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
   onLevelsChange,
   onGenerated,
 }) => {
+  const { t } = useTranslation();
   const { code: languageCode } = useLanguage();
   const digitsRef = React.useRef<HTMLDivElement>(null);
   // Bangla digits too when the screen is in Bangla.
@@ -213,7 +216,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
 
   const handleSearch = async () => {
     if (!monthId) {
-      toast.info('Please select month');
+      toast.info(t('hrmPayroll.selectMonth'));
       return;
     }
 
@@ -231,7 +234,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
         }),
       ).unwrap();
     } catch (error: any) {
-      toast.error(error || 'Failed to preview the salary sheet');
+      toast.error(error || t('hrmPayroll.previewFailed'));
     } finally {
       setSearchLoading(false);
     }
@@ -285,11 +288,11 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
         }),
       ).unwrap();
 
-      toast.success(response?.message || 'Salary generated successfully');
+      toast.success(response?.message || t('hrmPayroll.generated'));
       setDrafts({});
       onGenerated();
     } catch (error: any) {
-      toast.error(error || 'Failed to generate the salary sheet');
+      toast.error(error || t('hrmPayroll.generateFailed'));
     } finally {
       setSaveLoading(false);
       setShowConfirm(false);
@@ -354,7 +357,7 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
             <div>{thousandSeparator(amountOf(row, column.code))}</div>
             {line?.calculation_type === 'per_day' ? (
               <div className="text-[11px] font-normal text-slate-400">
-                {Number(line?.quantity ?? 0)} {languageCode !== 'en' ? 'দিন' : 'days'} ×{' '}
+                {Number(line?.quantity ?? 0)} {t('uiLabel.days')} ×{' '}
                 {thousandSeparator(Number(line?.rate ?? 0))}
               </div>
             ) : null}
@@ -470,9 +473,9 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
       render: (row: any) => (
         <button
           type="button"
-          title={`Remove ${row.employee_name} from this sheet`}
+          title={t('hrmPayroll.removeFromSheet', { name: row.employee_name })}
           onClick={() => updateDraft(row.employee_id, { removed: true })}
-          className="text-red-600 hover:text-red-800"
+          className={iconButtonQuiet('danger')}
         >
           <FiTrash2 className="block h-4 w-4" />
         </button>
@@ -596,20 +599,20 @@ const ComponentSalaryGenerate: React.FC<ComponentSalaryGenerateProps> = ({
 
       <ConfirmModal
         show={showConfirm}
-        title="Confirm Salary Generation"
+        title={t('uiLabel.Confirm Salary Generation')}
         message={
           <>
-            Proceed with salary for{' '}
+            {t('hrmPayroll.proceedFor')}{' '}
             <span className="mt-1 font-bold">{monthText}</span>
             <span className="mt-2 block text-sm">
-              {payableRows.length} employee(s) will be paid from the component engine.
+              {t('hrmPayroll.willBePaid', { count: payableRows.length })}
             </span>
           </>
         }
         loading={saveLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleGenerate}
-        className="bg-blue-400 hover:bg-blue-500"
+        className="bg-primary hover:bg-primary/90"
       />
     </div>
   );

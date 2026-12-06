@@ -211,15 +211,15 @@ const PurchaseAdvance = () => {
       ) : null}
 
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <div className="text-xs text-gray-500 dark:text-gray-400">In employees' hands</div>
           <div className="text-lg font-semibold text-black dark:text-white">{money(summary.held)}</div>
         </div>
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <div className="text-xs text-gray-500 dark:text-gray-400">Owed to employees</div>
           <div className="text-lg font-semibold text-black dark:text-white">{money(summary.owed)}</div>
         </div>
-        <div className="rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <div className="text-xs text-gray-500 dark:text-gray-400">Entries are dated</div>
           <div className="text-lg font-semibold text-black dark:text-white">{day(summary.date)}</div>
         </div>
@@ -227,11 +227,11 @@ const PurchaseAdvance = () => {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {canEnter ? (
-          <div className="rounded border border-stroke p-3 dark:border-strokedark">
+          <div className="rounded border border-[rgb(var(--c-border))] p-3">
             <div
               role="radiogroup"
               aria-label="What to enter"
-              className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-stroke dark:border-strokedark"
+              className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
             >
               <button type="button" role="radio" aria-checked={action === GIVE} onClick={() => { setAction(GIVE); setAmount(''); }} className={pick(GIVE, action)}>
                 Advance Payment
@@ -277,7 +277,7 @@ const PurchaseAdvance = () => {
               <div
                 role="radiogroup"
                 aria-label="Cash or bank"
-                className="grid grid-cols-2 overflow-hidden rounded border border-stroke dark:border-strokedark"
+                className="grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
               >
                 <button type="button" role="radio" aria-checked={mode === CASH} onClick={() => setMode(CASH)} className={pick(CASH, mode)}>
                   <FiDollarSign size={16} /> Cash
@@ -355,7 +355,7 @@ const PurchaseAdvance = () => {
                   const open = one.balance !== 0 ? daysSince(one.last_advance || one.last_movement, summary.date) : null;
 
                   return (
-                    <tr key={one.id} className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700">
+                    <tr key={one.id} className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                       <td className={`${cell} text-center`}>{index + 1}</td>
                       <td className={cell}>
                         {one.name}
@@ -380,7 +380,7 @@ const PurchaseAdvance = () => {
                   );
                 })}
                 {!listed.length ? (
-                  <tr className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700">
+                  <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                     <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                       {loading ? 'Loading...' : 'Nobody holds an advance, and nobody is owed for a bill.'}
                     </td>

@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 import httpService from '../../services/httpService';
 import { API_ACCOUNT_DELETION_ADMIN_LIST_URL } from '../../services/apiRoutes';
 import HelmetTitle from '../../utils/others/HelmetTitle';
+import { fieldClass } from '../../../theme/fieldStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 
 /*
  * One deletion request: verify, review, confirm, process.
@@ -72,7 +74,7 @@ const AccountDeletionDetail: React.FC = () => {
     : ['under_review', 'awaiting_final_confirmation'].includes(r.status);
 
   const box = 'rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default';
-  const field = 'w-full rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm';
+  const field = fieldClass(undefined, 'w-full text-sm');
 
   return (
     <div className="space-y-5">
@@ -153,7 +155,7 @@ const AccountDeletionDetail: React.FC = () => {
           )}
           <button
             disabled={busy}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+            className={buttonClass('default', 'px-4 text-sm')}
             onClick={() => act('verify', { verification_method: method, company_id: r._companyId ? Number(r._companyId) : company?.id }, 'Verified.')}
           >
             Mark verified
@@ -168,8 +170,8 @@ const AccountDeletionDetail: React.FC = () => {
       <div className={box}>
         <h3 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">Review</h3>
         <div className="mb-3 flex flex-wrap gap-2">
-          <button disabled={busy} className="rounded-md border border-[rgb(var(--c-border))] px-3 py-2 text-sm" onClick={() => act('status', { status: 'verification_pending' }, 'Status updated.')}>Verification pending</button>
-          <button disabled={busy} className="rounded-md border border-[rgb(var(--c-border))] px-3 py-2 text-sm" onClick={() => act('status', { status: 'under_review' }, 'Status updated.')}>Under review</button>
+          <button disabled={busy} className={buttonClass('outline', 'px-3 text-sm')} onClick={() => act('status', { status: 'verification_pending' }, 'Status updated.')}>Verification pending</button>
+          <button disabled={busy} className={buttonClass('outline', 'px-3 text-sm')} onClick={() => act('status', { status: 'under_review' }, 'Status updated.')}>Under review</button>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <label className="grow text-sm">
@@ -178,7 +180,7 @@ const AccountDeletionDetail: React.FC = () => {
           </label>
           <button
             disabled={busy || !declineReason.trim()}
-            className="rounded-md border border-danger px-4 py-2 text-sm font-semibold text-danger disabled:opacity-60"
+            className={buttonClass('outline', 'px-4 text-sm text-danger! border-danger!')}
             onClick={() => act('decline', { reason: declineReason }, 'Request declined.')}
           >
             Decline
@@ -199,7 +201,7 @@ const AccountDeletionDetail: React.FC = () => {
         </label>
         <button
           disabled={busy || !confirmCompany}
-          className="mt-3 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className={buttonClass('default', 'mt-3 px-4 text-sm')}
           onClick={() => act('final-confirm', { confirm: true, company_id: company?.id ?? r.company_id }, 'Final confirmation recorded.')}
         >
           Record final confirmation
@@ -217,7 +219,7 @@ const AccountDeletionDetail: React.FC = () => {
         </p>
         <button
           disabled={busy || !canProcess}
-          className="rounded-md bg-danger px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className={buttonClass('danger', 'px-5 text-sm')}
           onClick={() => act('process', {}, 'Deletion processed.')}
         >
           {isCompany ? 'Delete company permanently' : 'Delete personal account'}

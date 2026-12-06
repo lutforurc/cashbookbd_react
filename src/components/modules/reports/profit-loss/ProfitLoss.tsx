@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
+import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -704,9 +706,7 @@ const ProfitLoss = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${
- filterOpen
- ?"border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300":"border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700"}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -718,7 +718,7 @@ const ProfitLoss = (user: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? "absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800"
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,320px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : "w-full"
                 }
               >
@@ -915,7 +915,7 @@ const ProfitLoss = (user: any) => {
           />
         </>
       ) : (
-        <div className="rounded border border-dashed border-[rgb(var(--c-border))] bg-white p-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+        <div className={`rounded border border-dashed border-[rgb(var(--c-border))] ${SURFACE} p-6 text-center text-sm text-gray-500 dark:text-gray-300`}>
           {profitLossState?.loading
             ? rl("Profit/Loss report loading...")
             : "Click Apply to view the report. Once the data is loaded, the Profit/Loss Report will be displayed here."}
@@ -1022,13 +1022,13 @@ const ExpenseDetailsModal = ({
             <Button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[rgb(var(--c-border))] px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              className={buttonClass('outline', 'rounded-lg px-3 text-sm')}
             >
               {rl("Close")}
             </Button>
           </div>
 
-          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-slate-50 px-5 py-4 dark:bg-slate-900/40">
+          <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-5 py-4">
             <div className="grid gap-3 sm:grid-cols-3">
             <ModalStat label="Debit" value={detail.debit} />
             <ModalStat label="Credit" value={detail.credit} />
@@ -1124,7 +1124,7 @@ const ModalStat = ({
   value: number;
 }) => {
   return (
-    <div className="rounded-xl border border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 dark:bg-slate-900/40">
+    <div className="rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
         {label}
       </p>

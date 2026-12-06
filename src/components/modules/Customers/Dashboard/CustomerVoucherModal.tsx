@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
@@ -108,7 +109,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
             </Button>
             <Button
               onClick={onClose}
-              className="flex w-8 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-strokedark"
+              className={`${ICON_BUTTON_QUIET} w-8 rounded-full`}
             >
               <FiX />
             </Button>
@@ -202,15 +203,15 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
               {/* Signatures */}
               <div className="mt-12 grid grid-cols-3 gap-6 text-xs">
                 <div>
-                  <div className="w-40 border-t border-black pt-1 text-center">Received By</div>
+                  <div className="w-40 max-w-full border-t border-black pt-1 text-center">Received By</div>
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 border-t border-black pt-1">Prepared by</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Prepared by</div>
                   {voucher.prepared_by && <div className="mt-1">{voucher.prepared_by}</div>}
                   {voucher.created_at && <div>{fmtDateTime(voucher.created_at)}</div>}
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 border-t border-black pt-1">Approved By</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Approved By</div>
                   {voucher.approved_by && <div className="mt-1">{voucher.approved_by}</div>}
                 </div>
               </div>

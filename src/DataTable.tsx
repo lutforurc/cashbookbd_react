@@ -1,4 +1,5 @@
 import React from 'react';
+import { withFieldHeight } from './theme/fieldStyles';
 import Select from 'react-select';
 
 interface OptionType {
@@ -16,7 +17,7 @@ const DataTable: React.FC<DropdownProps> = ({ options, onSelect }) => {
   const formatOptionLabel = ({ label, additionalDetails }: OptionType) => (
     <div>
       <div>{label}</div>
-      <div className='text-sm text-[rgb(var(--c-text))]'>{additionalDetails}</div>
+      <div className='text-sm opacity-70'>{additionalDetails}</div>
     </div>
   );
 
@@ -25,6 +26,7 @@ const DataTable: React.FC<DropdownProps> = ({ options, onSelect }) => {
       options={options}
       onChange={(selectedOption) => onSelect(selectedOption as OptionType)}
       formatOptionLabel={formatOptionLabel}
+      styles={withFieldHeight()}
     />
   );
 };

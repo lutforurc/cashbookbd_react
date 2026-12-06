@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { CARD, TABLE_HEAD, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import {
   FiClipboard,
@@ -57,7 +58,7 @@ import { Input } from '../../../utils/fields/FormControls';
 import ToggleSwitch from '../../../utils/fields/ToggleSwitch';
 
 
-const cellBase = "border border-stroke px-2 py-1.5 dark:border-strokedark";
+const cellBase = `border ${TABLE_LINE} px-2 py-1.5`;
 
 /** 1.5 MB, the same ceiling SaleDocumentController enforces. */
 const MAX_DOCUMENT_BYTES = 1.5 * 1024 * 1024;
@@ -763,7 +764,7 @@ const SoldUnitList: React.FC = () => {
       <div className="overflow-x-auto bg-[rgb(var(--c-surface))]">
         <table className="w-full min-w-[960px] border-collapse">
           <thead>
-            <tr className="bg-gray-2 text-left text-sm dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left text-sm`}>
               <th className={`${cellBase} w-12 text-center`}>Sl</th>
               <th className={`${cellBase} w-64`}>Customer</th>
               <th className={cellBase}>Unit / Parking</th>
@@ -926,7 +927,7 @@ const SoldUnitList: React.FC = () => {
                                 {Number(unit.installment_received || 0) > 0 ? (
                                   <div className="mt-1">
                                     <div>Installment</div>
-                                    <div className="border-t border-gray-300 dark:border-gray-600">{money(unit.installment_received)}</div>
+                                    <div className="border-t border-[rgb(var(--c-border))]">{money(unit.installment_received)}</div>
                                   </div>
                                 ) : null}
                               </td>
@@ -1012,14 +1013,14 @@ const SoldUnitList: React.FC = () => {
                                       (version) => (
                                         <span
                                           key={version}
-                                          className="inline-flex items-stretch overflow-hidden rounded border border-[rgb(var(--c-border))] bg-white dark:bg-meta-4"
+                                          className={`inline-flex items-stretch overflow-hidden rounded ${CARD}`}
                                         >
                                           <Button
                                             type="button"
                                             title={`Print letter L-${version} as it was issued`}
                                             disabled={busySaleId === unit.sale_id}
                                             onClick={() => handlePrintLetter(unit.sale_id, version)}
-                                            className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-gray-2 disabled:opacity-50 dark:text-secondary dark:hover:bg-form-strokedark"
+                                            className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-[rgb(var(--c-page))] disabled:opacity-50 dark:text-secondary"
                                           >
                                             L-{version}
                                           </Button>
@@ -1031,7 +1032,7 @@ const SoldUnitList: React.FC = () => {
                                               onClick={() =>
                                                 setConfirmWithdraw({ unit, kind: "LETTER", version })
                                               }
-                                              className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-gray-2 disabled:opacity-50 dark:hover:bg-form-strokedark"
+                                              className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-[rgb(var(--c-page))] disabled:opacity-50"
                                             >
                                               <FiX />
                                             </Button>
@@ -1101,7 +1102,7 @@ const SoldUnitList: React.FC = () => {
                                     ).map((version) => (
                                       <span
                                         key={version}
-                                        className="inline-flex items-stretch overflow-hidden rounded border border-[rgb(var(--c-border))] bg-white dark:bg-meta-4"
+                                        className={`inline-flex items-stretch overflow-hidden rounded ${CARD}`}
                                       >
                                         <Button
                                           type="button"
@@ -1110,7 +1111,7 @@ const SoldUnitList: React.FC = () => {
                                           onClick={() =>
                                             handlePrintBookingForm(unit.sale_id, version)
                                           }
-                                          className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-gray-2 disabled:opacity-50 dark:text-secondary dark:hover:bg-form-strokedark"
+                                          className="px-2 py-0.5 text-xs font-semibold text-primary hover:bg-[rgb(var(--c-page))] disabled:opacity-50 dark:text-secondary"
                                         >
                                           B-{version}
                                         </Button>
@@ -1122,7 +1123,7 @@ const SoldUnitList: React.FC = () => {
                                             onClick={() =>
                                               setConfirmWithdraw({ unit, kind: "BOOKING", version })
                                             }
-                                            className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-gray-2 disabled:opacity-50 dark:hover:bg-form-strokedark"
+                                            className="border-l border-[rgb(var(--c-border))] px-1 text-xs text-danger hover:bg-[rgb(var(--c-page))] disabled:opacity-50"
                                           >
                                             <FiX />
                                           </Button>
@@ -1198,7 +1199,7 @@ const SoldUnitList: React.FC = () => {
 
           {customers.length > 0 && (
             <tfoot>
-              <tr className="bg-gray-2 text-sm font-bold dark:bg-meta-4">
+              <tr className={`${TABLE_FOOT} text-sm font-bold`}>
                 <td colSpan={4} className={`${cellBase} text-right`}>
                   Grand Total ({totals?.customer_count ?? 0} customer,{" "}
                   {totals?.unit_count ?? 0} unit, {totals?.parking_count ?? 0}{" "}
@@ -1334,7 +1335,7 @@ const SoldUnitList: React.FC = () => {
         confirmLabel="Generate"
         // DeleteButton carries no colour of its own, so an unstyled confirm
         // renders white on white. Green because this creates, not destroys.
-        className="bg-green-600 hover:bg-green-700"
+        className="bg-success hover:bg-success/90"
         loading={busySaleId === confirmUnit?.sale_id}
         onCancel={() => setConfirmUnit(null)}
         onConfirm={
@@ -1370,7 +1371,7 @@ const SoldUnitList: React.FC = () => {
           </>
         }
         confirmLabel="Withdraw"
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
         loading={busySaleId === confirmWithdraw?.unit.sale_id}
         onCancel={() => setConfirmWithdraw(null)}
         onConfirm={handleWithdraw}
@@ -1395,7 +1396,7 @@ const SoldUnitList: React.FC = () => {
         confirmLabel="Remove"
         // Red, for the same reason the letter's confirm is green: the button
         // carries no colour of its own, and this one destroys.
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
         loading={busySaleId === confirmDeleteUnit?.sale_id}
         onCancel={() => setConfirmDeleteUnit(null)}
         onConfirm={handleDeleteDocument}
@@ -1442,7 +1443,7 @@ const SoldUnitList: React.FC = () => {
         }
         confirmLabel="Cancel Sale"
         // The button carries no colour of its own, and this one frees a flat.
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         cancelLabel="Keep"
         loading={cancelling}
         onCancel={() => {

@@ -107,6 +107,7 @@ const BranchList = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '110px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

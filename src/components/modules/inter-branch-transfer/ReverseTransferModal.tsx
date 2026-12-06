@@ -1,3 +1,6 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
+import { FIELD_TEXTAREA } from '../../../theme/fieldStyles';
+import { buttonClass, ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useState } from 'react';
 import { FiRotateCcw, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
@@ -84,10 +87,10 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">{actionLabel}</h3>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <button type="button" onClick={onClose} className={ICON_BUTTON_QUIET}>
             <FiX />
           </button>
         </div>
@@ -133,7 +136,7 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
               rows={3}
               maxLength={255}
               placeholder="Why is this transfer being reversed?"
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm text-slate-700 dark:bg-gray-900 dark:text-slate-200"
+              className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
             />
           </div>
         </div>
@@ -142,7 +145,7 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
           <button
             type="button"
             onClick={onClose}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+            className={buttonClass('outline', 'px-4 text-sm')}
           >
             Cancel
           </button>

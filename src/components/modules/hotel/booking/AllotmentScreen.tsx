@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -470,7 +471,7 @@ const AllotmentScreen = () => {
         <FiArrowLeft size={15} /> All bookings
       </button>
 
-      <div className="mb-4 rounded border border-stroke p-4 dark:border-strokedark">
+      <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-black dark:text-white">
@@ -543,7 +544,7 @@ const AllotmentScreen = () => {
 
       <div className="flex flex-col gap-3">
         {rooms.map((room) => (
-          <div key={room.room_id} className="rounded border border-stroke dark:border-strokedark">
+          <div key={room.room_id} className="rounded border border-[rgb(var(--c-border))]">
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div>
                 <span className="text-base font-semibold text-black dark:text-white">
@@ -585,11 +586,11 @@ const AllotmentScreen = () => {
             </div>
 
             {openRoom === room.room_id ? (
-              <div className="border-t border-stroke p-4 dark:border-strokedark">
+              <div className="border-t border-[rgb(var(--c-border))] p-4">
                 {draft.map((guest, index) => (
                   <div
                     key={index}
-                    className="mb-3 grid grid-cols-1 gap-2 border-b border-stroke pb-3 last:mb-0 last:border-0 last:pb-0 dark:border-strokedark md:grid-cols-12"
+                    className="mb-3 grid grid-cols-1 gap-2 border-b border-[rgb(var(--c-border))] pb-3 last:mb-0 last:border-0 last:pb-0 md:grid-cols-12"
                   >
                     <div className="md:col-span-3">
                       <InputElement
@@ -673,7 +674,7 @@ const AllotmentScreen = () => {
                         <button
                           type="button"
                           onClick={() => setDraft((prev) => prev.filter((_, i) => i !== index))}
-                          className="text-gray-400 hover:text-danger dark:hover:text-red-400"
+                          className={ICON_BUTTON_QUIET}
                           title="Remove this line"
                         >
                           <FiTrash2 size={14} />
@@ -718,7 +719,7 @@ const AllotmentScreen = () => {
                 </div>
               </div>
             ) : room.guests.length ? (
-              <div className="border-t border-stroke px-4 py-2 text-xs text-gray-600 dark:border-strokedark dark:text-gray-300">
+              <div className="border-t border-[rgb(var(--c-border))] px-4 py-2 text-xs text-gray-600 dark:text-gray-300">
                 {room.guests.map((guest) => (
                   <span key={guest.id} className="mr-4 inline-block">
                     {/* The name opens the history where there is a key to

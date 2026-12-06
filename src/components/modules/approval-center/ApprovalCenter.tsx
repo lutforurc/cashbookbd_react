@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import { FIELD_CHECKBOX, FIELD_SELECT } from '../../../theme/fieldStyles';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import {
+  buildVoucherAutoEditStateForRow,
+  getVoucherEditRouteForRow,
+  getVoucherEditTargetForRow,
+} from '../../utils/utils-functions/voucherEditNavigation';
 import { FiCheck, FiClock, FiRefreshCcw, FiRotateCcw, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -47,6 +54,8 @@ const statusText = (value?: string) => String(value || '-').replace(/_/g, ' ').r
 
 const ApprovalCenter = ({ user }: any) => {
   const dispatch = useDispatch<any>();
+  const navigate = useNavigate();
+  const { t } = useTranslation('common');
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const branches = branchDdlData?.protectedData?.data || [];
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
@@ -261,9 +270,34 @@ const ApprovalCenter = ({ user }: any) => {
     { key: 'status', header: 'Status', render: (row: any) => statusText(row.status) },
   ];
 
+  // Opens the voucher on its own screen, in this tab, as the General Ledger does.
+  const openVoucher = (row: any) => {
+    const options = { bank: Boolean(row.is_bank_voucher) };
+    const target = getVoucherEditTargetForRow(row, options);
+    const state = buildVoucherAutoEditStateForRow(row, options);
+    if (!target || !state) return;
+    navigate(getVoucherEditRouteForRow(row, target), { state });
+  };
+
   const voucherColumns = [
     selectionColumn('voucher'),
-    { key: 'vr_no', header: 'Voucher No', render: (row: any) => <span className="font-semibold">{row.vr_no}</span> },
+    {
+      key: 'vr_no',
+      header: 'Voucher No',
+      render: (row: any) =>
+        getVoucherEditTargetForRow(row, { bank: Boolean(row.is_bank_voucher) }) ? (
+          <button
+            type="button"
+            onClick={() => openVoucher(row)}
+            className="font-semibold text-left text-blue-600 underline-offset-2 hover:underline dark:text-blue-300"
+            title={t('uiLabel.Open this voucher')}
+          >
+            {row.vr_no}
+          </button>
+        ) : (
+          <span className="font-semibold">{row.vr_no}</span>
+        ),
+    },
     { key: 'vr_date', header: 'Date', render: (row: any) => chartDate(row.vr_date) },
     { key: 'branch_name', header: 'Branch/Project', render: (row: any) => row.branch_name || '-' },
     { key: 'transaction_type', header: 'Type', render: (row: any) => row.transaction_type || '-' },
@@ -360,21 +394,26 @@ const ApprovalCenter = ({ user }: any) => {
 
       <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='attendance'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-              Attendance ({data?.counts?.attendance || 0})
-            </Button>
-            <Button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={`px-4 text-sm font-semibold ${!auditOpen && activeTab ==='voucher'?'bg-primary text-white':'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`}>
-              Vouchers ({data?.counts?.voucher || 0})
-            </Button>
-            <Button
-              type="button"
-              onClick={() => setAuditOpen(true)}
-              className={`flex h-9 items-center gap-2 px-4 text-sm font-semibold ${auditOpen ? 'bg-primary text-white' : 'text-slate-700 hover:text-primary dark:text-slate-200'}`}
-            >
+          <div className="flex min-h-10 flex-wrap items-center gap-2">
+            <button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'attendance')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance ({data?.counts?.attendance || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Attendance ({data?.counts?.attendance || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'voucher')}>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Vouchers ({data?.counts?.voucher || 0})</span>
+                <span className="col-start-1 row-start-1 text-center">Vouchers ({data?.counts?.voucher || 0})</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => setAuditOpen(true)} className={tabPill(auditOpen)}>
               <FiClock />
-              Audit History
-            </Button>
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Audit History</span>
+                <span className="col-start-1 row-start-1 text-center">Audit History</span>
+              </span>
+            </button>
             {!auditOpen && activeTab === 'voucher' ? (
               <div className="flex items-center overflow-hidden rounded-sm border border-[rgb(var(--c-border))]">
                 <Button
@@ -488,7 +527,7 @@ const ApprovalCenter = ({ user }: any) => {
         onConfirm={runAction}
         confirmLabel="Confirm"
         cancelLabel="Cancel"
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
     </div>

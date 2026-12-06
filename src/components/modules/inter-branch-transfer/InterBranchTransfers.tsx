@@ -1,3 +1,5 @@
+import { FIELD_SELECT, fieldClass } from '../../../theme/fieldStyles';
+import { buttonClass, rowActionClass } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { FiCheckCircle, FiCheckSquare, FiInbox, FiRotateCcw, FiSend } from 'react-icons/fi';
@@ -11,6 +13,7 @@ import {
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
 import Table from '../../utils/others/Table';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -210,6 +213,7 @@ const InterBranchTransfers = ({ user }: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '170px',
       render: (row: any) => {
         const isPending = Number(row.status) === 1;
         const isReceived = Number(row.status) === 2;
@@ -251,7 +255,7 @@ const InterBranchTransfers = ({ user }: any) => {
                     note: row.note,
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-sm bg-primary px-2.5 py-1 text-xs font-medium text-white transition hover:opacity-90"
+                className={rowActionClass('primary', 'gap-1')}
               >
                 <FiCheckSquare className="text-sm" /> Receive
               </button>
@@ -274,7 +278,7 @@ const InterBranchTransfers = ({ user }: any) => {
                     scope: tab === 'outgoing' ? 'full' : 'receipt',
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-sm border border-rose-300 px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-900/20"
+                className={rowActionClass('outline', 'gap-1 text-danger! border-danger!')}
               >
                 <FiRotateCcw className="text-sm" /> {tab === 'outgoing' ? 'Reverse Transfer' : 'Reverse Receipt'}
               </button>
@@ -285,23 +289,27 @@ const InterBranchTransfers = ({ user }: any) => {
     },
   ];
 
-  const tabClass = (value: Tab) =>
-    `inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition ${
-      tab === value
-        ? 'border-primary text-primary'
-        : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-    }`;
+  // The app's own tab pill, so these two read as the route tabs above them do.
+  const tabClass = (value: Tab) => tabPill(tab === value);
 
   return (
     <div>
       <HelmetTitle title={'Inter-Branch Transfers'} />
 
-      <div className="border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         <button type="button" className={tabClass('incoming')} onClick={() => setTab('incoming')}>
-          <FiInbox /> Incoming
+          <FiInbox />
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Incoming</span>
+            <span className="col-start-1 row-start-1 text-center">Incoming</span>
+          </span>
         </button>
         <button type="button" className={tabClass('outgoing')} onClick={() => setTab('outgoing')}>
-          <FiSend /> Outgoing
+          <FiSend />
+          <span className="grid">
+            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Outgoing</span>
+            <span className="col-start-1 row-start-1 text-center">Outgoing</span>
+          </span>
         </button>
       </div>
 
@@ -314,7 +322,7 @@ const InterBranchTransfers = ({ user }: any) => {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="w-44 rounded-sm border border-[rgb(var(--c-border))] bg-white px-2 py-2 text-sm dark:bg-gray-900 dark:text-slate-200"
+            className={`${FIELD_SELECT} w-44 px-2 text-sm`}
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -334,7 +342,7 @@ const InterBranchTransfers = ({ user }: any) => {
               setPage(1);
             }}
             placeholder="IBT-…"
-            className="w-40 rounded-sm border border-[rgb(var(--c-border))] bg-white px-2 py-2 text-sm dark:bg-gray-900 dark:text-slate-200"
+            className={fieldClass(undefined, 'w-40 text-sm')}
           />
         </div>
 
@@ -365,14 +373,14 @@ const InterBranchTransfers = ({ user }: any) => {
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-1 rounded-sm bg-primary px-4 py-2 text-sm font-medium text-white"
+          className={buttonClass('default', 'gap-1 px-4 text-sm')}
         >
           <FiCheckSquare /> Apply
         </button>
         <button
           type="button"
           onClick={resetFilters}
-          className="inline-flex items-center gap-1 rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className={buttonClass('outline', 'gap-1 px-4 text-sm')}
         >
           <FiRotateCcw /> Reset
         </button>

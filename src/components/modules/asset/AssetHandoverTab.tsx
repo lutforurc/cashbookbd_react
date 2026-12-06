@@ -6,6 +6,7 @@ import { FiChevronRight } from 'react-icons/fi';
 
 import InputDatePicker from '../../utils/fields/DatePicker';
 import InputElement from '../../utils/fields/InputElement';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import Loader from '../../../common/Loader';
 
 import AssetCarePanel from './AssetCarePanel';
@@ -100,11 +101,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
 
   const summary = data?.summary ?? { assets: 0, out: 0, in_hand: 0, movements: 0 };
 
-  const matches = (row: any) =>
-    !search.trim() ||
-    [row.name, row.code, row.with, row.at]
-      .filter(Boolean)
-      .some((one: string) => String(one).toLowerCase().includes(search.trim().toLowerCase()));
+  const matches = (row: any) => matchesWords([row.name, row.code, row.with, row.at].filter(Boolean).join(' '), search);
 
   const out = (data?.out ?? []).filter(matches);
 
@@ -138,7 +135,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
 
       {/* ⚠️ What is out comes first and in words. It is the number the register
           is opened for; how many movements were recorded is background. */}
-      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-stroke p-2 text-sm dark:border-strokedark">
+      <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-[rgb(var(--c-border))] p-2 text-sm">
         <span className="text-black dark:text-white">
           <strong>{summary.out}</strong> of {summary.assets} out with somebody
         </span>
@@ -149,7 +146,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className="bg-[rgb(var(--c-table-head))] text-left">
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Asset</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">With</th>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">At</th>
@@ -174,7 +171,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
                   key={row.asset_id}
                   onClick={() => setCaring(row)}
                   title={`Open ${row.name}`}
-                  className="cursor-pointer border-b border-stroke transition-colors hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4"
+                  className="cursor-pointer border-b border-[rgb(var(--c-border))] transition-colors hover:bg-gray-2 dark:hover:bg-meta-4"
                 >
                   <td className="px-3 py-2">
                     <p className="text-black dark:text-white">{row.name}</p>

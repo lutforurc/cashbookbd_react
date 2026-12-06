@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,7 +18,9 @@ import {
   festivalBonusSheetUpdate,
   festivalBonusView,
 } from "./bonusSlice";
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
+import { useTranslation } from 'react-i18next';
 
 type BonusHistory = {
   id?: number | string;
@@ -98,6 +101,7 @@ const withSequence = (items: UpdateRow[]) =>
   });
 
 const FestivalBonusUpdate = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -123,7 +127,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
 
   useEffect(() => {
     if (!sourceRow) {
-      toast.info("No festival bonus sheet selected");
+      toast.info(t('hrmBonus.noSheetSelected'));
       navigate(routes.hrms_festival_bonus_list, {
         state: {
           yearId: returnYearId,
@@ -226,8 +230,8 @@ const FestivalBonusUpdate = ({ user }: any) => {
         name: `${employee.name}${employee.designation_name ? ` - ${employee.designation_name}` : ""}`,
       }));
 
-    return [{ id: "", name: "Select Employee" }, ...options];
-  }, [availableEmployees, existingEmployeeKeys]);
+    return [{ id: "", name: t('uiLabel.Select Employee') }, ...options];
+  }, [availableEmployees, existingEmployeeKeys, t]);
 
   const handleInputChange = (id: number, field: keyof UpdateRow, value: string) => {
     const numericValue = Number(value) || 0;
@@ -250,7 +254,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
   const handleAddEmployee = () => {
     const employee = availableEmployees.find((item) => String(item.id) === String(selectedEmployeeId));
     if (!employee) {
-      toast.info("Please select employee");
+      toast.info(t('hrmBonus.pleaseSelectEmployee'));
       return;
     }
 
@@ -302,7 +306,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
 
   const handleRemoveRow = (row: UpdateRow) => {
     if (Number(row.payment_amount || 0) > 0) {
-      toast.info("Paid bonus row cannot be removed");
+      toast.info(t('hrmBonus.paidRowCannotRemove'));
       return;
     }
 
@@ -326,7 +330,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
   const handleUpdate = async () => {
     if (!sourceRow) return;
     if (rows.length === 0) {
-      toast.info("No bonus rows found for update");
+      toast.info(t('hrmBonus.noRowsForUpdate'));
       return;
     }
 
@@ -354,14 +358,14 @@ const FestivalBonusUpdate = ({ user }: any) => {
       };
 
       const response = await dispatch(festivalBonusSheetUpdate(payload)).unwrap();
-      toast.success(response?.message || "Festival bonus sheet updated successfully");
+      toast.success(response?.message || t('hrmBonus.sheetUpdated'));
       navigate(routes.hrms_festival_bonus_list, {
         state: {
           yearId: returnYearId,
         },
       });
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Festival bonus update failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.updateFailed'));
     } finally {
       setSaveLoading(false);
     }
@@ -370,7 +374,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
   const columns = [
     {
       key: "serial_no",
-      header: "Sl",
+      header: t('uiLabel.Sl'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
@@ -382,7 +386,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
     },
     {
       key: "employee",
-      header: "Employee",
+      header: t('uiLabel.Employee'),
       render: (row: UpdateRow) => {
         const history = getHistory(row.history);
         return (
@@ -395,7 +399,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
     },
     {
       key: "basic_salary",
-      header: "Basic",
+      header: t('uiLabel.Basic'),
       headerClass: "text-right w-40",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -414,7 +418,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
     },
     {
       key: "bonus_percent",
-      header: "Percent",
+      header: t('hrmBonus.percent'),
       headerClass: "text-right w-36",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -433,7 +437,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
     },
     {
       key: "bonus_amount",
-      header: "Bonus",
+      header: t('uiLabel.Bonus'),
       headerClass: "text-right w-40",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -452,38 +456,40 @@ const FestivalBonusUpdate = ({ user }: any) => {
     },
     {
       key: "payment_amount",
-      header: "Paid",
+      header: t('uiLabel.Paid'),
       headerClass: "text-right w-36",
       cellClass: "text-right",
       render: (row: UpdateRow) => thousandSeparator(Number(row.payment_amount || 0)),
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
+      width: "70px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
-        <Button
-          type="button"
-          onClick={() => handleRemoveRow(row)}
-          disabled={saveLoading || Number(row.payment_amount || 0) > 0}
-          className="inline-flex items-center justify-center text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-          title={Number(row.payment_amount || 0) > 0 ? "Paid bonus cannot be removed" : "Remove bonus row"}
-        >
-          <FiTrash2 className="text-lg" />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton
+            icon={<FiTrash2 className="h-4 w-4" />}
+            tone="danger"
+            className={ROW_ICON_CHIP}
+            disabled={saveLoading || Number(row.payment_amount || 0) > 0}
+            title={Number(row.payment_amount || 0) > 0 ? t('hrmBonus.paidCannotRemove') : t('hrmBonus.removeRow')}
+            onClick={() => handleRemoveRow(row)}
+          />
+        </div>
       ),
     },
   ];
 
   return (
     <div>
-      <HelmetTitle title="Festival Bonus Update" />
+      <HelmetTitle title={t('uiLabel.Festival Bonus Update')} />
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           <p className="text-xl font-semibold text-slate-600 dark:text-slate-100">
-            {sourceRow?.bonus_title || "Festival Bonus"}{" "}
+            {sourceRow?.bonus_title || t('hrmBonus.festivalBonus')}{" "}
             {sourceRow?.payment_month ? formatPaymentMonth(sourceRow.payment_month) : ""}
           </p>
         </div>
@@ -503,7 +509,7 @@ const FestivalBonusUpdate = ({ user }: any) => {
             onClick={handleAddEmployee}
             buttonLoading={addEmployeeLoading}
             disabled={addEmployeeLoading || !selectedEmployeeId}
-            label="Add Employee"
+            label={t('uiLabel.Add Employee')}
             icon={<FiPlus className="mr-1 font-bold" />}
             variant="success"
             className="whitespace-nowrap px-5 py-1"
@@ -516,15 +522,16 @@ const FestivalBonusUpdate = ({ user }: any) => {
                 },
               })
             }
-            label="Back"
-            className="whitespace-nowrap bg-slate-500 px-6 py-1 hover:bg-slate-600"
+            label={t('uiLabel.Back')}
+            variant="outline"
+            className="whitespace-nowrap px-6 py-1"
             icon={<FiArrowLeft className="mr-1" />}
           />
           <ButtonLoading
             onClick={handleUpdate}
             buttonLoading={saveLoading}
             disabled={saveLoading || rows.length === 0}
-            label="Update Bonus"
+            label={t('uiLabel.Update Bonus')}
             variant="primary"
             className="whitespace-nowrap px-6 py-1"
             icon={<FiCheckSquare />}
@@ -533,16 +540,16 @@ const FestivalBonusUpdate = ({ user }: any) => {
       </div>
 
       <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs text-slate-700 dark:text-slate-300">Basic</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs text-slate-700 dark:text-slate-300">{t('uiLabel.Basic')}</div>
           <div className="font-semibold">{thousandSeparator(totals.basic)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs text-slate-700 dark:text-slate-300">Bonus</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs text-slate-700 dark:text-slate-300">{t('uiLabel.Bonus')}</div>
           <div className="font-semibold">{thousandSeparator(totals.bonus)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs text-slate-700 dark:text-slate-300">Paid</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs text-slate-700 dark:text-slate-300">{t('uiLabel.Paid')}</div>
           <div className="font-semibold">{thousandSeparator(totals.paid)}</div>
         </div>
       </div>

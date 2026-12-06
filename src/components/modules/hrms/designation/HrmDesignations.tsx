@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -14,11 +15,14 @@ import SelectOption from '../../../utils/utils-functions/SelectOption';
 import { deleteHrmDesignation, fetchHrmDesignations } from './hrmDesignationSlice';
 import { FiSearch, FiEdit2, FiPlus } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { displayName } from '../../../../i18n/displayName';
 
 const HrmDesignations = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const k = (key: string) => t(`hrmDesignation.${key}`);
   const dispatch = useDispatch<any>();
   const hrmDesignationState = useSelector((state: any) => state.hrmDesignation);
 
@@ -85,10 +89,10 @@ const HrmDesignations = () => {
   const handleDelete = async (id: number) => {
     try {
       const response = await dispatch(deleteHrmDesignation(id)).unwrap();
-      toast.success(response?.message || 'Designation deleted successfully');
+      toast.success(response?.message || k('deleted'));
       await refreshList(currentPage, perPage);
     } catch (err: any) {
-      toast.error(err || 'Failed to delete designation');
+      toast.error(err || k('deleteFailed'));
     }
   };
 
@@ -96,36 +100,37 @@ const HrmDesignations = () => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: k('sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Designation',
+      header: k('designation'),
       // The Bangla name on a Bangla screen; English where there is none.
       render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'level_name',
-      header: 'Level',
+      header: k('level'),
       render: (row: any) => <span>{row.level_name || '-'}</span>,
     },
     {
       key: 'post_sequence',
-      header: 'Sequence',
+      header: k('sequence'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => <span>{row.post_sequence ?? '-'}</span>,
     },
     {
       key: 'description',
-      header: 'Description',
+      header: k('description'),
       render: (row: any) => <span>{displayName(row, 'description', languageCode) || '-'}</span>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: k('action'),
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -133,9 +138,9 @@ const HrmDesignations = () => {
           <button
             type="button"
             onClick={() => navigate(`${ROUTES.hrms_designation_edit_base}/${row.id}`)}
-            title="Edit"
-            aria-label="Edit"
-            className="inline-flex items-center justify-center rounded p-1 text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+            title={k('edit')}
+            aria-label={k('edit')}
+            className={iconButtonQuiet('edit', 'rounded')}
           >
             <FiEdit2 className="text-xl" />
           </button>
@@ -153,7 +158,7 @@ const HrmDesignations = () => {
 
   return (
     <div>
-      <HelmetTitle title="Designation List" />
+      <HelmetTitle title={k('listTitle')} />
 
       <div className="mb-1 flex justify-between gap-2 overflow-x-auto">
         <div className="flex">
@@ -162,7 +167,7 @@ const HrmDesignations = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={k('search')}
             className="whitespace-nowrap"
              icon={<FiSearch size={15} />}
           />
@@ -171,7 +176,7 @@ const HrmDesignations = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.hrms_designation_create)}
           buttonLoading={false}
-          label="New Designation"
+          label={k('newDesignation')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-lg mr-2" />}
         />

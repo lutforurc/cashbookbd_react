@@ -133,6 +133,7 @@
         "holiday-calendar",
         "monthly-attendance",
         "leave-applications",
+        "leave-balance",
         "attendance-audit",
         "salary-generate",
         "salary-sheet",
@@ -229,6 +230,7 @@
         "admin-voucher-date",
         "admin-voucher-type",
         "admin-website-templates",
+        "admin-app-versions",
         "admin-website-template-editor"
       ]
     },
@@ -413,6 +415,25 @@
         "asset-schedule",
         "asset-handover",
         "asset-verification"
+      ]
+    },
+    {
+      "id": "import",
+      "title": "Import",
+      "file": "import.json",
+      "topics": [
+        "import-dashboard",
+        "import-hs-code",
+        "import-settings",
+        "import-file-list",
+        "import-file",
+        "import-report-register",
+        "import-report-landed-cost",
+        "import-report-due",
+        "import-report-lc-status",
+        "import-report-estimate-vs-actual",
+        "import-report-product-history",
+        "import-report-supplier-lead-time"
       ]
     },
     {

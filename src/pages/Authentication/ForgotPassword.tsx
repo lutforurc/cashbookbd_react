@@ -12,7 +12,7 @@ import {
 } from '../../components/services/apiRoutes';
 import httpService from '../../components/services/httpService';
 import { Button, ButtonLoading } from '../UiElements/CustomButtons';
-import { FIELD_BASE } from '../../theme/fieldStyles';
+import { FIELD_BASE, fieldClass } from '../../theme/fieldStyles';
 import { Input } from '../../components/utils/fields/FormControls';
 
 type Step = 'request' | 'verify' | 'reset';
@@ -271,7 +271,7 @@ const ForgotPassword: React.FC = () => {
     <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]">
       <div className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8">
         <div className="w-full max-w-md rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-sm sm:p-8">
-          <h2 className="text-2xl font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Forgot Password</h2>
+          <h2 className="text-2xl font-bold text-[rgb(var(--c-text))]">Forgot Password</h2>
           <p className="mt-2 text-sm text-[rgb(var(--c-text))]/60 dark:text-[rgb(var(--c-text))]/60">
             {step === 'request' && 'Enter your mobile number to receive a password reset OTP.'}
             {step === 'verify' && `OTP sent to ${maskedMobile || mobile}. Enter it to continue.`}
@@ -280,7 +280,7 @@ const ForgotPassword: React.FC = () => {
 
           {step === 'request' && (
             <form className="mt-6" onSubmit={handleRequestOtp}>
-              <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                 Mobile Number
               </label>
               <Input
@@ -288,7 +288,7 @@ const ForgotPassword: React.FC = () => {
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="017********"
-                className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-4 py-2.5 text-[rgb(var(--c-text))] outline-none focus:border-blue-400 dark:bg-form-input dark:text-[rgb(var(--c-text))]"
+                className={fieldClass('lg', 'w-full px-4')}
               />
 
               <ButtonLoading
@@ -305,7 +305,7 @@ const ForgotPassword: React.FC = () => {
 
           {step === 'verify' && (
             <form className="mt-6" onSubmit={handleVerifyOtp}>
-              <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+              <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                 OTP Code
               </label>
               <OtpInput
@@ -335,7 +335,8 @@ const ForgotPassword: React.FC = () => {
                   type="button"
                   onClick={() => requestOtp(mobile, true)}
                   disabled={resendingOtp}
-                  className="inline-flex items-center justify-center rounded border border-[rgb(var(--c-border))] px-4 py-3 text-sm font-medium text-[rgb(var(--c-text))] transition hover:bg-gray-2 disabled:cursor-not-allowed disabled:opacity-60 dark:text-[rgb(var(--c-text))] dark:hover:bg-form-input"
+                  variant="outline"
+                  className="inline-flex items-center justify-center rounded px-4 text-sm font-medium disabled:opacity-60"
                 >
                   <FiRefreshCcw className="mr-2" />
                   {resendingOtp ? 'Resending...' : 'Resend OTP'}
@@ -344,7 +345,8 @@ const ForgotPassword: React.FC = () => {
                 <Button
                   type="button"
                   onClick={backToRequestStep}
-                  className="inline-flex items-center justify-center rounded border border-[rgb(var(--c-border))] px-4 py-3 text-sm font-medium text-[rgb(var(--c-text))] transition hover:bg-gray-2 dark:text-[rgb(var(--c-text))] dark:hover:bg-form-input"
+                  variant="outline"
+                  className="inline-flex items-center justify-center rounded px-4 text-sm font-medium"
                 >
                   <FiArrowLeft className="mr-2" />
                   Change Mobile
@@ -356,7 +358,7 @@ const ForgotPassword: React.FC = () => {
           {step === 'reset' && (
             <form className="mt-6" onSubmit={handleResetPassword}>
               <div className="mb-4">
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   New Password
                 </label>
                 <div className="relative">
@@ -365,7 +367,7 @@ const ForgotPassword: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter new password"
-                    className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-4 py-2.5 pr-12 text-[rgb(var(--c-text))] outline-none focus:border-blue-400 dark:bg-form-input dark:text-[rgb(var(--c-text))]"
+                    className={fieldClass('lg', 'w-full px-4 pr-12')}
                   />
                   <Button
                     type="button"
@@ -378,7 +380,7 @@ const ForgotPassword: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+                <label className="mb-2 block text-sm font-medium text-[rgb(var(--c-text))]">
                   Confirm Password
                 </label>
                 <div className="relative">
@@ -387,7 +389,7 @@ const ForgotPassword: React.FC = () => {
                     value={passwordConfirmation}
                     onChange={(e) => setPasswordConfirmation(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent px-4 py-2.5 pr-12 text-[rgb(var(--c-text))] outline-none focus:border-blue-400 dark:bg-form-input dark:text-[rgb(var(--c-text))]"
+                    className={fieldClass('lg', 'w-full px-4 pr-12')}
                   />
                   <Button
                     type="button"

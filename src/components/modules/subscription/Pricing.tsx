@@ -1,3 +1,5 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -110,7 +112,7 @@ const Pricing: React.FC = () => {
             </p>
 
             {getEnabledFeatures(plan).length > 0 && (
-              <div className="mt-5 rounded-2xl border border-[rgb(var(--c-border))] bg-white p-4 dark:bg-transparent">
+              <div className={`mt-5 rounded-2xl ${CARD} p-4`}>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">
                   Included Features
                 </p>
@@ -138,7 +140,7 @@ const Pricing: React.FC = () => {
               </Link>
               <Link
                 to={routes.my_subscription}
-                className="inline-flex items-center justify-center whitespace-nowrap rounded-sm bg-slate-700 px-5 py-2.5 text-center text-sm font-medium text-white transition hover:bg-blue-500 focus:bg-blue-500 focus:outline-none dark:hover:bg-blue-400"
+                className={buttonClass('default', 'whitespace-nowrap px-5 text-sm')}
               >
                 Current Status
               </Link>

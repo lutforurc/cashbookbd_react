@@ -3,6 +3,7 @@ import { FiHome, FiSave } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -59,52 +60,55 @@ const initialFormData: SalaryComponentForm = {
   sort_order: '0',
 };
 
-const typeOptions = [
-  { id: 'earning', name: 'Earning' },
-  { id: 'deduction', name: 'Deduction' },
-];
-
-const categoryOptions = [
-  { id: 'basic', name: 'Basic' },
-  { id: 'allowance', name: 'Allowance' },
-  { id: 'bonus', name: 'Bonus' },
-  { id: 'benefit', name: 'Benefit' },
-  { id: 'overtime', name: 'Overtime' },
-  { id: 'statutory', name: 'Statutory' },
-  { id: 'loan', name: 'Loan' },
-  { id: 'other', name: 'Other' },
-];
-
-const calculationOptions = [
-  { id: 'fixed', name: 'Fixed amount' },
-  { id: 'percent', name: 'Percent of Basic / Gross' },
-  { id: 'per_day', name: 'Per day (present days × rate)' },
-];
-
-const percentBaseOptions = [
-  { id: 'basic', name: 'Basic' },
-  { id: 'gross', name: 'Gross' },
-];
-
-const roundingOptions = [
-  { id: 'none', name: 'No rounding' },
-  { id: 'nearest_1', name: 'Nearest 1' },
-  { id: 'nearest_10', name: 'Nearest 10' },
-  { id: 'up_10', name: 'Up to 10' },
-];
-
-const sheetTypeOptions = [
-  { id: 'monthly', name: 'Monthly' },
-  { id: 'monthly,overtime', name: 'Monthly + Overtime' },
-  { id: 'overtime', name: 'Overtime' },
-];
-
-const yesNo = [
-  { id: '1', name: 'Yes' },
-  { id: '0', name: 'No' },
-];
-
 const SalaryComponentForm = () => {
+  const { t } = useTranslation();
+  const k = (key: string) => t(`hrmSalaryComp.${key}`);
+
+  const typeOptions = [
+    { id: 'earning', name: k('typeEarning') },
+    { id: 'deduction', name: k('typeDeduction') },
+  ];
+
+  const categoryOptions = [
+    { id: 'basic', name: k('baseBasic') },
+    { id: 'allowance', name: k('catAllowance') },
+    { id: 'bonus', name: k('catBonus') },
+    { id: 'benefit', name: k('catBenefit') },
+    { id: 'overtime', name: k('catOvertime') },
+    { id: 'statutory', name: k('catStatutory') },
+    { id: 'loan', name: k('catLoan') },
+    { id: 'other', name: k('catOther') },
+  ];
+
+  const calculationOptions = [
+    { id: 'fixed', name: k('calcFixedAmount') },
+    { id: 'percent', name: k('calcPercentOption') },
+    { id: 'per_day', name: k('calcPerDayOption') },
+  ];
+
+  const percentBaseOptions = [
+    { id: 'basic', name: k('baseBasic') },
+    { id: 'gross', name: k('baseGross') },
+  ];
+
+  const roundingOptions = [
+    { id: 'none', name: k('roundNone') },
+    { id: 'nearest_1', name: k('roundNearest1') },
+    { id: 'nearest_10', name: k('roundNearest10') },
+    { id: 'up_10', name: k('roundUp10') },
+  ];
+
+  const sheetTypeOptions = [
+    { id: 'monthly', name: k('sheetMonthly') },
+    { id: 'monthly,overtime', name: k('sheetMonthlyOvertime') },
+    { id: 'overtime', name: k('catOvertime') },
+  ];
+
+  const yesNo = [
+    { id: '1', name: k('yes') },
+    { id: '0', name: k('no') },
+  ];
+
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -164,27 +168,27 @@ const SalaryComponentForm = () => {
 
   const validate = () => {
     if (!formData.name.trim()) {
-      toast.error('Please enter the pay head name.');
+      toast.error(k('nameRequired'));
       return false;
     }
 
     if (!formData.id && !formData.code.trim()) {
-      toast.error('Please enter a code.');
+      toast.error(k('codeRequired'));
       return false;
     }
 
     if (!formData.id && !/^[a-z0-9_]+$/.test(formData.code.trim())) {
-      toast.error('The code may hold lowercase letters, digits and underscores only.');
+      toast.error(k('codeInvalid'));
       return false;
     }
 
     if (formData.calculation_type === 'percent' && !formData.default_percent) {
-      toast.error('Please enter the percentage.');
+      toast.error(k('percentRequired'));
       return false;
     }
 
     if (formData.calculation_type === 'per_day' && !(Number(formData.default_amount) > 0)) {
-      toast.error('Please enter the per-day rate.');
+      toast.error(k('perDayRequired'));
       return false;
     }
 
@@ -213,10 +217,10 @@ const SalaryComponentForm = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(saveSalaryComponent(payload())).unwrap();
-      toast.success(response?.message || 'Pay head saved successfully');
+      toast.success(response?.message || k('saved'));
       setTimeout(() => navigate(ROUTES.hrms_salary_component_list), 400);
     } catch (err: any) {
-      toast.error(err || 'Failed to save pay head');
+      toast.error(err || k('saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -229,10 +233,10 @@ const SalaryComponentForm = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(updateSalaryComponent(payload() as any)).unwrap();
-      toast.success(response?.message || 'Pay head updated successfully');
+      toast.success(response?.message || k('updated'));
       setTimeout(() => navigate(ROUTES.hrms_salary_component_list), 400);
     } catch (err: any) {
-      toast.error(err || 'Failed to update pay head');
+      toast.error(err || k('updateFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -240,7 +244,7 @@ const SalaryComponentForm = () => {
 
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Edit Salary Component' : 'Add Salary Component'} />
+      <HelmetTitle title={formData?.id ? k('editTitle') : k('addTitle')} />
 
       <div className="mx-auto mt-10 mb-10 w-full items-center md:w-11/12 lg:w-4/5 xl:w-3/5">
         <div className="grid">
@@ -252,8 +256,8 @@ const SalaryComponentForm = () => {
               kind="name"
               value={formData.name}
               localValue={(formData as any).name_local || ''}
-              label="Pay Head Name"
-              placeholder="e.g. Mobile Bill"
+              label={k('payHeadName')}
+              placeholder={k('payHeadNamePh')}
               onChange={handleOnChange}
               onLocalChange={(value) => setFormData((prev: any) => ({ ...prev, name_local: value }))}
             />
@@ -262,8 +266,8 @@ const SalaryComponentForm = () => {
               id="short_name"
               name="short_name"
               value={formData.short_name}
-              label="Short Name"
-              placeholder="Column label on the sheet"
+              label={k('shortName')}
+              placeholder={k('shortNamePh')}
               onChange={handleOnChange}
             />
 
@@ -271,13 +275,13 @@ const SalaryComponentForm = () => {
               id="code"
               name="code"
               value={formData.code}
-              label="Code"
-              placeholder="e.g. mobile_bill"
+              label={k('code')}
+              placeholder={k('codePh')}
               disabled={isSystemLocked || Boolean(formData.id)}
               description={
                 isSystemLocked || formData.id
-                  ? 'The code never changes once saved.'
-                  : 'Lowercase letters, digits and underscores.'
+                  ? k('codeFixedHint')
+                  : k('codeHint')
               }
               onChange={handleOnChange}
             />
@@ -285,7 +289,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="component_type"
               name="component_type"
-              label="Type"
+              label={k('type')}
               value={formData.component_type}
               data={typeOptions}
               disabled={isSystemLocked}
@@ -296,7 +300,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="category"
               name="category"
-              label="Category"
+              label={k('category')}
               value={formData.category}
               data={categoryOptions}
               onChange={handleSelectChange}
@@ -306,7 +310,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="calculation_type"
               name="calculation_type"
-              label="Calculation"
+              label={k('calculation')}
               value={formData.calculation_type}
               data={calculationOptions}
               disabled={isSystemLocked}
@@ -319,7 +323,7 @@ const SalaryComponentForm = () => {
                 <DropdownCommon
                   id="percent_base"
                   name="percent_base"
-                  label="Percent Of"
+                  label={k('percentOf')}
                   value={formData.percent_base}
                   data={percentBaseOptions}
                   onChange={handleSelectChange}
@@ -329,8 +333,8 @@ const SalaryComponentForm = () => {
                   id="default_percent"
                   name="default_percent"
                   value={formData.default_percent}
-                  label="Percentage"
-                  placeholder="e.g. 10"
+                  label={k('percentage')}
+                  placeholder={k('percentPh')}
                   inputMode="decimal"
                   onChange={handleOnChange}
                 />
@@ -340,13 +344,13 @@ const SalaryComponentForm = () => {
                 id="default_amount"
                 name="default_amount"
                 value={formData.default_amount}
-                label={formData.calculation_type === 'per_day' ? 'Per-day Rate' : 'Default Amount'}
-                placeholder={formData.calculation_type === 'per_day' ? 'e.g. 50' : 'Optional'}
+                label={formData.calculation_type === 'per_day' ? k('perDayRate') : k('defaultAmount')}
+                placeholder={formData.calculation_type === 'per_day' ? k('perDayPh') : k('optional')}
                 inputMode="numeric"
                 description={
                   formData.calculation_type === 'per_day'
-                    ? 'Paid for each day the employee is present.'
-                    : 'A new employee on this pay head starts with this amount.'
+                    ? k('perDayHint')
+                    : k('defaultAmountHint')
                 }
                 onChange={handleOnChange}
               />
@@ -355,7 +359,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="rounding"
               name="rounding"
-              label="Rounding"
+              label={k('rounding')}
               value={formData.rounding}
               data={roundingOptions}
               onChange={handleSelectChange}
@@ -365,7 +369,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="prorate"
               name="prorate"
-              label="Prorate by payable days"
+              label={k('prorateLabel')}
               value={formData.prorate}
               data={yesNo}
               onChange={handleSelectChange}
@@ -375,7 +379,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="include_in_gross"
               name="include_in_gross"
-              label="Include in Gross"
+              label={k('includeInGross')}
               value={formData.include_in_gross}
               data={yesNo}
               onChange={handleSelectChange}
@@ -385,7 +389,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="include_in_deduction_base"
               name="include_in_deduction_base"
-              label="In attendance-deduction base"
+              label={k('inDeductionBase')}
               value={formData.include_in_deduction_base}
               data={yesNo}
               onChange={handleSelectChange}
@@ -395,7 +399,7 @@ const SalaryComponentForm = () => {
             <DropdownCommon
               id="salary_sheet_types"
               name="salary_sheet_types"
-              label="Appears On"
+              label={k('appearsOn')}
               value={formData.salary_sheet_types}
               data={sheetTypeOptions}
               onChange={handleSelectChange}
@@ -406,7 +410,7 @@ const SalaryComponentForm = () => {
               id="sort_order"
               name="sort_order"
               value={formData.sort_order}
-              label="Order"
+              label={k('order')}
               placeholder="10"
               inputMode="numeric"
               onChange={handleOnChange}
@@ -418,7 +422,7 @@ const SalaryComponentForm = () => {
               <ButtonLoading
                 onClick={handleUpdate}
                 buttonLoading={buttonLoading}
-                label={buttonLoading ? 'Updating...' : 'Update'}
+                label={buttonLoading ? k('updating') : k('update')}
                 className="mr-0 whitespace-nowrap p-2 text-center"
                 icon={<FiSave className="mr-2 text-lg" />}
               />
@@ -426,7 +430,7 @@ const SalaryComponentForm = () => {
               <ButtonLoading
                 onClick={handleSave}
                 buttonLoading={buttonLoading}
-                label={buttonLoading ? 'Saving...' : 'Save'}
+                label={buttonLoading ? k('saving') : k('save')}
                 className="mr-0 whitespace-nowrap p-2 text-center"
                 icon={<FiSave className="mr-2 text-lg" />}
               />
@@ -435,7 +439,7 @@ const SalaryComponentForm = () => {
             <ButtonLoading
               onClick={() => navigate(ROUTES.hrms_salary_component_list)}
               buttonLoading={false}
-              label="Back"
+              label={k('back')}
               className="whitespace-nowrap text-center mr-0"
               icon={<FiHome className="text-lg mr-2" />}
             />

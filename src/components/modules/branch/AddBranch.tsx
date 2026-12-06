@@ -1,5 +1,6 @@
+import { CARD } from '../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
-import { FIELD_FILE } from '../../../theme/fieldStyles';
+import { FIELD_FILE, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import RichTextEditor from '../../utils/fields/RichTextEditor';
@@ -16,7 +17,7 @@ import {
   status,
 } from '../../utils/fields/DataConstant';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
-import StepRail from '../../utils/others/StepRail';
+import StepTimeline from '../../utils/others/StepTimeline';
 import { FiArrowLeft, FiArrowRight, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { useParams, useNavigate } from 'react-router-dom';
 import { editBranch, storeBranch, updateBranch } from './branchSlice';
@@ -59,6 +60,8 @@ import {
 import type { PadLogoConfig } from '../../utils/utils-functions/padLogoLayout';
 import { resolveAssetUrl } from '../../services/resolveAssetUrl';
 import LanguageSettings from '../settings/LanguageSettings';
+import EmployeeIdCardSettings from '../hrms/employee/EmployeeIdCardSettings';
+import { isModuleOn } from './branchModules';
 import { DATE_FORMATS, DEFAULT_DATE_FORMAT, formatDateAs, normalizeDateFormat } from '../../utils/utils-functions/appDateCore';
 
 const shouldStripPublicPrefix = /^(https?:\/\/)?(localhost|127\.0\.0\.1|cashbook_api\.test)(:\d+)?$/i.test(
@@ -311,6 +314,11 @@ interface branchItem {
   /** Invoices dated before this day may be deleted with their product. */
   delete_with_opening_invoice_date: string;
   company_scheme: boolean;
+  old_software_module: boolean;
+  quotation_module: boolean;
+  lpg_business_module: boolean;
+  reseller_dashboard_module: boolean;
+  invoice_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
   company_scheme_due_weekday: string;
@@ -344,6 +352,10 @@ interface branchItem {
   registration_alert_sms: boolean;
   /** Comma-separated mobile numbers the alert texts. */
   registration_alert_mobile: string;
+  /** Whether anyone may open an account from the public register page. */
+  self_signup_enabled: boolean;
+  /** Google Web Client ID; empty = no "Continue with Google" button. */
+  google_client_id: string;
 }
 
 const resolveImageUrl = (path?: string) => {
@@ -716,21 +728,15 @@ const AddBranch = () => {
   const settings = useSelector((state: any) => state.settings);
 
   /**
-   * The SaaS step belongs to whoever runs the platform, not to a branch.
+   * The Modules and SaaS steps: Super Administrator and Administrator only (owner, 4 Dec
+   * 2026) -- by role, as the API decides it (CompanyRoleScope::isAdministrator),
+   * not by permission, which had drifted onto other roles.
    *
-   * Listed rather than tested once, because this step is expected to grow: the
-   * next setting brings its own permission, and the step should appear for
-   * anyone who can reach at least one of the things on it.
-   *
-   * Hiding it is only tidiness — anyone reading the bundle can see the test.
-   * The permission is what decides: BranchController drops each platform
-   * setting from the save for a caller who lacks its permission, so a request
-   * posted straight at the endpoint changes nothing.
+   * Hiding it is only tidiness. BranchController drops every platform setting
+   * from the save for any other role, so a request posted straight at the
+   * endpoint changes nothing.
    */
-  const SAAS_PERMISSIONS = ['registration.alert.manage'];
-  const isPlatformOwner = SAAS_PERMISSIONS.some((permission) =>
-    hasPermission(settings?.data?.permissions || [], permission),
-  );
+  const isAdministrator = Boolean(settings?.data?.is_administrator);
 
   /**
    * The face terminals step is for whoever administers them -- the same key the
@@ -749,33 +755,6 @@ const AddBranch = () => {
   // Owner-level: which salary engine this branch's Salary Generate uses.
   const canManageSalaryEngine = hasPermission(settings?.data?.permissions || [], 'salary.engine.manage');
 
-  const steps = [
-    'Basic Info',
-    'Print Setup',
-    ...(canManageLanguage ? ['Language Settings'] : []),
-    'Invoice Setup',
-    'Forms Setup',
-    'Customer Setup',
-    'Product Setup',
-    'Dropdown',
-    'Real Estate Setup',
-    'Hotel Setup',
-    'Feature Controls',
-    'Modules',
-    ...(canManageTerminals ? ['Face Attendance'] : []),
-    ...(isPlatformOwner ? ['SaaS Setup'] : []),
-  ];
-
-  /**
-   * Which panel to show, asked by name.
-   *
-   * The panels used to be keyed by the number they happened to sit at, so
-   * inserting a step in the middle silently renamed every one after it --
-   * Real Estate's fields appearing under the Feature Controls heading and so
-   * on. Names do not shift when the list grows.
-   */
-  const stepIndex = (title: string) => steps.indexOf(title);
-  const SAAS_STEP = stepIndex('SaaS Setup');
 
   const paperSizeOptions = [
     { id: '', name: 'Select Invoice Page Size' },
@@ -962,6 +941,11 @@ const AddBranch = () => {
     delete_with_opening_invoice: false,
     delete_with_opening_invoice_date: '',
     company_scheme: false,
+    old_software_module: false,
+    quotation_module: false,
+    lpg_business_module: false,
+    reseller_dashboard_module: true,
+    invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
     down_payment_percent: defaultDownPaymentPercent,
@@ -974,6 +958,8 @@ const AddBranch = () => {
     registration_alert: false,
     registration_alert_sms: false,
     registration_alert_mobile: '',
+    self_signup_enabled: false,
+    google_client_id: '',
   };
   const [buttonLoading, setButtonLoading] = useState(false);
   const [padHeaderFile, setPadHeaderFile] = useState<File | null>(null);
@@ -1279,6 +1265,11 @@ const AddBranch = () => {
         delete_with_opening_invoice: toBooleanFlag(b.delete_with_opening_invoice),
         delete_with_opening_invoice_date: metaTextOr(b.delete_with_opening_invoice_date, '').slice(0, 10),
         company_scheme: toBooleanFlag(b.company_scheme),
+        old_software_module: toBooleanFlag(b.old_software_module),
+        quotation_module: toBooleanFlag(b.quotation_module),
+        lpg_business_module: toBooleanFlag(b.lpg_business_module),
+        reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
+        invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
         company_scheme_due_weekday: metaTextOr(b.company_scheme_due_weekday, ''),
@@ -1295,6 +1286,8 @@ const AddBranch = () => {
         registration_alert: toBooleanFlag(b.registration_alert),
         registration_alert_sms: toBooleanFlag(b.registration_alert_sms),
         registration_alert_mobile: metaTextOr(b.registration_alert_mobile, ''),
+        self_signup_enabled: toBooleanFlag(b.self_signup_enabled),
+        google_client_id: metaTextOr(b.google_client_id, ''),
         sms_service: toBooleanFlag(b.sms_service),
         received_sms: toBooleanFlag(b.received_sms),
         purchase_sms: toBooleanFlag(b.purchase_sms),
@@ -1347,6 +1340,41 @@ const AddBranch = () => {
   }, [branchEditData?.editData?.branch]);
 
   const [formData, setFormData] = useState<branchItem>(initialBranch);
+
+  // business_type: 9 Real Estate; 10 Hotel & Motel, 11 Resort, 13 Hotel / Motel.
+  const isRealEstate = Number(formData?.business_type_id) === 9;
+  const isHotel = [10, 11, 13].includes(Number(formData?.business_type_id));
+
+  const steps = [
+    'Basic Info',
+    'Print Setup',
+    ...(canManageLanguage ? ['Language Settings'] : []),
+    'Invoice Setup',
+    'Forms Setup',
+    'Customer Setup',
+    'Product Setup',
+    'Dropdown',
+    // Shown by the business type chosen on Basic Info; an administrator sees
+    // both whatever the type (owner, 4 Dec 2026).
+    ...(isAdministrator || isRealEstate ? ['Real Estate Setup'] : []),
+    ...(isAdministrator || isHotel ? ['Hotel Setup'] : []),
+    'Feature Controls',
+    // Modules and SaaS Setup: Super Administrator and Administrator only.
+    ...(isAdministrator ? ['Modules'] : []),
+    ...(canManageTerminals ? ['Face Attendance'] : []),
+    ...(isAdministrator ? ['SaaS Setup'] : []),
+  ];
+
+  /**
+   * Which panel to show, asked by name.
+   *
+   * The panels used to be keyed by the number they happened to sit at, so
+   * inserting a step in the middle silently renamed every one after it --
+   * Real Estate's fields appearing under the Feature Controls heading and so
+   * on. Names do not shift when the list grows.
+   */
+  const stepIndex = (title: string) => steps.indexOf(title);
+  const SAAS_STEP = stepIndex('SaaS Setup');
   // The Language Settings step's save, called by Update (see LanguageSettings).
   const languageSave = useRef<(() => Promise<boolean>) | null>(null);
 
@@ -1797,13 +1825,13 @@ const AddBranch = () => {
         {branchEditData.isLoading == true ? <Loader /> : ''}
 
         <>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
-            <StepRail steps={steps} current={currentStep} onSelect={setCurrentStep} />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[250px_minmax(0,1fr)]">
+            <StepTimeline title={t('stepTimeline.branchSettings')} steps={steps} current={currentStep} onSelect={setCurrentStep} />
 
             {/* Viewport-tall column so the action bar lands in the same spot on
                 every step, however short that step's content is. */}
             <div className="flex min-h-[calc(100vh-7rem)] min-w-0 flex-col">
-              <div className="mb-4 rounded border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-transparent">
+              <div className={`mb-4 rounded ${CARD} p-4 shadow-sm`}>
                 {/* Ruled off, so the step's own heading reads apart from the
                   fields under it rather than as the first line of them. */}
                 <div className="mb-3 border-b border-[rgb(var(--c-border))] pb-1.5">
@@ -3747,7 +3775,7 @@ const AddBranch = () => {
                           setFormData((prev) => ({ ...prev, hotel_registration_terms: e.target.value }))
                         }
                         placeholder={'Check-out by 12 noon. Visitors are not allowed in rooms after 10 pm. ...'}
-                        className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
+                        className={`${FIELD_TEXTAREA} block w-full p-2 text-sm`}
                       />
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         Printed under every guest's registration card, above the two signature lines.
@@ -3877,16 +3905,21 @@ const AddBranch = () => {
                       (branchModules.ts) -- on top of the role, not instead. */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                       {([
+                        ['invoice_module', 'Invoice'],
                         ['import_module', 'Import'],
-                        ['manufactur_control', 'Production'],
+                        ['manufactur_control', 'Manufacturing'],
                         ['branch_transfer_module', 'Branch Transfer'],
                         ['labour_module', 'Labour Items'],
                         ['hrm_module', 'HRM'],
                         ['product_tracking', 'Product Tracking'],
                         ['company_scheme', 'Company Scheme'],
+                        ['quotation_module', 'Quotation'],
+                        ['lpg_business_module', 'LPG Business'],
                         ['requisition_module', 'Requisition'],
                         ['asset_module', 'Assets'],
                         ['help_module', 'Help'],
+                        ['old_software_module', 'Old Software'],
+                        ['reseller_dashboard_module', 'Reseller Dashboard'],
                       ] as [keyof branchItem, string][]).map(([key, name]) => (
                         <FormToggleField
                           key={key}
@@ -4165,6 +4198,11 @@ const AddBranch = () => {
                       </div>
                     ) : null}
 
+                    {/* Employee ID cards: wording and the authority's signature,
+                      per branch, saved by their own button. Edit only (needs the
+                      branch id) and only where HRM is on. */}
+                    {formData?.id && isModuleOn(formData, 'hrm') ? <EmployeeIdCardSettings branchId={formData.id} /> : null}
+
                     {/* SMS used to flow on inside the grid above so no toggle sat
                       alone on a half-empty row. It reads better ruled off: these
                       decide what leaves the branch as a text message, which is a
@@ -4297,6 +4335,38 @@ const AddBranch = () => {
                       </div>
                     </div>
 
+                    <div className="grid grid-cols-1 gap-2 mb-2 md:grid-cols-3">
+                      <div>
+                        <FormToggleField
+                          label={t('saasSetup.selfSignup')}
+                          checked={Boolean(formData.self_signup_enabled)}
+                          onChange={(checked) =>
+                            handleToggleFieldChange('self_signup_enabled', checked)
+                          }
+                          className=""
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.selfSignupHint')}
+                        </p>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <InputElement
+                          id="google_client_id"
+                          value={formData.google_client_id ?? ''}
+                          name="google_client_id"
+                          type="text"
+                          placeholder={'1234567890-abc.apps.googleusercontent.com'}
+                          label={t('saasSetup.googleClientId')}
+                          className={''}
+                          onChange={handleOnChange}
+                        />
+                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          {t('saasSetup.googleClientIdHint')}
+                        </p>
+                      </div>
+                    </div>
+
                   </>
                 )}
               </div>
@@ -4309,7 +4379,8 @@ const AddBranch = () => {
                       Step {currentStep + 1} of {steps.length}
                     </span>
                     <ButtonLoading
-                      onClick={() => navigate('/branch/branch-list')}
+                      // One step back; from the first step there is nowhere back but the list (owner, 4 Dec 2026).
+                      onClick={() => (currentStep === 0 ? navigate('/branch/branch-list') : goToPreviousStep())}
                       buttonLoading={false}
                       label="Back"
                       className="whitespace-nowrap text-center mr-0"

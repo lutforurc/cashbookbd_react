@@ -585,7 +585,7 @@ const RequisitionForm = () => {
                 <span className="absolute top-7 right-3 z-1">{thousandSeparator(lineTotal)}</span>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-x-1 gap-y-1">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}
@@ -694,7 +694,7 @@ const RequisitionForm = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}

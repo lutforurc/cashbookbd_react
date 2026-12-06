@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { applyMode, getLook } from './design';
 
 /**
  * The colours and sizes a user picked for themselves.
@@ -138,14 +139,18 @@ export const applyUserTheme = (theme?: UserTheme | null, dark?: boolean): void =
  * has to survive the next screen, and the next reload of that screen, without
  * this dragging it back. sessionStorage is exactly that memory: gone when the
  * browser tab is, which is when "opens in" starts meaning something again.
+ *
+ * The new design wins: while it is on, the opening mode is not applied -- and
+ * it is still spent for the session, so switching the design off later returns
+ * to the mode the user had rather than springing this one on them.
  */
 const applyDefaultMode = (mode?: string | number | null) => {
   if (mode !== 'light' && mode !== 'dark') return;
   if (sessionStorage.getItem('user-theme-mode-applied') === '1') return;
 
   sessionStorage.setItem('user-theme-mode-applied', '1');
-  localStorage.setItem('color-theme', JSON.stringify(mode));
-  document.documentElement.classList.toggle('dark', mode === 'dark');
+  if (getLook().design === 'brand') return;
+  applyMode(mode);
 };
 
 /**

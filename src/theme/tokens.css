@@ -108,6 +108,28 @@
      a user says otherwise. */
   --c-print-accent: var(--c-black-2);
 
+  /* The design a user wears.
+   *
+   * Everything in this block is the CLASSIC design -- the one the software has
+   * always worn, in its light and dark modes -- and it is what every existing
+   * user keeps. The NEW design (the mobile app's brand: navy, teal, one orange
+   * coin; owner 2026-12-03) is the block `html[data-design='brand']` further
+   * down, which restates only the variables it changes. theme/design.ts puts
+   * that attribute on <html> from the person's own choice (the "New design"
+   * switch in the user menu). A third design is a third block like it.
+   *
+   * These four exist so the designs can differ without any component knowing:
+   * what a workhorse button is filled with at rest and when reached for, the
+   * colour a focused field's edge turns, and the coin in the loading mark --
+   * the one thing every design shares (owner: the logo loader runs in light,
+   * dark and the new design alike). */
+  --c-button: var(--c-gray-700);
+  --c-button-hover: var(--c-blue-600);
+  --c-focus: var(--c-blue-500);
+  --c-segment: var(--c-focus);       /* the lit segment of the Light / Dark / Modern control */
+  --c-loader: var(--c-primary);      /* the loading mark's cells */
+  --c-brand-coin: 229 106 53;        /* #E56A35 */
+
   /* Brand and interaction */
   --c-primary: 43 95 217;            /* #2B5FD9 */
   --c-secondary: 127 190 234;        /* #7FBEEA */
@@ -462,11 +484,26 @@
  * because the same class name has to mean something different in each mode.
  * ------------------------------------------------------------------------ */
 
+/* `.dark-zone` is a dark island on a light page: a band painted in a dark
+   colour (the new design's navy top bar) whose contents must be written in
+   light ink. It takes the same variables dark mode does, and the element also
+   switches every `dark:` utility on for what is inside it (the
+   `@custom-variant dark` line in css/style.css) -- except inside a
+   `.zone-reset`, below. */
 html.dark {
   /* The chrome in dark mode. Stated rather than inherited: --c-white is the
-     text colour here, and following it would paint the sidebar near-white. */
+     text colour here, and following it would paint the sidebar near-white.
+     Kept out of the block below on purpose: a dark zone is painted by its
+     parent's chrome colour and must not repaint itself. */
   --c-sidebar: var(--c-boxdark);
   --c-header: var(--c-sidebar);
+}
+
+html.dark,
+.dark-zone {
+  --c-focus: var(--c-blue-400);
+  --c-loader: 90 155 203;            /* #5A9BCB  the Modern navy, lifted to show on dark (owner, 2026-12-03) */
+
   --c-page: var(--c-boxdark-2);
   --c-surface: var(--c-boxdark);
   --c-table-head: var(--c-gray-700);
@@ -517,6 +554,180 @@ html.dark {
   --c-age-watch: 150 130 89;          /* #968259 */
   --c-age-chase: 163 113 77;          /* #A3714D */
   --c-age-overdue: 214 96 110;        /* #D6606E */
+}
+
+/* Out of a dark zone again.
+ *
+ * A menu that drops down FROM the navy bar -- the user menu, notifications,
+ * search results -- is inside the bar in the markup but sits on the page, and
+ * must look like the page: a dark panel hanging over a light screen is what
+ * the first version of the new design did, and it read as a different app.
+ *
+ * `.zone-reset` on such a panel hands every variable the zone moved back to
+ * what <html> itself has. The `--root-*` copies exist only for that: a
+ * variable set on <html> is resolved there and inherited as a finished value,
+ * so it carries the design, the mode and a user's own saved colours with it.
+ * In real dark mode those values are the dark ones, so the reset is harmless
+ * there. The `dark:` utilities are switched off for the panel by the
+ * `@custom-variant dark` line at the top of css/style.css.
+ *
+ * Keep this list the same as the variables in the `html.dark, .dark-zone`
+ * block above. */
+html {
+  --root-focus: var(--c-focus);
+  --root-loader: var(--c-loader);
+  --root-page: var(--c-page);
+  --root-surface: var(--c-surface);
+  --root-table-head: var(--c-table-head);
+  --root-table-body: var(--c-table-body);
+  --root-border: var(--c-border);
+  --root-border-strong: var(--c-border-strong);
+  --root-text: var(--c-text);
+  --root-text-muted: var(--c-text-muted);
+  --root-white: var(--c-white);
+  --root-gray-400: var(--c-gray-400);
+  --root-slate-400: var(--c-slate-400);
+  --root-chart-text: var(--c-chart-text);
+  --root-chart-grid: var(--c-chart-grid);
+  --root-chart-1: var(--c-chart-1);
+  --root-chart-2: var(--c-chart-2);
+  --root-chart-3: var(--c-chart-3);
+  --root-chart-4: var(--c-chart-4);
+  --root-chart-5: var(--c-chart-5);
+  --root-chart-6: var(--c-chart-6);
+  --root-chart-7: var(--c-chart-7);
+  --root-chart-8: var(--c-chart-8);
+  --root-age-current: var(--c-age-current);
+  --root-age-watch: var(--c-age-watch);
+  --root-age-chase: var(--c-age-chase);
+  --root-age-overdue: var(--c-age-overdue);
+}
+
+.zone-reset {
+  --c-focus: var(--root-focus);
+  --c-loader: var(--root-loader);
+  --c-page: var(--root-page);
+  --c-surface: var(--root-surface);
+  --c-table-head: var(--root-table-head);
+  --c-table-body: var(--root-table-body);
+  --c-border: var(--root-border);
+  --c-border-strong: var(--root-border-strong);
+  --c-text: var(--root-text);
+  --c-text-muted: var(--root-text-muted);
+  --c-white: var(--root-white);
+  --c-gray-400: var(--root-gray-400);
+  --c-slate-400: var(--root-slate-400);
+  --c-chart-text: var(--root-chart-text);
+  --c-chart-grid: var(--root-chart-grid);
+  --c-chart-1: var(--root-chart-1);
+  --c-chart-2: var(--root-chart-2);
+  --c-chart-3: var(--root-chart-3);
+  --c-chart-4: var(--root-chart-4);
+  --c-chart-5: var(--root-chart-5);
+  --c-chart-6: var(--root-chart-6);
+  --c-chart-7: var(--root-chart-7);
+  --c-chart-8: var(--root-chart-8);
+  --c-age-current: var(--root-age-current);
+  --c-age-watch: var(--root-age-watch);
+  --c-age-chase: var(--root-age-chase);
+  --c-age-overdue: var(--root-age-overdue);
+  color: rgb(var(--c-text));
+}
+
+/* ===========================================================================
+ * THE NEW DESIGN  --  html[data-design='brand']
+ *
+ * The mobile app's look, offered beside the classic one rather than instead of
+ * it: an existing user sees no change until they turn it on. Only what differs
+ * from the classic design is restated; everything else falls through to :root
+ * and html.dark above. The numbers are the Android app's (ui/theme/Color.kt,
+ * design C) and the two are kept in step by hand.
+ *
+ * A colour a user saved for themselves on the theme form still wins over this
+ * block -- it is written onto <html> itself -- which is the right order: a
+ * design is a starting point, a saved colour is a decision.
+ * ======================================================================== */
+html[data-design='brand'] {
+  /* The header navy: Apply, Save, Sign in, the top bar. */
+  --c-primary: 29 83 121;            /* #1D5379 */
+  --c-header: 29 83 121;             /* #1D5379 */
+
+  /* The menu: a deeper navy than the bar, so the two read as one frame with
+     the bar in front. components/Sidebar wears `.dark-zone` while this is a
+     dark colour, which is what turns its labels white. */
+  --c-sidebar: 20 57 84;             /* #143954 */
+
+  /* The page the cards sit on, cooled towards the navy so a white card
+     separates from it without a shadow; and the lines, a step bluer. */
+  --c-page: 237 242 247;             /* #EDF2F7 */
+  --c-border: 214 224 234;           /* #D6E0EA */
+  --c-border-strong: 189 203 217;    /* #BDCBD9 */
+
+  /* The band across the top of every table: the navy at its palest. */
+  --c-table-head: 220 232 241;       /* #DCE8F1 */
+
+  --c-button: var(--c-primary);
+  --c-button-hover: 24 69 103;       /* #184567 */
+  --c-focus: 23 128 144;             /* #178090  teal: where you are */
+  --c-segment: var(--c-sidebar);     /* the menu's navy (owner, 2026-12-03) */
+  --c-chart-1: 29 83 121;            /* #1D5379 */
+
+  /* Receivable ageing in the brand's own colours: navy for what is current,
+     teal, the coin's orange, and red only for what is overdue. */
+  --c-age-current: 29 83 121;        /* #1D5379 */
+  --c-age-watch: 27 175 179;         /* #1BAFB3 */
+  --c-age-chase: 229 106 53;         /* #E56A35 */
+  --c-age-overdue: 216 57 75;        /* #D8394B */
+
+  /* blue, as a navy ramp with 600 the navy itself. Some 766 class uses say
+     `blue-N` for a link, a highlight or a selected row, and this is how all
+     of them join the design without one of them being edited. */
+  --c-blue-50: 238 244 248;           /* #EEF4F8 */
+  --c-blue-100: 220 232 241;          /* #DCE8F1 */
+  --c-blue-200: 189 211 227;          /* #BDD3E3 */
+  --c-blue-300: 146 181 207;          /* #92B5CF */
+  --c-blue-400: 90 155 203;           /* #5A9BCB */
+  --c-blue-500: 47 110 158;           /* #2F6E9E */
+  --c-blue-600: 29 83 121;            /* #1D5379 */
+  --c-blue-700: 24 69 103;            /* #184567 */
+  --c-blue-800: 20 57 84;             /* #143954 */
+  --c-blue-900: 16 46 68;             /* #102E44 */
+  --c-blue-950: 10 30 45;             /* #0A1E2D */
+}
+
+html.dark[data-design='brand'] {
+  /* The navy, lifted: #1D5379 against a #212932 card is a button you have to
+     look for. This is the mobile app's dark-theme button fill. */
+  --c-primary: 47 110 158;            /* #2F6E9E */
+  --c-button-hover: 58 124 173;       /* #3A7CAD */
+  --c-focus: 60 195 199;              /* #3CC3C7 */
+
+  /* The bar goes back to the dark chrome; a navy band on a dark page is two
+     darks arguing. */
+  --c-sidebar: var(--c-boxdark);
+  --c-header: var(--c-sidebar);
+
+  /* And everything else the light half of this design moved goes back to what
+     dark mode says, because this block and that one weigh the same and the
+     later one would otherwise win. */
+  --c-page: var(--c-boxdark-2);
+  --c-border: var(--c-strokedark);
+  --c-border-strong: var(--c-gray-600);
+  --c-table-head: var(--c-gray-700);
+  --c-chart-1: 90 155 203;            /* #5A9BCB */
+
+  /* The middle of the ramp, lifted so that a `text-blue-500` link with no dark
+     variant of its own -- there are some sixty -- reads about as well on a
+     dark card as Tailwind's blue did. */
+  --c-blue-500: 74 137 186;           /* #4A89BA */
+  --c-blue-600: 50 116 166;           /* #3274A6 */
+  --c-blue-700: 38 96 140;            /* #26608C */
+  --c-blue-800: 29 83 121;            /* #1D5379 */
+
+  --c-age-current: 90 155 203;        /* #5A9BCB */
+  --c-age-watch: 60 195 199;          /* #3CC3C7 */
+  --c-age-chase: 240 138 91;          /* #F08A5B */
+  --c-age-overdue: 239 107 119;       /* #EF6B77 */
 }
 
 /* Paper is white whoever is printing.

@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -16,6 +17,7 @@ import InputDatePicker from '../../../utils/fields/DatePicker';
 import SearchInput from '../../../utils/fields/SearchInput';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 
 import httpService from '../../../services/httpService';
 import { API_HOTEL_ITEM_STOCK_URL } from '../../../services/apiRoutes';
@@ -72,7 +74,10 @@ const AmenityIssue = () => {
               onClick={() => setTab(key)}
               className={tabPill(tab === key)}
             >
-              {key === 'entries' ? 'Entries' : 'Stock Balance'}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
+                <span className="col-start-1 row-start-1 text-center">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -238,7 +243,8 @@ const Entries = () => {
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'w-20 text-center',
+        width: '70px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons
@@ -397,9 +403,8 @@ const StockBalance = () => {
   };
 
   const rows = useMemo(() => {
-    const term = search.trim().toLowerCase();
     const all = Array.isArray(data?.rows) ? data.rows : [];
-    return term ? all.filter((row: any) => String(row.item_name).toLowerCase().includes(term)) : all;
+    return all.filter((row: any) => matchesWords(row.item_name, search));
   }, [data, search]);
 
   const number = (key: string, header: string, signed = false) => ({
@@ -532,7 +537,7 @@ const StockBalance = () => {
       </div>
 
       {ledger ? (
-        <div className="mt-4 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-semibold text-black dark:text-white">
@@ -547,7 +552,7 @@ const StockBalance = () => {
               type="button"
               aria-label="Close the ledger"
               onClick={() => setLedger(null)}
-              className="text-gray-500 hover:text-black dark:hover:text-white"
+              className={ICON_BUTTON_QUIET}
             >
               <FiX size={18} />
             </button>

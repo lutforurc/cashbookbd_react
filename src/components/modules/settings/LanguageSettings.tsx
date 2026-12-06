@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -372,7 +373,7 @@ const LanguageSettings = ({
               setFontScale(FONT_SCALE_DEFAULT);
               applyFontScale(FONT_SCALE_DEFAULT);
             }}
-            className="rounded-sm border border-[rgb(var(--c-border))] px-2 py-1 text-xs text-[rgb(var(--c-text-muted))] hover:bg-gray-100 dark:hover:bg-gray-700"
+            className={buttonClass('outline', 'px-2 text-xs')}
           >
             {t('language.settings.fontSizeReset')}
           </button>
@@ -394,7 +395,7 @@ const LanguageSettings = ({
         loading={saving}
         onCancel={() => setConfirmOff(false)}
         onConfirm={turnOff}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

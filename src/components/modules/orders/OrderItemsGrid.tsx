@@ -1,3 +1,4 @@
+import { TABLE_FOOT, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import React, { useEffect, useRef } from 'react';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 
@@ -97,7 +98,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
   const totalQty = lines.reduce((sum, line) => sum + (Number(line.total_order) || 0), 0);
   const totalAmount = lines.reduce((sum, line) => sum + lineAmount(line), 0);
 
-  const cell = 'border border-stroke px-2 py-1.5 dark:border-strokedark';
+  const cell = 'border border-[rgb(var(--c-border))] px-2 py-1.5';
 
   return (
     <div className="mb-3">
@@ -120,7 +121,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
       <div className="overflow-x-auto">
         <table className="w-full min-w-[860px] border-collapse">
           <thead>
-            <tr className="bg-gray-2 text-left text-sm dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left text-sm`}>
               <th className={`${cell} w-10 text-center`}>#</th>
               <th className={cell}>Product</th>
               <th className={`${cell} w-36`}>Order Qty</th>
@@ -223,7 +224,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
           </tbody>
 
           <tfoot>
-            <tr className="bg-gray-2 text-sm font-bold dark:bg-meta-4">
+            <tr className={`${TABLE_FOOT} text-sm`}>
               <td className={`${cell} text-right`} colSpan={2}>
                 Total ({lines.filter((l) => l.product_id).length} product)
               </td>

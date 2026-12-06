@@ -84,7 +84,7 @@ const AssetRegisterForm = ({
     'the category';
 
   return (
-    <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+    <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
         <InputElement
           id="asset_code"
@@ -164,7 +164,7 @@ const AssetRegisterForm = ({
           over from the old books is already in the ledger; these two boxes
           are what this system has to be told so that its own arithmetic
           starts in the right place. */}
-      <div className="mt-3 rounded border border-stroke p-3 dark:border-strokedark">
+      <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="mb-2 text-sm font-medium text-black dark:text-white">
           Brought forward from the old books
         </div>
@@ -214,7 +214,7 @@ const AssetRegisterForm = ({
           unposted row can be posted on the spot; a posted one says what saving
           will do to the journal it already has. */}
       {!form.locked ? (
-        <div className="mt-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3">
           {form.in_books ? (
             <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
               <strong className="text-black dark:text-white">This asset is in the books.</strong>{' '}

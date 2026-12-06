@@ -834,7 +834,7 @@ const TradingDashboard = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={!settled} />
           <DashboardCustomizeButton
           density={density}

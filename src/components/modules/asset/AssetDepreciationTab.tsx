@@ -344,7 +344,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
       ) : null}
 
       {plan?.totals?.length ? (
-        <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
             What the voucher will say
           </div>
@@ -353,7 +353,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
           {plan.totals.map((one: any) => (
             <div
               key={one.category_name}
-              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-sm last:border-0 dark:border-strokedark"
+              className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-sm last:border-0"
             >
               <span className="text-gray-600 dark:text-gray-300">
                 {one.category_name}{' '}
@@ -428,7 +428,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
             {plan.history.map((one: any) => (
               <li
                 key={one.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 last:border-0 dark:border-strokedark"
+                className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {onTheDay(one.year_ending)} · {one.asset_count} asset(s)

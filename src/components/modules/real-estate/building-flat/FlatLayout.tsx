@@ -1,3 +1,5 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -605,7 +607,7 @@ const FlatLayout = () => {
     return (
       <div
         key={floor.floor_no}
-        className="relative rounded-lg border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-gray-800/90"
+        className={`relative rounded-lg ${CARD} shadow-sm`}
       >
         <div className="border-b border-[rgb(var(--c-border))] bg-gray-50 px-4 py-3 dark:bg-gray-900/35">
           <div className="flex items-start justify-between gap-3">
@@ -811,7 +813,7 @@ const FlatLayout = () => {
     <>
       <HelmetTitle title={viewLayout?.building ?? "Building Layout"} />
 
-      <div className="mb-6 rounded-lg border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-gray-800">
+      <div className={`mb-6 rounded-lg ${CARD} p-4 shadow-sm`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
@@ -857,7 +859,7 @@ const FlatLayout = () => {
                   return (
                     <div
                       key={card.key}
-                      className="rounded-lg border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm dark:bg-gray-800"
+                      className={`rounded-lg ${CARD} p-4 shadow-sm`}
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div>
@@ -878,12 +880,12 @@ const FlatLayout = () => {
               </div>
 
               <div className="overflow-x-auto">
-                <div className="inline-flex min-w-full gap-1 rounded-lg border border-[rgb(var(--c-border))] bg-white p-1.5 shadow-sm dark:bg-gray-800">
+                <div className={`inline-flex min-w-full gap-1 rounded-lg ${CARD} p-1.5 shadow-sm`}>
                   <Button
                     type="button"
                     onClick={() => changeActiveTab("previous")}
                     disabled={activeTabIndex === 0}
-                    className="shrink-0 rounded-md px-2.5 py-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                    className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
                     title="Previous tab"
                   >
                     <FiChevronLeft />
@@ -893,7 +895,7 @@ const FlatLayout = () => {
                     onClick={() => setActiveFloor(null)}
                     className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
                       activeFloor == null
-                        ? "bg-cyan-600 text-white shadow-sm"
+                        ? "bg-primary text-white shadow-sm"
                         : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-white"
                     }`}
                   >
@@ -917,7 +919,7 @@ const FlatLayout = () => {
                       onClick={() => setActiveFloor(Number(floor.floor_no))}
                       className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
                         activeFloor === Number(floor.floor_no)
-                          ? "bg-cyan-600 text-white shadow-sm"
+                          ? "bg-primary text-white shadow-sm"
                           : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-white"
                       }`}
                     >
@@ -939,7 +941,7 @@ const FlatLayout = () => {
                     type="button"
                     onClick={() => changeActiveTab("next")}
                     disabled={activeTabIndex === sortedFloors.length}
-                    className="shrink-0 rounded-md px-2.5 py-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                    className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
                     title="Next tab"
                   >
                     <FiChevronRight />
@@ -954,13 +956,13 @@ const FlatLayout = () => {
           )}
 
           <div className="mb-4 flex items-center justify-end">
-            <div className="inline-flex rounded-lg border border-[rgb(var(--c-border))] bg-white p-1 shadow-sm dark:bg-gray-800">
+            <div className={`inline-flex rounded-lg ${CARD} p-1 shadow-sm`}>
               <Button
                 type="button"
                 onClick={() => setViewMode("building")}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   viewMode === "building"
-                    ? "bg-cyan-600 text-white shadow-sm"
+                    ? "bg-primary text-white shadow-sm"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
                 }`}
               >
@@ -972,7 +974,7 @@ const FlatLayout = () => {
                 onClick={() => setViewMode("grid")}
                 className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                   viewMode === "grid"
-                    ? "bg-cyan-600 text-white shadow-sm"
+                    ? "bg-primary text-white shadow-sm"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
                 }`}
               >
@@ -1004,7 +1006,7 @@ const FlatLayout = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white shadow-2xl dark:bg-gray-800">
+          <div className={`w-full max-w-2xl overflow-hidden rounded-lg ${CARD} shadow-2xl`}>
             <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-5 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-cyan-600 dark:text-cyan-400">
@@ -1018,7 +1020,7 @@ const FlatLayout = () => {
               <Button
                 type="button"
                 onClick={closeUnitModal}
-                className="rounded-md p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+                className={`${ICON_BUTTON_QUIET} rounded-md`}
                 title="Close"
               >
                 <FiX />
@@ -1115,7 +1117,8 @@ const FlatLayout = () => {
                   <Button
                     type="button"
                     onClick={goToPaymentEntry}
-                    className="inline-flex items-center gap-2 rounded-md bg-cyan-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-cyan-500"
+                    variant="default"
+                    className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                   >
                     <FiCreditCard />
                     Payment Entry
@@ -1124,7 +1127,8 @@ const FlatLayout = () => {
                 <Button
                   type="button"
                   onClick={goToUnitEdit}
-                  className="inline-flex items-center gap-2 rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+                  variant="default"
+                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                 >
                   <FiEdit2 />
                   Edit Unit
@@ -1132,7 +1136,8 @@ const FlatLayout = () => {
                 <Button
                   type="button"
                   onClick={() => navigate(routes.real_estate_floor_unit_list)}
-                  className="inline-flex items-center gap-2 rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+                  variant="default"
+                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                 >
                   <FiList />
                   Unit List

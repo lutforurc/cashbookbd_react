@@ -3,6 +3,7 @@ import { FiHome, FiSave } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -23,6 +24,8 @@ interface DesignationLevelForm {
 }
 
 const AddDesignationLevel = () => {
+  const { t } = useTranslation();
+  const k = (key: string) => t(`hrmDesigLevel.${key}`);
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -67,7 +70,7 @@ const AddDesignationLevel = () => {
 
   const validate = () => {
     if (!(formData.name || '').trim()) {
-      toast.error('Please enter designation level name.');
+      toast.error(k('nameRequired'));
       return false;
     }
 
@@ -81,10 +84,10 @@ const AddDesignationLevel = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(saveDesignationLevel(formData)).unwrap();
-      toast.success(response?.message || 'Designation level saved successfully');
+      toast.success(response?.message || k('saved'));
       setTimeout(() => navigate(ROUTES.hrms_designation_level_list), 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to save designation level');
+      toast.error(err || k('saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -97,10 +100,10 @@ const AddDesignationLevel = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(updateDesignationLevel(formData)).unwrap();
-      toast.success(response?.message || 'Designation level updated successfully');
+      toast.success(response?.message || k('updated'));
       setTimeout(() => navigate(ROUTES.hrms_designation_level_list), 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to update designation level');
+      toast.error(err || k('updateFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -108,7 +111,7 @@ const AddDesignationLevel = () => {
 
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Edit Designation Level' : 'Add Designation Level'} />
+      <HelmetTitle title={formData?.id ? k('editTitle') : k('addTitle')} />
 
       <div className="mx-auto mt-10 mb-10 w-full items-center md:w-4/5 lg:w-3/5 xl:w-2/5">
         <div className="grid">
@@ -120,8 +123,8 @@ const AddDesignationLevel = () => {
                 id="name"
                 value={formData.name}
                 name="name"
-                placeholder="Enter designation level name"
-                label="Level Name"
+                placeholder={k('namePh')}
+                label={k('levelName')}
                 onChange={handleOnChange}
               />
             </div>
@@ -130,8 +133,8 @@ const AddDesignationLevel = () => {
               id="description"
               value={formData.description}
               name="description"
-              placeholder="Enter short description"
-              label="Description"
+              placeholder={k('descriptionPh')}
+              label={k('description')}
               onChange={handleOnChange}
             />
 
@@ -140,7 +143,7 @@ const AddDesignationLevel = () => {
                 <ButtonLoading
                   onClick={handleUpdate}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Updating...' : 'Update'}
+                  label={buttonLoading ? k('updating') : k('update')}
                   className="mr-0 whitespace-nowrap p-2 text-center"
                   icon={<FiSave className="mr-2 text-lg" />}
                 />
@@ -148,7 +151,7 @@ const AddDesignationLevel = () => {
                 <ButtonLoading
                   onClick={handleSave}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Saving...' : 'Save'}
+                  label={buttonLoading ? k('saving') : k('save')}
                   className="mr-0 whitespace-nowrap p-2 text-center"
                   icon={<FiSave className="mr-2 text-lg" />}
                 />
@@ -157,7 +160,7 @@ const AddDesignationLevel = () => {
               <ButtonLoading
                 onClick={() => navigate(ROUTES.hrms_designation_level_list)}
                 buttonLoading={false}
-                label="Back"
+                label={k('back')}
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
               />

@@ -171,9 +171,9 @@ const NOTE_3D_CSS = `
     box-shadow:
       0 2px 0 -1px rgba(0, 0, 0, 0.14),
       0 5px 0 -2px rgba(0, 0, 0, 0.10),
-      0 3px 4px -1px rgba(16, 24, 40, 0.16),
-      0 10px 14px -6px rgba(16, 24, 40, 0.28),
-      0 20px 30px -14px rgba(16, 24, 40, 0.42),
+      0 3px 4px -1px rgb(var(--c-black-2) / 0.16),
+      0 10px 14px -6px rgb(var(--c-black-2) / 0.28),
+      0 20px 30px -14px rgb(var(--c-black-2) / 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.8),
       inset 0 -12px 18px -14px rgba(0, 0, 0, 0.4);
     transition: box-shadow 0.2s ease;
@@ -195,9 +195,9 @@ const NOTE_3D_CSS = `
     box-shadow:
       0 2px 0 -1px rgba(0, 0, 0, 0.14),
       0 5px 0 -2px rgba(0, 0, 0, 0.10),
-      0 6px 8px -2px rgba(16, 24, 40, 0.2),
-      0 16px 22px -8px rgba(16, 24, 40, 0.34),
-      0 32px 46px -20px rgba(16, 24, 40, 0.5),
+      0 6px 8px -2px rgb(var(--c-black-2) / 0.2),
+      0 16px 22px -8px rgb(var(--c-black-2) / 0.34),
+      0 32px 46px -20px rgb(var(--c-black-2) / 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.85),
       inset 0 -12px 18px -14px rgba(0, 0, 0, 0.4);
   }

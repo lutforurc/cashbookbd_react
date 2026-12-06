@@ -519,7 +519,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'text-center w-28',
+        width: '90px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons
@@ -749,7 +750,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 The tick list first and the sentence after it: the list is what
                 a clerk answers in four seconds, and the sentence is the part
                 only some rooms need. */}
-            <div className="mt-4 rounded border border-stroke p-3 dark:border-strokedark">
+            <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-medium text-black dark:text-white">
                   What {bulk ? 'these rooms offer' : 'it offers'}
@@ -822,7 +823,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
             </div>
 
             {isRoom && form.id ? (
-              <div className="mt-4 rounded border border-stroke p-3 dark:border-strokedark">
+              <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
                 <div className="mb-2 text-sm font-medium text-black dark:text-white">
                   Beds in {form.display_name ?? `room ${form.code}`}
                 </div>

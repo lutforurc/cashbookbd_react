@@ -17,6 +17,7 @@ import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import { rl } from '../../../../i18n/reportLabel';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { useTranslation } from 'react-i18next';
 
 type Row = {
   department_id: number | null;
@@ -38,6 +39,7 @@ const AMOUNTS = ['gross', 'deduction', 'net', 'overtime', 'total_cost'] as const
  * with no department are one line at the end.
  */
 const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -58,7 +60,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
   }, [dispatch]);
 
   const base = branchDdl?.protectedData?.data || [];
-  const branches = settings?.data?.branch?.branch_types_id === 1 ? [{ id: '', name: 'All Projects' }, ...base] : base;
+  const branches = settings?.data?.branch?.branch_types_id === 1 ? [{ id: '', name: t('uiLabel.All Projects') }, ...base] : base;
 
   const search = async () => {
     if (!monthId) {
@@ -111,7 +113,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
 
   return (
     <div ref={digitsRef}>
-      <HelmetTitle title="Department Salary Cost" />
+      <HelmetTitle title={rl('Department Salary Cost')} />
       <div className="mb-3 flex flex-wrap items-center gap-2 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
         {/* Both dropdowns fill their parent, so each sits in a fixed box: one line. */}
         <div className="w-full sm:w-64">
@@ -131,8 +133,8 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMonthId(e.target.value)}
           />
         </div>
-        <ButtonLoading onClick={search} buttonLoading={loading} disabled={loading} label="Search" icon={<FiSearch className="mr-2" />} className="whitespace-nowrap" />
-        {rows.length > 0 && <PrintButton onClick={() => handlePrint()} label="Print" className="whitespace-nowrap" />}
+        <ButtonLoading onClick={search} buttonLoading={loading} disabled={loading} label={t('uiLabel.Search')} icon={<FiSearch className="mr-2" />} className="whitespace-nowrap" />
+        {rows.length > 0 && <PrintButton onClick={() => handlePrint()} label={t('uiLabel.Print')} className="whitespace-nowrap" />}
       </div>
 
       <Table columns={columns} data={data} />

@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useTranslation } from 'react-i18next';
 import { FiAlertTriangle, FiPlus, FiTrash2, FiZap } from 'react-icons/fi';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -266,7 +267,7 @@ const ImportCostsTab = ({ costs, setCosts, items, currency, fileFxRate, readOnly
                     <button
                       type="button"
                       onClick={() => setCosts((list) => list.filter((c) => c.key !== cost.key))}
-                      className="rounded p-1.5 text-[rgb(var(--c-danger))] transition hover:bg-[rgb(var(--c-page))]"
+                      className={iconButtonQuiet('danger', 'rounded')}
                       aria-label={t('importFile.removeRow')}
                       title={t('importFile.removeRow')}
                     >

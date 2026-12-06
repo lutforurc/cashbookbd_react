@@ -9,6 +9,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { buttonClass, iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { fetchSalaryComponentDdl } from '../salary-component/salaryComponentSlice';
 import { fetchSalaryStructureDdl, editSalaryStructure } from '../salary-structure/salaryStructureSlice';
 import {
@@ -484,7 +485,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
             <button
               type="button"
               onClick={splitGross}
-              className="mb-6 whitespace-nowrap rounded-sm bg-primary px-3 py-2 text-sm font-medium text-white"
+              className={buttonClass('default', 'mb-6 whitespace-nowrap px-3 text-sm')}
             >
               {t('salaryRevision.split')}
             </button>
@@ -529,7 +530,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                       type="button"
                       onClick={() => addComponent(component)}
                       title={`Add ${component.name}`}
-                      className="shrink-0 rounded-sm p-1 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-500/20"
+                      className={iconButtonQuiet('edit', 'rounded-sm')}
                     >
                       <FiPlus />
                     </button>

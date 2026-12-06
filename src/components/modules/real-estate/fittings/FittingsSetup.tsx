@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -130,7 +131,7 @@ const FittingsSetup = () => {
     <div className="space-y-3">
       <HelmetTitle title={t('fittings.title')} />
 
-      <section className="rounded border border-stroke bg-white p-3 dark:border-strokedark dark:bg-boxdark">
+      <section className={`rounded ${CARD} p-3`}>
         <div className="mb-2 flex items-center">
           <h2 className="text-base font-semibold">{t('fittings.templatesHeading')}</h2>
           {!template && (
@@ -160,7 +161,7 @@ const FittingsSetup = () => {
             <div className="mt-2 overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-stroke text-left dark:border-strokedark">
+                  <tr className="border-b border-[rgb(var(--c-border))] text-left">
                     <th className="p-1 font-medium">{t('fittings.itemName')}</th>
                     <th className="p-1 font-medium">{t('fittings.brands')}</th>
                     <th className="w-24 p-1 font-medium">{t('fittings.unitName')}</th>
@@ -181,7 +182,7 @@ const FittingsSetup = () => {
                         <button
                           type="button"
                           title={t('fittings.removeLine')}
-                          className="text-rose-600"
+                          className="text-danger"
                           onClick={() => setTemplate({ ...template, lines: template.lines.filter((_: Line, i: number) => i !== index) })}
                         >
                           <FiX />
@@ -206,7 +207,7 @@ const FittingsSetup = () => {
         ) : (
           <div className="space-y-2">
             {templates.map((tp) => (
-              <div key={tp.id} className="rounded border border-stroke p-2 dark:border-strokedark">
+              <div key={tp.id} className="rounded border border-[rgb(var(--c-border))] p-2">
                 <div className="flex items-center">
                   <span className="font-medium">{tp.name}</span>
                   <span className="ml-2 text-xs text-[rgb(var(--c-text-muted))]">
@@ -214,7 +215,7 @@ const FittingsSetup = () => {
                   </span>
                   <div className="ml-auto whitespace-nowrap">
                     <button type="button" title={t('fittings.edit')} className="mr-2" onClick={() => editTemplate(tp)}><FiEdit2 /></button>
-                    <button type="button" title={t('fittings.delete')} className="text-rose-600" onClick={() => setConfirm({ id: tp.id, name: tp.name })}><FiTrash2 /></button>
+                    <button type="button" title={t('fittings.delete')} className="text-danger" onClick={() => setConfirm({ id: tp.id, name: tp.name })}><FiTrash2 /></button>
                   </div>
                 </div>
                 <div className="mt-1 text-xs text-gray-600 dark:text-gray-300">

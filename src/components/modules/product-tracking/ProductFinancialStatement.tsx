@@ -309,7 +309,7 @@ const ProductFinancialStatement = () => {
                 {data.rows.map((row: StatementRow, index: number) => (
                   <tr
                     key={`${row.main_trx_id}-${row.line_type}-${index}`}
-                    className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700"
+                    className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]"
                   >
                     <td className="whitespace-nowrap px-2 py-1">{formatAppDate(row.vr_date) || row.vr_date}</td>
                     <td className="whitespace-nowrap px-2 py-1">{row.vr_no}</td>

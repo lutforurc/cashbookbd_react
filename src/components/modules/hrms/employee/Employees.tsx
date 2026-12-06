@@ -19,12 +19,14 @@ import EmployeePrint from './EmployeePrint';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { toast } from 'react-toastify';
 import MultiSelectDropdown from '../../../utils/utils-functions/MultiSelectDropdown';
-import { FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import { FiCreditCard, FiPlus, FiSearch, FiUserCheck } from 'react-icons/fi';
+import EmployeeIdCardDialog from './EmployeeIdCardDialog';
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
 
 // The row checkboxes: the app's own checkbox, a size up for a long list.
 const ROW_CHECKBOX_STYLE = { width: '1.3rem', height: '1.3rem' };
 import i18n from '../../../../i18n';
+import { useTranslation } from 'react-i18next';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ASSIGN_DEPARTMENT_URL } from '../../../services/apiRoutes';
 
@@ -53,6 +55,9 @@ const Employees = ({ user }: any) => {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [assignDepartmentId, setAssignDepartmentId] = useState<string>('');
   const [assigning, setAssigning] = useState(false);
+  // ID card dialog: open for the list (null) or for one row's employee.
+  const [idCardOpen, setIdCardOpen] = useState(false);
+  const [idCardSingle, setIdCardSingle] = useState<{ id: number; name: string } | null>(null);
   const [designationLevelId, setDesignationLevelId] = useState<number | undefined>(undefined);
   const [designationLevels, setDesignationLevels] = useState<any[]>([]);
   const designationLevelOptions = designationLevel.map((d: any) => ({
@@ -62,13 +67,28 @@ const Employees = ({ user }: any) => {
 
   const [fontSize, setFontSize] = useState<number>(12);
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
-
+  // What every list request sends: Search, the pager, a status toggle and a
+  // department move all ask for the same filters, only the page differs.
+  const listParams = (pageNo: number) => ({
+    page: pageNo,
+    per_page: perPage,
+    search,
+    branch_id: branchId,
+    level_ids: designationLevels.map((l: any) => l.value),
+    designation_id: designationId,
+    department_id: departmentId,
+  });
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchEmployeeSettings());
     setBranchId(user?.branch_id);
+    // The list shows the user's own branch on open, before any Search.
+    setPage(1);
+    setCurrentPage(1);
+    dispatch(fetchEmployees({ page: 1, per_page: perPage, branch_id: user?.branch_id ?? '' }));
   }, []);
 
 
@@ -111,7 +131,7 @@ const Employees = ({ user }: any) => {
   const handleSearchButton = (e: any) => {
     setCurrentPage(1);
     setPage(1);
-    dispatch(fetchEmployees({ page, per_page: perPage, branch_id: branchId, level_ids: designationLevels.map(l => l.value), designation_id: designationId, department_id: departmentId }));
+    dispatch(fetchEmployees(listParams(1)));
     if (employees?.data?.total >= 0) {
       setTotalPages(Math.ceil(employees?.employees?.data?.data?.total / perPage));
       setTableData(employees?.employees?.data?.data?.data || []);
@@ -130,15 +150,7 @@ const Employees = ({ user }: any) => {
     setPage(newPage);
     setCurrentPage(newPage);
 
-    dispatch(
-      fetchEmployees({
-        page: newPage,
-        per_page: perPage,
-        search,
-        branch_id: branchId,
-        department_id: departmentId,
-      })
-    );
+    dispatch(fetchEmployees(listParams(newPage)));
   };
 
 
@@ -155,13 +167,7 @@ const Employees = ({ user }: any) => {
 
     dispatch(employeeStatus({ id: row.id, enabled: newStatus })).unwrap()
       .then(() => {
-        dispatch(fetchEmployees({
-          page,
-          per_page: perPage,
-          search,
-          branch_id: branchId,
-          department_id: departmentId,
-        }));
+        dispatch(fetchEmployees(listParams(page || 1)));
       })
       .catch(console.error);
   };
@@ -212,7 +218,7 @@ const Employees = ({ user }: any) => {
       }
       toast.success(res?.data?.message || 'Updated');
       setSelectedIds([]);
-      dispatch(fetchEmployees({ page, per_page: perPage, branch_id: branchId, level_ids: designationLevels.map(l => l.value), designation_id: designationId, department_id: departmentId }));
+      dispatch(fetchEmployees(listParams(page || 1)));
     } catch (err: any) {
       toast.error(err?.response?.data?.message || err?.message || 'Update failed');
     } finally {
@@ -244,13 +250,13 @@ const Employees = ({ user }: any) => {
     },
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: t('employeeList.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'employee_serial',
-      header: 'Sal. Sl. No.',
+      header: t('employeeList.salSlNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -283,7 +289,7 @@ const Employees = ({ user }: any) => {
 
     {
       key: 'name',
-      header: 'Employee Name',
+      header: t('employeeList.employeeName'),
       render: (row: any) => (
         <>
           <p className="">{row.name}</p>
@@ -294,7 +300,7 @@ const Employees = ({ user }: any) => {
 
     {
       key: 'designation',
-      header: 'Designation',
+      header: t('employeeList.designation'),
       render: (row: any) =>
         designation.length > 0 ? (
           <DropdownCommon
@@ -319,7 +325,7 @@ const Employees = ({ user }: any) => {
             }
           />
         ) : (
-          <span className="text-gray-400">Loading...</span>
+          <span className="text-gray-400">{t('employeeList.loading')}</span>
         ),
     },
     {
@@ -338,7 +344,7 @@ const Employees = ({ user }: any) => {
     },
     {
       key: 'mobile',
-      header: 'Mobile',
+      header: t('employeeList.mobile'),
       render: (row: any) => (
         <>
           <InputElement
@@ -369,7 +375,7 @@ const Employees = ({ user }: any) => {
     },
     {
       key: 'branch_name',
-      header: 'Project Name',
+      header: t('employeeList.projectName'),
       render: (row: any) => (
         <>
           <p className="">{row.branch_name}</p>
@@ -378,12 +384,24 @@ const Employees = ({ user }: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('employeeList.action'),
+      width: '130px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <>
-          <div>
+          <div className="flex items-center justify-center gap-1">
+            <button
+              type="button"
+              title={i18n.t('idCard.title', { ns: 'common' })}
+              className="text-primary"
+              onClick={() => {
+                setIdCardSingle({ id: Number(row.id), name: row.name });
+                setIdCardOpen(true);
+              }}
+            >
+              <FiCreditCard size={16} />
+            </button>
             <ActionButtons
               row={row}
               showEdit={true}
@@ -461,9 +479,11 @@ const Employees = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title={'Employee List'} />
-      <div className="flex  justify-between mb-1">
-        <div className='flex'>
+      <HelmetTitle title={t('employeeList.title')} />
+      {/* Both groups wrap: the filters plus the print/ID card/add buttons are
+          wider than a 1600px card, and nowrap pushed "+ Employee" past it. */}
+      <div className="flex flex-wrap items-start gap-y-1 mb-1">
+        <div className='contents'>
           <div className='mr-1'>
             <div className="w-full">
               <BranchDropdown
@@ -520,7 +540,7 @@ const Employees = ({ user }: any) => {
             />
           </div>
         </div>
-        <div className='flex ml-1'>
+        <div className='flex ml-auto'>
           <div className="mr-1">
             <PrintRowsInput
  id="perPage"
@@ -530,7 +550,7 @@ const Employees = ({ user }: any) => {
               // the printed page, but here the same number is what the list
               // asks the API for, so the shared `for print` would be a half
               // truth.
- title="Rows per page"
+ title={t('employeeList.rowsPerPage')}
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
@@ -554,9 +574,19 @@ const Employees = ({ user }: any) => {
             className="ml-1 mr-1"
           />
           <ButtonLoading
+            onClick={() => {
+              setIdCardSingle(null);
+              setIdCardOpen(true);
+            }}
+            buttonLoading={false}
+            label={i18n.t('idCard.button', { ns: 'common' })}
+            icon={<FiCreditCard className="mr-1 text-lg" />}
+            className="whitespace-nowrap mr-1"
+          />
+          <ButtonLoading
             onClick={() => navigate('/hrms/employee/add')}
             buttonLoading={false}
-            label="Employee"
+            label={t('employeeList.addEmployee')}
             icon={<FiPlus className="mr-1 text-lg" />}
             className="whitespace-nowrap text-center mr-0"
           />
@@ -608,6 +638,14 @@ const Employees = ({ user }: any) => {
         ) : (
           ''
         )}
+
+        <EmployeeIdCardDialog
+          open={idCardOpen}
+          onClose={() => setIdCardOpen(false)}
+          selectedIds={selectedIds}
+          single={idCardSingle}
+          filters={{ branch_id: branchId, department_id: departmentId, designation_id: designationId, level_ids: designationLevels.map((l: any) => l.value) }}
+        />
 
         {/* === Hidden Print Component === */}
         <div className="hidden">

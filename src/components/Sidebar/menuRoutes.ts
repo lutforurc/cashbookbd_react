@@ -17,6 +17,9 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'dashboard': [
     '/dashboard',
     routes.delivery_dashboard,
+    routes.lpg_dashboard,
+    routes.import_dashboard,
+    routes.reseller_dashboard,
   ],
   'transaction': [
     routes.cash_receive,
@@ -48,6 +51,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/invoice/labour-invoice',
     routes.inv_trading_combined,
     routes.inv_tiles_combined,
+    routes.inv_delivery,
   ],
   'branch-transfer': [
     routes.branch_transfer,
@@ -130,6 +134,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.legacy_old_record,
     routes.legacy_accounts,
   ],
+  // One screen, not a group -- listed so Branch Settings -> Modules can close it.
+  'reseller': [
+    routes.reseller_dashboard,
+  ],
   'product_tracking': [
     routes.product_tracking_settings,
     routes.product_financial_statement,
@@ -138,6 +146,14 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'company_scheme': [
     routes.company_scheme_receivable,
     routes.company_scheme_receipts,
+  ],
+  // One prefix: list, new, edit, view, settings, reports and the paper layout.
+  'quotation': [
+    '/quotation',
+  ],
+  // One prefix: setup, forms, lists and reports.
+  'lpg': [
+    '/lpg',
   ],
   'requisition': [
     routes.requisition,
@@ -156,7 +172,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.production_expiry,
     // Reached from a row on the register rather than from the menu itself, but
     // listed so the Production menu stays open and marked while it is on screen.
-    routes.production_costing,
+    '/production/costing',
   ],
   'import': [
     // Also marks the new and edit screens: they sit under this path.
@@ -296,8 +312,12 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.voucher_history,
     routes.voucher_activity,
     routes.report_mismatch,
+    routes.demo_data,
   ],
   'hrm': [
+    // Every HRM screen sits under /hrms -- add/edit forms and the attendance
+    // exception reports included -- so the off panel covers them all.
+    '/hrms',
     '/hrms/employees',
     routes.hrms_designation_level_list,
     routes.hrms_department_list,

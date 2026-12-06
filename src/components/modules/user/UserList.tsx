@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser, toggleUserStatus } from './userSlice';
@@ -310,6 +311,7 @@ const UserList = () => {
     {
       key: "action",
       header: "Action",
+      width: settings?.data?.user?.id === 1 ? "150px" : "110px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => {
@@ -318,7 +320,7 @@ const UserList = () => {
         const busy = statusBusyId === row.user_id;
 
         return (
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-nowrap items-center justify-center gap-2">
             {/* The app's own switch, so it matches every other toggle in the
                 product. Disabled on your own row: the server refuses it anyway,
                 and an account that can lock itself out is a trap — but the
@@ -341,25 +343,10 @@ const UserList = () => {
               />
             </span>
 
-            <Button
-              type="button"
-              onClick={() => handleEditUser(row.user_id)}
-              className="text-blue-500"
-              title="Edit user"
-            >
-              <FiEdit2 className="cursor-pointer w-5 h-5" />
-            </Button>
+            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {settings?.data?.user?.id === 1 && (
-              <Button
-                type="button"
-                onClick={() => handleGenerateTemporaryPassword(row.user_id)}
-                className="text-blue-500"
-                title="Generate temporary password"
-                disabled={temporaryPasswordLoadingId === row.user_id}
-              >
-                <FiKey className={`cursor-pointer w-5 h-5 ${temporaryPasswordLoadingId === row.user_id ? 'opacity-50' : ''}`} />
-              </Button>
+              <IconButton icon={<FiKey className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
           </div>
         );
@@ -372,8 +359,8 @@ const UserList = () => {
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
         <HelmetTitle title={'User List'} screen="user-list" />
       </div>
-      <div className="flex justify-between mb-1">
-        <div className="flex gap-2">
+      <div className="flex flex-wrap justify-between gap-2 mb-1">
+        <div className="flex flex-wrap gap-2">
           <SelectOption onChange={handleSelectChange} />
           <div className='flex'>
             <SearchInput

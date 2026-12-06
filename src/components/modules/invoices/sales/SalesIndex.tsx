@@ -18,6 +18,7 @@ import {
   type InvoiceWorkflow,
 } from '../shared/invoiceWorkflow';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const SalesIndex = () => {
   const dispatch = useDispatch();
@@ -26,6 +27,22 @@ const SalesIndex = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation('common');
+
+  // A quotation converts on the Tiles form only, for now. Any other form opens
+  // as usual, with a notice and nothing filled in.
+  const quotationId = searchParams.get('quotation');
+  const withQuotationNotice = (form: JSX.Element) =>
+    quotationId && form.type !== TilesBusinessSales ? (
+      <>
+        <div className="mb-2 rounded-sm border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
+          {t('quotationConvert.tilesOnly')}
+        </div>
+        {form}
+      </>
+    ) : (
+      form
+    );
 
   // Branch Setup -> Forms Setup: the branch's own choice, when it has made
   // one, opens before anything the business type would decide. An empty
@@ -92,7 +109,9 @@ const SalesIndex = () => {
   };
 
   if (pick.form !== 'own') {
-    const form = pick.form === INVOICE_WORKFLOW_TILES ? <TilesBusinessSales /> : <TradingBusinessSales />;
+    const form = withQuotationNotice(
+      pick.form === INVOICE_WORKFLOW_TILES ? <TilesBusinessSales /> : <TradingBusinessSales />,
+    );
 
     // "Both" is the only mode that shows the switch. Outside it, an Edit link
     // that names the other of the two forms opens that form on its own: the
@@ -107,17 +126,17 @@ const SalesIndex = () => {
     );
   }
 
-  if (preferred === 'tiles') return <TilesBusinessSales />;
-  if (preferred === 'electronics') return <ElectronicsBusinessSales />;
-  if (preferred === 'company_scheme') return <CompanySchemeSales />;
-  if (preferred === 'trading') return <TradingBusinessSales />;
-  if (preferred === 'general') return <GeneralBusinessSales />;
+  if (preferred === 'tiles') return withQuotationNotice(<TilesBusinessSales />);
+  if (preferred === 'electronics') return withQuotationNotice(<ElectronicsBusinessSales />);
+  if (preferred === 'company_scheme' && isBranchSettingOn(settings, 'company_scheme')) return withQuotationNotice(<CompanySchemeSales />);
+  if (preferred === 'trading') return withQuotationNotice(<TradingBusinessSales />);
+  if (preferred === 'general') return withQuotationNotice(<GeneralBusinessSales />);
 
   // ⚠️ Before the map, and by the branch flag rather than the system id: a
   // Tiles and Sanitary branch runs inventory_system_id 4, which is Trading's
   // row, so without this check it would fall straight back to the screen it
   // uses today and never see its own four figures.
-  if (currentBranch?.is_tiles_and_sanitary) return <TilesBusinessSales />;
+  if (currentBranch?.is_tiles_and_sanitary) return withQuotationNotice(<TilesBusinessSales />);
 
   const components: { [key: number]: JSX.Element } = {
     // An electronics branch that sells on a brand's scheme (Branch Setup ->
@@ -126,7 +145,7 @@ const SalesIndex = () => {
     4: <TradingBusinessSales />,
   };
 
-  return components[currentBranch.inventory_system_id] || <GeneralBusinessSales />;
+  return withQuotationNotice(components[currentBranch.inventory_system_id] || <GeneralBusinessSales />);
 };
 
 export default SalesIndex;

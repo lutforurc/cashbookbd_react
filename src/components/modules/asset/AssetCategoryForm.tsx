@@ -2,6 +2,7 @@ import { FiSave } from 'react-icons/fi';
 
 import InputElement from '../../utils/fields/InputElement';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { FIELD_HELP, FIELD_LABEL } from '../../../theme/fieldStyles';
 
@@ -66,10 +67,7 @@ const headOptions = (heads: any[]): HeadOption[] => [
 const searchHeads = (heads: any[]) => {
   const options = headOptions(heads);
   return (typed: string) => {
-    const q = typed.trim().toLowerCase();
-    return Promise.resolve(
-      q ? options.filter((option) => option.label.toLowerCase().includes(q)) : options,
-    );
+    return Promise.resolve(options.filter((option) => matchesWords(option.label, typed)));
   };
 };
 
@@ -130,7 +128,7 @@ const AssetCategoryForm = ({
   const pick = (field: string) => (value: string) => onChange({ ...form, [field]: value });
 
   return (
-    <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+    <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
         <InputElement
           id="asset_category_name"

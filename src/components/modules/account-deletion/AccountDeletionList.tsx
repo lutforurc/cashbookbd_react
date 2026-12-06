@@ -1,9 +1,11 @@
+import { buttonClass, rowActionClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import httpService from '../../services/httpService';
 import { API_ACCOUNT_DELETION_ADMIN_LIST_URL } from '../../services/apiRoutes';
 import HelmetTitle from '../../utils/others/HelmetTitle';
+import { FIELD_SELECT, fieldClass } from '../../../theme/fieldStyles';
 
 /*
  * The platform-operator review console for account / company deletion requests.
@@ -73,7 +75,7 @@ const AccountDeletionList: React.FC = () => {
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-default">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <select
-          className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm"
+          className={`${FIELD_SELECT} px-3 text-sm`}
           value={status}
           onChange={(e) => {
             setPage(1);
@@ -88,7 +90,7 @@ const AccountDeletionList: React.FC = () => {
           ))}
         </select>
         <select
-          className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm"
+          className={`${FIELD_SELECT} px-3 text-sm`}
           value={type}
           onChange={(e) => {
             setPage(1);
@@ -100,7 +102,7 @@ const AccountDeletionList: React.FC = () => {
           <option value="company">Company</option>
         </select>
         <input
-          className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2 text-sm"
+          className={fieldClass(undefined, 'text-sm')}
           placeholder="Reference, name, email…"
           value={search}
           onChange={(e) => {
@@ -141,7 +143,7 @@ const AccountDeletionList: React.FC = () => {
                 <td className="px-3 py-2 text-xs">{r.created_at}</td>
                 <td className="px-3 py-2 text-right">
                   <button
-                    className="rounded-md border border-[rgb(var(--c-border))] px-3 py-1.5 text-xs font-medium hover:text-primary"
+                    className={rowActionClass('outline')}
                     onClick={() => navigate(`/admin/account-deletions/${r.id}`)}
                   >
                     Review
@@ -164,7 +166,7 @@ const AccountDeletionList: React.FC = () => {
         <span>{total} request(s)</span>
         <div className="flex items-center gap-2">
           <button
-            className="rounded-md border border-[rgb(var(--c-border))] px-3 py-1.5 disabled:opacity-50"
+            className={buttonClass('outline', 'px-3')}
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
@@ -174,7 +176,7 @@ const AccountDeletionList: React.FC = () => {
             {page} / {lastPage}
           </span>
           <button
-            className="rounded-md border border-[rgb(var(--c-border))] px-3 py-1.5 disabled:opacity-50"
+            className={buttonClass('outline', 'px-3')}
             disabled={page >= lastPage}
             onClick={() => setPage((p) => p + 1)}
           >

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FiCheckSquare, FiGift, FiSave, FiSearch, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -16,20 +17,24 @@ import InputElement from "../../../utils/fields/InputElement";
 import Table from "../../../utils/others/Table";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import ConfirmModal from "../../../utils/components/ConfirmModalProps";
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import { useLanguage } from "../../../../i18n/useLanguage";
 import { useLocalDigits } from "../../../../i18n/useLocalDigits";
+import { useTranslation } from "react-i18next";
 
+// value is what gets saved (stays English); labelKey is only what the list shows.
 const BONUS_TEMPLATES = [
-  { value: "Durga-puja Bonus", label: "Durga-puja Bonus" },
-  { value: "Eid-ul-Fitr Bonus", label: "Eid-ul-Fitr Bonus" },
-  { value: "Eid-ul-Adha Bonus", label: "Eid-ul-Adha Bonus" },
-  { value: "Pohela Boishakh Bonus", label: "Pohela Boishakh Bonus" },
-  { value: "Special Festival Bonus", label: "Special Festival Bonus" },
-  { value: "Other", label: "Other" },
+  { value: "Durga-puja Bonus", labelKey: "hrmBonus.durgaPuja" },
+  { value: "Eid-ul-Fitr Bonus", labelKey: "hrmBonus.eidFitr" },
+  { value: "Eid-ul-Adha Bonus", labelKey: "hrmBonus.eidAdha" },
+  { value: "Pohela Boishakh Bonus", labelKey: "hrmBonus.pohelaBoishakh" },
+  { value: "Special Festival Bonus", labelKey: "hrmBonus.specialFestival" },
+  { value: "Other", labelKey: "hrmBonus.other" },
 ];
 
 const FestivalBonusGenerate = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const { loading } = useSelector((state: any) => state.festivalBonus);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -54,7 +59,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
   const [selectedLevels, setSelectedLevels] = useState<any[]>([]);
   const [departmentId, setDepartmentId] = useState<string>('');
   const departmentOptions = [
-    { id: '', name: 'All Department' },
+    { id: '', name: t('uiLabel.All Department') },
     ...(Array.isArray(employeeSettings?.employeeSettings?.data?.data?.departments)
       ? employeeSettings.employeeSettings.data.data.departments
       : []),
@@ -81,7 +86,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
     if (branchDdlData?.protectedData?.data) {
       const baseData = branchDdlData.protectedData.data;
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: "", name: "All Projects" }, ...baseData]);
+        setDropdownData([{ id: "", name: t('uiLabel.All Projects') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -94,7 +99,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
   }));
   const bonusTitleOptions = BONUS_TEMPLATES.map((item) => ({
     id: item.value,
-    name: item.label,
+    name: t(item.labelKey),
   }));
 
   const resolvedBonusTitle =
@@ -108,17 +113,17 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
   const handleSearch = async () => {
     if (!monthId) {
-      toast.info("Please select bonus month");
+      toast.info(t('hrmBonus.pleaseSelectMonth'));
       return;
     }
 
     if (!resolvedBonusTitle) {
-      toast.info("Please select bonus title");
+      toast.info(t('hrmBonus.pleaseSelectTitle'));
       return;
     }
 
     if (resolvedPercent <= 0) {
-      toast.info("Bonus percent must be greater than 0");
+      toast.info(t('hrmBonus.percentAboveZero'));
       return;
     }
 
@@ -152,12 +157,12 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
       setEmployees(mapped);
       if (mapped.length > 0) {
-        toast.success(response?.message || "Eligible employees loaded successfully");
+        toast.success(response?.message || t('hrmBonus.employeesLoaded'));
       } else {
-        toast.info("No eligible employee found for this bonus");
+        toast.info(t('hrmBonus.noEligible'));
       }
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Bonus data load failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.dataLoadFailed'));
     } finally {
       setSearchLoading(false);
     }
@@ -178,7 +183,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
   const handleGenerate = async () => {
     if (employees.length === 0) {
-      toast.info("Please load employee list first");
+      toast.info(t('hrmBonus.loadListFirst'));
       return;
     }
 
@@ -204,7 +209,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
       .filter(Boolean);
 
     if (payloadEmployees.length === 0) {
-      toast.info("No valid employee found to generate bonus");
+      toast.info(t('hrmBonus.noValidEmployee'));
       return;
     }
 
@@ -222,11 +227,11 @@ const FestivalBonusGenerate = ({ user }: any) => {
         })
       ).unwrap();
 
-      toast.success(response?.message || "Bonus generated successfully");
+      toast.success(response?.message || t('hrmBonus.generated'));
       setShowConfirm(false);
       setEmployees([]);
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Bonus generation failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.generateFailed'));
     } finally {
       setSaveButtonLoading(false);
     }
@@ -249,16 +254,16 @@ const FestivalBonusGenerate = ({ user }: any) => {
         }))
     );
 
-    toast.success("Employee removed from bonus list");
+    toast.success(t('hrmBonus.employeeRemoved'));
     setShowDeleteConfirm(false);
     setSelectedDeleteEmployee(null);
   };
 
   const columns = [
-    { key: "serial_no", header: "SL", headerClass: "text-center", cellClass: "text-center font-semibold" },
+    { key: "serial_no", header: t('uiLabel.SL'), headerClass: "text-center", cellClass: "text-center font-semibold" },
     {
       key: "name",
-      header: "Employee",
+      header: t('uiLabel.Employee'),
       render: (row: any) => (
         <>
           <div className="font-semibold">{row.name}</div>
@@ -268,60 +273,56 @@ const FestivalBonusGenerate = ({ user }: any) => {
     },
     {
       key: "basic_salary",
-      header: "Basic Salary",
+      header: t('uiLabel.Basic Salary'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => thousandSeparator(row.basic_salary),
     },
     {
       key: "bonus_percent",
-      header: "Bonus %",
+      header: t('uiLabel.Bonus %'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => `${Number(row.bonus_percent || 0).toFixed(2)}%`,
     },
     {
       key: "bonus_amount",
-      header: "Bonus Amount",
+      header: t('uiLabel.Bonus Amount'),
       headerClass: "text-right",
       cellClass: "text-right font-semibold text-blue-600 dark:text-blue-400",
       render: (row: any) => thousandSeparator(row.bonus_amount),
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
+      width: "70px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => (
-        <Button
-          type="button"
-          onClick={() => handleDeleteClick(row)}
-          className="inline-flex items-center justify-center text-red-600 transition hover:text-red-700"
-          title="Remove from bonus list"
-        >
-          <FiTrash2 className="text-lg" />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('hrmBonus.removeFromList')} onClick={() => handleDeleteClick(row)} />
+        </div>
       ),
     },
   ];
 
   return (
     <>
-      <HelmetTitle title="Bonus Generate" />
+      <HelmetTitle title={t('tabLabel.Bonus Generate')} />
       {(loading || searchLoading) && <Loader />}
 
       <div ref={digitsRef} className="space-y-2">
-        <div className="border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-800">
+        <div className={`${CARD} shadow-sm`}>
           <div className="flex flex-col gap-4 px-4 py-4 sm:px-6 sm:py-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="w-full lg:max-w-xl">
               <div className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400">
                 <FiGift className="h-4 w-4" />
-                HRM Bonus Module
+                {t('hrmBonus.moduleTag')}
               </div>
 
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="w-full sm:flex-1">
-                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Bonus % of Basic</label>
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Bonus % of Basic')}</label>
                   <InputElement
                     value={bonusPercent}
                     onChange={(e) => setBonusPercent(e.target.value)}
@@ -333,14 +334,14 @@ const FestivalBonusGenerate = ({ user }: any) => {
                 <div className="grid grid-cols-2 gap-2 sm:flex">
                   <ButtonLoading
                     onClick={handleSearch}
-                    label="Load Employees"
+                    label={t('uiLabel.Load Employees')}
                     icon={<FiSearch className="h-4 w-4" />}
                     className="w-full whitespace-nowrap"
                   />
                   <ButtonLoading
                     onClick={() => setShowConfirm(true)}
                     buttonLoading={saveButtonLoading}
-                    label="Generate Bonus"
+                    label={t('uiLabel.Generate Bonus')}
                     icon={<FiCheckSquare className="h-4 w-4" />}
                     className="w-full whitespace-nowrap"
                   />
@@ -349,29 +350,29 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
             </div>
             <div className="grid w-full grid-cols-1 gap-2 text-sm sm:grid-cols-3 lg:w-auto lg:min-w-[420px]">
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-indigo-500" />
-                <div className="text-xs text-slate-500 dark:text-slate-400">Total Basic Salary</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t('hrmBonus.totalBasicSalary')}</div>
                 <div className="mt-1 truncate text-xl font-bold text-indigo-600 dark:text-indigo-400 lg:text-2xl">{thousandSeparator(totalBasic)}</div>
               </div>
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-emerald-500" />
-                <div className="text-xs text-slate-500 dark:text-slate-400">Eligible Employees</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t('hrmBonus.eligibleEmployees')}</div>
                 <div className="mt-1 truncate text-xl font-bold text-emerald-600 dark:text-emerald-400 lg:text-2xl">{totalEmployees}</div>
               </div>
-              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2 pl-4 dark:bg-slate-900">
+              <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 py-2 pl-4">
                 <span className="absolute inset-y-0 left-0 w-1 bg-blue-500" />
-                <div className="text-xs text-slate-500 dark:text-slate-400">Projected Bonus</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{t('hrmBonus.projectedBonus')}</div>
                 <div className="mt-1 truncate text-xl font-bold text-blue-600 dark:text-blue-400 lg:text-2xl">{thousandSeparator(totalBonus)}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="border border-[rgb(var(--c-border))] bg-white p-4 shadow-sm sm:p-5 dark:bg-slate-800">
+        <div className={`${CARD} p-4 shadow-sm sm:p-5`}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5">
             <div className="rounded-sm border-[rgb(var(--c-border))]">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Branch</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Branch')}</label>
               <BranchDropdown
                 defaultValue={branchId?.toString()}
                 onChange={(e: any) => {
@@ -384,7 +385,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
             </div>
 
             <div className="rounded-sm border-[rgb(var(--c-border))]">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Bonus Month</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Bonus Month')}</label>
               <MonthDropdown
                 id="bonus_month_id"
                 name="bonus_month_id"
@@ -398,7 +399,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
               <DropdownCommon
                 id="bonus_title"
                 name="bonus_title"
-                label="Bonus Title"
+                label={t('uiLabel.Bonus Title')}
                 onChange={(e) => setBonusTitle(e.target.value)}
                 value={bonusTitle}
                 className="bg-transparent"
@@ -408,19 +409,19 @@ const FestivalBonusGenerate = ({ user }: any) => {
             <DropdownCommon
               id="department_id"
               name="department_id"
-              label="Department"
+              label={t('uiLabel.Department')}
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
               className="bg-transparent"
               data={departmentOptions}
             />
             <div className="rounded-sm border-[rgb(var(--c-border))]">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Designation Level</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Designation Level')}</label>
               <MultiSelectDropdown
  options={designationLevelOptions}
  value={selectedLevels}
  onChange={setSelectedLevels}
- placeholder="All levels"
+ placeholder={t('uiLabel.All levels')}
  className=""
               />
             </div>
@@ -429,7 +430,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
           {bonusTitle === "Other" && (
             <div className="rounded-sm border-[rgb(var(--c-border))]">
-              <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">Custom Bonus Title</label>
+              <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Custom Bonus Title')}</label>
               <InputElement value={customBonusTitle} onChange={(e) => setCustomBonusTitle(e.target.value)} className="w-full" />
             </div>
           )}
@@ -440,17 +441,17 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-slate-50 px-4 py-3 text-sm text-slate-700 dark:bg-slate-900 dark:text-slate-200 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3 text-sm text-slate-700 dark:text-slate-200 md:grid-cols-3">
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Bonus Title</span>
-              <div className="font-semibold text-slate-900 dark:text-slate-100">{resolvedBonusTitle || "Not selected"}</div>
+              <span className="text-slate-500 dark:text-slate-400">{t('uiLabel.Bonus Title')}</span>
+              <div className="font-semibold text-slate-900 dark:text-slate-100">{resolvedBonusTitle || t('hrmBonus.notSelected')}</div>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Bonus Month</span>
-              <div className="font-semibold text-slate-900 dark:text-slate-100">{monthText || "Not selected"}</div>
+              <span className="text-slate-500 dark:text-slate-400">{t('uiLabel.Bonus Month')}</span>
+              <div className="font-semibold text-slate-900 dark:text-slate-100">{monthText || t('hrmBonus.notSelected')}</div>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Rate</span>
+              <span className="text-slate-500 dark:text-slate-400">{t('uiLabel.Rate')}</span>
               <div className="font-semibold text-slate-900 dark:text-slate-100">{resolvedPercent.toFixed(2)}%</div>
             </div>
           </div>
@@ -473,7 +474,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
               </div> */}
             </div>
 
-            <div className="border border-[rgb(var(--c-border))] bg-white p-3 shadow-sm sm:p-5 dark:bg-slate-800">
+            <div className={`${CARD} p-3 shadow-sm sm:p-5`}>
               <Table columns={columns} data={employees} perPage={20} />
             </div>
           </>
@@ -482,31 +483,31 @@ const FestivalBonusGenerate = ({ user }: any) => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Confirm Festival Bonus"
+        title={t('hrmBonus.confirmTitle')}
         message={
           <>
-            Create bonus batch
+            {t('hrmBonus.createBatch')}
             <span className="mt-1 block font-bold">{resolvedBonusTitle}</span>
             <span className="mt-1 block text-sm font-normal text-slate-600">
-              Month: {monthText || "-"} | Employees: {totalEmployees} | Amount: {thousandSeparator(totalBonus)}
+              {t('hrmBonus.confirmSummary', { month: monthText || "-", employees: totalEmployees, amount: thousandSeparator(totalBonus) })}
             </span>
           </>
         }
         loading={saveButtonLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleGenerate}
-        className="bg-blue-600 hover:bg-blue-700"
+        className="bg-primary hover:bg-primary/90"
       />
 
       <ConfirmModal
         show={showDeleteConfirm}
-        title="Remove Employee"
+        title={t('uiLabel.Remove Employee')}
         message={
           <>
-            Remove from bonus list
+            {t('hrmBonus.removeFromList')}
             <span className="mt-1 block font-bold">{selectedDeleteEmployee?.name || "-"}</span>
             <span className="mt-1 block text-sm font-normal text-slate-600">
-              {selectedDeleteEmployee?.designation_name || "Employee"}
+              {selectedDeleteEmployee?.designation_name || t('uiLabel.Employee')}
             </span>
           </>
         }
@@ -516,7 +517,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           setSelectedDeleteEmployee(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </>
   );

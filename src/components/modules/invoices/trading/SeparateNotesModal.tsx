@@ -1,3 +1,5 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
+import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useState } from 'react';
 import { FiCheck, FiX } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -84,7 +86,7 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="w-full max-w-md rounded-sm bg-white shadow-xl dark:bg-gray-800">
+      <div className={`w-full max-w-md rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -97,7 +99,7 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
           <Button
             type="button"
             onClick={onCancel}
-            className="rounded-sm p-1 text-gray-500 transition hover:bg-gray-100 hover:text-red-500 dark:text-gray-300 dark:hover:bg-gray-700"
+            className={`${ICON_BUTTON_QUIET} rounded-sm`}
           >
             <FiX className="text-lg" />
           </Button>

@@ -93,6 +93,10 @@ export const toSalesInvoiceDocumentData = (data: any): DocumentData => {
       manual_challan_no: data?.manual_challan_no || '',
       manual_challan_date: data?.manual_challan_date || '',
       order_number: salesMaster?.sales_order?.order_number || '',
+      quotation_ref:
+        data?.quotation_no || salesMaster?.quotation_no
+          ? `Ref: ${data?.quotation_no || salesMaster?.quotation_no}`
+          : '',
       delivery_location: salesMaster?.sales_order?.delivery_location || '',
       vehicle_no: salesMaster?.vehicle_no || '',
       created_by: data?.user?.name || '',

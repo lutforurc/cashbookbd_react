@@ -1,5 +1,6 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import routes from '../../../services/appRoutes';
 import TradingBusinessPurchase from './TradingBusinessPurchase';
 import ConstructionBusinessPurchase from './ConstructionBusinessPurchase';
 import { useEffect } from 'react';
@@ -78,6 +79,16 @@ const PurchaseIndex = () => {
 
   if (!currentBranch?.inventory_system_id) {
     return <Loader />;
+  }
+
+  /**
+   * A Real Estate branch buys only on Project Purchase, numbered 4-/9- like any
+   * purchase, so a report's Edit lands here by its prefix -- on a Construction
+   * form that cannot load it (owner, 4 Dec 2026). The voucher goes on to the
+   * screen that wrote it. Edit links only: the menu's own visit is untouched.
+   */
+  if (currentBranch?.is_real_estate === true && routerState?.voucherAutoEdit === true) {
+    return <Navigate to={routes.real_estate_project_purchase} replace state={location.state} />;
   }
 
   const chooseWorkflow = (next: InvoiceWorkflow) => {

@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +112,7 @@ const ImportDocumentsTab = ({ fileId, documents, checklist, shipments, canManage
   const stages = Array.from(new Set(checklist.map((c) => c.stage)));
   const th = 'px-2 py-2 font-medium whitespace-nowrap';
   const td = 'px-2 py-2 text-[rgb(var(--c-text))]';
-  const iconButton = 'rounded p-1.5 transition hover:bg-[rgb(var(--c-page))] disabled:opacity-50';
+  const iconButton = `${ICON_BUTTON_QUIET} rounded`;
 
   return (
     <div className="space-y-4">
@@ -258,7 +259,7 @@ const ImportDocumentsTab = ({ fileId, documents, checklist, shipments, canManage
                       type="button"
                       disabled={!!busy}
                       onClick={() => remove(doc)}
-                      className={`${iconButton} text-[rgb(var(--c-danger))]`}
+                      className={iconButtonQuiet('danger', 'rounded')}
                       title={t('importFile.delete')}
                       aria-label={t('importFile.delete')}
                     >

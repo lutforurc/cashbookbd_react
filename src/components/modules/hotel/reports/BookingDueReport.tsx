@@ -138,7 +138,7 @@ const BookingDueReport = () => {
       />
 
       {/* The two halves of the Advance Against Booking head. */}
-      <div className="mt-4 grid max-w-xl grid-cols-1 gap-3 rounded border border-stroke p-3 text-sm dark:border-strokedark sm:grid-cols-2">
+      <div className="mt-4 grid max-w-xl grid-cols-1 gap-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm sm:grid-cols-2">
         <div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
             Total due ({report?.totals?.count ?? 0}{' '}

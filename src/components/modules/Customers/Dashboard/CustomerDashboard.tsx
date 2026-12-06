@@ -1,5 +1,7 @@
+import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 // src/components/CustomerDashboard.tsx
 
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
@@ -347,7 +349,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 onClick={() => setColorMode(isDark ? 'light' : 'dark')}
                 title="Toggle theme"
                 aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="flex w-9 items-center justify-center rounded-full border border-[rgb(var(--c-border))] text-gray-600 transition-colors hover:bg-gray-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-strokedark"
+                className={`${ICON_BUTTON_QUIET} w-9 rounded-full border border-[rgb(var(--c-border))]`}
               >
                 {isDark ? <FaSun /> : <FaMoon />}
               </Button>
@@ -431,7 +433,7 @@ const allPayments = paymentList.map((pay: any) => ({
           <nav
             role="tablist"
             aria-label="Account sections"
-            className="flex gap-1 overflow-x-auto border-b border-[rgb(var(--c-border))] px-2 sm:gap-2 sm:px-3"
+            className="flex gap-2 overflow-x-auto border-b border-[rgb(var(--c-border))] px-2 py-3 sm:px-3"
           >
             {[
               { key: 'overview', label: 'Overview', icon: <FiGrid /> },
@@ -442,21 +444,20 @@ const allPayments = paymentList.map((pay: any) => ({
             ].map((tab) => {
               const active = activeTab === tab.key;
               return (
-                <Button
+                <button
                   key={tab.key}
+                  type="button"
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.key as any)}
-                  className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors
-                    ${
-                      active
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-[rgb(var(--c-text-muted))] dark:hover:text-white'
-                    }`}
+                  className={`shrink-0 ${tabPill(active)}`}
                 >
-                  <span className={active ? 'text-primary' : 'opacity-70'}>{tab.icon}</span>
-                  {tab.label}
-                </Button>
+                  {tab.icon}
+                  <span className="grid">
+                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}</span>
+                    <span className="col-start-1 row-start-1 text-center">{tab.label}</span>
+                  </span>
+                </button>
               );
             })}
           </nav>

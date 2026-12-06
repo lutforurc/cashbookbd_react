@@ -1,3 +1,5 @@
+import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FiBook, FiCheckSquare, FiClock, FiEdit2, FiEye, FiList, FiPlus, FiPlusSquare, FiPrinter, FiRefreshCcw, FiSearch, FiSquare, FiTrash2, FiUsers, FiX } from "react-icons/fi";
@@ -1188,7 +1190,7 @@ const CustomerSupplier = () => {
       </div>
 
       {/* Top Search Panel */}
-      <div className="flex overflow-x-auto justify-between mb-1">
+      <div className="flex overflow-x-auto items-end justify-between mb-1">
         {/* Enter anywhere on this row is the same as pressing Search -- see
             handleSearchKeyDown, which ignores every control here but the box. */}
         <div className="flex items-end" onKeyDown={handleSearchKeyDown}>
@@ -1347,7 +1349,7 @@ const CustomerSupplier = () => {
           ref={rowMenuPanelRef}
           style={rowMenuPos}
           role="menu"
-          className="z-50 flex w-max flex-nowrap items-center gap-2 overflow-x-auto rounded-sm border border-[rgb(var(--c-border))] bg-white px-2 py-1 shadow-lg dark:bg-[rgb(var(--c-boxdark))]"
+          className={`z-50 flex w-max flex-nowrap items-center gap-2 overflow-x-auto rounded-sm ${CARD} px-2 py-1 shadow-lg`}
         >
           {rowMenuRow.guarantors?.length > 0 && (
             <Button
@@ -1474,7 +1476,7 @@ const CustomerSupplier = () => {
         }
         cancelLabel="Cancel"
         confirmLabel="Confirm"
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingCustomerId === deleteConfirmRow?.id}
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
@@ -1510,7 +1512,7 @@ const CustomerSupplier = () => {
         }
         cancelLabel="Cancel"
         confirmLabel="Delete"
-        className="bg-red-600 hover:bg-red-700 min-w-[128px]"
+        className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingOpeningId === openingDeleteRow?.id}
         onCancel={() => setOpeningDeleteRow(null)}
         onConfirm={handleOpeningDeleteConfirmed}
@@ -1519,17 +1521,17 @@ const CustomerSupplier = () => {
       {historyCustomer && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[900px] max-h-[85vh]
+ w-[900px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1538,7 +1540,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setHistoryCustomer(null)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1547,10 +1549,9 @@ const CustomerSupplier = () => {
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2 w-44">When</th>
@@ -1625,19 +1626,19 @@ const CustomerSupplier = () => {
 
           {/* ===== Modal Box ===== */}
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[800px] max-h-[85vh]
+ w-[800px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
 
             {/* ===== Header ===== */}
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1646,7 +1647,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setShowGuarantorModal(false)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1658,10 +1659,9 @@ const CustomerSupplier = () => {
 
                 {/* ===== Table Head ===== */}
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2">Name</th>
@@ -1712,17 +1712,17 @@ const CustomerSupplier = () => {
       {showNomineeModal && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-50">
           <div
-            className="bg-white dark:bg-gray-800
+            className={`${SURFACE}
  rounded-sm
- w-[1100px] max-h-[85vh]
+ w-[1100px] max-w-full max-h-[85vh]
  overflow-hidden
  shadow-xl
- border border-[rgb(var(--c-border))]"
+ border border-[rgb(var(--c-border))]`}
           >
             <div
               className="flex justify-between items-center
  px-4 py-3
- bg-gray-300 dark:bg-gray-700
+ bg-[rgb(var(--c-table-head))]
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
@@ -1731,7 +1731,7 @@ const CustomerSupplier = () => {
 
               <Button
                 onClick={() => setShowNomineeModal(false)}
-                className="text-gray-600 dark:text-gray-300 hover:text-red-500"
+                className={ICON_BUTTON_QUIET}
               >
                 <FiX className="text-lg cursor-pointer" />
               </Button>
@@ -1740,10 +1740,9 @@ const CustomerSupplier = () => {
             <div className="overflow-auto max-h-[75vh]">
               <table className="min-w-full table-fixed text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead
-                  className="text-xs uppercase
- bg-gray-200 dark:bg-gray-700
- text-gray-800 dark:text-gray-300
- border-b border-[rgb(var(--c-border))]"
+                  className={`text-xs uppercase
+ ${TABLE_HEAD}
+ border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
                     <th className="px-3 py-2">Name</th>

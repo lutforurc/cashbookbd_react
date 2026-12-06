@@ -1,3 +1,4 @@
+import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../theme/surfaceStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 
@@ -13,6 +14,7 @@ import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import httpService from '../../services/httpService';
 import { API_BUDGET_URL } from '../../services/apiRoutes';
 import { money } from '../hotel/setupHelpers';
+import { FIELD_TRANSPARENT, fieldClass } from '../../../theme/fieldStyles';
 
 /**
  * What was meant to be spent, against what was.
@@ -187,7 +189,7 @@ const BudgetScreen = ({ user }: any) => {
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
-            <tr className="bg-gray-2 text-left dark:bg-meta-4">
+            <tr className={`${TABLE_HEAD} text-left`}>
               <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Head</th>
               <th className="px-3 py-2 text-right text-sm font-medium text-black dark:text-white">
                 Budget for the year
@@ -206,7 +208,7 @@ const BudgetScreen = ({ user }: any) => {
           <tbody>
             {rows.length ? (
               rows.map((row: any) => (
-                <tr key={row.coa4_id} className="border-b border-stroke dark:border-strokedark">
+                <tr key={row.coa4_id} className="border-b border-[rgb(var(--c-border))]">
                   <td className="px-3 py-2">
                     <div className="text-black dark:text-white">{row.name}</div>
                     <div className="text-xs text-gray-500 dark:text-gray-400">{row.group_name}</div>
@@ -226,7 +228,7 @@ const BudgetScreen = ({ user }: any) => {
 
                         if (next !== was) save(row, next);
                       }}
-                      className="w-32 rounded border border-stroke bg-transparent px-2 py-1 text-right text-sm text-black dark:border-strokedark dark:text-white"
+                      className={fieldClass('sm', `w-32 text-right ${FIELD_TRANSPARENT}`)}
                     />
                   </td>
 
@@ -261,7 +263,7 @@ const BudgetScreen = ({ user }: any) => {
 
           {rows.length ? (
             <tfoot>
-              <tr className="border-t-2 border-stroke font-semibold dark:border-strokedark">
+              <tr className={`border-t-2 ${TABLE_LINE} ${TABLE_FOOT}`}>
                 <td className="px-3 py-2 text-sm text-black dark:text-white">Total</td>
                 <td className="px-3 py-2 text-right text-sm text-black dark:text-white">
                   {money(totals.budget ?? 0)}

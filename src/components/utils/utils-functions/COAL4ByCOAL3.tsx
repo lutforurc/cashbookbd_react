@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { wordFilterOption } from './searchText';
 
 interface COAL4ByCOAL3Props {
-  categoryDdl: { id: number; name: string }[];
+  categoryDdl: { id: number; name: string; name_local?: string | null }[];
   onChange: (selectedOption: any) => void;
   className?: string;
 }
@@ -20,6 +21,7 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
     categoryDdl.map((item) => ({
       value: item.id,
       label: item.name,
+      search: item.name_local ?? '',
     }));
 
 
@@ -40,6 +42,7 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
       value={selectedOption}
       onChange={handleChange}
       options={options}
+      filterOption={wordFilterOption}
       placeholder="Select Category..."
       isSearchable
       className={`block text-sm bg-transparent outline-none dark:bg-boxdark dark:border-gray-600 dark:placeholder-gray-400 dark:text-[rgb(var(--c-text))] dark:focus:ring-blue-500 dark:focus:border-blue-500 ${className}`}
@@ -56,12 +59,12 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
           }`,
         placeholder: () => `dark:text-gray-400 text-gray-500 text-sm`,
         input: () => `dark:text-[rgb(var(--c-text))] text-gray-900 text-sm`,
-        menu: () => `dark:bg-boxdark bg-white border border-gray-300 rounded-none!`,
+        menu: () => `bg-[rgb(var(--c-surface))] border border-gray-300 rounded-none!`,
         option: (state) =>
           `cursor-pointer text-sm ${
             state.isFocused
               ? "dark:bg-gray-700 bg-gray-100"
-              : "dark:bg-boxdark bg-white"
+              : "bg-[rgb(var(--c-surface))]"
           }`,
         singleValue: () => `dark:text-[rgb(var(--c-text))] text-gray-900 text-sm`,
       }}

@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -836,6 +838,7 @@ const PurchaseLedger = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '120px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -1001,8 +1004,7 @@ const PurchaseLedger = (user: any) => {
               <Button
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
-                className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                 title="Open filters"
                 aria-label="Open filters"
               >
@@ -1014,7 +1016,7 @@ const PurchaseLedger = (user: any) => {
               <div
                 className={
                   useFilterMenuEnabled
-                    ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                    ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,360px)] rounded-md ${CARD} p-4 shadow-2xl`
                     : 'w-full'
                 }
               >
@@ -1281,12 +1283,12 @@ const PurchaseLedger = (user: any) => {
           {useFilterMenuEnabled && (
             <div className="ml-auto flex w-full flex-wrap items-end justify-end gap-2 md:ml-auto md:w-auto">
               {selectedLedgerOption?.label ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedLedgerOption.label}>{selectedLedgerOption.label}</span>
                 </div>
               ) : null}
               {selectedProductOption?.label ? (
-                <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                   <span className="truncate" title={selectedProductOption.label}>{selectedProductOption.label}</span>
                 </div>
               ) : null}

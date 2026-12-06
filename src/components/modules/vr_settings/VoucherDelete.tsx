@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import InputElement from '../../utils/fields/InputElement';
@@ -180,7 +181,7 @@ const VoucherDelete = () => {
         loading={saveButtonLoading}
         onCancel={() => setShowConfirm(false)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
 
       {/* ========== Already-Deleted Confirmation (continue anyway) ========== */}
@@ -204,7 +205,7 @@ const VoucherDelete = () => {
               <Button
                 type="button"
                 onClick={() => setAlreadyDeletedMsg('')}
-                className="border border-[rgb(var(--c-border))] px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-[rgb(var(--c-text-muted))] dark:hover:bg-meta-4"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

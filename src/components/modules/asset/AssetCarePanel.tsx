@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiSave, FiTool, FiUser } from 'react-icons/fi';
 
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -239,7 +240,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
   ];
 
   return (
-    <div className="mb-4 rounded border border-stroke p-3 dark:border-strokedark">
+    <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <div className="text-sm font-medium text-black dark:text-white">
           {asset.name}{' '}
@@ -256,7 +257,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
 
       {/* ⚠️ The one line somebody opened this panel to read, above everything
           else — where the thing is and who answers for it. */}
-      <div className="mb-3 rounded border border-stroke p-2 text-xs dark:border-strokedark">
+      <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-2 text-xs">
         {held ? (
           <span className="text-black dark:text-white">
             With <strong>{held.employee || held.name || held.location}</strong>
@@ -284,20 +285,19 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
         ) : null}
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1 border-b border-stroke dark:border-strokedark">
+      <div className={TAB_BAR}>
         {SECTIONS.map((one) => (
           <button
             key={one.key}
             type="button"
             onClick={() => setSection(one.key)}
-            className={`flex items-center gap-1 rounded-t px-3 py-1 text-xs font-medium transition ${
-              section === one.key
-                ? 'border-b-2 border-primary text-primary dark:border-secondary dark:text-secondary'
-                : 'border-b-2 border-transparent text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
-            }`}
+            className={tabPill(section === one.key)}
           >
             {one.icon}
-            {one.label}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
+              <span className="col-start-1 row-start-1 text-center">{one.label}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -358,7 +358,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                       To whom
                     </label>
-                    <p className="rounded border border-stroke px-3 py-2 text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                    <p className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
                       Nobody on the staff list yet
                     </p>
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -384,7 +384,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                       Or which branch
                     </label>
-                    <p className="rounded border border-stroke px-3 py-2 text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                    <p className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-sm text-gray-500 dark:text-gray-400">
                       No branch you can issue to
                     </p>
                   </div>
@@ -448,7 +448,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
               (data.custody ?? []).map((row: any) => (
                 <div
                   key={row.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {onTheDay(String(row.on_date).slice(0, 10))} ·{' '}
@@ -542,7 +542,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
               (data.verifications ?? []).map((row: any) => (
                 <div
                   key={row.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                  className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                 >
                   <span className="text-gray-600 dark:text-gray-300">
                     {onTheDay(String(row.counted_on).slice(0, 10))}
@@ -660,7 +660,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
           </div>
 
           {/* ⚠️ The sentence that keeps the same money out of the books twice. */}
-          <p className="mt-2 rounded border border-stroke p-2 text-xs leading-snug text-gray-500 dark:border-strokedark dark:text-gray-400">
+          <p className="mt-2 rounded border border-[rgb(var(--c-border))] p-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
             <strong className="text-black dark:text-white">Nothing here is posted.</strong> The bill
             itself goes through an ordinary expense voucher, as it always has. What this keeps is
             the service history — so that <em>is this worth keeping</em> has an answer beside the
@@ -683,7 +683,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
                 {(data.maintenance ?? []).map((row: any) => (
                   <div
                     key={row.id}
-                    className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stroke py-1 text-xs last:border-0 dark:border-strokedark"
+                    className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs last:border-0"
                   >
                     <span className="text-gray-600 dark:text-gray-300">
                       {onTheDay(String(row.on_date).slice(0, 10))} ·{' '}

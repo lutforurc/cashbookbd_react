@@ -201,7 +201,7 @@ const BatchCosting = () => {
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+              <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
                 <tr>
                   <th className="px-2 py-2">{t('production.costing.col.material')}</th>
                   <th className="px-2 py-2 text-right">{t('production.costing.col.recipeSays')}</th>
@@ -218,7 +218,7 @@ const BatchCosting = () => {
                   const over = Boolean(row.over);
 
                   return (
-                    <tr key={index} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+                    <tr key={index} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                       <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
                         {row.product_name || '-'}
                         {row.line_type === 'packaging' ? (
@@ -441,7 +441,7 @@ const Table = ({ cols, rows }: { cols: string[]; rows: any[][] }) => {
   return (
   <div className="overflow-x-auto">
     <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-      <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+      <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
         <tr>
           {cols.map((c) => (
             <th key={c} className="px-2 py-2">
@@ -452,7 +452,7 @@ const Table = ({ cols, rows }: { cols: string[]; rows: any[][] }) => {
       </thead>
       <tbody>
         {rows.map((row, index) => (
-          <tr key={index} className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+          <tr key={index} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
             {row.map((cell, ci) => (
               <td key={ci} className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
                 {cell ?? '-'}
@@ -461,7 +461,7 @@ const Table = ({ cols, rows }: { cols: string[]; rows: any[][] }) => {
           </tr>
         ))}
         {rows.length === 0 && (
-          <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+          <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
             <td colSpan={cols.length} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
               {t('production.costing.none')}
             </td>

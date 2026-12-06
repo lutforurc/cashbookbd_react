@@ -269,7 +269,7 @@ const BranchReceiveReport = ({ user }: any) => {
             className="text-sm font-medium"
           />
 
-          <div className="flex items-end gap-2 md:col-span-3 xl:col-span-1">
+          <div className="flex flex-wrap items-end gap-2 md:col-span-3 xl:col-span-1">
             <ButtonLoading
               onClick={runReport}
               buttonLoading={buttonLoading}

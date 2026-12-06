@@ -1,3 +1,4 @@
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckCircle, FiPrinter } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -6,6 +7,7 @@ import Checkbox from "../../../utils/fields/Checkbox";
 import InputElement from "../../../utils/fields/InputElement";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { formatPaymentMonth } from "../../../utils/utils-functions/formatDate";
+import { useTranslation } from "react-i18next";
 
 type SalaryHistory = {
   name?: string;
@@ -62,6 +64,7 @@ const SalaryPaymentSelectionModal = ({
   onPrint,
   onSubmit,
 }: Props) => {
+  const { t } = useTranslation();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [paymentValues, setPaymentValues] = useState<Record<number, string>>({});
 
@@ -129,7 +132,7 @@ const SalaryPaymentSelectionModal = ({
 
   const handleSubmit = () => {
     if (selectedIds.length === 0) {
-      toast.info("Please select Employee select");
+      toast.info(t('uiLabel.Please select at least one employee.'));
       return;
     }
 
@@ -156,29 +159,29 @@ const SalaryPaymentSelectionModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/55 px-4 py-6 backdrop-blur-[2px] md:px-6 md:py-8">
-      <div className="h-full w-full max-w-6xl overflow-y-auto border border-[rgb(var(--c-border))] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
-        <div className="mb-4 flex items-start justify-between gap-4 border border-[rgb(var(--c-border))] bg-white/95 px-5 py-4 shadow-sm dark:bg-slate-800/95">
+      <div className="h-full w-full max-w-6xl overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] p-5 shadow-2xl">
+        <div className={`mb-4 flex items-start justify-between gap-4 ${CARD} px-5 py-4 shadow-sm`}>
           <div>
             <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-              Salary Payment
+              {t('uiLabel.Salary Payment')}
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {paymentMonth
-                ? `Month: ${formatPaymentMonth(paymentMonth)}`
-                : "Select employees and adjust payment amount if needed."}
+                ? t('hrmSalaryForm.paymentMonth', { month: formatPaymentMonth(paymentMonth) })
+                : t('hrmSalaryForm.paymentHint')}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <ButtonLoading
               onClick={onPrint}
-              label="Print List"
+              label={t('uiLabel.Print List')}
               icon={<FiPrinter className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-600 px-4 py-2 hover:bg-slate-700"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={onClose}
-              label="Back"
+              label={t('uiLabel.Back')}
               icon={<FiArrowLeft className="h-4 w-4" />}
               variant="primary"
               className="whitespace-nowrap px-4 py-2"
@@ -186,7 +189,7 @@ const SalaryPaymentSelectionModal = ({
           </div>
         </div>
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+        <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 ${CARD} px-4 py-3 shadow-sm`}>
           <Checkbox
             id="salary_select_all"
             name="salary_select_all"
@@ -194,14 +197,14 @@ const SalaryPaymentSelectionModal = ({
             onChange={(e: ChangeEvent<HTMLInputElement>) =>
               toggleAll(e.target.checked)
             }
-            label={`Select All Payable (${payableRows.length})`}
+            label={t('hrmSalaryForm.selectAllPayable', { count: payableRows.length })}
             className="text-sm font-medium text-slate-700 dark:text-slate-200"
           />
 
           <div className="text-sm text-slate-700 dark:text-slate-200">
-            Selected: <span className="font-semibold">{selectedSummary.count}</span>
+            {t('hrmSalaryForm.selected')}: <span className="font-semibold">{selectedSummary.count}</span>
             {" | "}
-            Amount:{" "}
+            {t('uiLabel.Amount')}:{" "}
             <span className="font-semibold">
               {thousandSeparator(selectedSummary.amount)}
             </span>
@@ -210,22 +213,22 @@ const SalaryPaymentSelectionModal = ({
 
         {hasInvalidSelection && (
           <div className="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-            Selected row payment amount must be greater than 0 and cannot exceed due amount.
+            {t('hrmSalaryForm.invalidSelection')}
           </div>
         )}
 
-        <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-white shadow-sm dark:bg-slate-800">
+        <div className={`overflow-x-auto ${CARD} shadow-sm`}>
           <table className="min-w-full text-sm">
-            <thead className="bg-[rgb(var(--c-table-head))] text-slate-700 dark:text-slate-100">
+            <thead className={TABLE_HEAD}>
               <tr>
-                <th className="px-3 py-3 text-center w-6">Mark</th>
-                <th className="px-3 py-3 text-center w-6">SL</th>
-                <th className="px-3 py-3 text-left">Employee</th>
-                <th className="px-3 py-3 text-center">Days</th>
-                <th className="px-3 py-3 text-right">Net Salary</th>
-                <th className="px-3 py-3 text-right">Paid</th>
-                <th className="px-3 py-3 text-right">Due</th>
-                <th className="px-3 py-3 text-right">Pay Amount</th>
+                <th className="px-3 py-3 text-center w-6">{t('hrmSalaryForm.mark')}</th>
+                <th className="px-3 py-3 text-center w-6">{t('uiLabel.SL')}</th>
+                <th className="px-3 py-3 text-left">{t('uiLabel.Employee')}</th>
+                <th className="px-3 py-3 text-center">{t('uiLabel.Days')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Net Salary')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Paid')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Due')}</th>
+                <th className="px-3 py-3 text-right">{t('uiLabel.Pay Amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -301,23 +304,24 @@ const SalaryPaymentSelectionModal = ({
           </table>
         </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3 border border-[rgb(var(--c-border))] bg-white px-4 py-3 shadow-sm dark:bg-slate-800">
+        <div className={`mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${CARD} px-4 py-3 shadow-sm`}>
           <div className="text-sm text-slate-600 dark:text-slate-300">
-            Select specific employees using the tick mark, or use ‘Select All Payable’.
+            {t('hrmSalaryForm.footerHint')}
           </div>
 
           <div className="flex gap-2">
             <ButtonLoading
               onClick={onClose}
-              label="Back"
+              label={t('uiLabel.Back')}
               icon={<FiArrowLeft className="h-4 w-4" />}
-              className="whitespace-nowrap bg-slate-500 px-4 py-2 hover:bg-slate-600"
+              variant="outline"
+              className="whitespace-nowrap px-4 py-2"
             />
             <ButtonLoading
               onClick={handleSubmit}
               buttonLoading={loading}
               disabled={loading || hasInvalidSelection}
-              label="Pay Selected"
+              label={t('hrmSalaryForm.paySelected')}
               // ButtonLoading falls back to a circled right arrow, which reads
               // as "next" on what is the last step. A tick says what pressing
               // this actually does: confirm the marked rows and pay them.

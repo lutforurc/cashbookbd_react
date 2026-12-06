@@ -7,6 +7,8 @@ import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { formatDate, formatPaymentMonth } from '../../../utils/utils-functions/formatDate';
 import i18n from '../../../../i18n';
+import { toLocalMonth } from '../../../../i18n/mapper';
+import { useTranslation } from 'react-i18next';
 import { FIXED_DEDUCTION_CODES } from './salarySheetDocumentData';
 
 type EmployeeHistory = {
@@ -149,6 +151,7 @@ const headAmount = (row: EmployeeRow, code: string) =>
 
 const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ rows, meta, rowsPerPage = 5, fontSize = 10, branchName, printBranch, vr_no, vr_date }, ref) => {
+    const { t } = useTranslation();
     const safeRows: EmployeeRow[] = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(safeRows, rowsPerPage);
     const fs = fontSize;
@@ -224,41 +227,41 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
               <PadPrinting branch={headerBranch} />
               <div className="grid grid-cols-3 items-center w-full">
                 <span className="justify-self-start text-sm">
-                  <span className="font-semibold text-xs!">Vr. No. & Date:</span>
+                  <span className="font-semibold text-xs!">{rl('Vr. No. & Date:')}</span>
                   <span className="text-xs!"> {vr_no}, {formatDate(vr_date)}</span>
                 </span>
-                <h1 className="justify-self-center text-xl font-bold text-center">Daily Basis Salary Sheet</h1>
+                <h1 className="justify-self-center text-xl font-bold text-center">{t('hrmSalary.dailyBasisSheet')}</h1>
                 <div />
               </div>
               <div className="flex justify-between">
                 <div className="text-sm text-right">
-                  <span>Salary for</span> <span className="font-semibold">{metaInfo.level_name}</span>
+                  <span>{rl('Salary for')}</span> <span className="font-semibold">{metaInfo.level_name}</span>
                 </div>
                 <div className="text-sm text-right">
-                  <span>Salary for the Month of <span className="font-semibold">{formatPaymentMonth(metaInfo.month_id)}</span></span>
+                  <span>{rl('Salary for the Month of')} <span className="font-semibold">{toLocalMonth(formatPaymentMonth(metaInfo.month_id), i18n.language) || formatPaymentMonth(metaInfo.month_id)}</span></span>
                 </div>
               </div>
 
               <table>
                 <thead>
                   <tr>
-                    <th style={{ fontSize: fs }}>SL</th>
+                    <th style={{ fontSize: fs }}>{rl('Sl')}</th>
                     <th className="text-left" style={{ fontSize: fs }}>{rl('Name and Designation')}</th>
-                    <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>M. Days</th>
-                    <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>W. Days</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>M. Basic</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>Salary</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>OT Hr.</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>OT Rate</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>OT Amount</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>Total</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>Loan</th>
+                    <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('M. Days')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center', width: 60, maxWidth: 60, lineHeight: 1.1 }}>{rl('W. Days')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('M. Basic')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Salary')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{t('uiLabel.OT Hr.')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('OT Rate')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('OT Amount')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Total')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Loan')}</th>
                     {deductionHeads.map((head) => (
                       <th key={head.code} style={{ fontSize: fs, textAlign: 'center' }}>{head.name}</th>
                     ))}
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>Net Salary</th>
-                    <th style={{ fontSize: fs, textAlign: 'center' }}>Payment</th>
-                    <th style={{ fontSize: fs }}>Signature</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Net Salary')}</th>
+                    <th style={{ fontSize: fs, textAlign: 'center' }}>{rl('Payment')}</th>
+                    <th style={{ fontSize: fs }}>{rl('Signature')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -302,7 +305,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   {!isLastPage && (
                     <tr style={{ fontSize: fs, fontWeight: 600, background: '#f3f3f3' }}>
-                      <td colSpan={4}>Subtotal (Page {pageIndex + 1})</td>
+                      <td colSpan={4}>{t('hrmSalary.pageSubtotal', { page: pageIndex + 1 })}</td>
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageMonthlyBasic)}</td>
                       <td style={{ textAlign: 'right' }}>{thousandSeparator(pageBasic)}</td>
                       <td style={{ textAlign: 'right' }}>{formatOtHours(pageOtMinutes)}</td>
@@ -321,7 +324,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                     <>
                       {hasMultiplePages && (
                         <tr style={{ fontSize: fs, fontWeight: 600, background: '#f3f3f3' }}>
-                          <td colSpan={4}>Page Total</td>
+                          <td colSpan={4}>{rl('Page Total')}</td>
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageMonthlyBasic)}</td>
                           <td style={{ textAlign: 'right' }}>{thousandSeparator(pageBasic)}</td>
                           <td style={{ textAlign: 'right' }}>{formatOtHours(pageOtMinutes)}</td>
@@ -336,7 +339,7 @@ const OvertimeSalarySheetPrint = React.forwardRef<HTMLDivElement, Props>(
                         </tr>
                       )}
                       <tr style={{ fontSize: fs, fontWeight: 700, background: '#e5e5e5' }}>
-                        <td colSpan={4}>Grand Total</td>
+                        <td colSpan={4}>{rl('Grand Total')}</td>
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandMonthlyBasic)}</td>
                         <td style={{ textAlign: 'right' }}>{thousandSeparator(grandBasic)}</td>
                         <td style={{ textAlign: 'right' }}>{formatOtHours(grandOtMinutes)}</td>

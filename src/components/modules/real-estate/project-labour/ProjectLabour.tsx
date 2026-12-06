@@ -1,3 +1,5 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
 import { useNavigate } from 'react-router-dom';
@@ -745,10 +747,10 @@ const ProjectLabour = () => {
               <tr
                 key={row.key}
                 className={
-                  'border-b dark:border-gray-700 ' +
+                  `border-b ${TABLE_LINE} ` +
                   (editingRowKey === row.key
                     ? 'bg-blue-50 dark:bg-blue-950'
-                    : 'bg-white dark:bg-gray-800')
+                    : TABLE_BODY)
                 }
               >
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
@@ -775,7 +777,7 @@ const ProjectLabour = () => {
                       aria-label="Edit line"
                       title="Edit this line"
                       onClick={() => handleEditRow(row.key)}
-                      className="text-blue-600 hover:text-blue-700"
+                      className={iconButtonQuiet('edit')}
                     >
                       <FiEdit2 />
                     </Button>
@@ -784,7 +786,7 @@ const ProjectLabour = () => {
                       aria-label="Remove line"
                       title="Remove this line"
                       onClick={() => handleRemove(row.key)}
-                      className="text-red-600 hover:text-red-700"
+                      className={iconButtonQuiet('danger')}
                     >
                       <FiTrash2 />
                     </Button>
@@ -794,7 +796,7 @@ const ProjectLabour = () => {
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-gray-200 font-semibold text-gray-900 dark:bg-gray-700 dark:text-[rgb(var(--c-text))]">
+            <tr className={TABLE_FOOT}>
               <td className="px-2 py-2" colSpan={5}>
                 Invoice Total
               </td>

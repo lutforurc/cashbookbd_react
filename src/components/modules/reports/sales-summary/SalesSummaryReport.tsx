@@ -1,9 +1,19 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "react-toastify";
-import { FiCheckSquare, FiClipboard, FiRotateCcw } from "react-icons/fi";
+import { FiCheckSquare, FiClipboard, FiRotateCcw, FiX } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
+import dayjs from "dayjs";
+import { appDayjsFormat } from "../../../utils/utils-functions/appDate";
+import httpService from "../../../services/httpService";
+import { API_REAL_ESTATE_BUYER_LEDGER_URL } from "../../../services/apiRoutes";
+import { humanizeEnumText } from "../../../utils/hooks/humanizeEnumText";
+import { CARD } from "../../../../theme/surfaceStyles";
+import { IconButton } from "../../../../pages/UiElements/CustomButtons";
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
 import Loader from "../../../../common/Loader";
@@ -26,7 +36,7 @@ import { placeOf, unitOf } from "./salesSummaryLines";
 import SalesSummaryPrint from "./SalesSummaryPrint";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
-const cell = "border border-stroke px-3 py-2 dark:border-strokedark";
+const cell = `border ${TABLE_LINE} px-3 py-2`;
 
 /**
  * The buyer, and under them what they bought — all in the one cell.
@@ -63,7 +73,119 @@ const CustomerCell: React.FC<{ customer: SalesSummaryCustomer }> = ({ customer }
  * the module keeps (CONFIRMED payments only, a CONFIRMED refund taken off), so
  * a total here and a total on the sold-units list still agree.
  */
+/** One line of the buyer ledger: a receipt, or one installment a receipt paid. */
+interface LedgerRow {
+  date: string;
+  receipt_no: string | null;
+  mode: string | null;
+  type: string;
+  installment_no: number | null;
+  amount: number;
+  status: string;
+}
+
+/**
+ * The buyer's money in one popup: booking-side receipts and installment
+ * collections, date by date, with the grand total the server counts the same
+ * way as this report's Received. "Open Register" keeps the old road to the
+ * Cheque / Receive Register for the buyer.
+ */
+const PaymentLedgerPopup: React.FC<{ customer: SalesSummaryCustomer; onClose: () => void; onOpenRegister: () => void }> = ({
+  customer,
+  onClose,
+  onOpenRegister,
+}) => {
+  const { t } = useTranslation();
+  const [data, setData] = useState<{ rows: LedgerRow[]; total: number } | null>(null);
+
+  useEffect(() => {
+    httpService
+      .get(API_REAL_ESTATE_BUYER_LEDGER_URL, { params: { customer_id: customer.customer_id } })
+      .then((res) => {
+        if (res.data?.success !== true) throw new Error(res.data?.message);
+        const d = res.data.data;
+        setData({ rows: d?.rows ?? [], total: Number(d?.totals?.total_received ?? 0) });
+      })
+      .catch((err) => {
+        toast.error(err?.message || t('uiLabel.No data found'));
+        setData({ rows: [], total: 0 });
+      });
+  }, [customer.customer_id]);
+
+  const known: Record<string, string> = {
+    BOOKING: 'Booking',
+    DOWN_PAYMENT: 'Down Payment',
+    INSTALLMENT: 'Installment',
+    REFUND: 'Refund',
+    CASH: 'Cash',
+    DISCOUNT: 'Discount',
+    CONFIRMED: 'Confirmed',
+    PENDING: 'Pending',
+  };
+  const word = (v?: string | null) => (v ? (known[v] ? t(`uiLabel.${known[v]}`) : humanizeEnumText(v)) : '');
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]" onClick={onClose}>
+      <div className={`${CARD} flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-xl shadow-2xl`} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3 bg-[rgb(var(--c-button))] px-5 py-4 text-white">
+          <div className="min-w-0">
+            <div className="text-xs font-medium uppercase tracking-wide text-white/75">{t('uiLabel.Payment Ledger')}</div>
+            <div className="mt-1 text-2xl font-bold tabular-nums">৳ {money(data?.total ?? customer.received_amount)}</div>
+            <div className="mt-1 truncate text-sm text-white/75">
+              {[customer.customer_name, customer.customer_mobile].filter(Boolean).join(' · ')}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-2">
+            <IconButton icon={<FiX className="h-4 w-4" />} className="h-8 w-8 rounded-md border border-white/30 text-white! hover:bg-white/15" title={t('uiLabel.Close')} onClick={onClose} />
+            <span className={`rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold ${Number(customer.due_amount) > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+              {t('uiLabel.Due')} {money(customer.due_amount)}
+            </span>
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2 text-sm">
+          {!data ? (
+            <div className="py-6 text-center text-[rgb(var(--c-text-muted))]">{t('uiLabel.Loading...')}</div>
+          ) : data.rows.length === 0 ? (
+            <div className="py-6 text-center text-[rgb(var(--c-text-muted))]">{t('uiLabel.No payments or installment collections yet.')}</div>
+          ) : (
+            data.rows.map((row, i) => {
+              const confirmed = row.status === 'CONFIRMED';
+              const signed = row.type === 'REFUND' ? -Number(row.amount) : Number(row.amount);
+              return (
+                <div key={i} className="flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] py-2 last:border-b-0">
+                  <div className="min-w-0">
+                    <div className="truncate">
+                      {[row.date ? dayjs(row.date).format(appDayjsFormat()) : '', row.receipt_no].filter(Boolean).join(' · ')}
+                    </div>
+                    <div className={`truncate text-xs ${confirmed ? 'text-[rgb(var(--c-text-muted))]' : 'text-amber-700'}`}>
+                      {[
+                        word(row.mode),
+                        word(row.type) + (row.installment_no ? ` #${row.installment_no}` : ''),
+                        confirmed ? '' : word(row.status),
+                      ].filter(Boolean).join(' · ')}
+                    </div>
+                  </div>
+                  <div className={`shrink-0 font-semibold tabular-nums ${confirmed ? '' : 'text-[rgb(var(--c-text-muted))] line-through'}`}>{money(signed)}</div>
+                </div>
+              );
+            })
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-[rgb(var(--c-border))] px-5 py-3 text-sm">
+          <button type="button" className="text-xs font-medium text-[rgb(var(--c-button))] hover:underline" onClick={onOpenRegister}>
+            {t('uiLabel.Open Register')}
+          </button>
+          <div className="font-semibold">
+            {t('uiLabel.Total Received')}: <span className="tabular-nums">{money(data?.total ?? 0)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const SalesSummaryReport: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -150,14 +272,16 @@ const SalesSummaryReport: React.FC = () => {
   });
 
   /**
-   * The buyer's money, receipt by receipt.
+   * The buyer's receipts in the Cheque / Receive Register -- the popup's
+   * Open Register. The popup itself (PaymentLedgerPopup) shows the ledger.
    *
    * Handed over as the account id, not as a name to search: it gathers every
    * payment against the buyer even where two flats put them on two bookings,
    * and it cannot drag in a second customer whose name reads the same. The name
    * goes along only so the register can say whose page it is showing.
    */
-  const openLedger = (customer: SalesSummaryCustomer) =>
+  const [ledgerOf, setLedgerOf] = useState<SalesSummaryCustomer | null>(null);
+  const openRegister = (customer: SalesSummaryCustomer) =>
     navigate(
       `${routes.unit_payment_list}?customer_id=${customer.customer_id}` +
         `&customer_name=${encodeURIComponent(customer.customer_name || "")}`
@@ -264,10 +388,10 @@ const SalesSummaryReport: React.FC = () => {
                   <td className={`${cell} text-center align-middle`}>
                     <Button
                       type="button"
-                      title="Payment ledger"
-                      aria-label={`Payment ledger of ${customer.customer_name}`}
-                      onClick={() => openLedger(customer)}
-                      className="text-emerald-600 dark:text-emerald-400"
+                      title={t('uiLabel.Payment Ledger')}
+                      aria-label={`${t('uiLabel.Payment Ledger')}: ${customer.customer_name}`}
+                      onClick={() => setLedgerOf(customer)}
+                      className={iconButtonQuiet('success')}
                     >
                       <FiClipboard />
                     </Button>
@@ -283,7 +407,7 @@ const SalesSummaryReport: React.FC = () => {
             )}
           </tbody>
           {customers.length ? (
-            <tfoot className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900/60 dark:text-slate-100">
+            <tfoot className={TABLE_FOOT}>
               <tr>
                 <td className={`${cell} text-right`} colSpan={2}>
                   Grand Total
@@ -297,6 +421,10 @@ const SalesSummaryReport: React.FC = () => {
           ) : null}
         </table>
       </div>
+
+      {ledgerOf ? (
+        <PaymentLedgerPopup customer={ledgerOf} onClose={() => setLedgerOf(null)} onOpenRegister={() => openRegister(ledgerOf)} />
+      ) : null}
 
       {/* PRINT
           The `hidden` belongs on this wrapper and NOT on the node the ref

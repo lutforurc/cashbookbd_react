@@ -138,11 +138,11 @@ const BuildingCard = ({
 
   return (
     <div
-      className={`max-w-full rounded border border-stroke dark:border-strokedark print:break-inside-avoid ${
+      className={`max-w-full rounded border border-[rgb(var(--c-border))] print:break-inside-avoid ${
         fullWidth ? 'w-full' : ''
       }`}
     >
-      <div className="border-b border-stroke px-3 py-2 dark:border-strokedark">
+      <div className="border-b border-[rgb(var(--c-border))] px-3 py-2">
         <div className="flex items-baseline gap-2">
           <span className="font-semibold text-black dark:text-white">{building.name}</span>
           {building.code ? <span className="text-xs text-gray-400">{building.code}</span> : null}

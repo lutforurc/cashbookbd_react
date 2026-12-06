@@ -29,7 +29,7 @@ type StepState = 'active' | 'completed' | 'todo';
 const CARD: Record<StepState, string> = {
   active:
     'border-blue-500 bg-gradient-to-r from-blue-50 via-white to-white text-blue-700 ' +
-    'shadow-[0_8px_18px_-8px_rgba(37,99,235,0.6)] md:translate-x-1 ' +
+    'shadow-[0_8px_18px_-8px_rgb(var(--c-blue-600)/0.6)] md:translate-x-1 ' +
     'dark:from-blue-500/20 dark:via-blue-500/10 dark:to-transparent dark:text-blue-300',
   completed: 'border-green-500 text-green-700 dark:text-green-400',
   todo:

@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -1229,7 +1230,7 @@ const BookingFormScreen = ({ user }: any) => {
         Back to bookings
       </button>
 
-      <div className="mb-4 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark p-4">
+      <div className={`mb-4 rounded-sm ${CARD} shadow-default p-4`}>
         {form?.id || times || branches.length > 1 ? (
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -1398,13 +1399,13 @@ const BookingFormScreen = ({ user }: any) => {
               the Book button stay in sight however tall the property is, instead
               of waiting at the bottom under every floor and every hall. */}
           <div className="grid grid-cols-1 items-start gap-4 @5xl:grid-cols-[minmax(0,1fr)_23rem]">
-            <div className="min-w-0 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark p-4">
+            <div className={`min-w-0 rounded-sm ${CARD} shadow-default p-4`}>
               {/* A walk-in sale has nothing to look up and nothing to pick, so
           the whole middle of this form is skipped. What it needs is a
           name to bill and, afterwards, the meal itself -- which is
           added on the bill, where every charge is added. */}
               {isWalkIn ? (
-                <div className="mt-3 rounded border border-stroke p-3 text-sm text-gray-600 dark:border-strokedark dark:text-gray-300">
+                <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm text-gray-600 dark:text-gray-300">
                   No room, bed or hall is held by a walk-in sale. Save it, then open its
                   <span className="font-medium text-black dark:text-white"> Bill </span>
                   and add what was sold — restaurant, catering, laundry.
@@ -1505,7 +1506,7 @@ const BookingFormScreen = ({ user }: any) => {
                       }}
                     />
                   ) : (
-                    <p className="rounded border border-stroke p-4 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                    <p className="rounded border border-[rgb(var(--c-border))] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
                       No rooms match. Try another building, or set the property up first.
                     </p>
                   )}
@@ -1577,7 +1578,7 @@ const BookingFormScreen = ({ user }: any) => {
                   ) : null}
                   </>
                   ) : (
-                    <p className="mb-2 rounded border border-dashed border-stroke p-3 text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                    <p className="mb-2 rounded border border-dashed border-[rgb(var(--c-border))] p-3 text-sm text-gray-500 dark:text-gray-400">
                       Arriving and leaving on the same date — a day booking. Halls are shown below by
                       shift; a room needs at least one night, so set Departure to a later date to book one.
                     </p>
@@ -1593,7 +1594,7 @@ const BookingFormScreen = ({ user }: any) => {
               read that fills it fails quietly for exactly that
               reason. */}
                   {hallRows.length ? (
-                    <div className={availability ? 'mt-5 border-t border-stroke pt-4 dark:border-strokedark' : ''}>
+                    <div className={availability ? 'mt-5 border-t border-[rgb(var(--c-border))] pt-4' : ''}>
                       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                         <div className="flex flex-wrap items-baseline gap-x-3">
                           <span className="text-lg font-semibold text-black dark:text-white">
@@ -1625,7 +1626,7 @@ const BookingFormScreen = ({ user }: any) => {
                   ) : null}
                 </div>
               ) : (
-                <p className="rounded border border-dashed border-stroke p-10 text-center text-sm text-gray-500 dark:border-strokedark dark:text-gray-400">
+                <p className="rounded border border-dashed border-[rgb(var(--c-border))] p-10 text-center text-sm text-gray-500 dark:text-gray-400">
                   Choose the dates and press <strong>Search</strong> to see what is free.
                 </p>
               )}
@@ -1635,8 +1636,8 @@ const BookingFormScreen = ({ user }: any) => {
                 and taller than a laptop screen, its Book button would be
                 unreachable until the page had been scrolled past every floor.
                 top-24 clears the sticky header. */}
-            <aside className="min-w-0 rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col">
-              <h3 className="border-b border-stroke px-4 py-3 text-base font-semibold text-black dark:border-strokedark dark:text-white">
+            <aside className={`min-w-0 rounded-sm ${CARD} shadow-default @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col`}>
+              <h3 className="border-b border-[rgb(var(--c-border))] px-4 py-3 text-base font-semibold text-black dark:text-white">
                 Booking summary
               </h3>
 
@@ -1651,7 +1652,7 @@ const BookingFormScreen = ({ user }: any) => {
                         Nothing is held. The sale is priced on the bill.
                       </p>
                     ) : (
-                      <ul className="mb-3 divide-y divide-stroke text-sm dark:divide-strokedark">
+                      <ul className="mb-3 divide-y divide-[rgb(var(--c-border))] text-sm">
                         {pickedRooms.map((room) => (
                           <li key={`room-${room.id}`} className="flex items-baseline justify-between gap-3 py-1.5">
                             <span className="min-w-0 text-black dark:text-white">
@@ -1879,7 +1880,7 @@ const BookingFormScreen = ({ user }: any) => {
                           nothing, and the booking saves as it always has. */}
                       {canTakeAdvance ? (
                         <>
-                          <div className="col-span-2 mt-1 border-t border-stroke pt-3 text-sm font-medium text-black dark:border-strokedark dark:text-white">
+                          <div className="col-span-2 mt-1 border-t border-[rgb(var(--c-border))] pt-3 text-sm font-medium text-black dark:text-white">
                             Advance
                           </div>
                           <InputElement
@@ -1961,7 +1962,7 @@ const BookingFormScreen = ({ user }: any) => {
 
               {/* ⚠️ Save lives here, under the total it commits to, and never
                   scrolls away with the fields above it. */}
-              <div className="border-t border-stroke px-4 py-3 dark:border-strokedark">
+              <div className="border-t border-[rgb(var(--c-border))] px-4 py-3">
                 {anyPicked && !isWalkIn ? (
                   <div className="mb-3 flex items-baseline justify-between gap-3">
                     <span className="text-sm text-gray-600 dark:text-gray-300">Total</span>

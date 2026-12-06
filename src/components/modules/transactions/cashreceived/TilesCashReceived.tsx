@@ -499,7 +499,7 @@ const TilesCashReceived = () => {
                 all and read it as owing nothing, which is the one reading that
                 is wrong in both directions. */}
             {previousBalance !== 0 ? (
-              <div className="flex items-center justify-between border border-gray-300 px-2 py-1 text-sm dark:border-gray-600">
+              <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-2 py-1 text-sm">
                 <span>Previous Balance</span>
                 <span className="font-semibold">
                   {thousandSeparator(previousBalance)}
@@ -685,7 +685,7 @@ const TilesCashReceived = () => {
           <table
             className={`w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400`}
           >
-            <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+            <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
@@ -710,11 +710,11 @@ const TilesCashReceived = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+            <tbody className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
               {tableData.map((row) => (
                 <tr
                   key={row.id}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
@@ -757,7 +757,7 @@ const TilesCashReceived = () => {
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}

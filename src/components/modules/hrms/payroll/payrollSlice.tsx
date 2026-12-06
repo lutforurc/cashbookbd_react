@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import {
   API_HRMS_SALARY_ENGINE_URL,
   API_HRMS_SALARY_GENERATE_V2_URL,
@@ -98,7 +99,7 @@ export const fetchPayrollEngine = createAsyncThunk<
     };
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to read the payroll engine',
+      err?.response?.data?.message || err?.message || i18n.t('hrmPayroll.readEngineFailed'),
     );
   }
 });
@@ -112,13 +113,13 @@ export const fetchPayrollPreview = createAsyncThunk<
     const res = await httpService.post(API_HRMS_SALARY_PREVIEW_URL, payload);
 
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to preview the salary sheet');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmPayroll.previewFailed'));
     }
 
     return unwrapApiData(res.data) as PayrollPreview;
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to preview the salary sheet',
+      err?.response?.data?.message || err?.message || i18n.t('hrmPayroll.previewFailed'),
     );
   }
 });
@@ -132,13 +133,13 @@ export const generatePayroll = createAsyncThunk<
     const res = await httpService.post(API_HRMS_SALARY_GENERATE_V2_URL, payload);
 
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to generate the salary sheet');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmPayroll.generateFailed'));
     }
 
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to generate the salary sheet',
+      err?.response?.data?.message || err?.message || i18n.t('hrmPayroll.generateFailed'),
     );
   }
 });
@@ -173,7 +174,7 @@ const payrollSlice = createSlice({
       .addCase(fetchPayrollPreview.rejected, (state, action) => {
         state.isLoading = false;
         state.preview = null;
-        state.error = action.payload || 'Failed to preview the salary sheet';
+        state.error = action.payload || i18n.t('hrmPayroll.previewFailed');
       })
       .addCase(generatePayroll.pending, (state) => {
         state.isLoading = true;
@@ -184,7 +185,7 @@ const payrollSlice = createSlice({
       })
       .addCase(generatePayroll.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to generate the salary sheet';
+        state.error = action.payload || i18n.t('hrmPayroll.generateFailed');
       });
   },
 });

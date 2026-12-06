@@ -1,3 +1,4 @@
+import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -51,7 +52,7 @@ const BusinessSummaryTable = ({
   <div className="mb-6 overflow-x-auto">
     <table className="min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300">
       <thead>
-        <tr className="bg-gray-300 text-xs uppercase text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+        <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
             {rl("Description")}
           </th>
@@ -60,22 +61,22 @@ const BusinessSummaryTable = ({
           {months.map((month, mi) => (
             // A later month is one column: its name and "Closing" share one
             // cell over both header rows, with no rule between them.
-            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className="px-3 py-3 text-center align-middle font-semibold">
+            <th key={month.month} colSpan={mi === 0 ? 2 : 1} rowSpan={mi === 0 ? 1 : 2} className="px-3 py-3 text-right align-middle font-semibold">
               {i18n.language !== 'en' ? toLocalMonth(month.month, i18n.language) : month.label}
               {mi > 0 && <div>{rl("Closing")}</div>}
             </th>
           ))}
         </tr>
-        <tr className="bg-gray-300 text-xs uppercase text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+        <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           {months.map((month, mi) => (
             <React.Fragment key={`${month.month}-subhead`}>
-              {mi === 0 && <th className="px-3 py-3 text-center font-semibold">{rl("Opening")}</th>}
-              {mi === 0 && <th className="px-3 py-3 text-center font-semibold">{rl("Closing")}</th>}
+              {mi === 0 && <th className="px-3 py-3 text-right font-semibold">{rl("Opening")}</th>}
+              {mi === 0 && <th className="px-3 py-3 text-right font-semibold">{rl("Closing")}</th>}
             </React.Fragment>
           ))}
         </tr>
       </thead>
-      <tbody className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700">
+      <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
         {lines.map((line, index) => {
           if (line.kind === 'section') {
             return (

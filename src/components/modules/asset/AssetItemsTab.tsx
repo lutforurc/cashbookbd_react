@@ -11,6 +11,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { matchesWords } from '../../utils/utils-functions/searchText';
 
 import httpService from '../../services/httpService';
 import { API_ASSET_ITEM_URL } from '../../services/apiRoutes';
@@ -124,13 +125,9 @@ const AssetItemsTab = () => {
   );
 
   const filteredRows = useMemo(() => {
-    const term = search.trim().toLowerCase();
-
     return rows.filter(
       (row) =>
-        (!term ||
-          String(row.name ?? '').toLowerCase().includes(term) ||
-          String(row.code ?? '').toLowerCase().includes(term)) &&
+        matchesWords(`${row.name ?? ''} ${row.code ?? ''}`, search) &&
         (!kindFilter || (row.kind ?? 'asset') === kindFilter) &&
         (!headFilter || row.head_name === headFilter) &&
         (statusFilter === '' || String(row.status) === statusFilter),
@@ -317,7 +314,7 @@ const AssetItemsTab = () => {
   return (
     <div>
       {form ? (
-        <div className="mb-3 rounded border border-stroke p-3 dark:border-strokedark">
+        <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
           <h3 className="mb-2 text-base font-semibold text-black dark:text-white">
             {form.id ? `Editing ${form.name || 'an item'}` : 'New item'}
           </h3>
@@ -441,7 +438,7 @@ const AssetItemsTab = () => {
               onClick={() => setForm(null)}
               label="Cancel"
               variant="ghost"
-              className="border border-stroke px-3 dark:border-strokedark"
+              className="border border-[rgb(var(--c-border))] px-3"
               icon={<FiX size={16} />}
             />
           </div>

@@ -200,7 +200,7 @@ const LabourCategoryList = () => {
         loading={saving}
         onCancel={() => setRowToDelete(null)}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

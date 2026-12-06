@@ -1,3 +1,4 @@
+import LogoLoader from '../../../../common/Loader/LogoLoader';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
@@ -1120,10 +1121,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   className="text-primary dark:text-secondary cursor-pointer"
                 >
                   {openingBill === row.id ? (
-                    <span
-                      aria-label="Opening the bill"
-                      className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent align-middle"
-                    />
+                    <span aria-label="Opening the bill" className="inline-block align-middle"><LogoLoader size={12} className="block" /></span>
                   ) : (
                     <FiFileText size={20} />
                   )}

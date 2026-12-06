@@ -1,7 +1,9 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass, iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiEdit2, FiPlus, FiRefreshCw, FiSave, FiSearch, FiX } from 'react-icons/fi';
+import { FiCopy, FiEdit2, FiPlus, FiRefreshCw, FiSave, FiSearch, FiX } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import InputElement from '../../utils/fields/InputElement';
@@ -184,6 +186,29 @@ const AppVersions = () => {
       store_url: row.store_url || '',
     });
 
+  /*
+   * Copy: a NEW row from this one -- its platform, type, notes and store link,
+   * the next free code and name, and Draft, so nothing reaches a phone until
+   * it is released on purpose. Editing an old row into a new version is what
+   * this saves people from (it drops the old row from the list).
+   */
+  const copy = (row: Row) => {
+    const same = rows.filter((r) => r.platform === row.platform);
+    const top = same.reduce((a, r) => (Number(r.version_code) > Number(a.version_code) ? r : a), row);
+    const bump = (name: string) => name.replace(/(\d+)(?!.*\d)/, (n) => String(Number(n) + 1));
+    setForm({
+      ...emptyForm,
+      platform: row.platform,
+      version_code: String(Number(top.version_code) + 1),
+      version_name: bump(top.version_name || ''),
+      update_type: row.update_type,
+      notes_bn: row.notes_bn || '',
+      notes_en: row.notes_en || '',
+      store_url: row.store_url || '',
+    });
+    toast.info(t('appVersion.copied', { name: row.version_name }));
+  };
+
   const save = async () => {
     if (!form) return;
     setSaving(true);
@@ -249,6 +274,7 @@ const AppVersions = () => {
               name="version_code"
               type="number"
               min={1}
+              max={2100000000}
               label={label('versionCode')}
               placeholder={t('appVersion.versionCodePh')}
               value={form.version_code}
@@ -363,14 +389,14 @@ const AppVersions = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('appVersion.searchPh')}
-                className="h-8 w-full rounded-md border border-[rgb(var(--c-border))] bg-transparent pl-8 pr-2 text-sm outline-none focus:border-primary"
+                className={fieldClass(undefined, 'w-full pl-8 pr-2 text-sm')}
               />
             </div>
             {!form && <ButtonLoading label={t('appVersion.newVersion')} icon={<FiPlus className="mr-1" />} onClick={() => setForm({ ...emptyForm })} />}
             <button
               type="button"
               onClick={load}
-              className="flex h-8 w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:border-primary hover:text-primary dark:text-slate-300"
+              className={buttonClass('outline', 'h-8! w-8 shrink-0')}
               aria-label={t('appVersion.refresh')}
               title={t('appVersion.refresh')}
             >
@@ -382,14 +408,17 @@ const AppVersions = () => {
         <div className="flex flex-wrap gap-2 border-b border-[rgb(var(--c-border))] px-4 pb-3">
           {[{ id: '', name: t('appVersion.all') }, ...platforms].map((p) => (
             <button key={p.id || 'all'} type="button" onClick={() => setTab(p.id)} className={tabPill(tab === p.id)}>
-              {p.name}
+              <span className="grid">
+                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{p.name}</span>
+                <span className="col-start-1 row-start-1 text-center">{p.name}</span>
+              </span>
             </button>
           ))}
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] border-collapse text-sm">
-            <thead className="bg-slate-100 text-xs font-bold uppercase text-slate-600 dark:bg-meta-4 dark:text-slate-200">
+            <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <tr>
                 <th className="w-20 px-4 py-3 text-center">{label('slNo')}</th>
                 <th className="px-4 py-3 text-left">{label('versionCode')}</th>
@@ -435,9 +464,21 @@ const AppVersions = () => {
                         }}
                         title={t('appVersion.edit')}
                         aria-label={t('appVersion.edit')}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-600 transition hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300"
+                        className={iconButtonQuiet('success')}
                       >
                         <FiEdit2 />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          copy(row);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        title={t('appVersion.copy')}
+                        aria-label={t('appVersion.copy')}
+                        className={iconButtonQuiet('edit')}
+                      >
+                        <FiCopy />
                       </button>
                     </td>
                   </tr>

@@ -184,7 +184,7 @@ const InputTimePicker: React.FC<InputTimePickerProps> = ({
       'block w-full cursor-pointer px-2 py-1 text-center text-sm transition-colors',
       selected
         ? 'bg-primary font-semibold text-white'
-        : 'text-[rgb(var(--c-text))] hover:bg-gray-100 dark:text-[rgb(var(--c-text))] dark:hover:bg-meta-4',
+        : 'text-[rgb(var(--c-text))] hover:bg-gray-100 dark:hover:bg-meta-4',
     ].join(' ');
 
   return (

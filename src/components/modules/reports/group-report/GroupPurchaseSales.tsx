@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -126,7 +127,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
       <div className="overflow-x-auto">
         <table className="min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300">
           <thead>
-            <tr className="bg-gray-300 text-xs uppercase text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+            <tr className={`${TABLE_HEAD} text-xs uppercase`}>
               <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
                 Description
               </th>
@@ -139,7 +140,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
                 Line Total
               </th>
             </tr>
-            <tr className="bg-gray-300 text-xs uppercase text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+            <tr className={`${TABLE_HEAD} text-xs uppercase`}>
               {months.map((month) => (
                 <React.Fragment key={`${month}-subhead`}>
                   <th className="px-3 py-3 text-center font-semibold">{leftHeader}</th>
@@ -150,7 +151,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
               <th className="px-3 py-3 text-center font-semibold">{rightHeader}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-[rgb(var(--c-table-body))] dark:divide-gray-700">
+          <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
             {rowEntries.map(([name, entries], index) => {
               let rowLeft = 0;
               let rowRight = 0;

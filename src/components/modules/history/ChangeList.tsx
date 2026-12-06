@@ -143,7 +143,7 @@ const ChangeList = ({ user }: any) => {
   return (
     <div className=''>
       <HelmetTitle title={'Log Changes'} />
-      <div className="flex mb-1">
+      <div className="flex flex-wrap gap-y-1 mb-1">
         <SelectOption onChange={handleSelectChange} className='mr-2' />
         <BranchDropdown
           defaultValue={branchId?.toString()}

@@ -1,3 +1,4 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiMonitor, FiRefreshCw } from 'react-icons/fi';
@@ -89,7 +90,7 @@ const MyDevices: React.FC = () => {
           <Button
             type="button"
             onClick={() => fetchDevices()}
-            className="flex items-center gap-2 rounded border border-[rgb(var(--c-border))] px-3 py-2 text-sm hover:bg-gray-2 dark:hover:bg-meta-4"
+            className={buttonClass('outline', 'gap-2 px-3 text-sm')}
           >
             <FiRefreshCw /> Refresh
           </Button>

@@ -8,6 +8,7 @@ import {
   API_FESTIVAL_BONUS_SHEET_URL,
   API_FESTIVAL_BONUS_VIEW_URL,
 } from "../../../services/apiRoutes";
+import i18n from "../../../../i18n";
 
 type BonusState = {
   bonusEmployees: any[];
@@ -41,9 +42,9 @@ export const festivalBonusView = createAsyncThunk<any, any, { rejectValue: strin
       if (res.data?.success === true) {
         return res.data;
       }
-      return rejectWithValue(res.data?.message || "No bonus data found");
+      return rejectWithValue(res.data?.message || i18n.t('hrmBonus.noBonusData'));
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to fetch bonus data"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.dataLoadFailed')));
     }
   }
 );
@@ -56,9 +57,9 @@ export const festivalBonusGenerate = createAsyncThunk<any, any, { rejectValue: s
       if (res.data?.success === true) {
         return res.data;
       }
-      return rejectWithValue(res.data?.message || "Bonus generation failed");
+      return rejectWithValue(res.data?.message || i18n.t('hrmBonus.generateFailed'));
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to generate bonus"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.generateFailed')));
     }
   }
 );
@@ -71,9 +72,9 @@ export const fetchFestivalBonusSheet = createAsyncThunk<any, any, { rejectValue:
       if (res.data?.success === true) {
         return res.data;
       }
-      return rejectWithValue(res.data?.message || "No bonus sheet found");
+      return rejectWithValue(res.data?.message || i18n.t('hrmBonus.noSheet'));
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to fetch bonus sheet"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.sheetLoadFailed')));
     }
   }
 );
@@ -85,7 +86,7 @@ export const festivalBonusSheetPrint = createAsyncThunk<any, any, { rejectValue:
       const res = await httpService.post(API_FESTIVAL_BONUS_SHEET_PRINT_URL, payload);
       return res.data;
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to load bonus sheet"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.sheetLoadFailed')));
     }
   }
 );
@@ -98,9 +99,9 @@ export const festivalBonusPayment = createAsyncThunk<any, any, { rejectValue: st
       if (res.data?.success === true) {
         return res.data;
       }
-      return rejectWithValue(res.data?.message || "Bonus payment failed");
+      return rejectWithValue(res.data?.message || i18n.t('hrmBonus.paymentFailed'));
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to pay bonus"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.paymentFailed')));
     }
   }
 );
@@ -113,9 +114,9 @@ export const festivalBonusSheetUpdate = createAsyncThunk<any, any, { rejectValue
       if (res.data?.success === true) {
         return res.data;
       }
-      return rejectWithValue(res.data?.message || "Bonus sheet update failed");
+      return rejectWithValue(res.data?.message || i18n.t('hrmBonus.updateFailed'));
     } catch (error: any) {
-      return rejectWithValue(getErrorMessage(error, "Failed to update bonus sheet"));
+      return rejectWithValue(getErrorMessage(error, i18n.t('hrmBonus.updateFailed')));
     }
   }
 );

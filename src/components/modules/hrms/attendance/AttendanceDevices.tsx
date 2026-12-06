@@ -1,3 +1,5 @@
+import { buttonClass, ICON_BUTTON, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
+import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FiActivity,
@@ -18,8 +20,9 @@ import {
 } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
-import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
+import { FIELD_HEIGHT, FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -30,6 +33,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import AttendanceDeviceAnalytics from './AttendanceDeviceAnalytics';
 import Table from '../../../utils/others/Table';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 import httpService from '../../../services/httpService';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import {
@@ -111,11 +115,11 @@ const clockSkewLabel = (seconds?: number | null) => {
       ? `${Math.floor(abs / 3600)}h ${Math.round((abs % 3600) / 60)}m`
       : `${Math.round(abs / 60)}m`;
 
-  return Number(seconds) > 0 ? `${value} behind` : `${value} ahead`;
+  return i18n.t(Number(seconds) > 0 ? 'hrmDevices.skewBehind' : 'hrmDevices.skewAhead', { value });
 };
 
 const formatDateTime = (value?: string | null) => {
-  if (!value) return 'Never';
+  if (!value) return i18n.t('hrmDevices.never');
   const date = new Date(String(value).replace(' ', 'T'));
   if (Number.isNaN(date.getTime())) return String(value);
 
@@ -212,14 +216,16 @@ const AttendanceDevices = ({ user }: any) => {
   );
 
   const visibleMembers = useMemo(() => {
-    const q = memberSearch.trim().toLowerCase();
     return members.filter(
       (r) =>
         (memberFilter === 'all' ||
           (memberFilter === 'noface' ? r.status === 'both' && r.user?.has_face === 0 : r.status === memberFilter)) &&
-        (!q ||
+        matchesWords(
           [r.code, r.mapping?.employee_name, r.user?.name, r.mapping?.employee_serial, r.pending?.employee_name, r.pending?.employee_serial]
-            .some((v) => String(v ?? '').toLowerCase().includes(q))),
+            .filter(Boolean)
+            .join(' '),
+          memberSearch,
+        ),
     );
   }, [members, memberSearch, memberFilter]);
   const [mappingLoading, setMappingLoading] = useState(false);
@@ -288,7 +294,7 @@ const AttendanceDevices = ({ user }: any) => {
       });
       setRows(listFrom(response));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the devices');
+      toast.error(error?.response?.data?.message || t('hrmDevices.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -326,11 +332,11 @@ const AttendanceDevices = ({ user }: any) => {
 
   const saveDevice = async () => {
     if (!form.device_name.trim()) {
-      toast.error('Device name is required');
+      toast.error(t('hrmDevices.nameRequired'));
       return;
     }
     if (!form.serial_no.trim()) {
-      toast.error('Serial number is required');
+      toast.error(t('hrmDevices.serialRequired'));
       return;
     }
 
@@ -352,16 +358,16 @@ const AttendanceDevices = ({ user }: any) => {
         : await httpService.post(API_HRMS_ATTENDANCE_DEVICE_STORE_URL, payload);
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The device could not be saved');
+        toast.error(response.data.message || t('hrmDevices.saveFailed'));
         return;
       }
 
-      toast.success(response?.data?.message || 'Device saved');
+      toast.success(response?.data?.message || t('hrmDevices.saved'));
       setFormOpen(false);
       setForm({ ...emptyForm, branch_id: branchId || userBranchId });
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The device could not be saved');
+      toast.error(error?.response?.data?.message || t('hrmDevices.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -371,10 +377,10 @@ const AttendanceDevices = ({ user }: any) => {
     try {
       const next = Number(device.status) === 1 ? 0 : 1;
       await httpService.post(`${API_HRMS_ATTENDANCE_DEVICE_STATUS_URL}${device.id}`, { status: next });
-      toast.success(next === 1 ? 'Device switched on' : 'Device switched off');
+      toast.success(next === 1 ? t('hrmDevices.switchedOn') : t('hrmDevices.switchedOff'));
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not change the device');
+      toast.error(error?.response?.data?.message || t('hrmDevices.changeFailed'));
     }
   };
 
@@ -410,7 +416,7 @@ const AttendanceDevices = ({ user }: any) => {
       setUnmapped(listFrom(unmappedResponse));
       setRowCodes({});
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the employees on this device');
+      toast.error(error?.response?.data?.message || t('hrmDevices.employeesLoadFailed'));
     } finally {
       setMappingLoading(false);
     }
@@ -421,7 +427,7 @@ const AttendanceDevices = ({ user }: any) => {
     if (!mappingDevice) return;
     const code = String(rowCodes[row.employee_id] ?? row.suggested_code ?? '').trim();
     if (!code) {
-      toast.error('The device code for this employee is required');
+      toast.error(t('hrmDevices.codeRequired'));
       return;
     }
     setCommandSaving(`map_${row.employee_id}`);
@@ -431,14 +437,14 @@ const AttendanceDevices = ({ user }: any) => {
         employee_id: row.employee_id,
       });
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The code could not be mapped');
+        toast.error(response.data.message || t('hrmDevices.mapFailed'));
         return;
       }
-      toast.success('Mapped');
+      toast.success(t('hrmDevices.mapped'));
       await loadMappings(mappingDevice.id);
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The code could not be mapped');
+      toast.error(error?.response?.data?.message || t('hrmDevices.mapFailed'));
     } finally {
       setCommandSaving('');
     }
@@ -451,14 +457,14 @@ const AttendanceDevices = ({ user }: any) => {
     try {
       const response = await httpService.post(`${API_HRMS_ATTENDANCE_DEVICE_EMPLOYEES_URL}${mappingDevice.id}/auto-map`);
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'Could not map');
+        toast.error(response.data.message || t('hrmDevices.mapFailedShort'));
         return;
       }
       toast.success(response?.data?.message);
       await loadMappings(mappingDevice.id);
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not map');
+      toast.error(error?.response?.data?.message || t('hrmDevices.mapFailedShort'));
     } finally {
       setCommandSaving('');
     }
@@ -467,11 +473,11 @@ const AttendanceDevices = ({ user }: any) => {
   const addMapping = async () => {
     if (!mappingDevice) return;
     if (!mappingCode.trim()) {
-      toast.error('The device code for this employee is required');
+      toast.error(t('hrmDevices.codeRequired'));
       return;
     }
     if (!mappingEmployee?.value) {
-      toast.error('Choose the employee this code belongs to');
+      toast.error(t('hrmDevices.chooseEmployee'));
       return;
     }
 
@@ -488,17 +494,17 @@ const AttendanceDevices = ({ user }: any) => {
           });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The code could not be mapped');
+        toast.error(response.data.message || t('hrmDevices.mapFailed'));
         return;
       }
 
       const rebuilt = response?.data?.data?.data?.days_rebuilt;
       toast.success(
         editingMapping
-          ? 'Mapping updated. The punches this code already sent now belong to the employee named here, and their days were rebuilt.'
+          ? t('hrmDevices.mappingUpdated')
           : rebuilt
-            ? `Mapped. ${rebuilt} earlier day${rebuilt === 1 ? '' : 's'} rebuilt from the punches already on file.`
-            : 'Mapped',
+            ? t('hrmDevices.mappedRebuilt', { count: rebuilt })
+            : t('hrmDevices.mapped'),
       );
       setMappingCode('');
       setMappingEmployee(null);
@@ -506,7 +512,7 @@ const AttendanceDevices = ({ user }: any) => {
       await loadMappings(mappingDevice.id);
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The code could not be mapped');
+      toast.error(error?.response?.data?.message || t('hrmDevices.mapFailed'));
     } finally {
       setMappingSaving(false);
     }
@@ -532,11 +538,11 @@ const AttendanceDevices = ({ user }: any) => {
   const removeMapping = async (mapping: any) => {
     try {
       await httpService.post(`${API_HRMS_ATTENDANCE_MAPPING_DELETE_URL}${mapping.id}`);
-      toast.success('Mapping removed');
+      toast.success(t('hrmDevices.mappingRemoved'));
       if (mappingDevice) await loadMappings(mappingDevice.id);
       loadDevices();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not remove the mapping');
+      toast.error(error?.response?.data?.message || t('hrmDevices.unmapFailed'));
     }
   };
 
@@ -551,7 +557,7 @@ const AttendanceDevices = ({ user }: any) => {
       const value = itemFrom(response);
       if (value) setSettings(value);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the device settings');
+      toast.error(error?.response?.data?.message || t('hrmDevices.settingsLoadFailed'));
     } finally {
       setSettingsLoading(false);
     }
@@ -573,15 +579,15 @@ const AttendanceDevices = ({ user }: any) => {
       });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The settings could not be saved');
+        toast.error(response.data.message || t('hrmDevices.settingsSaveFailed'));
         return;
       }
 
-      toast.success('Device settings saved');
+      toast.success(t('hrmDevices.settingsSaved'));
       const value = itemFrom(response);
       if (value) setSettings((prev: any) => ({ ...prev, ...value }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The settings could not be saved');
+      toast.error(error?.response?.data?.message || t('hrmDevices.settingsSaveFailed'));
     } finally {
       setSettingsSaving(false);
     }
@@ -600,7 +606,7 @@ const AttendanceDevices = ({ user }: any) => {
     const others = rows.filter((device) => Number(device.id) !== Number(mappingDevice.id)).map((device) => Number(device.id));
 
     if (!others.length) {
-      toast.info('No other device is registered yet');
+      toast.info(t('hrmDevices.noOtherDevice'));
       return;
     }
 
@@ -610,14 +616,14 @@ const AttendanceDevices = ({ user }: any) => {
       });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The code could not be copied');
+        toast.error(response.data.message || t('hrmDevices.copyFailed'));
         return;
       }
 
-      toast.success(response?.data?.message || 'Copied');
+      toast.success(response?.data?.message || t('hrmDevices.copied'));
       await loadMappings(mappingDevice.id);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The code could not be copied');
+      toast.error(error?.response?.data?.message || t('hrmDevices.copyFailed'));
     }
   };
 
@@ -682,7 +688,7 @@ const AttendanceDevices = ({ user }: any) => {
       });
       setPunches(listFrom(response));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the punches');
+      toast.error(error?.response?.data?.message || t('hrmDevices.punchesLoadFailed'));
     } finally {
       setPunchLoading(false);
     }
@@ -718,7 +724,7 @@ const AttendanceDevices = ({ user }: any) => {
       });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The command could not be queued');
+        toast.error(response.data.message || t('hrmDevices.queueFailed'));
         return;
       }
 
@@ -728,12 +734,12 @@ const AttendanceDevices = ({ user }: any) => {
           : action === 'pull_users'
             ? t('attendanceDevice.fetchQueued')
           : action === 'pull'
-          ? 'Queued. The terminal will send its records the next time it calls in.'
+          ? t('hrmDevices.queuedPull')
           : action === 'sync_clock'
-            ? 'Queued. The clock is set the next time the terminal calls in.'
+            ? t('hrmDevices.queuedClock')
             : action === 'delete_user'
-              ? `Queued. Code ${deviceEmployeeCode} is removed from the terminal on its next call — the attendance already recorded stays.`
-              : 'Queued. The terminal answers on its next call.',
+              ? t('hrmDevices.queuedDelete', { code: deviceEmployeeCode })
+              : t('hrmDevices.queuedOther'),
       );
       if (punchDevice) {
         await loadCommands(punchDevice.id);
@@ -743,7 +749,7 @@ const AttendanceDevices = ({ user }: any) => {
         await loadMappings(mappingDevice.id);
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The command could not be queued');
+      toast.error(error?.response?.data?.message || t('hrmDevices.queueFailed'));
     } finally {
       setCommandSaving('');
     }
@@ -768,14 +774,14 @@ const AttendanceDevices = ({ user }: any) => {
       });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The days could not be rebuilt');
+        toast.error(response.data.message || t('hrmDevices.rebuildFailed'));
         return;
       }
 
-      toast.success(response?.data?.message || 'Days rebuilt');
+      toast.success(response?.data?.message || t('hrmDevices.rebuilt'));
       await loadPunches(punchDevice.id);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The days could not be rebuilt');
+      toast.error(error?.response?.data?.message || t('hrmDevices.rebuildFailed'));
     } finally {
       setCommandSaving('');
     }
@@ -783,61 +789,62 @@ const AttendanceDevices = ({ user }: any) => {
 
   const summary = useMemo(
     () => [
-      { label: 'Devices', value: rows.length },
-      { label: 'Online Now', value: rows.filter((row) => Number(row.status) === 1).length },
-      { label: 'Employees Enrolled', value: rows.reduce((sum, row) => sum + Number(row.mapped_employees || 0), 0) },
-      { label: 'Punches Kept', value: rows.reduce((sum, row) => sum + Number(row.punch_total || 0), 0) },
+      { label: t('hrmDevices.devices'), value: rows.length },
+      { label: t('hrmDevices.onlineNow'), value: rows.filter((row) => Number(row.status) === 1).length },
+      { label: t('hrmDevices.enrolled'), value: rows.reduce((sum, row) => sum + Number(row.mapped_employees || 0), 0) },
+      { label: t('hrmDevices.punchesKept'), value: rows.reduce((sum, row) => sum + Number(row.punch_total || 0), 0) },
     ],
     [rows],
   );
 
   const columns = [
     {
-      key: 'serial_no',
-      header: 'Sl. No.',
+      // Not 'serial_no': the device's Serial No. column below has that key.
+      key: 'sl_no',
+      header: t('hrmDevices.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
     {
       key: 'device_name',
-      header: 'Device',
+      header: t('hrmDevices.device'),
       render: (row: any) => (
         <div>
           <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{row.device_name || '-'}</div>
-          <div className="text-xs text-slate-500 dark:text-slate-400">{row.device_code || 'No device code'}</div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">{row.device_code || t('hrmDevices.noDeviceCode')}</div>
         </div>
       ),
     },
     {
       key: 'serial_no',
-      header: 'Serial No.',
+      header: t('hrmDevices.serialNo'),
       render: (row: any) => <span className="font-mono text-xs">{row.serial_no || '-'}</span>,
     },
     {
       key: 'device_type',
-      header: 'Type',
+      header: t('hrmDevices.type'),
       render: (row: any) =>
-        deviceTypes.find((type) => type.id === row.device_type)?.name || row.device_type || '-',
+        (row.device_type ? t(`hrmDevices.type_${row.device_type}`, { defaultValue: row.device_type }) : '-'),
     },
-    { key: 'branch_name', header: 'Branch', render: (row: any) => row.branch_name || '-' },
+    { key: 'branch_name', header: t('hrmDevices.branch'), render: (row: any) => row.branch_name || '-' },
     {
       key: 'mapped_employees',
-      header: 'Employees',
+      header: t('hrmDevices.employees'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => Number(row.mapped_employees || 0),
     },
     {
       key: 'punch_total',
-      header: 'Punches',
+      header: t('hrmDevices.punches'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => Number(row.punch_total || 0),
     },
     {
       key: 'last_seen_at',
-      header: 'Last Contact',
+      header: t('hrmDevices.lastContact'),
       render: (row: any) => {
         const skew = clockSkewLabel(row.clock_skew_seconds);
 
@@ -849,14 +856,14 @@ const AttendanceDevices = ({ user }: any) => {
             {row.is_offline ? (
               <div
                 className="text-xs font-semibold text-danger"
-                title="The terminal has not called in for more than 15 minutes"
+                title={t('hrmDevices.offlineTitle')}
               >
-                {row.minutes_since_seen === null ? 'Never called in' : `Offline ${row.minutes_since_seen}m`}
+                {row.minutes_since_seen === null ? t('hrmDevices.neverCalled') : t('hrmDevices.offlineFor', { n: row.minutes_since_seen })}
               </div>
             ) : null}
             {skew ? (
-              <div className="text-xs font-semibold text-danger" title="The device clock does not agree with the server">
-                Clock {skew}
+              <div className="text-xs font-semibold text-danger" title={t('hrmDevices.clockTitle')}>
+                {t('hrmDevices.clockSkew', { skew })}
               </div>
             ) : null}
           </div>
@@ -865,7 +872,7 @@ const AttendanceDevices = ({ user }: any) => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('hrmDevices.status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -876,48 +883,50 @@ const AttendanceDevices = ({ user }: any) => {
               : 'bg-slate-500/10 text-slate-600 dark:text-slate-300'
           }`}
         >
-          {Number(row.status) === 1 ? 'On' : 'Off'}
+          {Number(row.status) === 1 ? t('hrmDevices.on') : t('hrmDevices.off')}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: t('hrmDevices.actions'),
+      width: '170px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex flex-nowrap items-center justify-center gap-1">
           <button
             type="button"
             onClick={() => openPunches(row)}
-            title="Punches and commands"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-slate-500 text-white hover:bg-slate-400"
+            title={t('hrmDevices.punchesTitle')}
+            className={`${ICON_BUTTON} rounded`}
           >
             <FiActivity size={14} />
           </button>
           <button
             type="button"
             onClick={() => startEdit(row)}
-            title="Edit device"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-slate-700 text-white hover:bg-slate-600"
+            title={t('hrmDevices.editDevice')}
+            className={`${ICON_BUTTON} rounded`}
           >
             <FiEdit2 size={14} />
           </button>
           <button
             type="button"
             onClick={() => openMappings(row)}
-            title="Employees on this device"
-            className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary text-white hover:opacity-90"
+            title={t('hrmDevices.employeesTitle')}
+            className={buttonClass('primary', 'h-8! w-8 shrink-0 rounded')}
           >
             <FiUsers size={14} />
           </button>
           <button
             type="button"
             onClick={() => toggleStatus(row)}
-            title={Number(row.status) === 1 ? 'Switch off' : 'Switch on'}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded text-white ${
-              Number(row.status) === 1 ? 'bg-danger hover:opacity-90' : 'bg-success hover:opacity-90'
-            }`}
+            title={Number(row.status) === 1 ? t('hrmDevices.switchOff') : t('hrmDevices.switchOn')}
+            className={buttonClass(
+              Number(row.status) === 1 ? 'danger' : 'success',
+              'h-8! w-8 shrink-0 rounded',
+            )}
           >
             <FiWifi size={14} />
           </button>
@@ -928,26 +937,25 @@ const AttendanceDevices = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Attendance Devices" />
+      <HelmetTitle title={t('hrmDevices.title')} />
       {loading && <Loader />}
 
-      <div className="mb-3 flex gap-1 border-b border-[rgb(var(--c-border))]">
+      <div className={TAB_BAR}>
         {[
-          { key: 'devices', label: 'Devices' },
+          { key: 'devices', label: t('hrmDevices.devices') },
           { key: 'analytics', label: t('attendanceDevice.an_tab') },
-          { key: 'settings', label: 'Device Settings' },
+          { key: 'settings', label: t('hrmDevices.settings') },
         ].map((item) => (
           <button
             key={item.key}
             type="button"
             onClick={() => setTab(item.key as 'devices' | 'settings' | 'analytics')}
-            className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
-              tab === item.key
-                ? 'border-primary text-primary'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-            }`}
+            className={tabPill(tab === item.key)}
           >
-            {item.label}
+            <span className="grid">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.label}</span>
+              <span className="col-start-1 row-start-1 text-center">{item.label}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -969,10 +977,9 @@ const AttendanceDevices = ({ user }: any) => {
 
       {tab === 'settings' && (
         <div className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">Device Settings</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{t('hrmDevices.settings')}</h3>
           <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-            These apply to the branch chosen above. Leave the branch on “All Branches” to set them for the whole
-            company; a branch with no answer of its own follows the company.
+            {t('hrmDevices.settingsHint')}
           </p>
 
           {settingsLoading ? (
@@ -984,11 +991,11 @@ const AttendanceDevices = ({ user }: any) => {
                   <DropdownCommon
                     id="auto_approve"
                     name="auto_approve"
-                    label="Auto-approve device punches"
+                    label={t('hrmDevices.autoApprove')}
                     value={settings.auto_approve ? '1' : '0'}
                     data={[
-                      { id: '1', name: 'Yes — approve as they land' },
-                      { id: '0', name: 'No — wait for an admin' },
+                      { id: '1', name: t('hrmDevices.autoApproveYes') },
+                      { id: '0', name: t('hrmDevices.autoApproveNo') },
                     ]}
                     onChange={(event: any) =>
                       setSettings((prev: any) => ({ ...prev, auto_approve: event.target.value === '1' }))
@@ -996,8 +1003,7 @@ const AttendanceDevices = ({ user }: any) => {
                     className="font-medium"
                   />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    On: a punch is approved the moment the terminal sends it, carrying its real status (present /
-                    late / half day). Off: every device row waits in the Attendance Register for an admin, as it does now.
+                    {t('hrmDevices.autoApproveHint')}
                   </p>
                 </div>
 
@@ -1005,7 +1011,7 @@ const AttendanceDevices = ({ user }: any) => {
                   <InputElement
                     id="retention_days"
                     name="retention_days"
-                    label="Keep punches for (days)"
+                    label={t('hrmDevices.retention')}
                     type="number"
                     value={String(settings.retention_days ?? 0)}
                     onChange={(event: any) =>
@@ -1014,9 +1020,7 @@ const AttendanceDevices = ({ user }: any) => {
                     className="w-full md:w-40"
                   />
                   <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    0 = keep every punch forever. The attendance rows are never deleted — only the raw log expires,
-                    in a nightly job. A punch log is the evidence behind a day’s pay; set this only when the branch
-                    has decided how long it is worth keeping.
+                    {t('hrmDevices.retentionHint')}
                   </p>
                 </div>
 
@@ -1041,7 +1045,7 @@ const AttendanceDevices = ({ user }: any) => {
                   onClick={saveSettings}
                   buttonLoading={settingsSaving}
                   disabled={settingsSaving}
-                  label="Save Settings"
+                  label={t('hrmDevices.saveSettings')}
                   icon={<FiSave />}
                   className="px-5"
                 />
@@ -1050,23 +1054,18 @@ const AttendanceDevices = ({ user }: any) => {
               <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="border border-[rgb(var(--c-border))] p-3">
                   <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                    Enrollment from the server
+                    {t('hrmDevices.enrollTitle')}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    Not built, on purpose. Faces are enrolled on the terminal itself, and no face template or photo
-                    is ever stored on this server — when Fetch Users asks which users have a face, only that
-                    yes/no is kept and the rest is discarded. Pushing templates from here would change that, and
-                    the law on biometric data.
+                    {t('hrmDevices.enrollHint')}
                   </p>
                 </div>
                 <div className="border border-[rgb(var(--c-border))] p-3">
                   <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                    The same employee on several terminals
+                    {t('hrmDevices.sameEmployeeTitle')}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    A code and its employee can be copied to the branch’s other devices from the employee list
-                    (Copy on each row). Each terminal still has to enrol the face itself — templates are never moved
-                    between devices through this server.
+                    {t('hrmDevices.sameEmployeeHint')}
                   </p>
                 </div>
               </div>
@@ -1080,10 +1079,10 @@ const AttendanceDevices = ({ user }: any) => {
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
         <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmDevices.branch')}</label>
             <BranchDropdown
               name="branch_id"
-              branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+              branchDdl={[{ id: '', name: t('hrmDevices.allBranches') }, ...branches]}
               value={branchId}
               onChange={(event: any) => setBranchId(event.target.value)}
               className="w-full p-2 text-sm font-medium"
@@ -1093,16 +1092,16 @@ const AttendanceDevices = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => loadDevices()}
-              className="inline-flex items-center justify-center bg-slate-700 px-5 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('default', 'px-5 text-sm')}
             >
-              <FiRefreshCcw className="mr-2" /> Refresh
+              <FiRefreshCcw className="mr-2" /> {t('attendanceDevice.refresh')}
             </Button>
             <Button
               type="button"
               onClick={startNew}
-              className="inline-flex items-center justify-center bg-primary px-5 text-sm font-medium text-white hover:opacity-90"
+              className={buttonClass('primary', 'px-5 text-sm')}
             >
-              <FiPlus className="mr-2" /> Register Device
+              <FiPlus className="mr-2" /> {t('hrmDevices.registerDevice')}
             </Button>
           </div>
         </div>
@@ -1165,9 +1164,9 @@ const AttendanceDevices = ({ user }: any) => {
         <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-              {form.id ? 'Edit Device' : 'Register a Device'}
+              {form.id ? t('hrmDevices.editDeviceHeading') : t('hrmDevices.registerHeading')}
             </h3>
-            <button type="button" onClick={() => setFormOpen(false)} className="text-slate-500 hover:text-slate-700">
+            <button type="button" onClick={() => setFormOpen(false)} className={ICON_BUTTON_QUIET}>
               <FiX />
             </button>
           </div>
@@ -1176,25 +1175,25 @@ const AttendanceDevices = ({ user }: any) => {
             <InputElement
               id="device_name"
               name="device_name"
-              label="Device Name"
+              label={t('hrmDevices.deviceName')}
               value={form.device_name}
               onChange={handleChange}
-              placeholder="Main gate SenseFace 7B"
+              placeholder={t('hrmDevices.namePh')}
               className="w-full"
             />
             <InputElement
               id="serial_no"
               name="serial_no"
-              label="Serial Number (on the device)"
+              label={t('hrmDevices.serialNumber')}
               value={form.serial_no}
               onChange={handleChange}
-              placeholder="e.g. SF7B-2401-00231"
+              placeholder={t('hrmDevices.serialPh')}
               className="w-full"
             />
             <InputElement
               id="device_code"
               name="device_code"
-              label="Device Code (optional)"
+              label={t('hrmDevices.deviceCodeOptional')}
               value={form.device_code}
               onChange={handleChange}
               placeholder="GATE-1"
@@ -1203,17 +1202,17 @@ const AttendanceDevices = ({ user }: any) => {
             <DropdownCommon
               id="device_type"
               name="device_type"
-              label="Type"
+              label={t('hrmDevices.type')}
               value={form.device_type}
-              data={deviceTypes}
+              data={deviceTypes.map((type) => ({ ...type, name: t(`hrmDevices.type_${type.id}`) }))}
               onChange={handleChange}
               className="font-medium"
             />
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmDevices.branch')}</label>
               <BranchDropdown
                 name="branch_id"
-                branchDdl={[{ id: '', name: 'Select Branch' }, ...branches]}
+                branchDdl={[{ id: '', name: t('hrmDevices.selectBranch') }, ...branches]}
                 value={form.branch_id}
                 onChange={handleChange}
                 className="w-full p-2 text-sm font-medium"
@@ -1222,7 +1221,7 @@ const AttendanceDevices = ({ user }: any) => {
             <InputElement
               id="ip_address"
               name="ip_address"
-              label="Local IP (optional)"
+              label={t('hrmDevices.localIp')}
               value={form.ip_address}
               onChange={handleChange}
               placeholder="192.168.1.201"
@@ -1231,20 +1230,20 @@ const AttendanceDevices = ({ user }: any) => {
             <InputElement
               id="comm_key"
               name="comm_key"
-              label="Comm Key (optional)"
+              label={t('hrmDevices.commKey')}
               value={form.comm_key}
               onChange={handleChange}
-              placeholder="Only if the device has one"
+              placeholder={t('hrmDevices.commKeyPh')}
               className="w-full"
             />
             <DropdownCommon
               id="status"
               name="status"
-              label="Status"
+              label={t('hrmDevices.status')}
               value={String(form.status)}
               data={[
-                { id: '1', name: 'On' },
-                { id: '0', name: 'Off' },
+                { id: '1', name: t('hrmDevices.on') },
+                { id: '0', name: t('hrmDevices.off') },
               ]}
               onChange={handleChange}
               className="font-medium"
@@ -1256,22 +1255,21 @@ const AttendanceDevices = ({ user }: any) => {
               onClick={saveDevice}
               buttonLoading={saving}
               disabled={saving}
-              label="Save Device"
+              label={t('hrmDevices.saveDevice')}
               icon={<FiSave />}
               className="px-5"
             />
             <Button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="inline-flex items-center justify-center bg-slate-500 px-5 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('outline', 'px-5 text-sm')}
             >
-              Cancel
+              {t('hrmDevices.cancel')}
             </Button>
           </div>
 
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            On the terminal: Menu → Comm → Cloud Server / ADMS. Server address is this office's own API
-            host, and the serial number above must match the one under Menu → About.
+            {t('hrmDevices.terminalHint')}
           </p>
         </div>
       )}
@@ -1279,16 +1277,16 @@ const AttendanceDevices = ({ user }: any) => {
       {/* The device list first: it is short, and it is where a device is chosen. */}
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">Attendance Devices</h3>
+          <h3 className="text-base font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{t('hrmDevices.title')}</h3>
           <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-            {rows.length} devices
+            {t('hrmDevices.deviceCount', { count: rows.length })}
           </span>
         </div>
         <Table
           columns={columns}
           data={rows}
           perPage={20}
-          noDataMessage="No attendance device is registered yet"
+          noDataMessage={t('hrmDevices.noDevices')}
           rowClassName={(row: any) =>
             Number(row.id) === Number((mappingDevice ?? punchDevice)?.id) ? 'bg-blue-50 dark:bg-slate-700/60' : ''
           }
@@ -1316,7 +1314,7 @@ const AttendanceDevices = ({ user }: any) => {
               </div>
             </div>
           </div>
-          <div className="flex gap-1 px-3">
+          <div className="flex flex-wrap gap-2 px-3 pb-2 pt-1">
             {(['employees', 'punches'] as const).map((key) => {
               const active = key === 'employees' ? !!mappingDevice : !!punchDevice;
               return (
@@ -1324,13 +1322,12 @@ const AttendanceDevices = ({ user }: any) => {
                   key={key}
                   type="button"
                   onClick={() => switchDeviceTab(key)}
-                  className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold ${
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-                  }`}
+                  className={tabPill(active)}
                 >
-                  {t(`attendanceDevice.tab_${key}`)}
+                  <span className="grid">
+                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t(`attendanceDevice.tab_${key}`)}</span>
+                    <span className="col-start-1 row-start-1 text-center">{t(`attendanceDevice.tab_${key}`)}</span>
+                  </span>
                 </button>
               );
             })}
@@ -1353,7 +1350,8 @@ const AttendanceDevices = ({ user }: any) => {
                 disabled={commandSaving === 'delete_left'}
                 label={`${t('attendanceDevice.removeLeft')} (${memberCounts.left})`}
                 icon={<FiX />}
-                className="bg-red-700 px-4 text-white hover:opacity-90"
+                variant="danger"
+                className="px-4"
               />
             </div>
           )}
@@ -1382,7 +1380,7 @@ const AttendanceDevices = ({ user }: any) => {
                       type="button"
                       onClick={() => loadDeviceUsers(mappingDevice.id)}
                       title={t('attendanceDevice.refresh')}
-                      className="inline-flex items-center justify-center bg-slate-700 px-3 text-white hover:bg-slate-600"
+                      className={buttonClass('default', 'px-3')}
                     >
                       <FiRefreshCcw />
                     </Button>
@@ -1470,18 +1468,18 @@ const AttendanceDevices = ({ user }: any) => {
               <InputElement
                 id="device_employee_code"
                 name="device_employee_code"
-                label="Device Code"
+                label={t('hrmDevices.deviceCode')}
                 value={mappingCode}
                 onChange={(event: any) => setMappingCode(event.target.value)}
-                placeholder="The id typed on the terminal"
+                placeholder={t('hrmDevices.codePh')}
                 className="w-full md:w-52"
               />
               <div className="w-full md:w-72">
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Employee</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmDevices.employee')}</label>
                 <EmployeeDropdownSearch
                   name="employee_id"
                   value={mappingEmployee}
-                  placeholder="Search employee"
+                  placeholder={t('hrmDevices.searchEmployee')}
                   onSelect={(option: any) => setMappingEmployee(option)}
                   className=""
                 />
@@ -1490,7 +1488,7 @@ const AttendanceDevices = ({ user }: any) => {
                 onClick={addMapping}
                 buttonLoading={mappingSaving}
                 disabled={mappingSaving}
-                label={editingMapping ? 'Update' : 'Map'}
+                label={editingMapping ? t('hrmDevices.update') : t('attendanceDevice.useCode')}
                 icon={editingMapping ? <FiSave /> : <FiUserPlus />}
                 className="px-4"
               />
@@ -1500,17 +1498,16 @@ const AttendanceDevices = ({ user }: any) => {
                   cancelEditMapping();
                   setShowManual(false);
                 }}
-                className="inline-flex items-center justify-center bg-slate-500 px-4 text-sm font-medium text-white hover:bg-slate-600"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
-                Cancel
+                {t('hrmDevices.cancel')}
               </Button>
             </div>
           )}
 
           {editingMapping && (
             <p className="mb-2 text-xs font-medium text-warning">
-              Editing code <span className="font-mono">{editingMapping.device_employee_code}</span> — the punches it
-              already sent will move to the employee chosen above, and their days will be rebuilt.
+              {t('hrmDevices.editingCode', { code: editingMapping.device_employee_code })}
             </p>
           )}
 
@@ -1579,7 +1576,7 @@ const AttendanceDevices = ({ user }: any) => {
                     <input
                       value={rowCodes[r.pending.employee_id] ?? r.code}
                       onChange={(e) => setRowCodes((prev) => ({ ...prev, [r.pending.employee_id]: e.target.value }))}
-                      className="w-24 border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm"
+                      className={fieldClass('sm', `w-24 ${FIELD_TRANSPARENT}`)}
                       title={t('attendanceDevice.suggestedCodeTitle')}
                     />
                   ) : (
@@ -1636,7 +1633,7 @@ const AttendanceDevices = ({ user }: any) => {
               },
               {
                 key: 'actions',
-                header: 'Action',
+                header: t('hrmDevices.action'),
                 headerClass: 'text-center',
                 cellClass: 'text-center',
                 render: (r: any) => {
@@ -1644,8 +1641,6 @@ const AttendanceDevices = ({ user }: any) => {
                   // inline in the cell (a floating menu would be clipped by the table's scroll box).
                   const key = r.mapping ? `m${r.code}` : r.pending ? `e${r.pending.employee_id}` : `d${r.code}`;
                   const open = openRowMenu === key;
-                  const small =
-                    'inline-flex items-center rounded px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50';
                   const primary =
                     r.status === 'removing' ? (
                       <span className="text-xs italic text-slate-500 dark:text-slate-400" title={t('attendanceDevice.removingTitle')}>
@@ -1656,7 +1651,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => queueCommand('delete_user', r.code)}
                         disabled={commandSaving === 'delete_user'}
-                        className={`${small} bg-red-700 hover:opacity-90`}
+                        className={rowActionClass('danger', 'rounded')}
                         title={t('attendanceDevice.removeLeftTitle')}
                       >
                         {t('attendanceDevice.remove')}
@@ -1666,7 +1661,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => mapRow(r.pending)}
                         disabled={commandSaving === `map_${r.pending.employee_id}`}
-                        className={`${small} bg-primary hover:opacity-90`}
+                        className={rowActionClass('primary', 'rounded')}
                         title={t('attendanceDevice.mapRowTitle')}
                       >
                         {t('attendanceDevice.useCode')}
@@ -1676,7 +1671,7 @@ const AttendanceDevices = ({ user }: any) => {
                         type="button"
                         onClick={() => queueCommand('send_user', r.code)}
                         disabled={commandSaving === 'send_user'}
-                        className={`${small} bg-success hover:opacity-90`}
+                        className={rowActionClass('success', 'rounded')}
                         title={t('attendanceDevice.sendTitle')}
                       >
                         {t('attendanceDevice.send')}
@@ -1688,7 +1683,7 @@ const AttendanceDevices = ({ user }: any) => {
                           setMappingCode(r.code);
                           setShowManual(true);
                         }}
-                        className={`${small} bg-primary hover:opacity-90`}
+                        className={rowActionClass('primary', 'rounded')}
                         title={t('attendanceDevice.useCodeTitle')}
                       >
                         {t('attendanceDevice.useCode')}
@@ -1703,25 +1698,25 @@ const AttendanceDevices = ({ user }: any) => {
                   if (r.mapping) {
                     more.push(
                       <button key="edit" type="button" onClick={() => { startEditMapping(r.mapping); setShowManual(true); }}
-                        className={`${small} bg-slate-700 hover:bg-slate-600`} title="Correct this mapping — code or employee">Edit</button>,
+                        className={rowActionClass('default', 'rounded')} title={t('hrmDevices.editMappingTitle')}>{t('hrmDevices.edit')}</button>,
                       <button key="copy" type="button" onClick={() => copyMapping(r.mapping)}
-                        className={`${small} bg-primary hover:opacity-90`} title="Copy this code and employee to the branch's other devices — each still enrols the face itself">Copy</button>,
+                        className={rowActionClass('primary', 'rounded')} title={t('hrmDevices.copyTitle')}>{t('hrmDevices.copy')}</button>,
                     );
                     if (r.status === 'both') {
                       more.push(
                         <button key="resend" type="button" onClick={() => queueCommand('send_user', r.code)} disabled={commandSaving === 'send_user'}
-                          className={`${small} bg-success hover:opacity-90`} title={t('attendanceDevice.sendTitle')}>{t('attendanceDevice.sendAgain')}</button>,
+                          className={rowActionClass('success', 'rounded')} title={t('attendanceDevice.sendTitle')}>{t('attendanceDevice.sendAgain')}</button>,
                       );
                     }
                     more.push(
                       <button key="unmap" type="button" onClick={() => removeMapping(r.mapping)}
-                        className={`${small} bg-danger hover:opacity-90`} title="Remove the mapping in the software; the device keeps the face">Unmap</button>,
+                        className={rowActionClass('danger', 'rounded')} title={t('hrmDevices.unmapTitle')}>{t('hrmDevices.unmap')}</button>,
                     );
                   }
                   if (r.status === 'both' || r.status === 'device') {
                     more.push(
                       <button key="del" type="button" onClick={() => queueCommand('delete_user', r.code)} disabled={commandSaving === 'delete_user'}
-                        className={`${small} bg-slate-700 hover:bg-slate-600`} title="Delete the face from the terminal itself — attendance already recorded stays">Delete on Device</button>,
+                        className={rowActionClass('default', 'rounded')} title={t('hrmDevices.deleteOnDeviceTitle')}>{t('hrmDevices.deleteOnDevice')}</button>,
                     );
                   }
 
@@ -1732,7 +1727,7 @@ const AttendanceDevices = ({ user }: any) => {
                         <button
                           type="button"
                           onClick={() => setOpenRowMenu(open ? '' : key)}
-                          className="inline-flex h-6 w-7 items-center justify-center rounded border border-[rgb(var(--c-border))] text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/40"
+                          className={`${ICON_BUTTON_QUIET} h-7 w-7 rounded border border-[rgb(var(--c-border))]`}
                           title={t('attendanceDevice.more')}
                         >
                           <FiMoreHorizontal />
@@ -1758,7 +1753,7 @@ const AttendanceDevices = ({ user }: any) => {
             <InputElement
               id="punch_from"
               name="punch_from"
-              label="From"
+              label={t('uiLabel.From')}
               type="date"
               value={punchFrom}
               onChange={(event: any) => setPunchFrom(event.target.value)}
@@ -1767,7 +1762,7 @@ const AttendanceDevices = ({ user }: any) => {
             <InputElement
               id="punch_to"
               name="punch_to"
-              label="To"
+              label={t('uiLabel.To')}
               type="date"
               value={punchTo}
               onChange={(event: any) => setPunchTo(event.target.value)}
@@ -1776,15 +1771,15 @@ const AttendanceDevices = ({ user }: any) => {
             <Button
               type="button"
               onClick={() => loadPunches(punchDevice.id)}
-              className="inline-flex items-center justify-center bg-slate-700 px-4 text-sm font-medium text-white hover:bg-slate-600"
+              className={buttonClass('default', 'px-4 text-sm')}
             >
-              <FiRefreshCcw className="mr-2" /> Load
+              <FiRefreshCcw className="mr-2" /> {t('uiLabel.Load')}
             </Button>
             <ButtonLoading
               onClick={() => queueCommand('sync_clock')}
               buttonLoading={commandSaving === 'sync_clock'}
               disabled={commandSaving === 'sync_clock'}
-              label="Sync Clock"
+              label={t('hrmDevices.syncClock')}
               icon={<FiClock />}
               className="px-4"
             />
@@ -1792,7 +1787,7 @@ const AttendanceDevices = ({ user }: any) => {
               onClick={() => queueCommand('pull')}
               buttonLoading={commandSaving === 'pull'}
               disabled={commandSaving === 'pull'}
-              label="Pull Punches"
+              label={t('hrmDevices.pullPunches')}
               icon={<FiDownload />}
               className="px-4"
             />
@@ -1800,15 +1795,14 @@ const AttendanceDevices = ({ user }: any) => {
               onClick={rebuildDays}
               buttonLoading={commandSaving === 'rebuild'}
               disabled={commandSaving === 'rebuild'}
-              label="Rebuild Days"
+              label={t('hrmDevices.rebuildDays')}
               icon={<FiRefreshCcw />}
               className="px-4"
             />
           </div>
 
           <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
-            The terminal cannot be reached directly — a command waits here until it next calls in, then takes effect.
-            Pull Punches asks it to re-send the records it is holding for the dates above.
+            {t('hrmDevices.commandHint')}
           </p>
 
           {punchLoading && <Loader />}
@@ -1817,33 +1811,33 @@ const AttendanceDevices = ({ user }: any) => {
             columns={[
               {
                 key: 'serial_no',
-                header: 'Sl. No.',
+                header: t('hrmDevices.slNo'),
                 headerClass: 'text-center',
                 cellClass: 'text-center',
                 render: (_row: any, index: number) => index + 1,
               },
-              { key: 'device_employee_code', header: 'Device Code' },
+              { key: 'device_employee_code', header: t('hrmDevices.deviceCode') },
               {
                 key: 'employee_name',
-                header: 'Employee',
-                render: (row: any) => row.employee_name || <span className="text-danger">Unmatched</span>,
+                header: t('hrmDevices.employee'),
+                render: (row: any) => row.employee_name || <span className="text-danger">{t('hrmDevices.unmatched')}</span>,
               },
-              { key: 'punch_at', header: 'Device Time', render: (row: any) => formatDateTime(row.punch_at) },
-              { key: 'received_at', header: 'Received', render: (row: any) => formatDateTime(row.received_at) },
-              { key: 'verify_mode', header: 'Verify', headerClass: 'text-center', cellClass: 'text-center' },
+              { key: 'punch_at', header: t('hrmDevices.deviceTime'), render: (row: any) => formatDateTime(row.punch_at) },
+              { key: 'received_at', header: t('hrmDevices.received'), render: (row: any) => formatDateTime(row.received_at) },
+              { key: 'verify_mode', header: t('hrmDevices.verify'), headerClass: 'text-center', cellClass: 'text-center' },
             ]}
             data={punches}
             perPage={20}
-            noDataMessage="No punches from this device in that range"
+            noDataMessage={t('hrmDevices.noPunches')}
           />
 
           <div className="mt-3">
-            <div className="mb-1 text-sm font-semibold text-slate-700 dark:text-slate-200">Command History</div>
+            <div className="mb-1 text-sm font-semibold text-slate-700 dark:text-slate-200">{t('hrmDevices.commandHistory')}</div>
             <Table
               columns={[
                 {
                   key: 'action',
-                  header: 'Command',
+                  header: t('hrmDevices.command'),
                   render: (row: any) => (
                     <div>
                       <div className="font-semibold">{row.action}</div>
@@ -1853,7 +1847,7 @@ const AttendanceDevices = ({ user }: any) => {
                 },
                 {
                   key: 'status',
-                  header: 'Status',
+                  header: t('hrmDevices.status'),
                   render: (row: any) => (
                     <span
                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -1866,16 +1860,16 @@ const AttendanceDevices = ({ user }: any) => {
                               : 'bg-slate-500/10 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {row.status}
+                      {t(`hrmDevices.cmd_${row.status}`, { defaultValue: row.status })}
                     </span>
                   ),
                 },
-                { key: 'sent_at', header: 'Sent', render: (row: any) => formatDateTime(row.sent_at) },
-                { key: 'acked_at', header: 'Answered', render: (row: any) => formatDateTime(row.acked_at) },
+                { key: 'sent_at', header: t('hrmDevices.sent'), render: (row: any) => formatDateTime(row.sent_at) },
+                { key: 'acked_at', header: t('hrmDevices.answered'), render: (row: any) => formatDateTime(row.acked_at) },
               ]}
               data={commands}
               perPage={5}
-              noDataMessage="Nothing has been asked of this device yet"
+              noDataMessage={t('hrmDevices.noCommands')}
             />
           </div>
         </div>

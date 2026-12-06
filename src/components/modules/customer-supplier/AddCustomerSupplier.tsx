@@ -1,3 +1,6 @@
+import { SURFACE } from '../../../theme/surfaceStyles';
+import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -1040,23 +1043,22 @@ const AddCustomerSupplier = () => {
           {(guarantorEnabled || nomineeEnabled) && (
             <div className="mt-4">
               {showDetailsTabs ? (
-                <div className="flex flex-wrap gap-1 border-b border-[rgb(var(--c-border))]">
+                <div className={TAB_BAR.replace('mb-3 ', '')}>
                   {[
                     { key: 'guarantor' as const, label: 'Guarantor Details', count: formik.values.guarantors.length },
                     { key: 'nominee' as const, label: 'Nominee Details', count: formik.values.nominees.length },
                   ].map((tab) => (
-                    <Button
+                    <button
                       key={tab.key}
                       type="button"
                       onClick={() => setDetailsTab(tab.key)}
-                      className={`-mb-px rounded-t border-b-2 px-4 py-2 text-sm transition ${activeDetailsTab === tab.key
-                        ? 'border-blue-600 bg-blue-50 font-semibold text-blue-700 dark:border-blue-500 dark:bg-blue-500/15 dark:text-[rgb(var(--c-text))]'
-                        : 'border-transparent font-medium text-gray-500 hover:border-gray-300 hover:text-blue-500 dark:text-gray-400'
-                        }`}
+                      className={tabPill(activeDetailsTab === tab.key)}
                     >
-                      {tab.label}
-                      {tab.count > 0 ? ` (${tab.count})` : ''}
-                    </Button>
+                      <span className="grid">
+                        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                        <span className="col-start-1 row-start-1 text-center">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
+                      </span>
+                    </button>
                   ))}
                 </div>
               ) : (
@@ -1065,7 +1067,7 @@ const AddCustomerSupplier = () => {
                 </h3>
               )}
 
-              <div className={showDetailsTabs ? 'border border-t-0 border-gray-200 p-3 dark:border-gray-700' : ''}>
+              <div className={showDetailsTabs ? 'border border-t-0 border-[rgb(var(--c-border))] p-3' : ''}>
                 {activeDetailsTab === 'guarantor' && guarantorEnabled && (
                   <FieldArray name="guarantors">
                     {({ push, remove }) => (
@@ -1315,7 +1317,7 @@ const AddCustomerSupplier = () => {
 
       {duplicateWarning ? (
         <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-          <div className="w-full max-w-lg rounded-sm bg-white shadow-xl dark:bg-gray-800">
+          <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
             <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
               <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
                 Mobile Number Already Exists
@@ -1354,7 +1356,7 @@ const AddCustomerSupplier = () => {
               <Button
                 type="button"
                 onClick={handleDuplicateCancel}
-                className="rounded-sm border border-[rgb(var(--c-border))] px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                className={buttonClass('outline', 'px-4 text-sm')}
               >
                 Cancel
               </Button>

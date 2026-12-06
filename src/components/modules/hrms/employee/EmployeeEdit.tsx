@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { FiSave, FiList } from 'react-icons/fi';
+import { FiArrowRight, FiSave, FiList } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import InputElement from '../../../utils/fields/InputElement';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
@@ -24,18 +24,19 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import StepRail from '../../../utils/others/StepRail';
 import { rl } from '../../../../i18n/reportLabel';
+import EmployeePhotoField, { bloodGroupOptions, uploadEmployeePhoto } from './EmployeePhotoField';
 
-const EMPLOYEE_STEPS = ['Personal Information', 'Employment & Attendance', 'Salary & Payroll'];
+const EMPLOYEE_STEPS = ['hrmEmployeeForm.stepPersonal', 'hrmEmployeeForm.stepEmployment', 'hrmEmployeeForm.stepSalary'];
 
 const employmentTypes = [
-  { id: 'monthly', name: 'Monthly Employee' },
-  { id: 'daily', name: 'Daily Labour' },
-  { id: 'shifting', name: 'Shift Based Employee' },
+  { id: 'monthly', name: 'hrmEmployeeForm.typeMonthly' },
+  { id: 'daily', name: 'hrmEmployeeForm.typeDaily' },
+  { id: 'shifting', name: 'hrmEmployeeForm.typeShifting' },
 ];
 
 const yesNo = [
-  { id: 1, name: 'Yes' },
-  { id: 0, name: 'No' },
+  { id: 1, name: 'hrmEmployeeForm.yes' },
+  { id: 0, name: 'hrmEmployeeForm.no' },
 ];
 
 // The API returns dates in DB datetime form ('YYYY-MM-DD HH:mm:ss'), but the
@@ -62,6 +63,7 @@ class EmployeeFormModel {
       permanent_address: '',
       nid: '',
       card_no: '',
+      blood_group: '',
       department_id: '',
       grade_id: '',
       mobile: '',
@@ -113,10 +115,14 @@ const EmployeeEdit = ({ user }: any) => {
   const [isSelected, setIsSelected] = useState<number | string>('');
   const [saveLoading, setSaveLoading] = useState(false);
   const [step, setStep] = useState(0);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<any>(EmployeeFormModel.create());
   const { localCode, localName } = useLanguage();
   const { t } = useTranslation('common');
+  const steps = EMPLOYEE_STEPS.map((s) => t(s));
+  const tr = (list: any[]) => list.map((o) => ({ ...o, name: t(o.name) }));
   const shifts = Array.isArray(attendance?.shifts) ? attendance.shifts : [];
   const policies = Array.isArray(attendance?.policies) ? attendance.policies : [];
 
@@ -156,6 +162,7 @@ const EmployeeEdit = ({ user }: any) => {
       permanent_address: emp.permanent_address,
       nid: emp.nid,
       card_no: emp.card_no ?? '',
+      blood_group: emp.blood_group ?? '',
       department_id: emp.department_id ?? '',
       grade_id: emp.grade_id ?? '',
       mobile: emp.mobile,
@@ -184,6 +191,8 @@ const EmployeeEdit = ({ user }: any) => {
       device_employee_code: emp.device_employee_code || '',
     });
 
+    setPhotoPath(emp.photo_path ?? null);
+    setPhotoFile(null);
     setBranchId(emp.project_id);
     setIsSelected(emp.project_id);
 
@@ -224,20 +233,22 @@ const EmployeeEdit = ({ user }: any) => {
   };
 
   /* ================= UPDATE ================= */
-  const handleUpdate = async (e) => {
-    e.preventDefault();
+  // Every step saves the whole form (owner, 4 Dec 2026): Update & Next on the
+  // first two, Update on the last, which goes back to the list.
+  const handleUpdate = async (goNext: boolean) => {
+    if (saveLoading) return;
     setSaveLoading(true);
 
     // "Enable Bangla" on: what English must have, Bangla must have too.
     if (localCode && !String(formData.name_local || '').trim()) {
       setSaveLoading(false);
       setStep(0);
-      return toast.error(t('data.localRequired', { field: 'Name', language: localName }));
+      return toast.error(t('data.localRequired', { field: t('hrmEmployeeForm.name'), language: localName }));
     }
     if (localCode && !String(formData.father_name_local || '').trim()) {
       setSaveLoading(false);
       setStep(0);
-      return toast.error(t('data.localRequired', { field: "Father's Name", language: localName }));
+      return toast.error(t('data.localRequired', { field: t('hrmEmployeeForm.fatherName'), language: localName }));
     }
 
     // Without a local language the Bangla copies are not sent, so an untouched
@@ -259,14 +270,23 @@ const EmployeeEdit = ({ user }: any) => {
       const response = await dispatch(updateEmployee({ id: Number(id), data: payload })).unwrap();
 
       if (response?.success === true) {
-        toast.success('Employee updated successfully');
-        setTimeout(() => navigate('/hrms/employees'), 300);
+        if (photoFile) {
+          try {
+            setPhotoPath(await uploadEmployeePhoto(Number(id), photoFile));
+            setPhotoFile(null);
+          } catch {
+            toast.error(t('employeePhoto.uploadFailed'));
+          }
+        }
+        toast.success(t('hrmEmployeeForm.updated'));
+        if (goNext) setStep((current) => current + 1);
+        else setTimeout(() => navigate('/hrms/employees'), 300);
       } else {
-        toast.info('something went wrong');
+        toast.info(t('hrmEmployeeForm.wentWrong'));
       }
 
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update employee');
+      toast.error(err?.message || t('hrmEmployeeForm.updateFailed'));
     } finally {
       setSaveLoading(false);
     }
@@ -277,20 +297,20 @@ const EmployeeEdit = ({ user }: any) => {
   /* ================= JSX (UNCHANGED UI) ================= */
   return (
     <>
-      <HelmetTitle title="Employee Edit" />
+      <HelmetTitle title={t('hrmEmployeeForm.editTitle')} />
       {employeeState.loading && (
         <Loader />
       )}
       <div className="p-4">
         {/* Steps across the top. */}
         <div className="grid grid-cols-1 gap-4">
-        <StepRail steps={EMPLOYEE_STEPS} current={step} onSelect={setStep} horizontal />
+        <StepRail steps={steps} current={step} onSelect={setStep} horizontal />
         <div className="min-w-0">
-        <StepCard title={EMPLOYEE_STEPS[step]}>
+        <StepCard title={steps[step]}>
           <div className={stepClass(0, step)}>
             <BilingualInput
-              placeholder='Enter employee name'
-              label="Name"
+              placeholder={t('hrmEmployeeForm.namePh')}
+              label={t('hrmEmployeeForm.name')}
               name="name"
               value={formData.name}
               onChange={handleChange}
@@ -299,8 +319,8 @@ const EmployeeEdit = ({ user }: any) => {
               onLocalChange={(value) => setFormData((prev: any) => ({ ...prev, name_local: value }))}
             />
             <BilingualInput
-              placeholder="Enter father's name"
-              label="Father's Name"
+              placeholder={t('hrmEmployeeForm.fatherNamePh')}
+              label={t('hrmEmployeeForm.fatherName')}
               name="father_name"
               value={formData.father_name}
               onChange={handleChange}
@@ -310,50 +330,70 @@ const EmployeeEdit = ({ user }: any) => {
             />
             <InputElement
               id="nid"
-              placeholder='Enter NID'
-              label="National ID"
+              placeholder={t('hrmEmployeeForm.nidPh')}
+              label={t('hrmEmployeeForm.nid')}
               name="nid"
               value={formData.nid}
               onChange={handleChange}
             />
             <InputElement
               id="card_no"
-              placeholder="Enter card no"
+              placeholder={t('hrmEmployeeForm.cardNoPh')}
               label={rl('Card No')}
               name="card_no"
               value={formData.card_no || ''}
               onChange={handleChange}
             />
+            <DropdownCommon
+              id="blood_group"
+              name="blood_group"
+              label={t('employeePhoto.bloodGroup')}
+              onChange={handleOnSelectChange}
+              className="bg-transparent"
+              value={formData.blood_group || ''}
+              data={bloodGroupOptions(t('employeePhoto.selectBloodGroup'))}
+            />
+            <EmployeePhotoField photoPath={photoPath} file={photoFile} onChange={setPhotoFile} />
             <div>
-              <label className={FIELD_LABEL}>Date of Birth</label>
+              <label className={FIELD_LABEL}>{t('hrmEmployeeForm.dob')}</label>
               <InputDatePicker
-                placeholder="Date of Birth"
+                placeholder={t('hrmEmployeeForm.dob')}
                 setCurrentDate={handleEndDate}
                 className="font-medium text-sm w-full "
                 selectedDate={endDate}
                 setSelectedDate={setEndDate}
               />
             </div>
+            <div>
+              <label className={FIELD_LABEL}>{t('hrmEmployeeForm.joiningDate')}</label>
+              <InputDatePicker
+                placeholder={t('hrmEmployeeForm.joiningDate')}
+                setCurrentDate={handleStartDate}
+                className="font-medium text-sm w-full "
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+              />
+            </div>
             <DropdownCommon
               id="sex"
               name="sex"
-              label="Select Sex"
+              label={t('hrmEmployeeForm.selectSex')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.sex?.toString() ?? ''}
               data={sex}
             />
             <InputElement
-              placeholder='Enter mobile number'
+              placeholder={t('hrmEmployeeForm.mobilePh')}
               id="mobile"
-              label="Mobile Number"
+              label={t('hrmEmployeeForm.mobile')}
               name="mobile"
               value={formData.mobile}
               onChange={handleChange}
             />
             <BilingualInput
-              placeholder='Enter present address'
-              label="Present Address"
+              placeholder={t('hrmEmployeeForm.presentAddressPh')}
+              label={t('hrmEmployeeForm.presentAddress')}
               name="present_address"
               value={formData.present_address}
               onChange={handleChange}
@@ -362,8 +402,8 @@ const EmployeeEdit = ({ user }: any) => {
               onLocalChange={(value) => setFormData((prev: any) => ({ ...prev, present_address_local: value }))}
             />
             <BilingualInput
-              placeholder='Enter permanent address'
-              label="Permanent Address"
+              placeholder={t('hrmEmployeeForm.permanentAddressPh')}
+              label={t('hrmEmployeeForm.permanentAddress')}
               name="permanent_address"
               value={formData.permanent_address}
               onChange={handleChange}
@@ -372,8 +412,8 @@ const EmployeeEdit = ({ user }: any) => {
               onLocalChange={(value) => setFormData((prev: any) => ({ ...prev, permanent_address_local: value }))}
             />
             <BilingualInput
-              placeholder='Enter Qualification'
-              label="Qualification"
+              placeholder={t('hrmEmployeeForm.qualificationPh')}
+              label={t('hrmEmployeeForm.qualification')}
               name="qualification"
               value={formData.qualification}
               onChange={handleChange}
@@ -383,20 +423,10 @@ const EmployeeEdit = ({ user }: any) => {
             />
           </div>
           <div className={stepClass(1, step)}>
-            <div>
-              <label className={FIELD_LABEL}>Joining Date</label>
-              <InputDatePicker
-                placeholder="Joining Date"
-                setCurrentDate={handleStartDate}
-                className="font-medium text-sm w-full "
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
             <DropdownCommon
               id="designation"
               name="designation"
-              label="Select Designation"
+              label={t('hrmEmployeeForm.selectDesignation')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.designation?.toString() ?? ''}
@@ -435,7 +465,7 @@ const EmployeeEdit = ({ user }: any) => {
               ]}
             />
             <div>
-              <label className={FIELD_LABEL}>Select Branch</label>
+              <label className={FIELD_LABEL}>{t('hrmEmployeeForm.selectBranch')}</label>
               <div className="w-full">
                 {branchDdlData.isLoading === true ? <Loader /> : null}
                 <BranchDropdown
@@ -451,7 +481,7 @@ const EmployeeEdit = ({ user }: any) => {
             <DropdownCommon
               id="status"
               name="status"
-              label="Status"
+              label={t('hrmEmployeeForm.status')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.status?.toString() ?? ''}
@@ -460,51 +490,51 @@ const EmployeeEdit = ({ user }: any) => {
             <DropdownCommon
               id="employment_type"
               name="employment_type"
-              label="Attendance Type"
+              label={t('hrmEmployeeForm.attendanceType')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.employment_type}
-              data={employmentTypes}
+              data={tr(employmentTypes)}
             />
             <DropdownCommon
               id="attendance_policy_id"
               name="attendance_policy_id"
-              label="Attendance Policy"
+              label={t('hrmEmployeeForm.attendancePolicy')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.attendance_policy_id?.toString() ?? ''}
-              data={[{ id: '', name: 'Select Policy' }, ...policies]}
+              data={[{ id: '', name: t('hrmEmployeeForm.selectPolicy') }, ...policies]}
             />
             <DropdownCommon
               id="default_shift_id"
               name="default_shift_id"
-              label="Default Shift"
+              label={t('hrmEmployeeForm.defaultShift')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.default_shift_id?.toString() ?? ''}
-              data={[{ id: '', name: 'Select Shift' }, ...shifts]}
+              data={[{ id: '', name: t('hrmEmployeeForm.selectShift') }, ...shifts]}
             />
             <DropdownCommon
               id="manual_attendance"
               name="manual_attendance"
-              label="Show in Attendance Register"
+              label={t('hrmEmployeeForm.showInRegister')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.manual_attendance?.toString() ?? '1'}
-              data={yesNo}
+              data={tr(yesNo)}
             />
             <DropdownCommon
               id="overtime_eligible"
               name="overtime_eligible"
-              label="Overtime Eligible"
+              label={t('hrmEmployeeForm.overtimeEligible')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.overtime_eligible?.toString() ?? '0'}
-              data={yesNo}
+              data={tr(yesNo)}
             />
             <InputElement
               id="standard_work_minutes"
-              label="Standard Work Minutes"
+              label={t('hrmEmployeeForm.standardMinutes')}
               name="standard_work_minutes"
               type="number"
               value={formData.standard_work_minutes}
@@ -512,58 +542,58 @@ const EmployeeEdit = ({ user }: any) => {
             />
             <InputElement
               id="device_employee_code"
-              label="Device Code (face terminal)"
+              label={t('hrmEmployeeForm.deviceCode')}
               name="device_employee_code"
               value={formData.device_employee_code}
               onChange={handleChange}
-              placeholder="The id enrolled on the terminal"
+              placeholder={t('hrmEmployeeForm.deviceCodePh')}
             />
           </div>
           <div className={stepClass(2, step)}>
             <DropdownCommon
               id="salary_payable"
               name="salary_payable"
-              label="Is Payable?"
+              label={t('hrmEmployeeForm.isPayable')}
               onChange={handleOnSelectChange}
               className="bg-transparent"
               value={formData.salary_payable?.toString() ?? ''}
               data={isPayable}
             />
             <InputElement
-              placeholder='Enter basic salary'
+              placeholder={t('hrmEmployeeForm.basicSalaryPh')}
               id="basic_salary"
-              label="Basic Salary"
+              label={t('hrmEmployeeForm.basicSalary')}
               name="basic_salary"
               value={formData.basic_salary}
               onChange={handleChange}
             />
             <InputElement
-              placeholder='Enter house rent'
+              placeholder={t('hrmEmployeeForm.houseRentPh')}
               id="house_rent"
-              label="House Rent"
+              label={t('hrmEmployeeForm.houseRent')}
               name="house_rent"
               value={formData.house_rent}
               onChange={handleChange}
             />
             <InputElement
-              placeholder='Enter medical allowance'
+              placeholder={t('hrmEmployeeForm.medicalPh')}
               id="medical"
-              label="Medical Allowance"
+              label={t('hrmEmployeeForm.medical')}
               name="medical"
               value={formData.medical}
               onChange={handleChange}
             />
             <InputElement
-              placeholder='Enter others allowance'
+              placeholder={t('hrmEmployeeForm.othersAllowancePh')}
               id="others_allowance"
-              label="Others Allowance"
+              label={t('hrmEmployeeForm.othersAllowance')}
               name="others_allowance"
               value={formData.others_allowance}
               onChange={handleChange}
             />
             <InputElement
               id="daily_wage"
-              label="Daily Wage"
+              label={t('hrmEmployeeForm.dailyWage')}
               name="daily_wage"
               type="number"
               value={formData.daily_wage}
@@ -571,31 +601,31 @@ const EmployeeEdit = ({ user }: any) => {
             />
             <InputElement
               id="ot_rate"
-              label="OT Rate"
+              label={t('hrmEmployeeForm.otRate')}
               name="ot_rate"
               type="number"
               value={formData.ot_rate}
               onChange={handleChange}
             />
             <InputElement
-              placeholder='Enter loan deduction'
+              placeholder={t('hrmEmployeeForm.loanDeductionPh')}
               id="loan_deduction"
-              label="Loan Deduction"
+              label={t('hrmEmployeeForm.loanDeduction')}
               name="loan_deduction"
               value={formData.loan_deduction}
               onChange={handleChange}
             />
             <InputElement
-              placeholder='Enter others deduction'
+              placeholder={t('hrmEmployeeForm.othersDeductionPh')}
               id="others_deduction"
-              label="Others Deduction"
+              label={t('hrmEmployeeForm.othersDeduction')}
               name="others_deduction"
               value={formData.others_deduction}
               onChange={handleChange}
             />
             <InputElement
               id="employee_serial"
-              label="Salary Sheet Serial Number"
+              label={t('hrmEmployeeForm.serial')}
               name="employee_serial"
               value={formData.employee_serial}
               onChange={handleChange}
@@ -606,34 +636,41 @@ const EmployeeEdit = ({ user }: any) => {
                 operator can use either while the old engine is still live. */}
             <SalaryTab employeeId={id ? Number(id) : null} />
           </div>
-          {/* শুধু Save button → Update */}
-          {/* Update stays on every step: changing one field should not mean
-            clicking through the other two. The list link is "Employee List"
-            so it is not mistaken for the step Back. */}
           <StepFooter
-            steps={EMPLOYEE_STEPS}
+            steps={steps}
             current={step}
             onChange={setStep}
-            finish={null}
+            next={
+              <ButtonLoading
+                type="button"
+                variant="primary"
+                onClick={() => handleUpdate(true)}
+                buttonLoading={saveLoading}
+                disabled={saveLoading}
+                label={t('employeeSteps.updateNext')}
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiArrowRight className="text-lg mr-2" />}
+              />
+            }
+            finish={
+              <ButtonLoading
+                type="button"
+                onClick={() => handleUpdate(false)}
+                buttonLoading={saveLoading}
+                disabled={saveLoading}
+                label={t('hrmEmployeeForm.update')}
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiSave className="text-lg mr-2" />}
+              />
+            }
             extra={
-              <>
-                <ButtonLoading
-                  onClick={() => navigate('/hrms/employees')}
-                  buttonLoading={false}
-                  label="Employee List"
-                  className="whitespace-nowrap text-center mr-0"
-                  icon={<FiList className="text-lg mr-2" />}
-                />
-                <ButtonLoading
-                  type='button'
-                  onClick={handleUpdate}
-                  buttonLoading={saveLoading}
-                  disabled={saveLoading}
-                  label="Update"
-                  className="whitespace-nowrap text-center mr-0"
-                  icon={<FiSave className="text-lg mr-2" />}
-                />
-              </>
+              <ButtonLoading
+                onClick={() => navigate('/hrms/employees')}
+                buttonLoading={false}
+                label={t('hrmEmployeeForm.employeeList')}
+                className="whitespace-nowrap text-center mr-0"
+                icon={<FiList className="text-lg mr-2" />}
+              />
             }
           />
         </StepCard>

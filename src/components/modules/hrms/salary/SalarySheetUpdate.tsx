@@ -1,3 +1,4 @@
+import { CARD } from '../../../../theme/surfaceStyles';
 import { useEffect, useMemo, useState } from "react";
 import { FiArrowLeft, FiCheckSquare, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,6 +18,7 @@ import { salarySheetPrint, salarySheetRowDelete, salarySheetUpdate, salaryView }
 import httpService from "../../../services/httpService";
 import { API_ATTENDANCE_MONTHLY_SUMMARY_URL } from "../../../services/apiRoutes";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useTranslation } from 'react-i18next';
 
 type SalaryHistory = {
   id?: number | string;
@@ -246,6 +248,7 @@ const withSequence = (items: UpdateRow[]) =>
   });
 
 const SalarySheetUpdate = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -279,7 +282,7 @@ const SalarySheetUpdate = (user: any) => {
 
   useEffect(() => {
     if (!sourceRow) {
-      toast.info("No salary sheet selected");
+      toast.info(t('hrmSalaryForm.noSheetSelected'));
       navigate(routes.hrms_salary_sheet_list, {
         state: {
           yearId: returnYearId,
@@ -459,13 +462,13 @@ const SalarySheetUpdate = (user: any) => {
         name: `${employee.name}${employee.designation_name ? ` - ${employee.designation_name}` : ""}`,
       }));
 
-    return [{ id: "", name: "Select Employee" }, ...options];
-  }, [availableEmployees, existingEmployeeKeys]);
+    return [{ id: "", name: t('uiLabel.Select Employee') }, ...options];
+  }, [availableEmployees, existingEmployeeKeys, t]);
 
   const handleAddEmployee = () => {
     const employee = availableEmployees.find((item) => String(item.id) === String(selectedEmployeeId));
     if (!employee) {
-      toast.info("Please select employee");
+      toast.info(t('hrmSalaryForm.selectEmployee'));
       return;
     }
 
@@ -655,14 +658,14 @@ const SalarySheetUpdate = (user: any) => {
       };
 
       const response = await dispatch(salarySheetUpdate(payload)).unwrap();
-      toast.success(response?.message || "Salary sheet updated successfully");
+      toast.success(response?.message || t('hrmSalaryForm.sheetUpdated'));
       navigate(routes.hrms_salary_sheet_list, {
         state: {
           yearId: returnYearId,
         },
       });
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Salary update failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalaryForm.updateFailed'));
     } finally {
       setSaveLoading(false);
     }
@@ -675,7 +678,7 @@ const SalarySheetUpdate = (user: any) => {
     }
 
     if (Number(row.payment_amount || 0) > 0) {
-      toast.info("Paid salary row cannot be deleted");
+      toast.info(t('hrmSalaryForm.paidRowNoDelete'));
       return;
     }
 
@@ -696,7 +699,7 @@ const SalarySheetUpdate = (user: any) => {
         })
       ).unwrap();
 
-      toast.success(response?.message || "Salary row deleted successfully");
+      toast.success(response?.message || t('hrmSalaryForm.rowDeleted'));
 
       const nextRows = withSequence(rows.filter((item) => item.id !== selectedDeleteRow.id));
       setRows(nextRows);
@@ -711,7 +714,7 @@ const SalarySheetUpdate = (user: any) => {
         });
       }
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Salary row delete failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalaryForm.rowDeleteFailed'));
     } finally {
       setDeleteLoadingId(null);
     }
@@ -720,7 +723,7 @@ const SalarySheetUpdate = (user: any) => {
   const columns = [
     {
       key: "serial_no",
-      header: "Sl",
+      header: t('uiLabel.Sl'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
@@ -732,7 +735,7 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "employee",
-      header: "Employee",
+      header: t('uiLabel.Employee'),
       headerClass: "",
       render: (row: UpdateRow) => {
         const history = getHistory(row.history);
@@ -746,7 +749,7 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "month_days",
-      header: "Month Days",
+      header: t('reportLabel.Month Days'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -765,7 +768,7 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "working_days",
-      header: "Days",
+      header: t('uiLabel.Days'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -784,7 +787,7 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "monthly_basic_salary",
-      header: "Monthly Basic",
+      header: t('hrmSalaryForm.monthlyBasic'),
       headerClass: "text-right w-40",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -803,7 +806,7 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "basic_salary",
-      header: "Salary",
+      header: t('uiLabel.Salary'),
       headerClass: "text-right w-45",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -824,7 +827,7 @@ const SalarySheetUpdate = (user: any) => {
       ? [
         {
           key: "overtime_amount",
-          header: "OT Amount",
+          header: t('uiLabel.OT Amount'),
           headerClass: "text-right w-45",
           cellClass: "text-right",
           render: (row: UpdateRow) => (
@@ -837,7 +840,7 @@ const SalarySheetUpdate = (user: any) => {
                 type="number"
                 className="w-28 text-right"
               />
-              <span className="mt-1 text-xs text-slate-500">OT Hr. {formatOtHours(row.overtime_minutes || 0)}</span>
+              <span className="mt-1 text-xs text-slate-500">{t('hrmSalaryForm.otHr', { hours: formatOtHours(row.overtime_minutes || 0) })}</span>
             </div>
           ),
         },
@@ -845,7 +848,7 @@ const SalarySheetUpdate = (user: any) => {
       : [
         {
           key: "others_allowance",
-          header: "Allowance",
+          header: t('hrmSalaryForm.allowance'),
           headerClass: "text-right w-45",
           cellClass: "text-right",
           render: (row: UpdateRow) => (
@@ -865,14 +868,14 @@ const SalarySheetUpdate = (user: any) => {
       ]),
     {
       key: "gross_salary",
-      header: "Gross",
+      header: t('uiLabel.Gross'),
       headerClass: "text-right w-45",
       cellClass: "text-right",
       render: (row: UpdateRow) => thousandSeparator(calculateGross(row)),
     },
     {
       key: "loan_deduction",
-      header: "Loan",
+      header: t('reportLabel.Loan'),
       headerClass: "text-right w-45",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
@@ -890,32 +893,33 @@ const SalarySheetUpdate = (user: any) => {
     },
     {
       key: "attendance_deduction_amount",
-      header: "Att. Ded",
+      header: t('hrmSalaryForm.attDed'),
       headerClass: "text-right w-45",
       cellClass: "text-right",
       render: (row: UpdateRow) => (
-        <span title={`Absent: ${row.attendance_absent_days || 0}, Unpaid: ${row.attendance_unpaid_leave_days || 0}, Half: ${row.attendance_half_days || 0}, Late: ${row.attendance_late_deduction_days || 0}, Early: ${row.attendance_early_out_deduction_days || 0}`}>
+        <span title={t('hrmSalaryForm.attDedTitleShort', { absent: row.attendance_absent_days || 0, unpaid: row.attendance_unpaid_leave_days || 0, half: row.attendance_half_days || 0, late: row.attendance_late_deduction_days || 0, early: row.attendance_early_out_deduction_days || 0 })}>
           {isDailyLabour(row.employment_type || getHistory(row.history).employment_type) ? "-" : thousandSeparator(Number(row.attendance_deduction_amount || 0))}
         </span>
       ),
     },
     {
       key: "net_salary",
-      header: "Net Salary",
+      header: t('uiLabel.Net Salary'),
       headerClass: "text-right w-45",
       cellClass: "text-right font-semibold",
       render: (row: UpdateRow) => thousandSeparator(calculateNet(row)),
     },
     {
       key: "payment_amount",
-      header: "Paid",
+      header: t('uiLabel.Paid'),
       headerClass: "text-right w-45",
       cellClass: "text-right",
       render: (row: UpdateRow) => thousandSeparator(Number(row.payment_amount || 0)),
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
+      width: "90px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
@@ -924,10 +928,10 @@ const SalarySheetUpdate = (user: any) => {
           onClick={() => handleDeleteClick(row)}
           disabled={saveLoading || deleteLoadingId === row.id || Number(row.payment_amount || 0) > 0}
           className="inline-flex items-center justify-center text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-          title={Number(row.payment_amount || 0) > 0 ? "Paid salary cannot be deleted" : "Delete salary row"}
+          title={Number(row.payment_amount || 0) > 0 ? t('hrmSalaryForm.paidNoDeleteTitle') : t('hrmSalaryForm.deleteRowTitle')}
         >
           {deleteLoadingId === row.id ? (
-            <span className="text-xs">Deleting...</span>
+            <span className="text-xs">{t('hrmSalaryForm.deleting')}</span>
           ) : (
             <FiTrash2 className="text-lg" />
           )}
@@ -938,9 +942,9 @@ const SalarySheetUpdate = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Salary Sheet Update" />
+      <HelmetTitle title={t('uiLabel.Salary Sheet Update')} />
 
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           {/* <h1 className="text-xl font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
             Salary Sheet Update
@@ -949,7 +953,7 @@ const SalarySheetUpdate = (user: any) => {
             {sourceRow?.payment_month ? formatPaymentMonth(sourceRow.payment_month) : ""}
           </p>
           <p className="text-xs font-semibold uppercase text-emerald-600 dark:text-emerald-400">
-            {isOvertimeSheet ? "Overtime Salary" : "Monthly Salary"}
+            {isOvertimeSheet ? t('reportLabel.Overtime Salary') : t('reportLabel.Monthly Salary')}
           </p>
         </div>
 
@@ -968,7 +972,7 @@ const SalarySheetUpdate = (user: any) => {
             onClick={handleAddEmployee}
             buttonLoading={addEmployeeLoading}
             disabled={addEmployeeLoading || !selectedEmployeeId}
-            label="Add Employee"
+            label={t('uiLabel.Add Employee')}
             icon={<FiPlus className="mr-1 font-bold" />}
             variant="success"
             className="whitespace-nowrap px-5 py-1"
@@ -981,15 +985,16 @@ const SalarySheetUpdate = (user: any) => {
                 },
               })
             }
-            label="Back"
-            className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 px-6 py-1"
+            label={t('uiLabel.Back')}
+            variant="outline"
+            className="whitespace-nowrap px-6 py-1"
             icon={<FiArrowLeft className="mr-1" />}
           />
           <ButtonLoading
             onClick={handleUpdate}
             buttonLoading={saveLoading}
             disabled={saveLoading || rows.length === 0}
-            label="Update Salary"
+            label={t('uiLabel.Update Salary')}
             variant="primary"
             className="whitespace-nowrap px-6 py-1"
             icon={<FiCheckSquare />}
@@ -997,36 +1002,36 @@ const SalarySheetUpdate = (user: any) => {
         </div>
       </div>
       <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-6">
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs dark:text-slate-300 text-slate-700">Basic</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs dark:text-slate-300 text-slate-700">{t('uiLabel.Basic')}</div>
           <div className="font-semibold">{thousandSeparator(totals.basic)}</div>
         </div>
         {isOvertimeSheet ? (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-            <div className="text-xs dark:text-slate-300 text-slate-700">OT Amount</div>
+          <div className={`${CARD} p-3`}>
+            <div className="text-xs dark:text-slate-300 text-slate-700">{t('uiLabel.OT Amount')}</div>
             <div className="font-semibold">{thousandSeparator(totals.overtime)}</div>
-            <div className="text-xs text-slate-500">OT Hr. {formatOtHours(totals.overtimeMinutes)}</div>
+            <div className="text-xs text-slate-500">{t('hrmSalaryForm.otHr', { hours: formatOtHours(totals.overtimeMinutes) })}</div>
           </div>
         ) : (
-          <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-            <div className="text-xs dark:text-slate-300 text-slate-700">Allowance</div>
+          <div className={`${CARD} p-3`}>
+            <div className="text-xs dark:text-slate-300 text-slate-700">{t('hrmSalaryForm.allowance')}</div>
             <div className="font-semibold">{thousandSeparator(totals.allowance)}</div>
           </div>
         )}
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs dark:text-slate-300 text-slate-700">Gross</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs dark:text-slate-300 text-slate-700">{t('uiLabel.Gross')}</div>
           <div className="font-semibold">{thousandSeparator(totals.gross)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs dark:text-slate-300 text-slate-700">Loan</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs dark:text-slate-300 text-slate-700">{t('reportLabel.Loan')}</div>
           <div className="font-semibold">{thousandSeparator(totals.loan)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs dark:text-slate-300 text-slate-700">Att. Ded</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs dark:text-slate-300 text-slate-700">{t('hrmSalaryForm.attDed')}</div>
           <div className="font-semibold">{thousandSeparator(totals.attendance)}</div>
         </div>
-        <div className="border bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
-          <div className="text-xs dark:text-slate-300 text-slate-700">Net</div>
+        <div className={`${CARD} p-3`}>
+          <div className="text-xs dark:text-slate-300 text-slate-700">{t('uiLabel.Net')}</div>
           <div className="font-semibold">{thousandSeparator(totals.net)}</div>
         </div>
       </div>
@@ -1065,12 +1070,12 @@ const SalarySheetUpdate = (user: any) => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete salary for
+            {t('hrmSalaryForm.deleteAsk')}
             <span className="block font-bold mt-1">
-              {getHistory(selectedDeleteRow?.history).name || "this employee"} ?
+              {getHistory(selectedDeleteRow?.history).name || t('hrmSalaryForm.thisEmployee')} ?
             </span>
           </>
         }
@@ -1080,7 +1085,7 @@ const SalarySheetUpdate = (user: any) => {
           setSelectedDeleteRow(null);
         }}
         onConfirm={handleDeleteConfirmed}
-        className="bg-red-600 hover:bg-red-700"
+        className="bg-danger hover:bg-danger/90"
       />
     </div>
   );

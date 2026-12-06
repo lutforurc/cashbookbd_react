@@ -105,7 +105,7 @@ const ExpiryReport = () => {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
+          <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
             <tr>
               <th className="px-2 py-2 text-center">{t('production.expiry.col.sl')}</th>
               <th className="px-2 py-2">{t('production.expiry.col.product')}</th>
@@ -124,7 +124,7 @@ const ExpiryReport = () => {
               return (
                 <tr
                   key={`${row.production_id}-${row.product_id}-${row.expiry_date}`}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700 cursor-pointer"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))] cursor-pointer"
                   onClick={() => navigate(routes.production_costing.replace(':id', String(row.production_id)))}
                   title={t('production.expiry.openCosting')}
                 >
@@ -149,7 +149,7 @@ const ExpiryReport = () => {
               );
             })}
             {!rows.length && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700">
+              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={9} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   {loading ? t('production.expiry.loading') : t('production.expiry.empty')}
                 </td>

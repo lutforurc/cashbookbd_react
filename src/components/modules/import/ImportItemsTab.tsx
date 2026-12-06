@@ -1,3 +1,4 @@
+import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -169,7 +170,7 @@ const ImportItemsTab = ({ items, setItems, fileFxRate, currency, landed, readOnl
                       <button
                         type="button"
                         onClick={() => setItems((list) => list.filter((i) => i.key !== item.key))}
-                        className="rounded p-1.5 text-[rgb(var(--c-danger))] transition hover:bg-[rgb(var(--c-page))]"
+                        className={iconButtonQuiet('danger', 'rounded')}
                         aria-label={t('importFile.removeRow')}
                         title={t('importFile.removeRow')}
                       >

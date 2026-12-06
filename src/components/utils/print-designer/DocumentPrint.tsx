@@ -38,6 +38,7 @@ import {
   isNumericLineField,
   sourceKeyFor,
 } from './printTemplate';
+import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
 
 /**
  * What a document has to print, in the shape the challan-data endpoint answers
@@ -161,6 +162,12 @@ const Turned: React.FC<{ on?: boolean; children?: React.ReactNode }> = ({ on, ch
     <>{children}</>
   );
 
+/** A count as the LPG reports print it: thousandSeparator, a whole count without its ".00". */
+const countText = (value: number) => {
+  const text = thousandSeparator(value);
+  return Number.isInteger(value) ? text.replace(/\.0+$/, '') : text;
+};
+
 const columnWidths = (columns: TableColumn[]) => {
   const raw = columns.map((column) => Math.max(3, num(column.width) || 10));
   const total = raw.reduce((sum, width) => sum + width, 0) || 1;
@@ -215,6 +222,8 @@ const declared = (key: string, raw: any, source: any): string => {
     // Some fields arrive Y-m-d, some d/m/Y; formatAppDate reads both day-first.
     return formatAppDate(raw) || (dayjs(raw).isValid() ? dayjs(raw).format(appDayjsFormat()) : String(raw));
   }
+
+  if (field?.format === 'count') return countText(num(raw));
 
   // "15.00%" and "7.50%" -- always two decimals, so a column of rates lines up
   // with the money beside it (owner, 2026-10-27).
@@ -413,6 +422,18 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       total_opening: rows.reduce((sum, row) => sum + num(row?.opening), 0),
       total_stock_in: rows.reduce((sum, row) => sum + num(row?.stock_in), 0),
       total_stock_out: rows.reduce((sum, row) => sum + num(row?.stock_out), 0),
+      // The Delivery Report's four quantity columns, for its Total row.
+      ...Object.fromEntries(
+        ['ordered', 'delivered', 'cancelled', 'pending'].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
+      // The LPG papers' count and money columns, for the Total row (the
+      // Cylinder Ledger's running balance is deliberately not among them).
+      ...Object.fromEntries(
+        LPG_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
+      ),
     };
 
     /**
@@ -1439,7 +1460,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         const figure =
           totals[`total_${field}`] ?? totals[`total_${field.replace(/_lines$/, '')}`];
 
-        return figure === undefined ? null : thousandSeparator(figure);
+        if (figure === undefined) return null;
+        return fieldFormat(field)?.format === 'count' ? countText(figure) : thousandSeparator(figure);
       };
 
       const firstFigure = columns.findIndex((column) => footOf(column.field) !== null);

@@ -1,3 +1,5 @@
+import { FIELD_SELECT, FIELD_TRANSPARENT, fieldClass } from '../../../theme/fieldStyles';
+import { buttonClass, rowActionClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2, FiCheckCircle, FiRotateCcw, FiChevronRight } from 'react-icons/fi';
@@ -964,7 +966,7 @@ const ProductionEntry = () => {
               name="recipeId"
               value={form.recipeId}
               onChange={(event) => chooseRecipe(event.target.value)}
-              className="h-9.5 w-full rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2 text-sm text-[rgb(var(--c-text))]"
+              className={`${FIELD_SELECT} w-full px-2 text-sm`}
             >
               <option value="">{t('production.entry.enterByHand')}</option>
               {recipeOptions.map((recipe: any) => (
@@ -1063,7 +1065,7 @@ const ProductionEntry = () => {
               <button
                 type="button"
                 onClick={resetForm}
-                className="flex items-center gap-2 rounded px-3 py-2 text-sm font-medium text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-text))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))]"
+                className={buttonClass('ghost', 'gap-2 px-3 text-sm')}
               >
                 <FiRefreshCcw /> {t('production.entry.startOver')}
               </button>
@@ -1134,7 +1136,7 @@ const ProductionEntry = () => {
                           : { ...p, packUnitId: '', packUnit: '', packQty: '', qty: '' },
                       )
                     }
-                    className="h-9.5 w-full rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2 text-sm text-[rgb(var(--c-text))]"
+                    className={`${FIELD_SELECT} w-full px-2 text-sm`}
                   >
                     <option value="base">{line.unit || t('production.entry.stockUnit')}</option>
                     <option value="pack">
@@ -1329,7 +1331,7 @@ const ProductionEntry = () => {
                               onChange={(e) =>
                                 setField('allocations', { ...form.allocations, [a.source_acc_detail_id]: e.target.value })
                               }
-                              className="w-28 rounded border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-right tabular-nums text-[rgb(var(--c-text))] focus:border-[rgb(var(--c-primary))] focus:outline-none"
+                              className={fieldClass('sm', `w-28 text-right tabular-nums ${FIELD_TRANSPARENT}`)}
                             />
                           </td>
                         </tr>
@@ -1449,11 +1451,14 @@ const ProductionEntry = () => {
                             aria-label={t('production.entry.shareOfCostFor', { name: row.productName })}
                             value={row.share !== '' ? row.share : autoShares[index].toFixed(2)}
                             onChange={(e) => setShare(row.id, e.target.value)}
-                            className={`w-24 rounded border bg-transparent px-2 py-1 text-right tabular-nums focus:border-[rgb(var(--c-primary))] focus:outline-none ${
-                              row.share !== ''
-                                ? 'border-[rgb(var(--c-primary))] font-semibold text-[rgb(var(--c-primary))]'
-                                : 'border-[rgb(var(--c-border))] text-[rgb(var(--c-text))]'
-                            }`}
+                            className={fieldClass(
+                              'sm',
+                              `w-24 text-right tabular-nums ${FIELD_TRANSPARENT} ${
+                                row.share !== ''
+                                  ? 'border-[rgb(var(--c-primary))]! font-semibold text-[rgb(var(--c-primary))]!'
+                                  : ''
+                              }`,
+                            )}
                           />
                         )}
                       </td>
@@ -1539,7 +1544,7 @@ const ProductionEntry = () => {
                               <button
                                 type="button"
                                 onClick={() => post(row.id)}
-                                className="mr-1 flex items-center gap-1.5 rounded bg-[rgb(var(--c-success))] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--c-success))]"
+                                className={rowActionClass('success', 'mr-1 gap-1.5 rounded')}
                               >
                                 <FiCheckCircle /> {t('production.entry.post')}
                               </button>
@@ -1550,7 +1555,7 @@ const ProductionEntry = () => {
                             <button
                               type="button"
                               onClick={() => reverse(row.id)}
-                              className="flex items-center gap-1.5 rounded border border-[rgb(var(--c-border))] px-3 py-1.5 text-xs font-medium text-[rgb(var(--c-text))] hover:border-[rgb(var(--c-warning))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))]"
+                              className={rowActionClass('outline', 'gap-1.5 rounded')}
                             >
                               <FiRotateCcw /> {t('production.entry.reverse')}
                             </button>
@@ -1593,7 +1598,7 @@ const InputField = ({
       min="0"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded border border-[rgb(var(--c-border))] bg-transparent p-2 text-sm text-gray-900 dark:text-[rgb(var(--c-text))]"
+      className={fieldClass(undefined, 'w-full text-sm')}
     />
   </div>
 );

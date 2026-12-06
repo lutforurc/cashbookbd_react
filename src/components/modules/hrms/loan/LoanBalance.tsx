@@ -10,8 +10,10 @@ import SelectOption from '../../../utils/utils-functions/SelectOption';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import SearchInput from '../../../utils/fields/SearchInput';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { FiSearch } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 type BalanceRow = {
   employee_name: string;
@@ -38,6 +40,7 @@ const firstValue = (row: any, keys: string[], fallback = ''): any => {
 };
 
 const LoanBalance = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const employeeLoan = useSelector((state: any) => state.employeeLoan);
   const authMe = useSelector((state: any) => state.auth?.me);
@@ -99,11 +102,8 @@ const LoanBalance = (user: any) => {
   }, [employeeLoan?.loanBalanceData]);
 
   const filteredRows = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-    if (!keyword) return normalizedRows;
-
     return normalizedRows.filter((row) =>
-      [
+      matchesWords([
         row.employee_name,
         row.branch,
         row.designation,
@@ -111,10 +111,7 @@ const LoanBalance = (user: any) => {
         String(row.total_payment),
         String(row.installment),
         String(row.balance),
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(keyword),
+      ].join(' '), search),
     );
   }, [normalizedRows, search]);
 
@@ -148,7 +145,7 @@ const LoanBalance = (user: any) => {
     },
     {
       key: 'employee_name',
-      header: 'Employee Name',
+      header: t('employeeList.employeeName'),
       render: (row: any) =>
         <span>
           <div className='text-black-2 dark:text-[rgb(var(--c-text))]'>{row.employee_name}</div>
@@ -157,26 +154,34 @@ const LoanBalance = (user: any) => {
     },
     {
       key: 'designation',
-      header: 'Designation',
+      header: t('employeeList.designation'),
       render: (row: any) => <span>{row.designation}</span>,
     },
     {
       key: 'total_senction',
-      header: 'Total Senction',
+      header: t('hrmLoan.totalSanction'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <span>{thousandSeparator(row.total_senction)}</span>,
     },
     {
       key: 'total_payment',
-      header: 'Total Payment',
+      header: t('hrmLoan.totalPayment'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <span>{thousandSeparator(row.total_payment)}</span>,
     },
     {
+      // The open loans' monthly installments; blank = the whole balance.
+      key: 'installment',
+      header: t('uiLabel.Installment'),
+      headerClass: 'text-right',
+      cellClass: 'text-right',
+      render: (row: any) => <span>{row.installment > 0 ? thousandSeparator(row.installment) : ''}</span>,
+    },
+    {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <span>{thousandSeparator(row.balance)}</span>,
@@ -231,14 +236,14 @@ const LoanBalance = (user: any) => {
     setCurrentPage(1);
   };
 
-  const branchOptions = settings?.data?.branch?.branch_types_id == 1 ? [{ id: "", name: "Select All Branch" }, ...(dropdownData ?? [])] : [...(dropdownData ?? [])];
+  const branchOptions = settings?.data?.branch?.branch_types_id == 1 ? [{ id: "", name: t('hrmLoan.allBranches') }, ...(dropdownData ?? [])] : [...(dropdownData ?? [])];
 
   return (
     <div className="w-full">
-      <HelmetTitle title="Loan Balance" />
+      <HelmetTitle title={t('tabLabel.Loan Balance')} />
       <div className="rounded-sm px-4 py-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             <SelectOption onChange={(e) => setPerPage(Number(e.target.value))} />
             <BranchDropdown
  defaultValue={(branchId ?? '').toString()}
@@ -257,7 +262,7 @@ const LoanBalance = (user: any) => {
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
-              label="Search"
+              label={t('uiLabel.Search')}
               className="whitespace-nowrap w-25"
                icon={<FiSearch size={15} />}
             />
@@ -267,12 +272,12 @@ const LoanBalance = (user: any) => {
         <div className="relative no-scrollbar mt-2">
           <div className="relative h-full">
             {employeeLoan?.loanBalanceLoading === true ? <Loader /> : ''}
-            <Table columns={columns} data={tableData || []} noDataMessage="No loan balance data found." />
+            <Table columns={columns} data={tableData || []} noDataMessage={t('hrmLoan.noBalanceData')} />
           </div>
           <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="rounded-xs border border-[rgb(var(--c-border))] px-3 py-1.5 text-sm font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                Total Balance: {thousandSeparator(grandTotalBalance)}
+                {t('hrmLoan.totalBalance', { amount: thousandSeparator(grandTotalBalance) })}
               </div>
             </div>
             <div>

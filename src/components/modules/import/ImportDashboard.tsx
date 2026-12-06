@@ -90,7 +90,7 @@ const ImportDashboard = () => {
                 <button
                   type="button"
                   onClick={() => navigate(`${routes.import_file_list}?status=${s.status}`)}
-                  className="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-left text-[12px] transition hover:bg-slate-50 dark:hover:bg-gray-700/50"
+                  className="grid w-full grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-left text-[12px] transition hover:bg-[rgb(var(--c-page))]"
                   title={t('importFile.openList')}
                 >
                   <span className={`truncate rounded px-2 py-0.5 text-xs font-medium ${IMPORT_STATUS_CHIP[s.status] || ''}`}>{t(`importFile.status.${s.status}`)}</span>
@@ -123,7 +123,7 @@ const ImportDashboard = () => {
                     <button
                       type="button"
                       onClick={() => openFile(a.file_id)}
-                      className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-left text-[12px] transition hover:bg-slate-50 dark:hover:bg-gray-700/50"
+                      className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-left text-[12px] transition hover:bg-[rgb(var(--c-page))]"
                     >
                       <FiAlertTriangle className={overdue ? 'text-[rgb(var(--c-danger))]' : 'text-[rgb(var(--c-warning))]'} />
                       <span className="min-w-0">

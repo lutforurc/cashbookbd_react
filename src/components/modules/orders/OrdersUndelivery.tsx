@@ -1,8 +1,11 @@
+import { CARD, TABLE_FOOT } from '../../../theme/surfaceStyles';
+import { FIELD_SELECT } from '../../../theme/fieldStyles';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import SearchInput from '../../utils/fields/SearchInput';
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -14,6 +17,7 @@ import Loader from '../../../common/Loader';
 import httpService from '../../services/httpService';
 import { API_ORDERS_LIST_URL } from '../../services/apiRoutes';
 import OrdersUndeliveryPrint from './OrdersUndeliveryPrint';
+import { undeliveryTotals } from './undeliveryTotals';
 
 /**
  * Pending Deliveries Report.
@@ -26,8 +30,9 @@ import OrdersUndeliveryPrint from './OrdersUndeliveryPrint';
  *
  * The report is laid out the way the printed sheet is read: one block per
  * order, its number, date and party merged down the side of the block, one row
- * per product line, and a Total row closing each block. A single In Total row
- * under the table sums the blocks.
+ * per product line, and a Total row closing each block. An In Total row under
+ * the table sums the blocks, and DO Total / PO Total rows beneath it split that
+ * sum by order kind (see undeliveryTotals).
  */
 
 const toNumber = (value: any) => {
@@ -75,6 +80,8 @@ interface UndeliveredLine {
 export interface UndeliveredGroup {
   key: string;
   order_number: string;
+  /** 1 Purchase (PO), 2 Sales (DO), 3 Stock -- splits the closing totals. */
+  order_type: string | number | null;
   order_date: string;
   order_for: string;
   lines: UndeliveredLine[];
@@ -166,6 +173,7 @@ const buildGroups = (orders: any[], onlyUndelivered: boolean): UndeliveredGroup[
     groups.push({
       key: `order-${order?.id ?? order?.order_number ?? groups.length}`,
       order_number: order?.order_number ?? '-',
+      order_type: order?.order_type ?? null,
       order_date: order?.order_date ?? '-',
       order_for: order?.order_for ?? '-',
       lines,
@@ -304,18 +312,10 @@ const OrdersUndelivery: React.FC = () => {
     [orders, applied.onlyUndelivered],
   );
 
-  const grandTotal = useMemo(
-    () =>
-      groups.reduce(
-        (acc, group) => {
-          acc.orderQty += group.order_qty;
-          acc.deliveredQty += group.delivered_qty;
-          acc.remainingQty += group.remaining_qty;
-          acc.remainingAmount += group.remaining_amount;
-          return acc;
-        },
-        { orderQty: 0, deliveredQty: 0, remainingQty: 0, remainingAmount: 0 },
-      ),
+  const { t } = useTranslation('common');
+
+  const { all: grandTotal, rows: kindTotals } = useMemo(
+    () => undeliveryTotals(groups),
     [groups],
   );
 
@@ -329,7 +329,7 @@ const OrdersUndelivery: React.FC = () => {
     <div>
       <HelmetTitle title={'Pending Deliveries Report'} />
 
-      <div className="mb-3 rounded-sm border border-[rgb(var(--c-border))] bg-white p-3 dark:bg-slate-800">
+      <div className={`mb-3 rounded-sm ${CARD} p-3`}>
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -348,7 +348,7 @@ const OrdersUndelivery: React.FC = () => {
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as '1' | '2')}
-              className="h-9 w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 text-sm dark:bg-slate-900"
+              className={`${FIELD_SELECT} w-full px-2 text-sm`}
             >
               <option value="1">Active</option>
               <option value="2">Inactive</option>
@@ -468,7 +468,7 @@ const OrdersUndelivery: React.FC = () => {
       <div className="relative overflow-x-auto bg-[rgb(var(--c-table-body))]">
         {isLoading ? <Loader /> : ''}
 
-        <table className="w-full table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
+        <table className="w-full min-w-[680px] lg:min-w-0 table-fixed border-collapse text-sm text-gray-700 dark:text-gray-300">
           <colgroup>
             <col style={{ width: '5%' }} />
             <col style={{ width: '12%' }} />
@@ -611,9 +611,9 @@ const OrdersUndelivery: React.FC = () => {
 
           {groups.length > 0 ? (
             <tfoot>
-              <tr className="bg-slate-100 font-semibold text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+              <tr className={TABLE_FOOT}>
                 <td colSpan={4} className={`${cell} text-right font-bold`}>
-                  In Total
+                  {t('uiLabel.In Total')}
                 </td>
                 <td className={`${cell} text-right font-bold`}>{formatQty(grandTotal.orderQty)}</td>
                 <td className={`${cell} text-right font-bold`}>
@@ -627,6 +627,23 @@ const OrdersUndelivery: React.FC = () => {
                   {formatMoney(grandTotal.remainingAmount)}
                 </td>
               </tr>
+              {/* The same four figures split by order kind; they add up to In
+                  Total above. */}
+              {kindTotals.map((row) => (
+                <tr
+                  key={row.key}
+                  className="bg-slate-50 font-semibold text-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+                >
+                  <td colSpan={4} className={`${cell} text-right`}>
+                    {t(row.label)}
+                  </td>
+                  <td className={`${cell} text-right`}>{formatQty(row.totals.orderQty)}</td>
+                  <td className={`${cell} text-right`}>{formatQty(row.totals.deliveredQty)}</td>
+                  <td className={`${cell} text-right`}>{formatQty(row.totals.remainingQty)}</td>
+                  <td className={cell} />
+                  <td className={`${cell} text-right`}>{formatMoney(row.totals.remainingAmount)}</td>
+                </tr>
+              ))}
             </tfoot>
           ) : null}
         </table>

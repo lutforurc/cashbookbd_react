@@ -1,10 +1,12 @@
 ﻿import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
-import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
+import { FiCheckSquare, FiChevronDown, FiChevronRight, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -60,6 +62,7 @@ const percentage = (value: number, total: number) => {
 };
 
 const ConnectedMember = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const printRef = useRef<HTMLDivElement>(null);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -160,7 +163,7 @@ const ConnectedMember = (user: any) => {
               fields measure exactly as Cash Book's without that screen's
               filter-menu setting coming along. */}
           <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-          <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+          <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Project</label>
               {branchDdlData?.isLoading ? <Loader /> : null}
@@ -195,7 +198,8 @@ const ConnectedMember = (user: any) => {
           </div>
           </div>
 
-          <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full xl:ml-auto">
+          {/* Wraps instead of scrolling, so Print stays in reach on a phone. */}
+          <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
             <ButtonLoading onClick={handleLoad} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
             <ButtonLoading onClick={handleReset} buttonLoading={false} label="Reset" icon={<FiRefreshCcw />} className="px-4" />
             <div>
@@ -225,14 +229,15 @@ const ConnectedMember = (user: any) => {
         </div>
       </div>
 
-      {loading ? (
+      {loading && groups.length === 0 ? (
         <div className="py-12"><Loader /></div>
       ) : (
-        <div className="overflow-x-auto bg-white dark:bg-[rgb(var(--c-boxdark))]">
+        <div className={`overflow-x-auto ${SURFACE}`}>
+          <p className="py-2 text-center text-lg font-bold text-[rgb(var(--c-text))]">{t('connectedMember.title')}</p>
           <table className="w-full min-w-[1180px] table-fixed border-collapse text-sm" style={{ fontSize }}>
             <thead>
-              <tr className="bg-slate-300 text-xs font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
-                <th className="w-16 px-3 py-3 text-center">Sl. No.</th>
+              <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
+                <th className="w-10 px-2 py-3 text-center">#</th>
                 <th className="px-3 py-3 text-left">Area</th>
                 <th className="w-32 px-3 py-3 text-center">Pay Member</th>
                 <th className="w-28 px-3 py-3 text-center">GT Member</th>
@@ -244,7 +249,7 @@ const ConnectedMember = (user: any) => {
                 <th className="w-28 px-3 py-3 text-center">Overview</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-900 dark:divide-[rgb(var(--c-strokedark))] dark:text-[rgb(var(--c-bodydark1))]">
+            <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
               {groups.length > 0 ? (
                 groups.map((group, groupIndex) => {
                   const summary = summarizeRows(group.rows);
@@ -254,10 +259,10 @@ const ConnectedMember = (user: any) => {
                     <Fragment key={`${group.employeeName}-${groupIndex}`}>
                       <tr
                         onClick={() => toggleGroup(group.employeeName)}
-                        className="cursor-pointer bg-[rgb(var(--c-boxdark))] font-bold text-[rgb(var(--c-bodydark1))] transition hover:bg-[rgb(var(--c-strokedark))]"
+                        className="cursor-pointer bg-primary/5 font-semibold text-[rgb(var(--c-text))] transition hover:bg-primary/10"
                       >
-                        <td className="px-3 py-3 text-center text-base font-bold text-slate-300">
-                          {isExpanded ? '-' : '+'}
+                        <td className="px-2 py-3 text-center text-[rgb(var(--c-text-muted))]">
+                          {isExpanded ? <FiChevronDown className="mx-auto" /> : <FiChevronRight className="mx-auto" />}
                         </td>
                         <td className="px-3 py-3 text-left">{group.employeeName}</td>
                         <td className="px-3 py-3 text-center">{summary.connectedMember} ({summary.payMemberPct})</td>
@@ -277,7 +282,11 @@ const ConnectedMember = (user: any) => {
                         const collectionWithDp = collection + downpayment;
 
                         return (
-                          <tr key={`${group.employeeName}-${row.area_code}-${rowIndex}`} className="bg-[rgb(var(--c-boxdark))] text-[rgb(var(--c-bodydark1))]">
+                          <tr
+                            key={`${group.employeeName}-${row.area_code}-${rowIndex}`}
+                            // An area that collected nothing reads quieter, so the ones that did stand out.
+                            className={`${TABLE_BODY} ${collection === 0 ? 'text-[rgb(var(--c-text-muted))]' : 'text-[rgb(var(--c-text))]'}`}
+                          >
                             <td className="px-3 py-3 text-center">{rowIndex + 1}</td>
                             <td className="px-3 py-3 text-left">
                               <div>{row.area_name_eng} ({row.area_code})</div>
@@ -299,12 +308,12 @@ const ConnectedMember = (user: any) => {
                 })
               ) : (
                 <tr>
-                  <td colSpan={10} className="px-3 py-6 text-center text-slate-500 dark:text-slate-300">No data found</td>
+                  <td colSpan={10} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">No data found</td>
                 </tr>
               )}
             </tbody>
             {groups.length > 0 ? (
-              <tfoot className="bg-slate-300 font-bold text-slate-950 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-[rgb(var(--c-text))]">
+              <tfoot className={TABLE_FOOT}>
                 <tr>
                   <td colSpan={2} className="px-3 py-3 text-right text-lg">Grand Total</td>
                   <td className="px-3 py-3 text-center">{grandTotal.connectedMember}</td>

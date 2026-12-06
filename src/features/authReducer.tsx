@@ -1,5 +1,6 @@
 import {
   API_LOGIN_URL,
+  API_DEMO_LOGIN_URL,
   API_LOGOUT_URL,
   API_CSRF_COOKIES,
   API_AUTH_CHECK_URL,
@@ -38,12 +39,27 @@ type AuthState = {
   me: any;
   errors: AuthError;
   deviceLimit: DeviceLimitBlock;
+  // The stored token could not be checked (429, 5xx, network) -- the session
+  // is kept and the sign-in screen offers to try again.
+  checkFailed?: boolean;
 };
 
 // Server error code for "plan device limit reached".
 const DEVICE_LIMIT_CODE = 10010;
 
 export const getToken = () => Cookies.get('_trio_lead_token');
+
+/**
+ * Whether this signed-in user has no company yet -- someone who opened an
+ * account with a mobile number and has not filled in the business form.
+ *
+ * Two tests because `me` has two sources: GET /me carries `needs_business`,
+ * the login answer's user carries only the columns. `=== null` and not a
+ * falsy test: `me` starts as {} before anything has loaded, and that must not
+ * read as "no business".
+ */
+export const needsBusiness = (me: any): boolean =>
+  !!me && (me.needs_business === true || me.company_id === null);
 
 export const storeToken = (token: string, remember?: boolean | string) => {
   const rememberBool = remember === true || remember === 'true' || remember === '1';
@@ -92,17 +108,19 @@ interface InitialLoginData {
   password: string;
   remember?: boolean | string;
   callback?: (response: any) => void;
+  /** A staging demo card's key: signs in as that demo, no password. */
+  demo?: string;
 }
 
-export const login = ({ loginId, password, remember, callback }: InitialLoginData) => async (dispatch: any) => {
+export const login = ({ loginId, password, remember, callback, demo }: InitialLoginData) => async (dispatch: any) => {
     dispatch({ type: 'AUTH/login/pending' });
 
     try {
       await httpService.get(API_CSRF_COOKIES);
 
       const response = await httpService.post(
-        API_LOGIN_URL,
-        {
+        demo ? API_DEMO_LOGIN_URL : API_LOGIN_URL,
+        demo ? { demo } : {
           email: loginId,
           phone: loginId,
           mobile: loginId,
@@ -231,6 +249,9 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
 
     if (response.status === 200) {
       dispatch({ type: 'AUTH/login/success', payload: response.data });
+      // No company yet: there is no branch and there are no settings to load,
+      // and the API would refuse both.
+      if (needsBusiness(response.data)) return;
       dispatch(userCurrentBranch() as any);
       dispatch(getSettings() as any);
       return;
@@ -242,11 +263,18 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
       payload: { message: 'Please login to continue.' },
     });
   } catch (error: any) {
-    removeData();
-    dispatch({
-      type: 'AUTH/login/error',
-      payload: { message: 'Please login to continue.' },
-    });
+    // Only a 401 says the token is no good. A 429, a 5xx or a dropped
+    // connection says nothing about it: throwing the token away there signed
+    // a busy user out for good.
+    if (error?.response?.status === 401) {
+      removeData();
+      dispatch({
+        type: 'AUTH/login/error',
+        payload: { message: 'Please login to continue.' },
+      });
+      return;
+    }
+    dispatch({ type: 'AUTH/check/failed' });
   }
 };
 
@@ -264,7 +292,9 @@ export const logout = () => (dispatch: any) => {
 
 // Reducer
 const initialState: AuthState = {
-  isLoading: false,
+  // A stored token means authCheck() is about to run: start in the loading
+  // state so the layout waits for it instead of bouncing through /login.
+  isLoading: !!getToken(),
   isLoggedIn: false,
   me: {},
   errors: null,
@@ -282,7 +312,10 @@ const normalizeError = (payload: any): AuthError => {
 const authReducer = (state = initialState, action: any): AuthState => {
   switch (action.type) {
     case 'AUTH/login/pending':
-      return { ...state, isLoading: true, errors: null, deviceLimit: null };
+      return { ...state, isLoading: true, errors: null, deviceLimit: null, checkFailed: false };
+
+    case 'AUTH/check/failed':
+      return { ...state, isLoading: false, isLoggedIn: false, me: {}, errors: null, deviceLimit: null, checkFailed: true };
 
     case 'AUTH/login/success':
       return { ...state, isLoading: false, isLoggedIn: true, me: action.payload, errors: null, deviceLimit: null };

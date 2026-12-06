@@ -440,6 +440,7 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
   vr_settings: [
     'admin_change_date',
     'voucher_history',
+    'demo_data',
   ],
   products: [
     'product/product-list',
@@ -495,6 +496,23 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
     'menu_arrangement',
     'reseller_admin',
     'sms_send',
+  ],
+  quotation: [
+    'divider:qmain:Quotation',
+    'quotation_list',
+    'quotation_new',
+    'divider:qrep:Reports',
+    'quotation_report_register',
+    'quotation_report_conversion',
+    'quotation_report_expiring',
+    'divider:qset:Settings',
+    'quotation_settings',
+    'quotation_print_designer',
+  ],
+  lpg: [
+    'lpg_sale',
+    'lpg_report_stock',
+    'lpg_cylinders',
   ],
   hrm: [
     'divider:hemp:Employees',

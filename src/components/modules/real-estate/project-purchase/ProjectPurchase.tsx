@@ -1,6 +1,8 @@
+import { iconButtonQuiet } from '../../../../theme/buttonStyles';
+import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiEdit2, FiHome, FiPlus, FiRefreshCw, FiSave, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 
@@ -105,6 +107,9 @@ const ProjectPurchase = () => {
   const [rows, setRows] = useState<ProductRow[]>([]);
 
   const [search, setSearch] = useState('');
+  // The project list a loaded invoice names its lines from: an Edit link waits for it.
+  const [projectsReady, setProjectsReady] = useState(false);
+  const location = useLocation();
   const [searching, setSearching] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<{ mtmId: string; vrNo: string } | null>(null);
@@ -137,7 +142,8 @@ const ProjectPurchase = () => {
       .then((response) => setProjects(payloadOf(response) || []))
       .catch(() => {
         /* the interceptor has already said what went wrong */
-      });
+      })
+      .finally(() => setProjectsReady(true));
   }, []);
 
   const loadBuildings = useCallback(async (projectId: number | '') => {
@@ -392,8 +398,9 @@ const ProjectPurchase = () => {
     }
   };
 
-  const handleSearch = async () => {
-    const vrNo = search.trim();
+  // A string when an Edit link hands the number over; the click's event otherwise.
+  const handleSearch = async (fromLink?: unknown) => {
+    const vrNo = (typeof fromLink === 'string' ? fromLink : search).trim();
 
     if (!vrNo) {
       toast.error('Enter a voucher number to look up.');
@@ -462,6 +469,20 @@ const ProjectPurchase = () => {
       setSearching(false);
     }
   };
+
+  /**
+   * A report's Edit (Ledger and the rest) on a Real Estate branch lands here
+   * with the voucher number: look it up as if it had been typed. The state is
+   * then dropped, so a refresh does not load it a second time.
+   */
+  const autoEditNo = String((location.state as any)?.voucherAutoEditNo ?? '').trim();
+  useEffect(() => {
+    if (!autoEditNo || !projectsReady) return;
+    setSearch(autoEditNo);
+    handleSearch(autoEditNo);
+    navigate(location.pathname, { replace: true, state: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoEditNo, projectsReady]);
 
   return (
     <>
@@ -827,10 +848,10 @@ const ProjectPurchase = () => {
               <tr
                 key={row.key}
                 className={
-                  'border-b dark:border-gray-700 ' +
+                  `border-b ${TABLE_LINE} ` +
                   (editingRowKey === row.key
                     ? 'bg-blue-50 dark:bg-blue-950'
-                    : 'bg-white dark:bg-gray-800')
+                    : TABLE_BODY)
                 }
               >
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
@@ -855,7 +876,7 @@ const ProjectPurchase = () => {
                       aria-label="Edit line"
                       title="Edit this line"
                       onClick={() => handleEditRow(row.key)}
-                      className="text-blue-600 hover:text-blue-700"
+                      className={iconButtonQuiet('edit')}
                     >
                       <FiEdit2 />
                     </Button>
@@ -864,7 +885,7 @@ const ProjectPurchase = () => {
                       aria-label="Remove line"
                       title="Remove this line"
                       onClick={() => handleRemove(row.key)}
-                      className="text-red-600 hover:text-red-700"
+                      className={iconButtonQuiet('danger')}
                     >
                       <FiTrash2 />
                     </Button>
@@ -874,7 +895,7 @@ const ProjectPurchase = () => {
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-gray-200 font-semibold text-gray-900 dark:bg-gray-700 dark:text-[rgb(var(--c-text))]">
+            <tr className={TABLE_FOOT}>
               <td className="px-2 py-2" colSpan={5}>
                 Invoice Total
               </td>

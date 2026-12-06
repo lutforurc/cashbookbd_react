@@ -1,3 +1,5 @@
+import { CARD } from '../../../theme/surfaceStyles';
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
@@ -143,7 +145,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
       aria-label={`Ledger of ${employee.name}`}
     >
     <div
-      className="my-6 w-full max-w-5xl rounded border border-stroke bg-[rgb(var(--c-surface))] p-4 shadow-lg dark:border-strokedark"
+      className={`my-6 w-full max-w-5xl rounded ${CARD} p-4 shadow-lg`}
       onClick={(event) => event.stopPropagation()}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
@@ -151,7 +153,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
           Ledger — {employee.name}
           {employee.designation ? <span className="ml-1 text-sm font-normal text-gray-500">({employee.designation})</span> : null}
         </h3>
-        <button type="button" onClick={onClose} aria-label="Close the ledger" className="text-gray-500 hover:text-black dark:hover:text-white">
+        <button type="button" onClick={onClose} aria-label="Close the ledger" className={ICON_BUTTON_QUIET}>
           <FiX size={18} />
         </button>
       </div>
@@ -218,7 +220,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
           </thead>
           <tbody>
             {ledger ? (
-              <tr className="border-b bg-[rgb(var(--c-table-body))] font-semibold dark:border-gray-700">
+              <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))] font-semibold">
                 <td className={cell}>{day(from)}</td>
                 <td className={cell} />
                 <td className={cell}>Opening Balance</td>
@@ -234,7 +236,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
 
               return (
                 <Fragment key={row.id}>
-                  <tr className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700">
+                  <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                     <td className={cell}>{day(row.vr_date)}</td>
                     <td className={cell}>
                       {/* A bill opens on its own paper -- what was bought, from
@@ -277,7 +279,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
                     </td>
                   </tr>
                   {open ? (
-                    <tr className="border-b bg-[rgb(var(--c-surface))] dark:border-gray-700">
+                    <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
                       <td colSpan={6} className="px-2 py-2">
                         <table className="ml-6 w-[calc(100%-1.5rem)] text-left text-xs text-gray-700 dark:text-gray-300">
                           <thead>
@@ -312,7 +314,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
             })}
 
             {ledger && !rows.length ? (
-              <tr className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700">
+              <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   Nothing was entered for him between these dates.
                 </td>
@@ -331,7 +333,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
             ) : null}
 
             {!ledger ? (
-              <tr className="border-b bg-[rgb(var(--c-table-body))] dark:border-gray-700">
+              <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
                   {loading ? 'Loading...' : 'Choose the dates and press Show.'}
                 </td>

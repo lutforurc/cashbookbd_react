@@ -1,3 +1,5 @@
+import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
@@ -2049,7 +2051,7 @@ const TradingBusinessSales = () => {
               formData.products.map((row, index) => (
                 <tr
                   key={index}
-                  className="bg-[rgb(var(--c-table-body))] border-b dark:border-gray-700"
+                  className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]"
                 >
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-center `}
@@ -2092,7 +2094,7 @@ const TradingBusinessSales = () => {
                           ? `Up to ${orderItemFor(row.product).remaining_qty} on this order`
                           : undefined
                       }
-                      className="w-20 rounded border border-[rgb(var(--c-border))] bg-transparent px-1 py-1 text-right text-sm focus:border-blue-500 focus:outline-none"
+                      className={fieldClass('sm', `w-20 px-1! text-right ${FIELD_TRANSPARENT}`)}
                     />
                     {row.unit ? <span className="ml-1 text-xs">{row.unit}</span> : null}
                   </td>
@@ -2112,7 +2114,7 @@ const TradingBusinessSales = () => {
                         onFocus={(event) => event.currentTarget.select()}
                         onBlur={(event) => commitLineField(row, 'price', event.target.value)}
                         aria-label={`Rate for ${row.product_name}`}
-                        className="w-24 rounded border border-[rgb(var(--c-border))] bg-transparent px-1 py-1 text-right text-sm focus:border-blue-500 focus:outline-none"
+                        className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
                       />
                     )}
                   </td>
@@ -2127,7 +2129,7 @@ const TradingBusinessSales = () => {
                   >
                     <Button
                       onClick={() => handleDelete(row.id)}
-                      className="text-red-500 text-center text-xl"
+                      className="text-danger text-center text-xl"
                     >
                       <FiTrash2 className="cursor-pointer text-center" />
                     </Button>
@@ -2152,7 +2154,7 @@ const TradingBusinessSales = () => {
         </table>
       </div>
       {auditVoucher ? (
-        <div className="mt-3 col-span-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 dark:bg-slate-800">
+        <div className={`mt-3 col-span-full rounded-sm ${CARD} px-3 py-2`}>
           <VoucherAudit
             variant="footer"
             createdBy={createdByOf(auditVoucher)}

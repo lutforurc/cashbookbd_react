@@ -1,3 +1,5 @@
+import { TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiPlus, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
@@ -8,7 +10,7 @@ import InputElement from '../../utils/fields/InputElement';
 import BilingualInput from '../../utils/fields/BilingualInput';
 import ActionButtons from '../../utils/fields/ActionButton';
 import { Select, Textarea } from '../../utils/fields/FormControls';
-import { FIELD_OPTION, FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_OPTION, FIELD_SELECT, FIELD_TEXTAREA } from '../../../theme/fieldStyles';
 import { useLanguage } from '../../../i18n/useLanguage';
 import { knownLabel } from '../../../i18n/displayName';
 import {
@@ -174,7 +176,7 @@ const BusinessType = () => {
             <Button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1 rounded-sm border border-[rgb(var(--c-border))] px-3 py-1 text-sm text-slate-600 transition hover:border-primary hover:text-primary dark:text-slate-300"
+              className={buttonClass('outline', 'gap-1 px-3 text-sm')}
             >
               <FiX /> Cancel
             </Button>
@@ -262,7 +264,7 @@ const BusinessType = () => {
                 onLocalChange={(value) =>
                   setForm((f) => ({ ...f, description_local: value.slice(0, 512) }))
                 }
-                textareaClassName="w-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm text-[rgb(var(--c-text))] outline-none focus:border-blue-500 dark:bg-transparent dark:text-[rgb(var(--c-text))]"
+                textareaClassName={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
               />
             ) : (
               <>
@@ -274,7 +276,7 @@ const BusinessType = () => {
                   }
                   rows={2}
                   placeholder="Optional note about this trade"
-                  className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm text-[rgb(var(--c-text))] outline-none focus:border-blue-500 dark:bg-transparent dark:text-[rgb(var(--c-text))]"
+                  className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
                 />
               </>
             )}
@@ -299,7 +301,7 @@ const BusinessType = () => {
           <Button
             type="button"
             onClick={loadList}
-            className="flex w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:border-primary hover:text-primary dark:text-slate-300"
+            className={buttonClass('outline', 'w-8 shrink-0')}
             aria-label="Refresh list"
           >
             <FiRefreshCw className={loadingList ? 'animate-spin' : ''} />
@@ -308,7 +310,7 @@ const BusinessType = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead className="bg-slate-100 text-xs font-bold uppercase text-slate-600 dark:bg-meta-4 dark:text-slate-200">
+            <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
               <tr>
                 <th className="px-4 py-3 text-center">#</th>
                 <th className="px-4 py-3 text-left">Name</th>

@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
@@ -329,7 +330,7 @@ const AssetCategoriesTab = () => {
               onClick={() => remove(row)}
               aria-label="Remove this category"
               title="Remove — nothing is filed under it"
-              className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
+              className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiTrash2 className="text-lg text-red-600" />
             </button>
@@ -360,7 +361,7 @@ const AssetCategoriesTab = () => {
         </div>
 
         {note ? (
-          <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+          <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
             {note}
           </p>
         ) : null}
@@ -386,7 +387,7 @@ const AssetCategoriesTab = () => {
   return (
     <div>
       {note ? (
-        <p className="mb-3 rounded border border-stroke p-2.5 text-xs leading-snug text-gray-600 dark:border-strokedark dark:text-gray-300">
+        <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
           {note}
         </p>
       ) : null}

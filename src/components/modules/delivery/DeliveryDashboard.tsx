@@ -1,5 +1,10 @@
+import { buttonClass } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { trxDateToDate } from '../../utils/utils-functions/transactionDate';
+import { toast } from 'react-toastify';
 import {
   FaCheckCircle,
   FaClipboardList,
@@ -55,16 +60,18 @@ import {
 const qty = (value: number | null | undefined) =>
   Number(value ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
-const statusMeta = (status: string) => {
+const statusMeta = (status: string, t: (key: string) => string) => {
   switch (status) {
     case 'complete':
-      return { label: 'Complete', cls: 'text-green-600 dark:text-green-400' };
+      return { label: t('delivery.reportStatus.complete'), cls: 'text-green-600 dark:text-green-400' };
     case 'partial':
-      return { label: 'Partial', cls: 'text-amber-600 dark:text-amber-400' };
+      return { label: t('delivery.reportStatus.partial'), cls: 'text-amber-600 dark:text-amber-400' };
     case 'none':
-      return { label: 'Not delivered', cls: 'text-red-600 dark:text-red-400' };
+      return { label: t('delivery.reportStatus.none'), cls: 'text-red-600 dark:text-red-400' };
+    case 'closed':
+      return { label: t('delivery.reportStatus.closed'), cls: 'text-slate-600 dark:text-slate-300' };
     default:
-      return { label: 'Stock on invoice', cls: 'text-slate-500 dark:text-slate-400' };
+      return { label: t('delivery.dashboard.stockOnInvoice'), cls: 'text-slate-500 dark:text-slate-400' };
   }
 };
 
@@ -98,22 +105,23 @@ const DeliveryLinesCard = ({
   accent: string;
   reportHref: string;
 }) => {
+  const { t } = useTranslation('common');
   const columns = [
     {
       key: `${keyPrefix}-sl`,
-      header: 'Sl.',
+      header: t('delivery.col.sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
     {
       key: `${keyPrefix}-vr-no`,
-      header: 'Invoice No.',
+      header: t('delivery.col.invoiceNo'),
       render: (row: any) =>
         row.vr_no ? (
           <Link
             to={`${routes.inv_delivery}?invoice_no=${encodeURIComponent(row.vr_no)}`}
-            title="Open this invoice on the Delivery screen"
+            title={t('delivery.dashboard.openInvoice')}
             className="font-semibold text-primary hover:underline dark:text-secondary"
           >
             {row.vr_no}
@@ -124,42 +132,42 @@ const DeliveryLinesCard = ({
     },
     {
       key: `${keyPrefix}-date`,
-      header: 'Date',
+      header: t('delivery.col.date'),
       render: (row: any) => row.vr_date,
     },
     {
       key: `${keyPrefix}-customer`,
-      header: 'Customer',
+      header: t('delivery.col.customer'),
       render: (row: any) => row.customer_name || '-',
     },
     {
       key: `${keyPrefix}-ordered`,
-      header: 'Ordered',
+      header: t('delivery.col.ordered'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => row.ordered,
     },
     {
       key: `${keyPrefix}-delivered`,
-      header: 'Delivered',
+      header: t('delivery.col.delivered'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => row.delivered,
     },
     {
       key: `${keyPrefix}-pending`,
-      header: 'Pending',
+      header: t('delivery.col.pending'),
       headerClass: 'text-right',
       cellClass: `text-right font-semibold ${accent}`,
       render: (row: any) => row.pending,
     },
     {
       key: `${keyPrefix}-status`,
-      header: 'Status',
+      header: t('delivery.col.status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
-        const meta = statusMeta(row.status);
+        const meta = statusMeta(row.status, t);
         return <span className={`font-semibold ${meta.cls}`}>{meta.label}</span>;
       },
     },
@@ -172,26 +180,26 @@ const DeliveryLinesCard = ({
       <div className="mb-1 flex items-center justify-between gap-2">
         <Link
           to={reportHref}
-          title="Open the delivery report"
+          title={t('delivery.dashboard.openReport')}
           className="truncate text-sm font-bold text-slate-700 hover:underline dark:text-slate-100"
         >
           {title}
         </Link>
         <span className="shrink-0 text-[11px] font-normal text-slate-400">
-          {count(rows.length)} invoice{rows.length === 1 ? '' : 's'}
+          {t('delivery.dashboard.invoiceCount', { n: count(rows.length) })}
         </span>
       </div>
 
       <Table
         columns={columns}
         data={rows}
-        noDataMessage={loading ? 'Loading…' : emptyText}
+        noDataMessage={loading ? t('delivery.loading') : emptyText}
         footerRows={
           rows.length > 0
             ? [
                 [
                   {
-                    label: 'Still to send across these invoices',
+                    label: t('delivery.dashboard.stillToSend'),
                     colSpan: 6,
                     className: 'text-right font-normal text-slate-500 dark:text-slate-300',
                   },
@@ -210,13 +218,19 @@ const DeliveryLinesCard = ({
 };
 
 const DeliveryDashboard = () => {
+  const { t } = useTranslation('common');
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [settled, setSettled] = useState(false);
 
-  const range = useDashboardRange();
+  // "This month" is the month of the branch's transaction date: a branch whose
+  // day close runs behind still sees the deliveries it is working on.
+  const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
+  const range = useDashboardRange(trxDateToDate(trxDt));
   const view = useViewBranch();
   const { tick, refresh, refreshedAt, markRefreshed } = useAutoRefresh();
+  // The head office's branch picker: the report filters on mtm.branch_id.
+  const branchId = view.viewBranchId;
 
   useEffect(() => {
     let alive = true;
@@ -227,16 +241,26 @@ const DeliveryDashboard = () => {
         from: range.from || undefined,
         to: range.to || undefined,
         mode: 'delivery',
+        branch_id: branchId || undefined,
       })
       .then((res) => {
         if (!alive) return;
+        // A refusal rides HTTP 200 with success:false -- say so rather than
+        // drawing an empty dashboard as though nothing were owed.
+        if (res?.data?.success === false) {
+          toast.error(res?.data?.message || t('delivery.report.loadFailed'));
+          setRows([]);
+          setSettled(true);
+          return;
+        }
         const data = res?.data?.data?.data;
         setRows(Array.isArray(data) ? data : []);
         setSettled(true);
         markRefreshed();
       })
-      .catch(() => {
+      .catch((err) => {
         if (!alive) return;
+        toast.error(err?.message || t('delivery.report.loadFailed'));
         setRows([]);
         setSettled(true);
       })
@@ -247,7 +271,7 @@ const DeliveryDashboard = () => {
     return () => {
       alive = false;
     };
-  }, [range.from, range.to, tick]);
+  }, [range.from, range.to, tick, branchId]);
 
   const summary = useMemo(() => {
     const counts = { complete: 0, partial: 0, none: 0 };
@@ -266,9 +290,10 @@ const DeliveryDashboard = () => {
         (acc, row) => ({
           ordered: acc.ordered + Number(row.ordered || 0),
           delivered: acc.delivered + Number(row.delivered || 0),
+          cancelled: acc.cancelled + Number(row.cancelled || 0),
           pending: acc.pending + Number(row.pending || 0),
         }),
-        { ordered: 0, delivered: 0, pending: 0 },
+        { ordered: 0, delivered: 0, cancelled: 0, pending: 0 },
       ),
     [rows],
   );
@@ -291,29 +316,33 @@ const DeliveryDashboard = () => {
     [rows],
   );
 
-  const reportHref = reportUrl(routes.report_delivery, { from: range.from, to: range.to });
+  const reportHref = reportUrl(routes.report_delivery, { from: range.from, to: range.to, branch: branchId });
 
   return (
     <div>
-      <HelmetTitle title="Delivery System" />
+      <HelmetTitle title={t('delivery.dashboard.title')} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            Delivery System
+            {t('delivery.dashboard.title')}
           </h1>
           <p className="text-xs text-slate-400">
-            {rangeCaption(range.from, range.to, refreshedAt) || 'Reading deliveries…'}
+            {rangeCaption(range.from, range.to, refreshedAt) || t('delivery.dashboard.reading')}
           </p>
+          {/* The report stops at 500 invoices; past that the tiles undercount. */}
+          {rows.length >= 500 && (
+            <p className="text-xs text-amber-600">{t('delivery.report.limitNote', { n: 500 })}</p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to={routes.inv_delivery}
-            className="inline-flex items-center gap-2 rounded-sm border border-[rgb(var(--c-border))] bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-primary hover:text-primary dark:bg-gray-800 dark:text-slate-100"
+            className={buttonClass('outline', 'gap-2 px-3 text-sm')}
           >
             <FaTruckLoading className="text-base" />
-            Open Delivery
+            {t('delivery.dashboard.openDelivery')}
           </Link>
           <DashboardRangeBar range={range} view={view} onRefresh={refresh} busy={loading} />
         </div>
@@ -325,50 +354,59 @@ const DeliveryDashboard = () => {
         }`}
       >
         <Tile
-          label="Invoices"
+          label={t('delivery.dashboard.tileInvoices')}
           value={count(rows.length)}
-          working="delivery invoices in this window"
+          working={t('delivery.dashboard.tileInvoicesHint')}
           icon={<FaClipboardList className="text-[11px] text-slate-400" />}
         />
         <Tile
-          label="Complete"
+          label={t('delivery.reportStatus.complete')}
           value={count(summary.complete)}
-          working="everything ordered has gone out"
+          working={t('delivery.dashboard.tileCompleteHint')}
           icon={<FaCheckCircle className="text-[11px] text-green-500" />}
           tone="text-green-600 dark:text-green-400"
         />
         <Tile
-          label="Partial"
+          label={t('delivery.reportStatus.partial')}
           value={count(summary.partial)}
-          working="some lines still to send"
+          working={t('delivery.dashboard.tilePartialHint')}
           icon={<FaHourglassHalf className="text-[11px] text-amber-500" />}
           tone="text-amber-600 dark:text-amber-400"
         />
         <Tile
-          label="Not delivered"
+          label={t('delivery.reportStatus.none')}
           value={count(summary.none)}
-          working="nothing has gone out yet"
+          working={t('delivery.dashboard.tileNoneHint')}
           icon={<FaTimesCircle className="text-[11px] text-red-500" />}
           tone="text-red-600 dark:text-red-400"
         />
 
         <Tile
-          label="Ordered"
+          label={t('delivery.col.ordered')}
           value={qty(totals.ordered)}
-          working="quantity billed across these invoices"
+          working={t('delivery.dashboard.tileOrderedHint')}
           icon={<FaClipboardList className="text-[11px] text-slate-400" />}
         />
         <Tile
-          label="Delivered"
+          label={t('delivery.col.delivered')}
           value={qty(totals.delivered)}
-          working="quantity already dispatched"
+          working={t('delivery.dashboard.tileDeliveredHint')}
           icon={<FaTruck className="text-[11px] text-slate-400" />}
           tone="text-primary dark:text-secondary"
         />
+        {/* Closed, never to be sent (Cancel Undelivered Quantity) -- only once
+            something has been cancelled, so an ordinary branch sees no change. */}
+        {totals.cancelled > 0 && (
+          <Tile
+            label={t('delivery.col.cancelled')}
+            value={qty(totals.cancelled)}
+            icon={<FaTimesCircle className="text-[11px] text-slate-400" />}
+          />
+        )}
         <Tile
-          label="Pending"
+          label={t('delivery.col.pending')}
           value={qty(totals.pending)}
-          working="quantity still to load"
+          working={t('delivery.dashboard.tilePendingHint')}
           icon={<FaHourglassHalf className="text-[11px] text-slate-400" />}
           lead
           tone={
@@ -381,21 +419,21 @@ const DeliveryDashboard = () => {
 
       <div className="flex flex-col gap-5">
         <DeliveryLinesCard
-          title="Partial Deliveries"
+          title={t('delivery.dashboard.partialTitle')}
           keyPrefix="partial"
           rows={partialRows}
           loading={loading}
-          emptyText="No partially delivered invoices in this window."
+          emptyText={t('delivery.dashboard.partialEmpty')}
           accent="text-amber-600 dark:text-amber-400"
           reportHref={reportHref}
         />
 
         <DeliveryLinesCard
-          title="Due for Delivery"
+          title={t('delivery.dashboard.dueTitle')}
           keyPrefix="due"
           rows={dueRows}
           loading={loading}
-          emptyText="Nothing due — every invoice in this window has gone out."
+          emptyText={t('delivery.dashboard.dueEmpty')}
           accent="text-red-600 dark:text-red-400"
           reportHref={reportHref}
         />

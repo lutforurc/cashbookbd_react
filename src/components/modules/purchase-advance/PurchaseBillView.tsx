@@ -1,3 +1,4 @@
+import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter, FiX } from 'react-icons/fi';
@@ -67,7 +68,7 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
         className="my-6 w-full max-w-3xl rounded bg-[rgb(var(--c-surface))] shadow-lg"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-2 border-b border-stroke px-4 py-2 dark:border-strokedark">
+        <div className="flex items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-2">
           <h3 className="text-base font-semibold text-black dark:text-white">Purchase {vrNo}</h3>
           <div className="flex items-center gap-2">
             <ButtonLoading
@@ -77,7 +78,7 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
               className="whitespace-nowrap text-center mr-0 py-2"
               icon={<FiPrinter className="text-lg" />}
             />
-            <button type="button" onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-black dark:hover:text-white">
+            <button type="button" onClick={onClose} aria-label="Close" className={ICON_BUTTON_QUIET}>
               <FiX size={20} />
             </button>
           </div>

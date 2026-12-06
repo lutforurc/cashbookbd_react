@@ -1,6 +1,9 @@
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
+import { quotationReportSample } from '../../../utils/print-designer/papers/quotationReportPapers';
+import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lpgPapers';
+import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
 
 /**
  * A challan that never happened, for the designer's preview.
@@ -1303,7 +1306,56 @@ export const PURCHASE_RETURN_SAMPLE: DocumentData = {
   basic: { ...PURCHASE_INVOICE_SAMPLE.basic, vr_no: '12-260900001' },
 };
 
+/** A quotation that never happened, for the Quotation paper's preview. */
+export const QUOTATION_SAMPLE: DocumentData = {
+  basic: {
+    party_name: 'Sample Builders Ltd.',
+    party_name_local: 'স্যাম্পল বিল্ডার্স লিমিটেড',
+    mobile: '01700000000',
+    manual_address: '12 Station Road, Sample Bazar, Dhaka',
+    quotation_no: 'QT-2612-00001',
+    revision: '1',
+    quotation_date: dayjs().format('YYYY-MM-DD'),
+    valid_until: dayjs().add(15, 'day').format('YYYY-MM-DD'),
+    status_label: 'Sent',
+    terms: '1. Prices include delivery inside the city.\n2. 50% advance with the work order, the rest on delivery.\n3. This offer is valid until the date shown above.',
+    notes: 'Colour samples on request.',
+    created_by: 'Sample User',
+    printed_by: 'Sample User',
+    subtotal: 57000,
+    discount_amount: 1000,
+    vat_amount: 2850,
+    net_amount: 58850,
+  },
+  products: [
+    {
+      product_name: 'Floor Tiles 24x24 Glossy',
+      product_name_local: 'ফ্লোর টাইলস ২৪x২৪ গ্লসি',
+      code: 'FT-2424',
+      description: 'Ivory, grade A',
+      qty: 100,
+      unit: 'box',
+      price: 450,
+      amount: 45000,
+    },
+    {
+      product_name: 'Wall Tiles 12x18 Matt',
+      code: 'WT-1218',
+      description: '',
+      qty: 20,
+      unit: 'box',
+      price: 600,
+      amount: 12000,
+    },
+  ],
+};
+
 export const sampleFor = (docType: string): DocumentData => {
+  const quotationReport = quotationReportSample(docType);
+  if (quotationReport) return quotationReport;
+  if (isLpgDocType(docType)) return lpgSample(docType);
+  if (docType === 'delivery_report') return DELIVERY_REPORT_SAMPLE;
+  if (docType === 'quotation') return QUOTATION_SAMPLE;
   if (docType === 'sales_order') return SAMPLE_ORDER_DOCUMENT;
   if (docType === 'hotel_bill') return HOTEL_BILL_SAMPLE;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_SAMPLE;

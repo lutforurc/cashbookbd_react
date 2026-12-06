@@ -37,6 +37,7 @@ import type { PrintTemplate } from '../../../utils/print-designer/printTemplate'
 import { toSalarySheetDocumentData } from './salarySheetDocumentData';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { DepartmentSummary, groupByDepartment, hasDepartments } from './departmentGroups';
+import { useTranslation } from 'react-i18next';
 
 const getSalaryHistory = (history?: string | Record<string, any>) => {
   if (!history) return {};
@@ -60,6 +61,7 @@ const getSalarySheetType = (rows: any[]) =>
 const formatOtHours = (minutes: number | string) => (Number(minutes || 0) / 60).toFixed(2);
 
 const SalarySheet = ({ user }: any) => {
+  const { t } = useTranslation();
   const employees = useSelector((state: any) => state.employees);
   const salary = useSelector((state: any) => state.salary);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -128,7 +130,7 @@ const SalarySheet = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
 
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: "", name: "All Projects" }, ...baseData]);
+        setDropdownData([{ id: "", name: t('uiLabel.All Projects') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -138,7 +140,7 @@ const SalarySheet = ({ user }: any) => {
   const handleSearchButton = (e: any) => {
     e.preventDefault();
     if (yearId === "") {
-      toast.info("Please select year");
+      toast.info(t('hrmSalary.selectYear'));
       return;
     }
     dispatch(fetchSalarySheet({ branch_id: branchId, year_id: yearId })).unwrap();
@@ -216,7 +218,7 @@ const SalarySheet = ({ user }: any) => {
 
   const openPaymentModal = async (row: any) => {
     if (!yearId) {
-      toast.info("Please select year");
+      toast.info(t('hrmSalary.selectYear'));
       return;
     }
 
@@ -226,7 +228,7 @@ const SalarySheet = ({ user }: any) => {
       setShowPaymentModal(true);
     } catch (error: any) {
       console.error("Salary details load error:", error);
-      toast.error(typeof error === "string" ? error : error?.message || "Salary details load failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalary.detailsLoadFailed'));
     }
   };
 
@@ -257,7 +259,7 @@ const SalarySheet = ({ user }: any) => {
       const rows = Array.isArray(response?.data) ? response.data : [];
 
       if (rows.length === 0) {
-        toast.info("No salary data found for export");
+        toast.info(t('hrmSalary.noExportData'));
         return;
       }
 
@@ -309,7 +311,7 @@ const SalarySheet = ({ user }: any) => {
       XLSX.writeFile(workbook, `salary-sheet-${row.payment_month || "export"}.xlsx`);
     } catch (error: any) {
       console.error("Excel export error:", error);
-      toast.error(typeof error === "string" ? error : error?.message || "Salary sheet export failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalary.exportFailed'));
     }
   };
 
@@ -328,7 +330,7 @@ const SalarySheet = ({ user }: any) => {
         <span
           className="cursor-pointer font-semibold text-blue-600 hover:underline dark:text-blue-400"
           onClick={() => handlePrint(row)}
-          title="Click to print salary sheet"
+          title={t('uiLabel.Click to print salary sheet')}
         >
           {/* "October 2026" -> "অক্টোবর 2026" on a Bangla screen: the English
               spelling is what formatPaymentMonth returns, so it is handed to
@@ -409,6 +411,7 @@ const SalarySheet = ({ user }: any) => {
     {
       key: "action",
       header: rl("Action"),
+      width: "140px",
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -428,7 +431,7 @@ const SalarySheet = ({ user }: any) => {
                 }}
                 className={`${FIELD_SELECT} min-w-28 px-2 py-1 text-sm`}
               >
-                <option value="">{rl("Select")}</option>
+                <option value="">{t('hrmSalary.select')}</option>
                 <option value="update">{rl("Update")}</option>
                 <option value="excel">{rl("Excel")}</option>
                 <option value="payment">{rl("Payment")}</option>
@@ -465,7 +468,7 @@ const SalarySheet = ({ user }: any) => {
       setShouldPrint(true);
     } catch (error: any) {
       console.error("Print error:", error);
-      toast.error(typeof error === "string" ? error : error?.message || "Salary generation failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalary.generationFailed'));
     }
   };
 
@@ -473,7 +476,7 @@ const SalarySheet = ({ user }: any) => {
     if (!selectedSheetRow) return;
 
     if (paymentRows.length === 0) {
-      toast.info("Please select at least one employee");
+      toast.info(t('uiLabel.Please select at least one employee.'));
       return;
     }
 
@@ -490,11 +493,11 @@ const SalarySheet = ({ user }: any) => {
         })
       ).unwrap();
 
-      toast.success(response?.message || "Salary payment completed successfully");
+      toast.success(response?.message || t('hrmSalary.paymentDone'));
       await dispatch(fetchSalarySheet({ branch_id: branchId, year_id: yearId })).unwrap();
       await dispatch(salarySheetPrint(selectedSheetRow)).unwrap();
     } catch (error: any) {
-      toast.error(error?.message || "Salary payment failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalary.paymentFailed'));
       console.error(error);
     } finally {
       setLoading(false);
@@ -535,7 +538,7 @@ const SalarySheet = ({ user }: any) => {
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
-              label="Search"
+              label={t('uiLabel.Search')}
               icon={<FiSearch size={15} />}
               className="whitespace-nowrap"
             />

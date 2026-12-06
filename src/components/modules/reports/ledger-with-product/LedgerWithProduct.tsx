@@ -1,4 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { CARD } from '../../../../theme/surfaceStyles';
+import { buttonClass } from '../../../../theme/buttonStyles';
 import dayjs from 'dayjs';
 import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
@@ -1139,6 +1141,7 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -1283,8 +1286,7 @@ const LedgerWithProduct = (user: any) => {
                 <Button
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
-                  className={`inline-flex w-10 items-center justify-center rounded border text-sm transition ${filterOpen
- ?'border-blue-500 bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300':'border-blue-500 bg-white text-blue-600 hover:bg-blue-50 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-300 dark:hover:bg-slate-700'}`}
+                  className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
                   title="Open filters"
                   aria-label="Open filters"
                 >
@@ -1296,7 +1298,7 @@ const LedgerWithProduct = (user: any) => {
                 <div
                   className={
                     useFilterMenuEnabled
-                      ? 'absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md border border-slate-300 bg-white p-4 shadow-2xl dark:border-slate-600 dark:bg-slate-800'
+                      ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
                       : 'w-full'
                   }
                 >
@@ -1458,16 +1460,16 @@ const LedgerWithProduct = (user: any) => {
             </div>
 
             {useFilterMenuEnabled ? (
-              <div className="ml-auto flex items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {partyLabel ? (
-                  <div className="flex h-10 min-w-[220px] max-w-[320px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                  <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span className="truncate" title={partyLabel}>
                       {partyLabel}
                     </span>
                   </div>
                 ) : null}
                 {selectedProductOption?.label ? (
-                  <div className="flex h-10 min-w-[180px] max-w-[280px] items-center rounded border border-[rgb(var(--c-border))] bg-white px-3 text-sm font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                  <div className={`flex h-10 min-w-[180px] max-w-[280px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
                     <span
                       className="truncate"
                       title={selectedProductOption.label}
@@ -1585,13 +1587,13 @@ const LedgerWithProduct = (user: any) => {
         </div>
 
         {statementState?.loading ? (
-          <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white p-8 shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`rounded-sm ${CARD} p-8 shadow-default`}>
             <Loader />
           </div>
         ) : null}
 
         {!statementState?.loading && !hasLoaded ? (
-          <div className="rounded-sm border border-[rgb(var(--c-border))] bg-white px-6 py-12 text-center shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`rounded-sm ${CARD} px-6 py-12 text-center shadow-default`}>
             <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
               No statement loaded yet
             </h3>
@@ -1603,7 +1605,7 @@ const LedgerWithProduct = (user: any) => {
         ) : null}
 
         {!statementState?.loading && hasLoaded ? (
-          <div className="overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-white shadow-default dark:bg-[rgb(var(--c-boxdark))]">
+          <div className={`overflow-hidden rounded-sm ${CARD} shadow-default`}>
             <Table
               columns={columns}
               data={numberedRows}
