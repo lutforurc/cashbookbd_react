@@ -135,7 +135,7 @@ const LpgVoucherView = () => {
                 <tr>
                   <th className={`${th} ${fit}`}>#</th>
                   <th className={th}>{t('lpgTrx:description')}</th>
-                  <th className={`${th} ${fit} min-w-24 text-center`}>{t('lpgTrx:kind')}</th>
+                  <th className={`${th} ${fit} min-w-24 text-left`}>{t('lpgTrx:kind')}</th>
                   <th className={`${th} ${fit} text-right`}>{t('lpgTrx:qty')}</th>
                   <th className={`${th} ${fit} min-w-28 text-right`}>{t('lpgTrx:rate')}</th>
                   <th className={`${th} ${fit} min-w-32 text-right`}>{t('lpgTrx:amount')}</th>
@@ -168,7 +168,7 @@ const LpgVoucherView = () => {
                           </div>
                         ))}
                       </td>
-                      <td className={`${td} ${fit} text-center`}>
+                      <td className={`${td} ${fit} text-left`}>
                         {l.kind === 'package'
                           ? t('lpgTrx:newCylinder')
                           : t(`lpgTrx:kinds.${isSale && l.kind === 'empty_in' ? 'empty_back' : l.kind}`, l.kind)}

@@ -57,7 +57,17 @@ const LpgTrxItems = ({
   return (
     <div className="mb-3 overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
       <div className="bg-[rgb(var(--c-table-head))] px-2 py-1.5 text-sm font-medium">{t('lpgTrx:accessories')}</div>
-      <table className="w-full min-w-[800px] text-left text-sm">
+      {/* Fixed layout: typing a longer number must not push the other columns around. */}
+      <table className="w-full min-w-[800px] table-fixed text-left text-sm">
+        <colgroup>
+          <col className="w-10" />
+          <col />
+          <col className="w-24" />
+          <col className="w-20" />
+          <col className="w-32" />
+          <col className="w-36" />
+          <col className="w-14" />
+        </colgroup>
         <thead className="bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
           <tr>
             <th className={TH}>#</th>
@@ -73,7 +83,7 @@ const LpgTrxItems = ({
           {items.map((l, index) => (
             <tr key={l.key} className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
               <td className={`${TD} pt-3`}>{index + 1}</td>
-              <td className={`${TD} w-[45%] min-w-[18rem]`}>
+              <td className={TD}>
                 <ProductDropdown
                   id={`item-${l.key}`}
                   name="product"

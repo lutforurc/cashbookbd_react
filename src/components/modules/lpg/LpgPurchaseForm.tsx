@@ -162,7 +162,19 @@ const LpgPurchaseForm = () => {
       </div>
 
       <div className="mb-3 overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
-        <table className="w-full min-w-[950px] text-left text-sm">
+        {/* Fixed layout: typing a longer number must not push the other columns around. */}
+        <table className="w-full min-w-[950px] table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-10" />
+            <col />
+            <col className="w-28" />
+            <col className="w-28" />
+            <col className="w-28" />
+            <col className="w-32" />
+            <col className="w-32" />
+            <col className="w-36" />
+            <col className="w-14" />
+          </colgroup>
           <thead className="bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
             <tr>
               <th className={TH}>#</th>
@@ -180,7 +192,7 @@ const LpgPurchaseForm = () => {
             {lines.map((l, index) => (
               <tr key={l.key} className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td className={`${TD} pt-3`}>{index + 1}</td>
-                <td className={`${TD} min-w-[16rem]`}>
+                <td className={TD}>
                   <CylinderSelect
                     id={`cyl-${l.key}`}
                     name="cylinder"

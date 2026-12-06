@@ -304,7 +304,21 @@ const LpgSaleForm = () => {
       </div>
 
       <div className="mb-3 overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
-        <table className="w-full min-w-[1100px] text-left text-sm">
+        {/* Fixed layout: typing a longer number must not push the other columns around. */}
+        <table className="w-full min-w-[1200px] table-fixed text-left text-sm">
+          <colgroup>
+            <col className="w-10" />
+            <col />
+            <col className="w-24" />
+            <col className="w-16" />
+            <col className="w-24" />
+            <col className="w-24" />
+            <col className="w-32" />
+            <col className="w-16" />
+            <col className="w-24" />
+            <col className="w-28" />
+            <col className="w-12" />
+          </colgroup>
           <thead className="bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
             <tr>
               <th className={TH}>#</th>
@@ -328,7 +342,7 @@ const LpgSaleForm = () => {
               return (
                 <tr key={l.key} className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                   <td className={`${TD} pt-3`}>{index + 1}</td>
-                  <td className={`${TD} min-w-[16rem]`}>
+                  <td className={TD}>
                     <CylinderSelect
                       id={`cyl-${l.key}`}
                       name="cylinder"
@@ -338,7 +352,7 @@ const LpgSaleForm = () => {
                       data={[{ id: '', name: t('lpgTrx:pickCylinder') }, ...cylOptionsOf(cylinders, t, l.cyl, !emptyOnly)]}
                     />
                   </td>
-                  <td className={`${TD} min-w-[9rem]`}>
+                  <td className={TD}>
                     <DropdownCommon
                       id={`kind-${l.key}`}
                       name="kind"
@@ -391,7 +405,7 @@ const LpgSaleForm = () => {
                       onKeyDown={(e) => handleInputKeyDown(e, 'lpg-add-line')}
                     />
                   </td>
-                  <td className={`${TD} min-w-[11rem]`}>
+                  <td className={TD}>
                     {refill ? (
                       <DropdownCommon
                         id={`ecyl-${l.key}`}
