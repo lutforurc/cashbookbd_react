@@ -4,10 +4,9 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import dayjs from 'dayjs';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
-import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import { API_LPG_REPORT_CYLINDER_LEDGER_URL } from '../../../services/apiRoutes';
-import { withBangla } from '../lpgTrxShared';
+import { CylinderSelect, withBangla } from '../lpgTrxShared';
 import {
   LpgReport,
   asText,
@@ -91,7 +90,7 @@ export default function LpgCylinderLedger() {
               />
             </div>
             <div className="w-52">
-              <DropdownCommon
+              <CylinderSelect
                 id="lpgLedgerCylinder"
                 name="cylinder"
                 label={t('lpg:col.cylinder')}
