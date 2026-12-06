@@ -24,6 +24,7 @@ import {
   TH,
   acceptedEmpties,
   cylName,
+  CylinderSelect,
   cylOptionsOf,
   failToast,
   lpgList,
@@ -325,7 +326,7 @@ const LpgSaleForm = () => {
                 <tr key={l.key} className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                   <td className={`${TD} pt-3`}>{index + 1}</td>
                   <td className={`${TD} min-w-[16rem]`}>
-                    <DropdownCommon
+                    <CylinderSelect
                       id={`cyl-${l.key}`}
                       name="cylinder"
                       value={l.cyl}

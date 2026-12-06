@@ -12,7 +12,7 @@ import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
-import { LPG_TRX_API, LPG_TRX_ROUTES, SECTION, cylOptionsOf, failToast, lpgList, unwrap, useLpgCylinders } from './lpgTrxShared';
+import { LPG_TRX_API, LPG_TRX_ROUTES, SECTION, CylinderSelect, cylOptionsOf, failToast, lpgList, unwrap, useLpgCylinders } from './lpgTrxShared';
 
 export type LpgAdjustKind = 'empty-received' | 'empty-returned' | 'damaged' | 'swap';
 
@@ -141,7 +141,7 @@ const LpgAdjustForm = ({ kind }: { kind: LpgAdjustKind }) => {
           </div>
         ) : null}
 
-        <DropdownCommon
+        <CylinderSelect
           id="lpgCyl"
           name="cylinder"
           label={swap ? t('lpgTrx:giveCylinder') : t('lpgTrx:cylinder')}
@@ -179,7 +179,7 @@ const LpgAdjustForm = ({ kind }: { kind: LpgAdjustKind }) => {
 
         {swap ? (
           <>
-            <DropdownCommon
+            <CylinderSelect
               id="lpgGetCyl"
               name="get_cylinder"
               label={t('lpgTrx:getCylinder')}

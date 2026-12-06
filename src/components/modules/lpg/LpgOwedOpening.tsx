@@ -27,6 +27,7 @@ import {
   unwrap,
   useLpgCylinderList,
 } from './lpgShared';
+import { CylinderSelect } from './lpgTrxShared';
 
 const EMPTY = { cylinder: '', qty: '', direction: 'party_owes' };
 
@@ -168,7 +169,7 @@ export default function LpgOwedOpening() {
               className="w-full"
             />
           </div>
-          <DropdownCommon
+          <CylinderSelect
             id="lpgOwedCylinder"
             name="cylinder"
             label={t('lpg:col.cylinder')}

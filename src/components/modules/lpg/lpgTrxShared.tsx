@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
+import Select, { type StylesConfig } from 'react-select';
 import { API_BASE_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 import routes from '../../services/appRoutes';
 import { failToast, unwrap } from '../quotation/quotationShared';
+import useLocalStorage from '../../../hooks/useLocalStorage';
+import { FIELD_HEIGHT_REM, FIELD_LABEL, withFieldHeight } from '../../../theme/fieldStyles';
 
 export { day, failToast, money, unwrap, ROW_ICON_CHIP } from '../quotation/quotationShared';
 
@@ -94,13 +97,90 @@ const byBrandThenSize = (a: LpgCylinder, b: LpgCylinder) =>
 
 /**
  * Dropdown options: active cylinders, plus the one a saved line already holds,
- * brand then size. A native select: typing the brand's first letters jumps to it.
+ * brand then size. Shown in CylinderSelect, which searches them as typed.
  */
 export const cylOptionsOf = (cylinders: LpgCylinder[], t: (k: string, o?: any) => string, keep: any = '', gasOnly = false) =>
   [...cylinders]
     .sort(byBrandThenSize)
     .filter((c) => (Number(c.status) !== 0 && (!gasOnly || Number(c.sells_gas) !== 0)) || String(c.id) === String(keep))
     .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: cylName(c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }) }));
+
+/**
+ * The cylinder picker: DropdownCommon's props (data with a '' placeholder row,
+ * onChange(e.target.value), onKeyDown to the next field), but you can type to
+ * search -- every typed word must appear, in any order ("bash 12").
+ */
+export const CylinderSelect = ({
+  id,
+  name,
+  label,
+  value,
+  onChange,
+  onKeyDown,
+  data,
+}: {
+  id?: string;
+  name?: string;
+  label?: string;
+  value?: string;
+  onChange?: (e: { target: { value: string } }) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
+  data: { id: string | number; name: string }[];
+}) => {
+  const [themeMode] = useLocalStorage('color-theme', 'light');
+  const dark = themeMode === 'dark';
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const placeholder = data.find((d) => String(d.id) === '')?.name;
+  const options = data.filter((d) => String(d.id) !== '').map((d) => ({ value: String(d.id), label: d.name }));
+  const selected = options.find((o) => o.value === String(value ?? '')) ?? null;
+
+  const styles: StylesConfig<any> = {
+    control: (base, state) => ({
+      ...base,
+      minHeight: FIELD_HEIGHT_REM,
+      borderRadius: 0,
+      boxShadow: state.isFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : 'none',
+      fontSize: '0.875rem',
+      borderColor: state.isFocused ? 'rgb(var(--c-blue-500))' : 'rgb(var(--c-border-strong))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
+    }),
+    menuPortal: (base) => ({ ...base, zIndex: 1000 }),
+    option: (base) => ({ ...base, fontSize: '0.85rem' }),
+  };
+
+  return (
+    <div className="w-full">
+      {label && (
+        <label htmlFor={id || name} className={`${FIELD_LABEL} text-left text-sm`}>
+          {label}
+        </label>
+      )}
+      <Select
+        inputId={id}
+        name={name}
+        options={options}
+        value={selected}
+        placeholder={placeholder}
+        isClearable
+        onChange={(o: any) => onChange?.({ target: { value: o?.value ?? '' } })}
+        onMenuOpen={() => setMenuOpen(true)}
+        onMenuClose={() => setMenuOpen(false)}
+        onKeyDown={(e) => {
+          // Menu open: let Enter pick the row first, then move on.
+          if (e.key === 'Enter' && menuOpen) window.setTimeout(() => onKeyDown?.(e), 0);
+          else onKeyDown?.(e);
+        }}
+        filterOption={(option: any, input: string) => {
+          const text = String(option.label ?? '').toLowerCase();
+          return input.toLowerCase().split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+        }}
+        styles={withFieldHeight(styles)}
+        menuPortalTarget={document.body}
+      />
+    </div>
+  );
+};
 
 /**
  * Empties a refill may take back for `cyl`: its own brand (no charge), or another

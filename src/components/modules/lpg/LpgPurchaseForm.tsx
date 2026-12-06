@@ -7,13 +7,12 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
 import { ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
-import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import { handleInputKeyDown } from '../../utils/utils-functions/handleKeyDown';
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import httpService from '../../services/httpService';
 import LpgTrxItems, { blankItem, itemApiLines, itemsFromSaved, itemsTotal, type LpgItemLine } from './lpgTrxItems';
-import { LPG_TRX_API, LPG_TRX_ROUTES, ROW_ICON_CHIP, SECTION, TD, TH, cylOptionsOf, failToast, lpgList, money, unwrap, useLpgCylinders } from './lpgTrxShared';
+import { LPG_TRX_API, LPG_TRX_ROUTES, ROW_ICON_CHIP, SECTION, TD, TH, CylinderSelect, cylOptionsOf, failToast, lpgList, money, unwrap, useLpgCylinders } from './lpgTrxShared';
 
 type Line = { key: number; cyl: string; empty_out: string; full_in: string; new_qty: string; gas_rate: string; cylinder_rate: string };
 
@@ -180,7 +179,7 @@ const LpgPurchaseForm = () => {
               <tr key={l.key} className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td className={`${TD} pt-3`}>{index + 1}</td>
                 <td className={`${TD} min-w-[16rem]`}>
-                  <DropdownCommon
+                  <CylinderSelect
                     id={`cyl-${l.key}`}
                     name="cylinder"
                     value={l.cyl}
