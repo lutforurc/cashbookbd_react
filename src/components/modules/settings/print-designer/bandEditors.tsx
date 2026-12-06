@@ -11,6 +11,7 @@ import {
   FiTrash2,
 } from 'react-icons/fi';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
 import { Input, Select, Textarea } from '../../../utils/fields/FormControls';
 import {
   Align,
@@ -129,20 +130,13 @@ export const CheckRow: React.FC<{
   label: string;
   hint?: string;
 }> = ({ checked, onChange, label, hint }) => (
-  <label className="flex cursor-pointer items-start gap-2 py-1 text-sm text-[rgb(var(--c-text))]">
-    <input
-      type="checkbox"
-      checked={checked}
-      onChange={(event) => onChange(event.target.checked)}
-      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-    />
-    <span className="min-w-0">
-      {label}
-      {hint ? (
-        <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>
-      ) : null}
-    </span>
-  </label>
+  // The theme's switch (owner, 6 Dec 2026), the hint under its caption.
+  <div className="py-1">
+    <ToggleSwitch checked={checked} onChange={onChange} label={label} />
+    {hint ? (
+      <span className="block pl-12 text-xs text-slate-500 dark:text-slate-400">{hint}</span>
+    ) : null}
+  </div>
 );
 
 export const NumberBox: React.FC<{
