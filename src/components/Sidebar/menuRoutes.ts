@@ -309,6 +309,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     routes.voucher_history,
     routes.voucher_activity,
     routes.report_mismatch,
+    routes.demo_data,
   ],
   'hrm': [
     // Every HRM screen sits under /hrms -- add/edit forms and the attendance

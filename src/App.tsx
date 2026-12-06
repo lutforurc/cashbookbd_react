@@ -142,6 +142,7 @@ import ItemChart from './components/modules/charts/item-char/ItemChart';
 import InstallmentDelete from './components/modules/vr_settings/InstallmentDelete';
 import Recyclebin from './components/modules/vr_settings/Recyclebin';
 import ReportMismatch from './components/modules/vr_settings/ReportMismatch';
+import DemoData from './components/modules/vr_settings/DemoData';
 import ChangeHistory from './components/modules/history/ChangeHistory';
 import EmployeeCreate from './components/modules/hrms/employee/EmployeeCreate';
 import Employees from './components/modules/hrms/employee/Employees';
@@ -1744,6 +1745,8 @@ function App() {
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['mitmatch.report']} loading={permissionsLoading} />}>
                 <Route path={routes.report_mismatch} element={<ReportMismatch />} />
               </Route>
+              {/* User 1 only; DemoData itself checks the id and the API every lock. */}
+              <Route path={routes.demo_data} element={<DemoData />} />
             </Route>
 
             {/* Invoices */}

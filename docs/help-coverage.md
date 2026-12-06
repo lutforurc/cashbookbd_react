@@ -409,6 +409,7 @@
 | installment_delete | VR Settings → Corrections → Installment Delete | `/vr-settings/installment-delete` | `installment-delete` | done |
 | recyclebin | VR Settings → Corrections → Recycle Bin | `/vr-settings/recyclebin` | `recycle-bin` | done |
 | report_mismatch | VR Settings → Audit → Report Mismatch | `/vr-settings/report-mismatch` | `report-mismatch` | done |
+| demo_data | VR Settings → Demo Data | `/vr-settings/demo-data` | `demo-data` | done |
 | voucher_activity | VR Settings → Audit → Log Changes | `/vr-settings/voucher-activity` | `voucher-activity` | done |
 | voucher_delete | VR Settings → Corrections → Voucher Delete | `/vr-settings/voucher-delete` | `voucher-delete` | done |
 | voucher_history | VR Settings → Audit → History | `/vr-settings/voucher-history` | `voucher-history` | done |

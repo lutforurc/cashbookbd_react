@@ -262,6 +262,7 @@
         "installment-delete",
         "recycle-bin",
         "report-mismatch",
+        "demo-data",
         "voucher-history",
         "voucher-activity"
       ]

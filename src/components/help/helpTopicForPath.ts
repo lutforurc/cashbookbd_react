@@ -248,6 +248,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/vr-settings/installment-delete': 'installment-delete',
   '/vr-settings/recyclebin': 'recycle-bin',
   '/vr-settings/report-mismatch': 'report-mismatch',
+  '/vr-settings/demo-data': 'demo-data',
   '/vr-settings/voucher-history': 'voucher-history',
   '/vr-settings/voucher-activity': 'voucher-activity',
 

@@ -565,6 +565,8 @@ export const API_REPORT_MITCH_MATCH_URL = `${API_BASE_URL}/reports/mitch-match/d
 // Report Mismatch url (VR Settings) -- the list and the repair for one row
 export const API_REPORT_MISMATCH_LIST_URL = `${API_BASE_URL}/reports/mismatch/list`;
 export const API_REPORT_MISMATCH_FIX_URL = `${API_BASE_URL}/reports/mismatch/fix`;
+export const API_DEMO_STATUS_URL = `${API_BASE_URL}/demo/status`;
+export const API_DEMO_REFRESH_URL = `${API_BASE_URL}/demo/refresh`;
 // HRMS Mismatch Payment url
 export const API_REPORT_HRM_MISMATCH_PAYMENT_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/data`;
 export const API_REPORT_HRM_MISMATCH_PAYMENT_DELETE_URL = `${API_BASE_URL}/reports/hrm-mismatch-payment/delete`;

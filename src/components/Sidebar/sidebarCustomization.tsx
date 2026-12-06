@@ -440,6 +440,7 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
   vr_settings: [
     'admin_change_date',
     'voucher_history',
+    'demo_data',
   ],
   products: [
     'product/product-list',

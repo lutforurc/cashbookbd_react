@@ -1144,7 +1144,8 @@
     "Customer Owed": "Customer Owed",
     "Company Owed": "Company Owed",
     "Daily LPG Sales": "Daily LPG Sales",
-    "Cylinder Ledger": "Cylinder Ledger"
+    "Cylinder Ledger": "Cylinder Ledger",
+    "Demo Data": "Demo Data"
   },
   "tabLabel": {
     "Quotation Register": "Quotation Register",
@@ -6901,5 +6902,32 @@
     "removeFromSheet": "Remove {{name}} from this sheet",
     "proceedFor": "Proceed with salary for",
     "willBePaid": "{{count}} employee(s) will be paid from the component engine."
+  },
+  "demoData": {
+    "title": "Demo Data",
+    "intro": "Each business has its own demo branch and demo login. Refresh deletes that branch's old demo data and builds it again, dated over the last month up to today. Only the demo branch is touched.",
+    "business": "Business",
+    "branch": "Branch",
+    "login": "Login",
+    "lastRefreshed": "Last Refreshed",
+    "action": "Action",
+    "notCreated": "Not created yet",
+    "never": "Never",
+    "refresh": "Refresh demo",
+    "reload": "Reload",
+    "running": "Building the demo data. This can take a minute; please keep this page open.",
+    "noRecipes": "No demo business to show",
+    "notAllowed": "Demo data can be loaded only on the staging site.",
+    "onlyOwner": "Only the main account can open this screen.",
+    "loadFailed": "Could not load the demo list",
+    "refreshFailed": "The demo data could not be refreshed",
+    "refreshed": "{{name}}: demo data refreshed",
+    "confirmTitle": "Confirm ({{step}} of {{total}})",
+    "yes": "Yes",
+    "no": "No",
+    "confirm1": "Do you want to load demo data? The previous data will be deleted.",
+    "confirm2": "Do you really want to load demo data? All the previous data will be deleted.",
+    "confirm3": "Asking one last time: do you want to load demo data? The previous data will be deleted and cannot be brought back.",
+    "typeDelete": "Type DELETE to confirm"
   }
 }

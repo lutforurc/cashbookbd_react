@@ -431,6 +431,7 @@ const ROUTES = {
   installment_delete: '/vr-settings/installment-delete',
   recyclebin: '/vr-settings/recyclebin',
   report_mismatch: '/vr-settings/report-mismatch',
+  demo_data: '/vr-settings/demo-data',
 
   // Voucher history
   voucher_history: '/vr-settings/voucher-history',

@@ -219,6 +219,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'vr_settings': [
     { id: 'admin_change_date', title: "Corrections" },
     { id: 'voucher_history', title: "Audit" },
+    { id: 'demo_data', title: "Demo Data" },
   ],
   'hrm': [
     { id: 'hrms/employees', title: "Employees" },
@@ -3301,6 +3302,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                                 className={() => subMenuLinkClass({ isActive: inTabGroup(VR_AUDIT_TABS, pathname) })}
                               >
                                 {ml("Audit")}
+                              </NavLink>
+                            </li>
+                          )}
+
+                          {/* User 1 only; the screen and the API check the staging/local host. */}
+                          {Number(settings?.data?.user?.id) === 1 && (
+                            <li style={subSlot('vr_settings', 'demo_data')}>
+                              <NavLink to={routes.demo_data} className={subMenuLinkClass}>
+                                {ml("Demo Data")}
                               </NavLink>
                             </li>
                           )}
