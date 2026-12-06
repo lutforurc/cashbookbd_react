@@ -256,12 +256,22 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
   useEffect(() => {
     localStorage.setItem('printDesigner.previewWidth', String(previewWidth));
   }, [previewWidth]);
-  const startResize = (event: React.PointerEvent) => {
+  // The parts list is dragged the same way, by its right edge.
+  const [partsWidth, setPartsWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('printDesigner.partsWidth'));
+    return saved >= 180 && saved <= 480 ? saved : 240;
+  });
+  useEffect(() => {
+    localStorage.setItem('printDesigner.partsWidth', String(partsWidth));
+  }, [partsWidth]);
+  const startResize = (event: React.PointerEvent, side: 'parts' | 'preview' = 'preview') => {
     event.preventDefault();
     const startX = event.clientX;
-    const startWidth = previewWidth;
+    const startWidth = side === 'parts' ? partsWidth : previewWidth;
     const onMove = (move: PointerEvent) =>
-      setPreviewWidth(Math.min(900, Math.max(260, startWidth - (move.clientX - startX))));
+      side === 'parts'
+        ? setPartsWidth(Math.min(480, Math.max(180, startWidth + (move.clientX - startX))))
+        : setPreviewWidth(Math.min(900, Math.max(260, startWidth - (move.clientX - startX))));
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
@@ -1074,12 +1084,23 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       ) : (
         <div
           className={`grid grid-cols-1 gap-3 ${
-            showPreview ? 'xl:grid-cols-[240px_minmax(0,1fr)_var(--pd-preview)]' : 'xl:grid-cols-[240px_minmax(0,1fr)]'
+            showPreview
+              ? 'xl:grid-cols-[var(--pd-parts)_minmax(0,1fr)_var(--pd-preview)]'
+              : 'xl:grid-cols-[var(--pd-parts)_minmax(0,1fr)]'
           }`}
-          style={{ '--pd-preview': `${previewWidth}px` } as React.CSSProperties}
+          style={{ '--pd-parts': `${partsWidth}px`, '--pd-preview': `${previewWidth}px` } as React.CSSProperties}
         >
           {/* --------------------- the parts --------------------- */}
-          <div className={PANEL}>
+          <div className={`${PANEL} relative`}>
+            {/* Drag to make the parts list wider or narrower. */}
+            <div
+              title="Drag to resize"
+              onPointerDown={(event) => startResize(event, 'parts')}
+              onDoubleClick={() => setPartsWidth(240)}
+              className="absolute right-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
+            >
+              <span className="absolute left-1/2 top-24 h-10 w-1 -translate-x-1/2 rounded-full bg-slate-400" />
+            </div>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <FiLayout /> Parts of the paper
             </h3>
@@ -1211,7 +1232,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               onDoubleClick={() => setPreviewWidth(340)}
               className="absolute left-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
             >
-              <span className="absolute left-1/2 top-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-400" />
+              <span className="absolute left-1/2 top-24 h-10 w-1 -translate-x-1/2 rounded-full bg-slate-400" />
             </div>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
