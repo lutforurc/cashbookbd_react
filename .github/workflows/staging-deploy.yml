@@ -32,6 +32,16 @@ jobs:
 
       # 1) Checkout
       - uses: actions/checkout@v7
+
+      # 2) Setup Node
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3) Install deps
+      - run: npm ci
+
       # 4) Resolve API URL (No Secret - No Masking - Always Works)
       - name: Resolve API URL
         id: api
@@ -43,7 +53,15 @@ jobs:
 
           echo "url=$URL" >> $GITHUB_OUTPUT
 
-      # 5) Build
+      # 5) Build. ⚠️ Without it the job uploads the dist/ committed in the
+      #    repo, so staging silently shows whatever was last built by hand
+      #    (lost 7 Nov 2026 in "testing stageing deploy"; found 7 Dec 2026).
+      - name: Build
+        env:
+          VITE_SITE_NAME: ${{ matrix.site }}
+          VITE_API_URL: ${{ steps.api.outputs.url }}
+        run: npm run build -- --mode production
+
       # 6) Upload artifact
       - uses: actions/upload-artifact@v7
         with:
