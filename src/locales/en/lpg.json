@@ -136,6 +136,8 @@
     "searchHint": "Brand or size",
     "show": "Show",
     "showAll": "All",
+    "sizeFilter": "Size",
+    "allSizes": "All sizes",
     "showOn": "Active only",
     "showOff": "Inactive only",
     "delete": "Delete",

@@ -71,6 +71,7 @@ export default function LpgCylinders() {
   // About 110 rows once the default set is in: search and an on/off filter.
   const [search, setSearch] = useState('');
   const [show, setShow] = useState('all');
+  const [sizeFilter, setSizeFilter] = useState('');
   const [askSeed, setAskSeed] = useState(false);
   const [toDelete, setToDelete] = useState<any>(null);
   const [busy, setBusy] = useState(false);
@@ -203,9 +204,14 @@ export default function LpgCylinders() {
 
   const all = Array.isArray(list) ? list : [];
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  // Sizes present in the list, smallest first ("5.5 Kg" before "12 Kg").
+  const sizeNames = Array.from(new Set(all.map((r: any) => String(r.size_name ?? '')).filter(Boolean))).sort(
+    (a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || a.localeCompare(b),
+  );
   const rows = all.filter((r: any) => {
     const on = Number(r.status ?? 1) === 1;
     if ((show === 'on' && !on) || (show === 'off' && on)) return false;
+    if (sizeFilter && String(r.size_name ?? '') !== sizeFilter) return false;
     const text = `${r.brand_name ?? ''} ${r.size_name ?? ''}`.toLowerCase();
     return words.every((w) => text.includes(w) || text.replace(/\s+/g, '').includes(w));
   });
@@ -302,6 +308,16 @@ export default function LpgCylinders() {
               { id: 'on', name: t('lpg:cyl.showOn') },
               { id: 'off', name: t('lpg:cyl.showOff') },
             ]}
+          />
+        </div>
+        <div className="w-full sm:w-40">
+          <DropdownCommon
+            id="lpgCylSize"
+            name="size"
+            label={t('lpg:cyl.sizeFilter')}
+            value={sizeFilter}
+            onChange={(e) => setSizeFilter(e.target.value)}
+            data={[{ id: '', name: t('lpg:cyl.allSizes') }, ...sizeNames.map((s) => ({ id: s, name: s }))]}
           />
         </div>
         <div className="flex-1" />
