@@ -11,6 +11,7 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
+import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import httpService from '../../services/httpService';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -287,6 +288,7 @@ export default function LpgDashboard() {
                   ))}
               </tbody>
             </table>
+            <PrintFooter fixed fontSize={10} />
           </div>
         </div>
       </div>
