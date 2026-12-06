@@ -144,6 +144,8 @@ export default function LpgOpeningStock() {
       </p>
       {loading ? <Loader /> : null}
       <Table
+        stickyHeader
+        stickyReserve={84}
         columns={columns}
         data={rows}
         getRowKey={(r: any) => idOf(r)}

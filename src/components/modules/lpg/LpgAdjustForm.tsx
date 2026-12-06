@@ -119,8 +119,7 @@ const LpgAdjustForm = ({ kind }: { kind: LpgAdjustKind }) => {
 
   return (
     <div className="pb-6">
-      <HelmetTitle title={t(`lpgTrx:titles.${titleKey}`)} />
-      <div className="mb-3"><LpgBackButton /></div>
+      <HelmetTitle title={t(`lpgTrx:titles.${titleKey}`)} left={<LpgBackButton />} />
       {loading ? <Loader /> : null}
       <p className="mb-3 text-sm text-[rgb(var(--c-text-muted))]">{t(`lpgTrx:hints.${titleKey}`)}</p>
 

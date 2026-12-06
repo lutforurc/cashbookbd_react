@@ -142,8 +142,7 @@ const LpgPurchaseForm = () => {
 
   return (
     <div className="pb-6">
-      <HelmetTitle title={editing ? t('lpgTrx:titles.purchaseEdit') : t('lpgTrx:titles.purchase')} />
-      <div className="mb-3"><LpgBackButton /></div>
+      <HelmetTitle title={editing ? t('lpgTrx:titles.purchaseEdit') : t('lpgTrx:titles.purchase')} left={<LpgBackButton />} />
       {loading ? <Loader /> : null}
 
       <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-3">

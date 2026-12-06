@@ -244,6 +244,7 @@ export function LpgReport({
       {loading ? <Loader /> : null}
 
       <Table
+        stickyHeader
         columns={tableColumns}
         data={list}
         footerRows={footerRows}

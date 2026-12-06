@@ -317,9 +317,7 @@ export default function LpgCylinders() {
 
   return (
     <div>
-      <HelmetTitle title={t('lpg:cyl.title')} />
-
-      <div className="mb-3"><LpgBackButton /></div>
+      <HelmetTitle title={t('lpg:cyl.title')} left={<LpgBackButton />} />
 
       <div className="mb-3 flex flex-wrap items-end justify-end gap-2">
         <div className="w-full sm:w-48">
@@ -481,10 +479,9 @@ export default function LpgCylinders() {
       ) : null}
 
       {loading ? <Loader /> : null}
-      <p className="mb-1 text-xs text-[rgb(var(--c-text-muted))]">
-        {t('lpg:cyl.count', { shown: rows.length, total: all.length })}
-      </p>
       <Table
+        stickyHeader
+        toolbarLeft={<span className="text-xs text-[rgb(var(--c-text-muted))]">{t('lpg:cyl.count', { shown: rows.length, total: all.length })}</span>}
         columns={columns}
         data={rows}
         getRowKey={(r: any) => r.id}

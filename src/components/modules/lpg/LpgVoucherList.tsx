@@ -95,8 +95,7 @@ const LpgVoucherList = () => {
 
   return (
     <div className="pb-6">
-      <HelmetTitle title={t('lpgTrx:titles.list')} />
-      <div className="mb-3"><LpgBackButton /></div>
+      <HelmetTitle title={t('lpgTrx:titles.list')} left={<LpgBackButton />} />
 
       <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-2">
         {['', ...Object.keys(LPG_VOUCHER_TYPES)].map((key) => (
@@ -133,9 +132,10 @@ const LpgVoucherList = () => {
         <ButtonLoading onClick={reset} buttonLoading={false} label={t('lpgTrx:reset')} className="mr-0 whitespace-nowrap" icon={<FiRotateCcw className="text-lg" />} />
       </div>
 
-      <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">
+      {/* The column names stay in view; only the rows scroll. */}
+      <div className="max-h-[calc(100vh-25rem)] min-h-60 overflow-auto rounded-md border border-[rgb(var(--c-border))]">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
+          <thead className="sticky top-0 z-10 bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]">
             <tr>
               <th className={th}>{t('lpgTrx:vrNo')}</th>
               <th className={th}>{t('lpgTrx:date')}</th>

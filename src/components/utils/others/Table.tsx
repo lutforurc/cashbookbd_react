@@ -114,6 +114,14 @@ interface TableProps {
    */
   sort?: SortChoice | null;
   onSortChange?: (next: SortChoice | null) => void;
+  /**
+   * Keep the heading row in view: the rows scroll inside a box that ends at
+   * the bottom of the window, so the page above (tabs, title, filters) and the
+   * column names stay put. Off by default; print is never clipped.
+   */
+  stickyHeader?: boolean;
+  /** Pixels kept free under the box for what sits below the table (a Save button). */
+  stickyReserve?: number;
 }
 
 /* ------------------------------------------------------------------ */
@@ -395,7 +403,26 @@ const Table: React.FC<TableProps> = ({
   bordered = true,
   sort = null,
   onSortChange,
+  stickyHeader = false,
+  stickyReserve = 24,
 }) => {
+  // stickyHeader: the box reaches from where it starts down to the window's
+  // bottom edge, measured, so it fits whatever sits above it on each screen.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [scrollMax, setScrollMax] = React.useState<number | undefined>(undefined);
+  React.useLayoutEffect(() => {
+    if (!stickyHeader) return;
+    const fit = () => {
+      const top = scrollRef.current?.getBoundingClientRect().top ?? 0;
+      setScrollMax(Math.max(240, Math.floor(window.innerHeight - top - stickyReserve)));
+    };
+    const frame = requestAnimationFrame(fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fit);
+    };
+  }, [stickyHeader, stickyReserve, data.length]);
   /**
    * ⚠️ --c-border, THE TABLE'S OWN EDGE COLOUR, and it is deliberately quiet.
    * It is the token the rest of the grid and every card in the app already
@@ -688,7 +715,11 @@ const Table: React.FC<TableProps> = ({
         />
       ) : null}
 
-      <div className="overflow-x-auto">
+      <div
+        ref={scrollRef}
+        className={stickyHeader ? 'overflow-auto print:max-h-none! print:overflow-visible' : 'overflow-x-auto'}
+        style={stickyHeader && scrollMax ? { maxHeight: scrollMax } : undefined}
+      >
         <table
           className={`min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300 ${tableClassName || ""}`}
           style={tableStyle}
@@ -703,7 +734,7 @@ const Table: React.FC<TableProps> = ({
             ))}
           </colgroup>
 
-        <thead className={`${TABLE_HEAD} text-xs uppercase ${theadClassName || ""}`}>
+        <thead className={`${TABLE_HEAD} text-xs uppercase ${stickyHeader ? 'sticky top-0 z-10' : ''} ${theadClassName || ""}`}>
           {headerRows && headerRows.length > 0 ? (
             headerRows.map((row, rowIndex) => (
               <tr key={rowIndex}>

@@ -225,6 +225,7 @@ export default function LpgOwedOpening() {
 
       {loading ? <Loader /> : null}
       <Table
+        stickyHeader
         columns={columns}
         data={rows}
         getRowKey={(r: any, i: number) => r.id ?? i}
