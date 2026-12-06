@@ -12,6 +12,7 @@ import {
 } from 'react-icons/fi';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
+import { FIELD_TEXTAREA, fieldClass } from '../../../../theme/fieldStyles';
 import { Input, Select, Textarea } from '../../../utils/fields/FormControls';
 import {
   Align,
@@ -79,8 +80,7 @@ export const PANEL =
 export const SUB_LABEL =
   'mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
 
-const CONTROL =
-  'w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark';
+const CONTROL = fieldClass(undefined, 'w-full text-sm');
 
 const ALIGN_OPTIONS: { id: Align; name: string }[] = [
   { id: 'left', name: 'Left' },
@@ -131,7 +131,7 @@ export const CheckRow: React.FC<{
   hint?: string;
 }> = ({ checked, onChange, label, hint }) => (
   // The theme's switch (owner, 6 Dec 2026), the hint under its caption.
-  <div className="py-1">
+  <div className="shrink-0 whitespace-nowrap py-1">
     <ToggleSwitch checked={checked} onChange={onChange} label={label} />
     {hint ? (
       <span className="block pl-12 text-xs text-slate-500 dark:text-slate-400">{hint}</span>
@@ -365,7 +365,7 @@ const ComposedPattern: React.FC<{
   };
 
   const boxClass =
-    'w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 font-mono text-xs outline-none dark:bg-boxdark';
+    `${FIELD_TEXTAREA} w-full px-1.5 py-0.5 font-mono text-xs`;
 
   return (
     <div className="flex w-full flex-col gap-1 pl-6">
@@ -529,7 +529,7 @@ const ItemList: React.FC<{
                   next[index] = { ...item, label: event.target.value };
                   onChange(next);
                 }}
-                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
               />
 
               {allowHideIfEmpty ? (
@@ -948,7 +948,7 @@ export const TableBandEditor: React.FC<{
               draggable={false}
               placeholder={fieldName(column.field)}
               onChange={(event) => update(index, { label: event.target.value })}
-              className="min-w-20 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'min-w-20 flex-1 text-sm')}
             />
 
             {/* Widths are shares, not millimetres. They need not add up: the
@@ -962,14 +962,14 @@ export const TableBandEditor: React.FC<{
               draggable={false}
               title="Width share"
               onChange={(event) => update(index, { width: Number(event.target.value) })}
-              className="w-14 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-14 shrink-0 text-sm')}
             />
 
             <Select
               value={column.align ?? (isNumericField(column.field) ? 'right' : 'left')}
               draggable={false}
               onChange={(event) => update(index, { align: event.target.value as Align })}
-              className="w-20 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-24 shrink-0 px-2! text-sm')}
             >
               {ALIGN_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -1019,7 +1019,7 @@ export const TableBandEditor: React.FC<{
               onChange={(event) =>
                 update(index, { valign: (event.target.value || undefined) as Valign })
               }
-              className="w-28 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-28 shrink-0 text-sm')}
             >
               {VALIGN_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -1047,7 +1047,7 @@ export const TableBandEditor: React.FC<{
                 value={column.subField ?? ''}
                 draggable={false}
                 onChange={(event) => update(index, { subField: event.target.value || undefined })}
-                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
               >
                 <option value="">Nothing</option>
                 {lineFieldsFor(docType)
@@ -1070,7 +1070,7 @@ export const TableBandEditor: React.FC<{
 
             {/* A heading shared by neighbouring columns, and a heading turned
                 on its side for a narrow figure column. */}
-            <div className="flex w-full items-center gap-2 pl-6">
+            <div className="flex w-full flex-wrap items-center gap-2 pl-6">
               <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
                 Group heading
               </span>
@@ -1079,7 +1079,7 @@ export const TableBandEditor: React.FC<{
                 draggable={false}
                 placeholder="e.g. Deduction"
                 onChange={(event) => update(index, { group: event.target.value || undefined })}
-                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-xs outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'min-w-32 flex-1 text-sm')}
               />
               <CheckRow
                 checked={column.vertical === true}
@@ -1343,7 +1343,7 @@ export const InstallmentBandEditor: React.FC<{
                 draggable={false}
                 placeholder={fieldName(column.field)}
                 onChange={(event) => update(index, { label: event.target.value })}
-                className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
               />
 
               {/* Same share-based width TableBand's columns use -- need not
@@ -1356,14 +1356,14 @@ export const InstallmentBandEditor: React.FC<{
                 draggable={false}
                 title="Width share"
                 onChange={(event) => update(index, { width: Number(event.target.value) })}
-                className="w-16 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'w-16 shrink-0 text-sm')}
               />
 
               <Select
                 value={column.align ?? (isNumericField(column.field) ? 'right' : 'left')}
                 draggable={false}
                 onChange={(event) => update(index, { align: event.target.value as Align })}
-                className="w-24 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'w-24 shrink-0 text-sm')}
               >
                 {ALIGN_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -1431,7 +1431,7 @@ export const SignatureBandEditor: React.FC<{
                 next[index] = { ...item, label: event.target.value };
                 onChange({ ...band, items: next });
               }}
-              className="min-w-0 flex-1 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1.5 py-0.5 text-sm outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
             />
 
             {/* A name printed above the rule -- the seller's, usually. Left
@@ -1446,7 +1446,7 @@ export const SignatureBandEditor: React.FC<{
                 next[index] = { ...item, field: event.target.value || undefined };
                 onChange({ ...band, items: next });
               }}
-              className="w-36 shrink-0 rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-1 py-0.5 text-xs outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-36 shrink-0 text-sm')}
             >
               <option value="">(blank line)</option>
               {/* A name printed above the rule, so the totals are no use here

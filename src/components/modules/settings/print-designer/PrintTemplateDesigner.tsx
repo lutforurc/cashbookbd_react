@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { fieldClass } from '../../../../theme/fieldStyles';
 import {
   FiCheckCircle,
   FiCopy,
@@ -767,7 +768,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   navigate(home, { replace: true });
                 }
               }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             >
               {DOC_TYPES.map((paper) => (
                 <option key={paper.id} value={paper.id}>
@@ -795,7 +796,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               onChange={(event) => {
                 if (event.target.value) applyPreset(event.target.value);
               }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             >
               <option value="">Choose a ready layout…</option>
               {presetsFor(docType).map((preset) => (
@@ -806,72 +807,45 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </Select>
           </div>
 
-          {/* Two digits apiece, and the second wants the room its label needs:
-              "Rows per page" wrapped onto a second line at anything narrower,
-              which made its cell taller than the rest of the row. */}
-          <div className="lg:col-span-2">
-            <NumberBox
-              label="Text size"
-              value={template.fontSize}
-              min={7}
-              max={24}
-              onChange={(fontSize) => patch({ fontSize })}
-            />
-          </div>
-
-          <div className="lg:col-span-2">
-            <NumberBox
-              label="Rows per page"
-              value={template.rowsPerPage}
-              min={0}
-              max={200}
-              hint="0 = all on one page"
-              onChange={(rowsPerPage) => patch({ rowsPerPage })}
-            />
-          </div>
-
-          {/* Only where the company has a local language at all. With it off
-              there is nothing to choose between, and the paper stays English
-              exactly as before. */}
-          {localCode ? (
-            <div className="lg:col-span-2">
-              <span className={SUB_LABEL}>Print language</span>
-              <Select
-                id="print_template_language"
-                name="language"
-                value={template.language ?? 'en'}
-                onChange={(event) =>
-                  patch({ language: event.target.value === 'local' ? 'local' : 'en' })
-                }
-                className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
-              >
-                <option value="en">English</option>
-                <option value="local">{localInfo?.native_name || localName || 'বাংলা'}</option>
-              </Select>
-              <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-                Takes the party and product names from their local names.
-              </p>
-            </div>
-          ) : null}
-
-          {/* ⚠️ The spare width of a wide screen lands HERE, inside the last
-              columns, rather than in the fields -- which is how a branch name
-              came to be five hundred pixels across.
-
-              The empty label above keeps the buttons on the inputs' line: the
-              grid aligns cells to the top, so without it they would ride up
-              beside the LABELS instead. aria-hidden because there is nothing in
-              it to announce. */}
-          <div
-            className={
-              localCode ? 'sm:col-span-2 lg:col-span-6' : 'sm:col-span-2 lg:col-span-8'
-            }
-          >
-            <span className={SUB_LABEL} aria-hidden="true">
-              &nbsp;
-            </span>
-
+          {/* Every action in one row (owner, 6 Dec 2026): the layout's own
+              (New layout, Delete) first, then Test Print, Reset, Save. */}
+          <div className="sm:col-span-2 lg:col-span-12">
             <div className="flex flex-wrap gap-2 lg:justify-end">
+              <ButtonLoading
+                onClick={startNewLayout}
+                label="New layout"
+                size="sm"
+                disabled={saving || deleting}
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiCopy className="mr-1" />}
+              />
+
+              {/* Shown only where it would do something. A button that is
+                  always there and nearly always disabled teaches people to
+                  stop reading it. */}
+              {layoutId && printingId !== layoutId ? (
+                <ButtonLoading
+                  onClick={() => save(true)}
+                  label="Print this one"
+                  size="sm"
+                  buttonLoading={saving}
+                  disabled={saving || deleting}
+                  variant="primary"
+                  className="min-w-36 justify-center whitespace-nowrap"
+                  icon={<FiCheckCircle className="mr-1" />}
+                />
+              ) : null}
+
+              <ButtonLoading
+                onClick={removeLayout}
+                label="Delete"
+                size="sm"
+                buttonLoading={deleting}
+                disabled={!layoutId || saving || deleting}
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiTrash2 className="mr-1" />}
+              />
+
               <ButtonLoading
                 onClick={() => printSample()}
                 label="Test Print"
@@ -913,7 +887,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             how somebody comes to think the Paper dropdown is what they saved
             under. */}
         <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[rgb(var(--c-border))] pt-2 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <span className={SUB_LABEL}>Saved layouts</span>
             <Select
               value={layoutId === null ? 'new' : String(layoutId)}
@@ -932,7 +906,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 }
                 openLayout(picked ?? null);
               }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             >
               {/* Only while there is one. An option for something that does not
                   exist is a way of choosing it, and there is nothing to choose. */}
@@ -960,58 +934,64 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               maxLength={64}
               placeholder="Default"
               onChange={(event) => setLayoutName(event.target.value)}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             />
             <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
               What the branch calls it. “Order”, “Order — no prices”.
             </p>
           </div>
-
-          <div className="sm:col-span-2 lg:col-span-5">
-            <span className={SUB_LABEL} aria-hidden="true">
-              &nbsp;
-            </span>
-
-            <div className="flex flex-wrap gap-2 lg:justify-end">
-              <ButtonLoading
-                onClick={startNewLayout}
-                label="New layout"
-                size="sm"
-                disabled={saving || deleting}
-                className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiCopy className="mr-1" />}
-              />
-
-              {/* Shown only where it would do something. A button that is
-                  always there and nearly always disabled teaches people to
-                  stop reading it. */}
-              {layoutId && printingId !== layoutId ? (
-                <ButtonLoading
-                  onClick={() => save(true)}
-                  label="Print this one"
-                  size="sm"
-                  buttonLoading={saving}
-                  disabled={saving || deleting}
-                  variant="primary"
-                  className="min-w-36 justify-center whitespace-nowrap"
-                  icon={<FiCheckCircle className="mr-1" />}
-                />
-              ) : null}
-
-              <ButtonLoading
-                onClick={removeLayout}
-                label="Delete"
-                size="sm"
-                buttonLoading={deleting}
-                disabled={!layoutId || saving || deleting}
-                className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiTrash2 className="mr-1" />}
-              />
-            </div>
+          {/* Two digits apiece, and the second wants the room its label needs:
+              "Rows per page" wrapped onto a second line at anything narrower,
+              which made its cell taller than the rest of the row. */}
+          <div className="lg:col-span-2">
+            <NumberBox
+              label="Text size"
+              value={template.fontSize}
+              min={7}
+              max={24}
+              onChange={(fontSize) => patch({ fontSize })}
+            />
           </div>
+
+          <div className="lg:col-span-2">
+            <NumberBox
+              label="Rows per page"
+              value={template.rowsPerPage}
+              min={0}
+              max={200}
+              hint="0 = all on one page"
+              onChange={(rowsPerPage) => patch({ rowsPerPage })}
+            />
+          </div>
+
+          {/* Only where the company has a local language at all. With it off
+              there is nothing to choose between, and the paper stays English
+              exactly as before. */}
+          {localCode ? (
+            <div className="lg:col-span-2">
+              <span className={SUB_LABEL}>Print language</span>
+              <Select
+                id="print_template_language"
+                name="language"
+                value={template.language ?? 'en'}
+                onChange={(event) =>
+                  patch({ language: event.target.value === 'local' ? 'local' : 'en' })
+                }
+                className={fieldClass(undefined, 'w-full text-sm')}
+              >
+                <option value="en">English</option>
+                <option value="local">{localInfo?.native_name || localName || 'বাংলা'}</option>
+              </Select>
+              <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
+                Takes the party and product names from their local names.
+              </p>
+            </div>
+          ) : null}
+
+
         </div>
 
-        <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-2 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-2 md:grid-cols-2 lg:grid-cols-[12rem_12rem_minmax(0,1fr)]">
           <NumberBox
             label="Left margin (mm)"
             value={template.marginLeft}
@@ -1031,43 +1011,46 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             onChange={(marginRight) => patch({ marginRight })}
           />
 
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.orientation === 'landscape'}
-              onChange={(landscape) =>
-                patch({ orientation: landscape ? 'landscape' : 'portrait' })
-              }
-              label="Print sideways (landscape)"
-            />
-          </div>
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.pageSize === 'half'}
-              onChange={(half) =>
-                // The 18mm/16mm every other report defaults to is sized for
-                // A4 -- on a 148.5mm-wide half sheet it eats a real fraction
-                // of the paper. 5mm both sides on the way in, and the FULL
-                // margins back on the way out, so toggling this off does not
-                // strand somebody's receipt at 5mm on a full sheet. Still
-                // just a starting point: the two number boxes beside this
-                // one are where a tenant who wants something else sets it.
-                patch({
-                  pageSize: half ? 'half' : 'a4',
-                  marginLeft: half ? 5 : MARGIN_LEFT,
-                  marginRight: half ? 5 : MARGIN_RIGHT,
-                })
-              }
-              label="Half page (210 x 148.5mm)"
-              hint="For a small receipt printer instead of a full A4 sheet."
-            />
-          </div>
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.showFooter}
-              onChange={(showFooter) => patch({ showFooter })}
-              label="Print the page foot"
-              hint="Software name, and page 1 of 2."
-            />
+          {/* The three switches sit beside the margins, page foot first (owner, 6 Dec 2026). */}
+          <div className="flex flex-wrap content-start items-start gap-x-8 md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-4">
+            <div>
+              <CheckRow
+                checked={template.showFooter}
+                onChange={(showFooter) => patch({ showFooter })}
+                label="Print the page foot"
+                hint="Software name, and page 1 of 2."
+              />
+            </div>
+            <div>
+              <CheckRow
+                checked={template.orientation === 'landscape'}
+                onChange={(landscape) =>
+                  patch({ orientation: landscape ? 'landscape' : 'portrait' })
+                }
+                label="Print sideways (landscape)"
+              />
+            </div>
+            <div>
+              <CheckRow
+                checked={template.pageSize === 'half'}
+                onChange={(half) =>
+                  // The 18mm/16mm every other report defaults to is sized for
+                  // A4 -- on a 148.5mm-wide half sheet it eats a real fraction
+                  // of the paper. 5mm both sides on the way in, and the FULL
+                  // margins back on the way out, so toggling this off does not
+                  // strand somebody's receipt at 5mm on a full sheet. Still
+                  // just a starting point: the two number boxes beside this
+                  // one are where a tenant who wants something else sets it.
+                  patch({
+                    pageSize: half ? 'half' : 'a4',
+                    marginLeft: half ? 5 : MARGIN_LEFT,
+                    marginRight: half ? 5 : MARGIN_RIGHT,
+                  })
+                }
+                label="Half page (210 x 148.5mm)"
+                hint="For a small receipt printer instead of a full A4 sheet."
+              />
+            </div>
           </div>
         </div>
 
@@ -1184,7 +1167,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 onChange={(event) => {
                   if (event.target.value) addBand(event.target.value);
                 }}
-                className="w-full rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'w-full text-sm')}
               >
                 <option value="">+ Add a part…</option>
                 {ADDABLE_BANDS.map((addable) => (
