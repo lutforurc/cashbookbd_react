@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { FiEdit2, FiPlus, FiSave, FiX } from 'react-icons/fi';
+import { FiDatabase, FiEdit2, FiPlus, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 
 import {
   Button,
@@ -13,11 +13,15 @@ import Loader from '../../../common/Loader';
 import Table from '../../utils/others/Table';
 import InputElement from '../../utils/fields/InputElement';
 import FormToggleField from '../../utils/utils-functions/FormToggleField';
+import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
+import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import httpService from '../../services/httpService';
 import {
   API_LPG_BRANDS_URL,
   API_LPG_CYLINDERS_URL,
+  API_LPG_CYLINDER_DELETE_URL,
   API_LPG_CYLINDER_STATUS_URL,
+  API_LPG_CYLINDERS_SEED_URL,
   API_LPG_SIZES_URL,
 } from '../../services/apiRoutes';
 import {
@@ -64,6 +68,12 @@ export default function LpgCylinders() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // About 110 rows once the default set is in: search and an on/off filter.
+  const [search, setSearch] = useState('');
+  const [show, setShow] = useState('all');
+  const [askSeed, setAskSeed] = useState(false);
+  const [toDelete, setToDelete] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     httpService
@@ -154,7 +164,51 @@ export default function LpgCylinders() {
     }
   };
 
-  const rows = Array.isArray(list) ? list : [];
+  const seed = async () => {
+    setBusy(true);
+    try {
+      const response: any = await httpService.post(API_LPG_CYLINDERS_SEED_URL);
+      if (response?.data?.success === false) {
+        toast.error(response?.data?.message || t('lpg:saveFailed'));
+        return;
+      }
+      const r = unwrap(response) ?? {};
+      toast.success(t('lpg:cyl.addDefaultsDone', { added: Number(r.added) || 0, skipped: Number(r.skipped) || 0 }));
+      setAskSeed(false);
+      setReload((n) => n + 1);
+    } catch (error: any) {
+      reportError(error, t('lpg:saveFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setBusy(true);
+    try {
+      const response: any = await httpService.post(API_LPG_CYLINDER_DELETE_URL(toDelete.id));
+      if (response?.data?.success === false) {
+        toast.error(response?.data?.message || t('lpg:cyl.deleteFailed'));
+        return;
+      }
+      toast.success(t('lpg:cyl.deleted'));
+      setToDelete(null);
+      setReload((n) => n + 1);
+    } catch (error: any) {
+      reportError(error, t('lpg:cyl.deleteFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const all = Array.isArray(list) ? list : [];
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = all.filter((r: any) => {
+    const on = Number(r.status ?? 1) === 1;
+    if ((show === 'on' && !on) || (show === 'off' && on)) return false;
+    const text = `${r.brand_name ?? ''} ${r.size_name ?? ''}`.toLowerCase();
+    return words.every((w) => text.includes(w) || text.replace(/\s+/g, '').includes(w));
+  });
 
   const columns = [
     {
@@ -201,14 +255,22 @@ export default function LpgCylinders() {
     {
       key: 'action',
       header: t('lpg:col.action'),
-      width: 70,
+      width: 90,
       render: (r: any) => (
-        <IconButton
-          icon={<FiEdit2 />}
-          title={t('lpg:edit')}
-          tone="primary"
-          onClick={() => startEdit(r)}
-        />
+        <div className="flex gap-1">
+          <IconButton
+            icon={<FiEdit2 />}
+            title={t('lpg:edit')}
+            tone="primary"
+            onClick={() => startEdit(r)}
+          />
+          <IconButton
+            icon={<FiTrash2 />}
+            title={t('lpg:cyl.delete')}
+            tone="danger"
+            onClick={() => setToDelete(r)}
+          />
+        </div>
       ),
     },
   ];
@@ -217,7 +279,40 @@ export default function LpgCylinders() {
     <div>
       <HelmetTitle title={t('lpg:cyl.title')} />
 
-      <div className="mb-3 flex justify-end">
+      <div className="mb-3 flex flex-wrap items-end justify-end gap-2">
+        <div className="w-full sm:w-56">
+          <InputElement
+            id="lpgCylSearch"
+            name="search"
+            label={t('lpg:cyl.search')}
+            placeholder={t('lpg:cyl.searchHint')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="w-full sm:w-40">
+          <DropdownCommon
+            id="lpgCylShow"
+            name="show"
+            label={t('lpg:cyl.show')}
+            value={show}
+            onChange={(e) => setShow(e.target.value)}
+            data={[
+              { id: 'all', name: t('lpg:cyl.showAll') },
+              { id: 'on', name: t('lpg:cyl.showOn') },
+              { id: 'off', name: t('lpg:cyl.showOff') },
+            ]}
+          />
+        </div>
+        <div className="flex-1" />
+        <ButtonLoading
+          onClick={() => setAskSeed(true)}
+          buttonLoading={false}
+          label={t('lpg:cyl.addDefaults')}
+          icon={<FiDatabase />}
+          variant="outline"
+          className="px-5"
+        />
         <ButtonLoading
           onClick={startNew}
           buttonLoading={false}
@@ -316,11 +411,35 @@ export default function LpgCylinders() {
       ) : null}
 
       {loading ? <Loader /> : null}
+      <p className="mb-1 text-xs text-[rgb(var(--c-text-muted))]">
+        {t('lpg:cyl.count', { shown: rows.length, total: all.length })}
+      </p>
       <Table
         columns={columns}
         data={rows}
         getRowKey={(r: any) => r.id}
         noDataMessage={t('lpg:cyl.none')}
+      />
+
+      <ConfirmModal
+        show={askSeed}
+        title={t('lpg:cyl.addDefaultsTitle')}
+        message={t('lpg:cyl.addDefaultsMessage')}
+        confirmLabel={t('lpg:cyl.addDefaults')}
+        cancelLabel={t('lpg:cyl.cancel')}
+        loading={busy}
+        onCancel={() => setAskSeed(false)}
+        onConfirm={() => void seed()}
+      />
+      <ConfirmModal
+        show={Boolean(toDelete)}
+        title={t('lpg:cyl.deleteTitle')}
+        message={t('lpg:cyl.deleteMessage', { name: `${toDelete?.brand_name ?? ''} ${toDelete?.size_name ?? ''}`.trim() })}
+        confirmLabel={t('lpg:cyl.delete')}
+        cancelLabel={t('lpg:cyl.cancel')}
+        loading={busy}
+        onCancel={() => setToDelete(null)}
+        onConfirm={() => void remove()}
       />
     </div>
   );

@@ -87,9 +87,18 @@ export const useLpgCylinders = (errorText: string) => {
   return { cylinders, byId };
 };
 
-/** Dropdown options: active cylinders, plus the one a saved line already holds. */
+/** Brand A-Z, then size by its number (5.5 Kg before 12 Kg). */
+const bySizeNumber = (c: LpgCylinder) => parseFloat(String(c.size_name ?? '').replace(/[^\d.]/g, '')) || 0;
+const byBrandThenSize = (a: LpgCylinder, b: LpgCylinder) =>
+  String(a.brand_name ?? '').localeCompare(String(b.brand_name ?? '')) || bySizeNumber(a) - bySizeNumber(b);
+
+/**
+ * Dropdown options: active cylinders, plus the one a saved line already holds,
+ * brand then size. A native select: typing the brand's first letters jumps to it.
+ */
 export const cylOptionsOf = (cylinders: LpgCylinder[], t: (k: string, o?: any) => string, keep: any = '', gasOnly = false) =>
-  cylinders
+  [...cylinders]
+    .sort(byBrandThenSize)
     .filter((c) => (Number(c.status) !== 0 && (!gasOnly || Number(c.sells_gas) !== 0)) || String(c.id) === String(keep))
     .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: cylName(c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }) }));
 

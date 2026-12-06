@@ -919,6 +919,8 @@ export const API_QUOTATION_REPORT_EXPIRING_URL = `${API_BASE_URL}/quotation/repo
 // LPG Business module (own main menu). {id} goes at the end where the URL ends in '/'.
 export const API_LPG_CYLINDERS_URL = `${API_BASE_URL}/lpg/cylinders`; // GET list, POST create; POST .../{id} update
 export const API_LPG_CYLINDER_STATUS_URL = (id: number | string) => `${API_BASE_URL}/lpg/cylinders/${id}/status`;
+export const API_LPG_CYLINDERS_SEED_URL = `${API_BASE_URL}/lpg/cylinders/seed-defaults`; // POST: the default brand x size set
+export const API_LPG_CYLINDER_DELETE_URL = (id: number | string) => `${API_BASE_URL}/lpg/cylinders/${id}/delete`;
 export const API_LPG_BRANDS_URL = `${API_BASE_URL}/lpg/brands`;
 export const API_LPG_SIZES_URL = `${API_BASE_URL}/lpg/sizes`;
 export const API_LPG_EXCHANGE_RULES_URL = `${API_BASE_URL}/lpg/exchange-rules`;

@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FiAlertTriangle, FiChevronRight } from 'react-icons/fi';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
+import SideDrawer from '../../utils/components/SideDrawer';
+import SearchInput from '../../utils/fields/SearchInput';
+import { Button } from '../../../pages/UiElements/CustomButtons';
 import httpService from '../../services/httpService';
 import routes from '../../services/appRoutes';
 import { hasPermission } from '../../utils/permissionChecker';
 import { API_LPG_DASHBOARD_URL } from '../../services/apiRoutes';
 import {
   SECTION,
-  cylinderName,
   money,
   qty,
   reportError,
@@ -87,7 +90,33 @@ export default function LpgDashboard() {
     };
   }, [t]);
 
-  const lowStock = Array.isArray(data?.low_stock) ? data.low_stock : [];
+  const [lowOpen, setLowOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const lowStock: any[] = Array.isArray(data?.low_stock) ? data.low_stock : [];
+  const outCount = lowStock.filter((c) => Number(c.full) <= 0).length;
+
+  /** By brand; low-but-not-zero first (inside a brand and across brands), then out of stock. */
+  const groups = useMemo(() => {
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const rows = lowStock
+      .filter((c) => {
+        const name = `${c.brand_name ?? ''} ${c.size_name ?? ''}`.toLowerCase();
+        return words.every((w) => name.includes(w));
+      })
+      .sort(
+        (a, b) =>
+          Number(Number(a.full) <= 0) - Number(Number(b.full) <= 0) ||
+          String(a.brand_name ?? '').localeCompare(String(b.brand_name ?? '')) ||
+          String(a.size_name ?? '').localeCompare(String(b.size_name ?? ''), undefined, { numeric: true }),
+      );
+    const byBrand = new Map<string, any[]>();
+    rows.forEach((c) => {
+      const brand = c.brand_name || '-';
+      byBrand.set(brand, [...(byBrand.get(brand) ?? []), c]);
+    });
+    return [...byBrand.entries()];
+  }, [lowStock, search]);
 
   return (
     <div>
@@ -110,24 +139,111 @@ export default function LpgDashboard() {
       ) : null}
 
       {lowStock.length ? (
-        <div className={`${SECTION} mb-5`}>
-          <h2 className="mb-2 text-base font-semibold text-danger">
-            {t('lpg:dash.lowStock')}
-          </h2>
-          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {lowStock.map((c: any) => (
-              <li key={c.lpg_cylinder_id}>
-                {cylinderName(c)}:{' '}
-                <span className="font-semibold">{qty(c.full)}</span>{' '}
-                {t('lpg:col.full')}{' '}
-                <span className="text-xs opacity-75">
-                  ({t('lpg:dash.alertAt', { qty: qty(c.low_stock_at ?? 5) })})
+        <button
+          type="button"
+          onClick={() => setLowOpen(true)}
+          className={`${SECTION} mb-5 flex w-full max-w-xl items-center gap-4 border-l-4 border-l-danger text-left transition-colors hover:bg-danger/5`}
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger/10 text-xl text-danger">
+            <FiAlertTriangle />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs text-gray-500 dark:text-gray-400">
+              {t('lpg:dash.lowStock')}
+            </span>
+            <span className="block text-2xl font-semibold">
+              {t('lpg:dash.lowCount', { n: lowStock.length })}
+            </span>
+            <span className="mt-1 flex flex-wrap gap-2 text-xs">
+              {outCount ? (
+                <span className="rounded-full bg-danger/10 px-2 py-0.5 font-medium text-danger">
+                  {t('lpg:dash.outOfStock')}: {outCount}
                 </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              ) : null}
+              {lowStock.length - outCount ? (
+                <span className="rounded-full bg-warning/10 px-2 py-0.5 font-medium text-warning">
+                  {t('lpg:dash.low')}: {lowStock.length - outCount}
+                </span>
+              ) : null}
+            </span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+            {t('lpg:dash.viewList')} <FiChevronRight />
+          </span>
+        </button>
       ) : null}
+
+      <SideDrawer
+        open={lowOpen}
+        onClose={() => setLowOpen(false)}
+        title={t('lpg:dash.lowStock')}
+        width="max-w-[560px]"
+        footer={
+          <Button
+            type="button"
+            variant="default"
+            className="px-6"
+            onClick={() => setLowOpen(false)}
+          >
+            {t('lpg:dash.close')}
+          </Button>
+        }
+      >
+        <SearchInput
+          search={search}
+          setSearchValue={setSearch}
+          className="w-full"
+          placeholder={t('lpg:dash.searchCylinder')}
+        />
+        <div className="mt-3 space-y-4">
+          {groups.map(([brand, rows]) => (
+            <div
+              key={brand}
+              className="overflow-hidden rounded-md border border-[rgb(var(--c-border))]"
+            >
+              <div className="flex items-center justify-between bg-[rgb(var(--c-border))]/40 px-3 py-2">
+                <span className="font-semibold">{brand}</span>
+                <span className="rounded-full bg-[rgb(var(--c-surface))] px-2 py-0.5 text-xs font-medium">
+                  {rows.length}
+                </span>
+              </div>
+              {rows.map((c: any) => {
+                const out = Number(c.full) <= 0;
+                return (
+                  <div
+                    key={c.lpg_cylinder_id}
+                    className="flex items-center gap-3 px-3 py-2 even:bg-[rgb(var(--c-border))]/20"
+                  >
+                    <span className="min-w-[4.5rem] rounded-full border border-[rgb(var(--c-border))] px-2.5 py-0.5 text-center text-sm font-medium">
+                      {c.size_name}
+                    </span>
+                    <span className="flex-1 text-xs text-gray-500 dark:text-gray-400">
+                      {t('lpg:dash.alertAt', {
+                        qty: qty(c.low_stock_at ?? 5),
+                      })}
+                    </span>
+                    <span
+                      className={`min-w-[4.5rem] rounded-md px-2 py-0.5 text-center text-sm font-semibold ${
+                        out
+                          ? 'bg-danger/10 text-danger'
+                          : 'bg-warning/10 text-warning'
+                      }`}
+                      title={out ? t('lpg:dash.outOfStock') : t('lpg:dash.low')}
+                    >
+                      {qty(c.full)} {t('lpg:col.full')}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+          {!groups.length ? (
+            <div className="py-6 text-center text-sm text-gray-500">
+              {t('lpg:noData')}
+            </div>
+          ) : null}
+        </div>
+      </SideDrawer>
 
       <h2 className="mb-2 text-base font-semibold">
         {t('lpg:dash.shortcuts')}
