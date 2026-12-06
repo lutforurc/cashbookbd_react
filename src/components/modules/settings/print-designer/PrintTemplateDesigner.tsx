@@ -998,7 +998,6 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             min={0}
             max={60}
             step={1}
-            hint="From the edge of the paper. Wider than the right by default — that is the edge that gets punched."
             onChange={(marginLeft) => patch({ marginLeft })}
           />
           <NumberBox
@@ -1007,7 +1006,6 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             min={0}
             max={60}
             step={1}
-            hint="25 mm is about an inch. A4 is 210 mm across."
             onChange={(marginRight) => patch({ marginRight })}
           />
 
