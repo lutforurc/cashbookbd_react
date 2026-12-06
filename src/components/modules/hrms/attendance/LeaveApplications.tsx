@@ -148,8 +148,11 @@ const LeaveApplications = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmLeaveApp.action'),
+      width: '90px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-nowrap items-center justify-center gap-2">
           {canApprove && row.approval_status !== 'approved' && (
             <Button type="button" title={t('hrmLeaveApp.approve')} onClick={() => handleApproval(row, 'approved')} className={iconButtonClass}>
               <FiCheck />

@@ -1086,8 +1086,11 @@ const AttendanceEntries = ({ user }: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '140px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-nowrap items-center justify-center gap-2">
           {row.is_leave_day ? (
             <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || 'Approved leave'}</span>
           ) : (

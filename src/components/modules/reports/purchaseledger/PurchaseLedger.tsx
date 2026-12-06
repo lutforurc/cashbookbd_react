@@ -838,6 +838,7 @@ const PurchaseLedger = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '120px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {

@@ -85,6 +85,7 @@ const Grades = () => {
     {
       key: 'action',
       header: t('grade.action'),
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

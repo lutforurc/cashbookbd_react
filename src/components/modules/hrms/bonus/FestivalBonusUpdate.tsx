@@ -18,7 +18,8 @@ import {
   festivalBonusSheetUpdate,
   festivalBonusView,
 } from "./bonusSlice";
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import { useTranslation } from 'react-i18next';
 
 type BonusHistory = {
@@ -463,18 +464,20 @@ const FestivalBonusUpdate = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
+      width: "70px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: UpdateRow) => (
-        <Button
-          type="button"
-          onClick={() => handleRemoveRow(row)}
-          disabled={saveLoading || Number(row.payment_amount || 0) > 0}
-          className="inline-flex items-center justify-center text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
-          title={Number(row.payment_amount || 0) > 0 ? t('hrmBonus.paidCannotRemove') : t('hrmBonus.removeRow')}
-        >
-          <FiTrash2 className="text-lg" />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton
+            icon={<FiTrash2 className="h-4 w-4" />}
+            tone="danger"
+            className={ROW_ICON_CHIP}
+            disabled={saveLoading || Number(row.payment_amount || 0) > 0}
+            title={Number(row.payment_amount || 0) > 0 ? t('hrmBonus.paidCannotRemove') : t('hrmBonus.removeRow')}
+            onClick={() => handleRemoveRow(row)}
+          />
+        </div>
       ),
     },
   ];

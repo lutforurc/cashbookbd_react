@@ -1112,6 +1112,7 @@ const SalesLedger = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '150px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {

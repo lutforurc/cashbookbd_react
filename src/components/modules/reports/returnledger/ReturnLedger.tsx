@@ -507,6 +507,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     {
       key: 'action',
       header: 'Action',
+      width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {

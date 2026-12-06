@@ -887,10 +887,11 @@ const AttendanceDevices = ({ user }: any) => {
     {
       key: 'actions',
       header: t('hrmDevices.actions'),
+      width: '170px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <div className="flex items-center justify-center gap-1">
+        <div className="flex flex-nowrap items-center justify-center gap-1">
           <button
             type="button"
             onClick={() => openPunches(row)}

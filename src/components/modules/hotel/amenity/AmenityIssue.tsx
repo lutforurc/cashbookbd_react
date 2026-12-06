@@ -242,7 +242,8 @@ const Entries = () => {
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'w-20 text-center',
+        width: '70px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons

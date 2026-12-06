@@ -385,6 +385,7 @@ const Employees = ({ user }: any) => {
     {
       key: 'action',
       header: t('employeeList.action'),
+      width: '130px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

@@ -179,6 +179,7 @@ const SalaryComponents = () => {
     {
       key: 'action',
       header: t('hrmSalaryComp.action'),
+      width: '110px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       // The same compact pencil + on/off switch as the Employees list.

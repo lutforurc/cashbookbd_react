@@ -534,6 +534,9 @@ const CashBook = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '100px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => {
         const voucherId = getVoucherId(row);
         const isApproved = Number(row?.is_approved ?? 0) === 1;

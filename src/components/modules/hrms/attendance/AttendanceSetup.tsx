@@ -404,6 +404,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button type="button" onClick={() => setShiftForm({ ...initialShift, ...row, break_start: String(row.break_start || '').slice(0, 5), break_end: String(row.break_end || '').slice(0, 5) })} className={iconButtonClass}>
           <FiEdit2 />
@@ -421,6 +424,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button type="button" onClick={() => setPolicyForm({ ...initialPolicy, ...row, default_shift_id: row.default_shift_id || row.shift_id || '' })} className={iconButtonClass}>
           <FiEdit2 />
@@ -438,6 +444,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button
           type="button"
@@ -463,6 +472,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button type="button" onClick={() => setWeeklyForm({ ...initialWeekly, ...row })} className={iconButtonClass}>
           <FiEdit2 />
@@ -484,6 +496,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button type="button" onClick={() => setHolidayForm({ ...initialHoliday, ...row })} className={iconButtonClass}>
           <FiEdit2 />
@@ -500,6 +515,9 @@ const AttendanceSetup = ({ user }: any) => {
     {
       key: 'action',
       header: t('hrmSetup.action'),
+      width: '70px',
+      headerClass: 'text-center',
+      cellClass: 'text-center',
       render: (row: any) => (
         <Button type="button" onClick={() => setLeaveTypeForm({ ...initialLeaveType, ...row })} className={iconButtonClass}>
           <FiEdit2 />

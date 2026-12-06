@@ -275,6 +275,7 @@ const FestivalBonus = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
+      width: "140px",
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {

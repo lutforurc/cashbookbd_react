@@ -411,6 +411,7 @@ const SalarySheet = ({ user }: any) => {
     {
       key: "action",
       header: rl("Action"),
+      width: "140px",
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {

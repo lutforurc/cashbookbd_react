@@ -62,6 +62,7 @@ const AreaList = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

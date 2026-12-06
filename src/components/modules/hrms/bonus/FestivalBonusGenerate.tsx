@@ -17,7 +17,8 @@ import InputElement from "../../../utils/fields/InputElement";
 import Table from "../../../utils/others/Table";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import ConfirmModal from "../../../utils/components/ConfirmModalProps";
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import { useLanguage } from "../../../../i18n/useLanguage";
 import { useLocalDigits } from "../../../../i18n/useLocalDigits";
 import { useTranslation } from "react-i18next";
@@ -294,17 +295,13 @@ const FestivalBonusGenerate = ({ user }: any) => {
     {
       key: "action",
       header: t('uiLabel.Action'),
+      width: "70px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => (
-        <Button
-          type="button"
-          onClick={() => handleDeleteClick(row)}
-          className="inline-flex items-center justify-center text-red-600 transition hover:text-red-700"
-          title={t('hrmBonus.removeFromList')}
-        >
-          <FiTrash2 className="text-lg" />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('hrmBonus.removeFromList')} onClick={() => handleDeleteClick(row)} />
+        </div>
       ),
     },
   ];

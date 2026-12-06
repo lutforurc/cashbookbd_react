@@ -235,6 +235,7 @@ const handleToggle = (row: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '130px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (

@@ -130,6 +130,7 @@ const HrmDesignations = () => {
     {
       key: 'action',
       header: k('action'),
+      width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
