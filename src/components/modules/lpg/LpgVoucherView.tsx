@@ -56,7 +56,6 @@ const LpgVoucherView = () => {
   const lines = allLines.filter((l: any) => l.kind !== 'item');
   const itemLines = allLines.filter((l: any) => l.kind === 'item');
   const editPath = v ? lpgEditPath(v) : null;
-  const branch = v?.branch ?? settings?.branch ?? {};
   // A sale keeps the customer's name/mobile/address on its sales master (cash customers too).
   const who = v?.customer?.name ? v.customer : v?.party_name ? { name: v.party_name } : null;
   const th = 'border border-[rgb(var(--c-border))] px-2 py-1 font-medium print:border-black';
@@ -103,15 +102,9 @@ const LpgVoucherView = () => {
 
       {v && (
         <div ref={printRef} className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 text-sm print:border-0 print:p-6 print:text-black">
-          <div className="mb-3 text-center">
-            <div className="print:hidden">
-              <p className="text-lg font-semibold">{branch.name || ''}</p>
-              {branch.address ? <p>{branch.address}</p> : null}
-              {branch.phone ? <p>{branch.phone}</p> : null}
-            </div>
-            <div className="hidden print:block">
-              <PadPrinting />
-            </div>
+          {/* Letterhead and voucher kind belong to the paper only; the screen has its own title. */}
+          <div className="mb-3 hidden text-center print:block">
+            <PadPrinting />
             <p className="mt-1 text-base font-semibold underline">{t(`lpgTrx:types.${LPG_VOUCHER_TYPES[Number(v.type)] ?? 'sale'}`)}</p>
           </div>
           <div className="mb-3 grid grid-cols-2 gap-1">
@@ -142,10 +135,10 @@ const LpgVoucherView = () => {
                 <tr>
                   <th className={`${th} ${fit}`}>#</th>
                   <th className={th}>{t('lpgTrx:description')}</th>
-                  <th className={`${th} ${fit}`}>{t('lpgTrx:kind')}</th>
+                  <th className={`${th} ${fit} min-w-24 text-center`}>{t('lpgTrx:kind')}</th>
                   <th className={`${th} ${fit} text-right`}>{t('lpgTrx:qty')}</th>
-                  <th className={`${th} ${fit} text-right`}>{t('lpgTrx:rate')}</th>
-                  <th className={`${th} ${fit} text-right`}>{t('lpgTrx:amount')}</th>
+                  <th className={`${th} ${fit} min-w-28 text-right`}>{t('lpgTrx:rate')}</th>
+                  <th className={`${th} ${fit} min-w-32 text-right`}>{t('lpgTrx:amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -175,7 +168,7 @@ const LpgVoucherView = () => {
                           </div>
                         ))}
                       </td>
-                      <td className={`${td} ${fit}`}>
+                      <td className={`${td} ${fit} text-center`}>
                         {l.kind === 'package'
                           ? t('lpgTrx:newCylinder')
                           : t(`lpgTrx:kinds.${isSale && l.kind === 'empty_in' ? 'empty_back' : l.kind}`, l.kind)}
