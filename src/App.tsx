@@ -443,6 +443,8 @@ function App() {
                   error={subscription.error}
                   current={subscription.current}
                   allowedPaths={subscriptionSafeRoutes}
+                  // User 1 (the owner) is never locked out; the API agrees.
+                  bypass={Number(me?.id) === 1}
                 />
               }
             >
