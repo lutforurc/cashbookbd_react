@@ -3,7 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
 import { FiBook, FiEdit2, FiPlus, FiRefreshCcw, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
@@ -185,16 +186,10 @@ const Category = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
-        <div className="flex justify-center items-center">
-          <Button onClick={() => {}} className="text-blue-500">
-            <FiBook className="cursor-pointer" />
-          </Button>
-          <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
-            <FiEdit2 className="cursor-pointer" />
-          </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
-            <FiTrash2 className="cursor-pointer" />
-          </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiBook className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} onClick={() => {}} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => openEdit(data)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(data)} />
         </div>
       ),
     },
