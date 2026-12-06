@@ -31,7 +31,13 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
   const dispatch = useDispatch<any>();
   const subscription = useSelector((state: any) => state.subscription);
   const settings = useSelector((state: any) => state.settings);
-  const useSidebarMenu = isUserFeatureEnabled(settings, 'sidebar_menu');
+  // A lapsed company sees no menu at all -- only the renew pages and the
+  // header (for logging out). User 1, the owner, is never locked.
+  const cur = subscription.current;
+  const blocked =
+    Number(user?.id) !== 1 &&
+    (cur?.access_state ?? (cur?.access_status === 'blocked' ? 'blocked' : 'full')) === 'blocked';
+  const useSidebarMenu = !blocked && isUserFeatureEnabled(settings, 'sidebar_menu');
   // A screen of a module this branch has switched off (Branch Settings ->
   // Modules) -- reached by a typed or bookmarked address, since the menu hides it.
   const moduleOff = settings?.data ? moduleOffFor(settings.data.branch, location.pathname) : undefined;
@@ -76,7 +82,7 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
         {/* <!-- ===== Content Area Start ===== --> */}
         <div className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden">
           {/* <!-- ===== Header Start ===== --> */}
-          {useSidebarMenu ? (
+          {useSidebarMenu || blocked ? (
             <Header
               sidebarOpen={sidebarOpen}
               setSidebarOpen={setSidebarOpen}
@@ -85,7 +91,7 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
           ) : null}
           {/* <!-- ===== Header End ===== --> */}
 
-          {!useSidebarMenu ? <TopbarMenu /> : null}
+          {!useSidebarMenu && !blocked ? <TopbarMenu /> : null}
 
           {/* <!-- ===== Main Content Start ===== --> */}
           <main>

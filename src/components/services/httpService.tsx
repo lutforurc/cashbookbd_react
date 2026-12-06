@@ -155,8 +155,12 @@ httpService.interceptors.response.use(
         const isSubscriptionBlocked = error.response?.data?.error?.code === 10031;
 
         if (isSubscriptionBlocked) {
-            const onNoAccess = typeof window !== 'undefined' && window.location.pathname === '/no-access';
-            if (!subscriptionBlockHandled && !onNoAccess) {
+            const path = typeof window !== 'undefined' ? window.location.pathname : '';
+            // The renew pages are where a blocked user is meant to be; the
+            // layout's own calls (menus, notifications) are refused there too,
+            // and bouncing on them made Submit Payment unreachable.
+            const onRenewPage = path === '/no-access' || path.startsWith('/subscription/');
+            if (!subscriptionBlockHandled && !onRenewPage) {
                 subscriptionBlockHandled = true;
                 toast.error(
                     error.response?.data?.message || 'Your subscription has expired. Renew to restore access.',
