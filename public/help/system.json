@@ -155,7 +155,7 @@
     "video": "",
     "intro": "রিসেলার নিজের ক্লায়েন্ট, সাবস্ক্রিপশন ও কমিশনের অবস্থা দেখেন।",
     "sections": [
-      { "heading": "সারসংক্ষেপ", "menu": "Reseller → Dashboard", "steps": ["Clients, Approved Payments, Approved Amount, Commission, Paid ও Payable দেখুন।", "Refresh দিয়ে নতুন তথ্য আনুন।", "My Clients-এ Company, Plan, Subscription ও Access; Commission History ও Payment Details-এ বিস্তারিত দেখুন।"] },
+      { "heading": "সারসংক্ষেপ", "menu": "Dashboard → Reseller Dashboard", "steps": ["Clients, Approved Payments, Approved Amount, Commission, Paid ও Payable দেখুন।", "Refresh দিয়ে নতুন তথ্য আনুন।", "My Clients-এ Company, Plan, Subscription ও Access; Commission History ও Payment Details-এ বিস্তারিত দেখুন।"] },
       { "heading": "সতর্কতা", "warning": "Payable হলো অনুমোদিত কমিশন থেকে পরিশোধ বাদ দেওয়ার পরের সংখ্যা; ক্লায়েন্ট না থাকলে কোনো সারি আসবে না।" }
     ]
   },

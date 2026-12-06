@@ -47,8 +47,11 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'dashboard': [
     { id: 'dashboard', title: "Dashboard" },
     { id: 'delivery_dashboard', title: "Delivery System" },
-    // Moved here from LPG Business (owner, 6 Dec 2026).
+    // Owner's rule (6 Dec 2026): every module's dashboard sits here, under the
+    // main Dashboard -- never inside its own module menu.
     { id: 'lpg_dashboard', title: "LPG Dashboard" },
+    { id: 'import_dashboard', title: "Import Dashboard" },
+    { id: 'reseller', title: "Reseller Dashboard" },
   ],
   'transaction': [
     { id: 'cash_receive', title: "Cash Received" },
@@ -99,7 +102,6 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'production_expiry', title: "Near Expiry" },
   ],
   'import': [
-    { id: 'import_dashboard', title: "Dashboard" },
     { id: 'import_file_list', title: "Import Files" },
     { id: 'import_hs_code', title: "HS Codes" },
     { id: 'import_settings', title: "Import Settings" },
@@ -230,7 +232,6 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
 
 export const SIDEBAR_MENUS = [
   { id: 'dashboard', title: 'Dashboard' },
-  { id: 'reseller', title: 'Reseller Dashboard' },
   { id: 'transaction', title: 'Transaction' },
   { id: 'invoice', title: 'Invoice' },
   { id: 'branch-transfer', title: 'Branch Transfer' },
@@ -778,8 +779,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                   )
                 : null}
 
-              {/* Dashboard */}
-              {!isTopbar ? (
+              {/* Dashboard: the main one, then each module's own dashboard. */}
+              {(
                 <SidebarLinkGroup
                   activeCondition={isMenuActive('dashboard', pathname)}
                   menuId="dashboard"
@@ -851,24 +852,25 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                             </NavLink>
                           </li>
                         )}
+                        {hasMenuPermission(permissions, 'import') && String(settings?.data?.branch?.import_module) === '1' && hasPermission(permissions, 'import.file.view') && (
+                          <li style={subSlot('dashboard', 'import_dashboard')}>
+                            <NavLink to={routes.import_dashboard} className={subMenuLinkClass}>
+                              {ml("Import Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
+                        {hasMenuPermission(permissions, 'reseller') && isModuleOn(settings?.data?.branch, 'reseller') && (
+                          <li style={subSlot('dashboard', 'reseller')}>
+                            <NavLink to={routes.reseller_dashboard} className={subMenuLinkClass}>
+                              {ml("Reseller Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
                       </ul>
                     </div>
                     </React.Fragment>
                   )}
                 </SidebarLinkGroup>
-              ) : null}
-              {hasMenuPermission(permissions, 'reseller') && isModuleOn(settings?.data?.branch, 'reseller') && (
-                <li style={menuSlot('reseller')}>
-                  <NavLink
-                    to={routes.reseller_dashboard}
-                    className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${pathname === routes.reseller_dashboard &&
-                      'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
-                      }`}
-                  >
-                    <ResellerMenuIcon className="text-amber-500" />
-                    {ml("Reseller Dashboard")}
-                  </NavLink>
-                </li>
               )}
               {/* Transaction */}
               {hasMenuPermission(permissions, 'transaction') && (
@@ -2216,7 +2218,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               {hasMenuPermission(permissions, 'import') &&
                 String(settings?.data?.branch?.import_module) === '1' && (
                 <SidebarLinkGroup
-                  activeCondition={isMenuActive('import', pathname)}
+                  activeCondition={isMenuActive('import', pathname) && pathname !== routes.import_dashboard}
                   menuId="import"
                   style={menuSlot('import')}
                   open={openMenu === 'import'}
@@ -2226,7 +2228,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                     <React.Fragment>
                       <NavLink
                         to="#"
-                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('import', pathname) &&
+                        className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4 ${isMenuActive('import', pathname) && pathname !== routes.import_dashboard &&
                           'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-[rgb(var(--c-text))] border-l-4 border-blue-500'
                           }`}
 
@@ -2249,16 +2251,6 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           }`}
                       >
                         <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
-                          {hasPermission(permissions, 'import.file.view') && (
-                            <li style={subSlot('import', 'import_dashboard')}>
-                              <NavLink
-                                to={routes.import_dashboard}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Dashboard")}
-                              </NavLink>
-                            </li>
-                          )}
                           {hasPermission(permissions, 'import.file.view') && (
                             <li style={subSlot('import', 'import_file_list')}>
                               <NavLink
