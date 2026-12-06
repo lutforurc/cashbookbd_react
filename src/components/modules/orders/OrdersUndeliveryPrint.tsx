@@ -1,8 +1,10 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import type { UndeliveredGroup } from './OrdersUndelivery';
+import { undeliveryTotals } from './undeliveryTotals';
 
 type Props = {
   groups: UndeliveredGroup[];
@@ -82,8 +84,8 @@ const paginate = (groups: UndeliveredGroup[], size: number): UndeliveredGroup[][
 /**
  * The Pending Deliveries Report on paper: one block per order, its number, date
  * and party merged down the side, a row per product line, and the block's Total
- * row where it has more than one line. A single In Total row closes the last
- * sheet.
+ * row where it has more than one line. The In Total row, and the DO Total / PO
+ * Total rows that split it, close the last sheet.
  */
 const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
   (
@@ -103,16 +105,8 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
     const pages = paginate(groupsArr, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize : 10;
 
-    const totals = groupsArr.reduce(
-      (acc, group) => {
-        acc.orderQty += group.order_qty;
-        acc.deliveredQty += group.delivered_qty;
-        acc.remainingQty += group.remaining_qty;
-        acc.remainingAmount += group.remaining_amount;
-        return acc;
-      },
-      { orderQty: 0, deliveredQty: 0, remainingQty: 0, remainingAmount: 0 },
-    );
+    const { t } = useTranslation('common');
+    const { all: totals, rows: kindTotals } = undeliveryTotals(groupsArr);
 
     const th = 'border border-gray-900 px-2 py-1';
     const td = 'border border-gray-900 px-2 py-1';
@@ -273,7 +267,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                     <tfoot>
                       <tr className="font-semibold">
                         <td style={{ fontSize: fs }} colSpan={4} className={`${td} text-right`}>
-                          In Total
+                          {t('uiLabel.In Total')}
                         </td>
                         <td style={{ fontSize: fs }} className={`${td} text-right`}>
                           {formatQty(totals.orderQty)}
@@ -289,6 +283,26 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                           {formatMoney(totals.remainingAmount)}
                         </td>
                       </tr>
+                      {kindTotals.map((row) => (
+                        <tr key={row.key} className="font-semibold">
+                          <td style={{ fontSize: fs }} colSpan={4} className={`${td} text-right`}>
+                            {t(row.label)}
+                          </td>
+                          <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                            {formatQty(row.totals.orderQty)}
+                          </td>
+                          <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                            {formatQty(row.totals.deliveredQty)}
+                          </td>
+                          <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                            {formatQty(row.totals.remainingQty)}
+                          </td>
+                          <td style={{ fontSize: fs }} className={td} />
+                          <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                            {formatMoney(row.totals.remainingAmount)}
+                          </td>
+                        </tr>
+                      ))}
                     </tfoot>
                   ) : null}
                 </table>
