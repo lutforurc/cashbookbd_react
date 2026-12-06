@@ -25,6 +25,7 @@ import {
   TH,
   acceptedEmpties,
   cylName,
+  withBangla,
   CylinderSelect,
   cylOptionsOf,
   failToast,
@@ -402,7 +403,7 @@ const LpgSaleForm = () => {
                           { id: '', name: t('lpgTrx:pickEmpty') },
                           ...empties.map((e) => ({
                             id: String(e.cyl.id),
-                            name: e.charge ? t('lpgTrx:emptyWithCharge', { name: cylName(e.cyl), charge: money(e.charge) }) : cylName(e.cyl),
+                            name: e.charge ? t('lpgTrx:emptyWithCharge', { name: withBangla(cylName(e.cyl), e.cyl), charge: money(e.charge) }) : withBangla(cylName(e.cyl), e.cyl),
                           })),
                         ]}
                       />

@@ -131,10 +131,10 @@
     "none": "No cylinders yet. Add one with Add Cylinder.",
     "addDefaults": "Add default cylinders",
     "addDefaultsTitle": "Add default cylinders?",
-    "addDefaultsMessage": "Every common brand × size (Bashundhara, Omera, Jamuna and others; 5.5 Kg to 45 Kg) is added with prices 0. Cylinders you already have are skipped; nothing you have is changed. No stock or voucher is made.",
+    "addDefaultsMessage": "Every common brand × size (Bashundhara, Omera, Jamuna and others; 5.5 Kg to 45 Kg) is added with prices 0 and Bangla names. Cylinders you already have are skipped; only their empty Bangla names are filled. No stock or voucher is made.",
     "addDefaultsDone": "{{added}} cylinders added, {{skipped}} already set up.",
     "search": "Search",
-    "searchHint": "Brand or size",
+    "searchHint": "Brand or size, English or Bangla",
     "show": "Show",
     "showAll": "All",
     "sizeFilter": "Size",
@@ -149,7 +149,9 @@
     "deleteMessage": "Delete {{name}}? This is only allowed when it has never been used. Its Full and Empty products go too, unless another branch uses them.",
     "deleted": "Cylinder deleted.",
     "deleteFailed": "Could not delete.",
-    "count": "{{shown}} of {{total}} cylinders"
+    "count": "{{shown}} of {{total}} cylinders",
+    "banglaName": "Bangla name",
+    "banglaNameHint": "e.g. বসুন্ধরা ১২ কেজি"
   },
   "exchange": {
     "title": "Exchange Settings",

@@ -56,6 +56,8 @@ export type LpgCylinder = {
   pack_size_id: number;
   brand_name: string;
   size_name: string;
+  /** Bangla name (the Full product's name_local without "ভরা"); null when none. */
+  bangla_name?: string | null;
   sells_gas: number;
   full: number;
   empty: number;
@@ -73,6 +75,10 @@ export type LpgCylinder = {
 export const lpgList = (data: any): any[] => (Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : []);
 
 export const cylName = (c?: Partial<LpgCylinder> | null) => (c ? `${c.brand_name ?? ''} ${c.size_name ?? ''}`.trim() : '');
+
+/** Picker label: "Bashundhara 12 Kg · বসুন্ধরা ১২ কেজি", so typing either language finds it. */
+export const withBangla = (name: string, c?: { bangla_name?: string | null } | null) =>
+  c?.bangla_name ? `${name} · ${c.bangla_name}` : name;
 
 /** The branch's cylinders with full / empty stock and exchange rule, loaded once per form. */
 export const useLpgCylinders = (errorText: string) => {
@@ -103,7 +109,7 @@ export const cylOptionsOf = (cylinders: LpgCylinder[], t: (k: string, o?: any) =
   [...cylinders]
     .sort(byBrandThenSize)
     .filter((c) => (Number(c.status) !== 0 && (!gasOnly || Number(c.sells_gas) !== 0)) || String(c.id) === String(keep))
-    .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: cylName(c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }) }));
+    .map((c) => ({ id: String(c.id), name: t('lpgTrx:cylStock', { name: withBangla(cylName(c), c), full: Number(c.full) || 0, empty: Number(c.empty) || 0 }) }));
 
 /**
  * The cylinder picker: DropdownCommon's props (data with a '' placeholder row,

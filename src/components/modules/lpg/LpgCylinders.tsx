@@ -51,7 +51,16 @@ const EMPTY_FORM = {
   cylinder_sale_price: '',
   sells_gas: true,
   low_stock_at: '',
+  // null = not typed yet: shows (and saves) the brand's Bangla + the size in Bangla.
+  bangla_name: null as string | null,
 };
+
+/** "12 Kg" -> "১২ কেজি", as the server makes it. */
+const sizeBangla = (size: string) =>
+  size
+    .trim()
+    .replace(/\s*kgs?\b/i, ' কেজি')
+    .replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
 const nameOf = (row: any) => row?.name ?? row?.title ?? '';
 
@@ -108,9 +117,15 @@ export default function LpgCylinders() {
       cylinder_sale_price: String(row.cylinder_sale_price ?? ''),
       sells_gas: Number(row.sells_gas) === 1,
       low_stock_at: Number(row.low_stock_at) > 0 ? String(row.low_stock_at) : '',
+      bangla_name: row.bangla_name ?? '',
     });
     setOpen(true);
   };
+
+  // Brand without a Bangla name: left blank, the server fills its default.
+  const brandLocal = brands.find((b) => nameOf(b).toLowerCase() === form.brand.trim().toLowerCase())?.name_local;
+  const autoBangla = brandLocal && form.size.trim() ? `${brandLocal} ${sizeBangla(form.size)}` : '';
+  const banglaValue = form.bangla_name ?? autoBangla;
 
   const save = async () => {
     const brand = form.brand.trim();
@@ -131,6 +146,7 @@ export default function LpgCylinders() {
       pack_size_id: sizeRow?.id ?? undefined,
       size_name: sizeRow ? undefined : size,
       sells_gas: form.sells_gas ? 1 : 0,
+      bangla_name: banglaValue.trim(),
       // Saved into the Full item's reorder level; blank = the default of 5.
       low_stock_at: Math.max(0, Math.floor(Number(form.low_stock_at) || 0)),
     };
@@ -216,7 +232,7 @@ export default function LpgCylinders() {
     if ((show === 'on' && !on) || (show === 'off' && on)) return false;
     if (sizeFilter && String(r.size_name ?? '') !== sizeFilter) return false;
     if (brandFilter && String(r.brand_name ?? '') !== brandFilter) return false;
-    const text = `${r.brand_name ?? ''} ${r.size_name ?? ''}`.toLowerCase();
+    const text = `${r.brand_name ?? ''} ${r.size_name ?? ''} ${r.bangla_name ?? ''}`.toLowerCase();
     return words.every((w) => text.includes(w) || text.replace(/\s+/g, '').includes(w));
   });
   rows.sort(
@@ -235,7 +251,12 @@ export default function LpgCylinders() {
     {
       key: 'brand',
       header: t('lpg:col.brand'),
-      render: (r: any) => r.brand_name,
+      render: (r: any) => (
+        <div>
+          <div>{r.brand_name}</div>
+          {r.bangla_name ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.bangla_name}</div> : null}
+        </div>
+      ),
     },
     { key: 'size', header: t('lpg:col.size'), render: (r: any) => r.size_name },
     ...PRICES.map((k) => ({
@@ -391,6 +412,14 @@ export default function LpgCylinders() {
               list="lpgSizeList"
               disabled={Boolean(form.id)}
               onChange={(e) => set('size', e.target.value)}
+            />
+            <InputElement
+              id="lpgBanglaName"
+              name="bangla_name"
+              label={t('lpg:cyl.banglaName')}
+              placeholder={t('lpg:cyl.banglaNameHint')}
+              value={banglaValue}
+              onChange={(e) => set('bangla_name', e.target.value)}
             />
             {PRICES.map((k) => (
               <InputElement

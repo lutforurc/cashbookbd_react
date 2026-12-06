@@ -27,7 +27,7 @@ import {
   unwrap,
   useLpgCylinderList,
 } from './lpgShared';
-import { CylinderSelect } from './lpgTrxShared';
+import { CylinderSelect, withBangla } from './lpgTrxShared';
 
 const EMPTY = { cylinder: '', qty: '', direction: 'party_owes' };
 
@@ -181,7 +181,7 @@ export default function LpgOwedOpening() {
               { id: '', name: t('lpg:selectCylinder') },
               ...(Array.isArray(cylinders) ? cylinders : []).map((c) => ({
                 id: String(c.id),
-                name: cylinderName(c),
+                name: withBangla(cylinderName(c), c),
               })),
             ]}
           />

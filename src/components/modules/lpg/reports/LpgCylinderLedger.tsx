@@ -7,6 +7,7 @@ import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { FIELD_LABEL } from '../../../../theme/fieldStyles';
 import { API_LPG_REPORT_CYLINDER_LEDGER_URL } from '../../../services/apiRoutes';
+import { withBangla } from '../lpgTrxShared';
 import {
   LpgReport,
   asText,
@@ -100,7 +101,7 @@ export default function LpgCylinderLedger() {
                   { id: '', name: t('lpg:allCylinders') },
                   ...cylinders.map((c) => ({
                     id: String(c.id),
-                    name: cylinderName(c),
+                    name: withBangla(cylinderName(c), c),
                   })),
                 ]}
               />
