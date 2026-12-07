@@ -5778,7 +5778,7 @@
   },
   "saasSetup": {
     "selfSignup": "Open new registration?",
-    "selfSignupHint": "On: the Register page asks for a mobile number and password, sends one code, then the company form. Off: the old long form stays, and nobody new can come in through Google.",
+    "selfSignupHint": "On by default. On: the Register page asks for a mobile number and password, sends one code, then the company form. Off (switched off here): the old long form runs, and nobody new can come in through Google.",
     "googleClientId": "Google Client ID",
     "googleClientIdHint": "From Google Cloud Console (type: Web application). Left empty, the Continue with Google button is not shown."
   },

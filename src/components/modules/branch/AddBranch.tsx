@@ -958,7 +958,7 @@ const AddBranch = () => {
     registration_alert: false,
     registration_alert_sms: false,
     registration_alert_mobile: '',
-    self_signup_enabled: false,
+    self_signup_enabled: true,
     google_client_id: '',
   };
   const [buttonLoading, setButtonLoading] = useState(false);
