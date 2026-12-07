@@ -24,6 +24,8 @@ declare global {
 }
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
+// Whether this installation offered Google sign-in last time: '0' means no.
+const AVAILABLE_KEY = 'google_signin_available';
 
 type Device = {
   id: number;
@@ -84,6 +86,10 @@ const GoogleSignInButton: React.FC<{
   const { t, i18n } = useTranslation();
   const [clientId, setClientId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // Until the config and Google's script answer, the button is drawn (inert)
+  // where it will be: appearing late grew the centred card and made the page
+  // jump. Skipped where the last answer was "no Google here".
+  const [pending, setPending] = useState(() => localStorage.getItem(AVAILABLE_KEY) !== '0');
   const [view, setView] = useState<'button' | 'password' | 'devices'>('button');
   const [idToken, setIdToken] = useState('');
   const [email, setEmail] = useState('');
@@ -165,7 +171,9 @@ const GoogleSignInButton: React.FC<{
     loadClientId()
       .then((id) => (id ? loadGsi().then(() => id) : null))
       .then((id) => {
-        if (!alive || !id || !window.google?.accounts?.id) return;
+        if (!alive) return;
+        if (!id) localStorage.setItem(AVAILABLE_KEY, '0');
+        if (!id || !window.google?.accounts?.id) return setPending(false);
         if (initializedFor !== id) {
           window.google.accounts.id.initialize({
             client_id: id,
@@ -173,10 +181,13 @@ const GoogleSignInButton: React.FC<{
           });
           initializedFor = id;
         }
+        localStorage.setItem(AVAILABLE_KEY, '1');
         setClientId(id);
         setReady(true);
+        setPending(false);
       })
-      .catch(() => undefined); // Script blocked or offline: stay invisible.
+      // Script blocked or offline: stay invisible.
+      .catch(() => alive && setPending(false));
     return () => {
       alive = false;
     };
@@ -212,7 +223,8 @@ const GoogleSignInButton: React.FC<{
   }, [ready, view, i18n.language]);
 
   const hasGoogle = !!clientId && ready;
-  if (!hasGoogle && !before) return null;
+  const showGoogle = hasGoogle || pending;
+  if (!showGoogle && !before) return null;
 
   const backToButton = () => {
     setView('button');
@@ -244,10 +256,10 @@ const GoogleSignInButton: React.FC<{
         <span className="h-px flex-1 bg-[rgb(var(--c-border))]" />
       </div>
 
-      {!hasGoogle && before}
+      {!showGoogle && before}
 
-      {hasGoogle && view === 'button' && (
-        <div className={`w-full ${before ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : ''} ${busy !== '' ? 'pointer-events-none opacity-60' : ''}`} aria-busy={busy !== ''}>
+      {showGoogle && view === 'button' && (
+        <div className={`w-full ${before ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : ''} ${busy !== '' ? 'pointer-events-none opacity-60' : pending ? 'pointer-events-none' : ''}`} aria-busy={busy !== ''}>
           {/* What is seen is our own pill; what is pressed is Google's button,
               laid over it and made invisible. Google only signs a press on a
               button it drew itself, and that one cannot be restyled. */}

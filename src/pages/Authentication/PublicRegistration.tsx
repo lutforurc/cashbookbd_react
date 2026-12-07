@@ -18,6 +18,7 @@ import { Input, Select, Textarea } from '../../components/utils/fields/FormContr
 import { displayName } from '../../i18n/displayName';
 import { getCurrentLanguage } from '../../i18n/currentLanguage';
 import MobileSignup from './MobileSignup';
+import LogoLoader from '../../common/Loader/LogoLoader';
 
 type RegistrationForm = {
   company_name: string;
@@ -48,6 +49,27 @@ const initialForm: RegistrationForm = {
 };
 
 const REGISTRATION_PAYLOAD_KEY = 'public_register_payload';
+const SIGNUP_MODE_KEY = 'public_register_signup_mode';
+
+// One request per page load, shared: the sign-in page starts it, so by the time
+// "New Company" is pressed the answer is already here and nothing waits.
+let businessTypesRequest: Promise<any> | null = null;
+export const loadBusinessTypes = (): Promise<any> =>
+  (businessTypesRequest ??= httpService
+    .get(API_REGISTER_BUSINESS_TYPES_URL)
+    .then((response: any) => {
+      // Written here, not only in the page, so a page opened after the sign-in
+      // screen's warm-up starts on the right form with no loader at all.
+      localStorage.setItem(
+        SIGNUP_MODE_KEY,
+        response?.data?.data?.self_signup_enabled === true ? 'mobile' : 'form',
+      );
+      return response;
+    })
+    .catch((error: any) => {
+      businessTypesRequest = null; // a failure is not remembered; the next visit asks again
+      throw error;
+    }));
 
 const PublicRegistration: React.FC = () => {
   const navigate = useNavigate();
@@ -69,23 +91,31 @@ const PublicRegistration: React.FC = () => {
 
   // Which sign-up this installation offers: the short mobile-first one, or the
   // long form below. 'loading' until the list answers, so the form never flashes.
-  const [signupMode, setSignupMode] = useState<'loading' | 'mobile' | 'form'>('loading');
+  // The answer is per installation and almost never changes, so the last one is
+  // remembered: a repeat visit draws its form at once instead of a blank wait.
+  const [signupMode, setSignupMode] = useState<'loading' | 'mobile' | 'form'>(() => {
+    const cached = localStorage.getItem(SIGNUP_MODE_KEY);
+    return cached === 'mobile' || cached === 'form' ? cached : 'loading';
+  });
+  const rememberMode = (mode: 'mobile' | 'form') => {
+    setSignupMode(mode);
+    localStorage.setItem(SIGNUP_MODE_KEY, mode);
+  };
 
   React.useEffect(() => {
     let alive = true;
 
-    httpService
-      .get(API_REGISTER_BUSINESS_TYPES_URL)
+    loadBusinessTypes()
       .then((response) => {
         if (!alive) return;
         setBusinessTypes(response?.data?.data?.business_types ?? []);
-        setSignupMode(response?.data?.data?.self_signup_enabled === true ? 'mobile' : 'form');
+        rememberMode(response?.data?.data?.self_signup_enabled === true ? 'mobile' : 'form');
       })
       // Silent, and deliberately: the field is optional and the API falls back
       // to the default type on its own, so a list that will not load must not
       // stop somebody registering with a toast they can do nothing about.
       .catch(() => {
-        if (alive) setSignupMode('form');
+        if (alive) setSignupMode((mode) => (mode === 'loading' ? 'form' : mode));
       });
 
     return () => {
@@ -245,7 +275,11 @@ const PublicRegistration: React.FC = () => {
   };
 
   if (signupMode === 'loading') {
-    return <div className="fixed inset-0 overflow-y-auto bg-[rgb(var(--c-surface))]" />;
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-[rgb(var(--c-surface))] text-[rgb(var(--c-loader))]">
+        <LogoLoader size={56} />
+      </div>
+    );
   }
 
   if (signupMode === 'mobile') return <MobileSignup planId={selectedPlanId} />;

@@ -16,6 +16,7 @@ import ToggleSwitch from '../../components/utils/fields/ToggleSwitch';
 import { Input } from '../../components/utils/fields/FormControls';
 import DemoLoginAccounts from './DemoLoginAccounts';
 import GoogleSignInButton from '../../components/modules/auth/GoogleSignInButton';
+import { loadBusinessTypes } from './PublicRegistration';
 import { useTranslation } from 'react-i18next';
 
 /**
@@ -41,6 +42,11 @@ const SignIn: React.FC = () => {
   // Same rule the API uses for the demo cards (DemoService: host contains "staging").
   // Staging shows no Google / New Company, nor the "or continue with" line.
   const isStaging = hostname.toLowerCase().includes('staging');
+
+  // Warm the registration page's one request, so "New Company" opens at once.
+  useEffect(() => {
+    if (shouldShowCompanyRegistration && !isStaging) loadBusinessTypes().catch(() => undefined);
+  }, [shouldShowCompanyRegistration, isStaging]);
 
   const prevLocation = useLocation();
   const dispatch = useDispatch();

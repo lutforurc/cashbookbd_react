@@ -215,9 +215,10 @@ const LoginLogReport: React.FC = () => {
       {
         key: 'ip_address',
         header: 'IP Address',
-        // Wide enough for 255.255.255.255 and no wider; an IPv6 address ends in
-        // an ellipsis, whole on hover.
-        width: 130,
+        // Wide enough for 255.255.255.255 after the cell's px-3 padding (130
+        // was not: "103.138.164.1…"); an IPv6 address ends in an ellipsis,
+        // whole on hover.
+        width: 150,
         cellClass: 'text-left',
         render: (row: any) => <span title={row.ip_address || undefined}>{row.ip_address || '-'}</span>,
       },

@@ -47,7 +47,9 @@ const FaviconUpdater = ({ companyName, companyLogo, companyLogoDark }: Props) =>
       : '';
     // Before login there is no company to brand the tab with, so the bundled
     // CashBookBD icon stays — never another tenant's logo.
-    const fallbackFaviconUrl = '/favicon.ico';
+    // ?v= busts the browser's cached copy of the old "CB" icon at the same
+    // path; bump it whenever public/favicon.ico changes (and in index.html).
+    const fallbackFaviconUrl = '/favicon.ico?v=2';
 
     // A fresh <link> each time: Chrome often ignores an href change on the
     // tag it already has, and a stale second icon tag could win. index.html
