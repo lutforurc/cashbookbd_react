@@ -235,12 +235,13 @@
   "order-list": {
     "title": "অর্ডার তালিকা",
     "module": "Orders",
-    "updated": "06/11/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "ক্রয় ও বিক্রয় অর্ডার, তাদের লেনদেন, লিংক ও বাকি পরিমাণ দেখা যায়।",
     "sections": [
       { "heading": "তালিকা", "menu": "Admin → Orders → Orders", "steps": ["Order Type, Order Status, Account, Product ও Order Start/End Date দিন; Apply চাপুন।", "Order for, Product / Trx. Qty, Order No./Rate/Date, Contract/Order/Remaining Qty ও Order Amount দেখা যায়।", "Linked Orders-এ ক্লিক করলে সংযুক্ত অর্ডারের তালিকা খোলে।", "Print বা New Order ব্যবহার করুন।"] },
+      { "heading": "Pending Deliveries Report", "menu": "Admin → Orders → Pending Deliveries", "steps": ["প্রতিটি অর্ডারের পণ্যগুলো 1, 2, 3 নম্বরে আসে; অর্ডারে একটিই পণ্য থাকলে নম্বর দেখায় না।", "টেবিলের নিচে In Total সবসময় থাকে; DO Total ও PO Total সারি তখনই দেখায় যখন সেই ধরনের অর্ডারে কোনো সংখ্যা আছে — যেমন কোনো ক্রয় অর্ডার না থাকলে PO Total দেখায় না। প্রিন্টেও একই নিয়ম।", "Paper Layout-এ Pending Deliveries Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "Remaining Qty শূন্য হলে অর্ডার শেষ; নতুন লেনদেন যোগ করলে সীমা ছাড়িয়ে যাবে না।" }
     ]
   },
@@ -271,13 +272,14 @@
   "order-transactions": {
     "title": "অর্ডারের লেনদেন",
     "module": "Orders",
-    "updated": "11/11/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "একটি অর্ডারের চালান, পণ্য, গাড়ি, টাকা ও বাকি একসাথে দেখা ও ছাপা হয়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ order.transaction.view permission থাকলে।"] },
       { "heading": "রিপোর্ট", "menu": "Admin → Orders → Order With Transaction", "steps": ["Select Branch ও Select Order নির্বাচন করুন; Apply চাপুন।", "Rows ও Font ঠিক করুন।", "SL. NO., CHAL. NO. & DATE, PRODUCT & DETAILS, VEHICLE, QUANTITY, RATE, TOTAL, DISCOUNT, RECEIVED/PAYMENT ও BALANCE দেখা যায়।", "প্রিন্ট আইকনে ছাপা হয়।"] },
+      { "heading": "ডেলিভারি হিস্ট্রি", "menu": "Admin → Orders → Delivery History", "steps": ["Select Order-এ অর্ডার নির্বাচন করুন; Apply চাপুন। অর্ডারের পরিমাণ, প্রতিটি ডেলিভারি ও বাকি পরিমাণ দেখা যায়।", "Rows ও Font ঠিক করে Print চাপুন। Paper Layout-এ Delivery History-র নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "লেনদেন না থাকলে No order transaction data found দেখায়; ভুল অর্ডার বাছলে Reset করে আবার নির্বাচন করুন।" }
     ]
   },

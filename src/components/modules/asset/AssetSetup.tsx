@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import BranchDropdown from '../../utils/utils-functions/BranchDropdown';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 
@@ -273,10 +273,7 @@ const AssetSetup = ({ user }: any) => {
               className={tabPill(active)}
             >
               {one.icon}
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
-                <span className="col-start-1 row-start-1 text-center">{one.label}</span>
-              </span>
+              <TabLabel>{one.label}</TabLabel>
               <span className="hidden text-[0.65rem] text-gray-400 md:inline">{one.hint}</span>
             </button>
           );

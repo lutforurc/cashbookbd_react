@@ -4,6 +4,8 @@ import { buttonClass } from '../../../../theme/buttonStyles';
 import dayjs from "dayjs";
 import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import dateRangeError from "../../../utils/utils-functions/dateRangeError";
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
@@ -156,6 +158,7 @@ const getNetLabel = (amount: number) => {
 };
 
 const ProductProfitLoss = (user: any) => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -248,18 +251,18 @@ const ProductProfitLoss = (user: any) => {
 
   const handleRunReport = async () => {
     if (!branchId) {
-      alert("Please select branch");
+      toast.error(t('productProfitLoss.selectBranch'));
       return;
     }
 
     if (!startDate || !endDate) {
-      alert("Please select start and end date");
+      toast.error(t('productProfitLoss.pickDates'));
       return;
     }
 
     const rangeError = dateRangeError(startDate, endDate);
     if (rangeError) {
-      alert(rangeError);
+      toast.error(rangeError);
       return;
     }
 

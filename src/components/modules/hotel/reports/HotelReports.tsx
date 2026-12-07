@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -668,20 +668,14 @@ const HotelReports = () => {
           onClick={() => setTab('register')}
           className={tabPill(tab === 'register')}
         >
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Guest register</span>
-            <span className="col-start-1 row-start-1 text-center">Guest register</span>
-          </span>
+          <TabLabel>Guest register</TabLabel>
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
           className={tabPill(tab === 'collection')}
         >
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Collection</span>
-            <span className="col-start-1 row-start-1 text-center">Collection</span>
-          </span>
+          <TabLabel>Collection</TabLabel>
         </button>
 
         <button
@@ -689,10 +683,7 @@ const HotelReports = () => {
           onClick={() => setTab('vat')}
           className={tabPill(tab === 'vat')}
         >
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">VAT by rate</span>
-            <span className="col-start-1 row-start-1 text-center">VAT by rate</span>
-          </span>
+          <TabLabel>VAT by rate</TabLabel>
         </button>
 
         {/* Only on a property that lets rooms. The server refuses the figures
@@ -703,10 +694,7 @@ const HotelReports = () => {
             onClick={() => setTab('performance')}
             className={tabPill(tab === 'performance')}
           >
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Performance</span>
-              <span className="col-start-1 row-start-1 text-center">Performance</span>
-            </span>
+            <TabLabel>Performance</TabLabel>
           </button>
         ) : null}
 
@@ -718,10 +706,7 @@ const HotelReports = () => {
           onClick={() => setTab('amenity')}
           className={tabPill(tab === 'amenity')}
         >
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Amenity &amp; issues</span>
-            <span className="col-start-1 row-start-1 text-center">Amenity &amp; issues</span>
-          </span>
+          <TabLabel>Amenity &amp; issues</TabLabel>
         </button>
       </div>
 

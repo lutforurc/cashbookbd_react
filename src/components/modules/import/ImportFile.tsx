@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { FiArrowLeft, FiClock, FiCopy, FiCreditCard, FiDollarSign, FiFileText, FiGrid, FiLock, FiPackage, FiPlusCircle, FiPrinter, FiRefreshCcw, FiRotateCcw, FiSave, FiTrash2, FiTruck, FiUploadCloud } from 'react-icons/fi';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { toast } from 'react-toastify';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -821,10 +821,7 @@ const ImportFile = () => {
               return (
                 <button key={key} type="button" role="tab" aria-selected={active} onClick={() => setTab(key)} className={tabPill(active)}>
                   <span aria-hidden className={`shrink-0 text-base ${active ? '' : 'opacity-70'}`}>{icon}</span>
-                  <span className="grid">
-                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{label}</span>
-                    <span className="col-start-1 row-start-1 text-center">{label}</span>
-                  </span>
+                  <TabLabel>{label}</TabLabel>
                 </button>
               );
             })}

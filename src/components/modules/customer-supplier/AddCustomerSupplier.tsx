@@ -1,5 +1,5 @@
 import { SURFACE } from '../../../theme/surfaceStyles';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -1054,10 +1054,7 @@ const AddCustomerSupplier = () => {
                       onClick={() => setDetailsTab(tab.key)}
                       className={tabPill(activeDetailsTab === tab.key)}
                     >
-                      <span className="grid">
-                        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
-                        <span className="col-start-1 row-start-1 text-center">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
-                      </span>
+                      <TabLabel>{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</TabLabel>
                     </button>
                   ))}
                 </div>

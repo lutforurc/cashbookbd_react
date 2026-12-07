@@ -15,8 +15,13 @@ import PrintRowsInput from '../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
 import Loader from '../../../common/Loader';
 import httpService from '../../services/httpService';
-import { API_ORDERS_LIST_URL } from '../../services/apiRoutes';
+import { API_ORDERS_LIST_URL, API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import OrdersUndeliveryPrint from './OrdersUndeliveryPrint';
+import DocumentPrint from '../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
+import { toPendingDeliveriesDocumentData } from '../../utils/print-designer/papers/pendingDeliveriesPapers';
 import { undeliveryTotals } from './undeliveryTotals';
 
 /**
@@ -228,6 +233,23 @@ const OrdersUndelivery: React.FC = () => {
     documentTitle: 'Pending Deliveries Report',
   });
 
+  // The branch's own layout from Paper Layout, when one is saved. Set at the
+  // click, printed once it is on the page, cleared after -- DeliveryReport's shape.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: 'Pending Deliveries Report',
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
   const handlePrintRowsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     setPrintRowsPerPage(Number.isNaN(value) ? 0 : value);
@@ -319,6 +341,45 @@ const OrdersUndelivery: React.FC = () => {
   );
 
   const lineCount = groups.reduce((sum, group) => sum + group.lines.length, 0);
+
+  /**
+   * Print: the branch's saved `pending_deliveries` layout where there is one,
+   * and OrdersUndeliveryPrint where there is not. Any failure -- none saved,
+   * server behind, connection dropped -- falls through to the old paper. Rows
+   * and Font are the toolbar's, over the layout.
+   */
+  const handlePrintClick = async () => {
+    let layout: any = null;
+    try {
+      const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/pending_deliveries`);
+      layout = response?.data?.data?.data?.layout ?? null;
+    } catch {
+      layout = null;
+    }
+
+    if (!layout || !groups.length) {
+      handlePrint();
+      return;
+    }
+
+    const from = formatAppDate(applied.startDate);
+    const to = formatAppDate(applied.endDate);
+    const period = applied.startDate || applied.endDate
+      ? t('delivery.report.dateRange', { from: from || '-', to: to || '-' })
+      : t('delivery.report.allDates');
+    const filter = [
+      applied.onlyUndelivered ? t('deliveryUi.pendingOnly') : t('deliveryUi.allLines'),
+      searchFilter ? t('deliveryUi.searchLabel', { text: searchFilter }) : null,
+    ]
+      .filter(Boolean)
+      .join('  |  ');
+
+    const template = normalizeTemplate(layout, 'pending_deliveries');
+    setDesignDoc({
+      template: { ...template, rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+      data: toPendingDeliveriesDocumentData(groups, period, filter, (value) => formatAppDate(value)),
+    });
+  };
 
   const cell = 'border border-[rgb(var(--c-border))] px-3 py-2';
   const headCell =
@@ -455,7 +516,7 @@ const OrdersUndelivery: React.FC = () => {
               className="w-20! text-center"
             />
             <PrintButton
-              onClick={handlePrint}
+              onClick={handlePrintClick}
               label="Print"
               className="px-6"
               disabled={groups.length === 0}
@@ -560,10 +621,13 @@ const OrdersUndelivery: React.FC = () => {
                             </>
                           ) : null}
                           <td className={`${cell} text-left align-middle`}>
-                            {/* Each product line is numbered within its order. */}
-                            <span className="mr-1.5 text-slate-500 dark:text-slate-400">
-                              {lineIndex + 1}
-                            </span>
+                            {/* Each product line is numbered within its order;
+                                a one-product order carries no "1". */}
+                            {group.lines.length > 1 ? (
+                              <span className="mr-1.5 text-slate-500 dark:text-slate-400">
+                                {lineIndex + 1}
+                              </span>
+                            ) : null}
                             {line.product_name}
                           </td>
                           <td className={`${cell} text-right`}>{formatQty(line.order_qty)}</td>
@@ -667,6 +731,12 @@ const OrdersUndelivery: React.FC = () => {
           fontSize={printFontSize}
         />
       </div>
+
+      {designDoc ? (
+        <div className="hidden">
+          <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} />
+        </div>
+      ) : null}
     </div>
   );
 };

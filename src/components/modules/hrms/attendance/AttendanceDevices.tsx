@@ -1,5 +1,5 @@
 import { buttonClass, ICON_BUTTON, ICON_BUTTON_QUIET, rowActionClass } from '../../../../theme/buttonStyles';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FiActivity,
@@ -952,10 +952,7 @@ const AttendanceDevices = ({ user }: any) => {
             onClick={() => setTab(item.key as 'devices' | 'settings' | 'analytics')}
             className={tabPill(tab === item.key)}
           >
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.label}</span>
-              <span className="col-start-1 row-start-1 text-center">{item.label}</span>
-            </span>
+            <TabLabel>{item.label}</TabLabel>
           </button>
         ))}
       </div>
@@ -1324,10 +1321,7 @@ const AttendanceDevices = ({ user }: any) => {
                   onClick={() => switchDeviceTab(key)}
                   className={tabPill(active)}
                 >
-                  <span className="grid">
-                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t(`attendanceDevice.tab_${key}`)}</span>
-                    <span className="col-start-1 row-start-1 text-center">{t(`attendanceDevice.tab_${key}`)}</span>
-                  </span>
+                  <TabLabel>{t(`attendanceDevice.tab_${key}`)}</TabLabel>
                 </button>
               );
             })}

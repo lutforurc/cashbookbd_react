@@ -10,7 +10,7 @@ import InputDatePicker from '../../utils/fields/DatePicker';
 import InputElement from '../../utils/fields/InputElement';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { tabPill } from '../../utils/others/RouteTabs';
+import { tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { API_QUOTATION_LIST_URL } from '../../services/apiRoutes';
@@ -101,7 +101,7 @@ const QuotationList = () => {
       <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-2">
         {TABS.map((one) => (
           <button key={one.key} type="button" onClick={() => setTab(one.status)} className={tabPill(tab === one.status)}>
-            {t(`quotation.tabs.${one.key}`)}
+            <TabLabel>{t(`quotation.tabs.${one.key}`)}</TabLabel>
           </button>
         ))}
       </div>

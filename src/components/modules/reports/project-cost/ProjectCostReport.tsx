@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
-import { tabPill } from '../../../utils/others/RouteTabs';
+import { tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -513,10 +513,7 @@ const ProjectCostReport = ({ user }: any) => {
               onClick={() => handleSection(s.key)}
               className={tabPill(section === s.key)}
             >
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{s.title}</span>
-                <span className="col-start-1 row-start-1 text-center">{s.title}</span>
-              </span>
+              <TabLabel>{s.title}</TabLabel>
               {s.key === 'untagged' && rows.untagged.length > 0 ? (
                 <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">
                   {rows.untagged.length}

@@ -34,7 +34,7 @@ import {
 import { fetchEmployeeById } from '../employee/employeeSlice';
 import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
 
 const today = new Date().toISOString().slice(0, 10);
@@ -1167,7 +1167,7 @@ const AttendanceEntries = ({ user }: any) => {
         ] as const).map((item) => (
           <button key={item.key} type="button" onClick={() => setTab(item.key)} className={tabPill(tab === item.key)}>
             {item.icon}
-            {item.label}
+            <TabLabel>{item.label}</TabLabel>
           </button>
         ))}
       </div>

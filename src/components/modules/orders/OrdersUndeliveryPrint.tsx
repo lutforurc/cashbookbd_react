@@ -206,7 +206,9 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                                 </>
                               ) : null}
                               <td style={{ fontSize: fs }} className={`${td} text-left align-middle wrap-break-word`}>
-                                <span className="mr-1 text-gray-500">{lineIndex + 1}</span>
+                                {group.lines.length > 1 ? (
+                                  <span className="mr-1 text-gray-500">{lineIndex + 1}</span>
+                                ) : null}
                                 {line.product_name}
                               </td>
                               <td style={{ fontSize: fs }} className={`${td} text-right`}>

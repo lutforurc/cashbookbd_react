@@ -29,7 +29,7 @@ import TaxRatesTab from './TaxRatesTab';
 import RoomsTab from './RoomsTab';
 import SlotsTab from './SlotsTab';
 import LayoutTab from './LayoutTab';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 
 /**
  * Hotel setup -- where the rooms and the beds inside them are described.
@@ -227,10 +227,7 @@ const HotelSetup = ({ user }: any) => {
               className={tabPill(active)}
             >
               {t.icon}
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t.label}</span>
-                <span className="col-start-1 row-start-1 text-center">{t.label}</span>
-              </span>
+              <TabLabel>{t.label}</TabLabel>
               {/* <span className="hidden text-xs text-gray-400 sm:inline">· {t.hint}</span> */}
             </button>
           );

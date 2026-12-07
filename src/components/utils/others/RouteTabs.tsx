@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { FiRotateCcw } from 'react-icons/fi';
@@ -48,6 +48,18 @@ export const tabPill = (active: boolean) =>
       ? TAB_ACTIVE
       : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'
   }`;
+
+/*
+ * A tab's words. The active pill turns semibold, and bold text is wider, so an
+ * invisible bold copy sits under the visible one and holds every tab at its bold
+ * width: switching tabs never nudges the tabs beside it. Icons stay outside it.
+ */
+export const TabLabel = ({ children }: { children: ReactNode }) => (
+  <span className="grid">
+    <span aria-hidden className="pointer-events-none invisible col-start-1 row-start-1 font-semibold">{children}</span>
+    <span className="col-start-1 row-start-1 text-center">{children}</span>
+  </span>
+);
 
 const onTab = (tab: RouteTab, pathname: string) =>
   [tab.path, ...(tab.also ?? [])].includes(pathname) || (!!tab.forms && pathname.startsWith(tab.path + '/'));
@@ -194,12 +206,7 @@ const RouteTabs = ({ tabs }: { tabs: RouteTab[] }) => {
               over === tab.path && dragging && dragging !== tab.path ? ' ring-2 ring-blue-400/70' : ''
             }`}
           >
-            {/* An invisible bold copy holds every tab at its bold width, so turning
-                bold on the active one never nudges its neighbours. */}
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tl(tab.label)}</span>
-              <span className="col-start-1 row-start-1 text-center">{tl(tab.label)}</span>
-            </span>
+            <TabLabel>{tl(tab.label)}</TabLabel>
           </NavLink>
         ))}
         {arranged(tabs) && (

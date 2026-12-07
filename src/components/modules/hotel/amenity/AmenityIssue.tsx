@@ -8,7 +8,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import Loader from '../../../../common/Loader';
 import Pagination from '../../../utils/utils-functions/Pagination';
 import ActionButtons from '../../../utils/fields/ActionButton';
@@ -74,10 +74,7 @@ const AmenityIssue = () => {
               onClick={() => setTab(key)}
               className={tabPill(tab === key)}
             >
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
-                <span className="col-start-1 row-start-1 text-center">{key === 'entries' ? 'Entries' : 'Stock Balance'}</span>
-              </span>
+              <TabLabel>{key === 'entries' ? 'Entries' : 'Stock Balance'}</TabLabel>
             </button>
           ))}
         </div>

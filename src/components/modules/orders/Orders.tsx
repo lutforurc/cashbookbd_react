@@ -934,7 +934,7 @@ const Orders = () => {
               reader has to reach for.
             */
             <div className="flex flex-nowrap items-stretch justify-center gap-1 overflow-x-auto xl:gap-2">
-              {summaryItems.map((item) => (
+              {summaryItems.filter((item) => item.value !== '-').map((item) => (
                 <div
                   key={item.key}
                   className={`shrink-0 rounded border px-1.5 py-1 text-left shadow-sm sm:px-2 xl:min-w-[140px] xl:px-3 xl:py-2 ${

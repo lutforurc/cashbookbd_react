@@ -164,17 +164,6 @@ const LoginLogReport: React.FC = () => {
           ),
       },
       {
-        key: 'company',
-        header: 'Company / Branch',
-        cellClass: 'text-left',
-        render: (row: any) => (
-          <div>
-            <div>{row.company || '-'}</div>
-            <div className="text-xs text-gray-500 dark:text-gray-400">{row.branch || ''}</div>
-          </div>
-        ),
-      },
-      {
         key: 'in_time',
         header: 'Logged In',
         cellClass: 'text-left',
@@ -211,16 +200,26 @@ const LoginLogReport: React.FC = () => {
       },
       {
         key: 'duration_minutes',
-        header: 'Duration',
-        headerClass: 'text-right',
-        cellClass: 'text-right',
-        render: (row: any) => duration(row.duration_minutes) ?? '-',
+        header: 'Duration / Company',
+        cellClass: 'text-left',
+        // Duration on top, the company under it (owner's layout, 2026-12-07);
+        // the branch rides in the hover title. Each line truncates itself --
+        // the td's own `truncate` has no single line to put its ellipsis on.
+        render: (row: any) => (
+          <div className="min-w-0" title={[row.company, row.branch].filter(Boolean).join(' / ')}>
+            <div className="truncate">{duration(row.duration_minutes) ?? '-'}</div>
+            <div className="truncate text-xs text-gray-500 dark:text-gray-400">{row.company || '-'}</div>
+          </div>
+        ),
       },
       {
         key: 'ip_address',
         header: 'IP Address',
+        // Wide enough for 255.255.255.255 and no wider; an IPv6 address ends in
+        // an ellipsis, whole on hover.
+        width: 130,
         cellClass: 'text-left',
-        render: (row: any) => row.ip_address || '-',
+        render: (row: any) => <span title={row.ip_address || undefined}>{row.ip_address || '-'}</span>,
       },
       {
         key: 'computer_name',

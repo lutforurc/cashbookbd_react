@@ -16,8 +16,13 @@ import PrintRowsInput from '../../utils/fields/PrintRowsInput';
 import PrintFontInput from '../../utils/fields/PrintFontInput';
 import Loader from '../../../common/Loader';
 import httpService from '../../services/httpService';
-import { API_ORDERS_TRANSACTION_URL } from '../../services/apiRoutes';
+import { API_ORDERS_TRANSACTION_URL, API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import OrdersDeliveryHistoryPrint from './OrdersDeliveryHistoryPrint';
+import DocumentPrint from '../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../utils/print-designer/printTemplate';
+import { toDeliveryHistoryDocumentData } from './deliveryHistoryDocumentData';
 
 /**
  * Delivery History Report.
@@ -156,6 +161,56 @@ const OrdersDeliveryHistory: React.FC = () => {
     contentRef: printRef,
     documentTitle: 'Delivery History',
   });
+
+  // The branch's own `delivery_history` layout from Paper Layout, when one is
+  // saved. Set at the click, printed once it is on the page, cleared after --
+  // the Customer List's shape.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: 'Delivery History',
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
+  /**
+   * The saved layout where there is one, OrdersDeliveryHistoryPrint where there
+   * is not. Any failure -- none saved, server behind, connection dropped --
+   * falls through to the old paper. Rows and Font are the toolbar's, over the
+   * layout.
+   */
+  const handlePrintClick = async () => {
+    if (printing || !history) return;
+    setPrinting(true);
+    let layout: any = null;
+    try {
+      const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/delivery_history`);
+      layout = response?.data?.data?.data?.layout ?? null;
+    } catch {
+      layout = null;
+    } finally {
+      setPrinting(false);
+    }
+
+    if (layout) {
+      const template = normalizeTemplate(layout, 'delivery_history');
+      setDesignDoc({
+        template: { ...template, rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+        data: toDeliveryHistoryDocumentData(history, t),
+      });
+      return;
+    }
+
+    handlePrint();
+  };
 
   const handlePrintRowsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -384,10 +439,10 @@ const OrdersDeliveryHistory: React.FC = () => {
             className="w-20! text-center"
           />
           <PrintButton
-            onClick={handlePrint}
+            onClick={() => void handlePrintClick()}
             label="Print"
             className="px-6"
-            disabled={!history || history.lines.length === 0}
+            disabled={!history || history.lines.length === 0 || printing}
           />
           </div>
         </div>
@@ -463,6 +518,11 @@ const OrdersDeliveryHistory: React.FC = () => {
           fontSize={printFontSize}
         />
       </div>
+      {designDoc ? (
+        <div className="hidden">
+          <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} />
+        </div>
+      ) : null}
     </div>
   );
 };

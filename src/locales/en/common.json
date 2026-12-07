@@ -3329,6 +3329,7 @@
     "No transaction rows found": "No transaction rows found",
     "Toggle filter menu": "Toggle filter menu",
     "Duration": "Duration",
+    "Duration / Company": "Duration / Company",
     "Chal. No. & Date": "Chal. No. & Date",
     "No order transaction data found.": "No order transaction data found.",
     "New Pack Size": "New Pack Size",
@@ -6095,6 +6096,8 @@
     "pickOrderFirst": "Pick an order first.",
     "historyLoadFailed": "Delivery history load failed.",
     "totalDeliveries": "Total ({{n}} deliveries)",
+    "oneDelivery": "1 delivery",
+    "nDeliveries": "{{n}} deliveries",
     "pickOrderHint": "Pick an order, then tap Apply to see every delivery against it."
   },
   "delivery": {
@@ -7181,5 +7184,9 @@
     "accounts": "Opening balances are switched off for this branch. Turn them on in the branch settings to record what cash and the bank accounts started with.",
     "customers": "Opening balances are switched off for this branch. Turn them on in the branch settings to import.",
     "stock": "Opening stock is switched off for this branch. Turn it on in the branch settings to import."
+  },
+  "productProfitLoss": {
+    "selectBranch": "Please select branch",
+    "pickDates": "Please select start and end date"
   }
 }

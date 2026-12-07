@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { FiCheckCircle, FiSave, FiTool, FiUser } from 'react-icons/fi';
 
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -294,10 +294,7 @@ const AssetCarePanel = ({ asset, onClose }: { asset: any; onClose: () => void })
             className={tabPill(section === one.key)}
           >
             {one.icon}
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
-              <span className="col-start-1 row-start-1 text-center">{one.label}</span>
-            </span>
+            <TabLabel>{one.label}</TabLabel>
           </button>
         ))}
       </div>

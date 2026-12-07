@@ -422,6 +422,9 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       total_opening: rows.reduce((sum, row) => sum + num(row?.opening), 0),
       total_stock_in: rows.reduce((sum, row) => sum + num(row?.stock_in), 0),
       total_stock_out: rows.reduce((sum, row) => sum + num(row?.stock_out), 0),
+      // The Delivery History's Freight column, for its Total row. Its Due
+      // column (`delivery_due`) is a running balance and is not summed.
+      total_freight: rows.reduce((sum, row) => sum + num(row?.freight), 0),
       // The Delivery Report's four quantity columns, for its Total row.
       ...Object.fromEntries(
         ['ordered', 'delivered', 'cancelled', 'pending'].map((key) => [
@@ -433,6 +436,14 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       // Cylinder Ledger's running balance is deliberately not among them).
       ...Object.fromEntries(
         LPG_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
+      ),
+      // The Pending Deliveries paper's four figure columns, for its In Total
+      // row (the rate column is not summed).
+      ...Object.fromEntries(
+        ['pd_order_qty', 'pd_delivered_qty', 'pd_remaining_qty', 'pd_remaining_amount'].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
       ),
     };
 
@@ -749,7 +760,9 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
          */
         case 'qty': {
           const quantity = thousandSeparator(num(row?.qty));
-          return template?.docType === 'sales_challan' && !blank(row?.unit)
+          // The Delivery History prints its unit too, as its old sheet did.
+          return (template?.docType === 'sales_challan' || template?.docType === 'delivery_history') &&
+            !blank(row?.unit)
             ? `${quantity} ${row.unit}`
             : quantity;
         }

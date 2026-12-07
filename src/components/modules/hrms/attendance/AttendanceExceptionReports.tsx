@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { FiClock, FiLogOut, FiUserX } from 'react-icons/fi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -65,10 +65,7 @@ const AttendanceExceptionReports = ({ user }: any) => {
               className={tabPill(active)}
             >
               <Icon />
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{t(tab.label)}</span>
-                <span className="col-start-1 row-start-1 text-center">{t(tab.label)}</span>
-              </span>
+              <TabLabel>{t(tab.label)}</TabLabel>
             </button>
           );
         })}

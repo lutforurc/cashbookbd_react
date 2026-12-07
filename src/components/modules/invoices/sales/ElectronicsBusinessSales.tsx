@@ -17,7 +17,7 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import Loader from '../../../../common/Loader';
-import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiSearch, FiShare, FiTrash2 } from 'react-icons/fi';
+import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
@@ -1133,7 +1133,7 @@ const ElectronicsBusinessSales = () => {
                         label="Close"
                         className="whitespace-nowrap text-center mr-0 mt-5 py-2"
                         icon={
-                          <FiShare className="text-white text-lg mr-2" />
+                          <FiX className="text-white text-lg mr-2" />
                         }
                       />
                     </div>

@@ -1,7 +1,7 @@
 /**
  * The Pending Deliveries Report's closing figures: the In Total row and, under
  * it, the same four columns split by order kind -- DO (sales) and PO
- * (purchase), plus Stock orders when any are listed. The rows always add up to
+ * (purchase), plus Stock orders -- each only when it carries a figure. The rows always add up to
  * In Total, because every block falls into exactly one of them.
  *
  * Shared by the screen and its printed sheet so the two can never disagree.
@@ -60,23 +60,19 @@ export const undeliveryTotals = (groups: Summable[]) => {
     po: emptyTotals(),
     stock: emptyTotals(),
   };
-  let stockCount = 0;
-
   groups.forEach((group) => {
     const kind = orderKindOf(group);
     add(all, group);
     add(byKind[kind], group);
-    if (kind === 'stock') stockCount += 1;
   });
 
-  // DO and PO are always shown; Stock only when a stock order is listed.
+  // A kind row shows only when it carries a figure: every one zero, null or
+  // NaN (the cells would all print "-") hides it. In Total always shows.
   const rows: { key: OrderKind; label: string; totals: TotalFigures }[] = [
-    { key: 'do', label: 'uiLabel.DO Total', totals: byKind.do },
-    { key: 'po', label: 'uiLabel.PO Total', totals: byKind.po },
-  ];
-  if (stockCount > 0) {
-    rows.push({ key: 'stock', label: 'uiLabel.Stock Order Total', totals: byKind.stock });
-  }
+    { key: 'do' as const, label: 'uiLabel.DO Total', totals: byKind.do },
+    { key: 'po' as const, label: 'uiLabel.PO Total', totals: byKind.po },
+    { key: 'stock' as const, label: 'uiLabel.Stock Order Total', totals: byKind.stock },
+  ].filter((row) => Object.values(row.totals).some((value) => Number(value)));
 
   return { all, rows };
 };

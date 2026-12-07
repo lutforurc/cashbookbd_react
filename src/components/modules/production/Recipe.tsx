@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   FiBookOpen,
@@ -440,10 +440,7 @@ const Recipe = () => {
         ].map((one) => (
           <button key={one.key} type="button" aria-pressed={tab === one.key} onClick={() => setTab(one.key)} className={tabPill(tab === one.key)}>
             {one.icon}
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{one.label}</span>
-              <span className="col-start-1 row-start-1 text-center">{one.label}</span>
-            </span>
+            <TabLabel>{one.label}</TabLabel>
           </button>
         ))}
       </div>

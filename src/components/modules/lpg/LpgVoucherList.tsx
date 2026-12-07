@@ -12,7 +12,7 @@ import InputElement from '../../utils/fields/InputElement';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import Pagination from '../../utils/utils-functions/Pagination';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
-import { tabPill } from '../../utils/others/RouteTabs';
+import { tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { hasPermission } from '../../utils/permissionChecker';
 import httpService from '../../services/httpService';
 import { LPG_TRX_API, LPG_TRX_ROUTES, LPG_VOUCHER_TYPES, ROW_ICON_CHIP, day, failToast, lpgEditPath, lpgList, lpgTypePermission, money, unwrap } from './lpgTrxShared';
@@ -100,7 +100,7 @@ const LpgVoucherList = () => {
       <div className="mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-2">
         {['', ...Object.keys(LPG_VOUCHER_TYPES)].map((key) => (
           <button key={key || 'all'} type="button" onClick={() => setType(key)} className={tabPill(type === key)}>
-            {key ? typeName(key) : t('lpgTrx:types.all')}
+            <TabLabel>{key ? typeName(key) : t('lpgTrx:types.all')}</TabLabel>
           </button>
         ))}
       </div>

@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { FiPrinter, FiX } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import { tabPill } from '../../../utils/others/RouteTabs';
+import { tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { FIELD_BASE, FIELD_PADDING } from '../../../../theme/fieldStyles';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ID_CARD_SETTINGS_URL, API_EMPLOYEE_LIST_URL } from '../../../services/apiRoutes';
@@ -157,8 +157,8 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
           <div>
             <div className="mb-1 font-medium">{t('idCard.language')}</div>
             <div className="flex gap-2">
-              <button type="button" className={tabPill(lang === 'bn')} onClick={() => setLang('bn')}>{t('idCard.bangla')}</button>
-              <button type="button" className={tabPill(lang === 'en')} onClick={() => setLang('en')}>{t('idCard.english')}</button>
+              <button type="button" className={tabPill(lang === 'bn')} onClick={() => setLang('bn')}><TabLabel>{t('idCard.bangla')}</TabLabel></button>
+              <button type="button" className={tabPill(lang === 'en')} onClick={() => setLang('en')}><TabLabel>{t('idCard.english')}</TabLabel></button>
             </div>
           </div>
 

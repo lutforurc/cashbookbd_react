@@ -13,7 +13,7 @@ import { Textarea } from '../../utils/fields/FormControls';
 import { FIELD_LABEL, fieldClass } from '../../../theme/fieldStyles';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
-import { tabPill } from '../../utils/others/RouteTabs';
+import { tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import httpService from '../../services/httpService';
 import { API_APP_VERSION_URL } from '../../services/apiRoutes';
 
@@ -408,10 +408,7 @@ const AppVersions = () => {
         <div className="flex flex-wrap gap-2 border-b border-[rgb(var(--c-border))] px-4 pb-3">
           {[{ id: '', name: t('appVersion.all') }, ...platforms].map((p) => (
             <button key={p.id || 'all'} type="button" onClick={() => setTab(p.id)} className={tabPill(tab === p.id)}>
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{p.name}</span>
-                <span className="col-start-1 row-start-1 text-center">{p.name}</span>
-              </span>
+              <TabLabel>{p.name}</TabLabel>
             </button>
           ))}
         </div>

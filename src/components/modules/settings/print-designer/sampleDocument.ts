@@ -5,6 +5,8 @@ import { quotationReportSample } from '../../../utils/print-designer/papers/quot
 import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lpgPapers';
 import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
 import { CUSTOMER_LIST_SAMPLE } from '../../../utils/print-designer/papers/customerListPapers';
+import { DELIVERY_HISTORY_SAMPLE } from '../../../utils/print-designer/papers/deliveryHistoryPapers';
+import { PENDING_DELIVERIES_SAMPLE } from '../../../utils/print-designer/papers/pendingDeliveriesPapers';
 
 /**
  * A challan that never happened, for the designer's preview.
@@ -1357,6 +1359,8 @@ export const sampleFor = (docType: string): DocumentData => {
   if (isLpgDocType(docType)) return lpgSample(docType);
   if (docType === 'delivery_report') return DELIVERY_REPORT_SAMPLE;
   if (docType === 'customer_list') return CUSTOMER_LIST_SAMPLE;
+  if (docType === 'delivery_history') return DELIVERY_HISTORY_SAMPLE;
+  if (docType === 'pending_deliveries') return PENDING_DELIVERIES_SAMPLE;
   if (docType === 'quotation') return QUOTATION_SAMPLE;
   if (docType === 'sales_order') return SAMPLE_ORDER_DOCUMENT;
   if (docType === 'hotel_bill') return HOTEL_BILL_SAMPLE;

@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -264,10 +264,7 @@ const HotelCalendar = () => {
             onClick={() => setView(item.id as 'month' | 'tape')}
             className={tabPill(view === item.id)}
           >
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{item.name}</span>
-              <span className="col-start-1 row-start-1 text-center">{item.name}</span>
-            </span>
+            <TabLabel>{item.name}</TabLabel>
           </button>
         ))}
       </div>

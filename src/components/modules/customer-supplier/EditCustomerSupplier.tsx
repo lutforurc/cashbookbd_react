@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { useDispatch, useSelector } from "react-redux";
 import {
   FieldArray,
@@ -965,10 +965,7 @@ const EditCustomerSupplier = () => {
                       onClick={() => setDetailsTab(tab.key)}
                       className={tabPill(activeDetailsTab === tab.key)}
                     >
-                      <span className="grid">
-                        <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
-                        <span className="col-start-1 row-start-1 text-center">{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</span>
-                      </span>
+                      <TabLabel>{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</TabLabel>
                     </button>
                   ))}
                 </div>

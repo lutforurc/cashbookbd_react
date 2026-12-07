@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { FiCalendar, FiCheck, FiCheckSquare, FiClock, FiGrid, FiSun, FiX } from 'react-icons/fi';
 import { RiFileExcel2Line } from 'react-icons/ri';
 import { useTranslation } from 'react-i18next';
@@ -709,17 +709,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className={TAB_BAR}>
           <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
-              <span className="col-start-1 row-start-1 text-center">Attendance for the Month of {monthNames[monthIndex]} {year}</span>
-            </span>
+            <TabLabel>Attendance for the Month of {monthNames[monthIndex]} {year}</TabLabel>
           </button>
           <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            <span className="grid">
-              <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Monthly Attendance Summary</span>
-              <span className="col-start-1 row-start-1 text-center">Monthly Attendance Summary</span>
-            </span>
+            <TabLabel>Monthly Attendance Summary</TabLabel>
           </button>
         </div>
       </div>

@@ -13,7 +13,7 @@ import {
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
 import Table from '../../utils/others/Table';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -299,17 +299,11 @@ const InterBranchTransfers = ({ user }: any) => {
       <div className={TAB_BAR}>
         <button type="button" className={tabClass('incoming')} onClick={() => setTab('incoming')}>
           <FiInbox />
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Incoming</span>
-            <span className="col-start-1 row-start-1 text-center">Incoming</span>
-          </span>
+          <TabLabel>Incoming</TabLabel>
         </button>
         <button type="button" className={tabClass('outgoing')} onClick={() => setTab('outgoing')}>
           <FiSend />
-          <span className="grid">
-            <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Outgoing</span>
-            <span className="col-start-1 row-start-1 text-center">Outgoing</span>
-          </span>
+          <TabLabel>Outgoing</TabLabel>
         </button>
       </div>
 

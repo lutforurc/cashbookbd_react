@@ -1,13 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { TAB_BAR, tabPill } from '../../utils/others/RouteTabs';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { FIELD_CHECKBOX, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  buildVoucherAutoEditStateForRow,
-  getVoucherEditRouteForRow,
-  getVoucherEditTargetForRow,
-} from '../../utils/utils-functions/voucherEditNavigation';
+import { VoucherPrintRegistry } from '../vouchers/VoucherPrintRegistry';
+import { useVoucherPrint } from '../vouchers';
 import { FiCheck, FiClock, FiRefreshCcw, FiRotateCcw, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -270,14 +267,12 @@ const ApprovalCenter = ({ user }: any) => {
     { key: 'status', header: 'Status', render: (row: any) => statusText(row.status) },
   ];
 
-  // Opens the voucher on its own screen, in this tab, as the General Ledger does.
-  const openVoucher = (row: any) => {
-    const options = { bank: Boolean(row.is_bank_voucher) };
-    const target = getVoucherEditTargetForRow(row, options);
-    const state = buildVoucherAutoEditStateForRow(row, options);
-    if (!target || !state) return;
-    navigate(getVoucherEditRouteForRow(row, target), { state });
-  };
+  // Shows the voucher on paper (print preview), never its edit form: an
+  // approver reads what is being approved, and must not land in a form that
+  // can change it (owner's rule, 2026-12-07). `id` is the voucher's own id.
+  const voucherRegistryRef = useRef<any>(null);
+  const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
+  const openVoucher = (row: any) => handleVoucherPrint({ ...row, mtm_id: row.id });
 
   const voucherColumns = [
     selectionColumn('voucher'),
@@ -285,7 +280,7 @@ const ApprovalCenter = ({ user }: any) => {
       key: 'vr_no',
       header: 'Voucher No',
       render: (row: any) =>
-        getVoucherEditTargetForRow(row, { bank: Boolean(row.is_bank_voucher) }) ? (
+        row.vr_no ? (
           <button
             type="button"
             onClick={() => openVoucher(row)}
@@ -396,23 +391,14 @@ const ApprovalCenter = ({ user }: any) => {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div className="flex min-h-10 flex-wrap items-center gap-2">
             <button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'attendance')}>
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Attendance ({data?.counts?.attendance || 0})</span>
-                <span className="col-start-1 row-start-1 text-center">Attendance ({data?.counts?.attendance || 0})</span>
-              </span>
+              <TabLabel>Attendance ({data?.counts?.attendance || 0})</TabLabel>
             </button>
             <button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'voucher')}>
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Vouchers ({data?.counts?.voucher || 0})</span>
-                <span className="col-start-1 row-start-1 text-center">Vouchers ({data?.counts?.voucher || 0})</span>
-              </span>
+              <TabLabel>Vouchers ({data?.counts?.voucher || 0})</TabLabel>
             </button>
             <button type="button" onClick={() => setAuditOpen(true)} className={tabPill(auditOpen)}>
               <FiClock />
-              <span className="grid">
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">Audit History</span>
-                <span className="col-start-1 row-start-1 text-center">Audit History</span>
-              </span>
+              <TabLabel>Audit History</TabLabel>
             </button>
             {!auditOpen && activeTab === 'voucher' ? (
               <div className="flex items-center overflow-hidden rounded-sm border border-[rgb(var(--c-border))]">
@@ -530,6 +516,9 @@ const ApprovalCenter = ({ user }: any) => {
         className="bg-danger hover:bg-danger/90"
       />
 
+      <div className="hidden">
+        <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={12} fontSize={12} />
+      </div>
     </div>
   );
 };

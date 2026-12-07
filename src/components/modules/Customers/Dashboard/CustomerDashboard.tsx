@@ -1,7 +1,7 @@
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 // src/components/CustomerDashboard.tsx
 
-import { TAB_BAR, tabPill } from '../../../utils/others/RouteTabs';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
@@ -453,10 +453,7 @@ const allPayments = paymentList.map((pay: any) => ({
                   className={`shrink-0 ${tabPill(active)}`}
                 >
                   {tab.icon}
-                  <span className="grid">
-                    <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">{tab.label}</span>
-                    <span className="col-start-1 row-start-1 text-center">{tab.label}</span>
-                  </span>
+                  <TabLabel>{tab.label}</TabLabel>
                 </button>
               );
             })}
