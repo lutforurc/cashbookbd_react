@@ -855,6 +855,8 @@ export const API_CUSTOMER_SET_PASSWORD_URL = `${API_BASE_URL}/contact/customer/s
 export const API_CUSTOMER_PROFILE_PDF_URL = `${API_BASE_URL}/contact/customer/pdf/`;
 // Who changed this customer, and what they changed. Append the customer id.
 export const API_CUSTOMER_HISTORY_URL = `${API_BASE_URL}/contact/customer/history/`;
+// The branch's balance-range presets beside the Customer list's search box. GET reads, POST { ranges } saves.
+export const API_CUSTOMER_BALANCE_RANGES_URL = `${API_BASE_URL}/contact/balance-ranges`;
 
 
 

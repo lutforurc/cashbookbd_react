@@ -4,6 +4,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { quotationReportSample } from '../../../utils/print-designer/papers/quotationReportPapers';
 import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lpgPapers';
 import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
+import { CUSTOMER_LIST_SAMPLE } from '../../../utils/print-designer/papers/customerListPapers';
 
 /**
  * A challan that never happened, for the designer's preview.
@@ -1355,6 +1356,7 @@ export const sampleFor = (docType: string): DocumentData => {
   if (quotationReport) return quotationReport;
   if (isLpgDocType(docType)) return lpgSample(docType);
   if (docType === 'delivery_report') return DELIVERY_REPORT_SAMPLE;
+  if (docType === 'customer_list') return CUSTOMER_LIST_SAMPLE;
   if (docType === 'quotation') return QUOTATION_SAMPLE;
   if (docType === 'sales_order') return SAMPLE_ORDER_DOCUMENT;
   if (docType === 'hotel_bill') return HOTEL_BILL_SAMPLE;

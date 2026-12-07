@@ -20,13 +20,19 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ConfirmModal from "../../utils/components/ConfirmModalProps";
 import { hasPermission } from "../../utils/permissionChecker";
 import httpService from "../../services/httpService";
-import { API_CONTACT_DETAILS_LIST_URL, API_CUSTOMER_HISTORY_URL, API_CUSTOMER_PROFILE_PDF_URL } from "../../services/apiRoutes";
+import { API_CONTACT_DETAILS_LIST_URL, API_CUSTOMER_HISTORY_URL, API_CUSTOMER_PROFILE_PDF_URL, API_PRINT_TEMPLATE_URL } from "../../services/apiRoutes";
 import routes from "../../services/appRoutes";
 import { useReactToPrint } from "react-to-print";
 import PrintFontInput from "../../utils/fields/PrintFontInput";
 import PrintRowsInput from "../../utils/fields/PrintRowsInput";
 import CustomerListPrint from "./CustomerListPrint";
+import DocumentPrint from "../../utils/print-designer/DocumentPrint";
+import type { DocumentData } from "../../utils/print-designer/DocumentPrint";
+import { normalizeTemplate } from "../../utils/print-designer/printTemplate";
+import type { PrintTemplate } from "../../utils/print-designer/printTemplate";
+import { toCustomerListDocumentData } from "../../utils/print-designer/papers/customerListPapers";
 import PartyLedgerModal from "./PartyLedgerModal";
+import BalanceRangeMenu, { balanceRangeExpression, useBalanceRanges } from "./BalanceRangeMenu";
 import { formatMobile, useMobileFormat } from "../../utils/utils-functions/mobileFormat";
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { isBranchSettingOn } from "../../utils/userFeatureSettings";
@@ -133,6 +139,9 @@ const CustomerSupplier = () => {
    * nothing. This still asks it once.
    */
   const [searchRun, setSearchRun] = useState(0);
+
+  // The ▾ beside the box: the branch's balance ranges (or the defaults).
+  const { ranges: balanceRanges, setSaved: setBalanceRanges } = useBalanceRanges();
 
   /** Writes one part of the list's position, leaving the others as they are. */
   const setListParams = (next: Record<string, string | number | null>) => {
@@ -431,6 +440,14 @@ const CustomerSupplier = () => {
    */
   const submitSearch = () => {
     setListParams({ search: searchText, page: null });
+    setSearchRun((n) => n + 1);
+  };
+
+  // A balance range picked from the ▾ menu: its expression into the box, and
+  // searched at once -- the same as typing it and pressing Search.
+  const pickBalanceRange = (expression: string) => {
+    setSearchText(expression);
+    setListParams({ search: expression, page: null });
     setSearchRun((n) => n + 1);
   };
 
@@ -791,6 +808,23 @@ const CustomerSupplier = () => {
     documentTitle: 'Customer List',
   });
 
+  // The branch's own layout from Paper Layout, when one is saved. Set at the
+  // click, printed once it is on the page, cleared after -- DeliveryReport's shape.
+  const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: 'Customer List',
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
+
   const handlePrintList = async () => {
     if (printingList) return;
 
@@ -855,17 +889,46 @@ const CustomerSupplier = () => {
       // be mistaken for a filter that matched little.
       const count = `${rows.length} ${rows.length === 1 ? 'customer' : 'customers'}`;
 
+      const filterLine = [
+        `Client Type: ${typeName}`,
+        employeeName ? `Employee: ${employeeName}` : null,
+        search.trim()
+          ? (() => {
+              // A search that is exactly one of the ▾ ranges prints by its name.
+              const range = balanceRanges.find((r) => balanceRangeExpression(r) === search.trim());
+              return range ? `Balance: ${range.name}` : `Search: ${search.trim()}`;
+            })()
+          : null,
+        count,
+      ]
+        .filter(Boolean)
+        .join('  |  ');
+
+      /**
+       * The branch's saved `customer_list` layout where there is one, and
+       * CustomerListPrint where there is not. Any failure -- none saved, server
+       * behind, connection dropped -- falls through to the old paper. Rows and
+       * Font are the toolbar's, over the layout.
+       */
+      let layout: any = null;
+      try {
+        const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/customer_list`);
+        layout = response?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (layout) {
+        const template = normalizeTemplate(layout, 'customer_list');
+        setDesignDoc({
+          template: { ...template, rowsPerPage: Number(printRowsPerPage), fontSize: Number(printFontSize) },
+          data: toCustomerListDocumentData(rows, filterLine, (mobile) => formatMobile(mobile, mobileFormat)),
+        });
+        return;
+      }
+
       setPrintRows(rows);
-      setPrintFilterLine(
-        [
-          `Client Type: ${typeName}`,
-          employeeName ? `Employee: ${employeeName}` : null,
-          search.trim() ? `Search: ${search.trim()}` : null,
-          count,
-        ]
-          .filter(Boolean)
-          .join('  |  '),
-      );
+      setPrintFilterLine(filterLine);
       setPrintPending(true);
     } catch (error: any) {
       toast.error(error?.message || 'Could not load the list for printing.');
@@ -1246,12 +1309,23 @@ const CustomerSupplier = () => {
               ⚠️ `searchText`, not `search`. Handed the applied term, the box
               would be reset to it the moment the address was written -- and
               every keystroke would be gone before the next one arrived. */}
-          <SearchInput
-            search={searchText}
-            setSearchValue={setSearchText}
-            className="text-nowrap"
-            placeholder="Search... or > 0 and < 500"
-          />
+          {/* The ▾ on the box's right edge offers the branch's balance ranges;
+              picking one types its expression in and searches. The box stays
+              free text. See BalanceRangeMenu. */}
+          <div className="flex">
+            <SearchInput
+              search={searchText}
+              setSearchValue={setSearchText}
+              className="text-nowrap"
+              placeholder="Search... or > 0 and < 500"
+            />
+            <BalanceRangeMenu
+              ranges={balanceRanges}
+              canEdit={canEditCustomer}
+              onPick={pickBalanceRange}
+              onSaved={setBalanceRanges}
+            />
+          </div>
 
           <ButtonLoading
             onClick={handleSearchButton}
@@ -1819,6 +1893,11 @@ const CustomerSupplier = () => {
           showOpening={openingOn}
         />
       </div>
+      {designDoc ? (
+        <div className="hidden">
+          <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} />
+        </div>
+      ) : null}
 
     </div>
   );

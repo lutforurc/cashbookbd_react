@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import type { Column, TableFooterCell } from '../../utils/others/Table';
@@ -139,6 +140,7 @@ const buildHistory = (payload: any): DeliveryHistory => {
 };
 
 const OrdersDeliveryHistory: React.FC = () => {
+  const { t } = useTranslation('common');
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [history, setHistory] = useState<DeliveryHistory | null>(null);
@@ -167,7 +169,7 @@ const OrdersDeliveryHistory: React.FC = () => {
 
   const load = useCallback(async (order: any) => {
     if (!order?.value) {
-      toast.info('Pick an order first.');
+      toast.info(t('deliveryUi.pickOrderFirst'));
       return;
     }
 
@@ -185,7 +187,7 @@ const OrdersDeliveryHistory: React.FC = () => {
     } catch (error) {
       console.error(error);
       setHistory(null);
-      toast.error('Delivery history load failed.');
+      toast.error(t('deliveryUi.historyLoadFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -320,7 +322,7 @@ const OrdersDeliveryHistory: React.FC = () => {
   const footerRows: TableFooterCell[][] = history && history.lines.length
     ? [
         [
-          { label: `Total (${history.lines.length} deliver${history.lines.length === 1 ? 'y' : 'ies'})`, colSpan: 3, className: 'text-right font-semibold' },
+          { label: t('deliveryUi.totalDeliveries', { n: history.lines.length }), colSpan: 3, className: 'text-right font-semibold' },
           { label: `${formatNumber(totals.qty)}${history.unit ? ` ${history.unit}` : ''}`, className: 'text-right font-semibold' },
           { label: '', className: 'text-right' },
           { label: formatNumber(totals.amount), className: 'text-right font-semibold' },
@@ -395,7 +397,7 @@ const OrdersDeliveryHistory: React.FC = () => {
 
       {!isLoading && !history ? (
         <p className={`rounded-sm ${CARD} p-6 text-center text-sm text-slate-500 dark:text-slate-400`}>
-          Pick an order, then tap Apply to see every delivery against it.
+          {t('deliveryUi.pickOrderHint')}
         </p>
       ) : null}
 

@@ -213,6 +213,7 @@ const OrdersUndelivery: React.FC = () => {
     onlyUndelivered: true,
   });
 
+  const { t } = useTranslation('common');
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -277,7 +278,7 @@ const OrdersUndelivery: React.FC = () => {
       } catch (error) {
         console.error(error);
         setOrders([]);
-        toast.error('Undelivery report load failed.');
+        toast.error(t('deliveryUi.undeliveryLoadFailed'));
       } finally {
         setIsLoading(false);
       }
@@ -311,8 +312,6 @@ const OrdersUndelivery: React.FC = () => {
     () => buildGroups(orders, applied.onlyUndelivered),
     [orders, applied.onlyUndelivered],
   );
-
-  const { t } = useTranslation('common');
 
   const { all: grandTotal, rows: kindTotals } = useMemo(
     () => undeliveryTotals(groups),
@@ -350,8 +349,8 @@ const OrdersUndelivery: React.FC = () => {
               onChange={(e) => setStatus(e.target.value as '1' | '2')}
               className={`${FIELD_SELECT} w-full px-2 text-sm`}
             >
-              <option value="1">Active</option>
-              <option value="2">Inactive</option>
+              <option value="1">{t('deliveryUi.active')}</option>
+              <option value="2">{t('deliveryUi.inactive')}</option>
             </select>
           </div>
           <div>
@@ -414,8 +413,8 @@ const OrdersUndelivery: React.FC = () => {
               how a delivery is checked. */}
           <div className="flex flex-wrap items-center gap-2">
             {[
-              { key: true, label: 'Pending Only' },
-              { key: false, label: 'All Lines' },
+              { key: true, label: t('deliveryUi.pendingOnly') },
+              { key: false, label: t('deliveryUi.allLines') },
             ].map((option) => {
               const active = applied.onlyUndelivered === option.key;
               return (
@@ -509,8 +508,8 @@ const OrdersUndelivery: React.FC = () => {
                   className="border border-[rgb(var(--c-border))] px-3 py-6 text-center text-gray-500 dark:text-gray-400"
                 >
                   {applied.onlyUndelivered
-                    ? 'Every ordered product has been delivered.'
-                    : 'No order line matched these filters.'}
+                    ? t('deliveryUi.allDelivered')
+                    : t('deliveryUi.noLineMatched')}
                 </td>
               </tr>
             ) : (
@@ -586,7 +585,7 @@ const OrdersUndelivery: React.FC = () => {
                     {hasTotalRow ? (
                       <tr className="bg-slate-50/70 dark:bg-slate-900/40">
                         <td className={`${cell} text-right font-semibold`}>
-                          Total:
+                          {t('deliveryUi.totalColon')}
                         </td>
                         <td className={`${cell} text-right font-semibold`}>
                           {formatQty(group.order_qty)}
@@ -650,10 +649,10 @@ const OrdersUndelivery: React.FC = () => {
       </div>
 
       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-        {searchFilter ? `Search: ${searchFilter} · ` : ''}
+        {searchFilter ? `${t('deliveryUi.searchLabel', { text: searchFilter })} · ` : ''}
         {applied.onlyUndelivered
-          ? `${lineCount} line${lineCount === 1 ? '' : 's'} still to deliver in ${groups.length} order${groups.length === 1 ? '' : 's'}.`
-          : `${lineCount} line${lineCount === 1 ? '' : 's'} in ${groups.length} order${groups.length === 1 ? '' : 's'}, delivered and outstanding.`}
+          ? t('deliveryUi.linesStillToDeliver', { lines: lineCount, orders: groups.length })
+          : t('deliveryUi.linesDeliveredAndOutstanding', { lines: lineCount, orders: groups.length })}
       </p>
 
       <div className="hidden">

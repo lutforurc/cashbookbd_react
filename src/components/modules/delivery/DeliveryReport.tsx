@@ -17,7 +17,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import httpService from '../../services/httpService';
 import { API_DELIVERY_REPORT_URL, API_PRINT_TEMPLATE_URL } from '../../services/apiRoutes';
 import DeliveryReportPrint, { deliveryDate, deliveryStatusLabel } from './DeliveryReportPrint';
-import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_SELECT } from '../../../theme/fieldStyles';
 import DocumentPrint from '../../utils/print-designer/DocumentPrint';
 import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../utils/print-designer/printTemplate';
@@ -311,9 +311,9 @@ const DeliveryReport = () => {
           setCurrentDate={() => undefined}
         />
         <div>
-          <label className="block text-sm">{t('delivery.col.status')}</label>
+          <label className={`${FIELD_LABEL} text-sm`}>{t('delivery.col.status')}</label>
           <select
-            className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
+            className={`${FIELD_SELECT} w-full px-2 text-sm`}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
@@ -325,9 +325,9 @@ const DeliveryReport = () => {
           </select>
         </div>
         <div>
-          <label className="block text-sm">{t('delivery.report.invoices')}</label>
+          <label className={`${FIELD_LABEL} text-sm`}>{t('delivery.report.invoices')}</label>
           <select
-            className={`${FIELD_SELECT} mt-1 w-full px-2 text-sm`}
+            className={`${FIELD_SELECT} w-full px-2 text-sm`}
             value={mode}
             onChange={(e) => setMode(e.target.value)}
           >

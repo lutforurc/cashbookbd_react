@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -46,10 +47,8 @@ export const deliveryStatusLabel = (status: string | undefined, t: (key: string)
  * The invoice date as the Cash Book shows one, DD/MM/YYYY. The report sends
  * YYYY-MM-DD; anything else is shown as it came.
  */
-export const deliveryDate = (value?: string) => {
-  const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''));
-  return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : value || '-';
-};
+/** The branch's chosen date format (Settings), on screen and on paper alike. */
+export const deliveryDate = (value?: string) => formatAppDate(value) || value || '-';
 
 const chunkRows = <T,>(data: T[], size: number): T[][] => {
   if (size <= 0) return [data];

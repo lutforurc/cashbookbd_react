@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { trxDateToDate } from '../../utils/utils-functions/transactionDate';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';
 import {
   FaCheckCircle,
@@ -29,7 +30,6 @@ import {
 } from '../dashboard/dashboardRange';
 import {
   DASHBOARD_FADE,
-  DASHBOARD_GRID,
   Tile,
   count,
 } from '../dashboard/dashboardKit';
@@ -73,6 +73,14 @@ const statusMeta = (status: string, t: (key: string) => string) => {
     default:
       return { label: t('delivery.dashboard.stockOnInvoice'), cls: 'text-slate-500 dark:text-slate-400' };
   }
+};
+
+/** Wide-screen columns by tile count, spelled out so Tailwind sees each class. */
+const XL_COLS: Record<number, string> = {
+  2: 'xl:grid-cols-2',
+  3: 'xl:grid-cols-3',
+  4: 'xl:grid-cols-4',
+  5: 'xl:grid-cols-5',
 };
 
 /** The longest wait first, so the invoice that has been pending the most is on top. */
@@ -133,7 +141,7 @@ const DeliveryLinesCard = ({
     {
       key: `${keyPrefix}-date`,
       header: t('delivery.col.date'),
-      render: (row: any) => row.vr_date,
+      render: (row: any) => formatAppDate(row.vr_date) || row.vr_date,
     },
     {
       key: `${keyPrefix}-customer`,
@@ -274,10 +282,10 @@ const DeliveryDashboard = () => {
   }, [range.from, range.to, tick, branchId]);
 
   const summary = useMemo(() => {
-    const counts = { complete: 0, partial: 0, none: 0 };
+    const counts = { complete: 0, partial: 0, none: 0, closed: 0 };
     rows.forEach((row) => {
       const status = String(row?.status ?? '');
-      if (status === 'complete' || status === 'partial' || status === 'none') {
+      if (status === 'complete' || status === 'partial' || status === 'none' || status === 'closed') {
         counts[status] += 1;
       }
     });
@@ -316,6 +324,87 @@ const DeliveryDashboard = () => {
     [rows],
   );
 
+  const statusTiles = [
+    <Tile
+      label={t('delivery.dashboard.tileInvoices')}
+      value={count(rows.length)}
+      working={t('delivery.dashboard.tileInvoicesHint')}
+      icon={<FaClipboardList className="text-[11px] text-slate-400" />}
+    />,
+    <Tile
+      label={t('delivery.reportStatus.complete')}
+      value={count(summary.complete)}
+      working={t('delivery.dashboard.tileCompleteHint')}
+      icon={<FaCheckCircle className="text-[11px] text-green-500" />}
+      tone="text-green-600 dark:text-green-400"
+    />,
+    <Tile
+      label={t('delivery.reportStatus.partial')}
+      value={count(summary.partial)}
+      working={t('delivery.dashboard.tilePartialHint')}
+      icon={<FaHourglassHalf className="text-[11px] text-amber-500" />}
+      tone="text-amber-600 dark:text-amber-400"
+    />,
+    <Tile
+      label={t('delivery.reportStatus.none')}
+      value={count(summary.none)}
+      working={t('delivery.dashboard.tileNoneHint')}
+      icon={<FaTimesCircle className="text-[11px] text-red-500" />}
+      tone="text-red-600 dark:text-red-400"
+    />,
+    // Closed (rest cancelled) is counted in Invoices, so it has its own tile
+    // or the status tiles would not add up to the total.
+    ...(summary.closed > 0
+      ? [
+          <Tile
+            label={t('delivery.reportStatus.closed')}
+            value={count(summary.closed)}
+            icon={<FaTimesCircle className="text-[11px] text-slate-400" />}
+            tone="text-slate-600 dark:text-slate-300"
+          />,
+        ]
+      : []),
+  ];
+
+  const qtyTiles = [
+    <Tile
+      label={t('delivery.col.ordered')}
+      value={qty(totals.ordered)}
+      working={t('delivery.dashboard.tileOrderedHint')}
+      icon={<FaClipboardList className="text-[11px] text-slate-400" />}
+    />,
+    <Tile
+      label={t('delivery.col.delivered')}
+      value={qty(totals.delivered)}
+      working={t('delivery.dashboard.tileDeliveredHint')}
+      icon={<FaTruck className="text-[11px] text-slate-400" />}
+      tone="text-primary dark:text-secondary"
+    />,
+    // Closed, never to be sent (Cancel Undelivered Quantity) -- only once
+    // something has been cancelled, so an ordinary branch sees no change.
+    ...(totals.cancelled > 0
+      ? [
+          <Tile
+            label={t('delivery.col.cancelled')}
+            value={qty(totals.cancelled)}
+            icon={<FaTimesCircle className="text-[11px] text-slate-400" />}
+          />,
+        ]
+      : []),
+    <Tile
+      label={t('delivery.col.pending')}
+      value={qty(totals.pending)}
+      working={t('delivery.dashboard.tilePendingHint')}
+      icon={<FaHourglassHalf className="text-[11px] text-slate-400" />}
+      lead
+      tone={
+        totals.pending > 0
+          ? 'text-amber-600 dark:text-amber-400'
+          : 'text-slate-700 dark:text-slate-100'
+      }
+    />,
+  ];
+
   const reportHref = reportUrl(routes.report_delivery, { from: range.from, to: range.to, branch: branchId });
 
   return (
@@ -324,9 +413,6 @@ const DeliveryDashboard = () => {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            {t('delivery.dashboard.title')}
-          </h1>
           <p className="text-xs text-slate-400">
             {rangeCaption(range.from, range.to, refreshedAt) || t('delivery.dashboard.reading')}
           </p>
@@ -348,74 +434,27 @@ const DeliveryDashboard = () => {
         </div>
       </div>
 
-      <div
-        className={`${DASHBOARD_GRID} gap-4 mb-4 ${DASHBOARD_FADE} ${
-          settled ? '' : 'opacity-60'
-        }`}
-      >
-        <Tile
-          label={t('delivery.dashboard.tileInvoices')}
-          value={count(rows.length)}
-          working={t('delivery.dashboard.tileInvoicesHint')}
-          icon={<FaClipboardList className="text-[11px] text-slate-400" />}
-        />
-        <Tile
-          label={t('delivery.reportStatus.complete')}
-          value={count(summary.complete)}
-          working={t('delivery.dashboard.tileCompleteHint')}
-          icon={<FaCheckCircle className="text-[11px] text-green-500" />}
-          tone="text-green-600 dark:text-green-400"
-        />
-        <Tile
-          label={t('delivery.reportStatus.partial')}
-          value={count(summary.partial)}
-          working={t('delivery.dashboard.tilePartialHint')}
-          icon={<FaHourglassHalf className="text-[11px] text-amber-500" />}
-          tone="text-amber-600 dark:text-amber-400"
-        />
-        <Tile
-          label={t('delivery.reportStatus.none')}
-          value={count(summary.none)}
-          working={t('delivery.dashboard.tileNoneHint')}
-          icon={<FaTimesCircle className="text-[11px] text-red-500" />}
-          tone="text-red-600 dark:text-red-400"
-        />
-
-        <Tile
-          label={t('delivery.col.ordered')}
-          value={qty(totals.ordered)}
-          working={t('delivery.dashboard.tileOrderedHint')}
-          icon={<FaClipboardList className="text-[11px] text-slate-400" />}
-        />
-        <Tile
-          label={t('delivery.col.delivered')}
-          value={qty(totals.delivered)}
-          working={t('delivery.dashboard.tileDeliveredHint')}
-          icon={<FaTruck className="text-[11px] text-slate-400" />}
-          tone="text-primary dark:text-secondary"
-        />
-        {/* Closed, never to be sent (Cancel Undelivered Quantity) -- only once
-            something has been cancelled, so an ordinary branch sees no change. */}
-        {totals.cancelled > 0 && (
-          <Tile
-            label={t('delivery.col.cancelled')}
-            value={qty(totals.cancelled)}
-            icon={<FaTimesCircle className="text-[11px] text-slate-400" />}
-          />
-        )}
-        <Tile
-          label={t('delivery.col.pending')}
-          value={qty(totals.pending)}
-          working={t('delivery.dashboard.tilePendingHint')}
-          icon={<FaHourglassHalf className="text-[11px] text-slate-400" />}
-          lead
-          tone={
-            totals.pending > 0
-              ? 'text-amber-600 dark:text-amber-400'
-              : 'text-slate-700 dark:text-slate-100'
-          }
-        />
-      </div>
+      {/* Two rows that each add up: the invoices by status (they sum to the
+          Invoices tile), then the quantities. Columns follow the tile count so
+          no row ends on a lonely tile; a phone gets one column. The 11px tile
+          text is lifted to the app's small size (text-xs) here only. */}
+      {[statusTiles, qtyTiles].map((group, g) => (
+        <div
+          key={g}
+          className={`grid grid-cols-1 sm:grid-cols-2 ${XL_COLS[group.length] || 'xl:grid-cols-4'} gap-4 mb-4 [&_.tracking-wide]:text-xs [&_.truncate]:text-xs ${DASHBOARD_FADE} ${
+            settled ? '' : 'opacity-60'
+          }`}
+        >
+          {group.map((tile, i) => (
+            <div
+              key={i}
+              className={`grid ${i === 0 && group.length % 2 === 1 ? 'sm:col-span-2 xl:col-span-1' : ''}`}
+            >
+              {tile}
+            </div>
+          ))}
+        </div>
+      ))}
 
       <div className="flex flex-col gap-5">
         <DeliveryLinesCard

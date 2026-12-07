@@ -21,6 +21,8 @@ import {
   API_DELIVERY_PRINT_DATA_URL,
 } from '../../services/apiRoutes';
 import StockShortageModal, { StockShortage } from '../../utils/components/StockShortageModal';
+import Pagination from '../../utils/utils-functions/Pagination';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 import {
   deliveryCancel,
@@ -73,6 +75,28 @@ const emptyHeader = {
 /** Money to two places, the way the server rounds the credit note. */
 const round2 = (value: number) => Math.round((Number(value) || 0) * 100) / 100;
 
+/** A date in the branch's chosen date format; whatever came if it cannot be read. */
+const showDate = (value: any) => formatAppDate(value) || value || '-';
+
+/** Rows per page of the Recent Deliveries list. */
+const LIST_PAGE_SIZE = 15;
+
+/**
+ * What is wrong with one typed quantity, said under its box as it is typed
+ * ('' = nothing). A negative is said by InputElement itself, so not twice.
+ * The server stores two decimals: a figure that rounds to 0.00 is refused.
+ */
+const qtyProblem = (raw: any, max: number, t: (key: string, opts?: any) => string) => {
+  const text = String(raw ?? '').trim();
+  if (text === '') return '';
+  const qty = Number(text);
+  if (!Number.isFinite(qty)) return t('deliveryUi.qtyNotNumber');
+  if (qty < 0) return '';
+  if (qty > 0 && round2(qty) === 0) return t('deliveryUi.qtyTooSmall');
+  if (qty > max + 0.0001) return t('deliveryUi.qtyOverInline', { max });
+  return '';
+};
+
 /** An approval flag as the API sends one: 1, '1' or true. */
 const isYes = (value: any) => value === 1 || value === '1' || value === true;
 
@@ -110,6 +134,7 @@ const Delivery = () => {
   // The delivery being edited: its handle, number and date. null = a new one.
   const [editing, setEditing] = useState<{ id: string; vr_no: string; date: string } | null>(null);
   const [list, setList] = useState<any[]>([]);
+  const [listPage, setListPage] = useState(1);
   const [printData, setPrintData] = useState<any>(null);
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -148,7 +173,10 @@ const Delivery = () => {
       deliveryList(currentBranchId ? { branch_id: currentBranchId } : {}, (message: string, rows: any) => {
         setLoadingList(false);
         if (message) toast.error(message);
-        else setList(Array.isArray(rows) ? rows : []);
+        else {
+          setList(Array.isArray(rows) ? rows : []);
+          setListPage(1);
+        }
       }),
     );
   };
@@ -256,8 +284,12 @@ const Delivery = () => {
         setDiscountRatio(Number(data?.discount_ratio) || 0);
         setCashCustomer(isYes(data?.cash_customer));
         setCancellations(Array.isArray(data?.cancellations) ? data.cancellations : []);
-        if (!approved) toast.warning(t('delivery.notApproved'));
+        // The toast says what the box on the page says: an invoice that took
+        // its own stock, or has nothing left, has nothing to approve for.
+        if (Number(data?.deducts_on_invoice) === 1)
+          toast.info(t('delivery.stockOnInvoice', { toggle: t('delivery.toggle.label') }));
         else if (allSent) toast.info(t('delivery.nothingPending'));
+        else if (!approved) toast.warning(t('delivery.notApproved'));
         else toast.success(t('delivery.invoiceLoaded'));
       }),
     );
@@ -299,13 +331,13 @@ const Delivery = () => {
       return;
     }
 
-    if (!editing && notApproved) {
-      toast.warning(t('delivery.notApproved'));
+    if (!editing && nothingPending) {
+      toast.info(t('delivery.nothingPending'));
       return;
     }
 
-    if (!editing && nothingPending) {
-      toast.info(t('delivery.nothingPending'));
+    if (!editing && notApproved) {
+      toast.warning(t('delivery.notApproved'));
       return;
     }
 
@@ -318,6 +350,10 @@ const Delivery = () => {
       const qty = Number(raw);
       if (!Number.isFinite(qty) || qty < 0) {
         toast.error(t('delivery.qtyInvalid', { product: productLabel(line) }));
+        return;
+      }
+      if (qty > 0 && round2(qty) === 0) {
+        toast.error(t('deliveryUi.qtyTooSmallFor', { product: productLabel(line) }));
         return;
       }
       if (qty > Number(line.pending || 0) + 0.0001) {
@@ -440,12 +476,26 @@ const Delivery = () => {
     setCancelKey(newIdempotencyKey());
   };
 
+  /** A cancel line's amount, or null while its figure is wrong (over pending, negative...). */
+  const cancelAmount = (line: any) => {
+    const qty = Number(line.cancelQty) || 0;
+    if (qty < 0 || qtyProblem(line.cancelQty, Number(line.pending) || 0, t)) return null;
+    return round2(qty * (Number(line.net_rate) || 0));
+  };
   const cancelGoods = round2(
-    (cancelLines || []).reduce(
-      (sum, line) => sum + (Number(line.cancelQty) || 0) * (Number(line.net_rate) || 0),
-      0,
-    ),
+    (cancelLines || []).reduce((sum, line) => sum + (cancelAmount(line) ?? 0), 0),
   );
+
+  // Esc closes the cancel dialog, like the app's other dialogs.
+  const cancelOpen = cancelLines !== null;
+  useEffect(() => {
+    if (!cancelOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !cancelSaving) setCancelLines(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cancelOpen, cancelSaving]);
   const cancelShare = round2(cancelGoods * discountRatio);
 
   const handleCancelRemaining = () => {
@@ -456,6 +506,10 @@ const Delivery = () => {
       const qty = Number(raw);
       if (!Number.isFinite(qty) || qty < 0) {
         toast.error(t('delivery.cancelRemaining.qtyInvalid', { product: productLabel(line) }));
+        return;
+      }
+      if (qty > 0 && round2(qty) === 0) {
+        toast.error(t('deliveryUi.qtyTooSmallFor', { product: productLabel(line) }));
         return;
       }
       if (qty > Number(line.pending || 0) + 0.0001) {
@@ -603,13 +657,13 @@ const Delivery = () => {
             </div>
           )}
 
-          {lines.length > 0 && deductsOnInvoice !== 1 && notApproved && (
+          {lines.length > 0 && deductsOnInvoice !== 1 && notApproved && !nothingPending && (
             <div className="mb-2 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/20">
               {t('delivery.notApproved')}
             </div>
           )}
 
-          {lines.length > 0 && deductsOnInvoice !== 1 && !notApproved && nothingPending && (
+          {lines.length > 0 && deductsOnInvoice !== 1 && nothingPending && (
             <div className="mb-2 rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/40 dark:text-slate-200">
               {t('delivery.nothingPending')}
             </div>
@@ -633,7 +687,7 @@ const Delivery = () => {
                       <th className="px-2 py-2 text-right">
                         {editing ? t('delivery.col.maxOnThis') : t('delivery.col.pending')}
                       </th>
-                      <th className="px-2 py-2 text-right w-32">
+                      <th className="sticky right-0 px-2 py-2 text-right w-32 bg-[rgb(var(--c-table-head))]">
                         {editing ? t('delivery.col.thisDelivery') : t('delivery.col.deliverNow')}
                       </th>
                     </tr>
@@ -645,7 +699,7 @@ const Delivery = () => {
                         className="border-b bg-[rgb(var(--c-table-body))]"
                       >
                         <td className="px-2 py-2 text-center">{index + 1}</td>
-                        <td className="px-2 py-2">
+                        <td className="px-2 py-2 min-w-40">
                           {productLabel(line)}
                         </td>
                         <td className="px-2 py-2 text-right">{line.ordered}</td>
@@ -654,7 +708,9 @@ const Delivery = () => {
                           <td className="px-2 py-2 text-right">{Number(line.cancelled) || 0}</td>
                         )}
                         <td className="px-2 py-2 text-right">{line.pending}</td>
-                        <td className="px-2 py-2 text-right">
+                        {/* Pinned to the right edge: on a phone the table scrolls
+                            sideways and the box being typed in stays in view. */}
+                        <td className="sticky right-0 px-2 py-2 text-right min-w-28 bg-[rgb(var(--c-table-body))]">
                           <InputElement
                             id={`qty-${line.sales_line_uid}`}
                             name={`qty-${line.sales_line_uid}`}
@@ -669,6 +725,11 @@ const Delivery = () => {
                               handleQtyChange(line.sales_line_uid, e.target.value)
                             }
                           />
+                          {qtyProblem(line.qty, Number(line.pending) || 0, t) && (
+                            <p role="alert" className="mt-1 text-xs text-danger">
+                              {qtyProblem(line.qty, Number(line.pending) || 0, t)}
+                            </p>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -708,8 +769,8 @@ const Delivery = () => {
                             key={row.id_hashed || row.vr_no}
                             className={`border-b bg-[rgb(var(--c-table-body))] ${live ? '' : 'opacity-60'}`}
                           >
-                            <td className="px-2 py-2">{row.vr_no || '-'}</td>
-                            <td className="px-2 py-2">{row.cancel_date || '-'}</td>
+                            <td className="px-2 py-2 whitespace-nowrap">{row.vr_no || '-'}</td>
+                            <td className="px-2 py-2 whitespace-nowrap">{showDate(row.cancel_date)}</td>
                             <td className="px-2 py-2">
                               {(row.lines || []).map((line: any, i: number) => (
                                 <div key={i}>
@@ -734,7 +795,7 @@ const Delivery = () => {
                                 >
                                   <FiPrinter className="text-xl" />
                                 </button>
-                                {live && canCancelRemaining && (
+                                {live && canCancelRemaining ? (
                                   <button
                                     type="button"
                                     onClick={() => reverseCancellation(row)}
@@ -744,7 +805,12 @@ const Delivery = () => {
                                   >
                                     <FiRotateCcw className="text-xl" />
                                   </button>
-                                )}
+                                ) : canCancelRemaining ? (
+                                  // Holds the reverse icon's place, so a reversed row's print icon lines up.
+                                  <span aria-hidden="true" className={`${iconButtonQuiet('danger', 'rounded')} invisible`}>
+                                    <FiRotateCcw className="text-xl" />
+                                  </span>
+                                ) : null}
                               </div>
                             </td>
                           </tr>
@@ -763,7 +829,7 @@ const Delivery = () => {
                   id="delivery_date"
                   name="delivery_date"
                   label={t('delivery.field.deliveryDate')}
-                  value={editing ? editing.date : settings?.data?.trx_dt || ''}
+                  value={showDate(editing ? editing.date : settings?.data?.trx_dt || '')}
                   className="py-1 w-full"
                   disabled
                   onChange={() => undefined}
@@ -864,7 +930,6 @@ const Delivery = () => {
                     onClick={handleSave}
                     buttonLoading={saving}
                     label={saving ? t('delivery.saving') : editing ? t('delivery.update') : t('delivery.save')}
-                    responsiveLabel="xl"
                     className="whitespace-nowrap"
                     disabled={saving || (!editing && (notApproved || nothingPending))}
                   />
@@ -875,15 +940,18 @@ const Delivery = () => {
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      <div>
         <h4 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-500">
           {t('delivery.recent')}
         </h4>
         {loadingList && list.length === 0 ? (
           <Loader />
         ) : (
+          <>
+          {/* Scrolls inside its own box so the heading row stays in view. */}
+          <div className="max-h-[70vh] overflow-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))]">
+            <thead className="sticky top-0 z-10 text-xs uppercase bg-[rgb(var(--c-table-head))]">
               <tr>
                 <th className="px-2 py-2 text-center">{t('delivery.col.sl')}</th>
                 <th className="px-2 py-2">{t('delivery.col.vrNo')}</th>
@@ -903,11 +971,11 @@ const Delivery = () => {
                   </td>
                 </tr>
               )}
-              {list.map((row, index) => (
+              {list.slice((listPage - 1) * LIST_PAGE_SIZE, listPage * LIST_PAGE_SIZE).map((row, index) => (
                 <tr key={row.id} className="border-b bg-[rgb(var(--c-table-body))]">
-                  <td className="px-2 py-2 text-center">{index + 1}</td>
-                  <td className="px-2 py-2">{row.main_transaction?.vr_no || '-'}</td>
-                  <td className="px-2 py-2">{row.delivery_date || '-'}</td>
+                  <td className="px-2 py-2 text-center">{(listPage - 1) * LIST_PAGE_SIZE + index + 1}</td>
+                  <td className="px-2 py-2 whitespace-nowrap">{row.main_transaction?.vr_no || '-'}</td>
+                  <td className="px-2 py-2 whitespace-nowrap">{showDate(row.delivery_date)}</td>
                   <td className="px-2 py-2">{row.customer?.name || '-'}</td>
                   <td className="px-2 py-2">{row.challan_no || '-'}</td>
                   <td className="px-2 py-2">{row.vehicle_no || '-'}</td>
@@ -925,6 +993,11 @@ const Delivery = () => {
                       >
                         <FiPrinter className="text-xl" />
                       </button>
+                      {canEdit && Number(row.status) !== 1 && (
+                        <span aria-hidden="true" className={`${iconButtonQuiet('edit', 'rounded')} invisible`}>
+                          <FiEdit2 className="text-xl" />
+                        </span>
+                      )}
                       {canEdit && Number(row.status) === 1 && (
                         <button
                           type="button"
@@ -935,6 +1008,11 @@ const Delivery = () => {
                         >
                           <FiEdit2 className="text-xl" />
                         </button>
+                      )}
+                      {canCancel && Number(row.status) !== 1 && (
+                        <span aria-hidden="true" className={`${iconButtonQuiet('danger', 'rounded')} invisible`}>
+                          <FiXCircle className="text-xl" />
+                        </span>
                       )}
                       {canCancel && Number(row.status) === 1 && (
                         <button
@@ -953,6 +1031,15 @@ const Delivery = () => {
               ))}
             </tbody>
           </table>
+          </div>
+          {list.length > LIST_PAGE_SIZE && (
+            <Pagination
+              currentPage={listPage}
+              totalPages={Math.ceil(list.length / LIST_PAGE_SIZE)}
+              handlePageChange={setListPage}
+            />
+          )}
+          </>
         )}
       </div>
 
@@ -977,19 +1064,26 @@ const Delivery = () => {
                 <table className="w-full text-sm text-left">
                   <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))]">
                     <tr>
+                      {/* On a phone Pending sits under the product and Rate is
+                          left out, so the box and the Amount both fit. */}
                       <th className="px-2 py-2">{t('delivery.col.product')}</th>
-                      <th className="px-2 py-2 text-right">{t('delivery.col.pending')}</th>
+                      <th className="hidden sm:table-cell px-2 py-2 text-right">{t('delivery.col.pending')}</th>
                       <th className="px-2 py-2 text-right w-32">{t('delivery.cancelRemaining.cancelQty')}</th>
-                      <th className="px-2 py-2 text-right">{t('delivery.cancelRemaining.rate')}</th>
+                      <th className="hidden sm:table-cell px-2 py-2 text-right">{t('delivery.cancelRemaining.rate')}</th>
                       <th className="px-2 py-2 text-right">{t('delivery.cancelRemaining.amount')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {cancelLines.map((line) => (
                       <tr key={line.sales_line_uid} className="border-b bg-[rgb(var(--c-table-body))]">
-                        <td className="px-2 py-2">{productLabel(line)}</td>
-                        <td className="px-2 py-2 text-right">{line.pending}</td>
-                        <td className="px-2 py-2 text-right">
+                        <td className="px-2 py-2">
+                          {productLabel(line)}
+                          <div className="sm:hidden text-xs text-gray-500">
+                            {t('delivery.col.pending')}: {line.pending}
+                          </div>
+                        </td>
+                        <td className="hidden sm:table-cell px-2 py-2 text-right">{line.pending}</td>
+                        <td className="px-2 py-2 text-right min-w-24">
                           <InputElement
                             id={`cancel-${line.sales_line_uid}`}
                             name={`cancel-${line.sales_line_uid}`}
@@ -1008,10 +1102,15 @@ const Delivery = () => {
                               );
                             }}
                           />
+                          {qtyProblem(line.cancelQty, Number(line.pending) || 0, t) && (
+                            <p role="alert" className="mt-1 text-xs text-danger">
+                              {qtyProblem(line.cancelQty, Number(line.pending) || 0, t)}
+                            </p>
+                          )}
                         </td>
-                        <td className="px-2 py-2 text-right">{thousandSeparator(Number(line.net_rate) || 0)}</td>
+                        <td className="hidden sm:table-cell px-2 py-2 text-right">{thousandSeparator(Number(line.net_rate) || 0)}</td>
                         <td className="px-2 py-2 text-right">
-                          {thousandSeparator(round2((Number(line.cancelQty) || 0) * (Number(line.net_rate) || 0)))}
+                          {cancelAmount(line) === null ? '-' : thousandSeparator(cancelAmount(line) as number)}
                         </td>
                       </tr>
                     ))}

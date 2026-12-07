@@ -32,6 +32,12 @@ import {
   DELIVERY_REPORT_PRESETS,
   deliveryReportPaper,
 } from './papers/deliveryReportPapers';
+import {
+  CUSTOMER_LIST_INFO_FIELDS,
+  CUSTOMER_LIST_LINE_FIELDS,
+  CUSTOMER_LIST_PRESETS,
+  customerListPaper,
+} from './papers/customerListPapers';
 
 /**
  * Which paper. One renderer draws all of them; what differs is the field
@@ -95,6 +101,7 @@ export type DocType =
   | 'salary_sheet'
   | 'quotation'
   | 'delivery_report'
+  | 'customer_list'
   | LpgDocType;
 
 /**
@@ -227,6 +234,12 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'delivery_report',
     name: 'Delivery Report',
     hint: 'Which invoices are fully delivered, which partly, and which not yet.',
+  },
+  // See papers/customerListPapers.ts.
+  {
+    id: 'customer_list',
+    name: 'Customer List',
+    hint: 'The Customer list screen: every party under its filters, with the balance total.',
   },
 ];
 
@@ -2503,6 +2516,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
   if (docType === 'delivery_report') return DELIVERY_REPORT_INFO_FIELDS;
+  if (docType === 'customer_list') return CUSTOMER_LIST_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
   if (docType === 'quotation_register') return QUOTATION_REGISTER_INFO_FIELDS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_INFO_FIELDS;
@@ -2559,6 +2573,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_LINE_FIELDS;
+  if (docType === 'customer_list') return CUSTOMER_LIST_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
   if (docType === 'quotation_register') return QUOTATION_REGISTER_LINE_FIELDS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_LINE_FIELDS;
@@ -2636,6 +2651,8 @@ const ALL_INFO_BY_KEY = byKey([
   ...QUOTATION_REPORT_INFO_FIELDS,
   // Delivery Report first: its own keys, and the shared ones it names are renamed by those below.
   ...DELIVERY_REPORT_INFO_FIELDS,
+  // Customer List first, for the same reason.
+  ...CUSTOMER_LIST_INFO_FIELDS,
   // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
   ...LPG_INFO_FIELDS,
   // First: it shares its keys with the sales invoice and renames none of them.
@@ -2676,6 +2693,7 @@ const ALL_INFO_BY_KEY = byKey([
 const ALL_LINE_BY_KEY = byKey([
   ...QUOTATION_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
+  ...CUSTOMER_LIST_LINE_FIELDS,
   ...ALL_LPG_LINE_FIELDS,
   ...QUOTATION_LINE_FIELDS,
   // First for the reason the info map above is: every key it has is shared --
@@ -5012,6 +5030,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_PRESETS;
+  if (docType === 'customer_list') return CUSTOMER_LIST_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
   if (docType === 'quotation_register') return QUOTATION_REGISTER_PRESETS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_PRESETS;
@@ -5036,6 +5055,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
   if (docType === 'delivery_report') return deliveryReportPaper();
+  if (docType === 'customer_list') return customerListPaper();
   if (docType === 'quotation') return quotationPaper();
   if (docType === 'quotation_register') return quotationRegisterPaper();
   if (docType === 'quotation_expiring') return quotationExpiringPaper();

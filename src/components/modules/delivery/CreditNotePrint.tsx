@@ -4,6 +4,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { formatAppDate } from '../../utils/utils-functions/appDate';
 
 /**
  * The credit note raised when the undelivered rest of a delivery-mode invoice
@@ -41,13 +42,13 @@ const CreditNotePrint = forwardRef<HTMLDivElement, { data: any }>(({ data }, ref
               <strong>{t('delivery.cancelRemaining.printVrNo')}</strong> {data.vr_no || '-'}
             </div>
             <div>
-              <strong>{t('delivery.cancelRemaining.printDate')}</strong> {data.cancel_date || '-'}
+              <strong>{t('delivery.cancelRemaining.printDate')}</strong> {data.cancel_date ? formatAppDate(data.cancel_date) : '-'}
             </div>
           </div>
           <div className="text-right">
             <div>
               <strong>{t('delivery.cancelRemaining.printInvoice')}</strong> {data.invoice_no || '-'}
-              {data.invoice_date ? ` (${data.invoice_date})` : ''}
+              {data.invoice_date ? ` (${formatAppDate(data.invoice_date)})` : ''}
             </div>
           </div>
         </div>

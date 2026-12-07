@@ -2,14 +2,14 @@
   "customer-supplier-list": {
     "title": "গ্রাহক ও সরবরাহকারী তালিকা",
     "module": "Customers",
-    "updated": "11/11/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "গ্রাহক, সরবরাহকারী ও অ্যাডভান্স পার্টির তালিকা — সাথে ব্যালেন্স, guarantor/nominee, opening balance ও প্রতিটি সারির কাজ।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cs.view permission থাকলে।"] },
-      { "heading": "তালিকা", "menu": "Customer & Supplier → Customers → Customers", "steps": ["Client Type (All Types/Customer/Supplier/Supplier & Customer/Advance) ও Employee নির্বাচন করুন।", "Search বক্সে নাম, মোবাইল বা ব্যালেন্সের শর্ত লিখুন; Search চাপুন।", "Sl. No., Name, National ID, Address, Employee, Ledger Page, Mobile, Balance ও Opening দেখা যায়।", "কোম্পানিতে বাংলা চালু থাকলে Name ও Address ঘরে বাংলা নাম/ঠিকানা দেখায়; যার বাংলা নাম নেই সে ইংরেজি নামেই আসে।"] },
-      { "heading": "সারির কাজ", "steps": ["চোখের আইকনে Actions খুলে View guarantors, View nominees, Print profile (PDF), Change log, Recent transactions, Edit বা Delete করুন।", "Opening ঘরে শুরুর ব্যালেন্স লিখে Save/Cancel; ভাউচার নম্বরে চাপলে লেজার খোলে।", "Print দিয়ে ফিল্টার করা পুরো তালিকা ছাপা হয়।"] },
+      { "heading": "তালিকা", "menu": "Customer & Supplier → Customers → Customers", "steps": ["Client Type (All Types/Customer/Supplier/Supplier & Customer/Advance) ও Employee নির্বাচন করুন।", "Search বক্সে নাম, মোবাইল বা ব্যালেন্সের শর্ত লিখুন; Search চাপুন।", "Search বক্সের ডানের ▾ চাপলে ব্যালেন্সের সীমার তালিকা খোলে (সব বাকি, ০ – ১,০০০, ১,০০০ – ১০,০০০, ১০,০০০ – ১ লাখ, ১ লাখের বেশি, অগ্রিম / পাওনা)। একটিতে চাপলে তার শর্ত বক্সে বসে এবং সাথে সাথে খোঁজা হয়; তীর-চাবি দিয়েও নির্বাচন করুন, Esc বা বাইরে চাপলে তালিকা বন্ধ হয়। বক্সে আগের মতো নাম, মোবাইল বা নিজের লেখা শর্তও চলে।", "Customer Edit অনুমতি থাকলে তালিকার নিচে “তালিকা সাজান…” চেপে শাখার নিজের তালিকা বানান: প্রতিটি সারিতে নাম, থেকে ও পর্যন্ত (খালি রাখলে সেদিকে সীমা নেই)। সারি যোগ করুন, মুছুন বা উপরে/নিচে সরান; “ডিফল্টে ফেরত নিন” আগের তালিকা ফিরিয়ে আনে, “সংরক্ষণ করুন” শাখার জন্য সেভ করে। খোঁজা শর্তটি কোনো সীমার সাথে মিলে গেলে ছাপা তালিকায় “Balance: সীমার নাম” লেখা থাকে।", "Sl. No., Name, National ID, Address, Employee, Ledger Page, Mobile, Balance ও Opening দেখা যায়।", "কোম্পানিতে বাংলা চালু থাকলে Name ও Address ঘরে বাংলা নাম/ঠিকানা দেখায়; যার বাংলা নাম নেই সে ইংরেজি নামেই আসে।"] },
+      { "heading": "সারির কাজ", "steps": ["চোখের আইকনে Actions খুলে View guarantors, View nominees, Print profile (PDF), Change log, Recent transactions, Edit বা Delete করুন।", "Opening ঘরে শুরুর ব্যালেন্স লিখে Save/Cancel; ভাউচার নম্বরে চাপলে লেজার খোলে।", "Print দিয়ে ফিল্টার করা পুরো তালিকা ছাপা হয়। Rows ও Font বাক্সে প্রতি পাতার সারি ও লেখার সাইজ দিন। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Customer List” নির্বাচন করে সাজিয়ে সেভ করুন; সেভ করা নকশা না থাকলে তালিকা আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "শাখার opening চলাকালে কিছু কলাম লুকানো থাকে। Opening Balance একবার দেওয়ার পর সরাসরি বদলানো যায় না — শাখার opening খুলে ঠিক করতে হয়।" }
     ]
   },
