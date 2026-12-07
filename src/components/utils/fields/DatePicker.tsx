@@ -335,6 +335,16 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
               color: rgb(var(--c-white));
             }
 
+            /* Modern theme: the month and year selects sit on the dark-blue
+               header; give them a light box so their text stays readable. */
+            html[data-design='brand']:not(.dark) .react-datepicker__month-select,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-select,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-year-select {
+              background-color: rgb(var(--c-white));
+              border: 1px solid rgb(var(--c-white));
+              color: rgb(var(--c-text));
+            }
+
             html[data-design='brand']:not(.dark) .react-datepicker__navigation-icon::before {
               border-color: rgb(var(--c-white));
             }

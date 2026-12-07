@@ -138,6 +138,8 @@ select.react-datepicker__year-select {
   border-radius: 3px;
   font-size: 15px;
   margin-top: 7px;
+  font-family: inherit;
+  font-weight: 600;
 }
 
 .react-datepicker__month-dropdown-container.react-datepicker__month-dropdown-container--select {
