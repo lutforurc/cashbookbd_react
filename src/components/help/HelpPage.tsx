@@ -425,13 +425,13 @@ const HelpPage = () => {
       <HelmetTitle title="Help" />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-semibold text-[rgb(var(--c-text))]">সহায়তা</h1>
+        <h1 className="text-xl font-semibold text-[rgb(var(--c-text))]">সহায়তা</h1>
         <div className="w-full sm:w-80">
           <InputElement
             id="helpSearch"
             name="helpSearch"
             label="সার্চ"
-            placeholder="বিষয় বা লেখার ভেতরে খুঁজুন"
+            placeholder="বিষয় বা লেখার ভেতরে খুঁজুন"
             value={query}
             onChange={(event: any) => setQuery(event.target.value)}
             className="w-full"
@@ -452,7 +452,7 @@ const HelpPage = () => {
             visibleVariantLinks.length === 0 &&
             otherTopics.length === 0 ? (
               <p className="px-2 py-2 text-sm text-[rgb(var(--c-text-muted))]">
-                {needle ? 'কিছু পাওয়া যায়নি।' : 'এখনো কোনো বিষয় যোগ হয়নি।'}
+                {needle ? 'কিছু পাওয়া যায়নি।' : 'এখনো কোনো বিষয় যোগ হয়নি।'}
               </p>
             ) : (
               <ul className="flex flex-col gap-1">
@@ -609,7 +609,7 @@ const HelpPage = () => {
                           }`}
                         >
                           <FiHelpCircle />
-                          <span className="min-w-0 flex-1 truncate">অন্যান্য বিষয়</span>
+                          <span className="min-w-0 flex-1 truncate">অন্যান্য বিষয়</span>
                           <FiChevronRight
                             className={`shrink-0 transition-transform duration-200 ${otherOpen ? 'rotate-90' : ''}`}
                           />
@@ -659,12 +659,12 @@ const HelpPage = () => {
                 <HelpTopicView topic={allowedTopic} />
               </>
             ) : topicId && state === 'ready' ? (
-              <p className="text-sm text-[rgb(var(--c-text))]">এই বিষয়টি পাওয়া যায়নি।</p>
+              <p className="text-sm text-[rgb(var(--c-text))]">এই বিষয়টি পাওয়া যায়নি।</p>
             ) : (
               <p className="text-sm text-[rgb(var(--c-text-muted))]">
-                বাম দিকের মেনু থেকে একটি বিষয় বেছে নিন, অথবা সার্চ করুন।{' '}
+                বাম দিকের মেনু থেকে একটি বিষয় বেছে নিন, অথবা সার্চ করুন।{' '}
                 <Link to={routes.help} className="text-[rgb(var(--c-primary))] underline">
-                  সব বিষয়
+                  সব বিষয়
                 </Link>
               </p>
             )}

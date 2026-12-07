@@ -200,7 +200,7 @@ export const TabButton: React.FC<TabButtonProps> = ({
  */
 const LABEL_ICONS: [React.ComponentType<{ className?: string }>, string[]][] = [
   [FiPlay, ['run', 'process', 'generate', 'execute']],
-  [FiCheckSquare, ['apply', 'show', 'load', 'filter', 'প্রয়োগ']],
+  [FiCheckSquare, ['apply', 'show', 'load', 'filter', 'প্রয়োগ']],
   [FiEye, ['view', 'preview', 'দেখুন']],
   [FiSearch, ['search', 'find', 'খুঁজুন']],
   [FiSave, ['save', 'saving', 'update', 'submit', 'post', 'সেভ', 'সংরক্ষণ', 'আপডেট', 'হালনাগাদ', 'পোস্ট']],

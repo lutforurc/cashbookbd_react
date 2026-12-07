@@ -181,7 +181,7 @@ const BuildingUnitChargesDropdown: React.FC<DropdownProps> = ({
           </div>
         )}
         getOptionValue={(option) => option.value}
-        placeholder={placeholder || 'Select charege'}
+        placeholder={placeholder || 'Select charge'}
         styles={withFieldHeight(customStyles)}
         defaultValue={defaultValue}
         value={value}

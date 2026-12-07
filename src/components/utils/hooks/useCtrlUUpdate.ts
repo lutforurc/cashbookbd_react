@@ -27,7 +27,7 @@ const ENGLISH: Record<Action, string> = { save: 'Save', update: 'Update', print:
 const labelOf = (button: HTMLButtonElement) =>
   (button.textContent || button.getAttribute('title') || button.getAttribute('aria-label') || '').trim();
 
-/** 0 = exactly "Save", 1 = starts with it ("Save Invoice"), 2 = names it elsewhere ("ইনভয়েস সেভ করুন"), -1 = no. */
+/** 0 = exactly "Save", 1 = starts with it ("Save Invoice"), 2 = names it elsewhere ("ইনভয়েস সেভ করুন"), -1 = no. */
 const rankOf = (label: string, action: Action): number => {
   const english = ENGLISH[action];
   const local = i18n.t(`uiLabel.${english}`);

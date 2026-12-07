@@ -27,7 +27,7 @@ const readJson = (file, label) => {
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch {
-    fail(`${label}: ফাইল পাওয়া যায়নি (${path.relative(root, file)})`);
+    fail(`${label}: ফাইল পাওয়া যায়নি (${path.relative(root, file)})`);
     return null;
   }
 
@@ -48,7 +48,7 @@ let helpFiles = [];
 try {
   helpFiles = fs.readdirSync(helpDir).filter((name) => name.toLowerCase().endsWith('.json'));
 } catch {
-  fail('public/help/ ফোল্ডার পাওয়া যায়নি');
+  fail('public/help/ ফোল্ডার পাওয়া যায়নি');
 }
 
 for (const name of helpFiles) {
@@ -68,7 +68,7 @@ if (index) {
       const where = `index.json modules[${position}]`;
 
       if (!isObject(entry)) {
-        fail(`${where}: একটি বস্তু নয়`);
+        fail(`${where}: একটি বস্তু নয়`);
         return;
       }
 
@@ -86,7 +86,7 @@ if (index) {
       if (!moduleTopics) return;
 
       if (!isObject(moduleTopics) || Object.keys(moduleTopics).length === 0) {
-        fail(`public/help/${entry.file}: কোনো বিষয় নেই`);
+        fail(`public/help/${entry.file}: কোনো বিষয় নেই`);
         return;
       }
 
@@ -96,7 +96,7 @@ if (index) {
         knownTopics.add(topicId);
 
         if (!isObject(topic)) {
-          fail(`${entry.file} → ${topicId}: একটি বস্তু নয়`);
+          fail(`${entry.file} → ${topicId}: একটি বস্তু নয়`);
           return;
         }
 
@@ -113,7 +113,7 @@ if (index) {
 
         topic.sections.forEach((section, sectionIndex) => {
           if (!isObject(section)) {
-            fail(`${entry.file} → ${topicId} sections[${sectionIndex}]: একটি বস্তু নয়`);
+            fail(`${entry.file} → ${topicId} sections[${sectionIndex}]: একটি বস্তু নয়`);
             return;
           }
 
@@ -193,7 +193,7 @@ if (fs.existsSync(routeMapFile)) {
 
 for (const reference of references) {
   if (!knownTopics.has(reference.topic)) {
-    fail(`${reference.file}: "${reference.topic}" নামে কোনো বিষয় public/help/-এ নেই`);
+    fail(`${reference.file}: "${reference.topic}" নামে কোনো বিষয় public/help/-এ নেই`);
   }
 }
 
@@ -376,7 +376,7 @@ if (coverage) {
     const [, route, topic] = match;
 
     if (!knownTopics.has(topic)) {
-      fail(`docs/help-coverage.md: ${route} done, কিন্তু "${topic}" বিষয়টি নেই`);
+      fail(`docs/help-coverage.md: ${route} done, কিন্তু "${topic}" বিষয়টি নেই`);
     } else if (!references.some((reference) => reference.topic === topic)) {
       fail(
         `docs/help-coverage.md: ${route} done, কিন্তু "${topic}"-এর HelpButton / openHelp / route-map নেই`,
@@ -422,7 +422,7 @@ if (fs.existsSync(sidebarFile) && fs.existsSync(helpPageFile)) {
   // The Help menu is not a second list: it draws the sidebar's own definitions.
   for (const name of ['SIDEBAR_MENUS', 'SIDEBAR_SUBMENUS', 'SIDEBAR_MENU_ICONS']) {
     if (!helpPageSource.includes(name)) {
-      fail(`HelpPage.tsx: Sidebar-এর ${name} ব্যবহার করা হয়নি — মেনু মিলবে না`);
+      fail(`HelpPage.tsx: Sidebar-এর ${name} ব্যবহার করা হয়নি — মেনু মিলবে না`);
     }
   }
 
@@ -445,7 +445,7 @@ if (fs.existsSync(sidebarFile) && fs.existsSync(helpPageFile)) {
             : routePaths.get(id) ?? (id.startsWith('/') ? id : '/' + id);
 
     if (!route) {
-      fail(`Sidebar "${id}": route পাওয়া যায়নি — Help মেনুতে বসানো যাবে না`);
+      fail(`Sidebar "${id}": route পাওয়া যায়নি — Help মেনুতে বসানো যাবে না`);
       continue;
     }
 
@@ -482,7 +482,7 @@ if (fs.existsSync(sidebarFile) && fs.existsSync(helpPageFile)) {
     const full = path.join(srcDir, file);
 
     if (!fs.existsSync(full)) {
-      fail(`${file}: ফাইল পাওয়া যায়নি — "${topic}" যাচাই করা যায়নি`);
+      fail(`${file}: ফাইল পাওয়া যায়নি — "${topic}" যাচাই করা যায়নি`);
       continue;
     }
 
@@ -493,7 +493,7 @@ if (fs.existsSync(sidebarFile) && fs.existsSync(helpPageFile)) {
     }
 
     if (!knownTopics.has(topic)) {
-      fail(`${file}: "${topic}" বিষয়টি public/help/-এ নেই`);
+      fail(`${file}: "${topic}" বিষয়টি public/help/-এ নেই`);
     }
   }
 
@@ -515,6 +515,6 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Help যাচাই ঠিক আছে — ${knownTopics.size}টি বিষয়, ${helpFiles.length}টি JSON ফাইল, ` +
+  `Help যাচাই ঠিক আছে — ${knownTopics.size}টি বিষয়, ${helpFiles.length}টি JSON ফাইল, ` +
     `${references.length}টি স্ক্রিন-সংযোগ।`,
 );

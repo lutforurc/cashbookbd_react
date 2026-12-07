@@ -4868,7 +4868,7 @@ const SALARY_SHEET_BN: Record<string, string> = {
   Sl: 'ক্রম',
   'Name and Designation': 'নাম এবং পদবী',
   Basic: 'বেসিক',
-  'House Rent': 'বাড়ি ভাড়া',
+  'House Rent': 'বাড়ি ভাড়া',
   'Medical Allowance': 'চিকিৎসা ভাতা',
   'Lunch Bill': 'দুপুরের খাবার',
   'Days in Month': 'মাসের দিন',

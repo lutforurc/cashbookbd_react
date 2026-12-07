@@ -298,8 +298,8 @@ const LegacyOldRecordSearch = () => {
               পুরনো ভার্সনের বিল #{(bill as any)?.bill_no_printed ?? (bill as any)?.legacy_no}
             </h1>
             <p className="text-sm text-gray-600">
-              আগের ভার্সনের ERP থেকে নেওয়া রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায়
-              কিছু পোস্ট হয় না।
+              আগের ভার্সনের ERP থেকে নেওয়া রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায়
+              কিছু পোস্ট হয় না।
             </p>
           </div>
 
@@ -342,7 +342,7 @@ const LegacyOldRecordSearch = () => {
               </div>
               <div className="mt-1 text-xs">
                 পুরনো সিস্টেমের{" "}
-                {card.party?.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার"}{" "}
+                {card.party?.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার"}{" "}
                 আইডি {card.party?.legacy_id}
               </div>
             </div>
@@ -364,12 +364,12 @@ const LegacyOldRecordSearch = () => {
               columns in their head and gets a number the old system never
               agreed with. */}
           {/* <p className="mt-3 border-t pt-2 text-xs">
-            পুরনো ভার্সনের রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু পোস্ট হয় না।
+            পুরনো ভার্সনের রেকর্ড — এখানে কোনো হিসাব হয় না, খাতায় কিছু পোস্ট হয় না।
             বিলের লাইনে ক্লিক করলে বিলটা খুলবে।
             <br />
-            ⚠️ পুরনো সফটওয়্যারটি ২০২২ সালের মাঝামাঝি ডেবিট-ক্রেডিট উল্টে দিয়েছিল —
+            ⚠️ পুরনো সফটওয়্যারটি ২০২২ সালের মাঝামাঝি ডেবিট-ক্রেডিট উল্টে দিয়েছিল —
             তাই আগের বিক্রি ডেবিট ঘরে, পরের বিক্রি ক্রেডিট ঘরে বসে আছে। ঘরদুটো
-            পুরনো সিস্টেম যেমন ছাপিয়েছিল ঠিক তেমনই দেখানো হচ্ছে, যোগ করা হয়নি।
+            পুরনো সিস্টেম যেমন ছাপিয়েছিল ঠিক তেমনই দেখানো হচ্ছে, যোগ করা হয়নি।
           </p> */}
         </div>
 
@@ -425,7 +425,7 @@ const LegacyOldRecordSearch = () => {
             onRowClick={openBill}
             rowClassName={(row: any) => (hasBill(row) ? "cursor-pointer" : "")}
             getRowKey={(row: any) => row.id}
-            noDataMessage="এই পার্টির কোনো লেনদেন পাওয়া যায়নি"
+            noDataMessage="এই পার্টির কোনো লেনদেন পাওয়া যায়নি"
           />
         </div>
 
@@ -459,7 +459,7 @@ const LegacyOldRecordSearch = () => {
           <div>
             <h1 className="text-lg font-semibold">পুরনো ভার্সনের ERP-র রেকর্ড</h1>
             <p className="text-sm dark:text-white text-gray-600">
-              কাস্টমার বা সাপ্লায়ারের নাম, মোবাইল নম্বর দিয়ে খুঁজুন।
+              কাস্টমার বা সাপ্লায়ারের নাম, মোবাইল নম্বর দিয়ে খুঁজুন।
             </p>
           </div>
 
@@ -510,9 +510,9 @@ const LegacyOldRecordSearch = () => {
             whose last entry predates that flip reads the other way. */}
         {/* {showTotals ? (
           <p className="mt-2 text-xs text-gray-500">
-            ⚠️ পুরনো সিস্টেমের নিজের চিহ্ন অনুযায়ী — ২০২২ সালের মাঝামাঝি চিহ্নের
-            রীতি উল্টে যাওয়ায় যেসব পার্টির শেষ লেনদেন তার আগের, তাদের (+) ও (−)
-            পাশ উল্টো পড়তে পারে। খাতার সাথে মিলিয়ে দেখে নিন।
+            ⚠️ পুরনো সিস্টেমের নিজের চিহ্ন অনুযায়ী — ২০২২ সালের মাঝামাঝি চিহ্নের
+            রীতি উল্টে যাওয়ায় যেসব পার্টির শেষ লেনদেন তার আগের, তাদের (+) ও (−)
+            পাশ উল্টো পড়তে পারে। খাতার সাথে মিলিয়ে দেখে নিন।
           </p>
         ) : null} */}
       </div>
@@ -557,7 +557,7 @@ const LegacyOldRecordSearch = () => {
             data={[
               { id: "", name: "-- সব --" },
               { id: "customer", name: "কাস্টমার" },
-              { id: "supplier", name: "সাপ্লায়ার" },
+              { id: "supplier", name: "সাপ্লায়ার" },
             ]}
             value={partyType}
             onChange={(e: any) => {
@@ -605,7 +605,7 @@ const LegacyOldRecordSearch = () => {
                 key: "party_type",
                 header: "ধরন",
                 render: (row: any) =>
-                  row.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার",
+                  row.party_type === "supplier" ? "সাপ্লায়ার" : "কাস্টমার",
               },
               ...(sources.length > 1
                 ? [
@@ -651,8 +651,8 @@ const LegacyOldRecordSearch = () => {
               loading
                 ? "আনা হচ্ছে…"
                 : term.trim() === ""
-                  ? "পুরনো ভার্সনের কোনো কাস্টমার বা সাপ্লায়ার এখনো আনা হয়নি"
-                  : "এই নামে বা নম্বরে কাউকে পাওয়া যায়নি"
+                  ? "পুরনো ভার্সনের কোনো কাস্টমার বা সাপ্লায়ার এখনো আনা হয়নি"
+                  : "এই নামে বা নম্বরে কাউকে পাওয়া যায়নি"
             }
           />
         </div>

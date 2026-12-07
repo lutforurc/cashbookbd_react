@@ -51,7 +51,7 @@ interface PaymentItem {
   purchaseOrderText?: string; // Add this line
   currentProduct?: { [key: string]: any } | null; // Allow null
   // এই row-এর টাকা কোন tracked Product-এর বিপরীতে। legacy transaction
-  // table-এ যায় না — শুধু transaction_product_maps-এ যায়।
+  // table-এ যায় না — শুধু transaction_product_maps-এ যায়।
   // `currentProduct` (account suggestion) থেকে সম্পূর্ণ আলাদা জিনিস।
   trackedProductId?: number | null;
 }
@@ -76,7 +76,7 @@ const TradingCashPayment = () => {
   const settings = useSelector((state: any) => state.settings);
   const [formData, setFormData] = useState<PaymentItem>(initialPaymentItem);
   // এই Company-তে কোনো Product tracked না থাকলে খালি তালিকা আসে এবং
-  // dropdown render-ই হয় না — form তখন হুবহু আগের মতো।
+  // dropdown render-ই হয় না — form তখন হুবহু আগের মতো।
   const { products: trackedProducts } = useTrackedProducts('payment', undefined, false, formData.account);
   // Unless the branch tracks products at all, in which case the box stays on
   // the form for every party -- showing "-- No Product --" where that party

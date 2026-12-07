@@ -14,7 +14,7 @@ type Props = {
    */
   kind?: 'name' | 'address' | 'description';
   label: React.ReactNode;
-  /** The Bangla box's own label ("মায়ের নাম"); wins over `kind`. */
+  /** The Bangla box's own label ("মায়ের নাম"); wins over `kind`. */
   localLabel?: React.ReactNode;
   placeholder?: string;
   value: string;

@@ -206,6 +206,23 @@ if (report.length) {
   }
 }
 
+// য় ড় ঢ় must be the single letters, never base + nukta (U+09BC): the split
+// form looks the same but breaks search and some fonts.
+const NUKTA_EXT = /\.(tsx?|jsx?|json)$/i;
+const scanNukta = (directory) => {
+  if (!fs.existsSync(directory)) return;
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const full = path.join(directory, entry.name);
+    if (entry.isDirectory()) scanNukta(full);
+    else if (NUKTA_EXT.test(entry.name)) {
+      const count = (fs.readFileSync(full, 'utf8').match(new RegExp('\\u09BC', 'g')) || []).length;
+      if (count) fail(`${path.relative(root, full)}: ${count}টি ভাঙা য়/ড়/ঢ় (U+09BC) — একক অক্ষর লিখুন`);
+    }
+  }
+};
+scanNukta(srcDir);
+scanNukta(path.join(root, 'public'));
+
 if (problems.length > 0) {
   console.error(`\ni18n যাচাই ব্যর্থ — ${problems.length}টি সমস্যা:\n`);
   problems.forEach((problem) => console.error('  ✗ ' + problem));

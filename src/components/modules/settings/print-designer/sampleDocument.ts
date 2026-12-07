@@ -66,7 +66,7 @@ export const SAMPLE_DOCUMENT: DocumentData = {
     {
       id: 2,
       product_name: 'Maida 50 Kg',
-      product_name_local: 'ময়দা ৫০ কেজি',
+      product_name_local: 'ময়দা ৫০ কেজি',
       category: 'Flour',
       description: 'Fine milled',
       qty: 120,
@@ -79,7 +79,7 @@ export const SAMPLE_DOCUMENT: DocumentData = {
     {
       id: 3,
       product_name: 'Soyabean Oil 5 Ltr',
-      product_name_local: 'সয়াবিন তেল ৫ লিটার',
+      product_name_local: 'সয়াবিন তেল ৫ লিটার',
       category: 'Edible Oil',
       description: 'Refined',
       qty: 40,
@@ -370,7 +370,7 @@ export const SALES_INVOICE_SAMPLE: DocumentData = {
     {
       sl: 1,
       product_name: 'Xiaomi Redmi Note 15 6/128GB Variant',
-      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
+      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
       brand: 'Xiaomi',
       category: 'Mobile',
       group: 'Smartphone',
@@ -453,7 +453,7 @@ export const PURCHASE_INVOICE_SAMPLE: DocumentData = {
     {
       sl: 1,
       product_name: 'Xiaomi Redmi Note 15 6/128GB Variant',
-      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
+      product_name_local: 'জিয়াওমি রেডমি নোট ১৫ ৬/১২৮জিবি',
       brand: 'Xiaomi',
       category: 'Mobile',
       group: 'Smartphone',

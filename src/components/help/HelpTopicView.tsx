@@ -33,7 +33,7 @@ const Video = ({ url }: { url: string }) => {
         <div className="aspect-video w-full">
           <iframe
             src={`https://www.youtube.com/embed/${id}`}
-            title="সহায়তার ভিডিও"
+            title="সহায়তার ভিডিও"
             className="h-full w-full"
             allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

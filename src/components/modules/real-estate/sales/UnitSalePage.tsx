@@ -93,9 +93,6 @@ const calculateTotal = (items: PriceItem[]) =>
     return sum + Math.abs(it.amount);
   }, 0);
 
-const linkedToText = (l: LinkedTo) =>
-  !l ? "-" : l.kind === "unit" ? `Unit: ${l.label}` : `Parking: ${l.label}`;
-
 const safeNumber = (v: any) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
@@ -242,7 +239,7 @@ export default function UnitSalePage() {
         );
       })
       .catch((message: string) =>
-        cancelled ? null : toast.error(message || "Could not load this sale."),
+        cancelled ? null : toast.error(message || t('unitSalePage.loadFailed')),
       )
       .finally(() => {
         if (!cancelled) setSaleLoading(false);
@@ -505,19 +502,19 @@ export default function UnitSalePage() {
 
   const addCustomCharge = () => {
     if (!chargeType) {
-      toast.info("Please select a charge type.");
+      toast.info(t('unitSalePage.selectChargeFirst'));
       return;
     }
 
     if (!chargeAmount) {
-      toast.info("Please enter amount.");
+      toast.info(t('unitSalePage.enterAmount'));
       return;
     }
 
     // Whole taka only, here as everywhere else on this page: 100.99 is 100.
     const amt = Math.floor(safeNumber(chargeAmount));
     if (amt <= 0) {
-      toast.info("Amount must be greater than 0.");
+      toast.info(t('unitSalePage.amountGtZero'));
       return;
     }
 
@@ -636,7 +633,7 @@ export default function UnitSalePage() {
     if (loading) return;
 
     if (!items.length) {
-      toast.info("A sale needs at least one charge line.");
+      toast.info(t('unitSalePage.needOneLine'));
       return;
     }
 
@@ -646,7 +643,7 @@ export default function UnitSalePage() {
     // figure is still in front of them, not after the save is attempted.
     if (received > 0 && total < received) {
       toast.info(
-        `Tk. ${formatAmount(received)} has already been received against this sale, so the total cannot be less than that.`,
+        t('unitSalePage.totalBelowReceived', { amount: formatAmount(received) }),
       );
       return;
     }
@@ -674,11 +671,11 @@ export default function UnitSalePage() {
     );
 
     if (updateSalePricing.fulfilled.match(response)) {
-      toast.success(response?.payload?.message || "Sale updated.");
+      toast.success(response?.payload?.message || t('unitSalePage.updated'));
       // Back to where the wrong figure was spotted, with the corrected one on it.
       navigate(routes.real_estate_sold_units);
     } else {
-      toast.error(response?.payload || "Could not update the sale.");
+      toast.error(response?.payload || t('unitSalePage.updateFailed'));
     }
   };
 
@@ -686,17 +683,17 @@ export default function UnitSalePage() {
     if (loading) return; // ✅ block double click
 
     if (!selectedCustomer || !selectedUnit) {
-      toast.info("Please select customer and unit before saving.");
+      toast.info(t('unitSalePage.selectCustomerUnit'));
       return;
     }
 
     if (!bookingAmt || bookingAmt < 0 || Number.isNaN(bookingAmt)) {
-      toast.info("Booking money cannot be zero or negative.");
+      toast.info(t('unitSalePage.bookingZero'));
       return;
     }
 
     if (bookingAmt > total) {
-      toast.info("Booking money cannot be greater than grand total.");
+      toast.info(t('unitSalePage.bookingOverTotal'));
       return;
     }
 
@@ -705,12 +702,12 @@ export default function UnitSalePage() {
     // nomination whose division is left to law, which is allowed.
     const shared = pickedNominees.filter((n) => n.share_percentage !== null);
     if (shared.length && shareTotal > 100) {
-      toast.info(`Nominee shares add up to ${shareTotal}%, which is more than the property.`);
+      toast.info(t('unitSalePage.sharesOver', { n: shareTotal }));
       return;
     }
     if (shared.length && shared.length === pickedNominees.length && Math.abs(shareTotal - 100) > 0.01) {
       toast.info(
-        `Every nominee carries a share, so they must add up to 100% — they add up to ${shareTotal}%.`,
+        t('unitSalePage.sharesNot100', { n: shareTotal }),
       );
       return;
     }
@@ -724,8 +721,8 @@ export default function UnitSalePage() {
       const vrNo = response?.payload?.data?.data?.vr_no;
       toast.success(
         vrNo
-          ? `Vr. No. ${vrNo}`
-          : response?.payload?.message || "Unit sale transaction saved successfully",
+          ? t('unitSalePage.vrNo', { no: vrNo })
+          : response?.payload?.message || t('unitSalePage.saved'),
       );
 
       // ✅ clear only the table part + inputs
@@ -747,7 +744,7 @@ export default function UnitSalePage() {
     } else {
       // A failed save is an error, not a notice: toast.info renders it in the
       // same blue style as a success.
-      toast.error(response?.payload || "Failed to save.");
+      toast.error(response?.payload || t('unitSalePage.saveFailed'));
     }
   };
 
@@ -764,516 +761,554 @@ export default function UnitSalePage() {
 
   /* ================= UI ================= */
 
+  const itemTitle = (it: PriceItem) =>
+    it.type === "UNIT_PRICE"
+      ? t('unitSalePage.itemUnitPrice')
+      : it.type === "PARKING"
+        ? t('unitSalePage.itemParking')
+        : it.title;
+
+  const linkedText = (l: LinkedTo) =>
+    !l
+      ? "-"
+      : l.kind === "unit"
+        ? t('unitSalePage.linkedUnit', { label: l.label })
+        : t('unitSalePage.linkedParking', { label: l.label });
+
+  const paid = isEdit ? guards?.received ?? 0 : bookingAmt;
+  const dueShown = isEdit ? Math.max(total - (guards?.received ?? 0), 0) : due;
+
   return (
     <div className="mx-auto">
-      <HelmetTitle title={isEdit ? "Edit Unit Sale" : "Unit Sales"} />
+      <HelmetTitle title={isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')} />
 
-      <div className="mb-2 flex justify-between">
-        <div>
-          <h1 className="text-md font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-            {isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')}
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {isEdit
-              ? `${t('unitSalePage.editSubtitle')}${guards?.vr_no ? ` · ${t('unitSalePage.vrNo', { no: guards.vr_no })}` : ""
-              }`
-              : t('unitSalePage.subtitle')}
-          </p>
-        </div>
-
+      <div className="mb-3">
+        <h1 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+          {isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')}
+        </h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {isEdit
+            ? `${t('unitSalePage.editSubtitle')}${guards?.vr_no ? ` · ${t('unitSalePage.vrNo', { no: guards.vr_no })}` : ""}`
+            : t('unitSalePage.subtitle')}
+        </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* LEFT */}
-        <div className="lg:col-span-4 space-y-1">
-          <div className={`rounded ${SURFACE} py-3 px-4`}>
-            {/* Both are on papers the buyer already holds, so an edit shows them
-                and leaves them alone. Getting either wrong is a cancellation,
-                not a correction. */}
-            <label className="text-sm font-semibold">
-              {isEdit ? "Customer" : "Select Customer"}
-            </label>
-            {isEdit ? (
-              <div className="mb-1 rounded border border-[rgb(var(--c-border))] bg-gray-100 px-3 py-2 text-sm text-gray-700 dark:bg-gray-700/40 dark:text-gray-200">
-                {selectedCustomer?.label || "—"}
-              </div>
-            ) : (
-              <DdlMultiline onSelect={setSelectedCustomer} acType="" />
-            )}
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
-              <div>
-                <label className="block mt-1 text-sm font-semibold">
-                  {isEdit ? "Unit" : "Select Unit"}
-                </label>
-                {isEdit ? (
-                  <div className="rounded border border-[rgb(var(--c-border))] bg-gray-100 px-3 py-2 text-sm text-gray-700 dark:bg-gray-700/40 dark:text-gray-200">
-                    {selectedUnit?.label || "—"}
-                  </div>
-                ) : (
-                  <BuildingUnitDropdown onSelect={onUnitSelect} value={selectedUnit} />
-                )}
-              </div>
-              <div>
-                <label className="block mt-1 text-sm font-semibold">
-                  Select Parking
-                </label>
-                {/* Editable in both modes: a parking added, dropped or swapped
-                    is the correction this screen is most often opened for. */}
-                <BuildingParkingDropdown
-                  onSelect={onParkingSelect}
-                  value={selectedParking}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* LEFT: the form, in the order a sale is made. */}
+        <div className="lg:col-span-5 xl:col-span-4">
+          <div className={`overflow-hidden rounded-lg border border-[rgb(var(--c-border))] ${SURFACE}`}>
+            <Section n={1} title={t('unitSalePage.secBuyer')}>
+              {/* Both are on papers the buyer already holds, so an edit shows them
+                  and leaves them alone. Getting either wrong is a cancellation,
+                  not a correction. */}
+              <label className={LABEL}>{t('uiLabel.Customer')}</label>
+              {isEdit ? (
+                <ReadOnlyBox>{selectedCustomer?.label || "—"}</ReadOnlyBox>
+              ) : (
+                <DdlMultiline
+                  onSelect={setSelectedCustomer}
+                  acType=""
+                  placeholder={t('unitSalePage.selectCustomer')}
                 />
-              </div>
-            </div>
+              )}
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-2 mt-2">
-              <div>
-                <label className="text-sm font-semibold">Charge Type</label>
-                <BuildingUnitChargesDropdown onSelect={setChargeType} />
-              </div>
-
-              <div className="">
-                <label className="text-sm font-semibold">Amount (Tk.)</label>
-                <InputElement
-                  id="amount"
-                  name="amount"
-                  type="number"
-                  label=""
-                  className="text-sm "
-                  value={chargeAmount}
-                  onChange={(e: any) => setChargeAmount(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <Button
-              onClick={addCustomCharge}
-              variant="default"
-              className="mt-2 inline-flex items-center gap-2 px-3 text-sm font-medium"
-            >
-              <FiPlus />
-              Add Charge
-            </Button>
-
-            {/* Who this property is left to. Only shown once a buyer is chosen:
-                the list is theirs, and an empty box before that explains
-                nothing. People are added on the customer screen -- this screen
-                only decides which of them stand against THIS property. */}
-            {!isEdit && selectedCustomer && (
-              <div className="mt-3 border-t border-[rgb(var(--c-border))] pt-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-sm font-semibold">Nominee for this property</label>
-                  {pickedNominees.length > 0 && (
-                    <span
-                      className={`text-xs ${shareTotal > 100 ? "text-red-500" : "text-gray-500 dark:text-gray-400"
-                        }`}
-                    >
-                      {pickedNominees.length} selected
-                      {shareTotal > 0 ? ` · ${shareTotal}%` : ""}
-                    </span>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={LABEL}>{t('uiLabel.Unit')}</label>
+                  {isEdit ? (
+                    <ReadOnlyBox>{selectedUnit?.label || "—"}</ReadOnlyBox>
+                  ) : (
+                    <BuildingUnitDropdown
+                      onSelect={onUnitSelect}
+                      value={selectedUnit}
+                      placeholder={t('unitSalePage.selectUnit')}
+                    />
                   )}
                 </div>
+                <div>
+                  <label className={LABEL}>
+                    {t('uiLabel.Parking')}{" "}
+                    <span className="font-normal text-gray-400">({t('unitSalePage.optional')})</span>
+                  </label>
+                  {/* Editable in both modes: a parking added, dropped or swapped
+                      is the correction this screen is most often opened for. */}
+                  <BuildingParkingDropdown
+                    onSelect={onParkingSelect}
+                    value={selectedParking}
+                    placeholder={t('unitSalePage.selectParking')}
+                  />
+                </div>
+              </div>
 
-                {nomineesLoading ? (
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Loading…</p>
-                ) : customerNominees.length === 0 ? (
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    This customer has no nominee on file. Add them on the customer
-                    screen, then they can be named here.
-                  </p>
-                ) : (
-                  <div className="mt-1 max-h-44 space-y-1 overflow-y-auto pr-1">
-                    {customerNominees.map((nominee) => {
-                      const pick = nomineePicks[nominee.id];
-
-                      return (
-                        <div
-                          key={nominee.id}
-                          className="flex items-center gap-2 text-sm"
-                        >
-                          <Input
-                            type="checkbox"
-                            id={`nominee-${nominee.id}`}
-                            checked={Boolean(pick?.checked)}
-                            onChange={() => toggleNominee(nominee.id, nominee)}
-                            className={FIELD_CHECKBOX}
-                          />
-                          <label
-                            htmlFor={`nominee-${nominee.id}`}
-                            className="flex-1 cursor-pointer truncate"
-                            title={[nominee.name, nominee.relation, formatMobile(nominee.mobile, mobileFormat)]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          >
-                            {nominee.name}
-                            {nominee.relation ? (
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
-                                {" "}
-                                ({titleCase(nominee.relation)})
-                              </span>
-                            ) : null}
-                          </label>
-
-                          {/* Only for the ticked ones: a share against somebody
-                              who is not a nominee of this flat means nothing. */}
-                          {pick?.checked && (
-                            <div className="flex items-center gap-1">
-                              <InputElement
-                                id={`nominee-share-${nominee.id}`}
-                                name={`nominee-share-${nominee.id}`}
-                                type="number"
-                                label=""
-                                placeholder="%"
-                                className="w-16 text-right text-xs"
-                                value={pick.share}
-                                onChange={(e: any) =>
-                                  setNomineeShare(nominee.id, e.target.value)
-                                }
-                              />
-                              <span className="text-xs text-gray-500 dark:text-gray-400">%</span>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+              {/* Who this property is left to. Only shown once a buyer is chosen:
+                  the list is theirs, and an empty box before that explains
+                  nothing. People are added on the customer screen -- this screen
+                  only decides which of them stand against THIS property. */}
+              {!isEdit && selectedCustomer && (
+                <div className="mt-3 rounded-md border border-dashed border-[rgb(var(--c-border))] p-3">
+                  <div className="flex items-center justify-between">
+                    <label className={`${LABEL} mb-0`}>{t('unitSalePage.nominee')}</label>
+                    {pickedNominees.length > 0 && (
+                      <span
+                        className={`text-xs ${shareTotal > 100 ? "text-red-500" : "text-gray-500 dark:text-gray-400"}`}
+                      >
+                        {t('unitSalePage.nomineeSelected', { n: pickedNominees.length })}
+                        {shareTotal > 0 ? ` · ${shareTotal}%` : ""}
+                      </span>
+                    )}
                   </div>
-                )}
 
-                {pickedNominees.length > 1 && shareTotal === 0 && (
-                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    Shares left blank — the property is left to them jointly.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+                  {nomineesLoading ? (
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.loadingShort')}</p>
+                  ) : customerNominees.length === 0 ? (
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.noNominee')}</p>
+                  ) : (
+                    <div className="mt-2 max-h-44 space-y-1 overflow-y-auto pr-1">
+                      {customerNominees.map((nominee) => {
+                        const pick = nomineePicks[nominee.id];
 
-          {/* Correcting a sale asks for none of the payment boxes: the booking
-              money is a receipt with its own number, already in the buyer's
-              hands and on the cash book. What an edit needs instead is the date
-              the sale is dated, a note, and the plain facts that decide whether
-              the figure below may move at all. */}
-          {isEdit ? (
-            <div className={`rounded ${SURFACE} pt-1 py-2 px-4`}>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
+                        return (
+                          <div key={nominee.id} className="flex items-center gap-2 text-sm">
+                            <Input
+                              type="checkbox"
+                              id={`nominee-${nominee.id}`}
+                              checked={Boolean(pick?.checked)}
+                              onChange={() => toggleNominee(nominee.id, nominee)}
+                              className={FIELD_CHECKBOX}
+                            />
+                            <label
+                              htmlFor={`nominee-${nominee.id}`}
+                              className="flex-1 cursor-pointer truncate"
+                              title={[nominee.name, nominee.relation, formatMobile(nominee.mobile, mobileFormat)]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            >
+                              {nominee.name}
+                              {nominee.relation ? (
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                  {" "}
+                                  ({titleCase(nominee.relation)})
+                                </span>
+                              ) : null}
+                            </label>
+
+                            {/* Only for the ticked ones: a share against somebody
+                                who is not a nominee of this flat means nothing. */}
+                            {pick?.checked && (
+                              <div className="flex items-center gap-1">
+                                <InputElement
+                                  id={`nominee-share-${nominee.id}`}
+                                  name={`nominee-share-${nominee.id}`}
+                                  type="number"
+                                  label=""
+                                  placeholder="%"
+                                  className="w-16 text-right text-xs"
+                                  value={pick.share}
+                                  onChange={(e: any) => setNomineeShare(nominee.id, e.target.value)}
+                                />
+                                <span className="text-xs text-gray-500 dark:text-gray-400">%</span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {pickedNominees.length > 1 && shareTotal === 0 && (
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.jointShares')}</p>
+                  )}
+                </div>
+              )}
+            </Section>
+
+            <Section n={2} title={t('unitSalePage.secCharges')} hint={t('unitSalePage.secChargesHint')}>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
                 <div>
-                  <label className="block mt-1 text-sm font-semibold">Sale Date</label>
-                  <InputDatePicker
-                    id="sale_date"
-                    name="sale_date"
-                    selectedDate={saleDate}
-                    setSelectedDate={setSaleDate}
-                    setCurrentDate={setSaleDate}
-                    className="text-sm"
+                  <label className={LABEL}>{t('unitSalePage.chargeType')}</label>
+                  <BuildingUnitChargesDropdown
+                    onSelect={setChargeType}
+                    placeholder={t('unitSalePage.selectCharge')}
                   />
                 </div>
                 <div>
-                  <label className="block mt-1 text-sm font-semibold">Note</label>
+                  <label className={LABEL}>{t('unitSalePage.amountTk')}</label>
                   <InputElement
-                    id="note"
-                    name="note"
-                    type="text"
-                    label=""
-                    placeholder="Why this was corrected"
-                    className="text-sm"
-                    value={note}
-                    onChange={(e: any) => setNote(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="mt-2 space-y-1 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
-                <p className="text-gray-600 dark:text-gray-300">
-                  Received so far:{" "}
-                  <span className="font-semibold">
-                    {formatAmount(guards?.received ?? 0)}
-                  </span>{" "}
-                  — the total cannot go below it. Money itself is corrected from
-                  the payment screens.
-                </p>
-
-                {guards?.is_approved ? (
-                  <p className="text-red-500">
-                    This sale sits on an approved voucher. Remove the approval
-                    before saving, or the save will be refused.
-                  </p>
-                ) : null}
-
-                {(guards?.letter_count ?? 0) > 0 ||
-                  (guards?.booking_form_count ?? 0) > 0 ? (
-                  <p className="text-amber-600 dark:text-amber-500">
-                    {guards?.letter_count
-                      ? `${guards.letter_count} allotment letter${guards.letter_count > 1 ? "s" : ""
-                      }`
-                      : ""}
-                    {guards?.letter_count && guards?.booking_form_count ? " and " : ""}
-                    {guards?.booking_form_count
-                      ? `${guards.booking_form_count} booking form${guards.booking_form_count > 1 ? "s" : ""
-                      }`
-                      : ""}{" "}
-                    already issued. Changing the amount leaves them out of date —
-                    withdraw and reissue afterwards.
-                  </p>
-                ) : null}
-
-                {(guards?.installment_count ?? 0) > 0 ? (
-                  <p className="text-amber-600 dark:text-amber-500">
-                    {guards?.installment_count} installments are scheduled against
-                    this sale. Check the schedule after changing the total.
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <div className={`rounded ${SURFACE} pt-1 py-2 px-4`}>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
-                <div>
-                  <label className="block mt-1 text-sm ">Payment Mode</label>
-                  <DropdownCommon
-                    id="payment_mode"
-                    name="payment_mode"
-                    label=""
-                    value={paymentMode}
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                      onPaymentModeChange(e.target.value)
-                    }
-                    className="w-60 font-medium text-sm p-1.5"
-                    data={UNIT_SALE_PAYMENT_MODES}
-                  />
-                </div>
-                <div>
-                  <label className="block mt-1 text-sm font-semibold">Money Receipt No.</label>
-                  <InputElement
-                    id="receipt_no"
-                    name="receipt_no"
-                    type="text"
-                    label=""
-                    placeholder="Enter money receipt number"
-                    className="text-sm "
-                    value={moneyReceipt}
-                    onChange={(e: any) => setMoneyReceipt(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              {/* ✅ Booking Money (always visible) */}
-              <div className="mt-1 grid grid-cols-1 xl:grid-cols-2 gap-2">
-                <div>
-                  <label className="block mt-1 text-sm font-semibold">Booking Tk.</label>
-                  <InputElement
-                    id="bookingMoney"
-                    name="bookingMoney"
+                    id="amount"
+                    name="amount"
                     type="number"
-                    placeholder="Enter booking money"
                     label=""
-                    className="text-sm"
-                    value={bookingMoney}
-                    onChange={(e: any) => setBookingMoney(e.target.value)}
+                    placeholder="0"
+                    className="text-right text-sm"
+                    value={chargeAmount}
+                    onChange={(e: any) => setChargeAmount(e.target.value)}
                   />
                 </div>
-                {showBankFields && (
-                  <div className="">
-                    <div>
-                      <label className="block mt-1 text-sm font-semibold">
-                        Check/Ref. Number
-                      </label>
-                      <InputElement
-                        id="checkNumber"
-                        name="checkNumber"
-                        type="text"
-                        placeholder="Enter check number"
-                        label=""
-                        className="text-sm"
-                        value={checkNumber}
-                        onChange={(e: any) => setCheckNumber(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                )}
               </div>
-              {showBankFields && (
-                <>
-                  <div className="mt-1 grid grid-cols-1 xl:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block mt-1 text-sm font-semibold">
-                        Bank Name
-                      </label>
-                      <InputElement
-                        id="bankName"
-                        name="bankName"
-                        type="text"
-                        placeholder="Enter bank name"
-                        label=""
-                        className="text-sm"
-                        value={bankName}
-                        onChange={(e: any) => setBankName(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label className="block mt-1 text-sm font-semibold">
-                        Branch Name
-                      </label>
-                      <InputElement
-                        id="branchName"
-                        name="branchName"
-                        type="text"
-                        placeholder="Enter branch name"
-                        label=""
-                        className="text-sm"
-                        value={branchName}
-                        onChange={(e: any) => setBranchName(e.target.value)}
-                      />
-                    </div>
+              <Button
+                onClick={addCustomCharge}
+                variant="default"
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 px-3 text-sm font-medium"
+              >
+                <FiPlus />
+                {t('unitSalePage.addCharge')}
+              </Button>
+            </Section>
+
+            {/* Correcting a sale asks for none of the payment boxes: the booking
+                money is a receipt with its own number, already in the buyer's
+                hands and on the cash book. What an edit needs instead is the date
+                the sale is dated, a note, and the plain facts that decide whether
+                the figure below may move at all. */}
+            {isEdit ? (
+              <Section n={3} title={t('unitSalePage.secEdit')}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={LABEL}>{t('uiLabel.Sale Date')}</label>
+                    <InputDatePicker
+                      id="sale_date"
+                      name="sale_date"
+                      selectedDate={saleDate}
+                      setSelectedDate={setSaleDate}
+                      setCurrentDate={setSaleDate}
+                      className="text-sm"
+                    />
                   </div>
-                </>
+                  <div>
+                    <label className={LABEL}>{t('uiLabel.Note')}</label>
+                    <InputElement
+                      id="note"
+                      name="note"
+                      type="text"
+                      label=""
+                      placeholder={t('unitSalePage.notePlaceholder')}
+                      className="text-sm"
+                      value={note}
+                      onChange={(e: any) => setNote(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 space-y-1 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
+                  <p className="text-gray-600 dark:text-gray-300">
+                    {t('unitSalePage.receivedSoFar', { amount: formatAmount(guards?.received ?? 0) })}
+                  </p>
+
+                  {guards?.is_approved ? (
+                    <p className="text-red-500">{t('unitSalePage.approvedWarn')}</p>
+                  ) : null}
+
+                  {(guards?.letter_count ?? 0) > 0 || (guards?.booking_form_count ?? 0) > 0 ? (
+                    <p className="text-amber-600 dark:text-amber-500">
+                      {t('unitSalePage.papersIssued', {
+                        letters: guards?.letter_count ?? 0,
+                        forms: guards?.booking_form_count ?? 0,
+                      })}
+                    </p>
+                  ) : null}
+
+                  {(guards?.installment_count ?? 0) > 0 ? (
+                    <p className="text-amber-600 dark:text-amber-500">
+                      {t('unitSalePage.installmentsWarn', { n: guards?.installment_count })}
+                    </p>
+                  ) : null}
+                </div>
+              </Section>
+            ) : (
+              <Section n={3} title={t('unitSalePage.secPayment')}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={LABEL}>{t('unitSalePage.paymentMode')}</label>
+                    <DropdownCommon
+                      id="payment_mode"
+                      name="payment_mode"
+                      label=""
+                      value={paymentMode}
+                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onPaymentModeChange(e.target.value)}
+                      className="w-full text-sm"
+                      data={UNIT_SALE_PAYMENT_MODES}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL}>{t('unitSalePage.receiptNo')}</label>
+                    <InputElement
+                      id="receipt_no"
+                      name="receipt_no"
+                      type="text"
+                      label=""
+                      placeholder={t('unitSalePage.receiptPlaceholder')}
+                      className="text-sm"
+                      value={moneyReceipt}
+                      onChange={(e: any) => setMoneyReceipt(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL}>{t('unitSalePage.bookingTk')}</label>
+                    <InputElement
+                      id="bookingMoney"
+                      name="bookingMoney"
+                      type="number"
+                      placeholder="0"
+                      label=""
+                      className="text-right text-sm"
+                      value={bookingMoney}
+                      onChange={(e: any) => setBookingMoney(e.target.value)}
+                    />
+                  </div>
+                  {showBankFields && (
+                    <>
+                      <div>
+                        <label className={LABEL}>{t('unitSalePage.checkNo')}</label>
+                        <InputElement
+                          id="checkNumber"
+                          name="checkNumber"
+                          type="text"
+                          placeholder={t('unitSalePage.checkPlaceholder')}
+                          label=""
+                          className="text-sm"
+                          value={checkNumber}
+                          onChange={(e: any) => setCheckNumber(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL}>{t('unitSalePage.bankName')}</label>
+                        <InputElement
+                          id="bankName"
+                          name="bankName"
+                          type="text"
+                          placeholder={t('unitSalePage.bankPlaceholder')}
+                          label=""
+                          className="text-sm"
+                          value={bankName}
+                          onChange={(e: any) => setBankName(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label className={LABEL}>{t('unitSalePage.branchName')}</label>
+                        <InputElement
+                          id="branchName"
+                          name="branchName"
+                          type="text"
+                          placeholder={t('unitSalePage.branchPlaceholder')}
+                          label=""
+                          className="text-sm"
+                          value={branchName}
+                          onChange={(e: any) => setBranchName(e.target.value)}
+                        />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </Section>
+            )}
+
+            <div className="border-t border-[rgb(var(--c-border))] bg-gray-50 p-4 dark:bg-white/5">
+              <div className="flex gap-2">
+                <ButtonLoading
+                  onClick={isEdit ? submitEdit : submitToApi}
+                  label={isEdit ? t('uiLabel.Update') : t('uiLabel.Save')}
+                  icon={
+                    loading ? (
+                      <LogoLoader size={18} className="text-white mr-2" />
+                    ) : (
+                      <FiSave className="text-white text-lg mr-2" />
+                    )
+                  }
+                  className="flex-1 p-2"
+                  disabled={!items.length || loading || saleLoading}
+                />
+                <ButtonLoading
+                  onClick={() =>
+                    navigate(
+                      // Back where it was opened from: the report a wrong figure is
+                      // noticed on, or the unit list a sale is started from.
+                      isEdit ? routes.real_estate_sold_units : "../real-estate/unit/list",
+                    )
+                  }
+                  label={t('uiLabel.Back')}
+                  icon={<FiArrowLeft className="mr-3" />}
+                  className="flex-1 p-2"
+                />
+              </div>
+              {/* A greyed Save says nothing on its own -- say what opens it. */}
+              {!items.length && !saleLoading && (
+                <p className="mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
+                  {t('unitSalePage.saveHint')}
+                </p>
               )}
             </div>
-          )}
-
-          <div className="flex gap-2">
-            <ButtonLoading
-              onClick={isEdit ? submitEdit : submitToApi}
-              label={isEdit ? "Update" : "Save"}
-              icon={
-                loading ? (
-                  <LogoLoader size={18} className="text-white mr-2" />
-                ) : (
-                  <FiSave className="text-white text-lg mr-2 " />
-                )
-              }
-              className="mt-2 p-2 flex-1"
-              disabled={!items.length || loading || saleLoading}
-            />
-
-            <ButtonLoading
-              onClick={() =>
-                navigate(
-                  // Back where it was opened from: the report a wrong figure is
-                  // noticed on, or the unit list a sale is started from.
-                  isEdit ? routes.real_estate_sold_units : "../real-estate/unit/list",
-                )
-              }
-              label={t('uiLabel.Back')}
-              icon={<FiArrowLeft className="mr-3" />}
-              className="mt-2 p-2 flex-1"
-            />
           </div>
         </div>
 
-        {/* RIGHT */}
-        <div className="lg:col-span-8">
-          <table className={`w-full text-sm ${TABLE_BODY}`}>
-            <thead className={TABLE_HEAD}>
-              <tr>
-                <th className="p-2 text-left">{t('uiLabel.Item')}</th>
-                <th className="p-2 text-left">{t('uiLabel.Linked')}</th>
-                <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
-                <th className="p-2 text-center w-24">{t('uiLabel.Action')}</th>
-              </tr>
-            </thead>
+        {/* RIGHT: the money first, then the lines that make it up. */}
+        <div className="space-y-3 lg:col-span-7 xl:col-span-8">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <SummaryTile label={t('uiLabel.Grand Total')} value={formatAmount(total)} tone="border-l-sky-500" />
+            <SummaryTile
+              label={isEdit ? t('uiLabel.Received') : t('uiLabel.Booking')}
+              value={formatAmount(paid)}
+              tone="border-l-emerald-500"
+            />
+            <SummaryTile
+              label={t('uiLabel.Due')}
+              value={formatAmount(dueShown)}
+              tone="border-l-rose-500"
+              strong={dueShown > 0}
+            />
+          </div>
 
-            <tbody>
-              {items.map((it) => (
-                <tr key={it.id} className="">
-                  <td className="p-2">{it.title}</td>
-                  <td className="p-2">{linkedToText(it.linkedTo)}</td>
+          <div className="overflow-hidden rounded-lg border border-[rgb(var(--c-border))]">
+            <table className={`w-full text-sm ${TABLE_BODY}`}>
+              <thead className={TABLE_HEAD}>
+                <tr>
+                  <th className="p-2 text-left">{t('uiLabel.Item')}</th>
+                  <th className="p-2 text-left">{t('uiLabel.Linked')}</th>
+                  <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
+                  <th className="w-24 p-2 text-center">{t('uiLabel.Action')}</th>
+                </tr>
+              </thead>
 
-                  <td className="p-2 text-right">
-                    {editingId === it.id ? (
-                      <div className="flex justify-end gap-1 items-center">
-                        <InputElement
-                          className="w-24 text-right"
-                          type="number"
-                          value={draftValue}
-                          onChange={(e: any) => setDraftValue(e.target.value)}
-                        />
-                        <FiCheck className="cursor-pointer" onClick={() => saveEdit(it)} />
-                        <FiX className="cursor-pointer" onClick={() => setEditingId(null)} />
-                      </div>
-                    ) : (
-                      <div className="flex justify-end items-center gap-2">
-                        <span className="text-xs text-gray-500 dark:text-gray-300">
-                          {it.effect === "-" ? "(-)" : "(+)"}
-                        </span>
-                        <span className="font-medium">{formatAmount(it.amount)}</span>
-                      </div>
-                    )}
-                  </td>
+              <tbody>
+                {items.map((it) => (
+                  <tr key={it.id}>
+                    <td className="p-2 font-medium">{itemTitle(it)}</td>
+                    <td className="p-2 text-gray-600 dark:text-gray-300">{linkedText(it.linkedTo)}</td>
 
-                  <td className="p-2">
-                    {it.editMode === "LOCKED" ? (
-                      <div className="flex items-center justify-center gap-3">
-                        <FiLock />
+                    <td className="p-2 text-right">
+                      {editingId === it.id ? (
+                        <div className="flex items-center justify-end gap-1">
+                          <InputElement
+                            className="w-24 text-right"
+                            type="number"
+                            value={draftValue}
+                            onChange={(e: any) => setDraftValue(e.target.value)}
+                          />
+                          <FiCheck className="cursor-pointer" onClick={() => saveEdit(it)} />
+                          <FiX className="cursor-pointer" onClick={() => setEditingId(null)} />
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-end gap-2 tabular-nums">
+                          <span
+                            className={`text-xs ${it.effect === "-" ? "text-rose-500" : "text-gray-500 dark:text-gray-300"}`}
+                          >
+                            {it.effect === "-" ? "(-)" : "(+)"}
+                          </span>
+                          <span className="font-medium">{formatAmount(it.amount)}</span>
+                        </div>
+                      )}
+                    </td>
 
-                        {it.type === "PARKING" && (
+                    <td className="p-2">
+                      {it.editMode === "LOCKED" ? (
+                        <div className="flex items-center justify-center gap-3">
+                          <FiLock className="text-gray-400" />
+
+                          {it.type === "PARKING" && (
+                            <FiTrash2
+                              className="cursor-pointer text-red-500"
+                              title={t('unitSalePage.removeParking')}
+                              onClick={() => {
+                                if (confirm(t('unitSalePage.removeParkingConfirm'))) {
+                                  removeParking();
+                                }
+                              }}
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center gap-3">
+                          <FiEdit2 className="cursor-pointer text-blue-500" onClick={() => startEdit(it)} />
                           <FiTrash2
                             className="cursor-pointer text-red-500"
-                            title={t('unitSalePage.removeParking')}
-                            onClick={() => {
-                              if (confirm(t('unitSalePage.removeParkingConfirm'))) {
-                                removeParking();
-                              }
-                            }}
+                            onClick={() => setItems((p) => p.filter((x) => x.id !== it.id))}
                           />
-                        )}
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-center gap-3">
-                        <FiEdit2
-                          className="cursor-pointer text-blue-500"
-                          onClick={() => startEdit(it)}
-                        />
-                        <FiTrash2
-                          className="cursor-pointer text-red-500"
-                          onClick={() => setItems((p) => p.filter((x) => x.id !== it.id))}
-                        />
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
 
-              {!items.length && (
-                <tr>
-                  <td
-                    className="py-2 px-4 text-center text-gray-500 dark:text-gray-400"
-                    colSpan={4}
-                  >
-                    {saleLoading
-                      ? t('unitSalePage.loading')
-                      : t('unitSalePage.empty')}
-                  </td>
-                </tr>
+                {!items.length && (
+                  <tr>
+                    <td className="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colSpan={4}>
+                      {saleLoading ? t('unitSalePage.loading') : t('unitSalePage.empty')}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+
+              {/* The totals sit under the lines they add up, not in the page corner. */}
+              {items.length > 0 && (
+                <tfoot className={TABLE_FOOT}>
+                  <tr>
+                    <td className="p-2 font-semibold" colSpan={2}>
+                      {t('uiLabel.Grand Total')}
+                    </td>
+                    <td className="p-2 text-right font-semibold tabular-nums">{formatAmount(total)}</td>
+                    <td />
+                  </tr>
+                </tfoot>
               )}
-            </tbody>
-
-            {/* The totals sit under the lines they add up, not in the page corner. */}
-            <tfoot className={TABLE_FOOT}>
-              {/* One line: the total, then on an edit what has come in (the money
-                  is history there) and otherwise the booking being typed, then due. */}
-              <tr>
-                <td className="p-2" colSpan={4}>
-                  <div className="flex flex-wrap justify-end gap-x-8 gap-y-1">
-                    <span>
-                      {t('uiLabel.Grand Total')}: {formatAmount(total)}
-                    </span>
-                    <span>
-                      {isEdit ? t('uiLabel.Received') : t('uiLabel.Booking')}:{' '}
-                      {formatAmount(isEdit ? guards?.received ?? 0 : bookingAmt)}
-                    </span>
-                    <span>
-                      {t('uiLabel.Due')}:{' '}
-                      {formatAmount(isEdit ? Math.max(total - (guards?.received ?? 0), 0) : due)}
-                    </span>
-                  </div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+            </table>
+          </div>
         </div>
       </div>
     </div>
-
   );
 }
+
+/* ================= LAYOUT PIECES ================= */
+
+const LABEL = "mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300";
+
+/** One numbered step of the form, in the order a sale is made. */
+const Section = ({
+  n,
+  title,
+  hint,
+  children,
+}: {
+  n: number;
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) => (
+  <section className="border-b border-[rgb(var(--c-border))] p-4">
+    <div className="mb-3 flex items-center gap-2">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+        {n}
+      </span>
+      <div className="leading-tight">
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">{title}</h2>
+        {hint ? <p className="text-xs text-gray-500 dark:text-gray-400">{hint}</p> : null}
+      </div>
+    </div>
+    {children}
+  </section>
+);
+
+/** A value an edit shows but may not change. */
+const ReadOnlyBox = ({ children }: { children: React.ReactNode }) => (
+  <div className="rounded border border-[rgb(var(--c-border))] bg-gray-100 px-3 py-2 text-sm text-gray-700 dark:bg-gray-700/40 dark:text-gray-200">
+    {children}
+  </div>
+);
+
+const SummaryTile = ({
+  label,
+  value,
+  tone,
+  strong,
+}: {
+  label: string;
+  value: string;
+  tone: string;
+  strong?: boolean;
+}) => (
+  <div className={`rounded-lg border border-[rgb(var(--c-border))] border-l-4 ${tone} ${SURFACE} px-4 py-3`}>
+    <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
+    <div className={`mt-1 text-xl font-semibold tabular-nums ${strong ? "text-rose-600 dark:text-rose-400" : ""}`}>
+      {value}
+    </div>
+  </div>
+);

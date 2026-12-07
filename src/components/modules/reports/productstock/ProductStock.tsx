@@ -596,7 +596,7 @@ const ProductStock = ({ user }: any) => {
     dispatch(
       getProductStock({
         branchId: branchId || null,
-        brandId: brandId,           // null পাঠালে ব্যাকএন্ডে সব ব্র্যান্ড আসবে (আশা করা যায়)
+        brandId: brandId,           // null পাঠালে ব্যাকএন্ডে সব ব্র্যান্ড আসবে (আশা করা যায়)
         categoryId,
         productId: productId || null,
         groupId: needProductGroup ? groupId || null : null,

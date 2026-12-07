@@ -42,7 +42,7 @@ const LABEL_NAMESPACES = ['menuLabel', 'tabLabel', 'uiLabel'];
  * The Bangla the app already knows for a fixed English phrase (a standard
  * trade, a menu name), or the phrase unchanged. Used where a row has no
  * `name_local` of its own but the value is still one of the app's own words --
- * so "Real Estate" reads "রিয়েল এস্টেট" even before anyone has typed a local
+ * so "Real Estate" reads "রিয়েল এস্টেট" even before anyone has typed a local
  * name for that row.
  */
 export const knownLabel = (text: string, lang?: DisplayLanguage): string => {

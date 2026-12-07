@@ -92,13 +92,13 @@ const HelpModal = ({ topicId, onClose }: Props) => {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={topic?.title || 'সহায়তা'}
+        aria-label={topic?.title || 'সহায়তা'}
         className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-[rgb(var(--c-text))]">
-              {topic?.title || 'সহায়তা'}
+              {topic?.title || 'সহায়তা'}
             </h2>
             <p className="mt-0.5 text-xs text-[rgb(var(--c-text-muted))]">
               {topic?.module || ''}

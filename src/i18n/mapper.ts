@@ -23,7 +23,7 @@ export const toLocalDigits = (text: string, lang?: string | null): string =>
   !lang || lang === 'en' ? text : text.replace(/[0-9]/g, (digit) => BANGLA_DIGITS[Number(digit)]);
 
 export const BANGLA_MONTHS = [
-  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
+  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
   'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
 ];
 

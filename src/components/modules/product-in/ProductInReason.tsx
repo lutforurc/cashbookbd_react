@@ -180,7 +180,7 @@ const ProductInReason = () => {
           id="name"
           name="name"
           label={t('uiLabel.Reason')}
-          placeholder="e.g. গুদামে হিসাব করে পাওয়া গেছে"
+          placeholder="e.g. গুদামে হিসাব করে পাওয়া গেছে"
           value={form.name}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setForm((prev) => ({ ...prev, name: e.target.value }))
