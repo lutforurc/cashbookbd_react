@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { SURFACE, TABLE_HEAD, TABLE_BODY, TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { CARD, TABLE_HEAD, TABLE_BODY, TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import LogoLoader from '../../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
+import { FIELD_CHECKBOX, FIELD_RADIUS } from '../../../../theme/fieldStyles';
 import {
   FiLock,
   FiEdit2,
@@ -12,6 +12,10 @@ import {
   FiTrash2,
   FiArrowLeft,
   FiSave,
+  FiUsers,
+  FiInfo,
+  FiAlertTriangle,
+  FiAlertCircle,
 } from "react-icons/fi";
 
 import DdlMultiline from "../../../utils/utils-functions/DdlMultiline";
@@ -38,7 +42,7 @@ import { UNIT_SALE_PAYMENT_MODES } from "../../../constant/constant/variables";
 import httpService from "../../../services/httpService";
 import { API_UNIT_SALE_CUSTOMER_NOMINEES_URL } from "../../../services/apiRoutes";
 import { formatMobile, useMobileFormat } from "../../../utils/utils-functions/mobileFormat";
-import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { Button, IconButton } from '../../../../pages/UiElements/CustomButtons';
 import { Input } from '../../../utils/fields/FormControls';
 
 /* ================= TYPES ================= */
@@ -778,43 +782,60 @@ export default function UnitSalePage() {
   const paid = isEdit ? guards?.received ?? 0 : bookingAmt;
   const dueShown = isEdit ? Math.max(total - (guards?.received ?? 0), 0) : due;
 
+  // The Due band says how the sale stands at a glance: money still owed, a
+  // sale paid in full, or nothing priced yet.
+  const dueTone =
+    dueShown > 0
+      ? "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
+      : total > 0
+        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+        : "bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]";
+
   return (
-    <div className="mx-auto">
+    // A container, so the columns answer to the room this screen really has --
+    // the sidebar takes 290px the viewport breakpoints know nothing about.
+    <div className="@container mx-auto max-w-[85rem]">
       <HelmetTitle title={isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')} />
 
-      <div className="mb-3">
-        <h1 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="text-lg font-semibold leading-7 text-[rgb(var(--c-text))]">
           {isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')}
         </h1>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          {isEdit
-            ? `${t('unitSalePage.editSubtitle')}${guards?.vr_no ? ` · ${t('unitSalePage.vrNo', { no: guards.vr_no })}` : ""}`
-            : t('unitSalePage.subtitle')}
+        <p className="text-sm text-[rgb(var(--c-text-muted))]">
+          {isEdit ? t('unitSalePage.editSubtitle') : t('unitSalePage.subtitle')}
         </p>
+        {isEdit && guards?.vr_no ? (
+          <span className="ml-auto rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[rgb(var(--c-text))]">
+            {t('unitSalePage.vrNo', { no: guards.vr_no })}
+          </span>
+        ) : null}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        {/* LEFT: the form, in the order a sale is made. */}
-        <div className="lg:col-span-5 xl:col-span-4">
-          <div className={`overflow-hidden rounded-lg border border-[rgb(var(--c-border))] ${SURFACE}`}>
-            <Section n={1} title={t('unitSalePage.secBuyer')}>
+      {/* Two zones. Left: what is being sold -- who and which flat, the extra
+          charges, and the lines they add up to. Right: the money -- what is
+          paid now, what is left, and Save. Each step is one short card, so the
+          whole sale sits on one screen without scrolling. */}
+      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_20rem] @6xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="min-w-0 space-y-4">
+          <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+            <Step n={1} title={t('unitSalePage.secBuyer')}>
               {/* Both are on papers the buyer already holds, so an edit shows them
                   and leaves them alone. Getting either wrong is a cancellation,
                   not a correction. */}
-              <label className={LABEL}>{t('uiLabel.Customer')}</label>
-              {isEdit ? (
-                <ReadOnlyBox>{selectedCustomer?.label || "—"}</ReadOnlyBox>
-              ) : (
-                <DdlMultiline
-                  onSelect={setSelectedCustomer}
-                  acType=""
-                  placeholder={t('unitSalePage.selectCustomer')}
-                />
-              )}
+              <Field label={t('unitSalePage.customerLabel')}>
+                {isEdit ? (
+                  <ReadOnlyBox>{selectedCustomer?.label || "—"}</ReadOnlyBox>
+                ) : (
+                  <DdlMultiline
+                    onSelect={setSelectedCustomer}
+                    acType=""
+                    placeholder={t('unitSalePage.selectCustomer')}
+                  />
+                )}
+              </Field>
 
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className={LABEL}>{t('uiLabel.Unit')}</label>
+              <div className="mt-3 grid grid-cols-1 gap-3 @md:grid-cols-2">
+                <Field label={t('unitSalePage.unitLabel')}>
                   {isEdit ? (
                     <ReadOnlyBox>{selectedUnit?.label || "—"}</ReadOnlyBox>
                   ) : (
@@ -824,12 +845,15 @@ export default function UnitSalePage() {
                       placeholder={t('unitSalePage.selectUnit')}
                     />
                   )}
-                </div>
-                <div>
-                  <label className={LABEL}>
-                    {t('uiLabel.Parking')}{" "}
-                    <span className="font-normal text-gray-400">({t('unitSalePage.optional')})</span>
-                  </label>
+                </Field>
+                <Field
+                  label={
+                    <>
+                      {t('uiLabel.Parking')}{" "}
+                      <span className="font-normal opacity-70">({t('unitSalePage.optional')})</span>
+                    </>
+                  }
+                >
                   {/* Editable in both modes: a parking added, dropped or swapped
                       is the correction this screen is most often opened for. */}
                   <BuildingParkingDropdown
@@ -837,102 +861,22 @@ export default function UnitSalePage() {
                     value={selectedParking}
                     placeholder={t('unitSalePage.selectParking')}
                   />
-                </div>
+                </Field>
               </div>
+            </Step>
 
-              {/* Who this property is left to. Only shown once a buyer is chosen:
-                  the list is theirs, and an empty box before that explains
-                  nothing. People are added on the customer screen -- this screen
-                  only decides which of them stand against THIS property. */}
-              {!isEdit && selectedCustomer && (
-                <div className="mt-3 rounded-md border border-dashed border-[rgb(var(--c-border))] p-3">
-                  <div className="flex items-center justify-between">
-                    <label className={`${LABEL} mb-0`}>{t('unitSalePage.nominee')}</label>
-                    {pickedNominees.length > 0 && (
-                      <span
-                        className={`text-xs ${shareTotal > 100 ? "text-red-500" : "text-gray-500 dark:text-gray-400"}`}
-                      >
-                        {t('unitSalePage.nomineeSelected', { n: pickedNominees.length })}
-                        {shareTotal > 0 ? ` · ${shareTotal}%` : ""}
-                      </span>
-                    )}
-                  </div>
+            <Step n={2} title={t('unitSalePage.secCharges')} aside={t('unitSalePage.optional')}>
+              <Field label={t('unitSalePage.chargeType')}>
+                <BuildingUnitChargesDropdown
+                  onSelect={setChargeType}
+                  placeholder={t('unitSalePage.selectCharge')}
+                />
+              </Field>
 
-                  {nomineesLoading ? (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.loadingShort')}</p>
-                  ) : customerNominees.length === 0 ? (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.noNominee')}</p>
-                  ) : (
-                    <div className="mt-2 max-h-44 space-y-1 overflow-y-auto pr-1">
-                      {customerNominees.map((nominee) => {
-                        const pick = nomineePicks[nominee.id];
-
-                        return (
-                          <div key={nominee.id} className="flex items-center gap-2 text-sm">
-                            <Input
-                              type="checkbox"
-                              id={`nominee-${nominee.id}`}
-                              checked={Boolean(pick?.checked)}
-                              onChange={() => toggleNominee(nominee.id, nominee)}
-                              className={FIELD_CHECKBOX}
-                            />
-                            <label
-                              htmlFor={`nominee-${nominee.id}`}
-                              className="flex-1 cursor-pointer truncate"
-                              title={[nominee.name, nominee.relation, formatMobile(nominee.mobile, mobileFormat)]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            >
-                              {nominee.name}
-                              {nominee.relation ? (
-                                <span className="text-xs text-gray-500 dark:text-gray-400">
-                                  {" "}
-                                  ({titleCase(nominee.relation)})
-                                </span>
-                              ) : null}
-                            </label>
-
-                            {/* Only for the ticked ones: a share against somebody
-                                who is not a nominee of this flat means nothing. */}
-                            {pick?.checked && (
-                              <div className="flex items-center gap-1">
-                                <InputElement
-                                  id={`nominee-share-${nominee.id}`}
-                                  name={`nominee-share-${nominee.id}`}
-                                  type="number"
-                                  label=""
-                                  placeholder="%"
-                                  className="w-16 text-right text-xs"
-                                  value={pick.share}
-                                  onChange={(e: any) => setNomineeShare(nominee.id, e.target.value)}
-                                />
-                                <span className="text-xs text-gray-500 dark:text-gray-400">%</span>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {pickedNominees.length > 1 && shareTotal === 0 && (
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('unitSalePage.jointShares')}</p>
-                  )}
-                </div>
-              )}
-            </Section>
-
-            <Section n={2} title={t('unitSalePage.secCharges')} hint={t('unitSalePage.secChargesHint')}>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_8rem]">
-                <div>
-                  <label className={LABEL}>{t('unitSalePage.chargeType')}</label>
-                  <BuildingUnitChargesDropdown
-                    onSelect={setChargeType}
-                    placeholder={t('unitSalePage.selectCharge')}
-                  />
-                </div>
-                <div>
-                  <label className={LABEL}>{t('unitSalePage.amountTk')}</label>
+              {/* The button shares the amount's line and drops under it only
+                  when the card is too narrow for both. */}
+              <div className="mt-3 flex flex-wrap items-end gap-2">
+                <Field label={t('unitSalePage.amountTk')} className="min-w-24 flex-1">
                   <InputElement
                     id="amount"
                     name="amount"
@@ -943,314 +887,434 @@ export default function UnitSalePage() {
                     value={chargeAmount}
                     onChange={(e: any) => setChargeAmount(e.target.value)}
                   />
-                </div>
+                </Field>
+                <Button
+                  onClick={addCustomCharge}
+                  variant="default"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold"
+                >
+                  <FiPlus />
+                  {t('unitSalePage.addCharge')}
+                </Button>
               </div>
-              <Button
-                onClick={addCustomCharge}
-                variant="default"
-                className="mt-3 inline-flex w-full items-center justify-center gap-2 px-3 text-sm font-medium"
-              >
-                <FiPlus />
-                {t('unitSalePage.addCharge')}
-              </Button>
-            </Section>
+            </Step>
+          </div>
 
-            {/* Correcting a sale asks for none of the payment boxes: the booking
-                money is a receipt with its own number, already in the buyer's
-                hands and on the cash book. What an edit needs instead is the date
-                the sale is dated, a note, and the plain facts that decide whether
-                the figure below may move at all. */}
-            {isEdit ? (
-              <Section n={3} title={t('unitSalePage.secEdit')}>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className={LABEL}>{t('uiLabel.Sale Date')}</label>
-                    <InputDatePicker
-                      id="sale_date"
-                      name="sale_date"
-                      selectedDate={saleDate}
-                      setSelectedDate={setSaleDate}
-                      setCurrentDate={setSaleDate}
-                      className="text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL}>{t('uiLabel.Note')}</label>
-                    <InputElement
-                      id="note"
-                      name="note"
-                      type="text"
-                      label=""
-                      placeholder={t('unitSalePage.notePlaceholder')}
-                      className="text-sm"
-                      value={note}
-                      onChange={(e: any) => setNote(e.target.value)}
-                    />
-                  </div>
-                </div>
+          {/* The lines the first two steps produce. */}
+          <div className={`overflow-hidden shadow-xs ${CARD}`}>
+            <div className="overflow-x-auto">
+              <table className={`w-full text-sm ${TABLE_BODY}`}>
+                <thead className={TABLE_HEAD}>
+                  <tr className="text-[13px]">
+                    <th className="px-3 py-2 text-left font-semibold">{t('uiLabel.Item')}</th>
+                    <th className="px-3 py-2 text-left font-semibold">{t('uiLabel.Linked')}</th>
+                    <th className="px-3 py-2 text-right font-semibold">{t('uiLabel.Amount')}</th>
+                    <th className="w-24 px-3 py-2 text-center font-semibold">{t('uiLabel.Action')}</th>
+                  </tr>
+                </thead>
 
-                <div className="mt-3 space-y-1 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
-                  <p className="text-gray-600 dark:text-gray-300">
-                    {t('unitSalePage.receivedSoFar', { amount: formatAmount(guards?.received ?? 0) })}
-                  </p>
+                <tbody>
+                  {items.map((it) => (
+                    <tr key={it.id} className="border-t border-[rgb(var(--c-border))]">
+                      <td className="px-3 py-2 font-medium">{itemTitle(it)}</td>
+                      <td className="px-3 py-2 text-[rgb(var(--c-text-muted))]">{linkedText(it.linkedTo)}</td>
 
-                  {guards?.is_approved ? (
-                    <p className="text-red-500">{t('unitSalePage.approvedWarn')}</p>
-                  ) : null}
+                      {/* The box is taller than the figure it replaces; the cell
+                          gives up its padding so the row does not jump. */}
+                      <td className={`px-3 text-right ${editingId === it.id ? "py-0.5" : "py-2"}`}>
+                        {editingId === it.id ? (
+                          <div className="flex items-center justify-end gap-1">
+                            <div className="w-28">
+                              <InputElement
+                                className="text-right"
+                                type="number"
+                                value={draftValue}
+                                onChange={(e: any) => setDraftValue(e.target.value)}
+                              />
+                            </div>
+                            <IconButton
+                              icon={<FiCheck />}
+                              title={t('uiLabel.Save')}
+                              tone="success"
+                              className={ROW_ICON}
+                              onClick={() => saveEdit(it)}
+                            />
+                            <IconButton
+                              icon={<FiX />}
+                              title={t('uiLabel.Cancel')}
+                              tone="muted"
+                              className={ROW_ICON}
+                              onClick={() => setEditingId(null)}
+                            />
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-end gap-2 tabular-nums">
+                            <span
+                              className={`text-xs ${it.effect === "-" ? "text-rose-500" : "text-[rgb(var(--c-text-muted))]"}`}
+                            >
+                              {it.effect === "-" ? "(-)" : "(+)"}
+                            </span>
+                            <span className="font-semibold">{formatAmount(it.amount)}</span>
+                          </div>
+                        )}
+                      </td>
 
-                  {(guards?.letter_count ?? 0) > 0 || (guards?.booking_form_count ?? 0) > 0 ? (
-                    <p className="text-amber-600 dark:text-amber-500">
-                      {t('unitSalePage.papersIssued', {
-                        letters: guards?.letter_count ?? 0,
-                        forms: guards?.booking_form_count ?? 0,
-                      })}
-                    </p>
-                  ) : null}
+                      <td className="px-3 py-1">
+                        {it.editMode === "LOCKED" ? (
+                          <div className="flex items-center justify-center gap-1">
+                            <span className={`${ROW_ICON} inline-flex text-[rgb(var(--c-text-muted))] opacity-60`}>
+                              <FiLock />
+                            </span>
 
-                  {(guards?.installment_count ?? 0) > 0 ? (
-                    <p className="text-amber-600 dark:text-amber-500">
-                      {t('unitSalePage.installmentsWarn', { n: guards?.installment_count })}
-                    </p>
-                  ) : null}
-                </div>
-              </Section>
-            ) : (
-              <Section n={3} title={t('unitSalePage.secPayment')}>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className={LABEL}>{t('unitSalePage.paymentMode')}</label>
-                    <DropdownCommon
-                      id="payment_mode"
-                      name="payment_mode"
-                      label=""
-                      value={paymentMode}
-                      onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onPaymentModeChange(e.target.value)}
-                      className="w-full text-sm"
-                      data={UNIT_SALE_PAYMENT_MODES}
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL}>{t('unitSalePage.receiptNo')}</label>
-                    <InputElement
-                      id="receipt_no"
-                      name="receipt_no"
-                      type="text"
-                      label=""
-                      placeholder={t('unitSalePage.receiptPlaceholder')}
-                      className="text-sm"
-                      value={moneyReceipt}
-                      onChange={(e: any) => setMoneyReceipt(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label className={LABEL}>{t('unitSalePage.bookingTk')}</label>
-                    <InputElement
-                      id="bookingMoney"
-                      name="bookingMoney"
-                      type="number"
-                      placeholder="0"
-                      label=""
-                      className="text-right text-sm"
-                      value={bookingMoney}
-                      onChange={(e: any) => setBookingMoney(e.target.value)}
-                    />
-                  </div>
-                  {showBankFields && (
-                    <>
-                      <div>
-                        <label className={LABEL}>{t('unitSalePage.checkNo')}</label>
-                        <InputElement
-                          id="checkNumber"
-                          name="checkNumber"
-                          type="text"
-                          placeholder={t('unitSalePage.checkPlaceholder')}
-                          label=""
-                          className="text-sm"
-                          value={checkNumber}
-                          onChange={(e: any) => setCheckNumber(e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <label className={LABEL}>{t('unitSalePage.bankName')}</label>
-                        <InputElement
-                          id="bankName"
-                          name="bankName"
-                          type="text"
-                          placeholder={t('unitSalePage.bankPlaceholder')}
-                          label=""
-                          className="text-sm"
-                          value={bankName}
-                          onChange={(e: any) => setBankName(e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <label className={LABEL}>{t('unitSalePage.branchName')}</label>
-                        <InputElement
-                          id="branchName"
-                          name="branchName"
-                          type="text"
-                          placeholder={t('unitSalePage.branchPlaceholder')}
-                          label=""
-                          className="text-sm"
-                          value={branchName}
-                          onChange={(e: any) => setBranchName(e.target.value)}
-                        />
-                      </div>
-                    </>
+                            {it.type === "PARKING" && (
+                              <IconButton
+                                icon={<FiTrash2 />}
+                                title={t('unitSalePage.removeParking')}
+                                tone="danger"
+                                className={ROW_ICON}
+                                onClick={() => {
+                                  if (confirm(t('unitSalePage.removeParkingConfirm'))) {
+                                    removeParking();
+                                  }
+                                }}
+                              />
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-center gap-1">
+                            <IconButton
+                              icon={<FiEdit2 />}
+                              title={t('uiLabel.Edit')}
+                              tone="primary"
+                              className={ROW_ICON}
+                              onClick={() => startEdit(it)}
+                            />
+                            <IconButton
+                              icon={<FiTrash2 />}
+                              title={t('uiLabel.Delete')}
+                              tone="danger"
+                              className={ROW_ICON}
+                              onClick={() => setItems((p) => p.filter((x) => x.id !== it.id))}
+                            />
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+
+                  {!items.length && (
+                    <tr>
+                      <td className="px-4 py-7 text-center text-[rgb(var(--c-text-muted))]" colSpan={4}>
+                        {saleLoading ? t('unitSalePage.loading') : t('unitSalePage.empty')}
+                      </td>
+                    </tr>
                   )}
-                </div>
-              </Section>
-            )}
+                </tbody>
 
-            <div className="border-t border-[rgb(var(--c-border))] bg-gray-50 p-4 dark:bg-white/5">
-              <div className="flex gap-2">
-                <ButtonLoading
-                  onClick={isEdit ? submitEdit : submitToApi}
-                  label={isEdit ? t('uiLabel.Update') : t('uiLabel.Save')}
-                  icon={
-                    loading ? (
-                      <LogoLoader size={18} className="text-white mr-2" />
-                    ) : (
-                      <FiSave className="text-white text-lg mr-2" />
-                    )
-                  }
-                  className="flex-1 p-2"
-                  disabled={!items.length || loading || saleLoading}
-                />
-                <ButtonLoading
-                  onClick={() =>
-                    navigate(
-                      // Back where it was opened from: the report a wrong figure is
-                      // noticed on, or the unit list a sale is started from.
-                      isEdit ? routes.real_estate_sold_units : "../real-estate/unit/list",
-                    )
-                  }
-                  label={t('uiLabel.Back')}
-                  icon={<FiArrowLeft className="mr-3" />}
-                  className="flex-1 p-2"
-                />
-              </div>
-              {/* A greyed Save says nothing on its own -- say what opens it. */}
-              {!items.length && !saleLoading && (
-                <p className="mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
-                  {t('unitSalePage.saveHint')}
-                </p>
-              )}
+                {/* The total under the lines it adds up -- on a narrow screen,
+                    where the summary is a scroll away. Beside the table it
+                    would only say the same figure twice. */}
+                {items.length > 0 && (
+                  <tfoot className={`${TABLE_FOOT} @4xl:hidden`}>
+                    <tr className="border-t border-[rgb(var(--c-border))]">
+                      <td className="px-3 py-2" colSpan={2}>
+                        {t('uiLabel.Grand Total')}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">{formatAmount(total)}</td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
             </div>
           </div>
+
+          {/* Who this property is left to. Only shown once a buyer is chosen:
+              the list is theirs, and an empty box before that explains
+              nothing. People are added on the customer screen -- this screen
+              only decides which of them stand against THIS property. */}
+          {!isEdit && selectedCustomer && (
+            <div className="border border-dashed border-[rgb(var(--c-border-strong))] px-4 py-2.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[rgb(var(--c-text))]">
+                  <FiUsers className="shrink-0 text-[rgb(var(--c-text-muted))]" />
+                  {t('unitSalePage.nominee')}
+                </span>
+
+                {nomineesLoading ? (
+                  <span className="text-xs text-[rgb(var(--c-text-muted))]">{t('unitSalePage.loadingShort')}</span>
+                ) : customerNominees.length === 0 ? (
+                  <span className="text-xs text-[rgb(var(--c-text-muted))]">{t('unitSalePage.noNominee')}</span>
+                ) : null}
+
+                {pickedNominees.length > 0 && (
+                  <span
+                    className={`ml-auto text-xs tabular-nums ${shareTotal > 100 ? "font-semibold text-rose-500" : "text-[rgb(var(--c-text-muted))]"}`}
+                  >
+                    {t('unitSalePage.nomineeSelected', { n: pickedNominees.length })}
+                    {shareTotal > 0 ? ` · ${shareTotal}%` : ""}
+                  </span>
+                )}
+              </div>
+
+              {!nomineesLoading && customerNominees.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {customerNominees.map((nominee) => {
+                    const pick = nomineePicks[nominee.id];
+
+                    return (
+                      <div
+                        key={nominee.id}
+                        className={`flex min-h-[var(--control-height)] items-center gap-2 pl-2.5 text-sm ${FIELD_RADIUS} ${
+                          pick?.checked ? "bg-primary/10" : "bg-[rgb(var(--c-page))] pr-2.5"
+                        }`}
+                      >
+                        <Input
+                          type="checkbox"
+                          id={`nominee-${nominee.id}`}
+                          checked={Boolean(pick?.checked)}
+                          onChange={() => toggleNominee(nominee.id, nominee)}
+                          className={FIELD_CHECKBOX}
+                        />
+                        <label
+                          htmlFor={`nominee-${nominee.id}`}
+                          className="max-w-48 cursor-pointer truncate"
+                          title={[nominee.name, nominee.relation, formatMobile(nominee.mobile, mobileFormat)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        >
+                          {nominee.name}
+                          {nominee.relation ? (
+                            <span className="text-xs text-[rgb(var(--c-text-muted))]">
+                              {" "}
+                              ({titleCase(nominee.relation)})
+                            </span>
+                          ) : null}
+                        </label>
+
+                        {/* Only for the ticked ones: a share against somebody
+                            who is not a nominee of this flat means nothing. */}
+                        {pick?.checked && (
+                          <div className="w-20 shrink-0">
+                            <InputElement
+                              id={`nominee-share-${nominee.id}`}
+                              name={`nominee-share-${nominee.id}`}
+                              type="number"
+                              label=""
+                              suffix="%"
+                              className="text-right text-xs"
+                              value={pick.share}
+                              onChange={(e: any) => setNomineeShare(nominee.id, e.target.value)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {pickedNominees.length > 1 && shareTotal === 0 && (
+                <p className="mt-1.5 text-xs text-[rgb(var(--c-text-muted))]">{t('unitSalePage.jointShares')}</p>
+              )}
+            </div>
+          )}
+
+          {/* The plain facts that decide whether the figures above may move at
+              all, under the lines they are about. */}
+          {isEdit && (
+            <div className={`space-y-1.5 px-4 py-3 text-xs ${CARD}`}>
+              <Notice icon={<FiInfo />} tone="text-[rgb(var(--c-text-muted))]">
+                {t('unitSalePage.receivedSoFar', { amount: formatAmount(guards?.received ?? 0) })}
+              </Notice>
+
+              {guards?.is_approved ? (
+                <Notice icon={<FiAlertCircle />} tone="text-red-500">
+                  {t('unitSalePage.approvedWarn')}
+                </Notice>
+              ) : null}
+
+              {(guards?.letter_count ?? 0) > 0 || (guards?.booking_form_count ?? 0) > 0 ? (
+                <Notice icon={<FiAlertTriangle />} tone="text-amber-600 dark:text-amber-500">
+                  {t('unitSalePage.papersIssued', {
+                    letters: guards?.letter_count ?? 0,
+                    forms: guards?.booking_form_count ?? 0,
+                  })}
+                </Notice>
+              ) : null}
+
+              {(guards?.installment_count ?? 0) > 0 ? (
+                <Notice icon={<FiAlertTriangle />} tone="text-amber-600 dark:text-amber-500">
+                  {t('unitSalePage.installmentsWarn', { n: guards?.installment_count })}
+                </Notice>
+              ) : null}
+            </div>
+          )}
         </div>
 
-        {/* RIGHT: the money first, then the lines that make it up. */}
-        <div className="space-y-3 lg:col-span-7 xl:col-span-8">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <SummaryTile label={t('uiLabel.Grand Total')} value={formatAmount(total)} tone="border-l-sky-500" />
-            <SummaryTile
-              label={isEdit ? t('uiLabel.Received') : t('uiLabel.Booking')}
-              value={formatAmount(paid)}
-              tone="border-l-emerald-500"
-            />
-            <SummaryTile
-              label={t('uiLabel.Due')}
-              value={formatAmount(dueShown)}
-              tone="border-l-rose-500"
-              strong={dueShown > 0}
-            />
-          </div>
-
-          <div className="overflow-hidden rounded-lg border border-[rgb(var(--c-border))]">
-            <table className={`w-full text-sm ${TABLE_BODY}`}>
-              <thead className={TABLE_HEAD}>
-                <tr>
-                  <th className="p-2 text-left">{t('uiLabel.Item')}</th>
-                  <th className="p-2 text-left">{t('uiLabel.Linked')}</th>
-                  <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
-                  <th className="w-24 p-2 text-center">{t('uiLabel.Action')}</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {items.map((it) => (
-                  <tr key={it.id}>
-                    <td className="p-2 font-medium">{itemTitle(it)}</td>
-                    <td className="p-2 text-gray-600 dark:text-gray-300">{linkedText(it.linkedTo)}</td>
-
-                    <td className="p-2 text-right">
-                      {editingId === it.id ? (
-                        <div className="flex items-center justify-end gap-1">
-                          <InputElement
-                            className="w-24 text-right"
-                            type="number"
-                            value={draftValue}
-                            onChange={(e: any) => setDraftValue(e.target.value)}
-                          />
-                          <FiCheck className="cursor-pointer" onClick={() => saveEdit(it)} />
-                          <FiX className="cursor-pointer" onClick={() => setEditingId(null)} />
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-end gap-2 tabular-nums">
-                          <span
-                            className={`text-xs ${it.effect === "-" ? "text-rose-500" : "text-gray-500 dark:text-gray-300"}`}
-                          >
-                            {it.effect === "-" ? "(-)" : "(+)"}
-                          </span>
-                          <span className="font-medium">{formatAmount(it.amount)}</span>
-                        </div>
-                      )}
-                    </td>
-
-                    <td className="p-2">
-                      {it.editMode === "LOCKED" ? (
-                        <div className="flex items-center justify-center gap-3">
-                          <FiLock className="text-gray-400" />
-
-                          {it.type === "PARKING" && (
-                            <FiTrash2
-                              className="cursor-pointer text-red-500"
-                              title={t('unitSalePage.removeParking')}
-                              onClick={() => {
-                                if (confirm(t('unitSalePage.removeParkingConfirm'))) {
-                                  removeParking();
-                                }
-                              }}
-                            />
-                          )}
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-center gap-3">
-                          <FiEdit2 className="cursor-pointer text-blue-500" onClick={() => startEdit(it)} />
-                          <FiTrash2
-                            className="cursor-pointer text-red-500"
-                            onClick={() => setItems((p) => p.filter((x) => x.id !== it.id))}
-                          />
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-
-                {!items.length && (
-                  <tr>
-                    <td className="px-4 py-8 text-center text-gray-500 dark:text-gray-400" colSpan={4}>
-                      {saleLoading ? t('unitSalePage.loading') : t('unitSalePage.empty')}
-                    </td>
-                  </tr>
+        {/* RIGHT: the money. Side by side on a tablet, a rail on a desktop. */}
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 @2xl:grid-cols-2 @4xl:grid-cols-1">
+          {/* Correcting a sale asks for none of the payment boxes: the booking
+              money is a receipt with its own number, already in the buyer's
+              hands and on the cash book. What an edit needs instead is the date
+              the sale is dated and a note. */}
+          {isEdit ? (
+            <Step n={3} title={t('unitSalePage.secEdit')}>
+              <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
+                <Field label={t('uiLabel.Sale Date')}>
+                  <InputDatePicker
+                    id="sale_date"
+                    name="sale_date"
+                    selectedDate={saleDate}
+                    setSelectedDate={setSaleDate}
+                    setCurrentDate={setSaleDate}
+                    className="text-sm"
+                  />
+                </Field>
+                <Field label={t('uiLabel.Note')}>
+                  <InputElement
+                    id="note"
+                    name="note"
+                    type="text"
+                    label=""
+                    placeholder={t('unitSalePage.notePlaceholder')}
+                    className="text-sm"
+                    value={note}
+                    onChange={(e: any) => setNote(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </Step>
+          ) : (
+            <Step n={3} title={t('unitSalePage.secPayment')}>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={t('unitSalePage.paymentMode')}>
+                  <DropdownCommon
+                    id="payment_mode"
+                    name="payment_mode"
+                    label=""
+                    value={paymentMode}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onPaymentModeChange(e.target.value)}
+                    className="w-full text-sm"
+                    data={UNIT_SALE_PAYMENT_MODES}
+                  />
+                </Field>
+                <Field label={t('unitSalePage.receiptNo')}>
+                  <InputElement
+                    id="receipt_no"
+                    name="receipt_no"
+                    type="text"
+                    label=""
+                    placeholder={t('unitSalePage.receiptPlaceholder')}
+                    className="text-sm"
+                    value={moneyReceipt}
+                    onChange={(e: any) => setMoneyReceipt(e.target.value)}
+                  />
+                </Field>
+                {/* The one figure this card is for: it has the line to itself
+                    until a cheque needs the other half. */}
+                <Field label={t('unitSalePage.bookingTk')} className={showBankFields ? "" : "col-span-2"}>
+                  <InputElement
+                    id="bookingMoney"
+                    name="bookingMoney"
+                    type="number"
+                    placeholder="0"
+                    label=""
+                    className="text-right text-sm font-semibold"
+                    value={bookingMoney}
+                    onChange={(e: any) => setBookingMoney(e.target.value)}
+                  />
+                </Field>
+                {showBankFields && (
+                  <>
+                    <Field label={t('unitSalePage.checkNo')}>
+                      <InputElement
+                        id="checkNumber"
+                        name="checkNumber"
+                        type="text"
+                        placeholder={t('unitSalePage.checkPlaceholder')}
+                        label=""
+                        className="text-sm"
+                        value={checkNumber}
+                        onChange={(e: any) => setCheckNumber(e.target.value)}
+                      />
+                    </Field>
+                    <Field label={t('unitSalePage.bankName')}>
+                      <InputElement
+                        id="bankName"
+                        name="bankName"
+                        type="text"
+                        placeholder={t('unitSalePage.bankPlaceholder')}
+                        label=""
+                        className="text-sm"
+                        value={bankName}
+                        onChange={(e: any) => setBankName(e.target.value)}
+                      />
+                    </Field>
+                    <Field label={t('unitSalePage.branchName')}>
+                      <InputElement
+                        id="branchName"
+                        name="branchName"
+                        type="text"
+                        placeholder={t('unitSalePage.branchPlaceholder')}
+                        label=""
+                        className="text-sm"
+                        value={branchName}
+                        onChange={(e: any) => setBranchName(e.target.value)}
+                      />
+                    </Field>
+                  </>
                 )}
-              </tbody>
+              </div>
+            </Step>
+          )}
 
-              {/* The totals sit under the lines they add up, not in the page corner. */}
-              {items.length > 0 && (
-                <tfoot className={TABLE_FOOT}>
-                  <tr>
-                    <td className="p-2 font-semibold" colSpan={2}>
-                      {t('uiLabel.Grand Total')}
-                    </td>
-                    <td className="p-2 text-right font-semibold tabular-nums">{formatAmount(total)}</td>
-                    <td />
-                  </tr>
-                </tfoot>
-              )}
-            </table>
-          </div>
+          {/* The sum, read top to bottom like a receipt: the total, what has
+              come in, and what is left -- then the button that commits it. */}
+          <section className={`p-4 shadow-xs ${CARD}`}>
+            <div className="space-y-1.5">
+              <SummaryRow label={t('uiLabel.Grand Total')} value={formatAmount(total)} dot="bg-sky-500" />
+              <SummaryRow
+                label={isEdit ? t('uiLabel.Received') : t('uiLabel.Booking')}
+                value={formatAmount(paid)}
+                dot="bg-emerald-500"
+              />
+            </div>
+
+            <div className={`mt-3 flex items-center justify-between gap-3 px-3 py-2.5 ${dueTone}`}>
+              <span className="text-sm font-semibold">{t('uiLabel.Due')}</span>
+              <span className="text-2xl font-bold leading-8 tabular-nums">{formatAmount(dueShown)}</span>
+            </div>
+
+            <div className="mt-3 flex gap-2">
+              <ButtonLoading
+                onClick={isEdit ? submitEdit : submitToApi}
+                label={isEdit ? t('uiLabel.Update') : t('uiLabel.Save')}
+                icon={loading ? <LogoLoader size={18} className="text-white" /> : <FiSave className="text-lg" />}
+                className="flex-1"
+                disabled={!items.length || loading || saleLoading}
+              />
+              <ButtonLoading
+                onClick={() =>
+                  navigate(
+                    // Back where it was opened from: the report a wrong figure is
+                    // noticed on, or the unit list a sale is started from.
+                    isEdit ? routes.real_estate_sold_units : "../real-estate/unit/list",
+                  )
+                }
+                label={t('uiLabel.Back')}
+                icon={<FiArrowLeft className="text-lg" />}
+                variant="outline"
+                className="px-4"
+              />
+            </div>
+            {/* A greyed Save says nothing on its own -- say what opens it. */}
+            {!items.length && !saleLoading && (
+              <p className="mt-2 text-center text-xs text-[rgb(var(--c-text-muted))]">
+                {t('unitSalePage.saveHint')}
+              </p>
+            )}
+          </section>
         </div>
       </div>
     </div>
@@ -1259,56 +1323,84 @@ export default function UnitSalePage() {
 
 /* ================= LAYOUT PIECES ================= */
 
-const LABEL = "mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-300";
+const LABEL = "mb-1 block text-[13px] font-medium leading-4 text-[rgb(var(--c-text-muted))]";
 
-/** One numbered step of the form, in the order a sale is made. */
-const Section = ({
+/** The pressable area round a row's icon. */
+const ROW_ICON = "rounded p-1.5 text-base hover:bg-[rgb(var(--c-page))]";
+
+/** One numbered step of the sale, as a card of its own. */
+const Step = ({
   n,
   title,
-  hint,
+  aside,
   children,
 }: {
   n: number;
   title: string;
-  hint?: string;
+  aside?: string;
   children: React.ReactNode;
 }) => (
-  <section className="border-b border-[rgb(var(--c-border))] p-4">
+  <section className={`p-4 shadow-xs ${CARD}`}>
     <div className="mb-3 flex items-center gap-2">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold leading-none text-primary dark:bg-white/10 dark:text-[rgb(var(--c-text))]">
         {n}
       </span>
-      <div className="leading-tight">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">{title}</h2>
-        {hint ? <p className="text-xs text-gray-500 dark:text-gray-400">{hint}</p> : null}
-      </div>
+      <h2 className="text-sm font-semibold leading-5 text-[rgb(var(--c-text))]">{title}</h2>
+      {aside ? <span className="ml-auto text-xs text-[rgb(var(--c-text-muted))]">{aside}</span> : null}
     </div>
     {children}
   </section>
 );
 
-/** A value an edit shows but may not change. */
-const ReadOnlyBox = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded border border-[rgb(var(--c-border))] bg-gray-100 px-3 py-2 text-sm text-gray-700 dark:bg-gray-700/40 dark:text-gray-200">
+/** A label and the control under it. */
+const Field = ({
+  label,
+  className = "",
+  children,
+}: {
+  label: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+}) => (
+  <div className={`min-w-0 ${className}`}>
+    <label className={LABEL}>{label}</label>
     {children}
   </div>
 );
 
-const SummaryTile = ({
-  label,
-  value,
-  tone,
-  strong,
-}: {
-  label: string;
-  value: string;
-  tone: string;
-  strong?: boolean;
-}) => (
-  <div className={`rounded-lg border border-[rgb(var(--c-border))] border-l-4 ${tone} ${SURFACE} px-4 py-3`}>
-    <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
-    <div className={`mt-1 text-xl font-semibold tabular-nums ${strong ? "text-rose-600 dark:text-rose-400" : ""}`}>
-      {value}
-    </div>
+/** A value an edit shows but may not change -- as tall as the fields beside it. */
+const ReadOnlyBox = ({ children }: { children: React.ReactNode }) => (
+  <div
+    className={`flex min-h-[var(--control-height)] items-center gap-2 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-3 text-sm text-[rgb(var(--c-text))] ${FIELD_RADIUS}`}
+  >
+    <span className="min-w-0 flex-1 truncate">{children}</span>
+    <FiLock className="shrink-0 text-[rgb(var(--c-text-muted))] opacity-60" />
   </div>
+);
+
+/** One line of the sum above the Due band. */
+const SummaryRow = ({ label, value, dot }: { label: string; value: string; dot: string }) => (
+  <div className="flex items-center justify-between gap-3">
+    <span className="flex items-center gap-2 text-sm text-[rgb(var(--c-text-muted))]">
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+      {label}
+    </span>
+    <span className="text-base font-semibold tabular-nums text-[rgb(var(--c-text))]">{value}</span>
+  </div>
+);
+
+/** One fact an edit should know before the total moves. */
+const Notice = ({
+  icon,
+  tone,
+  children,
+}: {
+  icon: React.ReactNode;
+  tone: string;
+  children: React.ReactNode;
+}) => (
+  <p className={`flex items-start gap-2 leading-4 ${tone}`}>
+    <span className="mt-px shrink-0 text-sm">{icon}</span>
+    <span>{children}</span>
+  </p>
 );
