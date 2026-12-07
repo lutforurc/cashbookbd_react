@@ -36,6 +36,15 @@ const ForgotPassword: React.FC = () => {
   const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [resettingPassword, setResettingPassword] = useState(false);
   const [resendingOtp, setResendingOtp] = useState(false);
+  // The server sends no new SMS inside its cooldown (yet still answers "sent"),
+  // so Resend waits it out rather than hand back a session with no code.
+  const [resendIn, setResendIn] = useState(0);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendIn]);
 
   useEffect(() => {
     const storedMobile = sessionStorage.getItem(MOBILE_STORAGE_KEY) || '';
@@ -155,6 +164,7 @@ const ForgotPassword: React.FC = () => {
 
       setMobile(normalizedMobile);
       setOtpSession(nextSession);
+      setResendIn(Number(response?.data?.data?.resend_after_seconds) || 60);
       setResetToken('');
       setStep('verify');
       sessionStorage.setItem(MOBILE_STORAGE_KEY, normalizedMobile);
@@ -334,12 +344,12 @@ const ForgotPassword: React.FC = () => {
                 <Button
                   type="button"
                   onClick={() => requestOtp(mobile, true)}
-                  disabled={resendingOtp}
+                  disabled={resendingOtp || resendIn > 0}
                   variant="outline"
                   className="inline-flex items-center justify-center rounded px-4 text-sm font-medium disabled:opacity-60"
                 >
                   <FiRefreshCcw className="mr-2" />
-                  {resendingOtp ? 'Resending...' : 'Resend OTP'}
+                  {resendingOtp ? 'Resending...' : resendIn > 0 ? `Resend OTP (${resendIn}s)` : 'Resend OTP'}
                 </Button>
 
                 <Button
