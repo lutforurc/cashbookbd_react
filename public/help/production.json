@@ -2,7 +2,7 @@
   "production-entry": {
     "title": "উৎপাদন এন্ট্রি",
     "module": "Production",
-    "updated": "13/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কাঁচামাল থেকে তৈরি পণ্য বানানোর একটি ব্যাচ লেখা হয়। কাঁচামাল কেনা দামে (আগে কেনা আগে) স্টক থেকে বেরোয়, আর তৈরি পণ্য ঢোকে কাঁচামাল + বলে দেওয়া মজুরি/খরচ ÷ ভালো পরিমাণ দামে। মেনুটি শুধু সেই ব্রাঞ্চে দেখায় যেখানে Branch Settings → Modules-এ Production Module চালু।",
@@ -11,17 +11,19 @@
         "heading": "ব্যাচের মাথা",
         "menu": "Production → Transactions → Production Entry tab",
         "steps": [
+          "শিরোনামের পাশে New batch লেখা থাকে; খসড়া খুললে সেখানে Editing draft, ব্যাচের নাম ও Cancel দেখায়। তার নিচে পাশাপাশি দুইটি কার্ড: বাঁয়ে Production date, Batch ref ও Note; ডানে Recipe (optional), Make ও Fill।",
           "Production date নিজে থেকে ব্রাঞ্চের লেনদেনের তারিখ (উপরে Trx. Dt.) নেয়; দরকার হলে বদলান।",
           "Batch ref খালি রাখলে ভাউচার নম্বরই ব্যাচের নাম হয়।",
-          "রেসিপি থাকলে Recipe নির্বাচন করুন — উপকরণ, Make আর পণ্য নিজে ভরে যায়। Make বদলালে Fill চাপুন; Fill না করে সেভ হবে না।",
+          "রেসিপি থাকলে Recipe (optional) থেকে নির্বাচন করুন — উপকরণ, Make আর পণ্য নিজে ভরে যায়। Make বদলালে Fill চাপুন; Fill না করে সেভ হবে না। Fill-এর পাশের ✕ চাপলে রেসিপির সংযোগ বাদ যায়, লাইনগুলো থাকে।",
           "রেসিপি ছাড়া হলে Enter by hand রেখে নিজে লাইন দিন।"
         ]
       },
       {
         "heading": "তিন ধাপ",
         "steps": [
+          "কার্ড দুইটির নিচে এক সারিতে চারটি কার্ড: ১ Materials in, ২ Waste and labour, ৩ Products out আর Recent batches। কার্ডে চাপলে নিচে সেই অংশ খোলে; ধাপে কিছু দেওয়া থাকলে নম্বরের জায়গায় সবুজ টিক আর নামের নিচে সারাংশ দেখায়।",
           "Materials in: Material, Warehouse ও Quantity দিয়ে Add। পাশে ওই তারিখে কত স্টক আছে দেখায়; রেসিপির চেয়ে কম থাকলে লাল টেবিলে ঘাটতি দেখায়।",
-          "কাঁচামালের পণ্যে Package unit ও Package size দেওয়া থাকলে (যেমন ১ Bag = ৫০ Kg) Unit ঘর আসে; সেখানে Bag বেছে বস্তার সংখ্যা লিখলে নিচে কত Kg হলো দেখায়, আর স্টক থেকে সেই Kg-ই বের হয়। Package size পণ্যের ফর্মে (Products → Edit) ঠিক করা হয়।",
+          "কাঁচামালের পণ্যে Package unit ও Package size দেওয়া থাকলে (যেমন ১ Bag = ৫০ Kg) Unit ঘর আসে; সেখানে Bag নির্বাচন করে বস্তার সংখ্যা লিখলে Quantity লেখার পাশে কত Kg হলো দেখায়, আর স্টক থেকে সেই Kg-ই বের হয়। Package size পণ্যের ফর্মে (Products → Edit) ঠিক করা হয়।",
           "Waste and labour: Lost in this batch-এ নষ্ট, Normal tolerance %-এ স্বাভাবিক সীমা দিন; সীমার বেশি হলে Reason লাগে আর বাড়তিটা অস্বাভাবিক নষ্ট হিসেবে আলাদা থাকে। ডানে এই মাসের Factory Labour, Packing Labour, Factory Transport ভাউচার দেখায় — Spend on batch-এ যতটুকু এই ব্যাচে যাবে লিখুন।",
           "Products out: তৈরি পণ্য, Good quantity ও ঐচ্ছিক Expiry দিয়ে Add। একাধিক পণ্য হলে খরচ বিক্রয়মূল্যের অনুপাতে ভাগ হয়, অথবা Share of cost %-এ নিজে লিখুন।"
         ]
@@ -29,8 +31,8 @@
       {
         "heading": "Draft, Post ও Reverse",
         "steps": [
-          "Save draft-এ কিছুই স্টকে নড়ে না।",
-          "Recent batches-এ Post চাপলে কাঁচামাল বেরোয়, পণ্য ঢোকে, আর প্রতি ইউনিট খরচ দেখায়।",
+          "Start over ও Save draft বোতাম খোলা ধাপের নিচের সারিতে থাকে। Save draft-এ কিছুই স্টকে নড়ে না।",
+          "Recent batches কার্ডে Post চাপলে কাঁচামাল বেরোয়, পণ্য ঢোকে, আর প্রতি ইউনিট খরচ দেখায়।",
           "পোস্ট করা ব্যাচ Reverse করা যায় যতক্ষণ তার পণ্য বিক্রি, ট্রান্সফার বা অন্য কাজে না লাগে।"
         ]
       },
