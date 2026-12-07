@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { forwardRef } from 'react';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -30,6 +31,7 @@ type Props = {
  * needs no endpoint of its own.
  */
 const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 11 }, ref) => {
+  const { t } = useTranslation();
   const masters = data?.acc_transaction_master;
   const master = Array.isArray(masters) ? masters[0] : masters;
   const legs: any[] = Array.isArray(master?.acc_transaction_details)

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import { defaultTemplate, normalizeTemplate } from '../../../utils/print-designer/printTemplate';
@@ -26,6 +27,7 @@ type Props = {
  */
 const ReturnPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ data, kind }, ref) => {
+    const { t } = useTranslation();
     const master =
       kind === 'sales_return' ? data?.sales_return_master : data?.purchase_return_master;
 

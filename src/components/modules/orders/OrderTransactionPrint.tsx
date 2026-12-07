@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
@@ -158,6 +159,7 @@ const getPageEndDue = (cumulativeDueAmounts: number[], pageIndex: number, rowsPe
 
 const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ order, title, rowsPerPage = 20, fontSize = 11 }, ref) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? fontSize : 11;
     // Name of the logged-in user who prints the report → shown under "Prepared by".
     const preparedByName = useSelector((state: any) => state.settings?.data?.user?.name) || '';

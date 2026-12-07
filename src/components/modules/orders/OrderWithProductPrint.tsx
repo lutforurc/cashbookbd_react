@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -218,6 +219,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? fontSize : 12;
     // The branch's reference heading, read exactly as OrderTransactionPrint
     // reads it, so the two order papers are headed alike.

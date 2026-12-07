@@ -1379,7 +1379,11 @@
     "Empty Returned": "Empty Returned",
     "Damaged": "Damaged",
     "Brand Swap": "Brand Swap",
-    "Voucher List": "Voucher List"
+    "Voucher List": "Voucher List",
+    "Buyer Dues": "Buyer Dues",
+    "Unit Handover": "Unit Handover",
+    "Cash Expense": "Cash Expense",
+    "Bank Expense": "Bank Expense"
   },
   "uiLabel": {
     "Standard Delivery Report": "Standard Delivery Report",
@@ -4459,7 +4463,12 @@
     "Group heading": "Group heading",
     "Vertical heading": "Vertical heading",
     "Vertical text": "Vertical text",
-    "e.g. Deduction": "e.g. Deduction"
+    "e.g. Deduction": "e.g. Deduction",
+    "Customers": "Customers",
+    "Sold Units": "Sold Units",
+    "Sold Parking": "Sold Parking",
+    "Parking Value": "Parking Value",
+    "Sale Value": "Sale Value"
   },
   "customerLocal": {
     "father": "Relation's Name",

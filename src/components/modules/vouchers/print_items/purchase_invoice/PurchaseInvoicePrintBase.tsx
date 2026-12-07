@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../../utils/utils-functions/appDate';
@@ -155,6 +156,7 @@ const getPurchaseMeta = (data: any) => {
 
 const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
   ({ data, rowsPerPage = 10, fontSize = 10, settings, variant }, ref) => {
+    const { t } = useTranslation();
     // Read before the guard below returns, so the hook runs on every render.
     const mobileFormat = useMobileFormat();
     const meta = getPurchaseMeta(data);

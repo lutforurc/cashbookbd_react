@@ -19,6 +19,8 @@ import { moduleOffFor } from '../components/modules/branch/branchModules';
 import ModuleOffPanel from '../components/modules/branch/ModuleOffPanel';
 import Loader from '../common/Loader';
 import ErrorBoundary from '../components/utils/components/ErrorBoundary';
+import { useTranslation } from 'react-i18next';
+import { useLocalDigits } from '../i18n/useLocalDigits';
 
 interface DefaultLayoutProps {
   isLoggedIn: boolean;
@@ -28,6 +30,13 @@ interface DefaultLayoutProps {
 
 const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, user }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Every routed screen shows Bangla digits while a local language is on.
+  // ponytail: modals portalled to document.body are outside this box.
+  const { i18n } = useTranslation();
+  const digitsRef = React.useRef<HTMLDivElement>(null);
+  // isLoggedIn in the switch: the box below only mounts once signed in, and the
+  // hook must re-run then to find it.
+  useLocalDigits(digitsRef, Boolean(isLoggedIn) && (i18n.language || 'en') !== 'en');
   const location = useLocation();
   const dispatch = useDispatch<any>();
   const subscription = useSelector((state: any) => state.subscription);
@@ -97,7 +106,7 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
           {/* <!-- ===== Main Content Start ===== --> */}
           <main>
             {/* <div className="mx-auto max-w-(--breakpoint-2xl) p-4 2xl:p-6">  */}
-            <div className="mx-auto p-4 2xl:p-6">
+            <div ref={digitsRef} className="mx-auto p-4 2xl:p-6">
               {/* One help dialog for the whole project: screens only ask it to
                   open their topic, and it sits above the routed screen so a
                   half-typed form is never unmounted. */}

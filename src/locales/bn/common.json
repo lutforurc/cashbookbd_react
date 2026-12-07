@@ -1379,7 +1379,11 @@
     "Empty Returned": "খালি ফেরত",
     "Damaged": "নষ্ট",
     "Brand Swap": "ব্র্যান্ড বদল",
-    "Voucher List": "ভাউচার তালিকা"
+    "Voucher List": "ভাউচার তালিকা",
+    "Buyer Dues": "ক্রেতার বাকি",
+    "Unit Handover": "ইউনিট হস্তান্তর",
+    "Cash Expense": "নগদ খরচ",
+    "Bank Expense": "ব্যাংক খরচ"
   },
   "uiLabel": {
     "Standard Delivery Report": "স্ট্যান্ডার্ড ডেলিভারি রিপোর্ট",
@@ -4459,7 +4463,12 @@
     "Group heading": "দলের শিরোনাম",
     "Vertical heading": "খাড়া শিরোনাম",
     "Vertical text": "খাড়া লেখা",
-    "e.g. Deduction": "যেমন: কর্তন"
+    "e.g. Deduction": "যেমন: কর্তন",
+    "Customers": "গ্রাহক",
+    "Sold Units": "বিক্রীত ইউনিট",
+    "Sold Parking": "বিক্রীত পার্কিং",
+    "Parking Value": "পার্কিং মূল্য",
+    "Sale Value": "বিক্রয়মূল্য"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",

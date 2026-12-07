@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react'
 import HelmetTitle from '../../utils/others/HelmetTitle'
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,6 +17,7 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { branchFormVariant, separateEntriesShown } from '../../utils/userFeatureSettings';
 
 const AveragePrice = (user: any) => {
+    const { t } = useTranslation();
     const categoryData = useSelector((state) => state.category);
     const branchDdlData = useSelector((state) => state.branchDdl);
     const orders = useSelector((state) => state.orders);

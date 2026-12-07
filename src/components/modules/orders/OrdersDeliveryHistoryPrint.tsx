@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -37,6 +38,7 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
  */
 const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ history, title = 'Delivery History', rowsPerPage = 0, fontSize = 10 }, ref) => {
+    const { t } = useTranslation();
     const lines: DeliveryLine[] = Array.isArray(history?.lines) ? history!.lines : [];
     const pages = chunkRows(lines, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize : 10;

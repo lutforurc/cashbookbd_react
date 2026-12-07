@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -155,6 +156,7 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const rowsArr = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
     const grandSummary = summary || buildSummary(rowsArr);

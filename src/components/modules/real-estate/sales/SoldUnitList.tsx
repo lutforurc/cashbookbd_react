@@ -753,7 +753,7 @@ const SoldUnitList: React.FC = () => {
             className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2"
           >
             <div className="text-xs text-gray-500 dark:text-gray-400">
-              {card.label}
+              {t(`uiLabel.${card.label}`)}
             </div>
             <div className="text-base font-semibold">
               {card.plain ? card.value : money(card.value)}

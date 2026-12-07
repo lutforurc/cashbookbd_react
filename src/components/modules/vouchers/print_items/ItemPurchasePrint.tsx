@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { forwardRef } from 'react';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -24,6 +25,7 @@ type Props = {
  * paper cannot disagree with what was posted.
  */
 const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 11 }, ref) => {
+  const { t } = useTranslation();
   const lines: any[] = Array.isArray(data?.item_purchase_lines) ? data.item_purchase_lines : [];
 
   if (!lines.length) {
