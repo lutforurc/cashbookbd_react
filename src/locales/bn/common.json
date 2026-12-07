@@ -1180,6 +1180,14 @@
     "Transactions": "লেনদেন"
   },
   "tabLabel": {
+    "Production Entry": "উৎপাদন এন্ট্রি",
+    "Sales": "বিক্রয়",
+    "Purchase": "ক্রয়",
+    "Recipe": "রেসিপি",
+    "Scheme": "স্কিম",
+    "Register": "রেজিস্টার",
+    "Free Goods": "বিনামূল্যের পণ্য",
+    "Near Expiry": "মেয়াদ শেষের কাছাকাছি",
     "Quotation Register": "কোটেশন রেজিস্টার",
     "Conversion Summary": "কনভার্সন সারাংশ",
     "Expiring Soon": "শিগগির মেয়াদ শেষ",
@@ -5246,6 +5254,12 @@
       "enterByHand": "হাতে লিখুন",
       "make": "তৈরি করুন",
       "recipeOwnYield": "রেসিপির নিজস্ব উৎপাদন",
+      "fillFromRecipe": "রেসিপি থেকে ভরুন",
+      "optional": "ঐচ্ছিক",
+      "recipe": "রেসিপি",
+      "reasonPlaceholder": "স্বাভাবিকের চেয়ে বেশি নষ্ট হওয়ার কারণ",
+      "batchOne": "{{count}}টি ব্যাচ",
+      "batchMany": "{{count}}টি ব্যাচ",
       "fill": "ভরুন",
       "clear": "মুছুন",
       "filledFrom": "পূরণ হয়েছে",
@@ -5391,7 +5405,6 @@
       "updated": "ক্রয় আপডেট হয়েছে — {{vrNo}}",
       "saved": "ক্রয় সেভ হয়েছে — {{vrNo}}",
       "title": "প্রোডাকশন ক্রয়",
-      "paidNet": "পরিশোধ (নেট {{net}})",
       "enterVrNo": "ক্রয়ের Vr. No. লিখুন",
       "couldNotLoad": "ক্রয়টি লোড করা যায়নি",
       "notFound": "প্রোডাকশন ক্রয় পাওয়া যায়নি",
@@ -5407,7 +5420,14 @@
       "billNo": "বিল নং",
       "billNoPlaceholder": "সরবরাহকারীর বিল, ঐচ্ছিক",
       "billDate": "বিলের তারিখ",
-      "supplier": "সরবরাহকারী"
+      "supplier": "সরবরাহকারী",
+      "paid": "পরিশোধ",
+      "secBill": "সরবরাহকারী ও বিল",
+      "secItems": "আইটেম",
+      "secPayment": "পেমেন্ট",
+      "total": "মোট",
+      "net": "নেট",
+      "due": "বাকি"
     },
     "recipe": {
       "title": "Recipe",
@@ -5435,6 +5455,8 @@
       "suggestedCost": "প্রস্তাবিত খরচ (ঐচ্ছিক)",
       "suggestedCostPlaceholder": "শুধু মনে রাখার জন্য",
       "version": "Version",
+      "versionAuto": "স্বয়ংক্রিয়",
+      "loss": "স্বাভাবিক ঘাটতি",
       "note": "নোট",
       "notePlaceholder": "লিখে রাখার মতো কিছু থাকলে",
       "materials": "কাঁচামাল",
@@ -5563,7 +5585,6 @@
       "title": "প্রোডাকশন বিক্রয়",
       "productNumber": "পণ্য #{{id}}",
       "schemeFreeAdded": "{{name}}: {{qty}} ফ্রি যোগ হয়েছে",
-      "receivedNet": "প্রাপ্ত (নেট {{net}})",
       "enterVrNo": "বিক্রয়ের Vr. No. লিখুন",
       "couldNotLoad": "বিক্রয়টি লোড করা যায়নি",
       "notFound": "প্রোডাকশন বিক্রয় পাওয়া যায়নি",
@@ -5577,7 +5598,16 @@
       "backToNew": "নতুন বিক্রয়ে ফিরে আসা হলো",
       "searchLabel": "Vr. No. (এডিট করতে বিক্রয় খুঁজুন)",
       "searchPlaceholder": "যেমন 3-261000001",
-      "customer": "গ্রাহক"
+      "customer": "গ্রাহক",
+      "received": "প্রাপ্ত",
+      "secInvoice": "ইনভয়েস",
+      "secItems": "আইটেম",
+      "secPayment": "পেমেন্ট",
+      "total": "মোট",
+      "net": "নেট",
+      "due": "বাকি",
+      "editItem": "এডিট",
+      "deleteItem": "মুছুন"
     },
     "salesReturn": {
       "pickProduct": "পণ্য নির্বাচন করুন",
@@ -5606,7 +5636,7 @@
       "updated": "রিটার্ন আপডেট হয়েছে — {{vrNo}}",
       "saved": "রিটার্ন সেভ হয়েছে — {{vrNo}}",
       "title": "প্রোডাকশন বিক্রয় রিটার্ন",
-      "cashPaymentRefund": "নগদ প্রদান (ফেরত {{refund}})",
+      "cashPayment": "নগদ প্রদান",
       "enterRefundPrice": "ফেরতের দর লিখুন",
       "enterVrNo": "রিটার্নের Vr. No. লিখুন",
       "couldNotLoad": "রিটার্নটি লোড করা যায়নি",
@@ -5626,7 +5656,14 @@
       "originalSaleDate": "মূল বিক্রয়ের তারিখ",
       "refundPrice": "ফেরতের দর",
       "customer": "গ্রাহক",
-      "returnedProduct": "ফেরত পণ্য"
+      "returnedProduct": "ফেরত পণ্য",
+      "secSale": "গ্রাহক ও মূল বিক্রয়",
+      "secItems": "ফেরত আইটেম",
+      "secRefund": "টাকা ফেরত",
+      "total": "মোট",
+      "refundTotal": "মোট ফেরত",
+      "editItem": "এডিট",
+      "deleteItem": "মুছুন"
     },
     "scheme": {
       "title": "Scheme",
@@ -5671,7 +5708,15 @@
       "retiredStatus": "বন্ধ",
       "retire": "বন্ধ করুন",
       "loading": "লোড হচ্ছে...",
-      "noScheme": "এখনো কোনো Scheme নেই"
+      "noScheme": "এখনো কোনো Scheme নেই",
+      "secProduct": "Scheme ও পণ্য",
+      "secRule": "নিয়ম",
+      "secValidity": "মেয়াদ",
+      "summaryEmpty": "কেনার পরিমাণ ও ফ্রি পরিমাণ দিলে নিয়মটি এখানে দেখা যাবে।",
+      "summaryBuy": "{{qty}} কিনলে",
+      "summaryGet": "{{qty}} ফ্রি",
+      "summaryOnce": "ইনভয়েসে একবার",
+      "summaryOpenEnded": "বন্ধ না করা পর্যন্ত চলবে"
     }
   },
   "signIn": {

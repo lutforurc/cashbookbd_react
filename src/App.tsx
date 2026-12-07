@@ -198,7 +198,7 @@ import AttendanceSetup from './components/modules/hrms/attendance/AttendanceSetu
 import AttendanceEntries from './components/modules/hrms/attendance/AttendanceEntries';
 import AttendanceReport from './components/modules/hrms/attendance/AttendanceReport';
 import RouteTabs from './components/utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS, LPG_SETUP_TABS, LPG_TRX_TABS } from './components/services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, HOTEL_BOOKING_TABS, QUOTATION_REPORT_TABS, LPG_REPORT_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, PRODUCTION_TRX_TABS, PRODUCTION_SETUP_TABS, PRODUCTION_REPORT_TABS } from './components/services/tabGroups';
 import AttendanceAuditHistory from './components/modules/hrms/attendance/AttendanceAuditHistory';
 import AttendanceDevices from './components/modules/hrms/attendance/AttendanceDevices';
 import UnmatchedPunches from './components/modules/hrms/attendance/UnmatchedPunches';
@@ -1186,22 +1186,32 @@ function App() {
                 BY THE BRANCH SERVER-SIDE -- the menu hides them off a
                 non-manufacturing branch, and the API refuses them there too
                 (ProductionController::ensureProductionBranch). */}
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.create']} loading={permissionsLoading} />}>
-              <Route path={routes.production_entry} element={<ProductionEntry />} />
-              <Route path={routes.production_sales} element={<ProductionSales />} />
-              <Route path={routes.production_purchase} element={<ProductionPurchase />} />
-              <Route path={routes.production_scheme} element={<ProductionScheme />} />
+            <Route element={<RouteTabs tabs={PRODUCTION_TRX_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.create']} loading={permissionsLoading} />}>
+                <Route path={routes.production_entry} element={<ProductionEntry />} />
+                <Route path={routes.production_sales} element={<ProductionSales />} />
+                <Route path={routes.production_purchase} element={<ProductionPurchase />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.sales.return.create']} loading={permissionsLoading} />}>
+                <Route path={routes.production_sales_return} element={<ProductionSalesReturn />} />
+              </Route>
             </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.sales.return.create']} loading={permissionsLoading} />}>
-              <Route path={routes.production_sales_return} element={<ProductionSalesReturn />} />
+            <Route element={<RouteTabs tabs={PRODUCTION_SETUP_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.view']} loading={permissionsLoading} />}>
+                <Route path={routes.production_recipe} element={<Recipe />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.create']} loading={permissionsLoading} />}>
+                <Route path={routes.production_scheme} element={<ProductionScheme />} />
+              </Route>
             </Route>
-            <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.view']} loading={permissionsLoading} />}>
-              <Route path={routes.production_recipe} element={<Recipe />} />
+            <Route element={<RouteTabs tabs={PRODUCTION_REPORT_TABS} />}>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.report.view']} loading={permissionsLoading} />}>
+                <Route path={routes.production_register} element={<ProductionRegister />} />
+                <Route path={routes.production_free_goods} element={<FreeGoodsReport />} />
+                <Route path={routes.production_expiry} element={<ExpiryReport />} />
+              </Route>
             </Route>
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['production.report.view']} loading={permissionsLoading} />}>
-              <Route path={routes.production_register} element={<ProductionRegister />} />
-              <Route path={routes.production_free_goods} element={<FreeGoodsReport />} />
-              <Route path={routes.production_expiry} element={<ExpiryReport />} />
               <Route path={routes.production_costing} element={<BatchCosting />} />
             </Route>
             {/* Import Management. Gated by the branch's Import Module switch too:

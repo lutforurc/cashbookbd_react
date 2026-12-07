@@ -386,3 +386,22 @@ export const LPG_REPORT_TABS: RouteTab[] = [
   { label: 'Daily LPG Sales', path: routes.lpg_report_daily_sales, permission: 'lpg.report' },
   { label: 'Cylinder Ledger', path: routes.lpg_report_cylinder_ledger, permission: 'lpg.report' },
 ];
+
+// ---- Production
+export const PRODUCTION_TRX_TABS: RouteTab[] = [
+  { label: 'Production Entry', path: routes.production_entry, permission: 'production.create' },
+  { label: 'Sales', path: routes.production_sales, permission: 'production.create' },
+  { label: 'Purchase', path: routes.production_purchase, permission: 'production.create' },
+  { label: 'Sales Return', path: routes.production_sales_return, permission: 'production.sales.return.create' },
+];
+
+export const PRODUCTION_SETUP_TABS: RouteTab[] = [
+  { label: 'Recipe', path: routes.production_recipe, permission: 'production.view' },
+  { label: 'Scheme', path: routes.production_scheme, permission: 'production.create' },
+];
+
+export const PRODUCTION_REPORT_TABS: RouteTab[] = [
+  { label: 'Register', path: routes.production_register, permission: 'production.report.view' },
+  { label: 'Free Goods', path: routes.production_free_goods, permission: 'production.report.view' },
+  { label: 'Near Expiry', path: routes.production_expiry, permission: 'production.report.view' },
+];

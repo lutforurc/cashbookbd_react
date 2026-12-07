@@ -1,11 +1,12 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useDispatch } from 'react-redux';
 import { FiEdit2, FiPlus, FiPrinter, FiRefreshCcw, FiSave, FiSearch, FiTrash2, FiXCircle } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import useVoucherAutoEditSearch from '../../utils/hooks/useVoucherAutoEditSearch';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { CARD, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
@@ -295,249 +296,381 @@ const ProductionPurchase = () => {
     handleVoucherPrint({ vr_no: target.vrNo, mtm_id: target.id });
   };
 
+  // What the summary card reads out. Display only: what is saved is still
+  // `total`, `net` and `paid` above.
+  const money = (value: number) =>
+    value.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const due = Math.max(0, net - (Number(paid) || 0));
+
+  // The Due band says how the purchase stands at a glance: money still owed to
+  // the supplier, a bill paid in full, or nothing priced yet.
+  const dueTone =
+    due > 0
+      ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'
+      : net > 0
+        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+        : 'bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]';
+
   return (
-    <div>
-      <HelmetTitle title={t('production.purchase.title')} />
-
-      <div className="mb-3 flex flex-wrap items-end gap-2 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-2">
-        <InputElement
-          id="productionPurchaseSearch"
-          name="searchNo"
-          label={t('production.purchase.searchLabel')}
-          placeholder={t('production.purchase.searchPlaceholder')}
-          value={searchNo}
-          onChange={(e: any) => setSearchNo(e.target.value)}
-          onKeyDown={(e: any) => {
-            if (e.key === 'Enter') loadForEdit();
-          }}
-          className="w-full md:w-64"
-        />
-        <ButtonLoading
-          onClick={() => loadForEdit()}
-          buttonLoading={searching}
-          label={searching ? t('production.purchase.finding') : t('production.purchase.find')}
-          className="whitespace-nowrap text-center mr-0 py-2"
-          icon={<FiSearch className="text-lg " />}
-        />
-        {editing && (
-          <>
-            <span className="rounded bg-[rgb(var(--c-table-head))] px-2 py-1 text-xs font-semibold text-[rgb(var(--c-text))]">
-              {t('production.purchase.editingVr', { vrNo: editing.vrNo })}
-            </span>
-            <ButtonLoading
-              onClick={() => {
-                resetForm();
-                toast.info(t('production.purchase.backToNew'));
-              }}
-              buttonLoading={false}
-              label={t('production.purchase.cancelEdit')}
-              className="whitespace-nowrap text-center mr-0 py-2"
-              icon={<FiXCircle className="text-lg " />}
-            />
-          </>
-        )}
+    // A container, so the columns answer to the room this screen really has --
+    // the sidebar takes 290px the viewport breakpoints know nothing about.
+    <div className="@container">
+      {/* Breathing room under the title; HelmetTitle is shared, so it is spaced
+          here rather than in it. No heading line of its own: the bar above
+          already names the screen (owner). */}
+      <div className="mb-4">
+        <HelmetTitle title={t('production.purchase.title')} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-4">
-        <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('production.purchase.supplier')}</label>
-          <DdlMultiline
-            onSelect={handleSupplier}
-            value={form.account ? { value: form.account, label: form.accountName } : null}
-            acType={'3'}
-          />
-        </div>
-        <InputElement
-          id="productionPurchaseBillNo"
-          name="invoiceNo"
-          label={t('production.purchase.billNo')}
-          placeholder={t('production.purchase.billNoPlaceholder')}
-          value={form.invoiceNo}
-          onChange={(e: any) => setField('invoiceNo', e.target.value)}
-          className="w-full"
-        />
-        <InputDatePicker
-          id="productionPurchaseBillDate"
-          name="invoiceDate"
-          label={t('production.purchase.billDate')}
-          selectedDate={dateFromIso(form.invoiceDate)}
-          setSelectedDate={(date) => setField('invoiceDate', isoFromDate(date))}
-          setCurrentDate={() => undefined}
-          className="w-full"
-        />
-        <InputElement
-          id="productionPurchaseNotes"
-          name="notes"
-          label={t('production.purchase.note')}
-          placeholder={t('production.purchase.optional')}
-          value={form.notes}
-          onChange={(e: any) => setField('notes', e.target.value)}
-          className="w-full"
-        />
-      </div>
-
-      {/* Laid out as Production Sales: the money and the actions above the
-          product line, so Save is in reach however long the bill grows. */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end mb-3">
-        <div className="md:col-span-3">
-          <InputElement
-            id="productionPurchaseDiscount"
-            name="discountAmt"
-            type="number"
-            step="0.01"
-            label={t('production.purchase.discount')}
-            value={form.discountAmt}
-            onChange={(e: any) => setField('discountAmt', e.target.value)}
-            className="w-full"
-          />
-        </div>
-        <div className="md:col-span-3">
-          <InputElement
-            id="productionPurchasePaid"
-            name="paidAmt"
-            type="number"
-            step="0.01"
-            label={t('production.purchase.paidNet', { net: net.toFixed(2) })}
-            value={paid}
-            onChange={(e: any) => setField('paidAmt', e.target.value)}
-            disabled={isCashSupplier}
-            className="w-full"
-          />
-        </div>
-        <div className="md:col-span-6 flex flex-wrap gap-2 md:justify-end">
+      {/* A saved purchase is open: say which one, and how to let go of it. */}
+      {editing && (
+        <div
+          className={`mb-3 flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-primary px-3 py-1.5 ${CARD}`}
+        >
+          <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-[rgb(var(--c-text))]">
+            <FiEdit2 className="shrink-0 text-primary dark:text-[rgb(var(--c-text))]" />
+            {t('production.purchase.editingVr', { vrNo: editing.vrNo })}
+          </span>
           <ButtonLoading
-            onClick={save}
-            buttonLoading={saving}
-            label={saving ? t('production.purchase.saving') : editing ? t('production.purchase.update') : t('production.purchase.save')}
-            className="whitespace-nowrap text-center mr-0 py-2"
-            icon={<FiSave className="text-lg" />}
-          />
-          <ButtonLoading
-            onClick={resetForm}
+            onClick={() => {
+              resetForm();
+              toast.info(t('production.purchase.backToNew'));
+            }}
             buttonLoading={false}
-            label={t('production.purchase.reset')}
-            className="whitespace-nowrap text-center mr-0 py-2"
-            icon={<FiRefreshCcw className="text-lg" />}
-          />
-          <ButtonLoading
-            onClick={printInvoice}
-            buttonLoading={false}
-            label={editing ? t('production.purchase.printVr', { vrNo: editing.vrNo }) : lastSaved ? t('production.purchase.printVr', { vrNo: lastSaved.vrNo }) : t('production.purchase.print')}
-            className="whitespace-nowrap text-center mr-0 py-2"
-            icon={<FiPrinter className="text-lg" />}
+            label={t('production.purchase.cancelEdit')}
+            variant="outline"
+            size="sm"
+            className="h-7! whitespace-nowrap px-3!"
+            icon={<FiXCircle className="text-base" />}
           />
         </div>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end mb-3">
-        <div className="md:col-span-4">
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('production.purchase.product')}</label>
-          <ProductDropdown
-            id="productionPurchaseProduct"
-            name="productionPurchaseProduct"
-            onSelect={handleLineProduct}
-            defaultValue={line.code ? { value: line.code, label: line.name } : null}
-            value={line.code ? { value: line.code, label: line.name } : null}
-          />
-        </div>
-        {/* ⚠️ The span classes go on a WRAPPER, never on InputElement's own
-            className: that one lands on the <input>, where a grid span does
-            nothing and the box comes out a finger wide. */}
-        <div className="md:col-span-2">
-          <InputElement
-            id="productionPurchaseQty"
-            name="qty"
-            type="number"
-            step="0.01"
-            label={t('production.purchase.quantity', { unit: line.unit ? `(${line.unit})` : '' })}
-            value={line.qty}
-            onChange={(e: any) => setLine((p) => ({ ...p, qty: e.target.value }))}
-            className="w-full"
-          />
-        </div>
-        <div className="md:col-span-2">
-          <InputElement
-            id="productionPurchasePrice"
-            name="price"
-            type="number"
-            step="0.01"
-            label={t('production.purchase.price')}
-            value={line.free ? '0' : line.price}
-            onChange={(e: any) => setLine((p) => ({ ...p, price: e.target.value }))}
-            disabled={line.free}
-            className="w-full"
-          />
-        </div>
-        <div className="md:col-span-2 mb-2 flex items-center">
-          <ToggleSwitch
-            label={t('production.purchase.free')}
-            checked={line.free}
-            onChange={(checked) => setLine((p) => ({ ...p, free: checked, price: checked ? '0' : p.price }))}
-          />
-        </div>
-        <div className="md:col-span-2">
-          <ButtonLoading
-            onClick={editingLineId === null ? addLine : updateLine}
-            buttonLoading={false}
-            label={editingLineId === null ? t('production.purchase.addItem') : t('production.purchase.updateItem')}
-            className="whitespace-nowrap text-center mr-0 py-2"
-            icon={editingLineId === null ? <FiPlus className="text-lg" /> : <FiEdit2 className="text-lg" />}
-          />
-        </div>
-      </div>
+      {/* Two zones, as Production Sales. Left: whose bill it is and what was
+          bought -- the lines sit right under the row that adds them. Right: the
+          money -- what is paid now, what it all comes to, and Save beside the
+          figures it commits. */}
+      <div className="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_18rem] @6xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-4">
+          <Step
+            n={1}
+            title={t('production.purchase.secBill')}
+            aside={
+              // Finding a saved purchase is the rarer job, so it rides in the
+              // card's heading instead of taking a card of its own.
+              <div className="flex flex-wrap items-center gap-2">
+                <label htmlFor="productionPurchaseSearch" className="text-xs text-[rgb(var(--c-text-muted))]">
+                  {t('production.purchase.searchLabel')}
+                </label>
+                <div className="w-40">
+                  <InputElement
+                    id="productionPurchaseSearch"
+                    name="searchNo"
+                    label=""
+                    placeholder={t('production.purchase.searchPlaceholder')}
+                    value={searchNo}
+                    onChange={(e: any) => setSearchNo(e.target.value)}
+                    onKeyDown={(e: any) => {
+                      if (e.key === 'Enter') loadForEdit();
+                    }}
+                    className="text-sm"
+                  />
+                </div>
+                <ButtonLoading
+                  onClick={() => loadForEdit()}
+                  buttonLoading={searching}
+                  label={searching ? t('production.purchase.finding') : t('production.purchase.find')}
+                  variant="outline"
+                  className="whitespace-nowrap px-3!"
+                  icon={<FiSearch className="text-base" />}
+                />
+              </div>
+            }
+          >
+            {/* Two and two on a narrow screen; one line beside the money column,
+                so the bill fits a 1366px screen without scrolling. */}
+            <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @4xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,4fr)]">
+              <Field label={t('production.purchase.supplier')}>
+                <DdlMultiline
+                  onSelect={handleSupplier}
+                  value={form.account ? { value: form.account, label: form.accountName } : null}
+                  acType={'3'}
+                  placeholder={t('production.purchase.selectSupplier')}
+                />
+              </Field>
+              <Field htmlFor="productionPurchaseBillNo" label={t('production.purchase.billNo')}>
+                <InputElement
+                  id="productionPurchaseBillNo"
+                  name="invoiceNo"
+                  label=""
+                  placeholder={t('production.purchase.billNoPlaceholder')}
+                  value={form.invoiceNo}
+                  onChange={(e: any) => setField('invoiceNo', e.target.value)}
+                  className="text-sm"
+                />
+              </Field>
+              <Field htmlFor="productionPurchaseBillDate" label={t('production.purchase.billDate')}>
+                <InputDatePicker
+                  id="productionPurchaseBillDate"
+                  name="invoiceDate"
+                  selectedDate={dateFromIso(form.invoiceDate)}
+                  setSelectedDate={(date) => setField('invoiceDate', isoFromDate(date))}
+                  setCurrentDate={() => undefined}
+                  className="text-sm"
+                />
+              </Field>
+              <Field htmlFor="productionPurchaseNotes" label={t('production.purchase.note')}>
+                <InputElement
+                  id="productionPurchaseNotes"
+                  name="notes"
+                  label=""
+                  placeholder={t('production.purchase.optional')}
+                  value={form.notes}
+                  onChange={(e: any) => setField('notes', e.target.value)}
+                  className="text-sm"
+                />
+              </Field>
+            </div>
+          </Step>
 
-      <div className="overflow-x-auto mb-3">
-        <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-[rgb(var(--c-text))] uppercase bg-[rgb(var(--c-table-head))]">
-            <tr>
-              <th className="px-2 py-2 text-center">{t('production.purchase.sl')}</th>
-              <th className="px-2 py-2">{t('production.purchase.product')}</th>
-              <th className="px-2 py-2 text-right">{t('production.purchase.qty')}</th>
-              <th className="px-2 py-2 text-right">{t('production.purchase.price')}</th>
-              <th className="px-2 py-2 text-right">{t('production.purchase.amount')}</th>
-              <th className="px-2 py-2 text-center w-20">{t('production.purchase.action')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {form.lines.map((row, index) => (
-              <tr key={row.id} className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-                <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">{index + 1}</td>
-                <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {row.name}
-                  {row.free && (
-                    <span className="ml-2 rounded bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold text-green-700">
-                      {t('production.purchase.freeMark')}
-                    </span>
+          {/* The entry row and the lines it makes are one card: what is typed
+              above lands in the table directly below. */}
+          <section className={`shadow-xs ${CARD}`}>
+            <div className="p-4">
+              <StepHead n={2} title={t('production.purchase.secItems')} />
+
+              {/* One line where there is room. Short of it, the switch and the
+                  button drop under the boxes together -- never one alone. */}
+              <div className="flex flex-wrap items-end gap-2">
+                <Field label={t('production.purchase.product')} className="min-w-52 flex-[1_1_13rem]">
+                  <ProductDropdown
+                    id="productionPurchaseProduct"
+                    name="productionPurchaseProduct"
+                    onSelect={handleLineProduct}
+                    defaultValue={line.code ? { value: line.code, label: line.name } : null}
+                    value={line.code ? { value: line.code, label: line.name } : null}
+                  />
+                </Field>
+                <Field
+                  htmlFor="productionPurchaseQty"
+                  label={t('production.purchase.quantity', { unit: line.unit ? `(${line.unit})` : '' })}
+                  className="w-24"
+                >
+                  <InputElement
+                    id="productionPurchaseQty"
+                    name="qty"
+                    type="number"
+                    step="0.01"
+                    label=""
+                    placeholder="0"
+                    value={line.qty}
+                    onChange={(e: any) => setLine((p) => ({ ...p, qty: e.target.value }))}
+                    className="text-right text-sm"
+                  />
+                </Field>
+                <Field htmlFor="productionPurchasePrice" label={t('production.purchase.price')} className="w-24">
+                  <InputElement
+                    id="productionPurchasePrice"
+                    name="price"
+                    type="number"
+                    step="0.01"
+                    label=""
+                    placeholder="0"
+                    value={line.free ? '0' : line.price}
+                    onChange={(e: any) => setLine((p) => ({ ...p, price: e.target.value }))}
+                    disabled={line.free}
+                    className="text-right text-sm"
+                  />
+                </Field>
+                <div className="ml-auto flex items-center gap-3">
+                  {/* As tall as the boxes, so the switch sits on their centre line. */}
+                  <div className="flex h-[var(--control-height)] items-center">
+                    <ToggleSwitch
+                      label={t('production.purchase.free')}
+                      checked={line.free}
+                      onChange={(checked) => setLine((p) => ({ ...p, free: checked, price: checked ? '0' : p.price }))}
+                    />
+                  </div>
+                  <ButtonLoading
+                    onClick={editingLineId === null ? addLine : updateLine}
+                    buttonLoading={false}
+                    label={editingLineId === null ? t('production.purchase.addItem') : t('production.purchase.updateItem')}
+                    className="whitespace-nowrap px-3!"
+                    icon={editingLineId === null ? <FiPlus className="text-lg" /> : <FiEdit2 className="text-base" />}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto border-t border-[rgb(var(--c-border))]">
+              <table className={`w-full text-sm text-[rgb(var(--c-text))] ${TABLE_BODY}`}>
+                <thead className={TABLE_HEAD}>
+                  <tr className="text-[13px]">
+                    <th className="w-12 px-3 py-2 text-center font-semibold">{t('production.purchase.sl')}</th>
+                    <th className="px-3 py-2 text-left font-semibold">{t('production.purchase.product')}</th>
+                    <th className="px-3 py-2 text-right font-semibold">{t('production.purchase.qty')}</th>
+                    <th className="px-3 py-2 text-right font-semibold">{t('production.purchase.price')}</th>
+                    <th className="px-3 py-2 text-right font-semibold">{t('production.purchase.amount')}</th>
+                    <th className="w-24 px-3 py-2 text-center font-semibold">{t('production.purchase.action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {/* The tinted line is the one whose figures are up in the entry row. */}
+                  {form.lines.map((row, index) => (
+                    <tr
+                      key={row.id}
+                      className={`border-t border-[rgb(var(--c-border))] ${editingLineId === row.id ? 'bg-primary/5 dark:bg-white/5' : ''}`}
+                    >
+                      <td className="px-3 py-1.5 text-center text-[rgb(var(--c-text-muted))]">{index + 1}</td>
+                      <td className="px-3 py-1.5 font-medium">
+                        {row.name}
+                        {row.free && (
+                          <span className="ml-2 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                            {t('production.purchase.freeMark')}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">
+                        {thousandSeparator(Number(row.qty))}{' '}
+                        <span className="text-xs text-[rgb(var(--c-text-muted))]">{row.unit}</span>
+                      </td>
+                      <td className="px-3 py-1.5 text-right tabular-nums">
+                        {row.free ? '0' : thousandSeparator(Number(row.price))}
+                      </td>
+                      <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                        {row.free ? '0' : thousandSeparator(Number(row.qty) * Number(row.price))}
+                      </td>
+                      <td className="px-3 py-0.5">
+                        <div className="flex items-center justify-center gap-1">
+                          <IconButton
+                            icon={<FiEdit2 />}
+                            title={t('uiLabel.Edit')}
+                            tone="primary"
+                            className={ROW_ICON}
+                            onClick={() => editLine(row.id)}
+                          />
+                          <IconButton
+                            icon={<FiTrash2 />}
+                            title={t('uiLabel.Delete')}
+                            tone="danger"
+                            className={ROW_ICON}
+                            onClick={() => deleteLine(row.id)}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {form.lines.length === 0 && (
+                    <tr className="border-t border-[rgb(var(--c-border))]">
+                      <td colSpan={6} className="px-4 py-6 text-center text-[rgb(var(--c-text-muted))]">
+                        {t('production.purchase.noItemAdded')}
+                      </td>
+                    </tr>
                   )}
-                </td>
-                <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {thousandSeparator(Number(row.qty))} {row.unit}
-                </td>
-                <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {row.free ? '0' : thousandSeparator(Number(row.price))}
-                </td>
-                <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {row.free ? '0' : thousandSeparator(Number(row.qty) * Number(row.price))}
-                </td>
-                <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  <Button onClick={() => deleteLine(row.id)} className="text-red-500 text-center text-xl">
-                    <FiTrash2 className="cursor-pointer text-center" />
-                  </Button>
-                  <Button onClick={() => editLine(row.id)} className="text-green-500 text-center text-xl ml-4">
-                    <FiEdit2 className="cursor-pointer text-center" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
-            {form.lines.length === 0 && (
-              <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
-                <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  {t('production.purchase.noItemAdded')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </tbody>
+
+                {/* The total under the lines it adds up -- on a narrow screen,
+                    where the summary is a scroll away. Beside the table it
+                    would only say the same figure twice. */}
+                {form.lines.length > 0 && (
+                  <tfoot className={`${TABLE_FOOT} @4xl:hidden`}>
+                    <tr className="border-t border-[rgb(var(--c-border))]">
+                      <td className="px-3 py-2" colSpan={4}>
+                        {t('production.purchase.total')}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(total)}</td>
+                      <td />
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <Step n={3} title={t('production.purchase.secPayment')}>
+            <div className="grid grid-cols-2 gap-3">
+              <Field htmlFor="productionPurchaseDiscount" label={t('production.purchase.discount')}>
+                <InputElement
+                  id="productionPurchaseDiscount"
+                  name="discountAmt"
+                  type="number"
+                  step="0.01"
+                  label=""
+                  placeholder="0"
+                  value={form.discountAmt}
+                  onChange={(e: any) => setField('discountAmt', e.target.value)}
+                  className="text-right text-sm"
+                />
+              </Field>
+              <Field htmlFor="productionPurchasePaid" label={t('production.purchase.paid')}>
+                <InputElement
+                  id="productionPurchasePaid"
+                  name="paidAmt"
+                  type="number"
+                  step="0.01"
+                  label=""
+                  placeholder="0"
+                  value={paid}
+                  onChange={(e: any) => setField('paidAmt', e.target.value)}
+                  disabled={isCashSupplier}
+                  className="text-right text-sm font-semibold"
+                />
+              </Field>
+            </div>
+          </Step>
+
+          {/* The sum, read top to bottom like a bill: what the lines come to,
+              what comes off, what has been paid and what is left -- then the
+              buttons that commit it. */}
+          <section className={`p-4 shadow-xs ${CARD}`}>
+            <div className="space-y-1.5">
+              <SummaryRow label={t('production.purchase.total')} value={money(total)} dot="bg-sky-500" />
+              <SummaryRow
+                label={t('production.purchase.discount')}
+                value={money(Number(form.discountAmt) || 0)}
+                dot="bg-amber-500"
+              />
+              <div className="border-t border-[rgb(var(--c-border))] pt-1.5">
+                <SummaryRow label={t('production.purchase.net')} value={money(net)} dot="bg-indigo-500" strong />
+              </div>
+              <SummaryRow label={t('production.purchase.paid')} value={money(Number(paid) || 0)} dot="bg-emerald-500" />
+            </div>
+
+            <div className={`mt-3 flex items-center justify-between gap-3 px-3 py-2.5 ${dueTone}`}>
+              <span className="text-sm font-semibold">{t('production.purchase.due')}</span>
+              <span className="text-2xl font-bold leading-8 tabular-nums">{money(due)}</span>
+            </div>
+
+            <div className="mt-3 flex gap-2">
+              <ButtonLoading
+                onClick={save}
+                buttonLoading={saving}
+                label={saving ? t('production.purchase.saving') : editing ? t('production.purchase.update') : t('production.purchase.save')}
+                className="flex-1 whitespace-nowrap"
+                icon={<FiSave className="text-lg" />}
+              />
+              <ButtonLoading
+                onClick={resetForm}
+                buttonLoading={false}
+                label={t('production.purchase.reset')}
+                variant="outline"
+                className="whitespace-nowrap px-4!"
+                icon={<FiRefreshCcw className="text-base" />}
+              />
+            </div>
+            {/* A line to itself: the label carries the Vr. No. it will print. */}
+            <ButtonLoading
+              onClick={printInvoice}
+              buttonLoading={false}
+              label={editing ? t('production.purchase.printVr', { vrNo: editing.vrNo }) : lastSaved ? t('production.purchase.printVr', { vrNo: lastSaved.vrNo }) : t('production.purchase.print')}
+              variant="outline"
+              className="mt-2 w-full whitespace-nowrap"
+              icon={<FiPrinter className="text-base" />}
+            />
+          </section>
+        </div>
       </div>
 
       {/* <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -550,5 +683,88 @@ const ProductionPurchase = () => {
     </div>
   );
 };
+
+/* ================= LAYOUT PIECES ================= */
+// ponytail: the same pieces as ProductionSales.tsx, copied; lift them into one
+// shared file when a third screen takes this layout.
+
+const LABEL = 'mb-1 block text-[13px] font-medium leading-4 text-[rgb(var(--c-text-muted))]';
+
+/** The pressable area round a row's icon. */
+const ROW_ICON = 'p-1.5 text-base hover:bg-[rgb(var(--c-page))]';
+
+/** A card's heading: its number, its name, and anything that rides at the far end. */
+const StepHead = ({ n, title, aside }: { n: number; title: string; aside?: ReactNode }) => (
+  <div className="mb-3 flex flex-wrap items-center gap-2">
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold leading-none text-primary dark:bg-white/10 dark:text-[rgb(var(--c-text))]">
+      {n}
+    </span>
+    <h2 className="text-sm font-semibold leading-5 text-[rgb(var(--c-text))]">{title}</h2>
+    {aside ? <div className="ml-auto">{aside}</div> : null}
+  </div>
+);
+
+/** One numbered step of the purchase, as a square-cornered card of its own. */
+const Step = ({
+  n,
+  title,
+  aside,
+  children,
+}: {
+  n: number;
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) => (
+  <section className={`p-4 shadow-xs ${CARD}`}>
+    <StepHead n={n} title={title} aside={aside} />
+    {children}
+  </section>
+);
+
+/** A label and the control under it. */
+const Field = ({
+  label,
+  htmlFor,
+  className = '',
+  children,
+}: {
+  label: ReactNode;
+  htmlFor?: string;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <div className={`min-w-0 ${className}`}>
+    <label htmlFor={htmlFor} className={LABEL}>
+      {label}
+    </label>
+    {children}
+  </div>
+);
+
+/** One line of the sum above the Due band. */
+const SummaryRow = ({
+  label,
+  value,
+  dot,
+  strong = false,
+}: {
+  label: string;
+  value: string;
+  dot: string;
+  strong?: boolean;
+}) => (
+  <div className="flex items-center justify-between gap-3">
+    <span
+      className={`flex items-center gap-2 text-sm ${strong ? 'font-semibold text-[rgb(var(--c-text))]' : 'text-[rgb(var(--c-text-muted))]'}`}
+    >
+      <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+      {label}
+    </span>
+    <span className={`tabular-nums text-[rgb(var(--c-text))] ${strong ? 'text-lg font-bold' : 'text-base font-semibold'}`}>
+      {value}
+    </span>
+  </div>
+);
 
 export default ProductionPurchase;

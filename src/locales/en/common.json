@@ -1180,6 +1180,14 @@
     "Transactions": "Transactions"
   },
   "tabLabel": {
+    "Production Entry": "Production Entry",
+    "Sales": "Sales",
+    "Purchase": "Purchase",
+    "Recipe": "Recipe",
+    "Scheme": "Scheme",
+    "Register": "Register",
+    "Free Goods": "Free Goods",
+    "Near Expiry": "Near Expiry",
     "Quotation Register": "Quotation Register",
     "Conversion Summary": "Conversion Summary",
     "Expiring Soon": "Expiring Soon",
@@ -5246,6 +5254,12 @@
       "enterByHand": "Enter by hand",
       "make": "Make",
       "recipeOwnYield": "The recipe's own yield",
+      "fillFromRecipe": "Fill from a recipe",
+      "optional": "Optional",
+      "recipe": "Recipe",
+      "reasonPlaceholder": "Why more was lost than normal",
+      "batchOne": "{{count}} batch",
+      "batchMany": "{{count}} batches",
       "fill": "Fill",
       "clear": "Clear",
       "filledFrom": "Filled from",
@@ -5391,7 +5405,6 @@
       "updated": "Purchase updated — {{vrNo}}",
       "saved": "Purchase saved — {{vrNo}}",
       "title": "Production Purchase",
-      "paidNet": "Paid (net {{net}})",
       "enterVrNo": "Enter the Vr. No. of the purchase",
       "couldNotLoad": "Could not load the purchase",
       "notFound": "Production purchase not found",
@@ -5407,7 +5420,14 @@
       "billNo": "Bill No.",
       "billNoPlaceholder": "Supplier's bill, optional",
       "billDate": "Bill Date",
-      "supplier": "Supplier"
+      "supplier": "Supplier",
+      "paid": "Paid",
+      "secBill": "Supplier & Bill",
+      "secItems": "Items",
+      "secPayment": "Payment",
+      "total": "Total",
+      "net": "Net",
+      "due": "Due"
     },
     "recipe": {
       "title": "Recipe",
@@ -5435,6 +5455,8 @@
       "suggestedCost": "Suggested cost (optional)",
       "suggestedCostPlaceholder": "A reminder only",
       "version": "Version",
+      "versionAuto": "Auto",
+      "loss": "Normal loss",
       "note": "Note",
       "notePlaceholder": "Anything worth writing down",
       "materials": "Materials",
@@ -5563,7 +5585,6 @@
       "title": "Production Sales",
       "productNumber": "Product #{{id}}",
       "schemeFreeAdded": "{{name}}: {{qty}} free added",
-      "receivedNet": "Received (net {{net}})",
       "enterVrNo": "Enter the Vr. No. of the sale",
       "couldNotLoad": "Could not load the sale",
       "notFound": "Production sale not found",
@@ -5577,7 +5598,16 @@
       "backToNew": "Back to a new sale",
       "searchLabel": "Vr. No. (find a sale to edit)",
       "searchPlaceholder": "e.g. 3-261000001",
-      "customer": "Customer"
+      "customer": "Customer",
+      "received": "Received",
+      "secInvoice": "Invoice",
+      "secItems": "Items",
+      "secPayment": "Payment",
+      "total": "Total",
+      "net": "Net",
+      "due": "Due",
+      "editItem": "Edit",
+      "deleteItem": "Delete"
     },
     "salesReturn": {
       "pickProduct": "Pick a product",
@@ -5606,7 +5636,7 @@
       "updated": "Return updated — {{vrNo}}",
       "saved": "Return saved — {{vrNo}}",
       "title": "Production Sales Return",
-      "cashPaymentRefund": "Cash Payment (refund {{refund}})",
+      "cashPayment": "Cash Payment",
       "enterRefundPrice": "Enter the refund price",
       "enterVrNo": "Enter the Vr. No. of the return",
       "couldNotLoad": "Could not load the return",
@@ -5626,7 +5656,14 @@
       "originalSaleDate": "Original Sale Date",
       "refundPrice": "Refund price",
       "customer": "Customer",
-      "returnedProduct": "Returned product"
+      "returnedProduct": "Returned product",
+      "secSale": "Customer & Original Sale",
+      "secItems": "Returned items",
+      "secRefund": "Refund",
+      "total": "Total",
+      "refundTotal": "Refund total",
+      "editItem": "Edit",
+      "deleteItem": "Delete"
     },
     "scheme": {
       "title": "Scheme",
@@ -5671,7 +5708,15 @@
       "retiredStatus": "retired",
       "retire": "Retire",
       "loading": "Loading...",
-      "noScheme": "No scheme yet"
+      "noScheme": "No scheme yet",
+      "secProduct": "Scheme and product",
+      "secRule": "The rule",
+      "secValidity": "Validity",
+      "summaryEmpty": "Enter the buy and free quantity to see the rule here.",
+      "summaryBuy": "Buy {{qty}}",
+      "summaryGet": "Get {{qty}} free",
+      "summaryOnce": "Once per invoice",
+      "summaryOpenEnded": "Runs until retired"
     }
   },
   "signIn": {

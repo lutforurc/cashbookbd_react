@@ -33,6 +33,7 @@ import {
 } from './productionRecipeSlice';
 import { branchTodayIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
+import { CARD, TABLE_HEAD, TABLE_BODY } from '../../../theme/surfaceStyles';
 
 type Option = { value: string; label: string; label_5?: string };
 type LineType = 'material' | 'packaging';
@@ -364,40 +365,63 @@ const Recipe = () => {
     );
   };
 
-  const th = 'px-3 py-2 font-medium';
+  const th = 'px-3 py-2 text-left font-semibold';
   const td = 'px-3 py-2 text-[rgb(var(--c-text))]';
-  const rowCls = 'border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]';
-  const headCls = 'bg-[rgb(var(--c-table-head))] text-xs text-[rgb(var(--c-text))]';
+  const rowCls = 'border-t border-[rgb(var(--c-border))]';
   const iconBtn =
     'rounded p-1.5 transition hover:bg-[rgb(var(--c-page))] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))]';
+  const fieldLabel = 'text-sm text-[rgb(var(--c-text))]';
+  // The numbered card heading the Unit Sale screen uses (owner-approved look).
+  const stepNo =
+    'flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-bold leading-none text-primary dark:bg-white/10 dark:text-[rgb(var(--c-text))]';
+  const stepTitle = 'text-sm font-semibold leading-5 text-[rgb(var(--c-text))]';
+  const tag = 'inline-block px-2 py-0.5 text-xs font-medium';
+  const tagPlain = `${tag} bg-[rgb(var(--c-page))] text-[rgb(var(--c-text))]`;
+  const tagWarm = `${tag} bg-[rgb(var(--c-warning)/0.15)] text-[rgb(var(--c-text))]`;
+  const tagGood = `${tag} bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300`;
+
+  // Read straight off the form, for the reader's eye only: nothing here is
+  // saved or sent.
+  const packagingCount = lines.filter((row) => row.lineType === 'packaging').length;
+  const materialCount = lines.length - packagingCount;
+  const stat = (label: string, value: string | number) => (
+    <span className="inline-flex items-baseline gap-1.5 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-2.5 py-1 text-xs text-[rgb(var(--c-text-muted))]">
+      {label}
+      <strong className="text-sm font-semibold tabular-nums text-[rgb(var(--c-text))]">{value}</strong>
+    </span>
+  );
 
   return (
-    <div className="pb-6">
-      <HelmetTitle title={t('production.recipe.title')} />
-      <div className='md:mt-2'></div>
+    // A container, so the columns answer to the room the screen really has:
+    // the sidebar takes width the viewport breakpoints know nothing about.
+    <div className="@container mx-auto max-w-[85rem] pb-2">
+      {/* Breathing room under the title (owner); HelmetTitle is shared, so it is
+          spaced here rather than in it. */}
+      <div className="mb-4">
+        <HelmetTitle title={t('production.recipe.title')} />
+      </div>
 
-      {/* One heading line: what the screen is and which version is open, with
-          the actions at its right. Save used to sit under the materials table,
-          where a long recipe had to be scrolled to the end to reach it. */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h1 className="text-xl font-semibold text-[rgb(var(--c-text))]">{t('production.recipe.title')}</h1>
-          {form.id ? (
-            <span className="flex flex-wrap items-center gap-2 rounded-full bg-[rgb(var(--c-warning)/0.15)] px-3 py-1 text-sm text-[rgb(var(--c-text))]">
-              {t('production.recipe.editing')} <strong className="truncate">{form.name || `#${form.id}`}</strong>
-              {form.version ? <span>{t('production.recipe.versionN', { version: form.version })}</span> : null}
-              <button type="button" onClick={clearForm} className="font-medium text-[rgb(var(--c-primary))] underline">
-                {t('production.recipe.cancel')}
-              </button>
-            </span>
-          ) : (
-            <span className="rounded-full bg-[rgb(var(--c-primary)/0.1)] px-3 py-1 text-sm font-medium text-[rgb(var(--c-primary))]">
-              {t('production.recipe.newRecipe')}
-            </span>
-          )}
+      {/* No heading line: the bar above already names the screen (owner). The
+          tabs and the actions share one row, so Save is always in reach however
+          long the recipe below grows. */}
+      <div className={TAB_BAR} role="group" aria-label={t('production.recipe.title')}>
+        <div className="flex flex-wrap items-center gap-2 self-end">
+          {[
+            { key: 'recipe' as const, label: t('production.recipe.title'), icon: <FiEdit2 /> },
+            {
+              key: 'versions' as const,
+              label: `${t('production.recipe.recipeList')}${recipes.length ? ` (${recipes.length})` : ''}`,
+              icon: <FiList />,
+            },
+          ].map((one) => (
+            <button key={one.key} type="button" aria-pressed={tab === one.key} onClick={() => setTab(one.key)} className={tabPill(tab === one.key)}>
+              {one.icon}
+              <TabLabel>{one.label}</TabLabel>
+            </button>
+          ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <ButtonLoading
             onClick={save}
             buttonLoading={saving}
@@ -426,328 +450,384 @@ const Recipe = () => {
         </div>
       </div>
 
-      {/* Two tabs, because the screen holds two jobs: writing this version, and
-          reading back the versions already saved. The list used to sit under
-          the form, found only by scrolling past a recipe's every material. */}
-      <div className={TAB_BAR} role="group" aria-label={t('production.recipe.title')}>
-        {[
-          { key: 'recipe' as const, label: t('production.recipe.title'), icon: <FiEdit2 /> },
-          {
-            key: 'versions' as const,
-            label: `${t('production.recipe.recipeList')}${recipes.length ? ` (${recipes.length})` : ''}`,
-            icon: <FiList />,
-          },
-        ].map((one) => (
-          <button key={one.key} type="button" aria-pressed={tab === one.key} onClick={() => setTab(one.key)} className={tabPill(tab === one.key)}>
-            {one.icon}
-            <TabLabel>{one.label}</TabLabel>
-          </button>
-        ))}
-      </div>
-
       {tab === 'recipe' ? (
         <>
-          <section className="mb-4 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
-            <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">{t('production.recipe.recipeDetails')}</h2>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-          <InputElement
-            id="recipeName"
-            name="recipeName"
-            label={t('production.recipe.recipeName')}
-            placeholder={t('production.recipe.recipeNamePlaceholder')}
-            value={form.name}
-            onChange={(event: any) => setField('name', event.target.value)}
-            className="w-full"
-          />
-          <div>
-            <label className="text-sm text-[rgb(var(--c-text))]">{t('production.recipe.productItMakes')}</label>
-            <ProductDropdown
-              id="outputProduct"
-              name="outputProduct"
-              onSelect={handleOutputProduct}
-              defaultValue={productOption(form.outputProductId, form.outputProductName)}
-              value={productOption(form.outputProductId, form.outputProductName)}
-            />
-          </div>
-          <InputElement
-            id="yieldQty"
-            name="yieldQty"
-            type="number"
-            step="0.01"
-            label={`${t('production.recipe.yield')}${form.unit ? ` (${form.unit})` : ''}`}
-            placeholder={t('production.recipe.yieldPlaceholder')}
-            value={form.yieldQty}
-            onChange={(event: any) => setField('yieldQty', event.target.value)}
-            className="w-full"
-          />
-          <InputDatePicker
-            id="effectiveDate"
-            name="effectiveDate"
-            label={t('production.recipe.effectiveFrom')}
-            selectedDate={dateFromIso(form.effectiveDate)}
-            setSelectedDate={(date) => setField('effectiveDate', isoFromDate(date))}
-            setCurrentDate={() => undefined}
-            className="w-full"
-          />
-          <InputElement
-            id="lossTolerance"
-            name="lossTolerance"
-            type="number"
-            step="0.01"
-            label={t('production.recipe.normalLoss')}
-            placeholder={t('production.recipe.lossPlaceholder')}
-            value={form.lossTolerance}
-            onChange={(event: any) => setField('lossTolerance', event.target.value)}
-            className="w-full"
-          />
-          <InputElement
-            id="lossBasis"
-            name="lossBasis"
-            label={t('production.recipe.lossMeasuredIn')}
-            placeholder={t('production.recipe.lossBasisPlaceholder')}
-            value={form.lossBasis}
-            onChange={(event: any) => setField('lossBasis', event.target.value)}
-            className="w-full"
-          />
-          <InputElement
-            id="suggestedCost"
-            name="suggestedCost"
-            type="number"
-            step="0.01"
-            label={t('production.recipe.suggestedCost')}
-            placeholder={t('production.recipe.suggestedCostPlaceholder')}
-            value={form.suggestedCost}
-            onChange={(event: any) => setField('suggestedCost', event.target.value)}
-            className="w-full"
-          />
-          <InputElement
-            id="version"
-            name="version"
-            label={t('production.recipe.version')}
-            value={form.version}
-            onChange={() => undefined}
-            disabled
-            className="w-full"
-          />
-          <div className="md:col-span-4">
-            <InputElement
-              id="recipeNote"
-              name="recipeNote"
-              label={t('production.recipe.note')}
-              placeholder={t('production.recipe.notePlaceholder')}
-              value={form.note}
-              onChange={(event: any) => setField('note', event.target.value)}
-              className="w-full"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="mb-4 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
-        <h2 className="text-base font-semibold text-[rgb(var(--c-text))]">{t('production.recipe.materials')}</h2>
-        {/* <p className="mb-3 mt-0.5 text-sm text-[rgb(var(--c-text-muted))]">
-          Per batch of the yield above. Empty packets, labels and cartons are materials too — mark
-          them as packaging so the count stays visible.
-        </p> */}
-
-        <div className="mb-4 grid grid-cols-1 items-end gap-3 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <label className="text-sm text-[rgb(var(--c-text))]">{t('production.recipe.material')}</label>
-            <ProductDropdown
-              id="recipeLineProduct"
-              name="recipeLineProduct"
-              onSelect={handleLineProduct}
-              defaultValue={productOption(line.productId, line.productName)}
-              value={productOption(line.productId, line.productName)}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <InputElement
-              id="lineQty"
-              name="lineQty"
-              type="number"
-              step="0.01"
-              label={`${t('production.recipe.quantity')}${line.unit ? ` (${line.unit})` : ''}`}
-              value={line.qty}
-              onChange={(event: any) => setLine((p) => ({ ...p, qty: event.target.value }))}
-              className="w-full"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <DropdownCommon
-              id="lineType"
-              name="lineType"
-              label={t('production.recipe.kind')}
-              value={line.lineType}
-              onChange={(event) =>
-                setLine((p) => ({ ...p, lineType: event.target.value as LineType }))
-              }
-              data={[
-                { id: 'material', name: t('production.recipe.material') },
-                { id: 'packaging', name: t('production.recipe.packaging') },
-              ]}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <InputElement
-              id="lineNote"
-              name="lineNote"
-              label={t('production.recipe.note')}
-              placeholder={t('production.recipe.optional')}
-              value={line.note}
-              onChange={(event: any) => setLine((p) => ({ ...p, note: event.target.value }))}
-              className="w-full"
-            />
-          </div>
-          <div className="md:col-span-1">
-            <ButtonLoading
-              onClick={editingLineId === null ? addLine : updateLine}
-              buttonLoading={false}
-              label={editingLineId === null ? t('production.recipe.add') : t('production.recipe.update')}
-              className="w-full whitespace-nowrap text-center"
-              icon={
-                editingLineId === null ? (
-                  <FiPlus className="text-lg" />
-                ) : (
-                  <FiEdit2 className="text-lg" />
-                )
-              }
-            />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className={headCls}>
-              <tr>
-                <th className={th}>{t('production.recipe.sl')}</th>
-                <th className={th}>{t('production.recipe.material')}</th>
-                <th className={`${th} text-right`}>{t('production.recipe.qtyPerBatch')}</th>
-                <th className={th}>{t('production.recipe.kind')}</th>
-                <th className={th}>{t('production.recipe.note')}</th>
-                <th className={`${th} text-right`}>{t('production.recipe.action')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {lines.length === 0 ? (
-                <tr className={rowCls}>
-                  <td colSpan={6} className="px-3 py-6 text-center text-sm text-[rgb(var(--c-text-muted))]">
-                    {t('production.recipe.noMaterial')}
-                  </td>
-                </tr>
+          <section className={`mb-3 p-4 shadow-xs ${CARD}`}>
+            {/* The card's own heading says which version is open. */}
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className={stepNo}>1</span>
+              <h2 className={stepTitle}>{t('production.recipe.recipeDetails')}</h2>
+              {form.id ? (
+                <span className="ml-auto flex min-w-0 flex-wrap items-center gap-2 rounded-full bg-[rgb(var(--c-warning)/0.15)] px-3 py-0.5 text-xs text-[rgb(var(--c-text))]">
+                  {t('production.recipe.editing')} <strong className="max-w-[16rem] truncate">{form.name || `#${form.id}`}</strong>
+                  {form.version ? <span>{t('production.recipe.versionN', { version: form.version })}</span> : null}
+                  <button type="button" onClick={clearForm} className="font-medium text-[rgb(var(--c-primary))] underline">
+                    {t('production.recipe.cancel')}
+                  </button>
+                </span>
               ) : (
-                lines.map((row, index) => (
-                  <tr key={row.id} className={rowCls}>
-                    <td className={td}>{index + 1}</td>
-                    <td className={td}>{row.productName || '-'}</td>
-                    <td className={`${td} text-right tabular-nums`}>
-                      {thousandSeparator(Number(row.qty))} {row.unit}
-                    </td>
-                    <td className={td}>{row.lineType === 'packaging' ? t('production.recipe.packaging') : t('production.recipe.material')}</td>
-                    <td className={td}>{row.note || '-'}</td>
-                    <td className={`${td} text-right`}>
-                      <div className="flex justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => editLine(row)}
-                          className={`${iconBtn} text-[rgb(var(--c-primary))]`}
-                          aria-label={t('production.recipe.editMaterial')}
-                          title={t('production.recipe.edit')}
-                        >
-                          <FiEdit2 />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeLine(row.id)}
-                          className={`${iconBtn} text-[rgb(var(--c-danger))]`}
-                          aria-label={t('production.recipe.removeMaterial')}
-                          title={t('production.recipe.remove')}
-                        >
-                          <FiTrash2 />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                <span className="ml-auto rounded-full bg-[rgb(var(--c-primary)/0.1)] px-3 py-0.5 text-xs font-medium text-[rgb(var(--c-primary))]">
+                  {t('production.recipe.newRecipe')}
+                </span>
               )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            </div>
+
+            {/* Two rows on a desktop: what is made and from when, then the loss,
+                the cost reminder and the note. */}
+            <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 @md:grid-cols-2 @3xl:grid-cols-12">
+              <div className="min-w-0 @3xl:col-span-3">
+                <InputElement
+                  id="recipeName"
+                  name="recipeName"
+                  label={t('production.recipe.recipeName')}
+                  placeholder={t('production.recipe.recipeNamePlaceholder')}
+                  value={form.name}
+                  onChange={(event: any) => setField('name', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-4">
+                <label className={fieldLabel}>{t('production.recipe.productItMakes')}</label>
+                <ProductDropdown
+                  id="outputProduct"
+                  name="outputProduct"
+                  onSelect={handleOutputProduct}
+                  defaultValue={productOption(form.outputProductId, form.outputProductName)}
+                  value={productOption(form.outputProductId, form.outputProductName)}
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-2">
+                <InputElement
+                  id="yieldQty"
+                  name="yieldQty"
+                  type="number"
+                  step="0.01"
+                  label={`${t('production.recipe.yield')}${form.unit ? ` (${form.unit})` : ''}`}
+                  placeholder={t('production.recipe.yieldPlaceholder')}
+                  value={form.yieldQty}
+                  onChange={(event: any) => setField('yieldQty', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-3">
+                <InputDatePicker
+                  id="effectiveDate"
+                  name="effectiveDate"
+                  label={t('production.recipe.effectiveFrom')}
+                  selectedDate={dateFromIso(form.effectiveDate)}
+                  setSelectedDate={(date) => setField('effectiveDate', isoFromDate(date))}
+                  setCurrentDate={() => undefined}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-2">
+                <InputElement
+                  id="lossTolerance"
+                  name="lossTolerance"
+                  type="number"
+                  step="0.01"
+                  label={t('production.recipe.normalLoss')}
+                  placeholder={t('production.recipe.lossPlaceholder')}
+                  value={form.lossTolerance}
+                  onChange={(event: any) => setField('lossTolerance', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-2">
+                <InputElement
+                  id="lossBasis"
+                  name="lossBasis"
+                  label={t('production.recipe.lossMeasuredIn')}
+                  placeholder={t('production.recipe.lossBasisPlaceholder')}
+                  value={form.lossBasis}
+                  onChange={(event: any) => setField('lossBasis', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @3xl:col-span-3">
+                <InputElement
+                  id="suggestedCost"
+                  name="suggestedCost"
+                  type="number"
+                  step="0.01"
+                  label={t('production.recipe.suggestedCost')}
+                  placeholder={t('production.recipe.suggestedCostPlaceholder')}
+                  value={form.suggestedCost}
+                  onChange={(event: any) => setField('suggestedCost', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+              {/* The server numbers a version when it is saved, so a new recipe
+                  says so instead of showing an empty box. */}
+              <div className="min-w-0 @3xl:col-span-2">
+                <InputElement
+                  id="version"
+                  name="version"
+                  label={t('production.recipe.version')}
+                  placeholder={t('production.recipe.versionAuto')}
+                  value={form.version || t('production.recipe.versionAuto')}
+                  onChange={() => undefined}
+                  disabled
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0 @md:col-span-2 @3xl:col-span-3">
+                <InputElement
+                  id="recipeNote"
+                  name="recipeNote"
+                  label={t('production.recipe.note')}
+                  placeholder={t('production.recipe.notePlaceholder')}
+                  value={form.note}
+                  onChange={(event: any) => setField('note', event.target.value)}
+                  className="w-full"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className={`p-4 shadow-xs ${CARD}`}>
+            {/* The heading carries the recipe at a glance: how many lines, and
+                what a batch of them is expected to give. */}
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className={stepNo}>2</span>
+              <h2 className={stepTitle}>{t('production.recipe.materials')}</h2>
+              <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                {stat(t('production.recipe.materials'), materialCount)}
+                {stat(t('production.recipe.packaging'), packagingCount)}
+                {stat(
+                  t('production.recipe.yield'),
+                  Number(form.yieldQty) > 0 ? `${thousandSeparator(Number(form.yieldQty))} ${form.unit}`.trim() : '-',
+                )}
+                {stat(
+                  t('production.recipe.loss'),
+                  `${Number(form.lossTolerance) || 0}% ${form.lossBasis ? t('production.recipe.lossOf', { basis: form.lossBasis }) : ''}`.trim(),
+                )}
+              </div>
+            </div>
+
+            {/* The entry row sits in its own band, apart from the lines already
+                added; it warms while a line is being changed. */}
+            <div
+              className={`mb-3 grid grid-cols-1 items-end gap-3 border p-3 @md:grid-cols-2 @3xl:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)_auto] ${
+                editingLineId === null
+                  ? 'border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]'
+                  : 'border-[rgb(var(--c-warning)/0.6)] bg-[rgb(var(--c-warning)/0.08)]'
+              }`}
+            >
+              <div className="min-w-0">
+                <label className={fieldLabel}>{t('production.recipe.material')}</label>
+                <ProductDropdown
+                  id="recipeLineProduct"
+                  name="recipeLineProduct"
+                  onSelect={handleLineProduct}
+                  defaultValue={productOption(line.productId, line.productName)}
+                  value={productOption(line.productId, line.productName)}
+                />
+              </div>
+              <div className="min-w-0">
+                <InputElement
+                  id="lineQty"
+                  name="lineQty"
+                  type="number"
+                  step="0.01"
+                  label={`${t('production.recipe.quantity')}${line.unit ? ` (${line.unit})` : ''}`}
+                  placeholder="0"
+                  value={line.qty}
+                  onChange={(event: any) => setLine((p) => ({ ...p, qty: event.target.value }))}
+                  className="w-full"
+                />
+              </div>
+              <div className="min-w-0">
+                <DropdownCommon
+                  id="lineType"
+                  name="lineType"
+                  label={t('production.recipe.kind')}
+                  value={line.lineType}
+                  onChange={(event) =>
+                    setLine((p) => ({ ...p, lineType: event.target.value as LineType }))
+                  }
+                  data={[
+                    { id: 'material', name: t('production.recipe.material') },
+                    { id: 'packaging', name: t('production.recipe.packaging') },
+                  ]}
+                />
+              </div>
+              <div className="min-w-0">
+                <InputElement
+                  id="lineNote"
+                  name="lineNote"
+                  label={t('production.recipe.note')}
+                  placeholder={t('production.recipe.optional')}
+                  value={line.note}
+                  onChange={(event: any) => setLine((p) => ({ ...p, note: event.target.value }))}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <ButtonLoading
+                  onClick={editingLineId === null ? addLine : updateLine}
+                  buttonLoading={false}
+                  label={editingLineId === null ? t('production.recipe.add') : t('production.recipe.update')}
+                  className="w-full whitespace-nowrap text-center"
+                  icon={
+                    editingLineId === null ? (
+                      <FiPlus className="text-lg" />
+                    ) : (
+                      <FiEdit2 className="text-lg" />
+                    )
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="overflow-x-auto border border-[rgb(var(--c-border))]">
+              <table className={`w-full text-sm ${TABLE_BODY}`}>
+                <thead className={TABLE_HEAD}>
+                  <tr className="text-[13px]">
+                    <th className={`${th} w-12`}>{t('production.recipe.sl')}</th>
+                    <th className={th}>{t('production.recipe.material')}</th>
+                    <th className={`${th} text-right`}>{t('production.recipe.qtyPerBatch')}</th>
+                    <th className={th}>{t('production.recipe.kind')}</th>
+                    <th className={th}>{t('production.recipe.note')}</th>
+                    <th className={`${th} w-24 text-right`}>{t('production.recipe.action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lines.length === 0 ? (
+                    <tr className={rowCls}>
+                      <td colSpan={6} className="px-3 py-4 text-center text-sm text-[rgb(var(--c-text-muted))]">
+                        {t('production.recipe.noMaterial')}
+                      </td>
+                    </tr>
+                  ) : (
+                    lines.map((row, index) => (
+                      <tr
+                        key={row.id}
+                        className={`${rowCls} ${row.id === editingLineId ? 'bg-[rgb(var(--c-warning)/0.1)]' : ''}`}
+                      >
+                        <td className={`${td} tabular-nums text-[rgb(var(--c-text-muted))]`}>{index + 1}</td>
+                        <td className={`${td} font-medium`}>{row.productName || '-'}</td>
+                        <td className={`${td} text-right tabular-nums`}>
+                          {thousandSeparator(Number(row.qty))} {row.unit}
+                        </td>
+                        <td className={td}>
+                          <span className={row.lineType === 'packaging' ? tagWarm : tagPlain}>
+                            {row.lineType === 'packaging' ? t('production.recipe.packaging') : t('production.recipe.material')}
+                          </span>
+                        </td>
+                        <td className={td}>{row.note || '-'}</td>
+                        <td className={`${td} text-right`}>
+                          <div className="flex justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => editLine(row)}
+                              className={`${iconBtn} text-[rgb(var(--c-primary))]`}
+                              aria-label={t('production.recipe.editMaterial')}
+                              title={t('production.recipe.edit')}
+                            >
+                              <FiEdit2 />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeLine(row.id)}
+                              className={`${iconBtn} text-[rgb(var(--c-danger))]`}
+                              aria-label={t('production.recipe.removeMaterial')}
+                              title={t('production.recipe.remove')}
+                            >
+                              <FiTrash2 />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </>
       ) : (
-        <section className="rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
-          <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">
-            {t('production.recipe.recipeList')} {loading ? <span className="text-sm font-normal">{t('production.recipe.opening')}</span> : null}
-          </h2>
+        // The tab already names the list, so the card is the table itself.
+        <section className={`overflow-hidden shadow-xs ${CARD}`}>
+          {loading ? (
+            <div className="border-b border-[rgb(var(--c-border))] px-3 py-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t('production.recipe.opening')}
+            </div>
+          ) : null}
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className={headCls}>
-              <tr>
-                <th className={th}>{t('production.recipe.name')}</th>
-                <th className={th}>{t('production.recipe.makes')}</th>
-                <th className={`${th} text-right`}>{t('production.recipe.yield')}</th>
-                <th className={`${th} text-right`}>{t('production.recipe.normalLoss')}</th>
-                <th className={th}>{t('production.recipe.version')}</th>
-                <th className={th}>{t('production.recipe.effective')}</th>
-                <th className={th}>{t('production.recipe.status')}</th>
-                <th className={`${th} text-right`}>{t('production.recipe.action')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recipes.length === 0 ? (
-                <tr className={rowCls}>
-                  <td colSpan={8} className="px-3 py-6 text-center text-sm text-[rgb(var(--c-text-muted))]">
-                    {t('production.recipe.noRecipe')}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className={`w-full text-sm ${TABLE_BODY}`}>
+              <thead className={TABLE_HEAD}>
+                <tr className="text-[13px]">
+                  <th className={th}>{t('production.recipe.name')}</th>
+                  <th className={th}>{t('production.recipe.makes')}</th>
+                  <th className={`${th} text-right`}>{t('production.recipe.yield')}</th>
+                  <th className={`${th} text-right`}>{t('production.recipe.normalLoss')}</th>
+                  <th className={th}>{t('production.recipe.version')}</th>
+                  <th className={th}>{t('production.recipe.effective')}</th>
+                  <th className={th}>{t('production.recipe.status')}</th>
+                  <th className={`${th} w-24 text-right`}>{t('production.recipe.action')}</th>
                 </tr>
-              ) : (
-                recipes.map((row) => (
-                  <tr key={row.id} className={rowCls}>
-                    <td className={td}>{row.name || '-'}</td>
-                    <td className={td}>{row.output_product || '#' + row.output_product_id}</td>
-                    <td className={`${td} text-right tabular-nums`}>
-                      {thousandSeparator(Number(row.yield_qty))} {row.unit || ''}
-                    </td>
-                    <td className={`${td} text-right tabular-nums`}>
-                      {Number(row.loss_tolerance_pct)}% {row.loss_basis ? t('production.recipe.lossOf', { basis: row.loss_basis }) : ''}
-                    </td>
-                    <td className={td}>{row.version}</td>
-                    <td className={td}>{row.effective_date ? String(row.effective_date).slice(0, 10) : '-'}</td>
-                    <td className={td}>{row.status === 'retired' ? t('production.recipe.retired') : t('production.recipe.active')}</td>
-                    <td className={`${td} text-right`}>
-                      <div className="flex justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openRecipe(Number(row.id))}
-                          className={`${iconBtn} text-[rgb(var(--c-primary))]`}
-                          aria-label={t('production.recipe.editRecipe')}
-                          title={t('production.recipe.edit')}
-                        >
-                          <FiEdit2 />
-                        </button>
-                        {canCreate ? (
-                          <button
-                            type="button"
-                            onClick={() => setRemoveRow(row)}
-                            className={`${iconBtn} text-[rgb(var(--c-danger))]`}
-                            aria-label={t('production.recipe.removeRecipe')}
-                            title={t('production.recipe.remove')}
-                          >
-                            <FiTrash2 />
-                          </button>
-                        ) : null}
-                      </div>
+              </thead>
+              <tbody>
+                {recipes.length === 0 ? (
+                  <tr className={rowCls}>
+                    <td colSpan={8} className="px-3 py-6 text-center text-sm text-[rgb(var(--c-text-muted))]">
+                      {t('production.recipe.noRecipe')}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </section>
+                ) : (
+                  recipes.map((row) => (
+                    <tr
+                      key={row.id}
+                      className={`${rowCls} ${form.id === Number(row.id) ? 'bg-[rgb(var(--c-warning)/0.1)]' : ''}`}
+                    >
+                      <td className={`${td} font-medium`}>{row.name || '-'}</td>
+                      <td className={td}>{row.output_product || '#' + row.output_product_id}</td>
+                      <td className={`${td} text-right tabular-nums`}>
+                        {thousandSeparator(Number(row.yield_qty))} {row.unit || ''}
+                      </td>
+                      <td className={`${td} text-right tabular-nums`}>
+                        {Number(row.loss_tolerance_pct)}% {row.loss_basis ? t('production.recipe.lossOf', { basis: row.loss_basis }) : ''}
+                      </td>
+                      <td className={`${td} tabular-nums`}>{row.version}</td>
+                      <td className={`${td} tabular-nums`}>{row.effective_date ? String(row.effective_date).slice(0, 10) : '-'}</td>
+                      <td className={td}>
+                        <span className={row.status === 'retired' ? tagPlain : tagGood}>
+                          {row.status === 'retired' ? t('production.recipe.retired') : t('production.recipe.active')}
+                        </span>
+                      </td>
+                      <td className={`${td} text-right`}>
+                        <div className="flex justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openRecipe(Number(row.id))}
+                            className={`${iconBtn} text-[rgb(var(--c-primary))]`}
+                            aria-label={t('production.recipe.editRecipe')}
+                            title={t('production.recipe.edit')}
+                          >
+                            <FiEdit2 />
+                          </button>
+                          {canCreate ? (
+                            <button
+                              type="button"
+                              onClick={() => setRemoveRow(row)}
+                              className={`${iconBtn} text-[rgb(var(--c-danger))]`}
+                              aria-label={t('production.recipe.removeRecipe')}
+                              title={t('production.recipe.remove')}
+                            >
+                              <FiTrash2 />
+                            </button>
+                          ) : null}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       <ConfirmModal

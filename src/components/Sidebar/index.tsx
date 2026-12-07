@@ -91,15 +91,9 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'labour_item', title: "Item" },
   ],
   'production': [
-    { id: 'production_entry', title: "Production Entry" },
-    { id: 'production_sales', title: "Production Sales" },
-    { id: 'production_purchase', title: "Production Purchase" },
-    { id: 'production_sales_return', title: "Production Sales Return" },
-    { id: 'production_scheme', title: "Scheme" },
-    { id: 'production_recipe', title: "Recipe" },
-    { id: 'production_register', title: "Production Register" },
-    { id: 'production_free_goods', title: "Free Goods" },
-    { id: 'production_expiry', title: "Near Expiry" },
+    { id: 'production_entry', title: "Transactions" },
+    { id: 'production_recipe', title: "Setup" },
+    { id: 'production_register', title: "Reports" },
   ],
   'import': [
     { id: 'import_file_list', title: "Import Files" },
@@ -284,7 +278,7 @@ import { FaBluetooth, FaRegStar, FaGear, FaBuilding, FaFire } from 'react-icons/
 import { FaShip } from 'react-icons/fa6';
 import { hasPermission } from '../utils/permissionChecker';
 import { inTabGroup, tabsFor, useTabOrder } from '../utils/others/RouteTabs';
-import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, LPG_REPORT_TABS } from '../services/tabGroups';
+import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESIGNATION_TABS, LOAN_TABS, SALARY_GENERATE_TABS, SALARY_REPORT_TABS, SALARY_SETUP_TABS, DAILY_CONTROL_TABS, ORDER_TABS, UPLOAD_TABS, COMPANY_BRANCH_TABS, USER_TABS, ROLE_TABS, ADMIN_SETTINGS_TABS, PLATFORM_TABS, SMS_TABS, PRODUCT_TABS, CLASSIFICATION_TABS, STOCK_ALERT_TABS, VR_CORRECTION_TABS, VR_AUDIT_TABS, PARTY_TABS, COA_TABS, REPORT_CASH_BANK_TABS, REPORT_LEDGER_TABS, REPORT_SALES_TABS, REPORT_STOCK_TABS, REPORT_INSTALLMENT_TABS, FIN_PROFIT_TABS, FIN_PERIODIC_TABS, FIN_TRIAL_BALANCE_TABS, FIN_FINAL_ACCOUNTS_TABS, RE_SETUP_TABS, RE_SALES_TABS, RE_PROJECT_ENTRY_TABS, RE_PROJECT_REPORT_TABS, BT_TRANSFER_TABS, BT_REPORT_TABS, BT_PRODUCT_OUT_TABS, BT_PRODUCT_IN_TABS, LPG_SETUP_TABS, LPG_TRX_TABS, LPG_REPORT_TABS, PRODUCTION_TRX_TABS, PRODUCTION_SETUP_TABS, PRODUCTION_REPORT_TABS } from '../services/tabGroups';
 import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { useSelector } from 'react-redux';
 import { useMenuLabel } from '../../i18n/menuLabel';
@@ -2127,93 +2121,33 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           }`}
                       >
                         <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
-                          {hasPermission(permissions, 'production.create') && (
+                          {tabsFor(PRODUCTION_TRX_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('production', 'production_entry')}>
                               <NavLink
-                                to={routes.production_entry}
-                                className={subMenuLinkClass}
+                                to={tabsFor(sortTabs(PRODUCTION_TRX_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(PRODUCTION_TRX_TABS, pathname) })}
                               >
-                                {ml("Production Entry")}
+                                {ml("Transactions")}
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'production.create') && (
-                            <li style={subSlot('production', 'production_sales')}>
-                              <NavLink
-                                to={routes.production_sales}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Sales")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.create') && (
-                            <li style={subSlot('production', 'production_purchase')}>
-                              <NavLink
-                                to={routes.production_purchase}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Purchase")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.sales.return.create') && (
-                            <li style={subSlot('production', 'production_sales_return')}>
-                              <NavLink
-                                to={routes.production_sales_return}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Sales Return")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.create') && (
-                            <li style={subSlot('production', 'production_scheme')}>
-                              <NavLink
-                                to={routes.production_scheme}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Scheme")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.view') && (
+                          {tabsFor(PRODUCTION_SETUP_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('production', 'production_recipe')}>
                               <NavLink
-                                to={routes.production_recipe}
-                                className={subMenuLinkClass}
+                                to={tabsFor(sortTabs(PRODUCTION_SETUP_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(PRODUCTION_SETUP_TABS, pathname) })}
                               >
-                                {ml("Recipe")}
+                                {ml("Setup")}
                               </NavLink>
                             </li>
                           )}
-                          {hasPermission(permissions, 'production.report.view') && (
+                          {tabsFor(PRODUCTION_REPORT_TABS, permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch).length > 0 && (
                             <li style={subSlot('production', 'production_register')}>
                               <NavLink
-                                to={routes.production_register}
-                                className={subMenuLinkClass}
+                                to={tabsFor(sortTabs(PRODUCTION_REPORT_TABS), permissions, isPlatformAdmin, currentBranch?.business_type_id, settings?.data?.branch)[0].path}
+                                className={() => subMenuLinkClass({ isActive: inTabGroup(PRODUCTION_REPORT_TABS, pathname) })}
                               >
-                                {ml("Register")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.report.view') && (
-                            <li style={subSlot('production', 'production_free_goods')}>
-                              <NavLink
-                                to={routes.production_free_goods}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Free Goods")}
-                              </NavLink>
-                            </li>
-                          )}
-                          {hasPermission(permissions, 'production.report.view') && (
-                            <li style={subSlot('production', 'production_expiry')}>
-                              <NavLink
-                                to={routes.production_expiry}
-                                className={subMenuLinkClass}
-                              >
-                                {ml("Near Expiry")}
+                                {ml("Reports")}
                               </NavLink>
                             </li>
                           )}
