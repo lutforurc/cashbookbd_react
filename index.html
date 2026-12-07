@@ -30,6 +30,10 @@
          * light, so it never takes the dark class. A browser that stored both
          * before that rule keeps dark as the mode to go back to. */
         var design = window.localStorage.getItem('ui-design');
+        /* Modern is the default: nothing stored means no choice was made,
+         * unless Dark was picked before the design switch existed. Same rule
+         * as src/theme/design.ts. */
+        if (design !== 'brand' && design !== 'classic') design = dark ? 'classic' : 'brand';
         if (design === 'brand') {
           document.documentElement.setAttribute('data-design', 'brand');
           if (dark) {

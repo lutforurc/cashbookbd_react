@@ -13,9 +13,9 @@ import { useEffect, useState } from 'react';
  * theme/look.ts holds the rules; this file stores and paints what it decides.
  *
  * ponytail: the choice is kept in this browser (localStorage), not on the
- * user's account, so it does not follow someone to another computer and a new
- * user does not start on the new design by themselves. Both need one column on
- * `user_theme_settings` in the API; when it exists, read it in `readDesign`.
+ * user's account, so it does not follow someone to another computer. That needs
+ * one column on `user_theme_settings` in the API; when it exists, read it in
+ * `fromStorage`. A browser with nothing stored starts on Modern (the default).
  */
 export type { ColorMode, Design, Look, ModeChoice } from './look';
 import { settle, withDesign, withMode } from './look';
@@ -33,13 +33,16 @@ const fromStorage = (): Look => {
     const ls = window.localStorage;
     const dark = (value: string | null): ColorMode =>
       (value || '').replace(/^"|"$/g, '') === 'dark' ? 'dark' : 'light';
-    return settle(
-      ls.getItem(STORAGE_KEY) === 'brand' ? 'brand' : 'classic',
-      dark(ls.getItem(MODE_KEY)),
-      dark(ls.getItem(BEFORE_KEY)),
-    );
+    const stored = ls.getItem(STORAGE_KEY);
+    const mode = dark(ls.getItem(MODE_KEY));
+    // Modern is the default (owner, 2026-12-08). Nothing stored means no choice
+    // was ever made -- unless Dark was picked on the old two-way switch, which
+    // stays the classic dark it was.
+    const design: Design =
+      stored === 'brand' || stored === 'classic' ? stored : mode === 'dark' ? 'classic' : 'brand';
+    return settle(design, mode, dark(ls.getItem(BEFORE_KEY)));
   } catch {
-    return settle('classic', 'light', 'light');
+    return settle('brand', 'light', 'light');
   }
 };
 
