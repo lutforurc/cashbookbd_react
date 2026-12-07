@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -47,7 +49,7 @@ const CASH_COA4_ID = 17;
 
 const payloadOf = (response: any) => response?.data?.data?.data;
 const refusedWith = (response: any) =>
-  response?.data?.success ? null : response?.data?.message || 'The server refused that.';
+  response?.data?.success ? null : response?.data?.message || i18n.t('hotelUi.payment.serverRefused');
 
 const SELECT_CLASS = `${FIELD_SELECT} ${FIELD_SIZE.md} w-full`;
 
@@ -65,6 +67,7 @@ const SELECT_CLASS = `${FIELD_SELECT} ${FIELD_SIZE.md} w-full`;
  * what it has cost.
  */
 const ProjectLabour = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [projects, setProjects] = useState<Option[]>([]);
@@ -216,17 +219,17 @@ const ProjectLabour = () => {
 
   const handleAdd = () => {
     if (!draft.projectId) {
-      toast.error('Choose the project this work is for.');
+      toast.error(t('moduleUi2.reAVoucher.chooseProjectWork'));
       return;
     }
 
     if (!draft.product) {
-      toast.error('Choose a labour item.');
+      toast.error(t('moduleUi2.reAVoucher.chooseLabourItem'));
       return;
     }
 
     if (!draft.qty || Number(draft.qty) <= 0) {
-      toast.error('Enter a quantity greater than zero.');
+      toast.error(t('moduleUi2.reAVoucher.quantityGtZero'));
       return;
     }
 
@@ -329,20 +332,21 @@ const ProjectLabour = () => {
   });
 
   const handleSave = async () => {
+    if (saving) return;
     if (!supplier.id) {
-      toast.error('Choose a supplier.');
+      toast.error(t('moduleUi2.reAVoucher.chooseSupplier'));
       return;
     }
 
     if (rows.length === 0) {
-      toast.error('Add at least one labour item before saving.');
+      toast.error(t('moduleUi2.reAVoucher.addLabourItemFirst'));
       return;
     }
 
     // What is in the form has not been written back to its row yet. Saving now
     // would quietly discard the correction being made.
     if (editingRowKey) {
-      toast.error('Finish the line you are editing first — Save Line, or Cancel.');
+      toast.error(t('moduleUi2.reAVoucher.finishLineFirst'));
       return;
     }
 
@@ -363,11 +367,11 @@ const ProjectLabour = () => {
         return;
       }
 
-      toast.success(response?.data?.message || 'Saved');
+      toast.success(response?.data?.message || t('uiLabel.Saved'));
       resetAll();
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+        toast.error(error?.response?.data?.message || error?.message || t('hotelUi.payment.couldNotSave'));
       }
     } finally {
       setSaving(false);
@@ -378,7 +382,7 @@ const ProjectLabour = () => {
     const vrNo = search.trim();
 
     if (!vrNo) {
-      toast.error('Enter a voucher number to look up.');
+      toast.error(t('moduleUi2.reAVoucher.enterVoucherToLookUp'));
       return;
     }
 
@@ -433,10 +437,10 @@ const ProjectLabour = () => {
 
       setEditingRowKey(null);
       setEditing({ mtmId: data.mtm_id, vrNo: data.vr_no });
-      toast.info(`Voucher ${data.vr_no} loaded`);
+      toast.info(t('moduleUi2.reAVoucher.voucherLoaded', { no: data.vr_no }));
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not find that invoice');
+        toast.error(error?.response?.data?.message || t('moduleUi2.reAVoucher.couldNotFindInvoice'));
       }
     } finally {
       setSearching(false);
@@ -445,7 +449,7 @@ const ProjectLabour = () => {
 
   return (
     <>
-      <HelmetTitle title="Project Labour" />
+      <HelmetTitle title={t('tabLabel.Project Labour')} />
 
       {/* content-start on both columns: the two sides hold a different number
           of rows, and the shorter one is stretched to the taller one's height.
@@ -455,7 +459,7 @@ const ProjectLabour = () => {
         {/* ---------------------------------------------------- the invoice */}
         <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-3">
           <div className="sm:col-span-2">
-            <label htmlFor="supplier">Select Supplier</label>
+            <label htmlFor="supplier">{t('uiLabel.Select Supplier')}</label>
             <DdlMultiline
  id="supplier"
  name="supplier"
@@ -474,8 +478,8 @@ const ProjectLabour = () => {
           <InputElement
  id="notes"
  name="notes"
- label="Notes"
- placeholder="Notes"
+ label={t('uiLabel.Notes')}
+ placeholder={t('uiLabel.Notes')}
  className=""
  value={notes}
  onChange={(e) => setNotes(e.target.value)}
@@ -484,8 +488,8 @@ const ProjectLabour = () => {
           <InputElement
  id="invoice_no"
  name="invoice_no"
- label="Bill Number"
- placeholder="Bill Number"
+ label={t('uiLabel.Bill Number')}
+ placeholder={t('uiLabel.Bill Number')}
  className=""
  value={invoiceNo}
  onChange={(e) => setInvoiceNo(e.target.value)}
@@ -493,7 +497,7 @@ const ProjectLabour = () => {
 
           <div className="text-left flex flex-col">
             <label htmlFor="invoice_date" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Bill Date
+              {t('uiLabel.Bill Date')}
             </label>
             <InputDatePicker
  id="invoice_date"
@@ -509,7 +513,7 @@ const ProjectLabour = () => {
  id="discount"
  name="discount"
  type="number"
- label="Discount Amount"
+ label={t('uiLabel.Discount Amount')}
  placeholder="0"
  className=""
  value={discount}
@@ -520,17 +524,17 @@ const ProjectLabour = () => {
  id="paid"
  name="paid"
  type="number"
- label="Payment Amount"
+ label={t('uiLabel.Payment Amount')}
  placeholder="0"
  className=""
  disabled={isCashSupplier}
  value={paid}
  onChange={(e) => setPaid(e.target.value)}
-            description={isCashSupplier ? 'A cash bill is paid in full.' : undefined}
+            description={isCashSupplier ? t('moduleUi2.reAVoucher.cashBillPaidInFull') : undefined}
           />
 
           <div className="flex flex-col justify-end">
-            <span className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Total Tk.</span>
+            <span className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Total Tk.')}</span>
             <span className="py-1 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
               {thousandSeparator(total)}
             </span>
@@ -540,7 +544,7 @@ const ProjectLabour = () => {
               the two figures read side by side and the row keeps the height of
               the fields next to it. */}
           <div className="flex flex-col justify-end">
-            <span className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Due Tk.</span>
+            <span className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Due Tk.')}</span>
             <span className="py-1 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
               {thousandSeparator(due)}
             </span>
@@ -555,7 +559,7 @@ const ProjectLabour = () => {
               The placeholder and the magnifier say the same thing to the eye. */}
           <div className="sm:col-span-2">
             <label htmlFor="search" className="sr-only">
-              Search Invoice
+              {t('invoiceUi.searchInvoice')}
             </label>
             <div className="flex items-end">
               <div className="min-w-0 flex-1">
@@ -563,7 +567,7 @@ const ProjectLabour = () => {
  id="search"
  name="search"
  value={search}
- placeholder="Voucher number"
+ placeholder={t('uiLabel.Voucher number')}
  label=""
  className="w-full py-1"
  onChange={(e: any) => setSearch(e.target.value)}
@@ -575,7 +579,7 @@ const ProjectLabour = () => {
                 onClick={handleSearch}
                 buttonLoading={searching}
                 label=" "
-                title="Search invoice"
+                title={t('invoiceUi.searchInvoice')}
                 className="-ml-px w-12 shrink-0 border border-gray-600 text-center hover:border-blue-500 sm:w-20"
                 icon={<FiSearch className="text-lg" />}
               />
@@ -586,7 +590,7 @@ const ProjectLabour = () => {
         {/* -------------------------------------------------- the labour row */}
         <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-2">
           <div>
-            <label htmlFor="project_id">Select Project</label>
+            <label htmlFor="project_id">{t('reportUiA.connectedMember.selectProject')}</label>
             <Select
               id="project_id"
               name="project_id"
@@ -594,7 +598,7 @@ const ProjectLabour = () => {
               value={draft.projectId}
               onChange={(e) => handleProjectChange(e.target.value)}
             >
-              <option value="">Select project</option>
+              <option value="">{t('uiLabel.Select project')}</option>
               {projects.map((project) => (
                 <option key={project.value} value={project.value}>
                   {project.label}
@@ -604,7 +608,7 @@ const ProjectLabour = () => {
           </div>
 
           <div>
-            <label htmlFor="building_id">Select Building</label>
+            <label htmlFor="building_id">{t('moduleUi2.reAVoucher.selectBuilding')}</label>
             <Select
               id="building_id"
               name="building_id"
@@ -613,7 +617,7 @@ const ProjectLabour = () => {
               disabled={!draft.projectId}
               onChange={(e) => handleBuildingChange(e.target.value)}
             >
-              <option value="">Whole project (no single building)</option>
+              <option value="">{t('uiLabel.Whole project (no single building)')}</option>
               {buildings.map((building) => (
                 <option key={building.value} value={building.value}>
                   {building.label}
@@ -623,7 +627,7 @@ const ProjectLabour = () => {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="product">Select Labour Item</label>
+            <label htmlFor="product">{t('invoiceUi.labourSelectItem')}</label>
             <LabourDropdown
  id="product"
  name="product"
@@ -649,8 +653,8 @@ const ProjectLabour = () => {
  id="qty"
  name="qty"
  type="number"
- label="Quantity"
- placeholder="Enter Quantity"
+ label={t('uiLabel.Quantity')}
+ placeholder={t('uiLabel.Enter Quantity')}
  className=""
  value={draft.qty}
  onChange={(e) => setDraft((prev) => ({ ...prev, qty: e.target.value }))}
@@ -667,7 +671,7 @@ const ProjectLabour = () => {
  id="price"
  name="price"
  type="number"
- label="Rate"
+ label={t('uiLabel.Rate')}
  placeholder="0"
  className=""
  value={draft.price}
@@ -685,7 +689,7 @@ const ProjectLabour = () => {
                 or a correction silently becomes a duplicate line. */}
             <ButtonLoading
               onClick={handleAdd}
-              label={editingRowKey ? 'Save Line' : 'Add New'}
+              label={editingRowKey ? t('uiLabel.Save Line') : t('uiLabel.Add New')}
               className="mr-0 whitespace-nowrap text-center"
               icon={
                 editingRowKey ? (
@@ -698,7 +702,7 @@ const ProjectLabour = () => {
             {editingRowKey ? (
               <ButtonLoading
                 onClick={handleCancelRowEdit}
-                label="Cancel"
+                label={t('uiLabel.Cancel')}
                 className="mr-0 whitespace-nowrap text-center"
                 icon={<FiX className="mr-2 h-6 text-lg" />}
               />
@@ -707,20 +711,20 @@ const ProjectLabour = () => {
                 disabled={saving}
                 onClick={handleSave}
                 buttonLoading={saving}
-                label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
+                label={saving ? t('uiLabel.Saving...') : editing ? t('uiLabel.Update') : t('uiLabel.Save')}
                 className="mr-0 whitespace-nowrap text-center"
                 icon={<FiSave className="mr-2 h-6 text-lg" />}
               />
             )}
             <ButtonLoading
               onClick={resetAll}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiRefreshCw className="mr-2 h-6 text-lg" />}
             />
             <ButtonLoading
               onClick={() => navigate('/dashboard')}
-              label="Home"
+              label={t('uiLabel.Home')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiHome className="mr-2 h-6 text-lg" />}
             />
@@ -733,13 +737,13 @@ const ProjectLabour = () => {
         <table className="min-w-[760px] w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
             <tr>
-              <th scope="col" className="w-16 px-2 py-2">SL No.</th>
-              <th scope="col" className="px-2 py-2">Item Name</th>
-              <th scope="col" className="px-2 py-2">Project / Building</th>
-              <th scope="col" className="px-2 py-2 text-right">Quantity</th>
-              <th scope="col" className="px-2 py-2 text-right">Rate</th>
-              <th scope="col" className="px-2 py-2 text-right">Total</th>
-              <th scope="col" className="w-16 px-2 py-2 text-center">Action</th>
+              <th scope="col" className="w-16 px-2 py-2">{t('appVersion.slNo')}</th>
+              <th scope="col" className="px-2 py-2">{t('uiLabel.Item Name')}</th>
+              <th scope="col" className="px-2 py-2">{t('uiLabel.Project / Building')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Total')}</th>
+              <th scope="col" className="w-16 px-2 py-2 text-center">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -760,7 +764,7 @@ const ProjectLabour = () => {
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {row.projectName || '—'}
                   <span className="block text-xs text-gray-500 dark:text-gray-400">
-                    {row.buildingName || 'Whole project'}
+                    {row.buildingName || t('uiLabel.Whole project')}
                   </span>
                 </td>
                 <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -774,8 +778,8 @@ const ProjectLabour = () => {
                   <div className="flex items-center justify-center gap-3">
                     <Button
                       type="button"
-                      aria-label="Edit line"
-                      title="Edit this line"
+                      aria-label={t('uiLabel.Edit line')}
+                      title={t('uiLabel.Edit this line')}
                       onClick={() => handleEditRow(row.key)}
                       className={iconButtonQuiet('edit')}
                     >
@@ -783,8 +787,8 @@ const ProjectLabour = () => {
                     </Button>
                     <Button
                       type="button"
-                      aria-label="Remove line"
-                      title="Remove this line"
+                      aria-label={t('uiLabel.Remove line')}
+                      title={t('uiLabel.Remove this line')}
                       onClick={() => handleRemove(row.key)}
                       className={iconButtonQuiet('danger')}
                     >
@@ -798,7 +802,7 @@ const ProjectLabour = () => {
           <tfoot>
             <tr className={TABLE_FOOT}>
               <td className="px-2 py-2" colSpan={5}>
-                Invoice Total
+                {t('uiLabel.Invoice Total')}
               </td>
               <td className="px-2 py-2 text-right">{thousandSeparator(total)}</td>
               <td />

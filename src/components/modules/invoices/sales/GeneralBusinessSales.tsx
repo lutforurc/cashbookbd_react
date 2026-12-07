@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -90,12 +91,15 @@ const normalizeSuggestionItems = (items: any) =>
     : [];
 
 const GeneralBusinessSales = () => {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const sales = useSelector((s: any) => s.generalSales);
   const settings = useSelector((s: any) => s.settings);
   const dispatch = useDispatch();
   const [buttonLoading, setButtonLoading] = useState(false);
+  // A save or update on its way: the button locks and Enter is ignored.
+  const [saving, setSaving] = useState(false);
   // The invoice waiting on an answer, held with the question so Continue can
   // send exactly what was refused rather than whatever the form holds by then.
   const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any }) | null>(null);
@@ -257,7 +261,7 @@ const GeneralBusinessSales = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (!invoiceNo) {
-      toast.info('Please enter an invoice number');
+      toast.info(t('invoiceUi.pleaseEnterInvoiceNumber'));
       return;
     }
 
@@ -457,7 +461,7 @@ const GeneralBusinessSales = () => {
   useEffect(() => {
     const voucherNo = sales?.data?.vr_no || '';
     if (voucherNo !== '') {
-      toast.success(`Voucher No.: ${voucherNo}`);
+      toast.success(t('invoiceUi.voucherNo', { voucherNo }));
       setFormData((prevState) => ({
         ...prevState, // Spread the previous state to retain all other properties
         products: [], // Reset only the `products` array
@@ -466,6 +470,9 @@ const GeneralBusinessSales = () => {
   }, [sales?.data?.vr_no]);
 
   useEffect(() => {
+    // Only a finished update clears the lines: the flag also drops back to
+    // false when the next save starts, and that must not empty the form.
+    if (!sales.isUpdated) return;
     setFormData((prevState) => ({
       ...prevState, // Spread the previous state to retain all other properties
       products: [], // Reset only the `products` array
@@ -473,17 +480,18 @@ const GeneralBusinessSales = () => {
   }, [sales.isUpdated]);
 
   const handleSalesInvoiceSave = async () => {
+    if (saving) return;
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
       toast.info(validationMessages);
       return;
     }
     if (formData.receivedAmt == '') {
-      toast.info('Please enter received amount');
+      toast.info(t('invoiceUi.enterReceivedAmount'));
       return;
     }
     if (formData.products.length == 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       return;
     }
 
@@ -497,17 +505,19 @@ const GeneralBusinessSales = () => {
    */
   const sendInvoice = (payload: any, allowNegative = false) => {
     const finalPayload = allowNegative ? { ...payload, allow_negative: true } : payload;
+    setSaving(true);
 
     try {
       dispatch(
         generalSalesStore(finalPayload, function (message: string, success: boolean, response?: any) {
+          setSaving(false);
           // Not enough stock: nothing saved, nothing wrong. Hold the invoice
           // and put the question.
           if (response?.stock_shortage) {
             setStockWarning({
               rows: Array.isArray(response?.shortage_rows) ? response.shortage_rows : [],
               shortages: Array.isArray(response?.shortages) ? response.shortages : [],
-              message: response?.message || 'Not enough stock.',
+              message: response?.message || t('invoiceUi.notEnoughStock'),
               blocked: Boolean(response?.stock_blocked),
               payload,
             });
@@ -522,7 +532,8 @@ const GeneralBusinessSales = () => {
         }),
       );
     } catch (error) {
-      toast.error('Failed to save invoice!');
+      toast.error(t('invoiceUi.invoiceSaveFailed'));
+      setSaving(false);
     }
   };
 
@@ -535,7 +546,7 @@ const GeneralBusinessSales = () => {
     const voucher = sales?.data?.transaction ?? sales?.data;
 
     if (!voucher?.id || !voucher?.vr_no) {
-      toast.info('Save the invoice first, or search one to print.');
+      toast.info(t('invoiceUi.saveOrSearchToPrint'));
       return;
     }
 
@@ -543,6 +554,7 @@ const GeneralBusinessSales = () => {
   };
 
   const handleInvoiceUpdate = async () => {
+    if (saving) return;
     // Check Required fields are not empty
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -551,21 +563,27 @@ const GeneralBusinessSales = () => {
     }
 
     if (!formData.account || formData.products.length === 0) {
-      toast.error('Please add products information!');
+      toast.error(t('invoiceUi.addProductsInfo'));
       return;
     }
 
     // Save Invoice Update
+    setSaving(true);
     dispatch(
-      generalSalesUpdate(formData, function (message) {
+      generalSalesUpdate(formData, function (message, ok) {
+        setSaving(false);
+        // A refused update keeps the edit, and the Update button, on screen.
+        if (!ok) {
+          toast.error(message || t('invoiceUi.updateFailed'));
+          return;
+        }
         if (message) {
           toast.info(message);
         }
+        setIsUpdateButton(false);
+        setIsUpdating(false);
       }),
     );
-
-    setIsUpdateButton(false);
-    setIsUpdating(false);
   };
 
   useEffect(() => {
@@ -611,7 +629,6 @@ const GeneralBusinessSales = () => {
       purchaseOrderNumber: '', // Clear this field
       purchaseOrderText: '', // Clear this field
     }));
-    setIsResetOrder(false);
   };
   const handleSalesOrderReset = () => {
     setFormData((prevState) => ({
@@ -619,7 +636,6 @@ const GeneralBusinessSales = () => {
       salesOrderNumber: '', // Clear this field
       salesOrderText: '', // Clear this field
     }));
-    setIsResetOrder(false);
   };
 
   useEffect(() => {
@@ -659,7 +675,7 @@ const GeneralBusinessSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.general"  helpTopic="sales-general" />
+        <HelmetTitle title={t('uiLabel.Sales Invoice')} screen="sales.general"  helpTopic="sales-general" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -667,7 +683,7 @@ const GeneralBusinessSales = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="">Select Customer</label>
+                <label htmlFor="">{t('uiLabel.Select Customer')}</label>
                 <div className="flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     <DdlMultiline
@@ -710,8 +726,8 @@ const GeneralBusinessSales = () => {
                 id="vehicleNumber"
                 value={formData.vehicleNumber}
                 name="vehicleNumber"
-                placeholder={'Vehicle Number'}
-                label={'Vehicle Number'}
+                placeholder={t('uiLabel.Vehicle Number')}
+                label={t('uiLabel.Vehicle Number')}
                 className={'py-1.5 '}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'receivedAmt')}
@@ -723,9 +739,9 @@ const GeneralBusinessSales = () => {
                 id="receivedAmt"
                 value={formData.receivedAmt}
                 name="receivedAmt"
-                placeholder={'Received Amount'}
+                placeholder={t('uiLabel.Received Amount')}
                 disabled={Number(formData.account) === 17}
-                label={'Received Amount'}
+                label={t('uiLabel.Received Amount')}
                 className={'py-1'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')} // Pass the next field's ID
@@ -734,8 +750,8 @@ const GeneralBusinessSales = () => {
                 id="discountAmt"
                 value={formData.discountAmt.toString()}
                 name="discountAmt"
-                placeholder={'Discount Amount'}
-                label={'Discount Amount'}
+                placeholder={t('uiLabel.Discount Amount')}
+                label={t('uiLabel.Discount Amount')}
                 className={'py-1'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')} // Pass the next field's ID
@@ -744,8 +760,8 @@ const GeneralBusinessSales = () => {
                 id="notes"
                 value={formData.notes}
                 name="notes"
-                placeholder={'Notes'}
-                label={'Notes'}
+                placeholder={t('uiLabel.Notes')}
+                label={t('uiLabel.Notes')}
                 className={'py-1'}
                 list="sales-notes-suggestions"
                 autoComplete="off"
@@ -781,7 +797,7 @@ const GeneralBusinessSales = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="">Select Product</label>
+                <label htmlFor="">{t('uiLabel.Select Product')}</label>
                 <ProductDropdown
                   id="product"
                   name="product"
@@ -817,7 +833,7 @@ const GeneralBusinessSales = () => {
                 />
               </div>
               <div>
-                <label htmlFor="">Select Warehouse</label>
+                <label htmlFor="">{t('invoiceUi.selectWarehouse')}</label>
                 {warehouse.isLoading == true ? <Loader /> : ''}
                 <WarehouseDropdown
                   onChange={handleWarehouseChange}
@@ -834,22 +850,22 @@ const GeneralBusinessSales = () => {
                   id="qty"
                   value={productData.qty}
                   name="qty"
-                  placeholder={'Enter Quantity'}
-                  label={'Enter Quantity'}
+                  placeholder={t('uiLabel.Enter Quantity')}
+                  label={t('uiLabel.Enter Quantity')}
                   type="number"
                   className={'py-1 '}
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'price')}
+                  suffix={unit}
                 />
-                <span className="absolute top-7 right-3 z-50">{unit}</span>
               </div>
               <InputElement
                 id="price"
                 value={productData.price}
                 name="price"
                 type="number"
-                placeholder={'Enter Price'}
-                label={'Enter Price'}
+                placeholder={t('uiLabel.Enter Price')}
+                label={t('uiLabel.Enter Price')}
                 className={'py-1'}
                 onChange={handleProductChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
@@ -860,7 +876,7 @@ const GeneralBusinessSales = () => {
                 <ButtonLoading
                   onClick={editProduct}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -870,7 +886,7 @@ const GeneralBusinessSales = () => {
                   id="addProduct"
                   onClick={addProduct}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -890,8 +906,8 @@ const GeneralBusinessSales = () => {
               {isUpdateButton ? (
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
-                  buttonLoading={buttonLoading}
-                  label="Update"
+                  buttonLoading={saving}
+                  label={t('uiLabel.Update')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit className="text-lg mr-2 h-8" />}
@@ -899,8 +915,8 @@ const GeneralBusinessSales = () => {
               ) : (
                 <ButtonLoading
                   onClick={handleSalesInvoiceSave}
-                  buttonLoading={buttonLoading}
-                  label="Save"
+                  buttonLoading={saving}
+                  label={t('uiLabel.Save')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiSave className="text-lg mr-2" />}
@@ -910,7 +926,7 @@ const GeneralBusinessSales = () => {
               <ButtonLoading
                 onClick={resetProducts}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={
@@ -921,7 +937,7 @@ const GeneralBusinessSales = () => {
               <ButtonLoading
                 onClick={handleInvoicePrint}
                 buttonLoading={buttonLoading}
-                label="Print"
+                label={t('uiLabel.Print')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiPrinter className="text-lg mr-2" />}
@@ -930,7 +946,7 @@ const GeneralBusinessSales = () => {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -948,26 +964,26 @@ const GeneralBusinessSales = () => {
             <tr className="bg-black-700">
               <th scope="col" className={`px-2 py-2 text-center `}>
                 {' '}
-                Sl. No.{' '}
+                {t('uiLabel.Sl. No.')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 `}>
                 {' '}
-                Product Name{' '}
+                {t('uiLabel.Product Name')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Quantity{' '}
+                {t('uiLabel.Quantity')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Rate{' '}
+                {t('uiLabel.Rate')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Total{' '}
+                {t('uiLabel.Total')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                Action
+                {t('uiLabel.Action')}
               </th>
             </tr>
           </thead>

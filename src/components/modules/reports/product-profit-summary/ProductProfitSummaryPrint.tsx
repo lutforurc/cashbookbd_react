@@ -3,6 +3,8 @@ import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
+import i18n from '../../../../i18n';
+import { rl } from '../../../../i18n/reportLabel';
 
 export type ProductProfitSummaryRow = {
   sl?: number;
@@ -91,7 +93,7 @@ const ProductProfitSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
             <div className="mb-4">
               <h1 className="text-center text-2xl font-bold">{title}</h1>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Report Date:</span> {startDate || "-"} -{" "}
+                <span className="font-semibold">{rl('Report Date:')}</span> {startDate || "-"} -{" "}
                 {endDate || "-"}
               </div>
               {filters.length ? <div className="mt-1 text-xs">{filters.join("  |  ")}</div> : null}
@@ -109,13 +111,13 @@ const ProductProfitSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
               </colgroup>
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className={`${th} text-center`}>SL</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-left`}>Code - Product Name</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-left`}>Unit</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-right`}>Qty</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-right`}>Sales Amount</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-right`}>Cost Amount</th>
-                  <th style={{ fontSize: fs }} className={`${th} text-right`}>Profit Amount</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-center`}>{i18n.t('uiLabel.SL')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-left`}>{i18n.t('uiLabel.Code - Product Name')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-left`}>{i18n.t('uiLabel.Unit')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-right`}>{i18n.t('uiLabel.Qty')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-right`}>{i18n.t('uiLabel.Sales Amount')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-right`}>{i18n.t('uiLabel.Cost Amount')}</th>
+                  <th style={{ fontSize: fs }} className={`${th} text-right`}>{i18n.t('uiLabel.Profit Amount')}</th>
                 </tr>
               </thead>
 
@@ -140,7 +142,7 @@ const ProductProfitSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td colSpan={7} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                      No data found
+                      {i18n.t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
@@ -149,7 +151,7 @@ const ProductProfitSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
               {pageIndex === pages.length - 1 ? (
                 <tfoot>
                   <tr className="font-bold">
-                    <td colSpan={3} style={{ fontSize: fs }} className={`${td} text-left`}>Grand Total</td>
+                    <td colSpan={3} style={{ fontSize: fs }} className={`${td} text-left`}>{i18n.t('uiLabel.Grand Total')}</td>
                     <td style={{ fontSize: fs }} className={`${td} text-right`}>{thousandSeparator(summary.totalQty)}</td>
                     <td style={{ fontSize: fs }} className={`${td} text-right`}>{thousandSeparator(summary.totalSales)}</td>
                     <td style={{ fontSize: fs }} className={`${td} text-right`}>{thousandSeparator(summary.totalCost)}</td>

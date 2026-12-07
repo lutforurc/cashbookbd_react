@@ -201,26 +201,26 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="w-full table-fixed border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={printTextStyle} className="w-12 border border-gray-900 px-2 py-1 text-center">Sl. No.</th>
-                    <th style={printTextStyle} className="border border-gray-900 px-2 py-1 text-left">Description</th>
+                    <th style={printTextStyle} className="w-12 border border-gray-900 px-2 py-1 text-center">{t('uiLabel.Sl. No.')}</th>
+                    <th style={printTextStyle} className="border border-gray-900 px-2 py-1 text-left">{t('uiLabel.Description')}</th>
                     <th style={printTextStyle} className="w-30 border border-gray-900 px-2 py-1 text-left">
-                      <span className="block">Product</span>
-                      <span className="block">Trx. Qty</span>
+                      <span className="block">{t('uiLabel.Product')}</span>
+                      <span className="block">{t('invoiceUi2.trxQty')}</span>
                     </th>
                     <th style={printTextStyle} className="w-36 border border-gray-900 px-2 py-1 text-left">
-                      <span className="block">Order Rate</span>
-                      <span className="block">Order No.</span>
-                      <span className="block">Order Date</span>
+                      <span className="block">{t('uiLabel.Order Rate')}</span>
+                      <span className="block">{t('invoiceUi2.orderNoDot')}</span>
+                      <span className="block">{t('uiLabel.Order Date')}</span>
                     </th>
                     <th style={printTextStyle} className="w-40 border border-gray-900 px-2 py-1 text-right">
-                      <span className="block">Contract Qty</span>
-                      <span className="block">Order Qty</span>
-                      <span className="block">Remaining Qty</span>
+                      <span className="block">{t('trxUi.contractQty')}</span>
+                      <span className="block">{t('uiLabel.Order Qty')}</span>
+                      <span className="block">{t('uiLabel.Remaining Qty')}</span>
                     </th>
                     <th style={printTextStyle} className="w-40 border border-gray-900 px-2 py-1 text-right">
-                      <span className="block">Linked Orders</span>
-                      <span className="block">Linked Qty</span>
-                      <span className="block">Remaining Qty</span>
+                      <span className="block">{t('uiLabel.Linked Orders')}</span>
+                      <span className="block">{t('invoiceUi2.linkedQty')}</span>
+                      <span className="block">{t('uiLabel.Remaining Qty')}</span>
                     </th>
                   </tr>
                 </thead>
@@ -300,7 +300,7 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={printTextStyle}
                         className="border border-gray-900 px-3 py-3 text-center text-gray-500"
                       >
-                        No data found
+                       {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}
@@ -315,11 +315,11 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={printTextStyle}
                         className="border border-gray-900 px-2 py-1 text-center"
                       >
-                        PO Trx. Bal. Qty: {thousandSeparator(purchaseTrxBalance)}
+                       {t('invoiceUi2.poTrxBalQty')}: {thousandSeparator(purchaseTrxBalance)}
                         <span className="mx-6">
-                          DO Trx. Bal. Qty: {thousandSeparator(salesTrxBalance)}
+                         {t('invoiceUi2.doTrxBalQty')}: {thousandSeparator(salesTrxBalance)}
                         </span>
-                        Trx. Def. Qty: {thousandSeparator(trxDefQuantity)}
+                       {t('invoiceUi2.trxDefQty')}: {thousandSeparator(trxDefQuantity)}
                       </td>
                     </tr>
                     <tr className="font-semibold">
@@ -327,9 +327,9 @@ const OrdersPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={printTextStyle}
                         className="border border-gray-900 px-2 py-1 text-center"
                       >
-                        PO Amount: {thousandSeparator(purchaseAmount)}
-                        <span className="mx-6">DO Amount: {thousandSeparator(salesAmount)}</span>
-                        Amt Difference: {thousandSeparator(amountDifference)}
+                       {t('invoiceUi2.poAmount')}: {thousandSeparator(purchaseAmount)}
+                        <span className="mx-6">{t('invoiceUi2.doAmount')}: {thousandSeparator(salesAmount)}</span>
+                       {t('invoiceUi2.amtDifference')}: {thousandSeparator(amountDifference)}
                       </td>
                     </tr>
                   </tbody>

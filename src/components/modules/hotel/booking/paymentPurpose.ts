@@ -53,8 +53,11 @@ export const purposeForAmount = (
   fallback: string,
 ): string => (owed > 0 && asMinorUnits(amount) === asMinorUnits(owed) ? PURPOSE_SETTLEMENT : fallback);
 
-/** What the desk is told when the figure is more than the bill still owes. */
-export const AMOUNT_EXCEEDS_BALANCE = 'Amount cannot exceed the outstanding balance.';
+/**
+ * What the desk is told when the figure is more than the bill still owes --
+ * a translation KEY, passed through t() where it is shown.
+ */
+export const AMOUNT_EXCEEDS_BALANCE = 'hotelUi.paymentPurpose.amountExceedsBalance';
 
 /**
  * Does this figure pay MORE than is owed?

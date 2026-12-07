@@ -52,6 +52,7 @@ import {
   API_HRMS_ATTENDANCE_MAPPING_URL,
   API_HRMS_ATTENDANCE_PUNCHES_REBUILD_URL,
 } from '../../../services/apiRoutes';
+import { localDate } from '../localDate';
 
 /**
  * The face terminals, and who is enrolled on each of them.
@@ -277,9 +278,9 @@ const AttendanceDevices = ({ user }: any) => {
   const [punchFrom, setPunchFrom] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() - 7);
-    return date.toISOString().slice(0, 10);
+    return localDate(date);
   });
-  const [punchTo, setPunchTo] = useState(() => new Date().toISOString().slice(0, 10));
+  const [punchTo, setPunchTo] = useState(() => localDate());
   const [commands, setCommands] = useState<any[]>([]);
   const [commandSaving, setCommandSaving] = useState('');
 

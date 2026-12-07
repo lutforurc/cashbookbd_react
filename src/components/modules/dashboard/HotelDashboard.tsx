@@ -2,6 +2,7 @@ import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FaBed,
   FaBroom,
@@ -82,22 +83,23 @@ import { CardTitle, DASHBOARD_FADE, DASHBOARD_GRID } from './dashboardKit';
  */
 const HOTEL_DASHBOARD_WIDGETS: DashboardWidget[] = [
   // Head office only -- filtered out for everyone else below.
-  { id: 'tonight-inhouse', title: 'In the Building' },
-  { id: 'tonight-arrivals', title: 'Arriving' },
-  { id: 'tonight-departures', title: 'Leaving' },
-  { id: 'tonight-free', title: 'Free Tonight' },
-  { id: 'tonight-notready', title: 'Not Ready' },
-  { id: 'all-branches', title: 'All Branches' },
-  { id: 'performance-occupancy', title: 'Occupancy' },
-  { id: 'performance-adr', title: 'ADR' },
-  { id: 'performance-revpar', title: 'RevPAR' },
-  { id: 'performance-revenue', title: 'Room Revenue' },
-  { id: 'nights', title: 'Night by Night' },
-  { id: 'room-types', title: 'By Room Type' },
-  { id: 'takings', title: 'Money Taken This Month' },
-  { id: 'balance', title: 'Cash Book' },
-  { id: 'balance-range', title: 'Cash Book (Range)' },
-  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
+  // Titles are translation keys; the Customize panel translates them.
+  { id: 'tonight-inhouse', title: 'stockUi.hotelDash.w.inTheBuilding' },
+  { id: 'tonight-arrivals', title: 'stockUi.hotelDash.w.arriving' },
+  { id: 'tonight-departures', title: 'stockUi.hotelDash.w.leaving' },
+  { id: 'tonight-free', title: 'stockUi.hotelDash.w.freeTonight' },
+  { id: 'tonight-notready', title: 'stockUi.hotelDash.w.notReady' },
+  { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
+  { id: 'performance-occupancy', title: 'stockUi.hotelDash.occupancy' },
+  { id: 'performance-adr', title: 'stockUi.hotelDash.adr' },
+  { id: 'performance-revpar', title: 'stockUi.hotelDash.revpar' },
+  { id: 'performance-revenue', title: 'stockUi.hotelDash.w.roomRevenue' },
+  { id: 'nights', title: 'stockUi.hotelDash.w.nightByNight' },
+  { id: 'room-types', title: 'stockUi.hotelDash.w.byRoomType' },
+  { id: 'takings', title: 'stockUi.hotelDash.w.moneyTaken' },
+  { id: 'balance', title: 'stockUi.dash.w.cashBook' },
+  { id: 'balance-range', title: 'stockUi.dash.w.cashBookRange' },
+  { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
 ];
 
 const asText = (date: Date) => {
@@ -188,6 +190,7 @@ const Tile = ({
 
 const HotelDashboard = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
   const settings = useSelector((state: any) => state.settings);
   const dashboard = useSelector((state: any) => state.dashboard);
@@ -356,9 +359,9 @@ const HotelDashboard = () => {
           counts &&
           (isWidgetVisible('tonight-inhouse') ? (
             <Tile
-              label="In the building"
+              label={t('stockUi.hotelDash.inTheBuilding')}
               value={String(counts?.in_house ?? 0)}
-              working="guests sleeping here tonight"
+              working={t('stockUi.hotelDash.inTheBuildingWorking')}
               icon={<FaBed className="text-[11px] text-indigo-500" />}
               tone="text-indigo-600 dark:text-indigo-300"
             />
@@ -369,9 +372,9 @@ const HotelDashboard = () => {
           counts &&
           (isWidgetVisible('tonight-arrivals') ? (
             <Tile
-              label="Arrivals today"
+              label={t('stockUi.hotelDash.arrivalsToday')}
               value={String(counts?.arrivals ?? 0)}
-              working="expected at the desk today"
+              working={t('stockUi.hotelDash.arrivalsTodayWorking')}
               icon={<FaDoorOpen className="text-[11px] text-emerald-500" />}
               tone="text-emerald-600 dark:text-emerald-400"
             />
@@ -382,9 +385,9 @@ const HotelDashboard = () => {
           counts &&
           (isWidgetVisible('tonight-departures') ? (
             <Tile
-              label="Departures today"
+              label={t('stockUi.hotelDash.departuresToday')}
               value={String(counts?.departures ?? 0)}
-              working="rooms to turn round today"
+              working={t('stockUi.hotelDash.departuresTodayWorking')}
               icon={<FaSignOutAlt className="text-[11px] text-rose-500" />}
               tone="text-rose-600 dark:text-rose-400"
             />
@@ -395,14 +398,14 @@ const HotelDashboard = () => {
           (counts || tonight || rooms) &&
           (isWidgetVisible('tonight-free') ? (
             <Tile
-              label="Free tonight"
+              label={t('stockUi.hotelDash.freeTonight')}
               value={tonight ? String(tonight.free) : '—'}
               working={
                 tonight
-                  ? `${tonight.sold} let${tonight.held ? `, ${tonight.held} on hold` : ''} of ${
-                      run?.rooms ?? 0
-                    }`
-                  : 'Tonight is unavailable for this period'
+                  ? tonight.held
+                    ? t('stockUi.hotelDash.letHeldOf', { sold: tonight.sold, held: tonight.held, rooms: run?.rooms ?? 0 })
+                    : t('stockUi.hotelDash.letOf', { sold: tonight.sold, rooms: run?.rooms ?? 0 })
+                  : t('stockUi.hotelDash.tonightUnavailable')
               }
             />
           ) : null)
@@ -412,16 +415,16 @@ const HotelDashboard = () => {
           (counts || tonight || rooms) &&
           (isWidgetVisible('tonight-notready') ? (
             <Tile
-              label="Not ready"
+              label={t('stockUi.hotelDash.notReady')}
               value={notReady === null ? '—' : String(notReady)}
               working={
                 rooms
-                  ? `${rooms.dirty ?? 0} dirty, ${rooms.cleaning ?? 0} being done${
+                  ? `${t('stockUi.hotelDash.dirtyBeingDone', { dirty: rooms.dirty ?? 0, cleaning: rooms.cleaning ?? 0 })}${
                       rooms.out_of_order
-                        ? `, ${rooms.out_of_order} out of order`
+                        ? `, ${t('stockUi.hotelDash.outOfOrder', { n: rooms.out_of_order })}`
                         : ''
                     }`
-                  : 'housekeeping not visible to you'
+                  : t('stockUi.hotelDash.housekeepingHidden')
               }
               icon={<FaBroom className="text-[11px] text-amber-500" />}
               tone={notReady ? 'text-amber-600 dark:text-amber-400' : undefined}
@@ -433,9 +436,9 @@ const HotelDashboard = () => {
           totals &&
           (isWidgetVisible('performance-occupancy') ? (
             <Tile
-              label="Occupancy"
+              label={t('stockUi.hotelDash.occupancy')}
               value={`${totals.occupancy}%`}
-              working={`${totals.room_nights_sold} of ${totals.room_nights_available} room-nights`}
+              working={t('stockUi.hotelDash.roomNightsOf', { sold: totals.room_nights_sold, available: totals.room_nights_available })}
             />
           ) : null)
         );
@@ -444,10 +447,10 @@ const HotelDashboard = () => {
           totals &&
           (isWidgetVisible('performance-adr') ? (
             <Tile
-              label="ADR"
-              hint="Average Daily Rate — room revenue divided by the room-nights actually sold"
+              label={t('stockUi.hotelDash.adr')}
+              hint={t('stockUi.hotelDash.adrHint')}
               value={money(totals.adr)}
-              working="per room-night SOLD"
+              working={t('stockUi.hotelDash.adrWorking')}
             />
           ) : null)
         );
@@ -456,10 +459,10 @@ const HotelDashboard = () => {
           totals &&
           (isWidgetVisible('performance-revpar') ? (
             <Tile
-              label="RevPAR"
-              hint="Revenue Per Available Room — room revenue divided by every room-night the property had, sold or not"
+              label={t('stockUi.hotelDash.revpar')}
+              hint={t('stockUi.hotelDash.revparHint')}
               value={money(totals.revpar)}
-              working="per room the property HAS"
+              working={t('stockUi.hotelDash.revparWorking')}
               lead
               tone="text-primary dark:text-secondary"
             />
@@ -470,9 +473,9 @@ const HotelDashboard = () => {
           totals &&
           (isWidgetVisible('performance-revenue') ? (
             <Tile
-              label="Room revenue"
+              label={t('stockUi.hotelDash.roomRevenue')}
               value={money(totals.revenue)}
-              working={`${run?.rooms ?? 0} rooms over ${run?.days ?? 0} nights`}
+              working={t('stockUi.hotelDash.roomsOverNights', { rooms: run?.rooms ?? 0, nights: run?.days ?? 0 })}
             />
           ) : null)
         );
@@ -480,12 +483,12 @@ const HotelDashboard = () => {
         return isWidgetVisible('nights') && nights.length ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>Night by night</span>
+              <span>{t('stockUi.hotelDash.nightByNight')}</span>
               <Link
                 to={routes.hotel_reports}
                 className="text-xs font-normal text-primary hover:underline dark:text-secondary"
               >
-                Full report →
+                {t('stockUi.hotelDash.fullReport')}
               </Link>
             </div>
 
@@ -498,9 +501,7 @@ const HotelDashboard = () => {
                   <div
                     key={night.date}
                     className="group flex min-w-[0.5rem] flex-1 flex-col items-center justify-end gap-1"
-                    title={`${night.date} — ${night.sold} of ${run?.rooms ?? 0} rooms, ${
-                      night.occupancy
-                    }%`}
+                    title={`${night.date} — ${t('stockUi.hotelDash.nightTip', { sold: night.sold, rooms: run?.rooms ?? 0, pct: night.occupancy })}`}
                   >
                     <div className="flex h-24 w-full items-end">
                       <div
@@ -518,9 +519,8 @@ const HotelDashboard = () => {
               </div>
             </div>
 
-            <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-              Occupancy each night, against the {run?.rooms ?? 0} rooms this
-              property has today.
+            <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+              {t('stockUi.hotelDash.nightsFoot', { rooms: run?.rooms ?? 0 })}
             </div>
           </div>
         ) : null;
@@ -528,7 +528,7 @@ const HotelDashboard = () => {
         return isWidgetVisible('room-types') && run?.by_room_type?.length ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>By room type</span>
+              <span>{t('stockUi.hotelDash.byRoomType')}</span>
             </div>
 
             <div className="flex-1 divide-y divide-slate-100 dark:divide-gray-700">
@@ -542,12 +542,11 @@ const HotelDashboard = () => {
                       {type.name}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {type.rooms} rooms · {type.sold} of{' '}
-                      {type.room_nights_available} sold
+                      {t('stockUi.hotelDash.roomTypeLine', { rooms: type.rooms, sold: type.sold, available: type.room_nights_available })}
                     </p>
                   </div>
                   <div className="w-24 shrink-0">
-                    <div className="h-1.5 overflow-hidden rounded bg-slate-200 dark:bg-gray-700">
+                    <div className="h-1.5 overflow-hidden rounded bg-[rgb(var(--c-border))]">
                       <div
                         className="h-full rounded bg-primary dark:bg-secondary"
                         style={{
@@ -563,15 +562,14 @@ const HotelDashboard = () => {
                     <p className="text-sm font-semibold tabular-nums text-slate-700 dark:text-slate-100">
                       {type.sold ? money(type.adr) : '—'}
                     </p>
-                    <p className="text-[11px] text-slate-400">ADR</p>
+                    <p className="text-[11px] text-slate-400">{t('stockUi.hotelDash.adr')}</p>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-              A floor at 40% beside one at 95% is a pricing question the single
-              ADR hides.
+            <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+              {t('stockUi.hotelDash.roomTypeFoot')}
             </div>
           </div>
         ) : null;
@@ -579,19 +577,19 @@ const HotelDashboard = () => {
         return isWidgetVisible('takings') && takings ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>Money taken this month</span>
+              <span>{t('stockUi.hotelDash.moneyTaken')}</span>
               <FaWallet className="shrink-0 text-indigo-500" />
             </div>
 
             <div className="divide-y divide-slate-100 dark:divide-gray-700">
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Received</span>
+                <span className="text-xs text-slate-400">{t('uiLabel.Received')}</span>
                 <span className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {money(takings.received)}
                 </span>
               </div>
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Given back</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.givenBack')}</span>
                 <span className="text-base font-bold tabular-nums text-rose-600 dark:text-rose-400">
                   {money(takings.refunded)}
                 </span>
@@ -601,7 +599,7 @@ const HotelDashboard = () => {
                   column added up. */}
               <div className={`flex items-center justify-between ${rowClass}`}>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-300">
-                  In hand
+                  {t('stockUi.hotelDash.inHand')}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-primary dark:text-secondary">
                   {money(takings.net)}
@@ -623,12 +621,13 @@ const HotelDashboard = () => {
               {takings.unposted ? (
                 <p className="bg-amber-50 px-4 py-2 text-[11px] text-amber-900 dark:bg-amber-500/15 dark:text-amber-50">
                   <strong>{takings.unposted}</strong>{' '}
-                  {takings.unposted === 1 ? 'receipt is' : 'receipts are'} not
-                  in the ledger.
+                  {takings.unposted === 1
+                    ? t('stockUi.hotelDash.receiptNotInLedger')
+                    : t('stockUi.hotelDash.receiptsNotInLedger')}
                 </p>
               ) : (
-                <p className="bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-                  {takings.count} receipts, every one of them posted.
+                <p className="bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+                  {t('stockUi.hotelDash.allReceiptsPosted', { n: takings.count })}
                 </p>
               )}
             </div>
@@ -646,12 +645,12 @@ const HotelDashboard = () => {
 
             <div className="divide-y divide-slate-100 dark:divide-gray-700">
               <div className={`flex items-center gap-3 ${rowClass}`}>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-gray-700 dark:text-slate-300">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--c-page))] text-slate-500 dark:text-slate-300">
                   <FaRegCalendarAlt className="text-sm" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    Trx Date
+                    {t('uiLabel.Trx Date')}
                   </p>
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
                     {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
@@ -660,7 +659,7 @@ const HotelDashboard = () => {
               </div>
 
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Today received</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.todayReceived')}</span>
                 <span className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {thousandSeparator(
                     dashboard?.data?.todayReceived?.debit || 0,
@@ -669,7 +668,7 @@ const HotelDashboard = () => {
               </div>
 
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Today payment</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.todayPayment')}</span>
                 <span className="text-base font-bold tabular-nums text-rose-600 dark:text-rose-400">
                   {thousandSeparator(
                     dashboard?.data?.todayReceived?.credit || 0,
@@ -679,7 +678,7 @@ const HotelDashboard = () => {
 
               <div className={`flex items-center justify-between ${rowClass}`}>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-300">
-                  Balance
+                  {t('stockUi.hotelDash.balance')}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-indigo-600 dark:text-indigo-300">
                   {thousandSeparator(
@@ -690,9 +689,9 @@ const HotelDashboard = () => {
               </div>
             </div>
 
-            <div className="mt-auto flex items-center gap-1.5 bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
+            <div className="mt-auto flex items-center gap-1.5 bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
               <FaRegClock className="text-[11px]" />
-              <span>Last updated: {dashboard?.data?.last_update}</span>
+              <span>{t('stockUi.dash.lastUpdated', { time: dashboard?.data?.last_update })}</span>
             </div>
           </div>
         ) : null;
@@ -713,13 +712,13 @@ const HotelDashboard = () => {
 
   return (
     <div>
-      <title>Hotel &amp; Motel Dashboard</title>
+      <title>{t('stockUi.hotelDash.title')}</title>
 
       <header className="mb-4 rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <h1 className="text-xl font-bold tracking-tight text-[rgb(var(--c-text))]">
-              Hotel &amp; Motel Dashboard
+              {t('stockUi.hotelDash.title')}
             </h1>
             {view.viewBranchName ? (
               <p className="mt-1 break-words text-sm font-medium text-[rgb(var(--c-text))]">
@@ -791,12 +790,7 @@ const HotelDashboard = () => {
           explain when there are no figures on the page to qualify. */}
       {run ? (
         <p className="mt-4 text-[11px] leading-snug text-slate-400">
-          Rooms only — halls and community centres are let by the sitting, not
-          the night. Confirmed, checked-in and checked-out stays count; holds do
-          not. Rent is the full tariff, so a discount lowers the takings and
-          never the ADR. Measured against the {run.rooms} rooms this property
-          has <strong>today</strong> — a floor opened last week makes earlier
-          months read low.
+          {t('stockUi.hotelDash.caveat', { rooms: run.rooms })}
         </p>
       ) : null}
     </div>

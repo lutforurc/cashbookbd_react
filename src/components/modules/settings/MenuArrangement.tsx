@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+import { useMenuLabel } from '../../../i18n/menuLabel';
 import {
   FiChevronDown,
   FiChevronUp,
@@ -40,7 +42,9 @@ import { Input } from '../../utils/fields/FormControls';
 type DragState = { id: string; over: string | null } | null;
 
 const MenuArrangement = () => {
-  const settings = useSelector((state: any) => state.settings);
+  const { t } = useTranslation();
+  const ml = useMenuLabel();
+  const settings = useSelector((state: any) => state.settings);
   const {
     ordered: orderedMenus,
     move: moveMenu,
@@ -98,7 +102,7 @@ const MenuArrangement = () => {
   return (
     <div className="p-2">
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Arrange Menu" screen="menu-arrangement" />
+        <HelmetTitle title={t('adminUi.menuArrange.title')} screen="menu-arrangement" />
       </div>
 
       {/* The controls sit in the panel they act on, not in a banner above both.
@@ -110,7 +114,7 @@ const MenuArrangement = () => {
         <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Main menu
+              {t('uiLabel.Main menu')}
             </h3>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -120,7 +124,7 @@ const MenuArrangement = () => {
               <Input
                 value={newDivider}
                 maxLength={DIVIDER_LABEL_MAX}
-                placeholder="Divider name"
+                placeholder={t('uiLabel.Divider name')}
                 onChange={(e) => setNewDivider(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter') return;
@@ -135,7 +139,7 @@ const MenuArrangement = () => {
                   setNewDivider('');
                 }}
                 buttonLoading={false}
-                label={newDivider.trim() ? 'Divider' : 'Line'}
+                label={newDivider.trim() ? t('uiLabel.Divider') : t('adminUi.menuArrange.line')}
                 size="sm"
                 className="whitespace-nowrap"
                 icon={<FiPlus />}
@@ -146,7 +150,7 @@ const MenuArrangement = () => {
                   resetSub();
                 }}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 size="sm"
                 className="whitespace-nowrap"
                 icon={<FiRotateCcw />}
@@ -213,7 +217,7 @@ const MenuArrangement = () => {
                       <Input
                         value={dividerDraft[menu.id] ?? menu.title}
                         maxLength={DIVIDER_LABEL_MAX}
-                        placeholder="(plain line)"
+                        placeholder={t('adminUi.menuArrange.plainLine')}
                         draggable={false}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
@@ -228,7 +232,7 @@ const MenuArrangement = () => {
                       <Button
                         type="button"
                         draggable={false}
-                        title="Remove divider"
+                        title={t('uiLabel.Remove divider')}
                         onClick={(e) => {
                           e.stopPropagation();
                           removeDivider(menu.id);
@@ -240,7 +244,7 @@ const MenuArrangement = () => {
                     </>
                   ) : (
                     <span className="min-w-0 flex-1 truncate text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                      {menu.title}
+                      {ml(menu.title)}
                     </span>
                   )}
 
@@ -253,7 +257,7 @@ const MenuArrangement = () => {
                   <Button
                     type="button"
                     draggable={false}
-                    title="Move up"
+                    title={t('uiLabel.Move up')}
                     disabled={index === 0}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -266,7 +270,7 @@ const MenuArrangement = () => {
                   <Button
                     type="button"
                     draggable={false}
-                    title="Move down"
+                    title={t('uiLabel.Move down')}
                     disabled={index === orderedMenus.length - 1}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -282,7 +286,7 @@ const MenuArrangement = () => {
                     <Button
                       type="button"
                       draggable={false}
-                      title={isMenuHidden(menu.id) ? 'Show' : 'Hide'}
+                      title={isMenuHidden(menu.id) ? t('uiLabel.Show') : t('uiLabel.Hide')}
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleMenuHidden(menu.id);
@@ -302,9 +306,7 @@ const MenuArrangement = () => {
               does this affect anyone else -- and is worth a line for a screen
               most people meet once. */}
           <p className="mt-3 border-t border-[rgb(var(--c-border))] pt-3 text-xs leading-snug text-slate-500 dark:text-slate-400">
-            Drag a menu where you want it, or use the arrows. Hide anything you
-            never open. This is yours alone and follows you to any computer you
-            log in from -- nobody else's menu changes.
+            {t('adminUi.menuArrange.help')}
           </p>
         </div>
 
@@ -313,8 +315,10 @@ const MenuArrangement = () => {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {selectedMenu
-                ? `Inside ${SIDEBAR_MENUS.find((menu) => menu.id === selectedMenu)?.title ?? ''}`
-                : 'Inside'}
+                ? t('adminUi.menuArrange.insideMenu', {
+                    name: ml(SIDEBAR_MENUS.find((menu) => menu.id === selectedMenu)?.title ?? ''),
+                  })
+                : t('adminUi.menuArrange.inside')}
             </h3>
 
             {/* Dividers work inside a menu too, so a long one like Reports can
@@ -324,7 +328,7 @@ const MenuArrangement = () => {
                 <Input
                   value={newSubDivider}
                   maxLength={DIVIDER_LABEL_MAX}
-                  placeholder="Divider name"
+                  placeholder={t('uiLabel.Divider name')}
                   onChange={(e) => setNewSubDivider(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key !== 'Enter') return;
@@ -339,7 +343,7 @@ const MenuArrangement = () => {
                     setNewSubDivider('');
                   }}
                   buttonLoading={false}
-                  label={newSubDivider.trim() ? 'Divider' : 'Line'}
+                  label={newSubDivider.trim() ? t('uiLabel.Divider') : t('adminUi.menuArrange.line')}
                   size="sm"
                   className="whitespace-nowrap"
                   icon={<FiPlus />}
@@ -350,7 +354,7 @@ const MenuArrangement = () => {
 
           {!subOrder.length ? (
             <p className="p-4 text-sm text-slate-500 dark:text-slate-400">
-              Pick a menu on the left to arrange what is inside it.
+              {t('adminUi.menuArrange.pickMenu')}
             </p>
           ) : (
             <ul className="flex flex-col gap-1.5">
@@ -400,7 +404,7 @@ const MenuArrangement = () => {
                         <Input
                           value={subDraft[itemId] ?? item.title}
                           maxLength={DIVIDER_LABEL_MAX}
-                          placeholder="(plain line)"
+                          placeholder={t('adminUi.menuArrange.plainLine')}
                           draggable={false}
                           onChange={(e) =>
                             setSubDraft((current) => ({ ...current, [itemId]: e.target.value }))
@@ -416,7 +420,7 @@ const MenuArrangement = () => {
                         <Button
                           type="button"
                           draggable={false}
-                          title="Remove divider"
+                          title={t('uiLabel.Remove divider')}
                           onClick={() => removeSubDivider(selectedMenu, declared, itemId)}
                           className="rounded p-1 text-danger hover:bg-[rgb(var(--c-page))]"
                         >
@@ -425,14 +429,14 @@ const MenuArrangement = () => {
                       </>
                     ) : (
                       <span className="min-w-0 flex-1 truncate text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                        {item.title}
+                        {ml(item.title)}
                       </span>
                     )}
 
                     <Button
                       type="button"
                       draggable={false}
-                      title="Move up"
+                      title={t('uiLabel.Move up')}
                       disabled={index === 0}
                       onClick={() => moveSub(selectedMenu, declared, itemId, 'up')}
                       className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
@@ -442,7 +446,7 @@ const MenuArrangement = () => {
                     <Button
                       type="button"
                       draggable={false}
-                      title="Move down"
+                      title={t('uiLabel.Move down')}
                       disabled={index === subOrder.length - 1}
                       onClick={() => moveSub(selectedMenu, declared, itemId, 'down')}
                       className="rounded p-1 hover:bg-[rgb(var(--c-page))] disabled:opacity-30"
@@ -452,7 +456,7 @@ const MenuArrangement = () => {
                     <Button
                       type="button"
                       draggable={false}
-                      title={hidden ? 'Show' : 'Hide'}
+                      title={hidden ? t('uiLabel.Show') : t('uiLabel.Hide')}
                       onClick={() => toggleSubHidden(selectedMenu, itemId)}
                       className="rounded p-1 hover:bg-[rgb(var(--c-page))]"
                     >

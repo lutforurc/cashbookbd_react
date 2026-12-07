@@ -6,6 +6,8 @@ import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import { reportDescription as description } from '../../../utils/utils-functions/reportDescription';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 type Somity = {
   idfr_code?: string;
@@ -52,13 +54,14 @@ const BankBookPrint = React.forwardRef<HTMLDivElement, Props>(
       rows,
       startDate,
       endDate,
-      title = 'Bank Book',
+      title,
       rowsPerPage = 8,
       fontSize,
     },
     ref,
   ) => {
     // SAFETY: ensure array to avoid reduce/map errors
+    const { t } = useTranslation();
     const rowsArr: BankRow[] = Array.isArray(rows) ? rows : [];
     const mobileFormat = useMobileFormat();
 
@@ -76,11 +79,11 @@ const BankBookPrint = React.forwardRef<HTMLDivElement, Props>(
               <PadPrinting />
               {/* Per-page header (prints on every page) */}
               <div className="mb-2">
-                <h1 className="text-2xl font-bold text-center">{title}</h1>
+                <h1 className="text-2xl font-bold text-center">{title ?? t('tabLabel.Bank Book')}</h1>
                 <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                   <div>
-                    <span className="font-semibold">Report Date:</span>{' '}
-                    {startDate || '-'} to {endDate || '-'}
+                    <span className="font-semibold">{rl('Report Date:')}</span>{' '}
+                    {startDate || '-'} {t('reportLabel.to')} {endDate || '-'}
                   </div>
                 </div>
               </div>
@@ -99,31 +102,31 @@ const BankBookPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className={`border border-gray-900 px-2 py-2 w-25 text-center`}
                       >
-                        Vr No
+                        {t('uiLabel.Vr No')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className={`border border-gray-900 px-2 py-2`}
                       >
-                        Description
+                        {t('uiLabel.Description')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className={`border border-gray-900 px-2 py-2 w-32`}
                       >
-                        Transaction Bank
+                        {t('uiLabel.Transaction Bank')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className={`border border-gray-900 px-2 py-2 w-28 text-right`}
                       >
-                        Received
+                        {t('uiLabel.Received')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className={`border border-gray-900 px-2 py-2 w-28 text-right`}
                       >
-                        Payment
+                        {t('uiLabel.Payment')}
                       </th>
                     </tr>
                   </thead>
@@ -221,7 +224,7 @@ const BankBookPrint = React.forwardRef<HTMLDivElement, Props>(
                           colSpan={6}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}

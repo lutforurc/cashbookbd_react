@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 import {
   API_RESELLER_ADMIN_ASSIGN_COMPANY_URL,
   API_RESELLER_ADMIN_BASE_URL,
@@ -207,7 +208,7 @@ export const fetchResellerAdminData = createAsyncThunk<
       commissionLedgerPagination: extractPagination(ledgerRes.data, ledgerPerPage),
     };
   } catch (error: any) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, 'Failed to load reseller data.'));
+    return thunkAPI.rejectWithValue(getErrorMessage(error, i18n.t('adminUi.reseller.loadFailed')));
   }
 });
 
@@ -238,7 +239,7 @@ export const fetchResellerDashboardData = createAsyncThunk<
       commissionLedgers: extractArray<ResellerCommissionLedger>(ledgerRes.data),
     };
   } catch (error: any) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, 'Failed to load reseller dashboard.'));
+    return thunkAPI.rejectWithValue(getErrorMessage(error, i18n.t('adminUi.reseller.dashboardLoadFailed')));
   }
 });
 
@@ -250,9 +251,9 @@ export const saveReseller = createAsyncThunk<
   try {
     const url = id ? `${API_RESELLER_ADMIN_BASE_URL}/${id}` : API_RESELLER_ADMIN_BASE_URL;
     const res = await httpService.post(url, payload);
-    return { message: res?.data?.message || 'Reseller saved successfully.' };
+    return { message: res?.data?.message || i18n.t('adminUi.reseller.saved') };
   } catch (error: any) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, 'Failed to save reseller.'));
+    return thunkAPI.rejectWithValue(getErrorMessage(error, i18n.t('adminUi.reseller.saveFailed')));
   }
 });
 
@@ -269,16 +270,16 @@ export const assignCompanyToReseller = createAsyncThunk<
     return {
       message: res?.data?.message || (
         Number(payload.status ?? 1) === 1
-          ? 'Company assigned successfully.'
-          : 'Company assignment cancelled successfully.'
+          ? i18n.t('adminUi.reseller.assigned')
+          : i18n.t('adminUi.reseller.assignCancelled')
       ),
     };
   } catch (error: any) {
     return thunkAPI.rejectWithValue(getErrorMessage(
       error,
       Number(payload.status ?? 1) === 1
-        ? 'Failed to assign company.'
-        : 'Failed to cancel company assignment.',
+        ? i18n.t('adminUi.reseller.assignFailed')
+        : i18n.t('adminUi.reseller.cancelAssignFailed'),
     ));
   }
 });
@@ -302,9 +303,9 @@ export const payResellerCommission = createAsyncThunk<
       currency: 'BDT',
       ...payload,
     });
-    return { message: res?.data?.message || 'Reseller commission paid successfully.' };
+    return { message: res?.data?.message || i18n.t('adminUi.reseller.paid') };
   } catch (error: any) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, 'Failed to pay reseller commission.'));
+    return thunkAPI.rejectWithValue(getErrorMessage(error, i18n.t('adminUi.reseller.payFailed')));
   }
 });
 
@@ -334,7 +335,7 @@ const resellerSlice = createSlice({
       })
       .addCase(fetchResellerAdminData.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || 'Failed to load reseller data.';
+        state.error = action.payload || i18n.t('adminUi.reseller.loadFailed');
       })
       .addCase(fetchResellerDashboardData.pending, (state) => {
         state.loading = true;
@@ -351,7 +352,7 @@ const resellerSlice = createSlice({
       })
       .addCase(fetchResellerDashboardData.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || 'Failed to load reseller dashboard.';
+        state.error = action.payload || i18n.t('adminUi.reseller.dashboardLoadFailed');
       })
       .addCase(saveReseller.pending, (state) => {
         state.saving = true;
@@ -364,7 +365,7 @@ const resellerSlice = createSlice({
       })
       .addCase(saveReseller.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload || 'Failed to save reseller.';
+        state.error = action.payload || i18n.t('adminUi.reseller.saveFailed');
       })
       .addCase(assignCompanyToReseller.pending, (state) => {
         state.saving = true;
@@ -377,7 +378,7 @@ const resellerSlice = createSlice({
       })
       .addCase(assignCompanyToReseller.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload || 'Failed to assign company.';
+        state.error = action.payload || i18n.t('adminUi.reseller.assignFailed');
       })
       .addCase(payResellerCommission.pending, (state) => {
         state.saving = true;
@@ -390,7 +391,7 @@ const resellerSlice = createSlice({
       })
       .addCase(payResellerCommission.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload || 'Failed to pay reseller commission.';
+        state.error = action.payload || i18n.t('adminUi.reseller.payFailed');
       });
   },
 });

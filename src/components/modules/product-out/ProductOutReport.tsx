@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { FiBarChart2, FiSearch } from 'react-icons/fi';
 import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -22,6 +23,7 @@ import { getProductOutReasons, getProductOutReport } from './productOutSlice';
  * (2026-10-16). Approval is a sign-off, and the list screen is where it is done.
  */
 const ProductOutReport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const productOut = useSelector((s: any) => s.productOut);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -45,7 +47,7 @@ const ProductOutReport = () => {
 
   const load = () => {
     if (!from || !to) {
-      toast.error('Pick both dates');
+      toast.error(t('stockUi.inOut.pickBothDates'));
       return;
     }
 
@@ -60,7 +62,7 @@ const ProductOutReport = () => {
           product_id: product?.value || undefined,
         },
         (response: any) => {
-          if (!response?.success) toast.error(response?.message || 'Failed to load the register');
+          if (!response?.success) toast.error(response?.message || t('stockUi.inOut.failedToLoadRegister'));
           setLoading(false);
         },
       ),
@@ -74,33 +76,33 @@ const ProductOutReport = () => {
   const rowColumns = [
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center w-16',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'out_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'w-28',
       cellClass: 'w-28',
       render: (row: any) => <span>{row?.out_date || '-'}</span>,
     },
     {
       key: 'out_no',
-      header: 'Out No',
+      header: t('stockUi.productOut.outNo'),
       headerClass: 'w-40',
       cellClass: 'w-40',
       render: (row: any) => <span>{row?.out_no || '-'}</span>,
     },
     {
       key: 'product_name',
-      header: 'Product',
+      header: t('uiLabel.Product'),
       render: (row: any) => <span>{row?.product_name || '-'}</span>,
     },
     {
       key: 'quantity',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => (
@@ -111,31 +113,31 @@ const ProductOutReport = () => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => <span>{thousandSeparator(Number(row?.rate || 0))}</span>,
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: t('uiLabel.Cost'),
       headerClass: 'text-right w-32',
       cellClass: 'text-right w-32',
       render: (row: any) => <span>{thousandSeparator(Number(row?.cost || 0))}</span>,
     },
     {
       key: 'reason_name',
-      header: 'Reason',
+      header: t('uiLabel.Reason'),
       render: (row: any) => <span>{row?.reason_name || '-'}</span>,
     },
     {
       key: 'warehouse_name',
-      header: 'Warehouse',
+      header: t('uiLabel.Warehouse'),
       render: (row: any) => <span>{row?.warehouse_name || '-'}</span>,
     },
     {
       key: 'note',
-      header: 'Note',
+      header: t('uiLabel.Note'),
       render: (row: any) => <span>{row?.note || '-'}</span>,
     },
   ];
@@ -143,19 +145,19 @@ const ProductOutReport = () => {
   const reasonColumns = [
     {
       key: 'reason_name',
-      header: 'Reason',
-      render: (row: any) => <span>{row?.reason_name || '(no reason)'}</span>,
+      header: t('uiLabel.Reason'),
+      render: (row: any) => <span>{row?.reason_name || t('stockUi.inOut.noReason')}</span>,
     },
     {
       key: 'voucher_count',
-      header: 'Slips',
+      header: t('stockUi.inOut.slips'),
       headerClass: 'text-right w-24',
       cellClass: 'text-right w-24',
       render: (row: any) => <span>{Number(row?.voucher_count || 0)}</span>,
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: t('uiLabel.Cost'),
       headerClass: 'text-right w-32',
       cellClass: 'text-right w-32',
       render: (row: any) => <span>{thousandSeparator(Number(row?.cost || 0))}</span>,
@@ -165,12 +167,12 @@ const ProductOutReport = () => {
   const productColumns = [
     {
       key: 'product_name',
-      header: 'Product',
+      header: t('uiLabel.Product'),
       render: (row: any) => <span>{row?.product_name || '-'}</span>,
     },
     {
       key: 'quantity',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => (
@@ -181,7 +183,7 @@ const ProductOutReport = () => {
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: t('uiLabel.Cost'),
       headerClass: 'text-right w-32',
       cellClass: 'text-right w-32',
       render: (row: any) => <span>{thousandSeparator(Number(row?.cost || 0))}</span>,
@@ -190,13 +192,13 @@ const ProductOutReport = () => {
 
   return (
     <div>
-      <HelmetTitle title="Product Out Register" />
+      <HelmetTitle title={t('uiLabel.Product Out Register')} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end mb-3">
         <InputDatePicker
           id="fromDate"
           name="fromDate"
-          label="From"
+          label={t('uiLabel.From')}
           selectedDate={fromDate}
           setSelectedDate={setFromDate}
           setCurrentDate={(date: Date | null) => {
@@ -208,7 +210,7 @@ const ProductOutReport = () => {
         <InputDatePicker
           id="toDate"
           name="toDate"
-          label="To"
+          label={t('uiLabel.To')}
           selectedDate={toDate}
           setSelectedDate={setToDate}
           setCurrentDate={(date: Date | null) => {
@@ -219,7 +221,7 @@ const ProductOutReport = () => {
         />
         <div>
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-            Warehouse
+            {t('uiLabel.Warehouse')}
           </label>
           <WarehouseDropdown
             id="reportWarehouse"
@@ -228,17 +230,17 @@ const ProductOutReport = () => {
             warehouseDdl={warehouseOptions}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setWarehouseId(e.target.value)}
             defaultValue={warehouseId}
-            emptyLabel="Every warehouse"
+            emptyLabel={t('stockUi.inOut.everyWarehouse')}
           />
         </div>
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reason</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Reason')}</label>
           <select
             value={reasonId}
             onChange={(e) => setReasonId(e.target.value)}
             className={`${FIELD_SELECT} block w-full px-2 text-sm`}
           >
-            <option value="">Every reason</option>
+            <option value="">{t('uiLabel.Every reason')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -247,7 +249,7 @@ const ProductOutReport = () => {
           </select>
         </div>
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Product</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Product')}</label>
           <RequisitionItemsDropdown
             id="reportProduct"
             name="reportProduct"
@@ -259,7 +261,7 @@ const ProductOutReport = () => {
         <ButtonLoading
           onClick={load}
           buttonLoading={loading}
-          label="Show"
+          label={t('uiLabel.Show')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg mr-2" />}
         />
@@ -268,29 +270,31 @@ const ProductOutReport = () => {
       <div className="mb-4 flex items-center gap-2 rounded-lg border border-[rgb(var(--c-border))] px-3 py-2 text-sm text-[rgb(var(--c-text))]">
         <FiBarChart2 />
         <span>
-          Written off in this period:{' '}
-          <b>{thousandSeparator(Number(report?.total_cost || 0))}</b> — already inside the closing
-          stock, so the profit is short by this much and no more.
+          <Trans
+            i18nKey="stockUi.productOut.periodSummary"
+            values={{ amount: thousandSeparator(Number(report?.total_cost || 0)) }}
+            components={{ b: <b /> }}
+          />
         </span>
       </div>
 
       <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] mb-2">
-        The slips
+        {t('uiLabel.The slips')}
       </h3>
-      <Table columns={rowColumns} data={rows} className="mb-6" noDataMessage="Nothing written off in this period" />
+      <Table columns={rowColumns} data={rows} className="mb-6" noDataMessage={t('stockUi.productOut.nothingInPeriod')} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div>
           <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] mb-2">
-            Why it went
+            {t('uiLabel.Why it went')}
           </h3>
-          <Table columns={reasonColumns} data={byReason} noDataMessage="Nothing written off" />
+          <Table columns={reasonColumns} data={byReason} noDataMessage={t('stockUi.productOut.nothingWrittenOff')} />
         </div>
         <div>
           <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] mb-2">
-            Which goods
+            {t('uiLabel.Which goods')}
           </h3>
-          <Table columns={productColumns} data={byProduct} noDataMessage="Nothing written off" />
+          <Table columns={productColumns} data={byProduct} noDataMessage={t('stockUi.productOut.nothingWrittenOff')} />
         </div>
       </div>
     </div>

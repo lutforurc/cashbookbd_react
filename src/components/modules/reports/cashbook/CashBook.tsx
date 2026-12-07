@@ -32,6 +32,7 @@ import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import httpService from '../../../services/httpService';
 import { API_HEAD_OFFICE_CASH_RECEIVED_APPROVE_URL } from '../../../services/apiRoutes';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
 import { hasPermission } from '../../../utils/permissionChecker';
 import FilterMenuShell from '../../../utils/components/FilterMenuShell';
@@ -70,6 +71,7 @@ import { reportDescription as description } from '../../../utils/utils-functions
 // nothing is inherited from whoever used the browser last, and a range that
 // looks wrong can be read off the URL rather than guessed at.
 const CashBook = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
@@ -135,7 +137,7 @@ const CashBook = (user: any) => {
     // it were a date and came back with nothing, looking like a report with no
     // rows rather than a question nobody could answer.
     if (!startDate || !endDate) {
-      toast.error('Both dates are needed — a cash book runs between two of them.');
+      toast.error(t('reportUiA.cashbook.bothDatesNeeded'));
       return;
     }
 
@@ -205,6 +207,12 @@ const CashBook = (user: any) => {
       setEndDate(onDate);
     }
 
+    // Back to the screen's opening state: own branch, default print settings,
+    // and no rows left over from the last run.
+    setBranchId(user.user.branch_id);
+    setPerPage(0);
+    setFontSize(10);
+    dispatch(clearCashBook());
     setParams({}, { replace: true });
     setFilterOpen(false);
   };
@@ -284,7 +292,7 @@ const CashBook = (user: any) => {
     const voucherId = Number(targetRow?.mtm_id ?? targetRow?.mtmId ?? 0);
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiA.cashbook.approvalIdNotFound'));
       return;
     }
 
@@ -294,7 +302,7 @@ const CashBook = (user: any) => {
       const result = response?.data;
 
       if (result === '1' || result?.success) {
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiA.cashbook.voucherApproved'));
         setShowApproveConfirm(false);
         setSelectedApprovalRow(null);
         runCashBook();
@@ -302,13 +310,13 @@ const CashBook = (user: any) => {
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiA.cashbook.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiA.cashbook.approvalFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Voucher approval failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiA.cashbook.approvalFailed'));
     } finally {
       setApprovingId(null);
     }
@@ -330,7 +338,7 @@ const CashBook = (user: any) => {
       const combinedOpenState = getCombinedVoucherOpenState(row);
       if (combinedOpenState.hasApprovedVoucher) {
         if (!combinedOpenState.editableVoucherNo) {
-          toast.error('Approved voucher cannot be opened.');
+          toast.error(t('reportUiA.cashbook.approvedCannotOpen'));
           return;
         }
 
@@ -338,7 +346,7 @@ const CashBook = (user: any) => {
         const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
         if (!editTarget || !editState) {
-          toast.error('Edit route not found for this voucher.');
+          toast.error(t('reportUiA.cashbook.editRouteNotFound'));
           return;
         }
 
@@ -363,7 +371,7 @@ const CashBook = (user: any) => {
     const editState = buildVoucherAutoEditStateForRow(row);
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiA.cashbook.editRouteNotFound'));
       return;
     }
 
@@ -372,7 +380,7 @@ const CashBook = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Due Report',
+    documentTitle: t('tabLabel.Cash Book'),
     // onAfterPrint: () => alert('Printed successfully!'),
   });
 
@@ -399,7 +407,7 @@ const CashBook = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -407,7 +415,7 @@ const CashBook = (user: any) => {
     },
     {
       key: 'vr_date',
-      header: 'Vr Date',
+      header: t('reportUiA.cashbook.vrDate'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center px-1!',
@@ -415,7 +423,7 @@ const CashBook = (user: any) => {
     },
     {
       key: 'vr_no',
-      header: 'Vr No',
+      header: t('uiLabel.Vr No'),
       width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center px-2!',
@@ -435,11 +443,11 @@ const CashBook = (user: any) => {
     },
     {
       key: 'nam',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: any) => (
         <div className="w-full max-w-md sm:max-w-lg md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
           <div className="truncate">
-            <a href="http://localhost:5173/reports/ledger" target="_blank">
+            <a href={routes.report_ledger} target="_blank" rel="noreferrer">
               {description(row).party ? (
                 <span className="block">{description(row).party}</span>
               ) : null}
@@ -457,12 +465,12 @@ const CashBook = (user: any) => {
               )}
               {row.somity && (
                 <>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-[rgb(var(--c-text-muted))]">
                     {row?.somity?.somity_name && row?.somity?.somity_id
                       ? `${row.somity.somity_name} (${row.somity.somity_id})`
                       : ''}
                   </p>
-                  <p className="text-sm text-gray-500">{row?.somity?.mobile}</p>
+                  <p className="text-sm text-[rgb(var(--c-text-muted))]">{row?.somity?.mobile}</p>
                 </>
               )}
 
@@ -470,7 +478,7 @@ const CashBook = (user: any) => {
 
             </a>
           </div>
-          <div className="text-sm text-gray-500 wrap-break-word whitespace-normal">
+          <div className="text-sm text-[rgb(var(--c-text-muted))] wrap-break-word whitespace-normal">
             <span className={highlightLineClass(matchHighlightRule(row?.remarks, highlightRules))}>
               {row?.remarks}
             </span>
@@ -488,7 +496,7 @@ const CashBook = (user: any) => {
     },
     {
       key: 'credit',
-      header: 'Received',
+      header: t('uiLabel.Received'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -501,7 +509,7 @@ const CashBook = (user: any) => {
     },
     {
       key: 'debit',
-      header: 'Payment',
+      header: t('uiLabel.Payment'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -517,7 +525,7 @@ const CashBook = (user: any) => {
       ? [
         {
           key: 'voucher_image',
-          header: 'Voucher',
+          header: t('uiLabel.Voucher'),
           render: (row: any) => {
             return (
               <ImagePopup
@@ -533,7 +541,7 @@ const CashBook = (user: any) => {
       : []),
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -566,11 +574,11 @@ const CashBook = (user: any) => {
 
   return (
     <div className="">
-      <HelmetTitle title={'Cash Book'} />
+      <HelmetTitle title={t('tabLabel.Cash Book')} />
       <div className="py-3">
         {selectedOption && (
           <div className="mt-4">
-            <p>Selected:</p>
+            <p>{t('reportUiA.cashbook.selected')}</p>
             <p className="font-bold">{selectedOption.label}</p>
           </div>
         )}
@@ -583,7 +591,7 @@ const CashBook = (user: any) => {
             inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
           >
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
               {branchDdlData.isLoading == true ? <Loader /> : ''}
               <BranchDropdown
                 defaultValue={user?.user?.branch_id}
@@ -595,7 +603,7 @@ const CashBook = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
               <InputDatePicker
                 setCurrentDate={handleStartDate}
                 className="font-medium text-sm w-full "
@@ -605,7 +613,7 @@ const CashBook = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
               <InputDatePicker
                 setCurrentDate={handleEndDate}
                 className="font-medium text-sm w-full "
@@ -618,14 +626,14 @@ const CashBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
@@ -637,20 +645,20 @@ const CashBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
               <div>
-                <label htmlFor="perPage" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                  Rows
+                <label htmlFor="perPage" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Rows')}
                 </label>
                 <PrintRowsInput
                   id="perPage"
@@ -664,8 +672,8 @@ const CashBook = (user: any) => {
               </div>
 
               <div>
-                <label htmlFor="fontSize" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                  Font
+                <label htmlFor="fontSize" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Font')}
                 </label>
                 <PrintFontInput
                   id="fontSize"
@@ -679,7 +687,7 @@ const CashBook = (user: any) => {
               </div>
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -689,14 +697,14 @@ const CashBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
@@ -727,7 +735,7 @@ const CashBook = (user: any) => {
               </div>
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -746,7 +754,7 @@ const CashBook = (user: any) => {
             rows={tableData || []}
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Cash Book"
+            title={t('tabLabel.Cash Book')}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
           />

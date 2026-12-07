@@ -79,13 +79,7 @@ const BILL_FONT_SIZE_KEY = 'hotel.folio.billFontSize';
  * Letter sizes offered for the printed bill. Inside the 7–24 the print
  * designer itself accepts, so a size picked here is one the paper can carry.
  */
-const BILL_FONT_SIZE_OPTIONS = [
-  { id: '', name: 'Font: as designed' },
-  ...[9, 10, 11, 12, 13, 14, 15, 16, 18, 20].map((size) => ({
-    id: String(size),
-    name: `Font: ${size}px`,
-  })),
-];
+const BILL_FONT_SIZES = [9, 10, 11, 12, 13, 14, 15, 16, 18, 20];
 
 /**
  * Parties a bill can be moved to.
@@ -139,19 +133,27 @@ const findParties = async (typed: string) => {
  * the money knows which one they put it in.
  */
 
+// `name` holds a translation key; t() is applied where the list is drawn.
 const PURPOSE_OPTIONS = [
-  { id: 'advance', name: 'Advance' },
-  { id: 'settlement', name: 'Settlement' },
-  { id: 'refund', name: 'Refund' },
+  { id: 'advance', name: 'uiLabel.Advance' },
+  { id: 'settlement', name: 'hotelUi.folio.settlement' },
+  { id: 'refund', name: 'uiLabel.Refund' },
 ];
 
 const METHOD_OPTIONS = [
-  { id: 'cash', name: 'Cash' },
-  { id: 'bank', name: 'Bank' },
-  { id: 'card', name: 'Card' },
-  { id: 'mobile', name: 'Mobile' },
-  { id: 'adjustment', name: 'Adjustment' },
+  { id: 'cash', name: 'uiLabel.Cash' },
+  { id: 'bank', name: 'uiLabel.Bank' },
+  { id: 'card', name: 'hotelUi.folio.card' },
+  { id: 'mobile', name: 'uiLabel.Mobile' },
+  { id: 'adjustment', name: 'hotelUi.folio.adjustment' },
 ];
+
+/** The words for a stored code, or the code itself where there is no word. */
+const labelOf = (options: { id: string; name: string }[], code: string, t: (key: string) => string) => {
+  const found = options.find((one) => one.id === code);
+
+  return found ? t(found.name) : code;
+};
 
 /**
  * What may go on this bill comes from the SERVER (§33), not from a list here.
@@ -168,12 +170,12 @@ const METHOD_OPTIONS = [
 const FALLBACK_CHARGE_OPTIONS = [
   // Drawn only until the folio's own answer arrives, and on a server too old to
   // send one. The seven that ship, less room rent.
-  { id: 'restaurant', name: 'Restaurant' },
-  { id: 'catering', name: 'Catering' },
-  { id: 'laundry', name: 'Laundry' },
-  { id: 'hall_rent', name: 'Hall rent' },
-  { id: 'ticket', name: 'Ticket' },
-  { id: 'other', name: 'Other' },
+  { id: 'restaurant', name: 'hotelUi.folio.restaurant' },
+  { id: 'catering', name: 'hotelUi.folio.catering' },
+  { id: 'laundry', name: 'hotelUi.folio.laundry' },
+  { id: 'hall_rent', name: 'hotelUi.folio.hallRent' },
+  { id: 'ticket', name: 'hotelUi.folio.ticket' },
+  { id: 'other', name: 'hotelUi.folio.other' },
 ];
 
 const asText = (date: Date | null) => {
@@ -195,14 +197,17 @@ const today = () => asText(new Date());
  * column of voucher numbers reads as "nothing to show here", and what it
  * actually means is that this line of the guest's bill is not in the books.
  */
-const VoucherMark = ({ vrNo }: { vrNo?: string | null }) =>
-  vrNo ? (
+const VoucherMark = ({ vrNo }: { vrNo?: string | null }) => {
+  const { t } = useTranslation('common');
+
+  return vrNo ? (
     <span className="whitespace-nowrap font-mono text-xs text-black dark:text-white">{vrNo}</span>
   ) : (
     <span className="whitespace-nowrap rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[0.65rem] font-semibold text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/20 dark:text-amber-50">
-      not posted
+      {t('hotelUi.folio.notPosted')}
     </span>
   );
+};
 
 /**
  * A charge line as it is read, with its dates in the local order.
@@ -568,7 +573,7 @@ const FolioScreen = () => {
       const payload = response?.data?.data?.data ?? response?.data?.data ?? null;
 
       if (!payload) {
-        toast.error('That paper could not be prepared.');
+        toast.error(t('hotelUi.folio.paperFailed'));
         return;
       }
 
@@ -606,7 +611,7 @@ const FolioScreen = () => {
         title,
       });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'That paper could not be prepared.');
+      toast.error(error?.response?.data?.message || t('hotelUi.folio.paperFailed'));
     } finally {
       setFetchingPaper(false);
     }
@@ -719,7 +724,7 @@ const FolioScreen = () => {
   // The company's own list, or the shipped seven until it arrives.
   const chargeOptions = folio?.charge_types?.length
     ? folio.charge_types
-    : FALLBACK_CHARGE_OPTIONS;
+    : FALLBACK_CHARGE_OPTIONS.map((one) => ({ ...one, name: t(one.name) }));
 
   /**
    * Does any line on this bill carry tax of its OWN?
@@ -744,7 +749,7 @@ const FolioScreen = () => {
       },
       {
         key: 'description',
-        header: 'Charge',
+        header: t('uiLabel.Charge'),
         render: (row: any) => (
           <div>
             <div className="text-black dark:text-white">{asRead(row.description)}</div>
@@ -768,7 +773,7 @@ const FolioScreen = () => {
        */
       {
         key: 'quantity',
-        header: 'Qty',
+        header: t('uiLabel.Qty'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => {
@@ -781,14 +786,14 @@ const FolioScreen = () => {
       },
       {
         key: 'unit_rate',
-        header: 'Rate',
+        header: t('uiLabel.Rate'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.unit_rate),
       },
       {
         key: 'base_amount',
-        header: 'Amount',
+        header: t('uiLabel.Amount'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.base_amount),
@@ -798,7 +803,7 @@ const FolioScreen = () => {
         ? [
             {
               key: 'service_charge_amount',
-              header: 'Service',
+              header: t('hotelUi.folio.service'),
               headerClass: 'text-right',
               cellClass: 'text-right',
               // ⚠️ The rate is shown from the column, never worked back out of
@@ -818,7 +823,7 @@ const FolioScreen = () => {
             },
             {
               key: 'vat_amount',
-              header: 'VAT',
+              header: t('uiLabel.VAT'),
               headerClass: 'text-right',
               cellClass: 'text-right',
               /**
@@ -841,9 +846,9 @@ const FolioScreen = () => {
                 ) : (
                   <span
                     className="text-xs text-amber-700 dark:text-amber-300"
-                    title="No VAT rate was found for this item — set it on the Room Types or Charges screen. Lines already billed keep what they were billed at."
+                    title={t('hotelUi.folio.noRateTitle')}
                   >
-                    no rate
+                    {t('hotelUi.folio.noRate')}
                   </span>
                 ),
             },
@@ -851,14 +856,14 @@ const FolioScreen = () => {
         : []),
       {
         key: 'line_total',
-        header: 'Total',
+        header: t('uiLabel.Total'),
         headerClass: 'text-right',
         cellClass: 'text-right font-medium',
         render: (row: any) => money(row.line_total),
       },
       {
         key: 'vr_no',
-        header: 'Voucher',
+        header: t('uiLabel.Voucher'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         // ⚠️ The voucher NUMBER, because it is the thing somebody types into
@@ -867,20 +872,20 @@ const FolioScreen = () => {
         render: (row: any) => <VoucherMark vrNo={row.vr_no} />,
       },
     ],
-    [perLineTax],
+    [perLineTax, t],
   );
 
   const paymentColumns = useMemo(
     () => [
-      { key: 'payment_no', header: 'Receipt' },
+      { key: 'payment_no', header: t('hotelUi.folio.receipt') },
       {
         key: 'payment_date',
-        header: 'Date',
+        header: t('uiLabel.Date'),
         render: (row: any) => formatDayMonthYear(row.payment_date),
       },
       {
         key: 'purpose',
-        header: 'For',
+        header: t('uiLabel.For'),
         render: (row: any) => {
           const refund = row.purpose === 'refund';
 
@@ -892,20 +897,24 @@ const FolioScreen = () => {
                   : 'border-teal-400 bg-teal-100 text-teal-900 dark:bg-teal-500/25 dark:text-teal-50'
               }`}
             >
-              {row.purpose}
+              {labelOf(PURPOSE_OPTIONS, row.purpose, t)}
             </span>
           );
         },
       },
-      { key: 'method', header: 'How' },
+      {
+        key: 'method',
+        header: t('uiLabel.How'),
+        render: (row: any) => labelOf(METHOD_OPTIONS, row.method, t),
+      },
       {
         key: 'reference',
-        header: 'Reference',
+        header: t('uiLabel.Reference'),
         render: (row: any) => row.reference || <span className="text-gray-400">—</span>,
       },
       {
         key: 'amount',
-        header: 'Amount',
+        header: t('uiLabel.Amount'),
         headerClass: 'text-right',
         cellClass: 'text-right font-medium',
         // A refund is stored positive and shown with its sign, because the sign
@@ -919,7 +928,7 @@ const FolioScreen = () => {
       },
       {
         key: 'vr_no',
-        header: 'Voucher',
+        header: t('uiLabel.Voucher'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => <VoucherMark vrNo={row.vr_no} />,
@@ -935,12 +944,12 @@ const FolioScreen = () => {
         render: (row: any) => (
           <button
             type="button"
-            title={`Print receipt ${row.payment_no}`}
+            title={t('hotelUi.folio.printReceipt', { no: row.payment_no })}
             onClick={() =>
               printPaper(
                 `${API_HOTEL_FOLIO_URL}/${id}/receipt/${row.id}`,
                 'hotel_money_receipt',
-                `Money Receipt ${row.payment_no}`,
+                t('hotelUi.folio.moneyReceiptTitle', { no: row.payment_no }),
               )
             }
             className="text-primary hover:underline dark:text-secondary"
@@ -957,7 +966,7 @@ const FolioScreen = () => {
     //
     // ⚠️ And `billFontSize`: the receipt prints in the size chosen beside Print
     // Bill, and a memo kept from before the choice would print in the old one.
-    [id, folio, billFontSize],
+    [id, folio, billFontSize, t],
   );
 
   const billNights = async () => {
@@ -974,7 +983,7 @@ const FolioScreen = () => {
 
   const saveCharge = async () => {
     if (!charge?.description?.trim()) {
-      toast.error('What is the charge for?');
+      toast.error(t('hotelUi.folio.whatIsCharge'));
       return;
     }
 
@@ -1001,7 +1010,7 @@ const FolioScreen = () => {
     const giving = discount?.mode === 'percent' ? percent : amount;
 
     if (giving > 0 && !String(discount?.reason ?? '').trim()) {
-      toast.error('Say why the discount was allowed — it goes on the record beside the figure.');
+      toast.error(t('hotelUi.folio.sayWhyDiscount'));
       return;
     }
 
@@ -1031,12 +1040,12 @@ const FolioScreen = () => {
     const amount = Number(writeOff?.amount) || 0;
 
     if (amount <= 0) {
-      toast.error('Enter how much to write off.');
+      toast.error(t('hotelUi.folio.enterWriteOff'));
       return;
     }
 
     if (!String(writeOff?.reason ?? '').trim()) {
-      toast.error('Say why the balance is being written off — it goes on the record.');
+      toast.error(t('hotelUi.folio.sayWhyWriteOff'));
       return;
     }
 
@@ -1056,7 +1065,7 @@ const FolioScreen = () => {
     const owing = Number(bill?.outstanding ?? 0);
 
     if (owing <= 0) {
-      toast.error('Nothing is outstanding on this bill, so there is nothing to move.');
+      toast.error(t('hotelUi.folio.nothingToMove'));
       return;
     }
 
@@ -1113,7 +1122,7 @@ const FolioScreen = () => {
     const amount = Number(payment?.amount);
 
     if (!payment?.amount || Number.isNaN(amount) || amount <= 0) {
-      toast.error('How much?');
+      toast.error(t('hotelUi.folio.howMuch'));
       return;
     }
 
@@ -1121,7 +1130,7 @@ const FolioScreen = () => {
     // -- see receive() -- because this figure is a moment old the instant it is
     // read and two tills can be open on one booking.
     if (paymentOverpaid) {
-      toast.error(AMOUNT_EXCEEDS_BALANCE);
+      toast.error(t(AMOUNT_EXCEEDS_BALANCE));
       return;
     }
 
@@ -1129,7 +1138,7 @@ const FolioScreen = () => {
     // that matters, but it arrives after the clerk has typed a figure and
     // pressed a button in front of a guest — and this one arrives before.
     if (!payment?.coa4_id) {
-      toast.error('Which account did the money go into?');
+      toast.error(t('hotelUi.folio.whichAccountMoney'));
       return;
     }
 
@@ -1158,9 +1167,9 @@ const FolioScreen = () => {
   if (!folio) {
     return (
       <div>
-        <HelmetTitle title="Folio" />
+        <HelmetTitle title={t('uiLabel.Folio')} />
         <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
-          That bill could not be opened.
+          {t('hotelUi.folio.billNotOpened')}
         </p>
       </div>
     );
@@ -1168,20 +1177,19 @@ const FolioScreen = () => {
 
   return (
     <div>
-      <HelmetTitle title="Folio" />
+      <HelmetTitle title={t('uiLabel.Folio')} />
 
       <button
         type="button"
         onClick={() => navigate(routes.hotel_bookings)}
         className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={18} /> Back to bookings
+        <FiArrowLeft size={18} /> {t('uiLabel.Back to bookings')}
       </button>
 
       {folio.awaiting_settlement ? (
         <p className="mb-3 rounded border border-[rgb(var(--c-border))] bg-gray-2 p-2.5 text-xs dark:bg-meta-4">
-          This bill reaches the accounts when it is settled, or at check-out if the guest leaves
-          owing.
+          {t('hotelUi.folio.awaitingSettlement')}
         </p>
       ) : null}
 
@@ -1192,12 +1200,12 @@ const FolioScreen = () => {
       {folio.unposted_rows ? (
         <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
           <strong>
-            {folio.unposted_rows} {folio.unposted_rows === 1 ? 'row is' : 'rows are'} not in the
-            accounts.
+            {folio.unposted_rows === 1
+              ? t('hotelUi.folio.unpostedOne', { n: folio.unposted_rows })
+              : t('hotelUi.folio.unpostedMany', { n: folio.unposted_rows })}
           </strong>{' '}
-          Everything written from now on raises its voucher as it is saved. Pressing{' '}
-          <em>Generate Bill</em> also posts any bill line still behind; a receipt taken before
-          this was wired up stays as it is, because nothing here knows what happened to that cash.
+          {t('hotelUi.folio.unpostedNoteA')}{' '}
+          <em>{t('uiLabel.Generate Bill')}</em> {t('hotelUi.folio.unpostedNoteB')}
         </p>
       ) : null}
 
@@ -1206,9 +1214,8 @@ const FolioScreen = () => {
           taken either. Said before the desk brings a guest to the counter. */}
       {folio.chart_missing?.length ? (
         <p className="mb-3 rounded border border-danger bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-danger dark:bg-rose-500/15 dark:text-rose-50">
-          <strong>The chart of accounts is not ready, so no money can be taken.</strong> Missing:{' '}
-          {folio.chart_missing.join(', ')}. Run the hotel grant file against this company, then
-          reload.
+          <strong>{t('hotelUi.folio.chartNotReady')}</strong>{' '}
+          {t('hotelUi.folio.chartMissing', { list: folio.chart_missing.join(', ') })}
         </p>
       ) : null}
 
@@ -1217,9 +1224,12 @@ const FolioScreen = () => {
           refusal as a fault. Meals and laundry still go on it. */}
       {booking?.stay_kind && booking.stay_kind !== 'paid' ? (
         <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-          <strong>{booking.stay_kind === 'house_use' ? 'House use' : 'Complimentary'} stay</strong> — the
-          rooms are not charged, so there is no rent to bill. Meals, laundry and the rest still go
-          on as charges.
+          <strong>
+            {booking.stay_kind === 'house_use'
+              ? t('hotelUi.folio.houseUseStay')
+              : t('hotelUi.folio.complimentaryStay')}
+          </strong>{' '}
+          {t('hotelUi.folio.freeStayNote')}
           {booking.stay_kind_reason ? ` ${booking.stay_kind_reason}.` : ''}
         </p>
       ) : null}
@@ -1259,20 +1269,20 @@ const FolioScreen = () => {
               </div>
             ) : null}
             <div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Charged</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Charged')}</div>
               <div className="text-base font-semibold text-black dark:text-white">
                 {money(totals?.rounded ?? 0)}
               </div>
             </div>
             <div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Paid</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Paid')}</div>
               <div className="text-base font-semibold text-black dark:text-white">
                 {money(folio.paid ?? 0)}
               </div>
             </div>
             <div>
               <div className="text-xs text-gray-500 dark:text-gray-400">
-                {balance < 0 ? 'In hand' : 'Owed'}
+                {balance < 0 ? t('uiLabel.In hand') : t('uiLabel.Owed')}
               </div>
               {/* A negative balance is money the hotel is holding, not a debt.
                   Shown as "in hand" and positive, because "−1,000 owed" is read
@@ -1289,7 +1299,7 @@ const FolioScreen = () => {
             </div>
             {Number(folio.written_off) > 0 ? (
               <div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">Written off</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Written off')}</div>
                 <div className="text-base font-semibold text-black dark:text-white">
                   {money(folio.written_off)}
                 </div>
@@ -1303,9 +1313,10 @@ const FolioScreen = () => {
             checked-out booking is never something to go looking for. */}
         {booking?.status === 'checked_out' && balance > 0 ? (
           <p className="mb-3 rounded border border-warning bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-warning dark:bg-amber-500/15 dark:text-amber-50">
-            <strong>{money(balance)} is still owing on this booking.</strong> Take the money with
-            Receive Money, move it to a party with Bill To
-            {folio.can_writeoff ? ', or write it off' : ''}.
+            <strong>{t('hotelUi.folio.stillOwing', { amount: money(balance) })}</strong>{' '}
+            {folio.can_writeoff
+              ? t('hotelUi.folio.stillOwingNoteWriteOff')
+              : t('hotelUi.folio.stillOwingNote')}
           </p>
         ) : null}
 
@@ -1325,24 +1336,24 @@ const FolioScreen = () => {
              -- and what the net is made of. */
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
             <span>
-              Charges (VAT incl.) <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
+              {t('hotelUi.folio.chargesVatIncl')} <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
             </span>
             <span className="text-primary dark:text-secondary">
-              less discount{' '}
+              {t('hotelUi.folio.lessDiscount')}{' '}
               {Number(totals.discount_rate) ? `${Number(totals.discount_rate)}% ` : ''}
               <strong>{money(totals.discount)}</strong>
             </span>
             <span>
-              net <strong className="text-black dark:text-white">{money(totals.net)}</strong>
+              {t('hotelUi.folio.net')} <strong className="text-black dark:text-white">{money(totals.net)}</strong>
             </span>
             <span>
-              = rent (excl. VAT){' '}
+              {t('hotelUi.folio.rentExclVat')}{' '}
               <strong className="text-black dark:text-white">
                 {money(Number(totals.net) - Number(totals.vat_payable ?? 0))}
               </strong>
               {(totals.vat_bands ?? []).map((band: any) => (
                 <Fragment key={band.rate}>
-                  {' '}+ VAT {Number(band.rate)}%{' '}
+                  {' '}+ {t('uiLabel.VAT')} {Number(band.rate)}%{' '}
                   <strong className="text-black dark:text-white">{money(band.vat)}</strong>
                 </Fragment>
               ))}
@@ -1351,12 +1362,12 @@ const FolioScreen = () => {
         ) : totals ? (
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
             <span>
-              Charges <strong className="text-black dark:text-white">{money(totals.base)}</strong>
+              {t('hotelUi.folio.charges')} <strong className="text-black dark:text-white">{money(totals.base)}</strong>
             </span>
 
             {Number(totals.service_charge) ? (
               <span>
-                service {Number(totals.service_charge_rate) ? `${Number(totals.service_charge_rate)}% ` : ''}
+                {t('hotelUi.folio.serviceLower')} {Number(totals.service_charge_rate) ? `${Number(totals.service_charge_rate)}% ` : ''}
                 <strong className="text-black dark:text-white">{money(totals.service_charge)}</strong>
               </span>
             ) : null}
@@ -1368,8 +1379,8 @@ const FolioScreen = () => {
                 bill with one of them reads as it always did. */}
             {Number(totals.vat) ? (
               <span>
-                VAT
-                {inclusiveBill ? ' (included)' : ''}{' '}
+                {t('uiLabel.VAT')}
+                {inclusiveBill ? ` (${t('hotelUi.folio.included')})` : ''}{' '}
                 {(totals.vat_bands ?? []).length > 1
                   ? (totals.vat_bands ?? [])
                       .map((band: any) => `${Number(band.rate)}% ${money(band.vat)}`)
@@ -1390,13 +1401,13 @@ const FolioScreen = () => {
                 charges above it. */}
             {Number(totals.gross) !== Number(totals.base) ? (
               <span>
-                gross <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
+                {t('hotelUi.folio.gross')} <strong className="text-black dark:text-white">{money(totals.gross)}</strong>
               </span>
             ) : null}
 
             {totals.rounding ? (
               <span>
-                rounded {money(totals.net)} → {money(totals.rounded)}
+                {t('hotelUi.folio.rounded')} {money(totals.net)} → {money(totals.rounded)}
               </span>
             ) : null}
           </p>
@@ -1407,7 +1418,7 @@ const FolioScreen = () => {
             nobody at the desk can answer a question about. */}
         {booking?.discount_reason ? (
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Discount: {booking.discount_reason}
+            {t('uiLabel.Discount')}: {booking.discount_reason}
           </p>
         ) : null}
 
@@ -1416,7 +1427,7 @@ const FolioScreen = () => {
             not the guest's own, which is the ordinary case and needs no line. */}
         {booking?.bill_name ? (
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            Bill in the name of:{' '}
+            {t('uiLabel.Bill in the name of')}:{' '}
             <strong className="text-black dark:text-white">{booking.bill_name}</strong>
           </p>
         ) : null}
@@ -1451,8 +1462,8 @@ const FolioScreen = () => {
             buttonLoading={saving}
             label={
               folio.unbilled_nights
-                ? 'Generate Bill'
-                : 'Bill Generated'
+                ? t('uiLabel.Generate Bill')
+                : t('uiLabel.Bill Generated')
             }
             variant={folio.unbilled_nights ? 'primary' : 'default'}
             icon={<FiCalendar size={16} />}
@@ -1469,7 +1480,7 @@ const FolioScreen = () => {
                 : { charge_type: 'restaurant', description: '', quantity: 1, unit_rate: 0, charge_date: today() },
             )
           }
-          label={charge ? 'Close' : 'Add Charge'}
+          label={charge ? t('uiLabel.Close') : t('uiLabel.Add Charge')}
           icon={charge ? <FiX size={16} /> : <FiPlus size={16} />}
           disabled={!!folio.chart_missing?.length}
         />
@@ -1509,7 +1520,7 @@ const FolioScreen = () => {
               coa4_id: tillOptions[0]?.id ?? '',
             });
           }}
-          label={payment ? 'Close' : 'Receive Money'}
+          label={payment ? t('uiLabel.Close') : t('hotelUi.folio.receiveMoney')}
           icon={payment ? <FiX size={16} /> : <FiPlus size={16} />}
           disabled={!!folio.chart_missing?.length}
         />
@@ -1540,7 +1551,13 @@ const FolioScreen = () => {
                     },
               )
             }
-            label={discount ? 'Close' : Number(totals?.discount) ? 'Discount…' : 'Give a discount'}
+            label={
+              discount
+                ? t('uiLabel.Close')
+                : Number(totals?.discount)
+                  ? t('uiLabel.Discount…')
+                  : t('uiLabel.Give a discount')
+            }
             icon={discount ? <FiX size={16} /> : <FiPercent size={16} />}
             disabled={!!folio.chart_missing?.length}
           />
@@ -1554,7 +1571,7 @@ const FolioScreen = () => {
             onClick={() =>
               setWriteOff(writeOff ? null : { amount: balance > 0 ? balance.toFixed(2) : '', reason: '' })
             }
-            label={writeOff ? 'Close' : 'Write off balance'}
+            label={writeOff ? t('uiLabel.Close') : t('hotelUi.folio.writeOffBalance')}
             icon={writeOff ? <FiX size={16} /> : <FiPercent size={16} />}
           />
         ) : null}
@@ -1570,11 +1587,11 @@ const FolioScreen = () => {
             printPaper(
               `${API_HOTEL_FOLIO_URL}/${id}/bill-paper`,
               'hotel_bill',
-              `Bill ${booking?.booking_no ?? ''}`,
+              t('hotelUi.folio.billTitle', { no: booking?.booking_no ?? '' }),
             )
           }
           buttonLoading={fetchingPaper}
-          label="Print Bill"
+          label={t('uiLabel.Print Bill')}
           icon={<FiPrinter size={16} />}
           disabled={!folio.lines?.length}
         />
@@ -1582,11 +1599,17 @@ const FolioScreen = () => {
             the button, because it is chosen at the moment of printing, and
             remembered on this computer so it is chosen once per printer rather
             than once per bill. */}
-        <div className="w-40" title="Font size of the printed bill and money receipts">
+        <div className="w-40" title={t('hotelUi.folio.fontSizeTitle')}>
           <DropdownCommon
             id="bill_font_size"
             name="bill_font_size"
-            data={BILL_FONT_SIZE_OPTIONS}
+            data={[
+              { id: '', name: t('hotelUi.folio.fontAsDesigned') },
+              ...BILL_FONT_SIZES.map((size) => ({
+                id: String(size),
+                name: t('hotelUi.folio.fontPx', { n: size }),
+              })),
+            ]}
             value={billFontSize}
             onChange={(e: any) => chooseBillFontSize(e.target.value)}
           />
@@ -1600,7 +1623,7 @@ const FolioScreen = () => {
         {booking?.status === 'checked_in' ? (
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_booking_check_out}/${id}`)}
-            label="Check out"
+            label={t('uiLabel.Check out')}
             icon={<FiLogOut size={16} />}
           />
         ) : null}
@@ -1611,7 +1634,7 @@ const FolioScreen = () => {
         {['confirmed', 'checked_in'].includes(booking?.status) && booking?.booking_type !== 'walk_in' ? (
           <ButtonLoading
             onClick={() => setMovingRoom(booking)}
-            label="Move room"
+            label={t('uiLabel.Move room')}
             icon={<FiMove size={16} />}
           />
         ) : null}
@@ -1638,7 +1661,7 @@ const FolioScreen = () => {
                     },
               )
             }
-            label={moving ? 'Close' : bill?.carried ? 'Bill To' : 'Bill To'}
+            label={moving ? t('uiLabel.Close') : t('hotelUi.folio.billTo')}
             icon={moving ? <FiX size={16} /> : <FiRepeat size={16} />}
           />
         ) : null}
@@ -1651,7 +1674,13 @@ const FolioScreen = () => {
         {booking?.status !== 'cancelled' && booking?.status !== 'expired' && !folio.settled ? (
           <ButtonLoading
             onClick={() => setNaming(naming === null ? booking?.bill_name ?? '' : null)}
-            label={naming !== null ? 'Close' : booking?.bill_name ? 'Name on the bill…' : 'Name on the bill'}
+            label={
+              naming !== null
+                ? t('uiLabel.Close')
+                : booking?.bill_name
+                  ? t('hotelUi.folio.nameOnBillMore')
+                  : t('uiLabel.Name on the bill')
+            }
             icon={naming !== null ? <FiX size={16} /> : <FiTag size={16} />}
           />
         ) : null}
@@ -1662,16 +1691,15 @@ const FolioScreen = () => {
           somebody says otherwise -- and the difference is who gets chased. */}
       {bill?.carried ? (
         <p className="mb-3 rounded border border-primary bg-blue-50 p-2.5 text-xs text-blue-900 dark:border-secondary dark:bg-secondary/15 dark:text-blue-50">
-          <strong>This bill is {bill.owed_by?.name}&rsquo;s.</strong>{' '}
-          {money(bill.outstanding)} outstanding on their account. Money taken from here settles
-          them, not the guest.
+          <strong>{t('hotelUi.folio.billIsOwedBy', { name: bill.owed_by?.name ?? '' })}</strong>{' '}
+          {t('hotelUi.folio.outstandingOnAccount', { amount: money(bill.outstanding) })}
         </p>
       ) : null}
 
       {moving ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Move this bill
+            {t('uiLabel.Move this bill')}
           </div>
 
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -1679,7 +1707,7 @@ const FolioScreen = () => {
                 labels sit on one line and the two boxes under them do too. */}
             <div className="flex flex-col text-left">
               <label htmlFor="bill_to_party_id" className={FIELD_LABEL}>
-                To whom
+                {t('uiLabel.To whom')}
               </label>
               <DdlMultiline
                 id="bill_to_party_id"
@@ -1688,7 +1716,7 @@ const FolioScreen = () => {
                 defaultOptions
                 value={moving.party}
                 onSelect={(chosen: any) => setMoving({ ...moving, party: chosen })}
-                placeholder="Search a party by name, mobile or code"
+                placeholder={t('hotelUi.folio.searchParty')}
               />
               {/* ⚠️ The way back, and §6.4 requires it: without one, a company
                   named by mistake means cancelling the whole bill and typing it
@@ -1699,7 +1727,7 @@ const FolioScreen = () => {
                   onClick={() => setMoving({ ...moving, party: null })}
                   className="mt-1 text-xs font-medium text-primary hover:underline dark:text-secondary"
                 >
-                  or move it back to the guest
+                  {t('hotelUi.folio.orMoveBackToGuest')}
                 </button>
               ) : null}
             </div>
@@ -1707,8 +1735,8 @@ const FolioScreen = () => {
             <InputElement
               id="bill_transfer_reason"
               name="reason"
-              label="Why, for the record"
-              placeholder="Guest asked for it to go to their office"
+              label={t('uiLabel.Why, for the record')}
+              placeholder={t('hotelUi.folio.transferPlaceholder')}
               value={moving.reason ?? ''}
               onChange={(e: any) => setMoving({ ...moving, reason: e.target.value })}
             />
@@ -1717,9 +1745,9 @@ const FolioScreen = () => {
           {/* ⚠️ The two rules people expect to be otherwise, said where the
               decision is made rather than in a manual. */}
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Only the <strong>{money(bill?.outstanding)}</strong> still outstanding moves — money
-            already received stays with whoever paid it.{' '}
-            <strong>Nothing is re-priced:</strong> what changes is who pays, never what it cost.
+            {t('hotelUi.folio.moveNoteA')} <strong>{money(bill?.outstanding)}</strong>{' '}
+            {t('hotelUi.folio.moveNoteB')}{' '}
+            <strong>{t('hotelUi.folio.nothingRepriced')}</strong> {t('hotelUi.folio.moveNoteC')}
           </p>
 
           <div className="mt-3">
@@ -1747,10 +1775,10 @@ const FolioScreen = () => {
                   }
                   label={
                     unchanged && moving.party
-                      ? `Already ${moving.party.label}’s — pick another to move it`
+                      ? t('hotelUi.folio.alreadyHolder', { name: moving.party.label })
                       : moving.party
-                        ? `Move it to ${moving.party.label}`
-                        : 'Move it back to the guest'
+                        ? t('hotelUi.folio.moveItTo', { name: moving.party.label })
+                        : t('hotelUi.folio.moveItBack')
                   }
                   variant="primary"
                 />
@@ -1760,7 +1788,7 @@ const FolioScreen = () => {
 
           {bill?.history?.length ? (
             <div className="mt-3 border-t border-[rgb(var(--c-border))] pt-2 text-xs">
-              <div className="mb-1 font-medium text-black dark:text-white">Where it has been</div>
+              <div className="mb-1 font-medium text-black dark:text-white">{t('hotelUi.folio.whereItHasBeen')}</div>
               {bill.history.map((row: any) => (
                 <div key={row.id} className="text-gray-600 dark:text-gray-300">
                   {formatDayMonthYear(row.date)}: {row.from} → {row.to}, {money(row.amount)}
@@ -1778,15 +1806,15 @@ const FolioScreen = () => {
       {naming !== null ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Name on the bill
+            {t('uiLabel.Name on the bill')}
           </div>
 
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <InputElement
               id="bill_name"
               name="bill_name"
-              label="Bill in the name of"
-              placeholder="The company the guest works for"
+              label={t('uiLabel.Bill in the name of')}
+              placeholder={t('hotelUi.folio.billNamePlaceholder')}
               value={naming}
               onChange={(e: any) => setNaming(e.target.value)}
               onKeyDown={(e: any) => {
@@ -1799,9 +1827,9 @@ const FolioScreen = () => {
               bill in a company's name and a bill on a company's account look
               the same on paper and are not the same in the books. */}
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Only the name on the paper changes — for a guest who will be reimbursed by their
-            office. <strong>Nobody else starts owing anything:</strong> to put the bill on a
-            company&rsquo;s account, use <em>Bill it to…</em> instead.
+            {t('hotelUi.folio.nameNoteA')}{' '}
+            <strong>{t('hotelUi.folio.nobodyElseOwes')}</strong> {t('hotelUi.folio.nameNoteB')}{' '}
+            <em>{t('hotelUi.folio.billItTo')}</em> {t('hotelUi.folio.nameNoteC')}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -1809,7 +1837,11 @@ const FolioScreen = () => {
               onClick={() => saveBillName(naming)}
               buttonLoading={saving}
               icon={<FiTag className="h-5 w-5" />}
-              label={naming.trim() ? `Bill to ${naming.trim()}` : 'Back to the guest’s own name'}
+              label={
+                naming.trim()
+                  ? t('hotelUi.folio.billToName', { name: naming.trim() })
+                  : t('hotelUi.folio.backToGuestName')
+              }
               variant="primary"
             />
             {/* The way back, where a name is already on it: one press rather
@@ -1820,7 +1852,7 @@ const FolioScreen = () => {
                 onClick={() => saveBillName('')}
                 className="text-xs font-medium text-primary hover:underline dark:text-secondary"
               >
-                or back to the guest&rsquo;s own name
+                {t('hotelUi.folio.orBackToGuestName')}
               </button>
             ) : null}
           </div>
@@ -1829,12 +1861,12 @@ const FolioScreen = () => {
 
       {charge ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="mb-2 text-sm font-medium text-black dark:text-white">A charge</div>
+          <div className="mb-2 text-sm font-medium text-black dark:text-white">{t('hotelUi.folio.aCharge')}</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon
               id="charge_type"
               name="charge_type"
-              label="For"
+              label={t('uiLabel.For')}
               data={chargeOptions}
               value={charge.charge_type}
               onChange={(e: any) => {
@@ -1843,7 +1875,7 @@ const FolioScreen = () => {
                 // has not been typed into: overwriting a figure somebody just
                 // entered because they corrected the charge type would be worse
                 // than not suggesting at all.
-                const suggested = chargeOptions.find((t: any) => t.id === picked)?.default_rate;
+                const suggested = chargeOptions.find((one: any) => one.id === picked)?.default_rate;
 
                 setCharge({
                   ...charge,
@@ -1851,14 +1883,14 @@ const FolioScreen = () => {
                   unit_rate: Number(charge.unit_rate) ? charge.unit_rate : (suggested ?? 0),
                 });
               }}
-              description="Room rent goes on through Generate Bill."
+              description={t('hotelUi.folio.roomRentNote')}
             />
             <div className="md:col-span-2">
               <InputElement
                 id="charge_description"
                 name="description"
-                label="What for"
-                placeholder="Dinner for four"
+                label={t('uiLabel.What for')}
+                placeholder={t('hotelUi.folio.chargePlaceholder')}
                 value={charge.description}
                 onChange={(e: any) => setCharge({ ...charge, description: e.target.value })}
               />
@@ -1866,7 +1898,7 @@ const FolioScreen = () => {
             <InputElement
               id="charge_quantity"
               name="quantity"
-              label="Quantity"
+              label={t('uiLabel.Quantity')}
               type="number"
               min={0}
               value={String(charge.quantity)}
@@ -1875,7 +1907,7 @@ const FolioScreen = () => {
             <InputElement
               id="charge_rate"
               name="unit_rate"
-              label="Rate"
+              label={t('uiLabel.Rate')}
               type="number"
               min={0}
               value={String(charge.unit_rate)}
@@ -1886,7 +1918,7 @@ const FolioScreen = () => {
             <InputDatePicker
               id="charge_date"
               name="charge_date"
-              label="On"
+              label={t('uiLabel.On')}
               selectedDate={localDate(charge.charge_date)}
               setSelectedDate={(d: Date | null) => setCharge({ ...charge, charge_date: asText(d) })}
               setCurrentDate={(d: Date | null) => setCharge({ ...charge, charge_date: asText(d) })}
@@ -1894,15 +1926,14 @@ const FolioScreen = () => {
             />
           </div>
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            The line carries what was sold and what it cost. VAT and service charge are the whole
-            bill&rsquo;s, worked out once at the rates this bill was opened at.
+            {t('hotelUi.folio.lineNote')}
           </p>
           <div className="mt-3">
             <ButtonLoading
               onClick={saveCharge}
               buttonLoading={saving}
               icon={<FiPlus className="h-5 w-5" />}
-              label="Add to the bill"
+              label={t('uiLabel.Add to the bill')}
               variant="primary"
             />
           </div>
@@ -1912,46 +1943,45 @@ const FolioScreen = () => {
       {writeOff ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Write off what is owing
+            {t('uiLabel.Write off what is owing')}
           </div>
 
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <InputElement
               id="writeoff_amount"
               name="amount"
-              label="Amount"
+              label={t('uiLabel.Amount')}
               type="number"
               min={0}
               max={balance > 0 ? balance : undefined}
               value={writeOff.amount}
               onChange={(e: any) => setWriteOff({ ...writeOff, amount: e.target.value })}
-              description={`Up to ${money(balance)}, which is what is owing.`}
+              description={t('hotelUi.folio.upTo', { amount: money(balance) })}
             />
 
             <div className="md:col-span-3">
               <InputElement
                 id="writeoff_reason"
                 name="reason"
-                label="Why"
-                placeholder="Guest could not pay — manager agreed"
+                label={t('uiLabel.Why')}
+                placeholder={t('hotelUi.folio.writeOffPlaceholder')}
                 value={writeOff.reason}
                 onChange={(e: any) => setWriteOff({ ...writeOff, reason: e.target.value })}
-                description="Kept with who wrote it off and when."
+                description={t('hotelUi.folio.keptWithWho')}
               />
             </div>
           </div>
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Debited to <strong>Hotel Discount Allowed</strong> and taken off Advance Against
-            Booking. The bill is not changed — it stays as it was printed — and a written-off
-            balance is not moved to a party.
+            {t('hotelUi.folio.debitedTo')} <strong>{t('hotelUi.folio.hotelDiscountAllowed')}</strong>{' '}
+            {t('hotelUi.folio.writeOffNoteB')}
           </p>
 
           <div className="mt-3">
             <ButtonLoading
               onClick={saveWriteOff}
               buttonLoading={saving}
-              label="Write off"
+              label={t('uiLabel.Write off')}
               variant="primary"
             />
           </div>
@@ -1961,45 +1991,45 @@ const FolioScreen = () => {
       {discount ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Discount on this bill
+            {t('uiLabel.Discount on this bill')}
           </div>
 
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <DropdownCommon
               id="discount_mode"
               name="mode"
-              label="Given as"
+              label={t('uiLabel.Given as')}
               data={[
-                { id: 'percent', name: 'A percentage' },
-                { id: 'amount', name: 'An amount' },
+                { id: 'percent', name: t('hotelUi.folio.aPercentage') },
+                { id: 'amount', name: t('hotelUi.folio.anAmount') },
               ]}
               value={discount.mode}
               onChange={(e: any) => setDiscount({ ...discount, mode: e.target.value })}
-              description="A percentage follows the bill; an amount is the amount."
+              description={t('hotelUi.folio.percentFollows')}
             />
 
             {discount.mode === 'percent' ? (
               <InputElement
                 id="discount_rate"
                 name="discount_rate"
-                label="Percent off"
+                label={t('uiLabel.Percent off')}
                 type="number"
                 min={0}
                 max={100}
                 value={String(discount.discount_rate ?? '')}
                 onChange={(e: any) => setDiscount({ ...discount, discount_rate: e.target.value })}
-                description="Of the gross — charges plus service and VAT."
+                description={t('hotelUi.folio.ofTheGross')}
               />
             ) : (
               <InputElement
                 id="discount_amount"
                 name="discount_amount"
-                label="Amount off"
+                label={t('uiLabel.Amount off')}
                 type="number"
                 min={0}
                 value={String(discount.discount_amount ?? '')}
                 onChange={(e: any) => setDiscount({ ...discount, discount_amount: e.target.value })}
-                description="Never more than the bill itself."
+                description={t('hotelUi.folio.neverMoreThanBill')}
               />
             )}
 
@@ -2007,11 +2037,11 @@ const FolioScreen = () => {
               <InputElement
                 id="discount_reason"
                 name="reason"
-                label="Why"
-                placeholder="Manager agreed — air conditioning out on the first night"
+                label={t('uiLabel.Why')}
+                placeholder={t('hotelUi.folio.discountPlaceholder')}
                 value={discount.reason ?? ''}
                 onChange={(e: any) => setDiscount({ ...discount, reason: e.target.value })}
-                description="Kept on the booking beside the figure, with who allowed it."
+                description={t('hotelUi.folio.keptOnBooking')}
               />
             </div>
           </div>
@@ -2100,13 +2130,10 @@ const FolioScreen = () => {
               tariff first -- and where the nights are already in the books,
               saving this writes a voucher of its own rather than editing one. */}
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Taken off the gross, after the service charge and VAT — both of those are worked out
-            on the room and charges. Debited to <strong>Hotel Discount Allowed</strong>, never
-            taken off the rent: a room let at 6,000 with 600 off is a 6,000 room and a 600
-            discount.
-            {Number(totals?.discount)
-              ? ' Setting both boxes to nought removes the discount that is on this bill.'
-              : ''}
+            {t('hotelUi.folio.discountNoteA')} {t('hotelUi.folio.debitedTo')}{' '}
+            <strong>{t('hotelUi.folio.hotelDiscountAllowed')}</strong>
+            {t('hotelUi.folio.discountNoteB')}
+            {Number(totals?.discount) ? ` ${t('hotelUi.folio.removeNote')}` : ''}
           </p>
 
           <div className="mt-3">
@@ -2118,8 +2145,8 @@ const FolioScreen = () => {
                 (discount.mode === 'percent'
                   ? Number(discount.discount_rate)
                   : Number(discount.discount_amount)) > 0
-                  ? 'Allow the discount'
-                  : 'Remove the discount'
+                  ? t('hotelUi.folio.allowDiscount')
+                  : t('hotelUi.folio.removeDiscount')
               }
               variant="primary"
             />
@@ -2129,13 +2156,13 @@ const FolioScreen = () => {
 
       {payment ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="mb-2 text-sm font-medium text-black dark:text-white">Money</div>
+          <div className="mb-2 text-sm font-medium text-black dark:text-white">{t('hotelUi.folio.money')}</div>
           <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
             <DropdownCommon
               id="payment_purpose"
               name="purpose"
-              label="What for"
-              data={PURPOSE_OPTIONS}
+              label={t('uiLabel.What for')}
+              data={PURPOSE_OPTIONS.map((one) => ({ ...one, name: t(one.name) }))}
               value={payment.purpose}
               onChange={(e: any) => {
                 const chosen = e.target.value;
@@ -2152,7 +2179,7 @@ const FolioScreen = () => {
             <InputElement
               id="payment_amount"
               name="amount"
-              label="Amount"
+              label={t('uiLabel.Amount')}
               type="number"
               min={0}
               value={String(payment.amount)}
@@ -2161,15 +2188,15 @@ const FolioScreen = () => {
             <DropdownCommon
               id="payment_method"
               name="method"
-              label="How"
-              data={METHOD_OPTIONS}
+              label={t('uiLabel.How')}
+              data={METHOD_OPTIONS.map((one) => ({ ...one, name: t(one.name) }))}
               value={payment.method}
               onChange={(e: any) => setPayment({ ...payment, method: e.target.value })}
             />
             <InputDatePicker
               id="payment_date"
               name="payment_date"
-              label="On"
+              label={t('uiLabel.On')}
               selectedDate={localDate(payment.payment_date)}
               setSelectedDate={(d: Date | null) => setPayment({ ...payment, payment_date: asText(d) })}
               setCurrentDate={(d: Date | null) => setPayment({ ...payment, payment_date: asText(d) })}
@@ -2178,8 +2205,8 @@ const FolioScreen = () => {
             <InputElement
               id="payment_reference"
               name="reference"
-              label="Reference"
-              placeholder="Cheque or txn no"
+              label={t('uiLabel.Reference')}
+              placeholder={t('hotelUi.folio.chequePlaceholder')}
               value={payment.reference ?? ''}
               onChange={(e: any) => setPayment({ ...payment, reference: e.target.value })}
             />
@@ -2190,7 +2217,7 @@ const FolioScreen = () => {
               stands, so the round trip is never made in the first place. */}
           {paymentOverpaid ? (
             <p className="mt-2 text-xs font-medium text-danger dark:text-red-400">
-              {AMOUNT_EXCEEDS_BALANCE}
+              {t(AMOUNT_EXCEEDS_BALANCE)}
             </p>
           ) : null}
 
@@ -2203,14 +2230,14 @@ const FolioScreen = () => {
               <DropdownCommon
                 id="payment_coa4_id"
                 name="coa4_id"
-                label="Into which account"
+                label={t('uiLabel.Into which account')}
                 data={tillOptions}
                 value={payment.coa4_id ?? ''}
                 onChange={(e: any) => setPayment({ ...payment, coa4_id: e.target.value })}
                 description={
                   payment.purpose === 'refund'
-                    ? 'The account the refund is paid out of.'
-                    : 'The cash or bank head the voucher is written against.'
+                    ? t('hotelUi.folio.refundAccount')
+                    : t('hotelUi.folio.voucherHead')
                 }
               />
             </div>
@@ -2219,10 +2246,8 @@ const FolioScreen = () => {
           {/* ⚠️ The one thing about this form that somebody could get wrong,
               said where the money is being taken rather than in a manual. */}
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            An advance is money held, not income — it stays a liability until the nights are
-            billed. <strong>A receipt printed from here is a money receipt, never a VAT
-            invoice:</strong> the VAT falls due on the bill. Saving raises the voucher at the same
-            moment, so the number appears against the row.
+            {t('hotelUi.folio.advanceNoteA')} <strong>{t('hotelUi.folio.receiptNotVat')}</strong>{' '}
+            {t('hotelUi.folio.advanceNoteB')}
           </p>
 
           <div className="mt-3">
@@ -2241,29 +2266,33 @@ const FolioScreen = () => {
                   <FiDownload className="h-5 w-5" />
                 )
               }
-              label={payment.purpose === 'refund' ? 'Give it back' : 'Take the money'}
+              label={
+                payment.purpose === 'refund'
+                  ? t('hotelUi.folio.giveItBack')
+                  : t('hotelUi.folio.takeTheMoney')
+              }
               variant="primary"
             />
           </div>
         </div>
       ) : null}
 
-      <div className="mb-2 text-sm font-medium text-black dark:text-white">The bill</div>
+      <div className="mb-2 text-sm font-medium text-black dark:text-white">{t('hotelUi.folio.theBill')}</div>
       <Table
         columns={lineColumns}
         data={foldBill(folio.lines ?? [])}
         noDataMessage={
           booking?.booking_type === 'walk_in'
-            ? 'Nothing on the bill yet. Press Add a charge to put what was sold on it.'
-            : 'Nothing on the bill yet. Press Generate Bill to put the rooms on it.'
+            ? t('hotelUi.folio.emptyWalkIn')
+            : t('hotelUi.folio.emptyRooms')
         }
       />
 
-      <div className="mb-2 mt-5 text-sm font-medium text-black dark:text-white">Money</div>
+      <div className="mb-2 mt-5 text-sm font-medium text-black dark:text-white">{t('hotelUi.folio.money')}</div>
       <Table
         columns={paymentColumns}
         data={folio.payments ?? []}
-        noDataMessage="Nothing taken yet."
+        noDataMessage={t('hotelUi.folio.nothingTaken')}
       />
 
       <MoveRoomDialog

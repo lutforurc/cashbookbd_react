@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FaSyncAlt } from 'react-icons/fa';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 
 import httpService from '../../services/httpService';
@@ -12,6 +13,7 @@ import { reportUrl } from '../../utils/hooks/useReportQuery';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Select } from '../../utils/fields/FormControls';
 import InputDatePicker from '../../utils/fields/DatePicker';
+import i18n from '../../../i18n';
 import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 import { knownLabel } from '../../../i18n/displayName';
 import { toLocalDigits, toLocalMonth } from '../../../i18n/mapper';
@@ -301,7 +303,7 @@ export const reportLinks = (branchId: number | string | null | undefined, from: 
  * business type was added, and `fallback` is the last resort: an empty heading
  * reads as a page that failed to load.
  */
-export const businessTypeName = (branch: any, fallback = 'Dashboard') => {
+export const businessTypeName = (branch: any, fallback = i18n.t('stockUi.dash.dashboard')) => {
   const english = branch?.business_type || branch?.name || fallback;
   const lang = getCurrentLanguage();
   if (lang && lang !== 'en') {
@@ -329,8 +331,8 @@ export const branchDisplayName = (branch: any) => {
 export const rangeCaption = (from?: string, to?: string, refreshedAt?: Date | null) => {
   const lang = getCurrentLanguage();
   const local = Boolean(lang) && lang !== 'en';
-  const joinWord = local ? 'থেকে' : 'to';
-  const updatedWord = local ? 'হালনাগাদ' : 'updated';
+  const joinWord = i18n.t('stockUi.dash.rangeTo');
+  const updatedWord = i18n.t('stockUi.dash.updated');
   const when = (value: string | Date) => {
     const at = dayjs(value);
     return local ? toLocalDigits(`${at.date()} ${toLocalMonth(at.toDate(), lang)}`, lang) : at.format('D MMM YYYY');
@@ -354,7 +356,9 @@ export const DashboardRangeBar: React.FC<{
   view?: ViewBranch;
   onRefresh: () => void;
   busy?: boolean;
-}> = ({ range, view, onRefresh, busy }) => (
+}> = ({ range, view, onRefresh, busy }) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex flex-wrap items-center gap-2">
     {view?.isHeadOffice && view.branches.length ? (
       <div className="w-44">
@@ -372,9 +376,9 @@ export const DashboardRangeBar: React.FC<{
         onChange={(event) => range.setPreset(event.target.value as RangePreset)}
         className={`${FIELD_SELECT} px-2 text-xs font-medium`}
       >
-        <option value="this-month">This month</option>
-        <option value="last-month">Last month</option>
-        <option value="custom">Custom</option>
+        <option value="this-month">{t('stockUi.dash.thisMonth')}</option>
+        <option value="last-month">{t('uiLabel.Last month')}</option>
+        <option value="custom">{t('uiLabel.Custom')}</option>
       </Select>
     ) : null}
     {range?.preset === 'custom' ? (
@@ -387,7 +391,7 @@ export const DashboardRangeBar: React.FC<{
             selectedDate={fromText(range.custom.from)}
             setSelectedDate={(date) => range.setCustom((c) => ({ ...c, from: date ? asText(date) : '' }))}
             setCurrentDate={() => undefined}
-            placeholder="From"
+            placeholder={t('uiLabel.From')}
             className="text-xs"
           />
         </div>
@@ -396,7 +400,7 @@ export const DashboardRangeBar: React.FC<{
             selectedDate={fromText(range.custom.to)}
             setSelectedDate={(date) => range.setCustom((c) => ({ ...c, to: date ? asText(date) : '' }))}
             setCurrentDate={() => undefined}
-            placeholder="To"
+            placeholder={t('uiLabel.To')}
             className="text-xs"
           />
         </div>
@@ -404,7 +408,7 @@ export const DashboardRangeBar: React.FC<{
     ) : null}
     <Button
       type="button"
-      title="Refresh now"
+      title={t('uiLabel.Refresh now')}
       onClick={onRefresh}
       variant="outline"
       className="rounded p-2"
@@ -412,4 +416,5 @@ export const DashboardRangeBar: React.FC<{
       <FaSyncAlt className={`text-[11px] ${busy ? 'animate-spin' : ''}`} />
     </Button>
   </div>
-);
+  );
+};

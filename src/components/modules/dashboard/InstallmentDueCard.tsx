@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   FaExclamationTriangle,
@@ -48,8 +49,9 @@ const InstallmentDueCard: React.FC<InstallmentDueCardProps> = ({
   installments,
   isLoading,
 }) => {
+  const { t } = useTranslation();
   if (isLoading && !installments) {
-    return <div className="h-56 animate-pulse bg-slate-100 dark:bg-gray-800" />;
+    return <div className="h-56 animate-pulse bg-[rgb(var(--c-border))]" />;
   }
 
   if (!installments) return null;
@@ -61,24 +63,24 @@ const InstallmentDueCard: React.FC<InstallmentDueCardProps> = ({
   const rows = [
     {
       key: 'overdue',
-      label: 'Overdue',
-      hint: 'past the due date',
+      label: t('stockUi.dash.overdue'),
+      hint: t('stockUi.dash.pastDueDate'),
       icon: <FaExclamationTriangle className="text-sm" />,
       chip: 'bg-rose-50 text-rose-500 dark:bg-rose-500/15 dark:text-rose-300',
       amount: 'text-rose-600 dark:text-rose-400',
     },
     {
       key: 'today',
-      label: 'Due Today',
-      hint: 'due today',
+      label: t('stockUi.dash.dueToday'),
+      hint: t('stockUi.dash.dueTodayHint'),
       icon: <FaRegCalendarCheck className="text-sm" />,
       chip: 'bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary',
       amount: 'text-primary dark:text-secondary',
     },
     {
       key: 'upcoming',
-      label: `Next ${days} ${days === 1 ? 'day' : 'days'}`,
-      hint: `falling due inside ${days} days`,
+      label: t('stockUi.dash.nextNDays', { n: days }),
+      hint: t('stockUi.dash.fallingDueInside', { n: days }),
       icon: <FaHourglassHalf className="text-sm" />,
       chip: 'bg-amber-50 text-amber-500 dark:bg-amber-500/15 dark:text-amber-300',
       amount: 'text-amber-600 dark:text-amber-400',
@@ -89,13 +91,13 @@ const InstallmentDueCard: React.FC<InstallmentDueCardProps> = ({
     <div className="flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))]">
       <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
         <span className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
-          Installments Due
+          {t('stockUi.dash.installmentsDue')}
         </span>
         <Link
           to={routes.due_installment_list}
           className="shrink-0 text-xs font-normal text-primary hover:underline dark:text-secondary"
         >
-          Due list →
+          {t('stockUi.dash.dueListArrow')}
         </Link>
       </div>
 
@@ -118,7 +120,7 @@ const InstallmentDueCard: React.FC<InstallmentDueCardProps> = ({
                   {row.label}
                 </p>
                 <p className="truncate text-[11px] text-slate-400">
-                  {count(n)} {n === 1 ? 'installment' : 'installments'} {row.hint}
+                  {t(n === 1 ? 'stockUi.dash.oneInstallmentHint' : 'stockUi.dash.nInstallmentsHint', { n: count(n), hint: row.hint })}
                 </p>
               </div>
               <span
@@ -131,17 +133,15 @@ const InstallmentDueCard: React.FC<InstallmentDueCardProps> = ({
         })}
       </div>
 
-      <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-        What each installment still owes, after early-payment discounts and
-        receipts — the same rule the{' '}
+      <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+        {t('stockUi.dash.installmentFootBefore')}{' '}
         <Link
           to={routes.due_installment_list}
           className="text-primary hover:underline dark:text-secondary"
         >
-          due list
+          {t('stockUi.dash.dueList')}
         </Link>{' '}
-        uses, counted on the branch's transaction date rather than today's
-        calendar date.
+        {t('stockUi.dash.installmentFootAfter')}
       </div>
     </div>
   );

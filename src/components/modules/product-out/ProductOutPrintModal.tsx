@@ -1,6 +1,7 @@
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -19,6 +20,7 @@ type Props = {
  * prints the same one when its voucher number is clicked -- see the note there.
  */
 const ProductOutPrintModal: React.FC<Props> = ({ id, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const [master, setMaster] = useState<any>(null);
   const [details, setDetails] = useState<any[]>([]);
@@ -40,7 +42,7 @@ const ProductOutPrintModal: React.FC<Props> = ({ id, onClose }) => {
           setMaster(response.data?.master || null);
           setDetails(Array.isArray(response.data?.details) ? response.data.details : []);
         } else {
-          setError(response?.message || 'Failed to load write-off');
+          setError(response?.message || t('stockUi.productOut.failedToLoad'));
         }
         setLoading(false);
       }),
@@ -59,7 +61,7 @@ const ProductOutPrintModal: React.FC<Props> = ({ id, onClose }) => {
         {/* Toolbar (not printed) */}
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
-            Product Out
+            {t('menuLabel.Product Out')}
           </h3>
           <div className="flex items-center gap-2">
             <Button
@@ -68,7 +70,7 @@ const ProductOutPrintModal: React.FC<Props> = ({ id, onClose }) => {
               variant="primary"
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50"
             >
-              <FiPrinter /> Print
+              <FiPrinter /> {t('uiLabel.Print')}
             </Button>
             <Button
               onClick={onClose}
@@ -80,7 +82,7 @@ const ProductOutPrintModal: React.FC<Props> = ({ id, onClose }) => {
         </div>
 
         <div className="max-h-[80vh] overflow-y-auto p-3">
-          {loading && <p className="py-8 text-center text-gray-500">Loading…</p>}
+          {loading && <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading…')}</p>}
           {error && <p className="py-8 text-center text-red-600">{error}</p>}
 
           {!loading && !error && master && (

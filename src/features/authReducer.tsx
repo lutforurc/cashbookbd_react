@@ -7,14 +7,14 @@ import {
   API_LOGIN_RELEASE_DEVICE_URL,
 } from '../components/services/apiRoutes';
 import Cookies from 'js-cookie';
-import httpService from '../components/services/httpService';
+import httpService, {
+  clearSession,
+  clearReportFilters,
+} from '../components/services/httpService';
+import i18n from '../i18n';
 import { Dispatch, AnyAction } from 'redux';
 import { userCurrentBranch } from '../components/modules/branch/branchSlice';
 import { getSettings } from '../components/modules/settings/settingsSlice';
-import {
-  CURRENT_DIRECTION_STORAGE_KEY,
-  CURRENT_LANGUAGE_STORAGE_KEY,
-} from '../i18n/currentLanguage';
 
 type AuthError = { message: string } | null;
 
@@ -77,30 +77,10 @@ export const storeToken = (token: string, remember?: boolean | string) => {
   });
 };
 
-export const removeData = () => {
-  Cookies.remove('_trio_lead_token', { path: '/' });
-  Cookies.remove('laravel_session');
-  Cookies.remove('XSRF-TOKEN');
-  localStorage.removeItem('settings');
-  // The language belongs to the user who chose it. Left behind, the next user
-  // on this browser would open the login page -- and their first requests --
-  // in the previous user's language.
-  localStorage.removeItem(CURRENT_LANGUAGE_STORAGE_KEY);
-  localStorage.removeItem(CURRENT_DIRECTION_STORAGE_KEY);
-  clearReportFilters();
-};
+// One clearing routine, shared with httpService's expired-session handler.
+export const removeData = clearSession;
 
-/**
- * The reports keep their last filters -- branch included -- in sessionStorage,
- * which outlives a reload, a branch switch and a logout. Left there, the next
- * report opens on a branch the user has left, or on another user's. Every one
- * of their keys says "filter"; nothing else in sessionStorage does.
- */
-export const clearReportFilters = () => {
-  Object.keys(window.sessionStorage)
-    .filter((key) => key.includes('filter'))
-    .forEach((key) => window.sessionStorage.removeItem(key));
-};
+export { clearReportFilters };
 
 // actions
 interface InitialLoginData {
@@ -147,7 +127,7 @@ export const login = ({ loginId, password, remember, callback, demo }: InitialLo
       removeData();
       dispatch({
         type: 'AUTH/login/error',
-        payload: { message: response?.data?.message ?? 'Invalid username or password.' },
+        payload: { message: response?.data?.message ?? i18n.t('shellUi.invalidLogin') },
       });
     } catch (error: any) {
       const payload = error?.response?.data;
@@ -159,7 +139,7 @@ export const login = ({ loginId, password, remember, callback, demo }: InitialLo
         dispatch({
           type: 'AUTH/login/deviceLimit',
           payload: {
-            message: payload?.error?.message ?? 'Device limit reached for your plan.',
+            message: payload?.error?.message ?? i18n.t('shellUi.deviceLimit'),
             deviceLimit: payload?.data?.device_limit ?? null,
             devices: payload?.data?.devices ?? [],
           },
@@ -182,12 +162,12 @@ export const login = ({ loginId, password, remember, callback, demo }: InitialLo
         payload?.error?.message ??
         payload?.error ??
         error?.message ??
-        'Invalid username or password.';
+        i18n.t('shellUi.invalidLogin');
 
       removeData();
       dispatch({
         type: 'AUTH/login/error',
-        payload: { message: typeof msg === 'string' ? msg : 'Invalid username or password.' },
+        payload: { message: typeof msg === 'string' ? msg : i18n.t('shellUi.invalidLogin') },
       });
     }
   };
@@ -227,12 +207,12 @@ export const releaseDeviceAtLogin =
       }
 
       if (typeof onError === 'function') {
-        onError(response?.data?.error?.message ?? 'Could not sign that device out.');
+        onError(response?.data?.error?.message ?? i18n.t('shellUi.deviceSignOutFailed'));
       }
     } catch (error: any) {
       if (typeof onError === 'function') {
         onError(
-          error?.response?.data?.error?.message ?? 'Could not sign that device out.',
+          error?.response?.data?.error?.message ?? i18n.t('shellUi.deviceSignOutFailed'),
         );
       }
     }
@@ -260,7 +240,7 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
     removeData();
     dispatch({
       type: 'AUTH/login/error',
-      payload: { message: 'Please login to continue.' },
+      payload: { message: i18n.t('shellUi.pleaseLogin') },
     });
   } catch (error: any) {
     // Only a 401 says the token is no good. A 429, a 5xx or a dropped
@@ -270,7 +250,7 @@ export const authCheck = () => async (dispatch: Dispatch<AnyAction>) => {
       removeData();
       dispatch({
         type: 'AUTH/login/error',
-        payload: { message: 'Please login to continue.' },
+        payload: { message: i18n.t('shellUi.pleaseLogin') },
       });
       return;
     }
@@ -302,11 +282,11 @@ const initialState: AuthState = {
 };
 
 const normalizeError = (payload: any): AuthError => {
-  if (!payload) return { message: 'Login failed. Please try again.' };
+  if (!payload) return { message: i18n.t('shellUi.loginFailed') };
   if (typeof payload === 'string') return { message: payload };
   if (typeof payload?.message === 'string') return { message: payload.message };
   if (typeof payload?.message?.message === 'string') return { message: payload.message.message };
-  return { message: 'Login failed. Please try again.' };
+  return { message: i18n.t('shellUi.loginFailed') };
 };
 
 const authReducer = (state = initialState, action: any): AuthState => {

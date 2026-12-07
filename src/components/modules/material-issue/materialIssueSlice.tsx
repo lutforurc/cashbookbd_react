@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import i18n from '../../../i18n';
 import {
   API_MATERIAL_ISSUE_DETAILS_URL,
   API_MATERIAL_ISSUE_LIST_URL,
@@ -97,11 +98,11 @@ export const getMaterialIssues = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to load material issues',
+        i18n.t('stockUi.materialIssue.listLoadFailed'),
     );
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     );
   }
 });
@@ -130,11 +131,11 @@ const getMaterialIssueDetailsThunk = createAsyncThunk<
     const message =
       responseData?.error?.message ||
       responseData?.message ||
-      'Failed to load material issue details';
+      i18n.t('stockUi.materialIssue.detailsLoadFailed');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -169,12 +170,12 @@ const storeMaterialIssueThunk = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to save material issue',
+        i18n.t('stockUi.materialIssue.saveFailed'),
     );
   } catch (err: any) {
     const fallback = {
       success: false,
-      message: err?.response?.data?.message || err?.message || 'Something went wrong',
+      message: err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     };
     if (typeof callback === 'function') {
       callback(fallback);
@@ -211,11 +212,11 @@ const loadReport = async (
     const message =
       responseData?.error?.message ||
       responseData?.message ||
-      'Failed to load the report';
+      i18n.t('stockUi.materialIssue.reportLoadFailed');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -272,7 +273,7 @@ const materialIssueSlice = createSlice({
       })
       .addCase(getMaterialIssues.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = action.payload || 'Failed to load material issues';
+        state.errors = action.payload || i18n.t('stockUi.materialIssue.listLoadFailed');
       })
       .addCase(storeMaterialIssueThunk.pending, (state) => {
         state.isSaving = true;
@@ -284,7 +285,7 @@ const materialIssueSlice = createSlice({
       })
       .addCase(storeMaterialIssueThunk.rejected, (state, action) => {
         state.isSaving = false;
-        state.errors = action.payload || 'Failed to save material issue';
+        state.errors = action.payload || i18n.t('stockUi.materialIssue.saveFailed');
       })
       .addCase(getMaterialIssueProductWiseReportThunk.pending, (state) => {
         state.reportLoading = true;
@@ -296,7 +297,7 @@ const materialIssueSlice = createSlice({
       })
       .addCase(getMaterialIssueProductWiseReportThunk.rejected, (state, action) => {
         state.reportLoading = false;
-        state.reportError = action.payload || 'Failed to load the report';
+        state.reportError = action.payload || i18n.t('stockUi.materialIssue.reportLoadFailed');
       })
       .addCase(getMaterialIssueSummaryReportThunk.pending, (state) => {
         state.reportLoading = true;
@@ -308,7 +309,7 @@ const materialIssueSlice = createSlice({
       })
       .addCase(getMaterialIssueSummaryReportThunk.rejected, (state, action) => {
         state.reportLoading = false;
-        state.reportError = action.payload || 'Failed to load the report';
+        state.reportError = action.payload || i18n.t('stockUi.materialIssue.reportLoadFailed');
       });
   },
 });

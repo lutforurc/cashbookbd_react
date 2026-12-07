@@ -4,6 +4,7 @@ import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { MonthlyStatementData, StatementLine } from "./monthlyStatementSlice";
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   data: MonthlyStatementData | null;
@@ -59,6 +60,7 @@ const Side = ({ title, lines, totalLabel, total }: {
 
 const MonthlyStatementPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ data, startDate, endDate, fontSize = 12 }, ref) => {
+    const { t } = useTranslation();
     const fs = { fontSize };
 
     return (
@@ -69,7 +71,7 @@ const MonthlyStatementPrint = React.forwardRef<HTMLDivElement, Props>(
           <PadPrinting />
 
           <div className="mb-5 text-center">
-            <h1 className="text-lg font-bold tracking-wide">MONTHLY STATEMENT</h1>
+            <h1 className="text-lg font-bold tracking-wide">{t('tabLabel.Monthly Statement').toUpperCase()}</h1>
             <div className="text-sm">
               {startDate || "-"} to {endDate || "-"}
             </div>
@@ -85,16 +87,17 @@ const MonthlyStatementPrint = React.forwardRef<HTMLDivElement, Props>(
 );
 
 const Paper = ({ data, fs }: { data: MonthlyStatementData; fs: React.CSSProperties }) => {
+  const { t } = useTranslation();
   const { cash, memo, bank, profit } = data;
   const memoLines = memo.filter((m) => Number(m.amount) !== 0);
   const net = Number(profit.net_profit);
 
   // The till's whole story on one line: Opening + Receipts - Payments = Closing.
   const summary = [
-    { label: "Opening Cash", value: fmtSigned(cash.opening) },
-    { label: "(+) Receipts", value: fmt(cash.total_credit) },
-    { label: "(−) Payments", value: fmt(cash.total_debit) },
-    { label: "Closing Cash", value: fmtSigned(cash.closing) },
+    { label: t('reportUiB.openingCash'), value: fmtSigned(cash.opening) },
+    { label: t('reportUiB.plusReceipts'), value: fmt(cash.total_credit) },
+    { label: t('reportUiB.minusPayments'), value: fmt(cash.total_debit) },
+    { label: t('reportUiB.closingCash'), value: fmtSigned(cash.closing) },
   ];
 
   return (
@@ -110,14 +113,14 @@ const Paper = ({ data, fs }: { data: MonthlyStatementData; fs: React.CSSProperti
 
       {/* ⚠️ CASH IN HAND ONLY, so the two sides close the till. */}
       <div className="grid grid-cols-2 gap-10">
-        <Side title="Cash Receipts" lines={cash.credit} totalLabel="Total Receipts" total={cash.total_credit} />
-        <Side title="Cash Payments" lines={cash.debit} totalLabel="Total Payments" total={cash.total_debit} />
+        <Side title={t('uiLabel.Cash Receipts')} lines={cash.credit} totalLabel={t('reportUiB.totalReceipts')} total={cash.total_credit} />
+        <Side title={t('uiLabel.Cash Payments')} lines={cash.debit} totalLabel={t('reportUiB.totalPayments')} total={cash.total_debit} />
       </div>
 
       {/* Business that moved no cash, added to neither side. */}
       {memoLines.length > 0 ? (
         <div>
-          <Heading note="Not included in cash">Credit Transactions</Heading>
+          <Heading note={t('reportUiB.notIncludedInCash')}>{t('reportUiB.creditTransactions')}</Heading>
           <div className="grid grid-cols-2 gap-x-10">
             {memoLines.map((line) => (
               <Row key={line.key} label={line.title} value={fmt(line.amount)} />
@@ -129,15 +132,15 @@ const Paper = ({ data, fs }: { data: MonthlyStatementData; fs: React.CSSProperti
       {/* The bank beside the till, never inside it. */}
       {bank.rows.length > 0 ? (
         <div>
-          <Heading>Bank Accounts</Heading>
+          <Heading>{t('uiLabel.Bank Accounts')}</Heading>
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-black text-[0.9em] uppercase tracking-wide">
-                <th className="py-0.5 pr-2 text-left font-semibold">Account</th>
-                <th className="py-0.5 px-2 text-right font-semibold">Opening</th>
-                <th className="py-0.5 px-2 text-right font-semibold">Deposit</th>
-                <th className="py-0.5 px-2 text-right font-semibold">Withdraw</th>
-                <th className="py-0.5 pl-2 text-right font-semibold">Closing</th>
+                <th className="py-0.5 pr-2 text-left font-semibold">{t('uiLabel.Account')}</th>
+                <th className="py-0.5 px-2 text-right font-semibold">{t('uiLabel.Opening')}</th>
+                <th className="py-0.5 px-2 text-right font-semibold">{t('uiLabel.Deposit')}</th>
+                <th className="py-0.5 px-2 text-right font-semibold">{t('uiLabel.Withdraw')}</th>
+                <th className="py-0.5 pl-2 text-right font-semibold">{t('uiLabel.Closing')}</th>
               </tr>
             </thead>
             <tbody>
@@ -153,7 +156,7 @@ const Paper = ({ data, fs }: { data: MonthlyStatementData; fs: React.CSSProperti
             </tbody>
             <tfoot>
               <tr className="border-t border-black font-bold">
-                <td className="py-0.5 pr-2">Total</td>
+                <td className="py-0.5 pr-2">{t('uiLabel.Total')}</td>
                 <td className="py-0.5 px-2 text-right tabular-nums">{fmtSigned(bank.totals.opening)}</td>
                 <td className="py-0.5 px-2 text-right tabular-nums">{fmt(bank.totals.deposit)}</td>
                 <td className="py-0.5 px-2 text-right tabular-nums">{fmt(bank.totals.withdraw)}</td>
@@ -167,13 +170,13 @@ const Paper = ({ data, fs }: { data: MonthlyStatementData; fs: React.CSSProperti
       {/* ⚠️ THE PROFIT & LOSS ACCOUNT FOR THE SAME RANGE, read, not re-derived,
           and set out the way that account reaches its bottom line. */}
       <div className="ml-auto w-1/2">
-        <Heading>Profit Summary</Heading>
-        <Row label="Gross Profit" value={fmtSigned(profit.gross_profit)} />
+        <Heading>{t('reportUiB.profitSummary')}</Heading>
+        <Row label={t('uiLabel.Gross Profit')} value={fmtSigned(profit.gross_profit)} />
         {Number(profit.other_income) !== 0 ? (
-          <Row label="Add: Other Income" value={fmt(profit.other_income)} />
+          <Row label={t('reportUiB.addOtherIncome')} value={fmt(profit.other_income)} />
         ) : null}
         <Row
-          label="Less: Expenses"
+          label={t('reportUiB.lessExpenses')}
           value={Number(profit.expenses) ? `(${fmt(profit.expenses)})` : fmt(0)}
         />
         {/* The accountant's double rule under the figure the page ends on. */}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FiPlus, FiRefreshCcw, FiSave, FiX } from 'react-icons/fi';
 
 import Table from '../../utils/others/Table';
@@ -75,7 +76,10 @@ const SetupShell: React.FC<SetupShellProps> = ({
   page,
   totalPages,
   onPageChange,
-}) => (
+}) => {
+  const { t } = useTranslation();
+
+  return (
   <div>
     <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
       <div className="flex flex-wrap items-end gap-2">{toolbar}</div>
@@ -83,14 +87,14 @@ const SetupShell: React.FC<SetupShellProps> = ({
       {formOpen ? (
         <ButtonLoading
           onClick={onCancel}
-          label="Close form"
+          label={t('uiLabel.Close form')}
           variant="default"
           icon={<FiX size={16} />}
         />
       ) : (
         <ButtonLoading
           onClick={onNew}
-          label={`New ${noun}`}
+          label={t('hotelUi.shell.newNoun', { noun })}
           variant="primary"
           icon={<FiPlus size={16} />}
         />
@@ -104,7 +108,7 @@ const SetupShell: React.FC<SetupShellProps> = ({
     {formOpen ? (
       <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="mb-2 text-sm font-medium text-black dark:text-white">
-          {editing ? `Edit ${noun}` : `New ${noun}`}
+          {editing ? t('hotelUi.shell.editNoun', { noun }) : t('hotelUi.shell.newNoun', { noun })}
         </div>
 
         {form}
@@ -113,13 +117,13 @@ const SetupShell: React.FC<SetupShellProps> = ({
           <ButtonLoading
             onClick={onSave}
             buttonLoading={saving}
-            label={saveLabel ?? (editing ? 'Update' : 'Save')}
+            label={saveLabel ?? (editing ? t('uiLabel.Update') : t('uiLabel.Save'))}
             variant="primary"
             icon={<FiSave size={16} />}
           />
           <ButtonLoading
             onClick={onCancel}
-            label={editing ? 'Cancel' : 'Reset'}
+            label={editing ? t('uiLabel.Cancel') : t('uiLabel.Reset')}
             icon={<FiRefreshCcw size={16} />}
           />
         </div>
@@ -135,6 +139,7 @@ const SetupShell: React.FC<SetupShellProps> = ({
       <Pagination currentPage={page} totalPages={totalPages} handlePageChange={onPageChange} />
     ) : null}
   </div>
-);
+  );
+};
 
 export default SetupShell;

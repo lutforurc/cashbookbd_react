@@ -415,6 +415,7 @@
 | voucher_history | VR Settings → Audit → History | `/vr-settings/voucher-history` | `voucher-history` | done |
 | hello-bangladesh | — | `hello-bangladesh` | — | skipped: test route |
 | no-access | — | `no-access` | — | skipped: access-denied page |
+| not-found | — | `*` | — | skipped: page-not-found fallback |
 
 ## Sidebar exceptions
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -43,7 +44,7 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
   (
     {
       rows,
-      title = 'Employee List',
+      title,
       rowsPerPage = 20,
       fontSize = 10,
       branchName,
@@ -53,6 +54,7 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
     const pages = chunkRows(rows || [], rowsPerPage);
     const mobileFormat = useMobileFormat();
     const fs = fontSize;
+    const { t } = useTranslation();
 
     return (
       <div ref={ref} className="p-8 text-gray-900 print-root">
@@ -64,20 +66,20 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
 
             {/* Header */}
             <div className="mb-4 text-center">
-              <h1 className="text-xl font-bold">{title}</h1>
+              <h1 className="text-xl font-bold">{title || t('uiLabel.Employee List')}</h1>
             </div>
 
             {/* Table */}
             <table className="w-full border-collapse table-fixed">
               <thead className="bg-gray-100">
                 <tr>
-                  <th className="border border-gray-900 p-2 w-10 text-center" style={{ fontSize: fs }}>SL</th>
-                  <th className="border border-gray-900 p-2 w-20 text-center" style={{ fontSize: fs }}>Sal SL</th>
-                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>Employee Name</th>
-                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>Section</th>
-                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>Designation</th>
-                  <th className="border border-gray-900 p-2 w-24" style={{ fontSize: fs }}>Mobile</th>
-                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>Project</th>
+                  <th className="border border-gray-900 p-2 w-10 text-center" style={{ fontSize: fs }}>{t('uiLabel.SL')}</th>
+                  <th className="border border-gray-900 p-2 w-20 text-center" style={{ fontSize: fs }}>{t('uiLabel.Sal SL')}</th>
+                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Employee Name')}</th>
+                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Section')}</th>
+                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Designation')}</th>
+                  <th className="border border-gray-900 p-2 w-24" style={{ fontSize: fs }}>{t('uiLabel.Mobile')}</th>
+                  <th className="border border-gray-900 p-2" style={{ fontSize: fs }}>{t('uiLabel.Project')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -111,7 +113,7 @@ const EmployeePrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td colSpan={7} className="border border-gray-900 py-6 text-center">
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}

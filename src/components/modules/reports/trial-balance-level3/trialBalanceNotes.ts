@@ -59,7 +59,7 @@ export const buildTrialBalanceNotes = ({
     const periodBn =
       startDate && endDate && startDate !== "-" && endDate !== "-"
         ? `${startDate} থেকে ${endDate}`
-        : "বাছাই করা সময়";
+        : "নির্বাচিত সময়";
     const stockBn = stockNote
       ? {
           n: 6,
@@ -87,7 +87,7 @@ export const buildTrialBalanceNotes = ({
         n: 1,
         title: "প্রস্তুতির ভিত্তি",
         body:
-          `এই রিপোর্ট ${branchName || "বাছাই করা শাখা"}-র ${periodBn} সময়ের, বাছাই করা পরিসরের যোগ্য পোস্ট করা ` +
+          `এই রিপোর্ট ${branchName || "নির্বাচিত শাখা"}-র ${periodBn} সময়ের, নির্বাচিত পরিসরের যোগ্য পোস্ট করা ` +
           "ভাউচার থেকে তৈরি। বছর-শেষের সমাপনী এন্ট্রি বাদ। পোস্ট করা সমন্বয় এন্ট্রি অন্তর্ভুক্ত, যদি না রিপোর্টের " +
           "সেটিংসে স্পষ্টভাবে বাদ দেওয়া হয়।",
       },

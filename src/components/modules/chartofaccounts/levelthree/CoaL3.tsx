@@ -19,6 +19,7 @@ import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import routes from '../../../services/appRoutes';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 type DdlOption = {
     id: string | number;
@@ -32,6 +33,7 @@ const CoaL3: React.FC = () => {
     const coal1 = useSelector((state: any) => state.coal1);
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const { code } = useLanguage();
     const [search, setSearchValue] = useState('');
     const [missingLocal, setMissingLocal] = useState(false);
@@ -169,13 +171,13 @@ const CoaL3: React.FC = () => {
     const columns = [
         {
             key: 'serial',
-            header: 'Sl. No.', 
+            header: t('stockUi.coa.slNo'),
             headerClass: 'text-center',
             cellClass: 'text-center',
         },
         {
             key: 'name',
-            header: 'Chart of Account L3', 
+            header: t('stockUi.coa.chartOfAccountL3'),
             render: (row: any) => displayName(row, 'name', code),
         },
         {
@@ -184,16 +186,16 @@ const CoaL3: React.FC = () => {
             // showed its head's name here -- which matters now that the level-2
             // dropdown is what decides the rows beneath it.
             key: 'l2_name',
-            header: 'Chart of Account L2', 
+            header: t('stockUi.coa.chartOfAccountL2'),
             render: (row: any) => displayName(row, 'l2_name', code),
         },
         {
             key: 'source_name',
-            header: 'Source Name', 
+            header: t('stockUi.coa.sourceName'),
         },
         {
             key: 'action',
-            header: 'Action',
+            header: t('uiLabel.Action'),
             width: '140px',
             headerClass: 'text-center',
             cellClass: 'text-center',
@@ -206,7 +208,7 @@ const CoaL3: React.FC = () => {
                 return (
                     <div className="flex flex-nowrap items-center justify-center gap-2">
                         <IconButton
-                            title="Ledger"
+                            title={t('uiLabel.Ledger')}
                             tone="primary"
                             className={ROW_ICON_CHIP}
                             icon={<FiBook className="h-4 w-4" />}
@@ -214,7 +216,7 @@ const CoaL3: React.FC = () => {
                         />
                         {!isShared ? (
                             <IconButton
-                                title="Edit"
+                                title={t('uiLabel.Edit')}
                                 tone="warning"
                                 className={ROW_ICON_CHIP}
                                 icon={<FiEdit2 className="h-4 w-4" />}
@@ -223,7 +225,7 @@ const CoaL3: React.FC = () => {
                         ) : null}
                         {!isShared ? (
                             <IconButton
-                                title="Delete"
+                                title={t('uiLabel.Delete')}
                                 tone="danger"
                                 className={ROW_ICON_CHIP}
                                 icon={<FiTrash2 className="h-4 w-4" />}
@@ -243,7 +245,7 @@ const CoaL3: React.FC = () => {
 
     return (
         <div>
-            <HelmetTitle title={'Chart of Accounts L3'} />
+            <HelmetTitle title={t('uiLabel.Chart of Accounts L3')} />
             <div className="flex overflow-x-auto justify-between mb-1">
                 <div className="flex">
                     <Select
@@ -252,14 +254,14 @@ const CoaL3: React.FC = () => {
                         value={coal1Id}
                         onChange={handleCoal1Change}
                         disabled={coal1?.isLoading === true}
-                        title="Chart of Accounts Level 1"
-                        aria-label="Chart of Accounts Level 1"
+                        title={t('uiLabel.Chart of Accounts Level 1')}
+                        aria-label={t('uiLabel.Chart of Accounts Level 1')}
                         className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
                     >
-                        <option value="">All Chart of Accounts L1</option>
+                        <option value="">{t('uiLabel.All Chart of Accounts L1')}</option>
                         {coal1?.isLoading === true ? (
                             <option value="__loading__" disabled>
-                                Loading Chart of Accounts L1...
+                                {t('stockUi.coa.loadingL1')}
                             </option>
                         ) : null}
                         {coal1Rows.map((item: any) => (
@@ -277,16 +279,16 @@ const CoaL3: React.FC = () => {
                         value={coal2Id}
                         onChange={handleCoal2Change}
                         disabled={!coal1Id || coal2Loading}
-                        title="Chart of Accounts Level 2"
-                        aria-label="Chart of Accounts Level 2"
+                        title={t('uiLabel.Chart of Accounts Level 2')}
+                        aria-label={t('uiLabel.Chart of Accounts Level 2')}
                         className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
                     >
                         <option value="">
                             {!coal1Id
-                                ? 'Select Chart of Accounts L1 first'
+                                ? t('stockUi.coa.selectL1First')
                                 : coal2Loading
-                                    ? 'Loading Chart of Accounts L2...'
-                                    : 'All Chart of Accounts L2'}
+                                    ? t('stockUi.coa.loadingL2')
+                                    : t('stockUi.coa.allL2')}
                         </option>
                         {coal2Options.map((item) => (
                             <option key={item.id} value={item.id}>
@@ -311,7 +313,7 @@ const CoaL3: React.FC = () => {
                     <ButtonLoading
                         onClick={handleSearchButton}
                         buttonLoading={buttonLoading}
-                        label="Search"
+                        label={t('uiLabel.Search')}
                         className="whitespace-nowrap"
                          icon={<FiSearch size={15} />}
                     />
@@ -319,7 +321,7 @@ const CoaL3: React.FC = () => {
                 <ButtonLoading
                   onClick={() => navigate(routes.coal3_add)}
                   buttonLoading={false}
-                  label="New COA L3"
+                  label={t('uiLabel.New COA L3')}
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />
@@ -332,9 +334,9 @@ const CoaL3: React.FC = () => {
                     className=""
                     noDataMessage={
                         coal2Id
-                            ? 'No Chart of Accounts L3 found for the selected Chart of Accounts L2.'
+                            ? t('stockUi.coa.noL3ForL2')
                             : coal1Id
-                                ? 'No Chart of Accounts L3 found for the selected Chart of Accounts L1.'
+                                ? t('stockUi.coa.noL3ForL1')
                                 : undefined
                     }
                 />

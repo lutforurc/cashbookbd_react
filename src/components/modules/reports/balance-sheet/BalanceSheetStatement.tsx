@@ -1,5 +1,6 @@
 import { formatAmount, level2Indent, level3Indent, type ReportGroup, type SheetLine } from "./sheetLines";
 import { rl } from '../../../../i18n/reportLabel';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The balance sheet as a statement: the way it goes to a bank, an auditor or
@@ -35,6 +36,7 @@ const BalanceSheetStatement = ({
   fontSize,
   onGroupClick,
 }: BalanceSheetStatementProps) => {
+  const { t } = useTranslation();
   const text = "text-slate-900 dark:text-[rgb(var(--c-text))]";
   const muted = "text-slate-500 dark:text-slate-400";
   const amount = `whitespace-nowrap text-right tabular-nums ${text}`;
@@ -57,11 +59,11 @@ const BalanceSheetStatement = ({
           <tr>
             <th className="pb-2" />
             <th className={`pb-2 pl-3 text-right align-bottom font-semibold ${text}`}>
-              Opening
+              {rl("Opening")}
               <span className={`block text-xs font-normal ${muted}`}>{openingDate}</span>
             </th>
             <th className={`pb-2 pl-3 text-right align-bottom font-semibold ${text}`}>
-              Closing
+              {rl("Closing")}
               <span className={`block text-xs font-normal ${muted}`}>{closingDate}</span>
             </th>
           </tr>
@@ -132,7 +134,7 @@ const BalanceSheetStatement = ({
               <tr
                 key={line.key}
                 onClick={() => onGroupClick(line.section, line.group)}
-                title={`${line.itemCount} account${line.itemCount === 1 ? "" : "s"} — click to open`}
+                title={t('reportUiA.balanceSheet.accountsClickToOpen', { count: line.itemCount })}
                 className="cursor-pointer transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
               >
                 <td className={`py-0.5 ${level3Indent} ${text}`}>{line.label}</td>
@@ -145,7 +147,7 @@ const BalanceSheetStatement = ({
           {lines.length === 0 && (
             <tr>
               <td colSpan={3} className={`py-6 text-center ${muted}`}>
-                No balance sheet data found
+                {rl("No balance sheet data found")}
               </td>
             </tr>
           )}

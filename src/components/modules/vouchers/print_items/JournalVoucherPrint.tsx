@@ -37,7 +37,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
     : [];
 
   if (!legs.length) {
-    return <div ref={ref}>No journal data found</div>;
+    return <div ref={ref}>{t('invoiceUi2.noJournalData')}</div>;
   }
 
   const rows = legs.map((leg: any) => ({
@@ -60,25 +60,25 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
       <PadPrinting />
 
       <h1 className="my-4 text-center font-bold uppercase" style={{ fontSize: fontSize + 6 }}>
-        Journal Voucher
+       {t('uiLabel.Journal Voucher')}
       </h1>
 
       <div className="mb-3 flex justify-between">
         <div>
-          <b>Voucher No:</b> {data?.vr_no || '-'}
+          <b>{t('uiLabel.Voucher No')}:</b> {data?.vr_no || '-'}
         </div>
         <div>
-          <b>Date:</b> {data?.vr_date ? dayjs(data.vr_date).format(appDayjsFormat()) : '-'}
+          <b>{t('uiLabel.Date')}:</b> {data?.vr_date ? dayjs(data.vr_date).format(appDayjsFormat()) : '-'}
         </div>
       </div>
 
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-8 border border-black px-2 py-1 text-center">SL</th>
-            <th className="border border-black px-2 py-1 text-left">Head of Account</th>
-            <th className="w-32 border border-black px-2 py-1 text-right">Debit (Taka)</th>
-            <th className="w-32 border border-black px-2 py-1 text-right">Credit (Taka)</th>
+            <th className="w-8 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Head of Account')}</th>
+            <th className="w-32 border border-black px-2 py-1 text-right">{t('invoiceUi2.debitTaka')}</th>
+            <th className="w-32 border border-black px-2 py-1 text-right">{t('invoiceUi2.creditTaka')}</th>
           </tr>
         </thead>
         <tbody>
@@ -102,7 +102,7 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
 
           <tr>
             <td colSpan={2} className="border border-black px-2 py-1 text-right font-semibold">
-              Total
+             {t('uiLabel.Total')}
             </td>
             <td className="border border-black px-2 py-1 text-right font-semibold">
               {thousandSeparator(totalDebit)}
@@ -127,12 +127,12 @@ const JournalVoucherPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize 
 
       <div className="mt-16 grid grid-cols-2 gap-x-8 text-xs">
         <div className="text-center">
-          <div className="mx-auto w-40 border-t border-black pt-1">Prepared By</div>
+          <div className="mx-auto w-40 border-t border-black pt-1">{t('invoiceUi2.preparedBy')}</div>
           {preparedBy && <div className="mt-1">{preparedBy}</div>}
           {data?.created_at && <div>{dayjs(data.created_at).format(`${appDayjsFormat()} hh:mm A`)}</div>}
         </div>
         <div className="text-center">
-          <div className="mx-auto w-40 border-t border-black pt-1">Authorized By</div>
+          <div className="mx-auto w-40 border-t border-black pt-1">{t('invoiceUi2.authorizedBy')}</div>
           {/* The name and the date are printed only while the approval still
               stands -- taking one back clears both, but a stale date has been
               left behind before. */}

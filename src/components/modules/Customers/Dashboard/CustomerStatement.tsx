@@ -1,6 +1,7 @@
 import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_STATEMENT_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -48,6 +49,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
   branches,
   setBranches,
 }) => {
+  const { t } = useTranslation();
   const today = new Date();
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
 
@@ -77,7 +79,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
         if (Array.isArray(data?.branches)) setBranches(data.branches);
       })
       .catch((err) => {
-        setError(err?.response?.data?.message || 'Failed to load statement');
+        setError(err?.response?.data?.message || t('stockUi.customerDash.loadStatementFailed'));
         setRows([]);
         setSummary(null);
       })
@@ -94,24 +96,24 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
 
   return (
     <div className={`${CARD} shadow rounded p-4 transition-colors`}>
-      <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">Account Statement</h2>
+      <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">{t('stockUi.customerDash.accountStatement')}</h2>
 
       {/* Date range filter */}
       <div className="flex flex-wrap items-end gap-3 mb-4">
         {branches.length > 1 && (
           <div className="w-52">
-            <label className="text-gray-900 dark:text-[rgb(var(--c-text))] text-sm">Select Branch</label>
+            <label className="text-gray-900 dark:text-[rgb(var(--c-text))] text-sm">{t('uiLabel.Select Branch')}</label>
             <BranchDropdown
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="mt-0.5 w-full font-medium text-sm p-2 h-9"
-              branchDdl={[{ id: '', name: 'All Branches' }, ...branches.map((b) => ({ id: String(b.id), name: b.name }))]}
+              className="mt-0.5 w-full font-medium text-sm p-2"
+              branchDdl={[{ id: '', name: t('uiLabel.All Branches') }, ...branches.map((b) => ({ id: String(b.id), name: b.name }))]}
             />
           </div>
         )}
         <div className="w-40">
           <InputDatePicker
- label="From"
+ label={t('uiLabel.From')}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -120,7 +122,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
         </div>
         <div className="w-40">
           <InputDatePicker
- label="To"
+ label={t('uiLabel.To')}
  className="font-medium text-sm w-full "
  selectedDate={endDate}
  setSelectedDate={setEndDate}
@@ -133,7 +135,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
           variant="primary"
           className="px-4 py-2 rounded text-sm disabled:opacity-60"
         >
-          {loading ? 'Loading...' : 'Show'}
+          {loading ? t('uiLabel.Loading...') : t('uiLabel.Show')}
         </Button>
       </div>
 
@@ -142,20 +144,20 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
       {/* Summary cards */}
       {summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-center">
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-gray-600 dark:text-gray-300">Opening</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('uiLabel.Opening')}</p>
             <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{money(summary.opening_balance)}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-gray-600 dark:text-gray-300">Total Debit</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('stockUi.customerDash.totalDebit')}</p>
             <p className="text-sm font-bold text-green-600 dark:text-green-400">{money(summary.total_debit)}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-gray-600 dark:text-gray-300">Total Credit</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('stockUi.customerDash.totalCredit')}</p>
             <p className="text-sm font-bold text-cyan-700 dark:text-cyan-400">{money(summary.total_credit)}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-gray-600 dark:text-gray-300">Closing</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('uiLabel.Closing')}</p>
             <p className="text-sm font-bold text-blue-600 dark:text-blue-400">{money(summary.closing_balance)}</p>
           </div>
         </div>
@@ -166,17 +168,17 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className="p-2 text-left">Date</th>
-              <th className="p-2 text-left">Vr. No</th>
-              <th className="p-2 text-left">Particulars</th>
-              <th className="p-2 text-right">Debit</th>
-              <th className="p-2 text-right">Credit</th>
-              <th className="p-2 text-right">Balance</th>
+              <th className="p-2 text-left">{t('uiLabel.Date')}</th>
+              <th className="p-2 text-left">{t('uiLabel.Vr. No')}</th>
+              <th className="p-2 text-left">{t('uiLabel.Particulars')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Debit')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Credit')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Balance')}</th>
             </tr>
           </thead>
           <tbody>
             <tr className="border-b border-[rgb(var(--c-border))] font-medium">
-              <td className="p-2" colSpan={5}>Opening Balance</td>
+              <td className="p-2" colSpan={5}>{t('uiLabel.Opening Balance')}</td>
               <td className="p-2 text-right">{summary ? money(summary.opening_balance) : '-'}</td>
             </tr>
             {rows.map((r, i) => (
@@ -187,14 +189,14 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
                     type="button"
                     onClick={() => setVoucherId(r.mtm_id)}
                     className="text-primary hover:underline"
-                    title="View voucher"
+                    title={t('uiLabel.View voucher')}
                   >
                     {r.vr_no}
                   </Button>
                 </td>
                 <td className="p-2">
                   <div className="font-medium text-gray-800 dark:text-gray-100">
-                    {r.ledger_name || 'Transaction'}
+                    {r.ledger_name || t('stockUi.customerDash.transaction')}
                   </div>
                   {r.remarks && r.remarks !== r.ledger_name && (
                     <div className="text-xs text-gray-500 dark:text-gray-400">
@@ -210,7 +212,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
             {!loading && rows.length === 0 && (
               <tr>
                 <td className="p-4 text-center text-gray-500" colSpan={6}>
-                  No transactions in this period.
+                  {t('stockUi.customerDash.noTransactions')}
                 </td>
               </tr>
             )}

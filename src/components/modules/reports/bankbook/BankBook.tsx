@@ -30,6 +30,7 @@ import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import httpService from '../../../services/httpService';
 import { API_HEAD_OFFICE_CASH_RECEIVED_APPROVE_URL } from '../../../services/apiRoutes';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { hasAnyPermission } from '../../../Sidebar/permissionUtils';
 import { hasPermission } from '../../../utils/permissionChecker';
 import FilterMenuShell from '../../../utils/components/FilterMenuShell';
@@ -84,6 +85,7 @@ const readSavedBankBookFilters = (): BankBookSavedFilters | null => {
 
 
 const BankBook = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   // Trading's combined screen or Tiles', whichever this branch writes.
@@ -191,7 +193,20 @@ const BankBook = (user: any) => {
     runBankBook();
   };
 
+  // Back to how the screen opens: own branch, the transaction date, default print sizes.
   const handleResetFilters = () => {
+    restoredFilterRef.current = false;
+    if (typeof window !== 'undefined') window.sessionStorage.removeItem(BANKBOOK_FILTER_STORAGE_KEY);
+    setBranchId(user.user.branch_id);
+    const txDate = branchDdlData?.protectedData?.transactionDate;
+    if (txDate) {
+      const [day, month, year] = txDate.split('/');
+      const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
+      setStartDate(parsedDate);
+      setEndDate(parsedDate);
+    }
+    setPerPage(0);
+    setFontSize(12);
     setFilterOpen(false);
   };
 
@@ -218,7 +233,7 @@ const BankBook = (user: any) => {
     const voucherId = Number(targetRow?.mtm_id ?? targetRow?.mtmId ?? 0);
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiA.bankbook.approvalIdNotFound'));
       return;
     }
 
@@ -228,7 +243,7 @@ const BankBook = (user: any) => {
       const result = response?.data;
 
       if (result === '1' || result?.success) {
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiA.bankbook.voucherApproved'));
         setShowApproveConfirm(false);
         setSelectedApprovalRow(null);
         runBankBook();
@@ -236,13 +251,13 @@ const BankBook = (user: any) => {
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiA.bankbook.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiA.bankbook.voucherApprovalFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Voucher approval failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiA.bankbook.voucherApprovalFailed'));
     } finally {
       setApprovingId(null);
     }
@@ -266,7 +281,7 @@ const BankBook = (user: any) => {
       const combinedOpenState = getCombinedVoucherOpenState(row);
       if (combinedOpenState.hasApprovedVoucher) {
         if (!combinedOpenState.editableVoucherNo) {
-          toast.error('Approved voucher cannot be opened.');
+          toast.error(t('reportUiA.bankbook.approvedVoucherCannotOpen'));
           return;
         }
 
@@ -274,7 +289,7 @@ const BankBook = (user: any) => {
         const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
         if (!editTarget || !editState) {
-          toast.error('Edit route not found for this voucher.');
+          toast.error(t('reportUiA.bankbook.editRouteNotFound'));
           return;
         }
 
@@ -313,7 +328,7 @@ const BankBook = (user: any) => {
     const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiA.bankbook.editRouteNotFound'));
       return;
     }
 
@@ -322,7 +337,7 @@ const BankBook = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Bank Book',
+    documentTitle: t('tabLabel.Bank Book'),
   });
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -348,7 +363,7 @@ const BankBook = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -356,7 +371,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'vr_date',
-      header: 'Vr Date',
+      header: t('reportUiA.bankbook.vrDate'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center px-1!',
@@ -364,7 +379,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'vr_no',
-      header: 'Vr No',
+      header: t('uiLabel.Vr No'),
       width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center px-2!',
@@ -384,7 +399,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'nam',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: any) => (
         <div className="w-full max-w-md sm:max-w-lg md:max-w-2xl lg:max-w-3xl xl:max-w-4xl">
           <div className="truncate">
@@ -435,7 +450,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'from_bank',
-      header: 'Transaction Bank',
+      header: t('uiLabel.Transaction Bank'),
       width: '160px',
       render: (row: any) => (
         <div className="wrap-break-word whitespace-normal">
@@ -445,7 +460,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'credit',
-      header: 'Received',
+      header: t('uiLabel.Received'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -458,7 +473,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'debit',
-      header: 'Payment',
+      header: t('uiLabel.Payment'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -471,7 +486,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'voucher_image',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       render: (row: any) => {
         return (
           <ImagePopup
@@ -485,7 +500,7 @@ const BankBook = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -518,11 +533,11 @@ const BankBook = (user: any) => {
 
   return (
     <div className="">
-      <HelmetTitle title={'Bank Book'} />
+      <HelmetTitle title={t('tabLabel.Bank Book')} />
       <div className="py-3">
         {selectedOption && (
           <div className="mt-4">
-            <p>Selected:</p>
+            <p>{t('reportUiA.bankbook.selected')}</p>
             <p className="font-bold">{selectedOption.label}</p>
           </div>
         )}
@@ -535,7 +550,7 @@ const BankBook = (user: any) => {
             inlineClassName="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]"
           >
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
               {branchDdlData.isLoading == true ? <Loader /> : ''}
               <BranchDropdown
  defaultValue={user?.user?.branch_id}
@@ -547,7 +562,7 @@ const BankBook = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
               <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
@@ -557,7 +572,7 @@ const BankBook = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
               <InputDatePicker
  setCurrentDate={handleEndDate}
  className="font-medium text-sm w-full "
@@ -570,14 +585,14 @@ const BankBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
@@ -589,20 +604,20 @@ const BankBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
               <div>
                   <label htmlFor="perPage" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                    Rows
+                    {t('uiLabel.Rows')}
                   </label>
                   <PrintRowsInput
  id="perPage"
@@ -617,7 +632,7 @@ const BankBook = (user: any) => {
 
               <div>
                   <label htmlFor="fontSize" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                    Font
+                    {t('uiLabel.Font')}
                   </label>
                   <PrintFontInput
  id="fontSize"
@@ -631,7 +646,7 @@ const BankBook = (user: any) => {
               </div>
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -641,14 +656,14 @@ const BankBook = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
@@ -679,7 +694,7 @@ const BankBook = (user: any) => {
               </div>
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -698,7 +713,7 @@ const BankBook = (user: any) => {
             rows={tableData || []}
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Bank Book"
+            title={t('tabLabel.Bank Book')}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
           />

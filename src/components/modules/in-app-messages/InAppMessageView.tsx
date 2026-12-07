@@ -1,5 +1,7 @@
 import React from 'react';
 import { FiX } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import useEscapeClose from '../../utils/utils-functions/useEscapeClose';
 
 import { InAppMessage } from './types';
 import { Button } from '../../../pages/UiElements/CustomButtons';
@@ -29,10 +31,11 @@ const Buttons: React.FC<{
   onSecondary: () => void;
   compact?: boolean;
 }> = ({ message, onPrimary, onSecondary, compact }) => {
+  const { t } = useTranslation();
   // A message with no button of its own still needs a way out when it demands
   // acknowledgement, so fall back to a plain OK.
   const primaryLabel =
-    message.primary_label || (message.require_ack ? 'OK' : null);
+    message.primary_label || (message.require_ack ? t('uiLabel.OK') : null);
 
   if (!primaryLabel && !message.secondary_label) return null;
 
@@ -65,16 +68,19 @@ const Buttons: React.FC<{
 const CloseButton: React.FC<{ onClose: () => void; className?: string }> = ({
   onClose,
   className = '',
-}) => (
-  <Button
-    type="button"
-    onClick={onClose}
-    aria-label="Close message"
-    className={`flex w-7 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition hover:bg-black/40 ${className}`}
-  >
-    <FiX />
-  </Button>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <Button
+      type="button"
+      onClick={onClose}
+      aria-label={t('uiLabel.Close message')}
+      className={`flex w-7 shrink-0 items-center justify-center rounded-full bg-black/20 text-white transition hover:bg-black/40 ${className}`}
+    >
+      <FiX />
+    </Button>
+  );
+};
 
 /**
  * Renders one campaign in whichever layout it was authored with. Shared by the
@@ -91,6 +97,14 @@ const InAppMessageView: React.FC<Props> = ({
   // require_ack means the message may only be closed through its own button.
   const closable = !message.require_ack;
   const layout = message.layout;
+
+  // Escape closes it wherever the close button would; never in the preview.
+  useEscapeClose(closable && !preview, onClose);
+
+  // The pop-up layouts are dialogs; the preview is just a picture on a form.
+  const dialogProps = preview
+    ? {}
+    : { role: 'dialog', 'aria-modal': true as const, 'aria-label': message.title };
 
   if (layout === 'BANNER_TOP' || layout === 'BANNER_BOTTOM') {
     const position = preview
@@ -136,6 +150,7 @@ const InAppMessageView: React.FC<Props> = ({
     return (
       <div className={overlay} onClick={closable && !preview ? onClose : undefined}>
         <div
+          {...dialogProps}
           className="relative max-w-lg"
           onClick={(event) => event.stopPropagation()}
         >
@@ -158,6 +173,7 @@ const InAppMessageView: React.FC<Props> = ({
     return (
       <div className={overlay} onClick={closable && !preview ? onClose : undefined}>
         <div
+          {...dialogProps}
           style={surfaceStyle(message)}
           onClick={(event) => event.stopPropagation()}
           className="relative flex w-full max-w-xl gap-4 rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-2xl"
@@ -188,6 +204,7 @@ const InAppMessageView: React.FC<Props> = ({
   return (
     <div className={overlay} onClick={closable && !preview ? onClose : undefined}>
       <div
+        {...dialogProps}
         style={surfaceStyle(message)}
         onClick={(event) => event.stopPropagation()}
         className="relative w-full max-w-md overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-2xl"

@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
@@ -84,6 +85,7 @@ const findParties = async (typed: string) => {
 };
 
 const CheckOutScreen = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -182,7 +184,7 @@ const CheckOutScreen = () => {
     () => [
       {
         key: 'stay_date',
-        header: 'Night',
+        header: t('hotelUi.checkout.colNight'),
         render: (row: any) => (
           <span className="text-black dark:text-white">{formatDayMonthYear(row.stay_date)}</span>
         ),
@@ -192,23 +194,24 @@ const CheckOutScreen = () => {
         // rooms: four identical "Whole room, 2,500" lines and nothing saying
         // which room each belongs to.
         key: 'room',
-        header: 'Room',
+        header: t('uiLabel.Room'),
         render: (row: any) => row.room ?? '—',
       },
       {
         key: 'let_as',
-        header: 'Let as',
-        render: (row: any) => (row.let_as === 'seat' ? 'By the bed' : 'Whole room'),
+        header: t('hotelUi.checkout.colLetAs'),
+        render: (row: any) =>
+          row.let_as === 'seat' ? t('hotelUi.checkout.byTheBed') : t('hotelUi.checkout.wholeRoom'),
       },
       {
         key: 'rent',
-        header: 'Rent',
+        header: t('hotelUi.checkout.colRent'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.rent ?? 0),
       },
     ],
-    [],
+    [t],
   );
 
   const confirm = async () => {
@@ -261,14 +264,14 @@ const CheckOutScreen = () => {
   if (!plan) {
     return (
       <div>
-        <HelmetTitle title="Check out" />
+        <HelmetTitle title={t('uiLabel.Check out')} />
 
         <button
           type="button"
           onClick={() => navigate(routes.hotel_bookings)}
           className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
         >
-          <FiArrowLeft size={18} /> Back to bookings
+          <FiArrowLeft size={18} /> {t('hotelUi.checkout.backToBookings')}
         </button>
 
         {/* The server refuses a departure it cannot make sense of -- a day
@@ -287,8 +290,8 @@ const CheckOutScreen = () => {
 
         <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           {picked
-            ? `The rooms you picked cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or go back to every room.`
-            : `This stay cannot be checked out on ${formatDayMonthYear(departure)}. Try another date, or open the booking to extend it.`}
+            ? t('hotelUi.checkout.pickedRefused', { date: formatDayMonthYear(departure) })
+            : t('hotelUi.checkout.stayRefused', { date: formatDayMonthYear(departure) })}
         </p>
 
         {/* ⚠️ THE WAY OUT OF A CORNER. A refused date wipes the plan, and the
@@ -302,7 +305,7 @@ const CheckOutScreen = () => {
               onClick={() => setPicked(null)}
               className="text-sm font-medium text-primary hover:underline dark:text-secondary"
             >
-              Check out every room instead
+              {t('hotelUi.checkout.everyRoomInstead')}
             </button>
           </div>
         ) : null}
@@ -311,7 +314,7 @@ const CheckOutScreen = () => {
           <InputDatePicker
             id="departure_retry"
             name="departure_date"
-            label="Leaving on"
+            label={t('hotelUi.checkout.leavingOn')}
             selectedDate={localDate(departure)}
             setSelectedDate={(d: Date | null) => setDeparture(asText(d) || today())}
             setCurrentDate={(d: Date | null) => setDeparture(asText(d) || today())}
@@ -324,14 +327,14 @@ const CheckOutScreen = () => {
 
   return (
     <div>
-      <HelmetTitle title="Check out" />
+      <HelmetTitle title={t('uiLabel.Check out')} />
 
       <button
         type="button"
         onClick={() => navigate(routes.hotel_bookings)}
         className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={18} /> Back to bookings
+        <FiArrowLeft size={18} /> {t('hotelUi.checkout.backToBookings')}
       </button>
 
       {/* ⚠️ The amber "not in the accounts" banner came down on 2026-08-26,
@@ -340,10 +343,8 @@ const CheckOutScreen = () => {
           party. What replaces it is the one thing that can still stop it. */}
       {plan.chart_missing?.length ? (
         <p className="mb-3 rounded border border-danger bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-danger dark:bg-rose-500/15 dark:text-rose-50">
-          <strong>The chart of accounts is not ready, so this stay cannot be ended.</strong>{' '}
-          Missing: {plan.chart_missing.join(', ')}. Run the hotel grant file against this
-          company, then reload — the guest can wait at the desk, but the beds must not be
-          released without the bill going into the books.
+          <strong>{t('hotelUi.checkout.chartNotReady')}</strong>{' '}
+          {t('hotelUi.checkout.chartMissingExplain', { list: plan.chart_missing.join(', ') })}
         </p>
       ) : null}
 
@@ -354,7 +355,7 @@ const CheckOutScreen = () => {
               {booking?.booking_no}
             </div>
             <div className="text-sm text-gray-500 dark:text-gray-400">
-              {booking?.booker_name} · booked {formatDayMonthYear(booking?.check_in_date)} →{' '}
+              {booking?.booker_name} · {t('hotelUi.checkout.booked')} {formatDayMonthYear(booking?.check_in_date)} →{' '}
               {/* The same DD/MM/YYYY as the arrival beside it -- the plan
                   sends the server's YYYY-MM-DD. */}
               {formatDayMonthYear(plan.booked_out_on)}
@@ -363,20 +364,20 @@ const CheckOutScreen = () => {
 
           <div className="flex flex-wrap gap-5 text-right">
             <div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">To be charged</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.checkout.toBeCharged')}</div>
               <div className="text-base font-semibold text-black dark:text-white">
                 {money(totals?.rounded ?? 0)}
               </div>
             </div>
             <div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Paid</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Paid')}</div>
               <div className="text-base font-semibold text-black dark:text-white">
                 {money(plan.paid ?? 0)}
               </div>
             </div>
             <div>
               <div className="text-xs text-gray-500 dark:text-gray-400">
-                {balance < 0 ? 'In hand' : 'To settle'}
+                {balance < 0 ? t('hotelUi.checkout.inHand') : t('hotelUi.checkout.toSettle')}
               </div>
               {/* A negative balance is the guest's money, not a debt. Shown as
                   "in hand" and positive: "−500 to settle" is read wrongly by
@@ -399,26 +400,29 @@ const CheckOutScreen = () => {
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
           {plan.same_day ? (
             <>
-              They arrived and are leaving on the same day, so no night was slept — but the{' '}
+              {t('hotelUi.checkout.sameDayA')}{' '}
               <strong className="text-black dark:text-white">
-                night of {formatDayMonthYear(plan.last_night_billed)}
+                {t('hotelUi.checkout.nightOf', { date: formatDayMonthYear(plan.last_night_billed) })}
               </strong>{' '}
-              was taken and is charged. Everything after it goes back on the market.
+              {t('hotelUi.checkout.sameDayB')}
             </>
           ) : (
             <>
-              This counts the {plan.nights_to_bill}{' '}
-              {plan.nights_to_bill === 1 ? 'night' : 'nights'}{' '}
-              {closing ? '' : `in the ${plan.rooms_leaving === 1 ? 'room' : 'rooms'} leaving `}
-              still to be billed. The folio will not show them until check-out puts them on
-              it.
+              {t('hotelUi.checkout.countsNights', {
+                n: plan.nights_to_bill,
+                nightWord: plan.nights_to_bill === 1 ? t('hotelUi.checkout.nightWord') : t('hotelUi.checkout.nightsWord'),
+                where: closing
+                  ? ''
+                  : plan.rooms_leaving === 1
+                    ? t('hotelUi.checkout.inRoomLeaving')
+                    : t('hotelUi.checkout.inRoomsLeaving'),
+              })}
             </>
           )}
           {closing ? null : (
             <>
               {' '}
-              The rooms staying behind are not billed today — their nights have not been
-              slept yet.
+              {t('hotelUi.checkout.roomsStayingNotBilled')}
             </>
           )}
         </p>
@@ -431,7 +435,7 @@ const CheckOutScreen = () => {
       {rooms.length > 1 ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Which rooms are leaving?
+            {t('hotelUi.checkout.whichRoomsLeaving')}
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -471,16 +475,18 @@ const CheckOutScreen = () => {
                         that are all zero — the desk asks why they are zero. */}
                     {gone ? (
                       <span className="block text-xs text-gray-500 dark:text-gray-400">
-                        Already left — {room.nights_held}{' '}
-                        {room.nights_held === 1 ? 'night' : 'nights'} kept
+                        {t('hotelUi.checkout.alreadyLeft', {
+                          n: room.nights_held,
+                          nightWord: room.nights_held === 1 ? t('hotelUi.checkout.nightWord') : t('hotelUi.checkout.nightsWord'),
+                        })}
                       </span>
                     ) : (
                       <span className="block text-xs text-gray-500 dark:text-gray-400">
-                        {room.nights_to_bill} to bill
+                        {t('hotelUi.checkout.nToBill', { n: room.nights_to_bill })}
                         {room.nights_to_release
-                          ? `, ${room.nights_to_release} to release`
+                          ? `, ${t('hotelUi.checkout.nToRelease', { n: room.nights_to_release })}`
                           : ''}{' '}
-                        · through {room.last_night}
+                        · {t('hotelUi.checkout.through', { date: room.last_night })}
                       </span>
                     )}
                   </span>
@@ -492,17 +498,16 @@ const CheckOutScreen = () => {
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
             {closing ? (
               <>
-                Every room still on this stay is leaving, so the booking will be closed
-                and the bill answered for.
+                {t('hotelUi.checkout.everyRoomLeaving')}
               </>
             ) : (
               <>
                 <strong className="text-black dark:text-white">
-                  {plan.rooms_staying}{' '}
-                  {plan.rooms_staying === 1 ? 'room stays' : 'rooms stay'} occupied
+                  {plan.rooms_staying === 1
+                    ? t('hotelUi.checkout.roomStaysOccupied', { n: plan.rooms_staying })
+                    : t('hotelUi.checkout.roomsStayOccupied', { n: plan.rooms_staying })}
                 </strong>{' '}
-                — the booking stays open and the bill stays with it. Nothing has to be
-                settled until the last room goes.
+                {t('hotelUi.checkout.bookingStaysOpen')}
               </>
             )}
           </p>
@@ -513,7 +518,7 @@ const CheckOutScreen = () => {
         <InputDatePicker
           id="departure_date"
           name="departure_date"
-          label="Leaving on"
+          label={t('hotelUi.checkout.leavingOn')}
           selectedDate={localDate(departure)}
           setSelectedDate={(d: Date | null) => setDeparture(asText(d) || today())}
           setCurrentDate={(d: Date | null) => setDeparture(asText(d) || today())}
@@ -531,27 +536,27 @@ const CheckOutScreen = () => {
           <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
             {plan.same_day ? (
               <>
-                They are leaving on the day they arrived. The{' '}
+                {t('hotelUi.checkout.leavingSameDayA')}{' '}
                 <strong className="text-black dark:text-white">
-                  night of {formatDayMonthYear(plan.last_night_billed)}
+                  {t('hotelUi.checkout.nightOf', { date: formatDayMonthYear(plan.last_night_billed) })}
                 </strong>{' '}
-                is still charged — the room was taken for it and could not be sold to
-                anybody else. Cancel the booking instead if the room was never really used.
+                {t('hotelUi.checkout.leavingSameDayB')}
               </>
             ) : (
               <>
-                The day they leave is not charged as a night.
+                {t('hotelUi.checkout.leaveDayNotCharged')}
                 {plan.leaving_early ? (
                   <>
                     {' '}
                     <strong className="text-danger dark:text-red-400">
-                      {plan.nights_released} bed-
-                      {plan.nights_released === 1 ? 'night' : 'nights'}
+                      {plan.nights_released === 1
+                        ? t('hotelUi.checkout.bedNight', { n: plan.nights_released })
+                        : t('hotelUi.checkout.bedNights', { n: plan.nights_released })}
                     </strong>{' '}
-                    will go back on the market — this is an early departure.
+                    {t('hotelUi.checkout.earlyDeparture')}
                   </>
                 ) : (
-                  ' They are leaving on the day the booking ends, so nothing goes back.'
+                  ` ${t('hotelUi.checkout.leavingOnEndDay')}`
                 )}
               </>
             )}
@@ -566,13 +571,12 @@ const CheckOutScreen = () => {
       {closing && balance > 0 ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Who owes the {money(balance)}?
+            {t('hotelUi.checkout.whoOwes', { amount: money(balance) })}
           </div>
 
           {alreadyBilledTo && !party ? (
             <p className="mb-2 text-xs text-gray-500 dark:text-gray-400">
-              This booking is already billed to a party, and the balance will go to them.
-              Choose somebody below to send it elsewhere instead.
+              {t('hotelUi.checkout.alreadyBilledToParty')}
             </p>
           ) : null}
 
@@ -584,7 +588,7 @@ const CheckOutScreen = () => {
               defaultOptions
               value={party}
               onSelect={(chosen: any) => setParty(chosen)}
-              placeholder="Search a party by name, mobile or code"
+              placeholder={t('hotelUi.checkout.searchPartyPlaceholder')}
             />
           </div>
 
@@ -597,20 +601,19 @@ const CheckOutScreen = () => {
                 disabled={!!party}
                 onChange={(e) => setLeaveOwing(e.target.checked)}
                 labelClassName="text-sm font-medium text-black dark:text-white"
-                label={`${money(balance)} owing on this booking`}
+                label={t('hotelUi.checkout.owingOnBooking', { amount: money(balance) })}
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                The guest leaves without paying. The balance stays on the booking and can be
-                collected, billed to a party or written off from its folio. A reason is needed.
+                {t('hotelUi.checkout.leaveOwingExplain')}
               </p>
             </div>
           ) : null}
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Settle it on the folio instead if the guest is paying now.{' '}
+            {t('hotelUi.checkout.settleOnFolio')}{' '}
             {canLeaveOwing
-              ? 'Or leave it owing on the booking, with a reason.'
-              : 'A balance cannot be left against nobody — there would be no account to chase it on.'}
+              ? t('hotelUi.checkout.orLeaveOwing')
+              : t('hotelUi.checkout.cannotLeaveAgainstNobody')}
           </p>
         </div>
       ) : null}
@@ -625,12 +628,11 @@ const CheckOutScreen = () => {
       {plan.billed_ahead ? (
         <p className="mb-4 rounded border border-warning bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-warning dark:bg-amber-500/15 dark:text-amber-50">
           <strong>
-            {plan.billed_ahead} {plan.billed_ahead === 1 ? 'night' : 'nights'} already on
-            the bill {plan.billed_ahead === 1 ? 'is' : 'are'} being given back.
+            {plan.billed_ahead === 1
+              ? t('hotelUi.checkout.billedAheadOne', { n: plan.billed_ahead })
+              : t('hotelUi.checkout.billedAheadMany', { n: plan.billed_ahead })}
           </strong>{' '}
-          Somebody billed these nights in advance, and the guest is not staying them.
-          Check-out will not take them off — adjust the folio before or after, or the
-          guest pays for a room they left.
+          {t('hotelUi.checkout.billedAheadExplain')}
         </p>
       ) : null}
 
@@ -640,8 +642,8 @@ const CheckOutScreen = () => {
           advance impossible to take. */}
       {closing && balance < 0 ? (
         <p className="mb-4 rounded border border-danger bg-rose-50 p-2.5 text-xs text-rose-900 dark:border-danger dark:bg-rose-500/15 dark:text-rose-50">
-          <strong>{money(Math.abs(balance))} is being held over the bill.</strong> Refund it
-          on the folio before checking out — this screen will not keep it.
+          <strong>{t('hotelUi.checkout.heldOverBill', { amount: money(Math.abs(balance)) })}</strong>{' '}
+          {t('hotelUi.checkout.refundOnFolio')}
         </p>
       ) : null}
 
@@ -649,14 +651,13 @@ const CheckOutScreen = () => {
         <InputElement
           id="checkout_reason"
           name="reason"
-          label={leavingOwing ? 'Reason for leaving it owing' : 'Note (optional)'}
-          placeholder="Left a day early — family emergency"
+          label={leavingOwing ? t('hotelUi.checkout.reasonOwingLabel') : t('hotelUi.checkout.noteOptional')}
+          placeholder={t('hotelUi.checkout.reasonPlaceholder')}
           value={reason}
           onChange={(e: any) => setReason(e.target.value)}
         />
         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-          Kept with the booking&rsquo;s history, where it can be counted and attributed —
-          not appended to the notes.
+          {t('hotelUi.checkout.reasonKeptExplain')}
         </p>
       </div>
 
@@ -668,10 +669,10 @@ const CheckOutScreen = () => {
           // are staying reads as ending the stay, which it is not.
           label={
             closing
-              ? 'Check out'
-              : `Check out ${plan.rooms_leaving} ${
-                  plan.rooms_leaving === 1 ? 'room' : 'rooms'
-                }`
+              ? t('uiLabel.Check out')
+              : plan.rooms_leaving === 1
+                ? t('hotelUi.checkout.checkOutNRoom', { n: plan.rooms_leaving })
+                : t('hotelUi.checkout.checkOutNRooms', { n: plan.rooms_leaving })
           }
           variant="primary"
           icon={<FiLogOut size={16} />}
@@ -687,37 +688,37 @@ const CheckOutScreen = () => {
         />
         {needsParty ? (
           <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
-            Name the party carrying the balance first.
+            {t('hotelUi.checkout.needsParty')}
           </span>
         ) : needsReason ? (
           <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
-            Say why the guest is leaving with a balance.
+            {t('hotelUi.checkout.needsReason')}
           </span>
         ) : !closing && !plan.rooms_leaving ? (
           // The button is dead and the reason is not on the screen otherwise:
           // every room ticked has already been let go.
           <span className="ml-3 text-xs text-gray-500 dark:text-gray-400">
-            Tick a room that has not left yet.
+            {t('hotelUi.checkout.tickRoomNotLeft')}
           </span>
         ) : null}
       </div>
 
       <div className="mb-2 text-sm font-medium text-black dark:text-white">
-        Nights going on the bill
+        {t('hotelUi.checkout.nightsGoingOnBill')}
       </div>
       <Table
         columns={nightColumns}
         data={plan.lines_to_add ?? []}
-        noDataMessage="Every night slept is already on the bill."
+        noDataMessage={t('hotelUi.checkout.everyNightOnBill')}
       />
 
       {/* The app's own dialog, not the browser's. It can say what is about to
           be destroyed, which is the part that cannot be taken back. */}
       <ConfirmModal
         show={asking}
-        title={closing ? 'End this stay' : 'Let these rooms go'}
-        confirmLabel="Check out"
-        cancelLabel="Not yet"
+        title={closing ? t('hotelUi.checkout.endThisStay') : t('hotelUi.checkout.letRoomsGo')}
+        confirmLabel={t('uiLabel.Check out')}
+        cancelLabel={t('hotelUi.checkout.notYet')}
         className="bg-primary hover:bg-primary/90"
         loading={saving}
         onCancel={() => setAsking(false)}
@@ -730,7 +731,7 @@ const CheckOutScreen = () => {
                   <strong className="text-black dark:text-white">
                     {booking?.booking_no}
                   </strong>{' '}
-                  leaves on {departure}.
+                  {t('hotelUi.checkout.leavesOn', { date: departure })}
                 </>
               ) : (
                 <>
@@ -740,16 +741,16 @@ const CheckOutScreen = () => {
                       .map((room: any) => room.room)
                       .join(', ')}
                   </strong>{' '}
-                  {plan.rooms_leaving === 1 ? 'leaves' : 'leave'} {booking?.booking_no} on{' '}
-                  {departure}.
+                  {t('hotelUi.checkout.roomsLeaveBookingOn', { booking: booking?.booking_no, date: departure })}
                 </>
               )}
             </span>
 
             {plan.nights_to_bill ? (
               <span className="mt-2 block">
-                {plan.nights_to_bill} {plan.nights_to_bill === 1 ? 'night' : 'nights'} will go
-                on the bill at the rates in force on {plan.nights_to_bill === 1 ? 'it' : 'each'}.
+                {plan.nights_to_bill === 1
+                  ? t('hotelUi.checkout.nightWillGoOnBill', { n: plan.nights_to_bill })
+                  : t('hotelUi.checkout.nightsWillGoOnBill', { n: plan.nights_to_bill })}
               </span>
             ) : null}
 
@@ -757,24 +758,25 @@ const CheckOutScreen = () => {
                 about at the counter. */}
             {plan.same_day ? (
               <span className="mt-2 block">
-                They arrived and leave on the same day, so no night was slept — the night of{' '}
-                {formatDayMonthYear(plan.last_night_billed)} is charged anyway, because the
-                room was taken for it.
+                {t('hotelUi.checkout.sameDayDialog', { date: formatDayMonthYear(plan.last_night_billed) })}
               </span>
             ) : null}
 
             {plan.billed_ahead ? (
               <span className="mt-2 block text-danger dark:text-red-400">
-                {plan.billed_ahead} of those {plan.billed_ahead === 1 ? 'night is' : 'nights are'}{' '}
-                already on the bill and will not come off it.
+                {plan.billed_ahead === 1
+                  ? t('hotelUi.checkout.billedAheadDialogOne', { n: plan.billed_ahead })
+                  : t('hotelUi.checkout.billedAheadDialogMany', { n: plan.billed_ahead })}
               </span>
             ) : null}
 
             {/* ⚠️ The irreversible half, said in the dialog rather than after. */}
             {plan.nights_released ? (
               <span className="mt-2 block text-danger dark:text-red-400">
-                {plan.nights_released} bed-{plan.nights_released === 1 ? 'night' : 'nights'}{' '}
-                will be released and can be sold to somebody else. This cannot be undone.
+                {plan.nights_released === 1
+                  ? t('hotelUi.checkout.bedNight', { n: plan.nights_released })
+                  : t('hotelUi.checkout.bedNights', { n: plan.nights_released })}{' '}
+                {t('hotelUi.checkout.releasedCannotUndo')}
               </span>
             ) : null}
 
@@ -784,25 +786,26 @@ const CheckOutScreen = () => {
                 running. */}
             {!closing ? (
               <span className="mt-2 block">
-                The stay goes on in {plan.rooms_staying}{' '}
-                {plan.rooms_staying === 1 ? 'room' : 'rooms'}, so nothing is settled
-                today. {money(balance)} stands on the bill.
+                {plan.rooms_staying === 1
+                  ? t('hotelUi.checkout.stayGoesOnRoom', { n: plan.rooms_staying, amount: money(balance) })
+                  : t('hotelUi.checkout.stayGoesOnRooms', { n: plan.rooms_staying, amount: money(balance) })}
               </span>
             ) : balance > 0 && leavingOwing && !alreadyBilledTo ? (
               <span className="mt-2 block">
-                {money(balance)} will stay <strong className="text-black dark:text-white">owing on this booking</strong>,
-                to be collected, billed to a party or written off later.
+                {t('hotelUi.checkout.willStayA', { amount: money(balance) })}{' '}
+                <strong className="text-black dark:text-white">{t('hotelUi.checkout.owingOnThisBooking')}</strong>
+                {t('hotelUi.checkout.willStayB')}
               </span>
             ) : balance > 0 ? (
               <span className="mt-2 block">
-                {money(balance)} will be carried to{' '}
+                {t('hotelUi.checkout.willBeCarriedTo', { amount: money(balance) })}{' '}
                 <strong className="text-black dark:text-white">
-                  {party?.label ?? 'the party already on this booking'}
+                  {party?.label ?? t('hotelUi.checkout.partyAlreadyOnBooking')}
                 </strong>
-                .
+                {t('hotelUi.checkout.carriedToEnd')}
               </span>
             ) : (
-              <span className="mt-2 block">Nothing is left owing.</span>
+              <span className="mt-2 block">{t('hotelUi.checkout.nothingOwing')}</span>
             )}
           </>
         }

@@ -1,10 +1,11 @@
-import { TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { TABLE_FOOT, TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
 import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -51,6 +52,7 @@ const productLabel = (row: any) => {
  * rather than account by account the way the Sales Ledger does.
  */
 const CustomerSalesReport = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -136,19 +138,19 @@ const CustomerSalesReport = (user: any) => {
 
   // Options, each with an "all" row at the head.
   const brandOptions = useMemo(
-    () => [{ id: '', name: 'All Brands' }, ...toArray(brandData?.brandDdl?.data)],
-    [brandData?.brandDdl],
+    () => [{ id: '', name: t('uiLabel.All Brands') }, ...toArray(brandData?.brandDdl?.data)],
+    [brandData?.brandDdl, t],
   );
   const groupOptions = useMemo(
-    () => [{ id: '', name: 'All Groups' }, ...toArray(productGroupData?.ddlData?.data)],
-    [productGroupData?.ddlData],
+    () => [{ id: '', name: t('uiLabel.All Groups') }, ...toArray(productGroupData?.ddlData?.data)],
+    [productGroupData?.ddlData, t],
   );
   const categoryOptions = useMemo(
     () => [
-      { id: '', name: 'All Categories' },
+      { id: '', name: t('uiLabel.All Categories') },
       ...toArray(categoryData?.ddlData?.data?.category),
     ],
-    [categoryData?.ddlData],
+    [categoryData?.ddlData, t],
   );
 
   const nameOf = (id: any, options: { id: any; name: string }[]) =>
@@ -188,6 +190,7 @@ const CustomerSalesReport = (user: any) => {
     setCategoryId(null);
     setProductId(null);
     setSelectedProductOption(null);
+    setBranchId(user?.user?.branch_id ?? null);
     setStartDate(fallback);
     setEndDate(fallback);
     setRowsPerPage(0);
@@ -223,7 +226,7 @@ const CustomerSalesReport = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Customer Sales Report',
+    documentTitle: t('uiLabel.Customer Sales Report'),
   });
 
   // What the sheet says it is showing, so a printed copy carries its own filters.
@@ -234,13 +237,13 @@ const CustomerSalesReport = (user: any) => {
     // `Group: ${nameOf(groupId, groupOptions)}`,
     // `Category: ${nameOf(categoryId, categoryOptions)}`,
     // `Product: ${selectedProductOption?.label || 'All Products'}`,
-    `Date: ${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+    t('reportUiA.customerSales.dateValue', { date: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}` }),
   ].join('  |  ');
 
   const filterFields = (
     <>
       <div className="min-w-[220px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch')}</label>
         {branchDdlData?.isLoading ? (
           <Loader />
         ) : (
@@ -254,7 +257,7 @@ const CustomerSalesReport = (user: any) => {
       </div>
 
       <div className="min-w-[240px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Customer</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Customer')}</label>
         <DdlMultiline
           acType={''}
           onSelect={onCustomerSelect}
@@ -264,40 +267,40 @@ const CustomerSalesReport = (user: any) => {
       </div>
 
       <div className="min-w-[200px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Brand</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Brand')}</label>
         <CategoryDropdown
           onChange={(option: any) => setBrandId(option?.value ?? null)}
           categoryDdl={brandOptions}
-          placeholder="All Brands"
+          placeholder={t('uiLabel.All Brands')}
           value={brandId ?? ''}
           className="w-full text-sm"
         />
       </div>
 
       <div className="min-w-[200px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Group</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Group')}</label>
         <CategoryDropdown
           onChange={(option: any) => setGroupId(option?.value ?? null)}
           categoryDdl={groupOptions}
-          placeholder="All Groups"
+          placeholder={t('uiLabel.All Groups')}
           value={groupId ?? ''}
           className="w-full text-sm"
         />
       </div>
 
       <div className="min-w-[200px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Category')}</label>
         <CategoryDropdown
           onChange={(option: any) => setCategoryId(option?.value ?? null)}
           categoryDdl={categoryOptions}
-          placeholder="All Categories"
+          placeholder={t('uiLabel.All Categories')}
           value={categoryId ?? ''}
           className="w-full text-sm"
         />
       </div>
 
       <div className="min-w-[240px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Product</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Product')}</label>
         <ProductDropdown
           onSelect={onProductSelect}
           value={selectedProductOption}
@@ -306,7 +309,7 @@ const CustomerSalesReport = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">From Date</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From Date')}</label>
         <InputDatePicker
           selectedDate={startDate}
           setSelectedDate={setStartDate}
@@ -316,7 +319,7 @@ const CustomerSalesReport = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">To Date</label>
+        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.To Date')}</label>
         <InputDatePicker
           selectedDate={endDate}
           setSelectedDate={setEndDate}
@@ -332,14 +335,14 @@ const CustomerSalesReport = (user: any) => {
       <ButtonLoading
         onClick={() => run()}
         buttonLoading={report?.loading}
-        label="Apply"
+        label={t('uiLabel.Apply')}
         icon={<FiCheckSquare />}
         className="px-6"
       />
       <ButtonLoading
         onClick={handleReset}
         buttonLoading={false}
-        label="Reset"
+        label={t('uiLabel.Reset')}
         icon={<FiRotateCcw />}
         className="px-4"
       />
@@ -348,7 +351,7 @@ const CustomerSalesReport = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Customer Sales Report" />
+      <HelmetTitle title={t('uiLabel.Customer Sales Report')} />
 
       <div className="px-0 py-3">
         <div className="flex flex-wrap items-end gap-3">
@@ -371,7 +374,7 @@ const CustomerSalesReport = (user: any) => {
               <PrintRowsInput
                 id="rowsPerPage"
                 name="rowsPerPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={rowsPerPage.toString()}
                 onChange={(e: any) => setRowsPerPage(Number(e.target.value) || 0)}
                 type="text"
@@ -380,13 +383,13 @@ const CustomerSalesReport = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e: any) => setFontSize(Number(e.target.value) || 10)}
                 type="text"
                 className="w-20! text-sm text-center"
               />
-              <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!rows.length} />
+              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
             </div>
           ) : (
             <div className="flex flex-wrap items-end gap-2 max-md:ml-0 md:ml-auto">
@@ -394,7 +397,7 @@ const CustomerSalesReport = (user: any) => {
               <PrintRowsInput
                 id="rowsPerPage"
                 name="rowsPerPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={rowsPerPage.toString()}
                 onChange={(e: any) => setRowsPerPage(Number(e.target.value) || 0)}
                 type="text"
@@ -403,13 +406,13 @@ const CustomerSalesReport = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e: any) => setFontSize(Number(e.target.value) || 10)}
                 type="text"
                 className="w-20! text-sm text-center"
               />
-              <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!rows.length} />
+              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
             </div>
           )}
         </div>
@@ -433,14 +436,14 @@ const CustomerSalesReport = (user: any) => {
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`${cell} w-[60px] text-center font-semibold`}>SL</th>
-              <th className={`${cell} w-[130px] text-left font-semibold`}>Brand</th>
-              <th className={`${cell} w-[130px] text-left font-semibold`}>Group</th>
-              <th className={`${cell} w-[130px] text-left font-semibold`}>Category</th>
-              <th className={`${cell} text-left font-semibold`}>Product</th>
-              <th className={`${cell} w-[90px] text-right font-semibold`}>Qty</th>
-              <th className={`${cell} w-[90px] text-right font-semibold`}>Rate</th>
-              <th className={`${cell} w-[110px] text-right font-semibold`}>Amount</th>
+              <th className={`${cell} w-[60px] text-center font-semibold`}>{t('uiLabel.SL')}</th>
+              <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Brand')}</th>
+              <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Group')}</th>
+              <th className={`${cell} w-[130px] text-left font-semibold`}>{t('uiLabel.Category')}</th>
+              <th className={`${cell} text-left font-semibold`}>{t('uiLabel.Product')}</th>
+              <th className={`${cell} w-[90px] text-right font-semibold`}>{t('uiLabel.Qty')}</th>
+              <th className={`${cell} w-[90px] text-right font-semibold`}>{t('uiLabel.Rate')}</th>
+              <th className={`${cell} w-[110px] text-right font-semibold`}>{t('uiLabel.Amount')}</th>
             </tr>
           </thead>
 
@@ -449,12 +452,12 @@ const CustomerSalesReport = (user: any) => {
               built.rows.map((row) => {
                 if (row.__type === 'CUSTOMER') {
                   return (
-                    <tr key={row.key} className="bg-slate-200 font-bold dark:bg-slate-900/70">
+                    <tr key={row.key} className={`${TABLE_HEAD} font-bold`}>
                       <td colSpan={8} className={cell}>
                         <div className="flex items-center justify-between gap-4">
                           <span>{row.customer_name}</span>
                           <span className="whitespace-nowrap text-xs font-semibold">
-                            Qty: {thousandSeparator(row.quantity)} | Amount: {thousandSeparator(row.amount)}
+                            {t('reportUiA.customerSales.qtyAmount', { qty: thousandSeparator(row.quantity), amount: thousandSeparator(row.amount) })}
                           </span>
                         </div>
                       </td>
@@ -466,21 +469,21 @@ const CustomerSalesReport = (user: any) => {
                 // row, with the invoice's own subtotal beside them.
                 if (row.__type === 'INVOICE') {
                   return (
-                    <tr key={row.key} className="bg-slate-100 font-semibold dark:bg-slate-900/40">
+                    <tr key={row.key} className="bg-[rgb(var(--c-page))] font-semibold text-[rgb(var(--c-text))]">
                       <td colSpan={8} className={cell}>
                         <div className="flex items-center justify-between gap-4">
                           <span className="whitespace-nowrap">
-                            <span className="font-semibold">Invoice: {row.invoice_no}</span>
+                            <span className="font-semibold">{t('reportUiA.customerSales.invoiceNo', { no: row.invoice_no })}</span>
                             {row.invoice_date && row.invoice_date !== '-' ? (
-                              <span className="ml-3">Date: {formatAppDate(row.invoice_date) || row.invoice_date}</span>
+                              <span className="ml-3">{t('reportUiA.customerSales.dateValue', { date: formatAppDate(row.invoice_date) || row.invoice_date })}</span>
                             ) : null}
                             {row.manual_voucher_no ? (
-                              <span className="ml-3">Memo No.: {row.manual_voucher_no}</span>
+                              <span className="ml-3">{t('reportUiA.customerSales.memoNo', { no: row.manual_voucher_no })}</span>
                             ) : null}
                            
                           </span>
                           <span className="whitespace-nowrap text-xs font-semibold">
-                            Qty: {thousandSeparator(row.quantity)} | Amount: {thousandSeparator(row.amount)}
+                            {t('reportUiA.customerSales.qtyAmount', { qty: thousandSeparator(row.quantity), amount: thousandSeparator(row.amount) })}
                           </span>
                         </div>
                       </td>
@@ -506,7 +509,7 @@ const CustomerSalesReport = (user: any) => {
             ) : (
               <tr>
                 <td colSpan={8} className="py-4 text-center text-gray-500 dark:text-gray-400">
-                  No data found
+                  {t('uiLabel.No data found')}
                 </td>
               </tr>
             )}
@@ -515,7 +518,7 @@ const CustomerSalesReport = (user: any) => {
           {built.rows.length ? (
             <tfoot className={TABLE_FOOT}>
               <tr>
-                <td colSpan={5} className={`${cell} text-right`}>Grand Total</td>
+                <td colSpan={5} className={`${cell} text-right`}>{t('uiLabel.Grand Total')}</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(built.totalQuantity)}</td>
                 <td className={cell}></td>
                 <td className={`${cell} text-right`}>{thousandSeparator(built.totalAmount)}</td>

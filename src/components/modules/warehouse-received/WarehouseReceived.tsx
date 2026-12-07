@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -39,6 +40,7 @@ type TransferItem = {
 };
 
 const WarehouseReceived = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const location = useLocation();
   const branchDdl = useSelector((s: any) => s.branchDdl);
@@ -98,8 +100,8 @@ const WarehouseReceived = () => {
   // Self sits on top of the real branches in the dropdown only — the auto-select
   // below still defaults to a real branch, so a plain transfer is unaffected.
   const fromBranchSelectOptions = useMemo(
-    () => [{ id: SELF_FROM_BRANCH, name: 'Self Branch' }, ...fromBranchOptions],
-    [fromBranchOptions],
+    () => [{ id: SELF_FROM_BRANCH, name: t('stockUi.whReceive.selfBranch') }, ...fromBranchOptions],
+    [fromBranchOptions, t],
   );
 
   const isSelfReceive = formData.fromBranch === SELF_FROM_BRANCH;
@@ -153,7 +155,7 @@ const WarehouseReceived = () => {
         }));
       })
       .catch(() => {
-        toast.error('Could not load the transfer to receive.');
+        toast.error(t('stockUi.whReceive.loadTransferFailed'));
       });
     // Runs once for the transfer we navigated in with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,23 +276,23 @@ const WarehouseReceived = () => {
 
   const validateLineItem = () => {
     if (!lineItem.productId) {
-      toast.error('Please select product');
+      toast.error(t('stockUi.branchTransfer.selectProduct'));
       return false;
     }
     if (!lineItem.quantity || Number(lineItem.quantity) <= 0) {
-      toast.error('Please enter valid quantity');
+      toast.error(t('stockUi.branchTransfer.enterValidQty'));
       return false;
     }
     if (lineItem.rate === '' || Number(lineItem.rate) < 0) {
-      toast.error('Please enter valid rate');
+      toast.error(t('stockUi.whReceive.enterValidRate'));
       return false;
     }
     if (lineItem.damagedQty !== '' && Number(lineItem.damagedQty) < 0) {
-      toast.error('Damaged qty cannot be negative');
+      toast.error(t('stockUi.branchTransfer.damagedNegative'));
       return false;
     }
     if (lineItem.shortQty !== '' && Number(lineItem.shortQty) < 0) {
-      toast.error('Short qty cannot be negative');
+      toast.error(t('stockUi.branchTransfer.shortNegative'));
       return false;
     }
     return true;
@@ -368,36 +370,36 @@ const WarehouseReceived = () => {
 
   const handleSave = () => {
     if (!formData.toBranch) {
-      toast.error('Receive branch is required');
+      toast.error(t('stockUi.whReceive.receiveBranchRequired'));
       return;
     }
     // A Self receive has no counterpart branch, so none of the two-branch rules
     // below apply to it.
     if (!isSelfReceive) {
       if (fromBranchOptions.length < 2) {
-        toast.error('At least two branches are required for receive');
+        toast.error(t('stockUi.whReceive.twoBranchesRequired'));
         return;
       }
       if (!formData.fromBranch) {
-        toast.error('From and To branch are required');
+        toast.error(t('stockUi.branchTransfer.fromToRequired'));
         return;
       }
       if (formData.fromBranch === formData.toBranch) {
-        toast.error('From and To branch cannot be same');
+        toast.error(t('stockUi.branchTransfer.fromToSame'));
         return;
       }
     }
     const receiverMobile = formData.receiverMobileNumber.trim();
     if (receiverMobile && !/^\d+$/.test(receiverMobile)) {
-      toast.error('Receiver mobile number must contain digits only');
+      toast.error(t('stockUi.branchTransfer.mobileDigitsOnly'));
       return;
     }
     if (receiverMobile && (receiverMobile.length < 6 || receiverMobile.length > 32)) {
-      toast.error('Receiver mobile number must be between 6 and 32 digits');
+      toast.error(t('stockUi.branchTransfer.mobileLength'));
       return;
     }
     if (!formData.products.length) {
-      toast.error('Please add at least one product');
+      toast.error(t('stockUi.branchTransfer.addOneProduct'));
       return;
     }
 
@@ -430,10 +432,10 @@ const WarehouseReceived = () => {
     dispatch(
       storeBranchReceived(payload, (response: any) => {
         if (response?.success) {
-          toast.success(response?.message || 'Branch receive saved');
+          toast.success(response?.message || t('stockUi.whReceive.saved'));
           resetForm();
         } else {
-          toast.error(response?.message || 'Failed to save branch receive');
+          toast.error(response?.message || t('stockUi.whReceive.saveFailed'));
         }
         setSaveButtonLoading(false);
       }),
@@ -441,7 +443,7 @@ const WarehouseReceived = () => {
   };
   return (
     <div>
-      <HelmetTitle title="Branch Receive" />
+      <HelmetTitle title={t('stockUi.whReceive.title')} />
 
       {/* Same spacing as the transfer form it mirrors. */}
       <div className="grid grid-cols-1 gap-x-4 gap-y-2 mb-4 md:grid-cols-2">
@@ -449,7 +451,7 @@ const WarehouseReceived = () => {
             rest of the entry hangs off. */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">From Branch</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.From Branch')}</label>
             <BranchDropdown
               id="fromBranch"
               name="fromBranch"
@@ -461,7 +463,7 @@ const WarehouseReceived = () => {
             />
           </div>
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Receive Branch</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Receive Branch')}</label>
             <BranchDropdown
               id="toBranch"
               name="toBranch"
@@ -476,7 +478,7 @@ const WarehouseReceived = () => {
           <InputDatePicker
  id="transferDate"
  name="transferDate"
- label="Receive Date"
+ label={t('uiLabel.Receive Date')}
  selectedDate={receiveDate}
  setSelectedDate={setReceiveDate}
  setCurrentDate={handleTransferDateChange}
@@ -485,8 +487,8 @@ const WarehouseReceived = () => {
           <InputElement
             id="challanNumber"
             name="challanNumber"
-            label="Challan Number"
-            placeholder="Enter challan number"
+            label={t('uiLabel.Challan Number')}
+            placeholder={t('stockUi.branchTransfer.phChallanNo')}
             value={formData.challanNumber}
             onChange={handleFormInput}
           />
@@ -495,8 +497,8 @@ const WarehouseReceived = () => {
           <InputElement
             id="receiverName"
             name="receiverName"
-            label="Receiver Name"
-            placeholder="Enter receiver name"
+            label={t('uiLabel.Receiver Name')}
+            placeholder={t('stockUi.branchTransfer.phReceiverName')}
             value={formData.receiverName}
             onChange={handleFormInput}
           />
@@ -506,8 +508,8 @@ const WarehouseReceived = () => {
             type="tel"
             inputMode="numeric"
             pattern="[0-9]*"
-            label="Receiver Mobile"
-            placeholder="Enter mobile number"
+            label={t('uiLabel.Receiver Mobile')}
+            placeholder={t('stockUi.branchTransfer.phMobile')}
             value={formData.receiverMobileNumber}
             onChange={handleFormInput}
           />
@@ -519,16 +521,16 @@ const WarehouseReceived = () => {
           <InputElement
             id="driverName"
             name="driverName"
-            label="Driver Name"
-            placeholder="Enter driver name"
+            label={t('uiLabel.Driver Name')}
+            placeholder={t('stockUi.branchTransfer.phDriverName')}
             value={formData.driverName}
             onChange={handleFormInput}
           />
           <InputElement
             id="driverMobile"
             name="driverMobile"
-            label="Driver Mobile"
-            placeholder="Enter driver mobile"
+            label={t('uiLabel.Driver Mobile')}
+            placeholder={t('stockUi.branchTransfer.phDriverMobile')}
             value={formData.driverMobile}
             onChange={handleFormInput}
           />
@@ -538,8 +540,8 @@ const WarehouseReceived = () => {
           <InputElement
             id="note"
             name="note"
-            label="Note"
-            placeholder="Receive note"
+            label={t('uiLabel.Note')}
+            placeholder={t('uiLabel.Receive note')}
             value={formData.note}
             onChange={handleFormInput}
           />
@@ -548,7 +550,7 @@ const WarehouseReceived = () => {
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-4">
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Product</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
  id="receiveProduct"
  name="receiveProduct"
@@ -572,7 +574,7 @@ const WarehouseReceived = () => {
  name="quantity"
  className=''
  type="number"
- label={`Quantity ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+ label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
  value={lineItem.quantity}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -584,7 +586,7 @@ const WarehouseReceived = () => {
  name="damagedQty"
  className=''
  type="number"
- label="Damaged Qty"
+ label={t('uiLabel.Damaged Qty')}
  value={lineItem.damagedQty}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -596,7 +598,7 @@ const WarehouseReceived = () => {
  name="shortQty"
  className=''
  type="number"
- label="Short Qty"
+ label={t('uiLabel.Short Qty')}
  value={lineItem.shortQty}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -608,7 +610,7 @@ const WarehouseReceived = () => {
  name="rate"
  className=''
  type="number"
- label="Rate"
+ label={t('uiLabel.Rate')}
  value={lineItem.rate}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -623,7 +625,7 @@ const WarehouseReceived = () => {
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
-            label="Update Item"
+            label={t('uiLabel.Update Item')}
             className="whitespace-nowrap text-center mr-0"
             icon={<FiEdit2 className="text-lg mr-2" />}
           />
@@ -631,7 +633,7 @@ const WarehouseReceived = () => {
           <ButtonLoading
             onClick={handleAddProduct}
             buttonLoading={false}
-            label="Add Item"
+            label={t('uiLabel.Add Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -639,21 +641,21 @@ const WarehouseReceived = () => {
         <ButtonLoading
           onClick={clearLineForm}
           buttonLoading={false}
-          label="Clear Item"
+          label={t('uiLabel.Clear Item')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={saveButtonLoading}
-          label={saveButtonLoading ? 'Saving...' : 'Save'}
+          label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label="Reset All"
+          label={t('uiLabel.Reset All')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -663,14 +665,14 @@ const WarehouseReceived = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Damaged Qty</th>
-              <th className="px-2 py-2 text-right">Short Qty</th>
-              <th className="px-2 py-2 text-right">Rate</th>
-              <th className="px-2 py-2 text-right">Amount</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Damaged Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Short Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Amount')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -712,7 +714,7 @@ const WarehouseReceived = () => {
             {formData.products.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={8} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No product added
+                  {t('uiLabel.No product added')}
                 </td>
               </tr>
             )}

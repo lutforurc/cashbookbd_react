@@ -33,6 +33,7 @@ import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
 import { extractVoucherNo } from '../extractVoucherNo';
 import resolveOrderParty from '../../../utils/utils-functions/resolveOrderParty';
+import { useTranslation } from 'react-i18next';
 
 const normalizeSuggestionItems = (items: any) =>
   Array.isArray(items)
@@ -71,6 +72,7 @@ const initialReceivedItem: ReceivedItem = {
 };
 
 const TradingCashReceived = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const cashReceived = useSelector((state: any) => state.cashReceived);
   const [formData, setFormData] = useState<ReceivedItem>(initialReceivedItem);
@@ -94,6 +96,7 @@ const TradingCashReceived = () => {
   const [updateId, setUpdateId] = useState<any>(null);
   const [search, setSearch] = useState('');
   const [isUpdateButton, setIsUpdateButton] = useState(false);
+  const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   const [remarkSuggestions, setRemarkSuggestions] = useState<string[]>([]);
   const navigate = useNavigate();
   const totalAmount = tableData.reduce(
@@ -112,10 +115,12 @@ const TradingCashReceived = () => {
   };
 
   const handleCashReceivedSave = async () => {
+    if (saveButtonLoading) return;
     if (tableData.length === 0) {
-      toast.error('Please add some transactions.');
+      toast.error(t('trxUi.addSomeTransactions'));
       return;
     }
+    setSaveButtonLoading(true);
 
     const updatedTableData = tableData.map((row) => {
       if (row.id === formData.id) {
@@ -143,6 +148,8 @@ const TradingCashReceived = () => {
       }
     } catch (error) {
       console.error('Error saving transactions:', error);
+    } finally {
+      setSaveButtonLoading(false);
     }
   };
 
@@ -388,7 +395,7 @@ const TradingCashReceived = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (invoiceNo === '') {
-      toast.error('Please enter a search value.');
+      toast.error(t('trxUi.enterSearchValue'));
       return;
     }
     try {
@@ -424,13 +431,19 @@ const TradingCashReceived = () => {
   }, [cashReceived.isEdit]);
 
   const handleInvoiceUpdate = async () => {
-    dispatch(
-      updateCashReceived(tableData, function (message) {
-        if (message) {
-          toast.info(message);
-        }
-      }),
-    );
+    if (buttonLoading) return;
+    setButtonLoading(true);
+    try {
+      await dispatch(
+        updateCashReceived(tableData, function (message) {
+          if (message) {
+            toast.info(message);
+          }
+        }),
+      );
+    } finally {
+      setButtonLoading(false);
+    }
     setIsUpdateButton(false);
     setIsUpdating(false);
   };
@@ -443,18 +456,18 @@ const TradingCashReceived = () => {
     }
   }, [cashReceived.isEdit]);
 
-  useCtrlS(handleCashReceivedSave);
+  useCtrlS(isUpdateButton ? () => {} : handleCashReceivedSave);
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Cash Received" screen="cash-received.trading" />
+        <HelmetTitle title={t('uiLabel.Cash Received')} screen="cash-received.trading" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
             <div className="relative">
               <div>
-                <label htmlFor="">Select Order (Optional) </label>
+                <label htmlFor="">{t('uiLabel.Select Order (Optional)')} </label>
                 <OrderDropdown
                   /* Sales only: money coming in answers to a sale. */
                   orderType="2"
@@ -479,7 +492,7 @@ const TradingCashReceived = () => {
               </div>
             </div>
             <div className="">
-              <label htmlFor="">Select Account</label>
+              <label htmlFor="">{t('trxUi.selectAccount')}</label>
               <DdlMultiline
  id="account"
  name="account"
@@ -507,8 +520,7 @@ const TradingCashReceived = () => {
               />
               {isAccountLockedByOrder && (
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  The order names the party, so this cannot be changed here.
-                  Clear the order above to choose another account.
+                  {t('trxUi.orderLocksAccount')}
                 </p>
               )}
             </div>
@@ -531,8 +543,8 @@ const TradingCashReceived = () => {
               id="remarks"
               value={formData.remarks}
               name="remarks"
-              placeholder={'Enter Remarks'}
-              label={'Enter Remarks'}
+              placeholder={t('trxUi.enterRemarks')}
+              label={t('trxUi.enterRemarks')}
               className={''}
               list="cash-received-remark-suggestions"
               autoComplete="off"
@@ -548,8 +560,8 @@ const TradingCashReceived = () => {
               id="amount"
               name="amount"
               value={String(formData.amount)}
-              placeholder={'Enter Amount'}
-              label={'Amount (Tk.)'}
+              placeholder={t('uiLabel.Enter Amount')}
+              label={t('uiLabel.Amount (Tk.)')}
               type="number"
               className={''}
               onChange={handleOnChange}
@@ -563,7 +575,7 @@ const TradingCashReceived = () => {
                 <ButtonLoading
                   onClick={editReceivedVoucher}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -584,7 +596,7 @@ const TradingCashReceived = () => {
                     }
                   }}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -595,7 +607,7 @@ const TradingCashReceived = () => {
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -603,8 +615,8 @@ const TradingCashReceived = () => {
               ) : (
                 <ButtonLoading
                   onClick={handleCashReceivedSave}
-                  buttonLoading={buttonLoading}
-                  label="Save"
+                  buttonLoading={saveButtonLoading}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiSave className="text-lg mr-2" />}
@@ -614,7 +626,7 @@ const TradingCashReceived = () => {
                 // disabled={saveButtonLoading}
                 onClick={handleHome}
                 // buttonLoading={saveButtonLoading}
-                label={`Home`}
+                label={t('uiLabel.Home')}
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
@@ -633,24 +645,24 @@ const TradingCashReceived = () => {
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Description{' '}
+                  {t('uiLabel.Description')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Remarks{' '}
+                  {t('uiLabel.Remarks')}{' '}
                 </th>
                 {trackedProducts.length > 0 ? (
                   <th scope="col" className={`px-2 py-2 `}>
                     {' '}
-                    Product{' '}
+                    {t('uiLabel.Product')}{' '}
                   </th>
                 ) : null}
                 <th scope="col" className={`px-2 py-2 text-right`}>
                   {' '}
-                  Amount{' '}
+                  {t('uiLabel.Amount')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                  Action
+                  {t('uiLabel.Action')}
                 </th>
               </tr>
             </thead>
@@ -706,7 +718,7 @@ const TradingCashReceived = () => {
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}
                 >
-                  Received Total
+                  {t('uiLabel.Received Total')}
                 </td>
                 <td
                   className={`px-2 py-2 font-bold whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right  text-gray-900`}

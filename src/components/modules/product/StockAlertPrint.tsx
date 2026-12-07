@@ -3,6 +3,8 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import { formatDayMonthYear, formatDaySpan } from '../../utils/utils-functions/formatDate';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 type StockAlertPrintType = 'lowStock' | 'negative' | 'slowMoving';
 
@@ -47,15 +49,15 @@ const formatDate = (value: any) => {
   return String(value).slice(0, 10);
 };
 
-const getStatusLabel = (type: StockAlertPrintType, row: any) => {
+const getStatusLabel = (type: StockAlertPrintType, row: any, t: TFunction) => {
   if (type === 'lowStock') {
     return String(row?.stock_status || '').toLowerCase() === 'out_of_stock'
-      ? 'Out of Stock'
-      : 'Low Stock';
+      ? t('uiLabel.Out of Stock')
+      : t('stockUi.lowStock.statusLow');
   }
 
-  if (type === 'negative') return 'Negative Stock';
-  return 'Slow Moving';
+  if (type === 'negative') return t('stockUi.stockAlert.negativeStatus');
+  return t('stockUi.stockAlert.slowStatus');
 };
 
 const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
@@ -72,6 +74,7 @@ const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? fontSize : 9;
     const printableRows = Array.isArray(rows) ? rows : [];
     const pages = useMemo(
@@ -107,39 +110,39 @@ const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
             <div className="mb-4 text-center">
               <h1 className="text-xl font-bold">{title}</h1>
               {isSlowMoving ? (
-                <div className="mt-1 text-xs">Days Idle: {formatQuantity(days || 0)}</div>
+                <div className="mt-1 text-xs">{t('uiLabel.Days Idle')}: {formatQuantity(days || 0)}</div>
               ) : null}
             </div>
 
             <table className="stock-alert-print-table w-full table-fixed border-collapse">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="w-10 border border-gray-900 px-1.5 py-1 text-center">SL</th>
-                  <th className="w-32 border border-gray-900 px-1.5 py-1">Brand</th>
-                  <th className="w-36 border border-gray-900 px-1.5 py-1">Category</th>
-                  <th className="border border-gray-900 px-1.5 py-1">Product</th>
-                  <th className="w-16 border border-gray-900 px-1.5 py-1">Unit</th>
+                  <th className="w-10 border border-gray-900 px-1.5 py-1 text-center">{t('uiLabel.SL')}</th>
+                  <th className="w-32 border border-gray-900 px-1.5 py-1">{t('uiLabel.Brand')}</th>
+                  <th className="w-36 border border-gray-900 px-1.5 py-1">{t('uiLabel.Category')}</th>
+                  <th className="border border-gray-900 px-1.5 py-1">{t('uiLabel.Product')}</th>
+                  <th className="w-16 border border-gray-900 px-1.5 py-1">{t('uiLabel.Unit')}</th>
                   {isLowStock ? (
                     <th className="w-20 border border-gray-900 px-1.5 py-1 text-right">
-                      Min. Stock
+                      {t('uiLabel.Min. Stock')}
                     </th>
                   ) : null}
-                  <th className="w-18 border border-gray-900 px-1.5 py-1 text-right">Stock In</th>
-                  <th className="w-18 border border-gray-900 px-1.5 py-1 text-right">Stock Out</th>
+                  <th className="w-18 border border-gray-900 px-1.5 py-1 text-right">{t('uiLabel.Stock In')}</th>
+                  <th className="w-18 border border-gray-900 px-1.5 py-1 text-right">{t('uiLabel.Stock Out')}</th>
                   <th className="w-22 border border-gray-900 px-1.5 py-1 text-right">
-                    Current Stock
+                    {t('uiLabel.Current Stock')}
                   </th>
                   {isSlowMoving ? (
                     <>
                       <th className="w-24 border border-gray-900 px-1.5 py-1 text-center">
-                        Last Movement
+                        {t('uiLabel.Last Movement')}
                       </th>
                       <th className="w-18 border border-gray-900 px-1.5 py-1 text-right">
-                        Days Idle
+                        {t('uiLabel.Days Idle')}
                       </th>
                     </>
                   ) : null}
-                  <th className="w-24 border border-gray-900 px-1.5 py-1 text-center">Status</th>
+                  <th className="w-24 border border-gray-900 px-1.5 py-1 text-center">{t('uiLabel.Status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,7 +189,7 @@ const StockAlertPrint = React.forwardRef<HTMLDivElement, Props>(
                         </>
                       ) : null}
                       <td className="border border-gray-900 px-1.5 py-1 text-center">
-                        {getStatusLabel(type, row)}
+                        {getStatusLabel(type, row, t)}
                       </td>
                     </tr>
                   ))

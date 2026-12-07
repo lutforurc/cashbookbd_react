@@ -7,6 +7,8 @@ import { firstLetterCapitalize } from "../../../utils/utils-functions/formatRole
 import { FiArrowRight } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import { isBranchSettingOn } from "../../../utils/userFeatureSettings";
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 const fmtNum = (n: any, dec = 0) => thousandSeparator(Number(n || 0));
 const toNum = (v: any) => {
@@ -72,6 +74,7 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const settings = useSelector((state: any) => state.settings);
     const groupByBrand = isBranchSettingOn(settings, "stock_report_type");
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 11;
@@ -570,7 +573,7 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
             style={{ fontSize: fs }}
             className={`border border-l-0 border-gray-900 px-2 ${cellPy} text-right`}
           >
-            Grand Total
+            {t('uiLabel.Grand Total')}
           </td>
           <td
             style={{ fontSize: fs }}
@@ -611,7 +614,7 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
 
               <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                 <div>
-                  <span className="font-semibold">Report Date:</span>{" "}
+                  <span className="font-semibold">{rl('Report Date:')}</span>{" "}
                   {startDate} to {endDate}
                 </div>
               </div>
@@ -625,7 +628,7 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className={`border border-l-0 border-gray-900 px-2 ${cellPy} w-[70px] text-center`}
                     >
-                      SL. NO
+                      {t('uiLabel.Sl. No').toUpperCase()}
                     </th>
                     {/*
                       ⚠️ The heading names the parts, not just the first of them:
@@ -637,25 +640,25 @@ const ItemDetailsPrint = forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className={`border border-gray-900 px-2 ${cellPy} text-left`}
                     >
-                      Product Name
+                      {t('uiLabel.Product Name')}
                     </th>
                     <th
                       style={{ fontSize: fs }}
                       className={`border border-gray-900 px-2 ${cellPy} w-[120px] text-right`}
                     >
-                      Stock
+                      {t('menuLabel.Stock')}
                     </th>
                     <th
                       style={{ fontSize: fs }}
                       className={`border border-gray-900 px-2 ${cellPy} w-[110px] text-right`}
                     >
-                      Rate
+                      {t('uiLabel.Rate')}
                     </th>
                     <th
                       style={{ fontSize: fs }}
                       className={`border border-r-0 border-gray-900 px-2 ${cellPy} w-[130px] text-right`}
                     >
-                      Total
+                      {t('uiLabel.Total')}
                     </th>
                   </tr>
                 </thead>

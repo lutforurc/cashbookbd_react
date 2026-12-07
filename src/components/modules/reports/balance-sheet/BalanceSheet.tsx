@@ -21,7 +21,7 @@ import FilterMenuShell from "../../../utils/components/FilterMenuShell";
 import DropdownCommon from "../../../utils/utils-functions/DropdownCommon";
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
-import { fetchBalanceSheet } from "./balanceSheetSlice";
+import { clearBalanceSheetState, fetchBalanceSheet } from "./balanceSheetSlice";
 import httpService from "../../../services/httpService";
 import { API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL } from "../../../services/apiRoutes";
 import BalanceSheetPrint from "./BalanceSheetPrint";
@@ -45,6 +45,8 @@ import { useLanguage } from '../../../../i18n/useLanguage';
 import { localizeReport, displayName } from '../../../../i18n/displayName';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { rl } from '../../../../i18n/reportLabel';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 
 /**
  * Two ways to lay the one sheet out. The statement is the one that leaves the
@@ -55,7 +57,7 @@ import { rl } from '../../../../i18n/reportLabel';
  */
 type SheetView = "statement" | "worksheet";
 
-const SHEET_VIEWS = [
+const SHEET_VIEWS: { id: SheetView; name: string }[] = [
   { id: "statement", name: "Statement" },
   { id: "worksheet", name: "Worksheet" },
 ];
@@ -90,6 +92,7 @@ const formatDifferenceAmount = (amount: number) => {
 
 const BalanceSheet = (user: any) => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const balanceSheetState: any = useSelector((state: any) => state.balanceSheet);
@@ -136,6 +139,24 @@ const BalanceSheet = (user: any) => {
     setBranchId(Number(user?.user?.branch_id) || null);
   }, []);
 
+  // The dates the screen opens on: 1 January of the working date's year, to
+  // the working date. Reset puts them back here too.
+  const applyDefaultDates = (trxDate?: string) => {
+    if (!trxDate) return;
+    try {
+      const [day, month, year] = trxDate
+        .split("/")
+        .map((str: string) => Number(str.trim()));
+
+      if (!year || year < 1900 || year > 2100) return;
+
+      setStartDate(new Date(year, 0, 1));
+      setEndDate(new Date(year, month - 1, day));
+    } catch (error) {
+      console.warn("Failed to parse transactionDate:", trxDate, error);
+    }
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
@@ -146,20 +167,7 @@ const BalanceSheet = (user: any) => {
       setDropdownData(ddl);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (!year || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, 0, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates(trxDate);
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -445,8 +453,8 @@ const BalanceSheet = (user: any) => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(branchId),
     );
-    return selected ? displayName(selected, 'name', languageCode) : "Selected Branch";
-  }, [dropdownData, branchId, languageCode]);
+    return selected ? displayName(selected, 'name', languageCode) : t('reportUiA.balanceSheet.selectedBranch');
+  }, [dropdownData, branchId, languageCode, t]);
 
   const appliedBranchName = useMemo(() => {
     const selected = dropdownData.find(
@@ -475,8 +483,8 @@ const BalanceSheet = (user: any) => {
   };
 
   const handleActionButtonClick = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(t('reportUiA.balanceSheet.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(t('reportUiA.balanceSheet.selectDates'));
 
     setButtonLoading(true);
 
@@ -491,7 +499,12 @@ const BalanceSheet = (user: any) => {
     setButtonLoading(false);
 
     if (balanceSheetAction?.meta?.requestStatus !== "fulfilled") {
-      alert(balanceSheetAction?.payload || "Balance sheet load failed");
+      const payload = balanceSheetAction?.payload;
+      toast.error(
+        typeof payload === "string" && payload
+          ? payload
+          : payload?.message || t('reportUiA.balanceSheet.loadFailed'),
+      );
       return;
     }
 
@@ -503,13 +516,22 @@ const BalanceSheet = (user: any) => {
     documentTitle: rl("Balance Sheet"),
   });
 
+  // Back to what the screen opens with: own branch, the working year to the
+  // working date, the statement view, and the print settings' starting values.
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
+    setSheetView("statement");
+    setPerPage(0);
+    setFontSize(12);
+    setSelectedGroup(null);
+    dispatch(clearBalanceSheetState());
     setFilterOpen(false);
   };
 
   return (
     <div ref={digitsRef} className="contents">
-      <HelmetTitle title="Balance Sheet" />
+      <HelmetTitle title={rl("Balance Sheet")} />
       <div className="mx-auto space-y-2 ">
         {/* `@container`: the filter row follows the panel's own width, not the
             screen's -- inside the tab page the panel is far narrower than the
@@ -579,14 +601,14 @@ const BalanceSheet = (user: any) => {
 
               <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? "justify-end md:col-span-2 xl:col-span-4" : "hidden"}`}>
                 <ButtonLoading
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   onClick={handleActionButtonClick}
                   buttonLoading={buttonLoading}
                   className="px-6"
                   icon={<FiCheckSquare />}
                 />
                 <ButtonLoading
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   onClick={handleResetFilters}
                   buttonLoading={false}
                   className="px-4"
@@ -605,14 +627,14 @@ const BalanceSheet = (user: any) => {
               <div className="flex flex-wrap items-end justify-between gap-2 @xl:col-span-2 @7xl:col-span-1">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
                     className="px-6"
                     icon={<FiCheckSquare />}
                   />
                   <ButtonLoading
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     onClick={handleResetFilters}
                     buttonLoading={false}
                     className="px-4"
@@ -638,7 +660,7 @@ const BalanceSheet = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     onClick={handlePrint}
                     className="px-6"
                     disabled={!hasReportData || writeOffPending}
@@ -649,7 +671,7 @@ const BalanceSheet = (user: any) => {
             </FilterMenuShell>
 
             <div className={`${useFilterMenuEnabled ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300" : "hidden"}`}>
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -671,7 +693,7 @@ const BalanceSheet = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   onClick={handlePrint}
                   className="px-6"
                   disabled={!hasReportData || writeOffPending}
@@ -737,10 +759,10 @@ const BalanceSheet = (user: any) => {
               <div className="rounded-sm border border-amber-200 bg-amber-50 shadow-default dark:border-amber-500/20 dark:bg-amber-500/10">
                 <div className="border-b border-amber-200 px-5 py-4 dark:border-amber-500/20">
                   <h3 className="text-lg font-semibold text-amber-900 dark:text-amber-100">
-                    Difference Debug
+                    {t('reportUiA.balanceSheet.differenceDebug')}
                   </h3>
                   <p className="mt-1 text-sm text-amber-800 dark:text-amber-200">
-                    This section shows whether the mismatch is in opening, movement, or closing columns.
+                    {t('reportUiA.balanceSheet.differenceDebugHint')}
                   </p>
                 </div>
 
@@ -748,7 +770,7 @@ const BalanceSheet = (user: any) => {
                   <DebugCard title={rl("Assets")} values={totals.assetsColumns} />
                   <DebugCard title={rl("Liabilities")} values={totals.liabilitiesColumns} />
                   <DebugCard title={rl("Equity")} values={totals.equityColumns} />
-                  <DebugCard title="Difference" values={totals.differenceColumns} highlight />
+                  <DebugCard title={rl("Difference")} values={totals.differenceColumns} highlight />
                 </div>
               </div>
             )}
@@ -766,7 +788,7 @@ const BalanceSheet = (user: any) => {
                       <NoteRef n={1} />
                     </h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"} to{" "}
+                      {branchName}, {reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-"} {rl("to")}{" "}
                       {reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
@@ -797,7 +819,7 @@ const BalanceSheet = (user: any) => {
 
               {Math.abs(totals.difference) > 0.009 && (
                 <div className="mx-5 mb-5 rounded-sm border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800 dark:border-amber-600/40 dark:bg-amber-500/10 dark:text-amber-200">
-                  Difference detected: {formatAmount(totals.difference)}. Please review opening, movement, or group mapping.
+                  {t('reportUiA.balanceSheet.differenceDetected', { amount: formatAmount(totals.difference) })}
                 </div>
               )}
             </div>
@@ -929,6 +951,7 @@ const NetProfitDebugPanel = ({
     };
   };
 }) => {
+  const { t } = useTranslation();
   const rows = [
     ["Opening Stock", values.profitLoss.openingStock],
     ["Closing Stock", values.profitLoss.closingStock],
@@ -946,16 +969,16 @@ const NetProfitDebugPanel = ({
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h3 className="text-lg font-semibold text-sky-900 dark:text-sky-100">
-              Net Profit Debug
+              {t('reportUiA.balanceSheet.netProfitDebug')}
             </h3>
             <p className="mt-1 text-sm text-sky-800 dark:text-sky-200">
-              {branchName} | {formatDate(values.filters.startDate) || "-"} to {formatDate(values.filters.endDate) || "-"}
+              {branchName} | {formatDate(values.filters.startDate) || "-"} {rl("to")} {formatDate(values.filters.endDate) || "-"}
             </p>
           </div>
           <p className="text-sm font-semibold text-sky-900 dark:text-sky-100">
             {values.hasApiDebug
-              ? `Formula: ${values.profitLoss.formula || "Profit Loss formula"}`
-              : "API debug not found. Re-apply after updating backend ReportsController."}
+              ? t('reportUiA.balanceSheet.formula', { formula: values.profitLoss.formula || t('reportUiA.balanceSheet.profitLossFormula') })
+              : t('reportUiA.balanceSheet.apiDebugNotFound')}
           </p>
         </div>
       </div>
@@ -974,10 +997,10 @@ const NetProfitDebugPanel = ({
 
         <div className="rounded-sm border border-sky-200 bg-[rgb(var(--c-surface))] p-4 dark:border-sky-500/20">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Net Profit Posting
+            {t('reportUiA.balanceSheet.netProfitPosting')}
           </p>
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-            Opening period: {values.openingProfitLoss.periodStart || "-"} to {values.openingProfitLoss.periodEnd || "-"}
+            {t('reportUiA.balanceSheet.openingPeriod', { start: values.openingProfitLoss.periodStart || "-", end: values.openingProfitLoss.periodEnd || "-" })}
           </p>
           <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-200">
             <DebugLine label="Opening" value={values.netProfit.opening} />
@@ -988,7 +1011,7 @@ const NetProfitDebugPanel = ({
 
         <div className="rounded-sm border border-sky-200 bg-[rgb(var(--c-surface))] p-4 dark:border-sky-500/20 xl:col-span-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Profit Loss Components
+            {t('reportUiA.balanceSheet.profitLossComponents')}
           </p>
           <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-2 text-sm text-slate-700 sm:grid-cols-2 dark:text-slate-200">
             {rows.map(([label, value]) => (
@@ -1003,7 +1026,7 @@ const NetProfitDebugPanel = ({
 
 const DebugLine = ({ label, value }: { label: string; value: number }) => (
   <div className="flex items-center justify-between gap-3">
-    <span>{label}</span>
+    <span>{rl(label)}</span>
     <span className="font-semibold">{formatAmount(value)}</span>
   </div>
 );
@@ -1063,6 +1086,7 @@ const BalanceSheetTable = ({
   fontSize: number;
   onGroupClick: (title: string, group: ReportGroup) => void;
 }) => {
+  const { t } = useTranslation();
   const cell = "border border-[rgb(var(--c-border))] px-3 py-2";
   // The Dr and Cr columns hold one figure each and nothing else, so they are
   // kept narrow -- the description takes the width they give back.
@@ -1121,10 +1145,10 @@ const BalanceSheetTable = ({
           {lines.map((line, index) => {
             if (line.kind === "section") {
               return (
-                <tr key={`${rl(line.label)}-${index}`} className="bg-slate-100 dark:bg-slate-800">
+                <tr key={`${rl(line.label)}-${index}`} className={TABLE_HEAD}>
                   <td
                     colSpan={8}
-                    className={`${cell} font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200`}
+                    className={`${cell} font-semibold uppercase tracking-wide`}
                   >
                     {rl(line.label)}
                   </td>
@@ -1134,7 +1158,7 @@ const BalanceSheetTable = ({
 
             if (line.kind === "subsection") {
               return (
-                <tr key={`${rl(line.label)}-${index}`} className="bg-slate-50 dark:bg-slate-800/50">
+                <tr key={`${rl(line.label)}-${index}`} className="bg-[rgb(var(--c-page))]">
                   {/* ⚠️ No indent in the worksheet: the serial is the
                       hierarchy here, so every name starts at the cell's own
                       padding and the eye reads straight down the column. The
@@ -1198,7 +1222,7 @@ const BalanceSheetTable = ({
                   <div className="flex items-center justify-between gap-3">
                     <span>{rl(line.label)}</span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      {line.itemCount} item{line.itemCount === 1 ? "" : "s"}
+                      {t('reportUiA.balanceSheet.itemCount', { count: line.itemCount })}
                     </span>
                   </div>
                 </td>
@@ -1259,6 +1283,7 @@ const GroupDetailsModal = ({
   group: ReportGroup | null;
   onClose: () => void;
 }) => {
+  const { t } = useTranslation();
   if (!open || !group) return null;
 
   const items = group.items || [];
@@ -1277,7 +1302,7 @@ const GroupDetailsModal = ({
           <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3 sm:px-5 sm:py-4">
             <div>
               <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                {rl(title)}: {group.group_name || "Details"}
+                {rl(title)}: {group.group_name || t('uiLabel.Details')}
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {rl("Clicked summary details are shown here.")}

@@ -205,6 +205,9 @@ const fmtDate = (value?: string | null) => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : String(value || '');
 };
 const num = (value: any) => Number(value) || 0;
+/** A row's own frozen line for one pay head; both the detailed table and the sheet read it. */
+const lineOf = (row: EmployeeRow, code: string) =>
+  (row.components || []).find((line) => line.component_code === code);
 const show = (value: any) => thousandSeparator(num(value));
 
 /** Paid from attendance, so not part of the monthly wage block. */
@@ -226,8 +229,6 @@ const DetailedTable = ({ pageRows, allRows, isLastPage, fs, totalLabel = 'Grand 
 }) => {
   const local = i18n.language !== 'en';
   const histories = allRows.map((row) => getHistory(row.history) as any);
-  const lineOf = (row: EmployeeRow, code: string) =>
-    (row.components || []).find((line) => line.component_code === code);
   const amountOf = (row: EmployeeRow, code: string) => num(lineOf(row, code)?.amount);
 
   // Same columns on every page: first-seen order over the whole sheet.

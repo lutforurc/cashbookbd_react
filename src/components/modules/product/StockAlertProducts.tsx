@@ -21,6 +21,7 @@ import { formatDayMonthYear, formatDaySpan } from '../../utils/utils-functions/f
 import StockAlertPrint from './StockAlertPrint';
 import { FIELD_BASE } from '../../../theme/fieldStyles';
 import { Input } from '../../utils/fields/FormControls';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   alertType: StockAlertType;
@@ -28,26 +29,26 @@ type Props = {
 
 const ALERT_META = {
   negative: {
-    title: 'Negative Stock Products',
-    description: 'Products where stock out is greater than available stock.',
-    empty: 'No negative stock product found',
-    statusLabel: 'Negative Stock',
+    title: 'stockUi.stockAlert.negativeTitle',
+    description: 'stockUi.stockAlert.negativeDescription',
+    empty: 'stockUi.stockAlert.negativeEmpty',
+    statusLabel: 'stockUi.stockAlert.negativeStatus',
     statusClass: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-200',
     highlightClass: 'bg-red-50 hover:bg-red-100 dark:bg-red-950/30 dark:hover:bg-red-950/50',
   },
   slowMoving: {
-    title: 'Slow Moving Products',
-    description: 'Products with no or low movement in the selected period.',
-    empty: 'No slow moving product found',
-    statusLabel: 'Slow Moving',
+    title: 'stockUi.stockAlert.slowTitle',
+    description: 'stockUi.stockAlert.slowDescription',
+    empty: 'stockUi.stockAlert.slowEmpty',
+    statusLabel: 'stockUi.stockAlert.slowStatus',
     statusClass: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200',
     highlightClass: 'bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30 dark:hover:bg-amber-950/50',
   },
   warehouseDifference: {
-    title: 'Warehouse Stock Difference',
-    description: 'Products distributed unevenly across warehouses.',
-    empty: 'No warehouse stock difference found',
-    statusLabel: 'Stock Difference',
+    title: 'stockUi.stockAlert.warehouseTitle',
+    description: 'stockUi.stockAlert.warehouseDescription',
+    empty: 'stockUi.stockAlert.warehouseEmpty',
+    statusLabel: 'stockUi.stockAlert.warehouseStatus',
     statusClass: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200',
     highlightClass: 'bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/30 dark:hover:bg-blue-950/50',
   },
@@ -133,7 +134,16 @@ const WarehouseList = ({ row }: { row: any }) => {
 
 const StockAlertProducts = ({ alertType }: Props) => {
   const dispatch = useDispatch();
-  const meta = ALERT_META[alertType];
+  const { t } = useTranslation();
+  // ALERT_META holds translation keys; read them in the current language here.
+  const metaKeys = ALERT_META[alertType];
+  const meta = {
+    ...metaKeys,
+    title: t(metaKeys.title),
+    description: t(metaKeys.description),
+    empty: t(metaKeys.empty),
+    statusLabel: t(metaKeys.statusLabel),
+  };
   const stockAlert = useSelector((state: any) => state.stockAlert?.[alertType]);
   const categoryData = useSelector((state: any) => state.category);
   const brand = useSelector((state: any) => state.brand);
@@ -179,10 +189,10 @@ const StockAlertProducts = ({ alertType }: Props) => {
 
   const categoryOptions = useMemo(
     () => [
-      { id: '', name: 'All Categories' },
+      { id: '', name: t('uiLabel.All Categories') },
       ...(categoryData?.ddlData?.data?.category || []),
     ],
-    [categoryData?.ddlData?.data?.category],
+    [categoryData?.ddlData?.data?.category, t],
   );
 
   const brandOptions = useMemo(() => {
@@ -191,35 +201,35 @@ const StockAlertProducts = ({ alertType }: Props) => {
       : brand?.brandDdl?.data || [];
 
     return [
-      { id: '', name: 'All Brand' },
+      { id: '', name: t('uiLabel.All Brands') },
       ...brandList.map((item: any) => ({
         id: item.id ?? item.value,
         name: item.name ?? item.label,
       })),
     ];
-  }, [brand?.brandDdl]);
+  }, [brand?.brandDdl, t]);
 
   const baseColumns = [
     {
       key: 'serial',
-      header: 'SL',
+      header: t('uiLabel.SL'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center',
       render: (_row: any, index: number) => (page - 1) * perPage + index + 1,
     },
     {
       key: 'brand',
-      header: 'Brand',
+      header: t('uiLabel.Brand'),
       render: (row: any) => display(row?.brand?.name ?? row?.brand),
     },
      {
       key: 'category',
-      header: 'Category',
+      header: t('uiLabel.Category'),
       render: (row: any) => display(row?.category?.name ?? row?.category),
     },
     {
       key: 'name',
-      header: 'Product',
+      header: t('uiLabel.Product'),
       render: (row: any) => (
         <div className="min-w-0">
           <div className="truncate font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -232,7 +242,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
     
     {
       key: 'unit',
-      header: 'Unit',
+      header: t('uiLabel.Unit'),
       render: (row: any) => display(row?.unit?.name ?? row?.unit),
     },
   ];
@@ -240,21 +250,21 @@ const StockAlertProducts = ({ alertType }: Props) => {
   const stockColumns = [
     {
       key: 'stock_in',
-      header: 'Stock In',
+      header: t('uiLabel.Stock In'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => thousandSeparator(row?.stock_in ?? 0),
     },
     {
       key: 'stock_out',
-      header: 'Stock Out',
+      header: t('uiLabel.Stock Out'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => thousandSeparator(row?.stock_out ?? 0),
     },
     {
       key: 'current_stock',
-      header: 'Current Stock',
+      header: t('uiLabel.Current Stock'),
       headerClass: 'text-right',
       cellClass: 'text-right font-semibold',
       render: (row: any) => formatQuantity(row?.current_stock ?? row?.balance ?? 0),
@@ -267,33 +277,33 @@ const StockAlertProducts = ({ alertType }: Props) => {
         ...baseColumns,
         {
           key: 'warehouses',
-          header: 'Warehouses',
+          header: t('stockUi.stockAlert.colWarehouses'),
           render: (row: any) => <WarehouseList row={row} />,
         },
         {
           key: 'min_stock',
-          header: 'Min',
+          header: t('stockUi.stockAlert.colMin'),
           headerClass: 'text-right',
           cellClass: 'text-right',
           render: (row: any) => formatQuantity(row?.min_stock ?? 0),
         },
         {
           key: 'max_stock',
-          header: 'Max',
+          header: t('stockUi.stockAlert.colMax'),
           headerClass: 'text-right',
           cellClass: 'text-right',
           render: (row: any) => formatQuantity(row?.max_stock ?? 0),
         },
         {
           key: 'stock_difference',
-          header: 'Difference',
+          header: t('uiLabel.Difference'),
           headerClass: 'text-right',
           cellClass: 'text-right font-semibold',
           render: (row: any) => formatQuantity(row?.stock_difference ?? 0),
         },
         {
           key: 'status',
-          header: 'Status',
+          header: t('uiLabel.Status'),
           headerClass: 'text-center',
           cellClass: 'text-center',
           render: () => <StatusBadge label={meta.statusLabel} className={meta.statusClass} />,
@@ -307,20 +317,20 @@ const StockAlertProducts = ({ alertType }: Props) => {
         ...stockColumns,
         {
           key: 'last_movement_date',
-          header: 'Last Movement',
+          header: t('uiLabel.Last Movement'),
           cellClass: 'whitespace-nowrap',
           render: (row: any) => formatDayMonthYear(row?.last_movement_date),
         },
         {
           key: 'days_without_movement',
-          header: 'Days Idle',
+          header: t('uiLabel.Days Idle'),
           headerClass: 'text-right',
           cellClass: 'text-right whitespace-nowrap',
           render: (row: any) => formatDaySpan(row?.days_without_movement),
         },
         {
           key: 'status',
-          header: 'Status',
+          header: t('uiLabel.Status'),
           headerClass: 'text-center',
           cellClass: 'text-center',
           render: () => <StatusBadge label={meta.statusLabel} className={meta.statusClass} />,
@@ -333,13 +343,13 @@ const StockAlertProducts = ({ alertType }: Props) => {
       ...stockColumns,
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: () => <StatusBadge label={meta.statusLabel} className={meta.statusClass} />,
       },
     ];
-  }, [alertType, meta.statusClass, meta.statusLabel, page, perPage]);
+  }, [alertType, meta.statusClass, meta.statusLabel, page, perPage, t]);
 
   const handleSearch = () => {
     setAppliedSearch(search);
@@ -429,7 +439,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
                   setDays(Number(event.target.value) || 90);
                   setPage(1);
                 }}
-                placeholder="Days"
+                placeholder={t('uiLabel.Days')}
               />
             </div>
           ) : null}
@@ -437,7 +447,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
           <div className="w-full sm:w-40">
             <SelectOption
               key={`${alertType}-per-page-${perPage}`}
-              className="w-full! h-9"
+              className="w-full!"
               onChange={(e: any) => {
                 const value = e.target.value === '' ? 0 : Number(e.target.value) || 10;
                 setPerPage(value);
@@ -456,13 +466,13 @@ const StockAlertProducts = ({ alertType }: Props) => {
 
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <ButtonLoading
-              label="Search"
+              label={t('uiLabel.Search')}
               icon={<FiSearch className="text-gray-500" />}
               onClick={handleSearch}
               className="flex-1 sm:flex-none"
             />
             <ButtonLoading
-              label="Reset"
+              label={t('uiLabel.Reset')}
               icon={<FiRefreshCcw className="text-gray-500" />}
               onClick={handleReset}
               className="flex-1 sm:flex-none"
@@ -473,7 +483,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
  id={`${alertType}-print-rows`}
  name={`${alertType}-print-rows`}
  label=""
- title="Print rows per page"
+ title={t('uiLabel.Print rows per page')}
  value={printRowsPerPage}
  onChange={handlePrintRowsPerPageChange}
  type="number"
@@ -483,14 +493,14 @@ const StockAlertProducts = ({ alertType }: Props) => {
  id={`${alertType}-print-font`}
  name={`${alertType}-print-font`}
  label=""
- title="Print font size"
+ title={t('uiLabel.Print font size')}
  value={printFontSize}
  onChange={handlePrintFontSizeChange}
  type="number"
  className="w-16! text-center"
                 />
                 <PrintButton
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   onClick={handlePrint}
                   className="flex-1 sm:flex-none"
                   disabled={rows.length === 0}
@@ -531,7 +541,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
                 <div className="mb-2 flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs text-gray-500">
-                      SL {(page - 1) * perPage + index + 1}
+                      {t('uiLabel.SL')} {(page - 1) * perPage + index + 1}
                     </div>
                     <div className="font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                       {display(row?.name)}
@@ -542,26 +552,26 @@ const StockAlertProducts = ({ alertType }: Props) => {
 
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <span className="text-gray-500">Category</span>
+                    <span className="text-gray-500">{t('uiLabel.Category')}</span>
                     <div>{display(row?.category?.name ?? row?.category)}</div>
                   </div>
                   <div>
-                    <span className="text-gray-500">Brand</span>
+                    <span className="text-gray-500">{t('uiLabel.Brand')}</span>
                     <div>{display(row?.brand?.name ?? row?.brand)}</div>
                   </div>
                   <div>
-                    <span className="text-gray-500">Unit</span>
+                    <span className="text-gray-500">{t('uiLabel.Unit')}</span>
                     <div>{display(row?.unit?.name ?? row?.unit)}</div>
                   </div>
 
                   {alertType === 'warehouseDifference' ? (
                     <>
                       <div>
-                        <span className="text-gray-500">Difference</span>
+                        <span className="text-gray-500">{t('uiLabel.Difference')}</span>
                         <div>{formatQuantity(row?.stock_difference ?? 0)}</div>
                       </div>
                       <div className="col-span-2">
-                        <span className="text-gray-500">Warehouses</span>
+                        <span className="text-gray-500">{t('stockUi.stockAlert.colWarehouses')}</span>
                         <div className="mt-1">
                           <WarehouseList row={row} />
                         </div>
@@ -570,30 +580,30 @@ const StockAlertProducts = ({ alertType }: Props) => {
                   ) : (
                     <>
                       <div>
-                        <span className="text-gray-500">Stock In</span>
+                        <span className="text-gray-500">{t('uiLabel.Stock In')}</span>
                         <div>{thousandSeparator(row?.stock_in ?? 0)}</div>
                       </div>
                       <div>
-                        <span className="text-gray-500">Stock Out</span>
+                        <span className="text-gray-500">{t('uiLabel.Stock Out')}</span>
                         <div>{thousandSeparator(row?.stock_out ?? 0)}</div>
                       </div>
                       {alertType === 'slowMoving' ? (
                         <>
                           <div>
-                            <span className="text-gray-500">Last Movement</span>
+                            <span className="text-gray-500">{t('uiLabel.Last Movement')}</span>
                             <div>{formatDayMonthYear(row?.last_movement_date)}</div>
                           </div>
                           <div>
-                            <span className="text-gray-500">Days Idle</span>
+                            <span className="text-gray-500">{t('uiLabel.Days Idle')}</span>
                             <div>{formatDaySpan(row?.days_without_movement)}</div>
                           </div>
                         </>
                       ) : null}
-                      <div className="col-span-2 rounded-sm bg-gray-100 px-3 py-2 dark:bg-gray-700">
+                      <div className="col-span-2 rounded-sm bg-[rgb(var(--c-table-head))] px-3 py-2">
                         <div className="flex items-center justify-between">
                           <span className="inline-flex items-center gap-2 text-gray-500">
                             <FiAlertTriangle />
-                            Current Stock
+                            {t('uiLabel.Current Stock')}
                           </span>
                           <span className="font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                             {formatQuantity(row?.current_stock ?? row?.balance ?? 0)}

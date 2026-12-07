@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import AsyncSelect from 'react-select/async';
 import { getDdlProduct } from '../../modules/product/productSlice';
 import { StylesConfig } from 'react-select';
-import useLocalStorage from '../../../hooks/useLocalStorage';
 import { hasPermission } from '../permissionChecker';
 import { settingOn } from '../userFeatureSettings';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
@@ -153,8 +152,8 @@ const ProductDropdown: React.FC<DropdownProps> = ({
         allowed: true,
       },
     ].filter((field) => field.allowed && ddlOn(field.setting) && field.value);
-  const themeMode = useLocalStorage('color-theme', 'light');
-  const darkMode = themeMode[0] === 'dark';
+  // Colours are theme tokens, not a light/dark branch: each already holds the
+  // Light, Dark or Brand value, so a look switch repaints this at once.
   const controlHeight = getControlHeightFromClassName(className) || FIELD_HEIGHT_REM;
 
   /**
@@ -290,41 +289,35 @@ const ProductDropdown: React.FC<DropdownProps> = ({
       minHeight: controlHeight,
       height: controlHeight,
       borderRadius: '0.0rem',
-      borderColor: state.isFocused || isControlFocused ? 'rgb(var(--c-blue-500))' : darkMode ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))',
-      backgroundColor: darkMode ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      borderColor: state.isFocused || isControlFocused ? 'rgb(var(--c-blue-500))' : 'rgb(var(--c-border-strong))',
+      backgroundColor: 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       boxShadow: state.isFocused || isControlFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : '',
       fontSize: '0.9rem',
       '&:hover': {
-        borderColor: state.isFocused || isControlFocused ? 'rgb(var(--c-blue-500))' : darkMode ? 'rgb(var(--c-strokedark))' : 'rgb(var(--c-gray-300))',
+        borderColor: state.isFocused || isControlFocused ? 'rgb(var(--c-blue-500))' : 'rgb(var(--c-border-strong))',
       },
     }),
     option: (base, { isFocused, isSelected }) => ({
       ...base,
       whiteSpace: 'normal',
       backgroundColor: isFocused
-        ? darkMode
-          ? 'rgb(var(--c-graydark))'
-          : 'rgb(var(--c-gray-200))'
+        ? 'rgb(var(--c-page))'
         : isSelected
-        ? darkMode
-          ? 'rgb(var(--c-gray-600))'
-          : 'rgb(var(--c-gray-300))'
-        : darkMode
-        ? 'rgb(var(--c-form-input))'
-        : 'rgb(var(--c-white))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        ? 'rgb(var(--c-table-head))'
+        : 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       fontSize: '0.8rem',
       '&:hover': {
-        backgroundColor: darkMode ? 'rgb(var(--c-gray-600))' : 'rgb(var(--c-gray-300))',
-        color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        backgroundColor: 'rgb(var(--c-table-head))',
+        color: 'rgb(var(--c-text))',
       },
     }),
     menu: (base) => ({
       ...base,
       zIndex: 1000,
-      backgroundColor: darkMode ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-white))',
-      borderColor: darkMode ? 'rgb(var(--c-bodydark2))' : 'rgb(var(--c-black-2))',
+      backgroundColor: 'rgb(var(--c-surface))',
+      borderColor: 'rgb(var(--c-border-strong))',
     }),
     menuPortal: (base) => ({
       ...base,
@@ -332,21 +325,21 @@ const ProductDropdown: React.FC<DropdownProps> = ({
     }),
     placeholder: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-gray-400))' : 'rgb(var(--c-gray-400))',
+      color: 'rgb(var(--c-text-muted))',
       marginTop: 0,
       marginBottom: 0,
       lineHeight: controlHeight,
     }),
     singleValue: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
       marginTop: 0,
       marginBottom: 0,
       lineHeight: controlHeight,
     }),
     input: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
       marginTop: 0,
       marginBottom: 0,
       paddingTop: 0,

@@ -6,6 +6,7 @@ import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildProfitLossNotes, profitLossNoteIndex } from "./profitLossNotes";
 import { rl } from '../../../../i18n/reportLabel';
+import { useTranslation } from 'react-i18next';
 
 const fmtZero = (n: number) => thousandSeparator(n || 0);
 const fmtEmptyIfZero = (n: number) => (n ? thousandSeparator(n) : "");
@@ -24,6 +25,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
     { report, title = rl("Profit & Loss Account"), startDate = "-", endDate = "-", fontSize },
     ref
   ) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 11;
 
     // The numbers the rows carry, from the same place the notes are numbered.
@@ -196,7 +198,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className={`border border-l-0 border-r-0 border-gray-900 px-2 ${cellPy} pl-6`}
                       >
-                        (-) Purchase Return
+                        {t('reportUiB.minusPurchaseReturn')}
                       </td>
 
                       <td
@@ -224,7 +226,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className={`border border-l-0 border-r-0 border-gray-900 px-2 ${cellPy} pl-6`}
                       >
-                        (-) Purchase Discount
+                        {t('reportUiB.minusPurchaseDiscount')}
                       </td>
 
                       <td
@@ -307,7 +309,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className={`border border-l-0 border-r-0 border-gray-900 px-2 ${cellPy} pl-6`}
                       >
-                        (-) Sales Discount
+                        {t('reportUiB.minusSalesDiscount')}
                       </td>
 
                       <td
@@ -335,7 +337,7 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className={`border border-l-0 border-r-0 border-gray-900 px-2 ${cellPy} pl-6`}
                       >
-                        (-) Sales Return
+                        {t('reportUiB.minusSalesReturn')}
                       </td>
 
                       <td

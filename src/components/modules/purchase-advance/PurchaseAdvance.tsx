@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiDollarSign, FiFileText, FiRefreshCcw, FiSave } from 'react-icons/fi';
 import { FaUniversity } from 'react-icons/fa';
 
@@ -68,6 +69,7 @@ const daysSince = (value?: string | null, today?: string | null) => {
 };
 
 const PurchaseAdvance = () => {
+  const { t } = useTranslation();
   const permissions = useSelector((s: any) => s.settings?.data?.permissions ?? []);
   const canEnter = hasPermission(permissions, 'purchase.advance.create');
 
@@ -99,7 +101,7 @@ const PurchaseAdvance = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'Could not read the purchase advances.');
+        toast.error(body?.message || t('stockUi.purchaseAdvance.readFailed'));
         return;
       }
 
@@ -111,7 +113,7 @@ const PurchaseAdvance = () => {
       setCheck(data.check ?? null);
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not read the purchase advances.');
+        toast.error(error?.response?.data?.message || t('stockUi.purchaseAdvance.readFailed'));
       }
     } finally {
       setLoading(false);
@@ -131,17 +133,17 @@ const PurchaseAdvance = () => {
   }, [action, held]);
 
   const save = async () => {
-    if (!employeeId) return toast.error('Choose the employee.');
-    if (!(Number(amount) > 0)) return toast.error('How much? Enter an amount.');
-    if (mode === BANK && !bankAccount) return toast.error('Which bank account?');
+    if (!employeeId) return toast.error(t('stockUi.purchaseAdvance.chooseEmployee'));
+    if (!(Number(amount) > 0)) return toast.error(t('stockUi.purchaseAdvance.enterAmount'));
+    if (mode === BANK && !bankAccount) return toast.error(t('stockUi.purchaseAdvance.whichBank'));
 
     if (action === SETTLE) {
-      if (held === 0) return toast.error(`${chosen?.name} holds nothing and is owed nothing.`);
+      if (held === 0) return toast.error(t('stockUi.purchaseAdvance.holdsNothing', { name: chosen?.name }));
       if (Number(amount) > Math.abs(held)) {
         return toast.error(
           held > 0
-            ? `He holds ${money(held)}; no more than that can be taken back.`
-            : `He is owed ${money(Math.abs(held))}; no more than that can be paid.`,
+            ? t('stockUi.purchaseAdvance.holdsNoMoreBack', { amount: money(held) })
+            : t('stockUi.purchaseAdvance.owedNoMorePaid', { amount: money(Math.abs(held)) }),
         );
       }
     }
@@ -161,18 +163,18 @@ const PurchaseAdvance = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The server refused that.');
+        toast.error(body?.message || t('stockUi.purchaseAdvance.serverRefused'));
         return;
       }
 
-      toast.success(`Voucher ${body?.data?.data?.vr_no} saved`);
+      toast.success(t('stockUi.purchaseAdvance.voucherSaved', { vrNo: body?.data?.data?.vr_no }));
       setAmount('');
       setNote('');
       await load();
       setSavedCount((n) => n + 1);
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+        toast.error(error?.response?.data?.message || error?.message || t('stockUi.purchaseAdvance.couldNotSave'));
       }
     } finally {
       setSaving(false);
@@ -191,37 +193,35 @@ const PurchaseAdvance = () => {
   // What "Settle" will do, said before the button is pressed.
   const settleSays =
     !chosen || held === 0
-      ? 'Choose an employee who holds an advance, or is owed for a bill.'
+      ? t('stockUi.purchaseAdvance.chooseHolder')
       : held > 0
-        ? `${chosen.name} holds ${money(held)}. What he hands back is received into ${mode === BANK ? 'the bank' : 'cash'}.`
-        : `The bills ran ${money(Math.abs(held))} past the advance. What is paid to ${chosen.name} leaves ${mode === BANK ? 'the bank' : 'cash'}.`;
+        ? t(mode === BANK ? 'stockUi.purchaseAdvance.settleHoldsBank' : 'stockUi.purchaseAdvance.settleHoldsCash', { name: chosen.name, amount: money(held) })
+        : t(mode === BANK ? 'stockUi.purchaseAdvance.settleOwedBank' : 'stockUi.purchaseAdvance.settleOwedCash', { name: chosen.name, amount: money(Math.abs(held)) });
 
   return (
     <div>
-      <HelmetTitle title="Advance for Purchase" />
+      <HelmetTitle title={t('stockUi.purchaseAdvance.title')} />
       <div className='mb-2'></div>
       
 
       {check && !check.agrees ? (
-        <div className="mb-3 rounded border border-danger bg-danger/10 px-3 py-2 text-sm text-black dark:text-white">
-          The Employee Purchase Advance head stands at <strong>{money(check.head)}</strong> in the ledger, but the
-          employees' accounts add up to <strong>{money(check.rows)}</strong>. Something was posted to the head from
-          another screen, with no employee named. Find it in the head's ledger and delete it.
+        <div className="mb-3 rounded border border-danger bg-danger/10 px-3 py-2 text-sm text-[rgb(var(--c-text))]">
+          {t('stockUi.purchaseAdvance.headMismatch', { head: money(check.head), rows: money(check.rows) })}
         </div>
       ) : null}
 
       <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="text-xs text-gray-500 dark:text-gray-400">In employees' hands</div>
-          <div className="text-lg font-semibold text-black dark:text-white">{money(summary.held)}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.purchaseAdvance.inEmployeesHands')}</div>
+          <div className="text-lg font-semibold text-[rgb(var(--c-text))]">{money(summary.held)}</div>
         </div>
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="text-xs text-gray-500 dark:text-gray-400">Owed to employees</div>
-          <div className="text-lg font-semibold text-black dark:text-white">{money(summary.owed)}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.purchaseAdvance.owedToEmployees')}</div>
+          <div className="text-lg font-semibold text-[rgb(var(--c-text))]">{money(summary.owed)}</div>
         </div>
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="text-xs text-gray-500 dark:text-gray-400">Entries are dated</div>
-          <div className="text-lg font-semibold text-black dark:text-white">{day(summary.date)}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.purchaseAdvance.entriesDated')}</div>
+          <div className="text-lg font-semibold text-[rgb(var(--c-text))]">{day(summary.date)}</div>
         </div>
       </div>
 
@@ -230,14 +230,14 @@ const PurchaseAdvance = () => {
           <div className="rounded border border-[rgb(var(--c-border))] p-3">
             <div
               role="radiogroup"
-              aria-label="What to enter"
+              aria-label={t('stockUi.purchaseAdvance.whatToEnter')}
               className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
             >
               <button type="button" role="radio" aria-checked={action === GIVE} onClick={() => { setAction(GIVE); setAmount(''); }} className={pick(GIVE, action)}>
-                Advance Payment
+                {t('uiLabel.Advance Payment')}
               </button>
               <button type="button" role="radio" aria-checked={action === SETTLE} onClick={() => setAction(SETTLE)} className={pick(SETTLE, action)}>
-                Advance Settlement
+                {t('uiLabel.Advance Settlement')}
               </button>
             </div>
 
@@ -245,12 +245,15 @@ const PurchaseAdvance = () => {
               <DropdownCommon
                 id="advanceEmployee"
                 name="advanceEmployee"
-                label="Employee *"
+                label={t('uiLabel.Employee *')}
                 data={[
-                  { id: '', name: 'Select the employee' },
+                  { id: '', name: t('stockUi.purchaseAdvance.selectEmployee') },
                   ...staff.map((one) => ({
                     id: one.id,
-                    name: one.balance !== 0 ? `${one.name} — ${one.balance > 0 ? 'holds' : 'is owed'} ${money(Math.abs(one.balance))}` : one.name,
+                    name:
+                      one.balance !== 0
+                        ? `${one.name} — ${t(one.balance > 0 ? 'stockUi.purchaseAdvance.holdsAmount' : 'stockUi.purchaseAdvance.isOwedAmount', { amount: money(Math.abs(one.balance)) })}`
+                        : one.name,
                   })),
                 ]}
                 value={employeeId}
@@ -261,29 +264,29 @@ const PurchaseAdvance = () => {
                 {action === SETTLE
                   ? settleSays
                   : chosen && held > 0
-                    ? `${chosen.name} already holds ${money(held)} that has not been accounted for.`
-                    : 'Money handed over to buy goods with. It is not a loan and is never taken from salary.'}
+                    ? t('stockUi.purchaseAdvance.alreadyHolds', { name: chosen.name, amount: money(held) })
+                    : t('stockUi.purchaseAdvance.giveHint')}
               </p>
 
               <InputElement
                 id="advanceAmount"
                 name="advanceAmount"
                 type="number"
-                label={action === GIVE ? 'Amount (Tk.) *' : held < 0 ? 'Pay him (Tk.) *' : 'Receive back (Tk.) *'}
+                label={action === GIVE ? t('stockUi.purchaseAdvance.amountTk') : held < 0 ? t('stockUi.purchaseAdvance.payHimTk') : t('stockUi.purchaseAdvance.receiveBackTk')}
                 value={amount}
                 onChange={(e: any) => setAmount(e.target.value)}
               />
 
               <div
                 role="radiogroup"
-                aria-label="Cash or bank"
+                aria-label={t('stockUi.purchaseAdvance.cashOrBank')}
                 className="grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
               >
                 <button type="button" role="radio" aria-checked={mode === CASH} onClick={() => setMode(CASH)} className={pick(CASH, mode)}>
-                  <FiDollarSign size={16} /> Cash
+                  <FiDollarSign size={16} /> {t('uiLabel.Cash')}
                 </button>
                 <button type="button" role="radio" aria-checked={mode === BANK} onClick={() => setMode(BANK)} className={pick(BANK, mode)}>
-                  <FaUniversity size={15} /> Bank
+                  <FaUniversity size={15} /> {t('uiLabel.Bank')}
                 </button>
               </div>
 
@@ -291,8 +294,8 @@ const PurchaseAdvance = () => {
                 <DropdownCommon
                   id="advanceBank"
                   name="advanceBank"
-                  label="Bank Account *"
-                  data={[{ id: '', name: 'Select a bank account' }, ...banks]}
+                  label={t('uiLabel.Bank Account *')}
+                  data={[{ id: '', name: t('uiLabel.Select a bank account') }, ...banks]}
                   value={bankAccount}
                   onChange={(e: any) => setBankAccount(e.target.value)}
                 />
@@ -301,8 +304,8 @@ const PurchaseAdvance = () => {
               <InputElement
                 id="advanceNote"
                 name="advanceNote"
-                label="Note"
-                placeholder="Optional"
+                label={t('uiLabel.Note')}
+                placeholder={t('uiLabel.Optional')}
                 value={note}
                 onChange={(e: any) => setNote(e.target.value)}
               />
@@ -311,7 +314,7 @@ const PurchaseAdvance = () => {
                 onClick={save}
                 buttonLoading={saving}
                 disabled={saving}
-                label={action === GIVE ? 'Advance Payment' : held < 0 ? 'Pay the difference' : 'Receive back'}
+                label={action === GIVE ? t('uiLabel.Advance Payment') : held < 0 ? t('stockUi.purchaseAdvance.payDifference') : t('stockUi.purchaseAdvance.receiveBack')}
                 className="whitespace-nowrap text-center mr-0 py-2"
                 icon={<FiSave className="text-lg" />}
               />
@@ -326,13 +329,13 @@ const PurchaseAdvance = () => {
               name="showEveryEmployee"
               checked={showAll}
               onChange={(e) => setShowAll(e.target.checked)}
-              label="Show every employee"
+              label={t('uiLabel.Show every employee')}
               labelClassName={FIELD_LABEL}
             />
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}
-              label="Refresh"
+              label={t('uiLabel.Refresh')}
               className="whitespace-nowrap text-center mr-0 py-2"
               icon={<FiRefreshCcw className="text-lg" />}
             />
@@ -342,11 +345,11 @@ const PurchaseAdvance = () => {
             <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
               <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                 <tr>
-                  <th className="px-2 py-2 text-center">Sl</th>
-                  <th className="px-2 py-2">Employee</th>
-                  <th className="px-2 py-2 text-right">Balance</th>
-                  <th className="px-2 py-2">Last advance</th>
-                  <th className="px-2 py-2 text-right">Days open</th>
+                  <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Employee')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Balance')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Last advance')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Days open')}</th>
                   <th className="px-2 py-2" />
                 </tr>
               </thead>
@@ -363,7 +366,7 @@ const PurchaseAdvance = () => {
                       </td>
                       <td className={`px-2 py-2 text-right font-semibold ${one.balance < 0 ? 'text-danger' : 'text-gray-900 dark:text-[rgb(var(--c-text))]'}`}>
                         {one.balance === 0 ? '-' : money(Math.abs(one.balance))}
-                        {one.balance < 0 ? <span className="ml-1 text-xs font-normal">owed to him</span> : null}
+                        {one.balance < 0 ? <span className="ml-1 text-xs font-normal">{t('stockUi.purchaseAdvance.owedToHim')}</span> : null}
                       </td>
                       <td className={cell}>{day(one.last_advance)}</td>
                       <td className={`${cell} text-right`}>{open === null ? '-' : open}</td>
@@ -373,7 +376,7 @@ const PurchaseAdvance = () => {
                           onClick={() => setLedgerOf(one)}
                           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
                         >
-                          <FiFileText size={15} /> Ledger
+                          <FiFileText size={15} /> {t('uiLabel.Ledger')}
                         </button>
                       </td>
                     </tr>
@@ -382,7 +385,7 @@ const PurchaseAdvance = () => {
                 {!listed.length ? (
                   <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                     <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                      {loading ? 'Loading...' : 'Nobody holds an advance, and nobody is owed for a bill.'}
+                      {loading ? t('stockUi.purchaseAdvance.loading') : t('stockUi.purchaseAdvance.nobodyHolds')}
                     </td>
                   </tr>
                 ) : null}
@@ -403,8 +406,7 @@ const PurchaseAdvance = () => {
       </div>
 
       <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-        অগ্রিমের টাকায় কেনা পণ্য এখানে নয়, ক্রয়ের স্ক্রিনে এন্ট্রি হয় (Transaction → Asset & Inventory Purchase, Payment-এ "Advance")।
-        এটা বেতনের লোন নয়; বেতন থেকে কাটা হয় না।
+        {t('stockUi.purchaseAdvance.footNote')}
       </p>
     </div>
   );

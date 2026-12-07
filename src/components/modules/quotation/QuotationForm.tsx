@@ -184,6 +184,7 @@ const QuotationForm = () => {
   const totals = quotationTotals(lines, discountAmount, vatAmount);
 
   const save = async (mode: 'draft' | 'sent' | 'print') => {
+    if (saving) return;
     const items = lines.filter((line) => line.product_id);
     if (!customer && !prospect.name.trim()) {
       toast.error(t('quotation.needCustomer'));

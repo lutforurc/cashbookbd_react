@@ -31,32 +31,38 @@ import {
 } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import ProjectIncomeReportPrint from './ProjectIncomeReportPrint';
+import i18n from '../../../../i18n';
 
 type Section = 'summary' | 'detail' | 'untagged' | 'profit';
 
 const SECTIONS: { key: Section; title: string; blurb: string }[] = [
   {
     key: 'summary',
-    title: 'Project Summary',
-    blurb: 'What each project has earned. Building is income a building earned; project-wide is income no single building did.',
+    get title() {
+      return i18n.t('tabLabel.Project Summary');
+    },
+    get blurb() { return i18n.t('reportUiB.incomeSummaryBlurb'); },
   },
   {
     key: 'detail',
-    title: 'Income Detail',
-    blurb:
-      'Every earning by project, building and head. Project-wide income is left where it is rather than split across buildings by area — rent on a hoarding is not owed to a flat in proportion to its floor space.',
+    get title() {
+      return i18n.t('reportUiB.incomeDetail');
+    },
+    get blurb() { return i18n.t('reportUiB.incomeDetailBlurb'); },
   },
   {
     key: 'profit',
-    title: 'Unit Profit',
-    blurb:
-      'Profit on each handed-over flat: the price recognised at handover, less its share of the building\'s actual cost fixed that day. A reversed handover drops out.',
+    get title() {
+      return i18n.t('reportUiB.unitProfit');
+    },
+    get blurb() { return i18n.t('reportUiB.incomeProfitBlurb'); },
   },
   {
     key: 'untagged',
-    title: 'Income Without a Project',
-    blurb:
-      'Income lines carrying no project. Branch income that never had one belongs here; a unit sale does not — it tags itself, so one showing up is a sale whose unit could not be traced to a live building.',
+    get title() {
+      return i18n.t('reportUiB.incomeWithoutProject');
+    },
+    get blurb() { return i18n.t('reportUiB.incomeUntaggedBlurb'); },
   },
 ];
 
@@ -180,7 +186,7 @@ const ProjectIncomeReport = ({ user }: any) => {
 
   const load = async (which: Section) => {
     if (!branchId) {
-      toast.error('Select a branch first.');
+      toast.error(t('reportUiB.selectBranch'));
       return;
     }
 
@@ -190,7 +196,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       const response = await httpService.get(URL_FOR[which], { params: params() });
 
       if (!response?.data?.success) {
-        toast.error(response?.data?.message || 'Could not load the report.');
+        toast.error(response?.data?.message || t('reportUiB.reportLoadFailed'));
         return;
       }
 
@@ -200,7 +206,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       setLoaded((prev) => ({ ...prev, [which]: true }));
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not load the report.');
+        toast.error(error?.response?.data?.message || t('reportUiB.reportLoadFailed'));
       }
     } finally {
       setLoading(false);
@@ -230,7 +236,7 @@ const ProjectIncomeReport = ({ user }: any) => {
   const { t } = useTranslation('common');
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Project Income Report',
+    documentTitle: t('tabLabel.Project Income Report'),
   });
 
   const current = rows[section];
@@ -277,8 +283,8 @@ const ProjectIncomeReport = ({ user }: any) => {
     Number(revenue) > 0 ? `${((Number(profit) / Number(revenue)) * 100).toFixed(1)}%` : '-';
 
   const profitColumns = [
-    { key: 'project_name', header: 'Project', render: (row: any) => <div>{row.project_name}</div> },
-    { key: 'building_name', header: 'Building', render: (row: any) => <div>{row.building_name}</div> },
+    { key: 'project_name', header: t('uiLabel.Project'), render: (row: any) => <div>{row.project_name}</div> },
+    { key: 'building_name', header: t('uiLabel.Building'), render: (row: any) => <div>{row.building_name}</div> },
     {
       key: 'unit_no',
       header: t('unitProfit.unit'),
@@ -290,7 +296,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       header: t('unitProfit.handoverDate'),
       render: (row: any) => <div>{row.handover_date ? dayjs(row.handover_date).format(appDayjsFormat()) : ''}</div>,
     },
-    { key: 'vr_no', header: 'Voucher', render: (row: any) => <div>{row.vr_no}</div> },
+    { key: 'vr_no', header: t('uiLabel.Voucher'), render: (row: any) => <div>{row.vr_no}</div> },
     { key: 'revenue', header: t('unitProfit.revenue'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{amount(row.revenue)}</div> },
     { key: 'cost', header: t('unitProfit.cost'), headerClass: 'text-right', cellClass: 'text-right', render: (row: any) => <div>{amount(row.cost)}</div> },
     { key: 'profit', header: t('unitProfit.profit'), headerClass: 'text-right', cellClass: 'text-right font-semibold', render: (row: any) => <div>{amount(row.profit)}</div> },
@@ -300,7 +306,7 @@ const ProjectIncomeReport = ({ user }: any) => {
   const summaryColumns = [
     {
       key: 'project_name',
-      header: 'Project',
+      header: t('uiLabel.Project'),
       cellClass: 'w-72',
       render: (row: any) => <div className="whitespace-normal">{row.project_name}</div>,
     },
@@ -314,21 +320,21 @@ const ProjectIncomeReport = ({ user }: any) => {
     },
     {
       key: 'direct_income',
-      header: 'Building',
+      header: t('uiLabel.Building'),
       headerClass: 'text-right',
       cellClass: 'text-right w-40',
       render: (row: any) => <div>{amount(row.direct_income)}</div>,
     },
     {
       key: 'common_income',
-      header: 'Project-wide',
+      header: t('reportUiB.projectWide'),
       headerClass: 'text-right',
       cellClass: 'text-right w-40',
       render: (row: any) => <div>{amount(row.common_income)}</div>,
     },
     {
       key: 'total_income',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       headerClass: 'text-right',
       cellClass: 'text-right w-40 font-semibold',
       render: (row: any) => <div>{amount(row.total_income)}</div>,
@@ -354,33 +360,33 @@ const ProjectIncomeReport = ({ user }: any) => {
   const detailColumns = [
     {
       key: 'project_name',
-      header: 'Project',
+      header: t('uiLabel.Project'),
       cellClass: 'w-52',
       render: (row: any) => <div className="whitespace-normal">{row.project_name}</div>,
     },
     {
       key: 'building_name',
-      header: 'Building',
+      header: t('uiLabel.Building'),
       cellClass: 'w-52',
       // A row with no building is income the whole project earned, which is a
       // different thing from a missing name and has to read that way.
       render: (row: any) => (
         <div className="whitespace-normal">
           {row.building_name || (
-            <span className="text-gray-500 dark:text-gray-400">Whole project</span>
+            <span className="text-[rgb(var(--c-text-muted))]">{t('uiLabel.Whole project')}</span>
           )}
         </div>
       ),
     },
     {
       key: 'head_name',
-      header: 'Head',
+      header: t('uiLabel.Head'),
       cellClass: 'w-64',
       render: (row: any) => <div className="whitespace-normal">{row.head_name}</div>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right w-40 font-semibold',
       render: (row: any) => <div>{amount(row.amount)}</div>,
@@ -390,38 +396,38 @@ const ProjectIncomeReport = ({ user }: any) => {
   const untaggedColumns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       cellClass: 'w-32',
       render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div>,
     },
     {
       key: 'vr_no',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       cellClass: 'w-36',
       render: (row: any) => <div>{row.vr_no}</div>,
     },
     {
       key: 'head_name',
-      header: 'Head',
+      header: t('uiLabel.Head'),
       cellClass: 'w-64',
       render: (row: any) => <div className="whitespace-normal">{row.head_name}</div>,
     },
     {
       key: 'remarks',
-      header: 'Remarks',
+      header: t('uiLabel.Remarks'),
       cellClass: 'w-80',
       render: (row: any) => <div className="whitespace-normal">{row.remarks}</div>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.amount)}</div>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center w-20',
       // Opens the voucher on the income screen so a project can be given to it.
@@ -432,7 +438,7 @@ const ProjectIncomeReport = ({ user }: any) => {
         <Button
           type="button"
           aria-label={`Tag voucher ${row.vr_no}`}
-          title="Open this voucher and give it a project"
+          title={t('uiLabel.Open this voucher and give it a project')}
           onClick={() =>
             navigate(`${routes.real_estate_project_income}?vr_no=${encodeURIComponent(row.vr_no)}`)
           }
@@ -458,7 +464,7 @@ const ProjectIncomeReport = ({ user }: any) => {
     : section === 'summary'
       ? [
           [
-            { label: 'Total', className: 'text-left font-semibold' },
+            { label: t('uiLabel.Total'), className: 'text-left font-semibold' },
             { label: amount(totals.booked), className: 'text-right font-semibold' },
             { label: amount(totals.direct), className: 'text-right font-semibold' },
             { label: amount(totals.common), className: 'text-right font-semibold' },
@@ -470,7 +476,7 @@ const ProjectIncomeReport = ({ user }: any) => {
       : section === 'profit'
         ? [
             [
-              { label: 'Total', colSpan: 6, className: 'text-left font-semibold' },
+              { label: t('uiLabel.Total'), colSpan: 6, className: 'text-left font-semibold' },
               { label: amount((totals as any).revenue), className: 'text-right font-semibold' },
               { label: amount((totals as any).cost), className: 'text-right font-semibold' },
               { label: amount((totals as any).profit), className: 'text-right font-semibold' },
@@ -480,13 +486,13 @@ const ProjectIncomeReport = ({ user }: any) => {
       : section === 'detail'
         ? [
             [
-              { label: 'Total', colSpan: 3, className: 'text-left font-semibold' },
+              { label: t('uiLabel.Total'), colSpan: 3, className: 'text-left font-semibold' },
               { label: amount(totals.total), className: 'text-right font-semibold' },
             ],
           ]
         : [
             [
-              { label: 'Total', colSpan: 4, className: 'text-left font-semibold' },
+              { label: t('uiLabel.Total'), colSpan: 4, className: 'text-left font-semibold' },
               { label: amount(totals.total), className: 'text-right font-semibold' },
               // The action column takes no total, but the row still has to
               // reach the end of the table.
@@ -498,7 +504,7 @@ const ProjectIncomeReport = ({ user }: any) => {
 
   return (
     <>
-      <HelmetTitle title="Project Income Report" />
+      <HelmetTitle title={t('tabLabel.Project Income Report')} />
 
       <div className="mx-auto space-y-2">
         <div className="py-3 pl-0 pr-1">
@@ -510,20 +516,20 @@ const ProjectIncomeReport = ({ user }: any) => {
               menuWidthClassName="w-[min(92vw,340px)]"
             >
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Select Branch
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Select Branch')}
                 </label>
                 <BranchDropdown
                   branchDdl={dropdownData}
                   onChange={(e) => setBranchId(Number(e.target.value) || null)}
                   defaultValue={String(branchId ?? '')}
                   value={String(branchId ?? '')}
-                  className="h-10 w-full p-2 text-sm font-medium"
+                  className="w-full p-2 text-sm font-medium"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Start Date
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Start Date')}
                 </label>
                 <InputDatePicker
  selectedDate={startDate}
@@ -533,8 +539,8 @@ const ProjectIncomeReport = ({ user }: any) => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  End Date
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.End Date')}
                 </label>
                 <InputDatePicker
  selectedDate={endDate}
@@ -547,14 +553,14 @@ const ProjectIncomeReport = ({ user }: any) => {
 
             <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
               <ButtonLoading
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 onClick={handleApply}
                 buttonLoading={buttonLoading}
                 className="px-6"
                 icon={<FiCheckSquare />}
               />
               <ButtonLoading
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 onClick={handleReset}
                 buttonLoading={false}
                 className="px-4"
@@ -563,7 +569,7 @@ const ProjectIncomeReport = ({ user }: any) => {
               <PrintRowsInput
    type="number"
    label=""
-   placeholder="Rows"
+   placeholder={t('uiLabel.Rows')}
    className="w-20! text-center"
    value={perPage}
    onChange={(e) => setPerPage(Number(e.target.value) || 0)}
@@ -571,12 +577,12 @@ const ProjectIncomeReport = ({ user }: any) => {
               <PrintFontInput
    type="number"
    label=""
-   placeholder="Font"
+   placeholder={t('uiLabel.Font')}
    className="w-20! text-center"
    value={fontSize}
    onChange={(e) => setFontSize(Number(e.target.value) || 12)}
               />
-              <PrintButton label="Print" onClick={handlePrint} className="px-6" disabled={!hasData} />
+              <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={!hasData} />
             </div>
           </div>
         </div>
@@ -599,9 +605,9 @@ const ProjectIncomeReport = ({ user }: any) => {
           ))}
         </div>
 
-        <p className="px-1 text-sm text-slate-500 dark:text-slate-400">{active.blurb}</p>
+        <p className="px-1 text-sm text-[rgb(var(--c-text-muted))]">{active.blurb}</p>
         {section === 'summary' && (
-          <p className="px-1 text-sm text-slate-500 dark:text-slate-400">{t('projectIncome.columnsHint')}</p>
+          <p className="px-1 text-sm text-[rgb(var(--c-text-muted))]">{t('projectIncome.columnsHint')}</p>
         )}
 
         {loading ? (
@@ -612,15 +618,15 @@ const ProjectIncomeReport = ({ user }: any) => {
 
         {!loading && !hasData ? (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              {loaded[section] ? 'Nothing to show' : 'No report loaded yet'}
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {loaded[section] ? t('reportUiB.nothingToShow') : t('reportUiB.noReportLoaded')}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
               {loaded[section]
                 ? section === 'untagged'
-                  ? 'Every income line in this range carries a project.'
-                  : 'No income has been tagged to a project in this range yet.'
-                : 'Select a branch and date range, then click Apply.'}
+                  ? t('reportUiB.incomeAllTagged')
+                  : t('reportUiB.incomeNoneTagged')
+                : t('reportUiB.selectBranchDatesApply')}
             </p>
           </div>
         ) : null}
@@ -632,7 +638,7 @@ const ProjectIncomeReport = ({ user }: any) => {
               data={current}
               perPage={perPage}
               footerRows={footerRows}
-              noDataMessage="No data found"
+              noDataMessage={t('uiLabel.No data found')}
             />
           </div>
         ) : null}

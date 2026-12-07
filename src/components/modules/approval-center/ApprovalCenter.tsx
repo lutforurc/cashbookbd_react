@@ -47,6 +47,14 @@ const timeOnly = (value: any) => {
   return match ? match[1] : '-';
 };
 
+// Known status/action codes and their translation keys; anything else shows humanised.
+export const APPROVAL_STATUS_KEYS: Record<string, string> = {
+  pending: 'uiLabel.Pending',
+  approved: 'uiLabel.Approved',
+  rejected: 'uiLabel.Rejected',
+  cancelled: 'uiLabel.Cancelled',
+};
+
 const statusText = (value?: string) => String(value || '-').replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 const ApprovalCenter = ({ user }: any) => {
@@ -118,7 +126,7 @@ const ApprovalCenter = ({ user }: any) => {
       setSelectedAttendance([]);
       setSelectedVouchers([]);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Approval center data load failed');
+      toast.error(error?.response?.data?.message || error?.message || t('adminUi.approval.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -193,7 +201,7 @@ const ApprovalCenter = ({ user }: any) => {
     if (!confirmAction) return;
     const ids = confirmAction.type === 'attendance' ? selectedAttendance : selectedVouchers;
     if (!ids.length) {
-      toast.info('Please select at least one item');
+      toast.info(t('adminUi.approval.selectAtLeastOne'));
       closeConfirm();
       return;
     }
@@ -206,22 +214,22 @@ const ApprovalCenter = ({ user }: any) => {
         ids,
         remarks: trimmedRemarks || `${statusText(confirmAction.action)} from Approval Center`,
       });
-      toast.success(response?.data?.message || 'Approval action completed');
+      toast.success(response?.data?.message || t('adminUi.approval.actionCompleted'));
       closeConfirm();
       await loadData();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Approval action failed');
+      toast.error(error?.response?.data?.message || error?.message || t('adminUi.approval.actionFailed'));
     } finally {
       setActionLoading(false);
     }
   };
 
   const summaryCards = useMemo(() => [
-    { label: 'Total Pending', value: data?.counts?.total || 0 },
-    { label: 'Attendance', value: data?.counts?.attendance || 0 },
-    { label: 'Vouchers', value: data?.counts?.voucher || 0 },
-    { label: 'Selected', value: activeSelection.length },
-  ], [activeSelection.length, data?.counts]);
+    { label: t('uiLabel.Total Pending'), value: data?.counts?.total || 0 },
+    { label: t('menuLabel.Attendance'), value: data?.counts?.attendance || 0 },
+    { label: t('uiLabel.Vouchers'), value: data?.counts?.voucher || 0 },
+    { label: t('adminUi.approval.selected'), value: activeSelection.length },
+  ], [activeSelection.length, data?.counts, t]);
 
   const selectionColumn = (type: 'attendance' | 'voucher') => ({
     key: 'select',
@@ -250,10 +258,10 @@ const ApprovalCenter = ({ user }: any) => {
 
   const attendanceColumns = [
     selectionColumn('attendance'),
-    { key: 'attendance_date', header: 'Date', render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
     {
       key: 'employee_name',
-      header: 'Employee',
+      header: t('uiLabel.Employee'),
       render: (row: any) => (
         <div>
           <div className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{row.employee_name || '-'}</div>
@@ -262,9 +270,9 @@ const ApprovalCenter = ({ user }: any) => {
       ),
     },
     { key: 'branch_name', header: 'Branch/Project', render: (row: any) => row.branch_name || '-' },
-    { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) },
-    { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) },
-    { key: 'status', header: 'Status', render: (row: any) => statusText(row.status) },
+    { key: 'in_time', header: t('uiLabel.In'), render: (row: any) => timeOnly(row.in_time) },
+    { key: 'out_time', header: t('uiLabel.Out'), render: (row: any) => timeOnly(row.out_time) },
+    { key: 'status', header: t('uiLabel.Status'), render: (row: any) => (APPROVAL_STATUS_KEYS[row.status] ? t(APPROVAL_STATUS_KEYS[row.status]) : statusText(row.status)) },
   ];
 
   // Shows the voucher on paper (print preview), never its edit form: an
@@ -278,7 +286,7 @@ const ApprovalCenter = ({ user }: any) => {
     selectionColumn('voucher'),
     {
       key: 'vr_no',
-      header: 'Voucher No',
+      header: t('uiLabel.Voucher No'),
       render: (row: any) =>
         row.vr_no ? (
           <button
@@ -293,21 +301,21 @@ const ApprovalCenter = ({ user }: any) => {
           <span className="font-semibold">{row.vr_no}</span>
         ),
     },
-    { key: 'vr_date', header: 'Date', render: (row: any) => chartDate(row.vr_date) },
+    { key: 'vr_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.vr_date) },
     { key: 'branch_name', header: 'Branch/Project', render: (row: any) => row.branch_name || '-' },
-    { key: 'transaction_type', header: 'Type', render: (row: any) => row.transaction_type || '-' },
-    { key: 'created_by_name', header: 'Created By', render: (row: any) => row.created_by_name || '-' },
+    { key: 'transaction_type', header: t('uiLabel.Type'), render: (row: any) => row.transaction_type || '-' },
+    { key: 'created_by_name', header: t('adminUi.approval.createdBy'), render: (row: any) => row.created_by_name || '-' },
     ...(filters.voucher_status === 'approved'
       ? [
-          { key: 'approved_by_name', header: 'Approved By', render: (row: any) => row.approved_by_name || '-' },
-          { key: 'approved_date', header: 'Approved On', render: (row: any) => (row.approved_date ? chartDate(row.approved_date) : '-') },
+          { key: 'approved_by_name', header: t('reportLabel.Approved By'), render: (row: any) => row.approved_by_name || '-' },
+          { key: 'approved_date', header: t('adminUi.approval.approvedOn'), render: (row: any) => (row.approved_date ? chartDate(row.approved_date) : '-') },
         ]
       : []),
   ];
 
   return (
     <div>
-      <HelmetTitle title="Approval Center" />
+      <HelmetTitle title={t('tabLabel.Approval Center')} />
       {(loading || actionLoading) && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
@@ -315,7 +323,7 @@ const ApprovalCenter = ({ user }: any) => {
           <InputDatePicker
             id="date_from"
             name="date_from"
-            label="From"
+            label={t('uiLabel.From')}
             selectedDate={dateFromString(filters.date_from)}
             setSelectedDate={(date) => setFilters((prev) => ({ ...prev, date_from: dateToString(date) }))}
             setCurrentDate={(date) => setFilters((prev) => ({ ...prev, date_from: dateToString(date) }))}
@@ -324,18 +332,18 @@ const ApprovalCenter = ({ user }: any) => {
           <InputDatePicker
             id="date_to"
             name="date_to"
-            label="To"
+            label={t('uiLabel.To')}
             selectedDate={dateFromString(filters.date_to)}
             setSelectedDate={(date) => setFilters((prev) => ({ ...prev, date_to: dateToString(date) }))}
             setCurrentDate={(date) => setFilters((prev) => ({ ...prev, date_to: dateToString(date) }))}
             className="w-full"
           />
           <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Branch/Project</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Branch/Project')}</label>
             <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
- branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+ branchDdl={[{ id: '', name: t('uiLabel.All Branches') }, ...branches]}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
  className="w-full font-medium text-sm p-2"
@@ -344,17 +352,17 @@ const ApprovalCenter = ({ user }: any) => {
           <InputElement
             id="search"
             name="search"
-            label="Search"
+            label={t('uiLabel.Search')}
             value={filters.search}
             onChange={handleChange}
             onKeyDown={(event) => {
               if (event.key === 'Enter') loadWithFilters();
             }}
-            placeholder="Employee, voucher, branch"
+            placeholder={t('adminUi.approval.searchPlaceholder')}
             className=""
           />
           <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Per Page</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Per Page')}</label>
             <Select
  name="per_page"
  value={filters.per_page}
@@ -369,7 +377,7 @@ const ApprovalCenter = ({ user }: any) => {
           <div className="flex items-end">
             <ButtonLoading
               type="button"
-              label="Load"
+              label={t('uiLabel.Load')}
               onClick={loadWithFilters}
               className="min-w-[110px] whitespace-nowrap px-5"
               icon={<FiRefreshCcw className="mr-2" />}
@@ -391,14 +399,14 @@ const ApprovalCenter = ({ user }: any) => {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div className="flex min-h-10 flex-wrap items-center gap-2">
             <button type="button" onClick={() => { setActiveTab('attendance'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'attendance')}>
-              <TabLabel>Attendance ({data?.counts?.attendance || 0})</TabLabel>
+              <TabLabel>{t('menuLabel.Attendance')} ({data?.counts?.attendance || 0})</TabLabel>
             </button>
             <button type="button" onClick={() => { setActiveTab('voucher'); setAuditOpen(false); }} className={tabPill(!auditOpen && activeTab === 'voucher')}>
-              <TabLabel>Vouchers ({data?.counts?.voucher || 0})</TabLabel>
+              <TabLabel>{t('uiLabel.Vouchers')} ({data?.counts?.voucher || 0})</TabLabel>
             </button>
             <button type="button" onClick={() => setAuditOpen(true)} className={tabPill(auditOpen)}>
               <FiClock />
-              <TabLabel>Audit History</TabLabel>
+              <TabLabel>{t('tabLabel.Audit History')}</TabLabel>
             </button>
             {!auditOpen && activeTab === 'voucher' ? (
               <div className="flex items-center overflow-hidden rounded-sm border border-[rgb(var(--c-border))]">
@@ -407,14 +415,14 @@ const ApprovalCenter = ({ user }: any) => {
                   onClick={() => changeVoucherStatus('pending')}
                   className={`px-3 text-xs font-semibold ${filters.voucher_status ==='pending'?'bg-primary text-white':'bg-[rgb(var(--c-surface))] text-slate-700 dark:text-slate-200'}`}
                 >
-                  Pending
+                  {t('uiLabel.Pending')}
                 </Button>
                 <Button
                   type="button"
                   onClick={() => changeVoucherStatus('approved')}
                   className={`px-3 text-xs font-semibold ${filters.voucher_status ==='approved'?'bg-primary text-white':'bg-[rgb(var(--c-surface))] text-slate-700 dark:text-slate-200'}`}
                 >
-                  Approved
+                  {t('uiLabel.Approved')}
                 </Button>
               </div>
             ) : null}
@@ -423,7 +431,7 @@ const ApprovalCenter = ({ user }: any) => {
           <div className={`flex flex-wrap items-center gap-2 ${auditOpen ? 'hidden' : ''}`}>
             <ButtonLoading
               type="button"
-              label="Approve"
+              label={t('uiLabel.Approve')}
               disabled={!activeSelection.length || (activeTab === 'voucher' && filters.voucher_status === 'approved')}
               onClick={() => openConfirm({ type: activeTab, action: 'approve' })}
               className="min-w-[110px] whitespace-nowrap px-4"
@@ -432,7 +440,7 @@ const ApprovalCenter = ({ user }: any) => {
             {activeTab === 'voucher' && filters.voucher_status === 'approved' && canRemoveApproval ? (
               <ButtonLoading
                 type="button"
-                label="Remove Approval"
+                label={t('uiLabel.Remove Approval')}
                 disabled={!selectedVouchers.length}
                 onClick={() => openConfirm({ type: 'voucher', action: 'remove' })}
                 variant="warning"
@@ -442,7 +450,7 @@ const ApprovalCenter = ({ user }: any) => {
             ) : null}
             <ButtonLoading
               type="button"
-              label="Reject"
+              label={t('uiLabel.Reject')}
               disabled={activeTab !== 'attendance' || !activeSelection.length}
               onClick={() => openConfirm({ type: 'attendance', action: 'reject' })}
               className="min-w-[105px] whitespace-nowrap px-4"
@@ -450,7 +458,7 @@ const ApprovalCenter = ({ user }: any) => {
             />
             <ButtonLoading
               type="button"
-              label="Clear"
+              label={t('uiLabel.Clear')}
               disabled={activeTab !== 'attendance' || !activeSelection.length}
               onClick={() => openConfirm({ type: 'attendance', action: 'clear' })}
               className="min-w-[100px] whitespace-nowrap px-4"
@@ -467,11 +475,11 @@ const ApprovalCenter = ({ user }: any) => {
         <Table
           columns={activeTab === 'attendance' ? attendanceColumns : voucherColumns}
           data={activeTab === 'attendance' ? attendanceRows : voucherRows}
-          noDataMessage={activeTab === 'voucher' && filters.voucher_status === 'approved' ? 'No approved vouchers found' : 'No pending approvals found'}
+          noDataMessage={activeTab === 'voucher' && filters.voucher_status === 'approved' ? t('adminUi.approval.noApprovedVouchers') : t('adminUi.approval.noPendingApprovals')}
         />
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgb(var(--c-border))] px-4 py-3 text-sm">
           <div className="font-medium text-slate-600 dark:text-slate-300">
-            Page {activePage} of {activeLastPage} | {activeTotal} item(s)
+            {t('adminUi.approval.pageItems', { page: activePage, last: activeLastPage, total: activeTotal })}
           </div>
           <Pagination
             currentPage={activePage}
@@ -484,24 +492,28 @@ const ApprovalCenter = ({ user }: any) => {
 
       <ConfirmModal
         show={Boolean(confirmAction)}
-        title="Confirm Approval Action"
+        title={t('uiLabel.Confirm Approval Action')}
         message={
           <>
-            Are you sure you want to {confirmAction?.action} selected {confirmAction?.type} items
+            {confirmAction
+              ? t(`adminUi.approval.confirm_${confirmAction.action}`, {
+                  type: confirmAction.type === 'attendance' ? t('menuLabel.Attendance') : t('uiLabel.Voucher'),
+                })
+              : null}
             <span className="mt-1 block font-bold">
-              {confirmAction?.type === 'attendance' ? selectedAttendance.length : selectedVouchers.length} item(s) ?
+              {t('adminUi.approval.itemsCount', { n: confirmAction?.type === 'attendance' ? selectedAttendance.length : selectedVouchers.length })} ?
             </span>
             {confirmAction?.type === 'attendance' ? (
               <span className="mt-3 block text-left">
                 <span className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
-                  Remarks {confirmAction?.action === 'approve' ? '(optional)' : '(recommended)'}
+                  {t('uiLabel.Remarks')} ({confirmAction?.action === 'approve' ? t('adminUi.approval.optional') : t('adminUi.approval.recommended')})
                 </span>
                 <Textarea
                   value={remarks}
                   onChange={(event) => setRemarks(event.target.value)}
                   rows={3}
                   maxLength={255}
-                  placeholder={`Reason / note for this ${confirmAction?.action}`}
+                  placeholder={t('adminUi.approval.remarksPlaceholder')}
                   className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
                 />
               </span>
@@ -511,8 +523,8 @@ const ApprovalCenter = ({ user }: any) => {
         loading={actionLoading}
         onCancel={closeConfirm}
         onConfirm={runAction}
-        confirmLabel="Confirm"
-        cancelLabel="Cancel"
+        confirmLabel={t('uiLabel.Confirm')}
+        cancelLabel={t('uiLabel.Cancel')}
         className="bg-danger hover:bg-danger/90"
       />
 

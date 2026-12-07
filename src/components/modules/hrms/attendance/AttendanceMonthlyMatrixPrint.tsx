@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -83,6 +84,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
     // Cut into sheets here rather than leaving it to the browser: a run of
     // employees broken mid-table left the following pages with no column
     // headings and nothing saying which sheet of the month they were.
+    const { t } = useTranslation();
     const pages = chunkRows(reportRows || [], rowsPerPage);
     const pageCount = pages.length || 1;
 
@@ -309,19 +311,19 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
       <div key={pIdx} className="print-page">
         <PadPrinting />
         <div className="report-heading mb-1 flex w-full items-center justify-center gap-3 text-center text-sm text-slate-950">
-          <div>Attendance for the Month of <span>{monthName} {year}</span></div>
+          <div>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</div>
         </div>
         <table className="min-w-full border-collapse border border-slate-900 text-xs text-slate-950">
           <thead>
             <tr>
-              <th className="serial-cell matrix-header-cell w-10 border border-slate-900 px-1 py-1 text-center font-semibold">Sl. No.</th>
-              <th className="name-cell matrix-header-cell min-w-45 border border-slate-900 px-1 py-1 text-left font-semibold">Name</th>
+              <th className="serial-cell matrix-header-cell w-10 border border-slate-900 px-1 py-1 text-center font-semibold">{t('uiLabel.Sl. No.')}</th>
+              <th className="name-cell matrix-header-cell min-w-45 border border-slate-900 px-1 py-1 text-left font-semibold">{t('uiLabel.Name')}</th>
               {days.map((day) => (
                 <th key={day} className="day-cell matrix-header-cell w-6 border border-slate-900 px-1 py-1 text-center font-semibold">
                   {day}
                 </th>
               ))}
-              <th className="total-cell matrix-header-cell w-8 border border-slate-900 px-1 py-1 text-center font-semibold">Total</th>
+              <th className="total-cell matrix-header-cell w-8 border border-slate-900 px-1 py-1 text-center font-semibold">{t('uiLabel.Total')}</th>
             </tr>
           </thead>
           <tbody>
@@ -357,7 +359,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
             {reportRows.length === 0 && (
               <tr>
                 <td colSpan={daysInMonth + 3} className="border border-slate-900 px-2 py-4 text-center">
-                  No attendance data found
+                  {t('uiLabel.No attendance data found')}
                 </td>
               </tr>
             )}
@@ -368,7 +370,7 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
           {reportRows.length > 0 && isLastPage && (
             <tfoot>
               <tr>
-                <td colSpan={2} className="border border-slate-900 px-1 py-1 text-center font-semibold">Total</td>
+                <td colSpan={2} className="border border-slate-900 px-1 py-1 text-center font-semibold">{t('uiLabel.Total')}</td>
                 {dayTotals.map((dayTotal, index) => (
                   <td key={`day-total-${index}`} className="day-cell border border-slate-900 px-1 py-1 text-center font-semibold">
                     {formatTotal(dayTotal)}
@@ -382,21 +384,20 @@ const AttendanceMonthlyMatrixPrint = React.forwardRef<HTMLDivElement, Attendance
 
         {/* The key explains the marks above it, so it repeats on every sheet. */}
         <div className="print-legend mt-2 text-xs text-slate-600">
-          <span className="legend-chip"><span className="legend-mark status-present">✓</span> Present</span>
-          <span className="legend-chip"><span className="legend-mark status-late">!</span> Late</span>
-          <span className="legend-chip"><span className="legend-mark status-weekly">W</span> Weekly holiday</span>
-          <span className="legend-chip"><span className="legend-mark status-holiday">H</span> Holiday</span>
-          <span className="legend-chip"><span className="legend-mark status-absent">✕</span> Absent</span>
-          <span className="legend-chip"><span className="legend-mark status-leave">L</span> Leave</span>
-          <span className="legend-chip"><span className="legend-mark status-half-day">½</span> Half Day</span>
-          <span className="legend-chip"><span className="legend-mark total-cell">T</span> Present days</span>
+          <span className="legend-chip"><span className="legend-mark status-present">✓</span> {t('hrmAttReport.status_present')}</span>
+          <span className="legend-chip"><span className="legend-mark status-late">!</span> {t('hrmAttReport.status_late')}</span>
+          <span className="legend-chip"><span className="legend-mark status-weekly">W</span> {t('hrmAttReport.status_weekly_holiday')}</span>
+          <span className="legend-chip"><span className="legend-mark status-holiday">H</span> {t('hrmAttReport.status_holiday')}</span>
+          <span className="legend-chip"><span className="legend-mark status-absent">✕</span> {t('hrmAttReport.status_absent')}</span>
+          <span className="legend-chip"><span className="legend-mark status-leave">L</span> {t('hrmAttReport.status_leave')}</span>
+          <span className="legend-chip"><span className="legend-mark status-half-day">½</span> {t('hrmAttReport.status_half_day')}</span>
+          <span className="legend-chip"><span className="legend-mark total-cell">T</span> {t('uiLabel.Present Days')}</span>
           <span className="legend-chip">
-            <span className="legend-mark cell-other-branch">✓</span> Another branch
+            <span className="legend-mark cell-other-branch">✓</span> {t('hrmUi.amr_printAnotherBranch')}
           </span>
           {otherBranchNames(reportRows).length > 0 && (
             <div className="mt-1">
-              Days marked at: {otherBranchNames(reportRows).join(', ')} — counted here,
-              as this branch pays for them.
+              {t('hrmUi.amr_daysMarkedAt', { branches: otherBranchNames(reportRows).join(', ') })}
             </div>
           )}
         </div>

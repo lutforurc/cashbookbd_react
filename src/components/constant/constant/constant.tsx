@@ -269,7 +269,7 @@ export const PRODUCT_LIST_ERROR = 'PRODUCT/list/error';
 
 export const PRODUCT_EDIT_PENDING = 'PRODUCT/edit/pending';
 export const PRODUCT_EDIT_SUCCESS = 'PRODUCT/edit/success';
-export const PRODUCT_EDIT_ERROR = 'PRODUCT/edit/success';
+export const PRODUCT_EDIT_ERROR = 'PRODUCT/edit/error';
 
 export const PRODUCT_UPDATE_PENDING = 'PRODUCT/update/pending';
 export const PRODUCT_UPDATE_SUCCESS = 'PRODUCT/update/success';

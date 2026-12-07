@@ -1,6 +1,7 @@
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiSettings, FiX } from 'react-icons/fi';
 import { API_USER_DASHBOARD_PREFERENCES_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
@@ -270,6 +271,9 @@ const DashboardCustomizeButton = ({
   onReset,
 }: DashboardCustomizeButtonProps) => {
   const [open, setOpen] = useState(false);
+  // A widget's title is a translation key on the dashboards that have one;
+  // a plain English title comes back from t() unchanged.
+  const { t } = useTranslation();
 
   return (
     <div className="relative ml-auto flex justify-end sm:ml-0">
@@ -280,20 +284,20 @@ const DashboardCustomizeButton = ({
         className="inline-flex items-center gap-2 rounded-sm px-3 text-sm font-semibold shadow-sm"
       >
         <FiSettings className="text-base" />
-        Customize
+        {t('stockUi.dash.customize')}
       </Button>
 
       {open ? (
         <div className={`absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-5 ${panelClassName}`}>
           <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
             <span className="text-sm font-bold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              Dashboard Widgets
+              {t('stockUi.dash.dashboardWidgets')}
             </span>
             <Button
               type="button"
               onClick={() => setOpen(false)}
               className={ICON_BUTTON_QUIET}
-              aria-label="Close dashboard customization"
+              aria-label={t('stockUi.dash.closeCustomization')}
             >
               <FiX />
             </Button>
@@ -310,7 +314,7 @@ const DashboardCustomizeButton = ({
                     : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                Expanded
+                {t('stockUi.dash.expanded')}
               </Button>
               <Button
                 type="button"
@@ -321,7 +325,7 @@ const DashboardCustomizeButton = ({
                     : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700'
                 }`}
               >
-                Compact
+                {t('stockUi.dash.compact')}
               </Button>
             </div>
           </div>
@@ -329,6 +333,7 @@ const DashboardCustomizeButton = ({
           <div className="max-h-80 overflow-y-auto py-2">
             {widgets.map((widget, index) => {
               const visible = isWidgetVisible(widget.id);
+              const title = t(widget.title);
 
               return (
                 <div
@@ -340,13 +345,13 @@ const DashboardCustomizeButton = ({
                     onClick={() => onToggleWidget(widget.id)}
                     className={`flex w-8 items-center justify-center rounded-sm border transition ${
  visible
- ?'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300':'border-[rgb(var(--c-border))] bg-slate-50 text-slate-400 dark:bg-slate-900/30'}`}
-                    aria-label={visible ? `Hide ${widget.title}` : `Show ${widget.title}`}
+ ?'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-300':'border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] text-slate-400'}`}
+                    aria-label={visible ? t('stockUi.dash.hideWidget', { title }) : t('stockUi.dash.showWidget', { title })}
                   >
                     {visible ? <FiEye /> : <FiEyeOff />}
                   </Button>
                   <span className="min-w-0 flex-1 truncate font-semibold text-slate-700 dark:text-slate-100">
-                    {widget.title}
+                    {title}
                   </span>
                   <Button
                     type="button"
@@ -354,7 +359,7 @@ const DashboardCustomizeButton = ({
                     disabled={index === 0}
                     variant="outline"
                     className="flex w-8 items-center justify-center rounded-sm disabled:opacity-40"
-                    aria-label={`Move ${widget.title} up`}
+                    aria-label={t('stockUi.dash.moveUp', { title })}
                   >
                     <FiChevronUp />
                   </Button>
@@ -364,7 +369,7 @@ const DashboardCustomizeButton = ({
                     disabled={index === widgets.length - 1}
                     variant="outline"
                     className="flex w-8 items-center justify-center rounded-sm disabled:opacity-40"
-                    aria-label={`Move ${widget.title} down`}
+                    aria-label={t('stockUi.dash.moveDown', { title })}
                   >
                     <FiChevronDown />
                   </Button>
@@ -380,7 +385,7 @@ const DashboardCustomizeButton = ({
               variant="outline"
               className="w-full rounded-sm px-3 text-sm font-semibold"
             >
-              Reset Layout
+              {t('stockUi.dash.resetLayout')}
             </Button>
           </div>
         </div>

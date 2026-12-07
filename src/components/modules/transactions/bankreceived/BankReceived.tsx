@@ -32,6 +32,7 @@ import Loader from '../../../../common/Loader';
 import { Navigate, useNavigate } from 'react-router-dom';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
+import { useTranslation } from 'react-i18next';
 
 interface TransactionList {
   id: string | number;
@@ -77,6 +78,7 @@ const initialReceivedItem: ReceivedItem = {
 };
 
 const BankReceived = () => {
+  const { t } = useTranslation('common');
   const prevDataRef = useRef(null);
   const dispatch = useDispatch();
   const settings = useSelector((s: any) => s.settings);
@@ -277,7 +279,7 @@ const BankReceived = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (invoiceNo === '') {
-      toast.error('Please enter a search value.');
+      toast.error(t('trxUi.enterSearchValue'));
       return;
     }
 
@@ -293,12 +295,12 @@ const BankReceived = () => {
       setIsUpdating(false);
       setIsUpdateButton(true);
 
-      toast.success(response?.message || 'Search successful.');
+      toast.success(response?.message || t('trxUi.searchSuccessful'));
 
     } catch (error: any) {
       setIsUpdateButton(false);
       setReceivedData(null);
-      toast.error(error?.message || 'Error searching invoice.');
+      toast.error(error?.message || t('trxUi.searchError'));
       console.error('Error searching invoice:', error);
     } finally {
       setIsLoading(false);   // ✅ hide Loader
@@ -348,7 +350,7 @@ const BankReceived = () => {
   const handleAdd = () => {
     const [transaction] = formData.transactionList || [];
     if (!transaction?.account || !transaction?.amount) {
-      toast.warning('Please select account and enter amount');
+      toast.warning(t('trxUi.selectAccountAndAmount'));
       return;
     }
 
@@ -393,10 +395,10 @@ const BankReceived = () => {
         setUpdateTransactionId(id);
         setTimeout(() => document.getElementById('account')?.focus(), 100); // Optional: focus account-এ
         setIsUpdating(true); // Update mode on
-        toast.info('Transaction loaded for editing.'); // Optional: user feedback
+        toast.info(t('trxUi.transactionLoaded')); // Optional: user feedback
       } else {
         setIsUpdating(false); // Update mode off
-        toast.warning('Transaction not found.');
+        toast.warning(t('trxUi.transactionNotFound'));
       }
     },
     [tableData, formData],
@@ -413,7 +415,7 @@ const BankReceived = () => {
 
     const receivedVoucher = formData.transactionList?.[0];
     if (!receivedVoucher) {
-      toast.warning('No transaction data in form.');
+      toast.warning(t('trxUi.noTransactionInForm'));
       return;
     }
 
@@ -467,7 +469,7 @@ const BankReceived = () => {
     }));
 
     setUpdateTransactionId(null);
-    toast.success('Transaction updated successfully!');
+    toast.success(t('trxUi.transactionUpdated'));
   };
 
   const totalAmount = useMemo(
@@ -510,7 +512,7 @@ const BankReceived = () => {
       (item) => item.transactionList || [],
     );
     if (!transactions.length)
-      return toast.warning('Add at least one transaction');
+      return toast.warning(t('trxUi.addAtLeastOne'));
 
     // ⚠️ The guard the update path has carried from the start, and the save path
     // never did. The bank box starts on the placeholder option, whose id is '' --
@@ -519,7 +521,7 @@ const BankReceived = () => {
     // coa4_id NULL and died on the desk's screen as
     // "1048 Column 'coa4_id' cannot be null" (2026-09-27).
     if (!formData.bankReceivedAccount) {
-      toast.warning('Please select Receiver Bank Account.');
+      toast.warning(t('trxUi.selectReceiverBank'));
       return;
     }
 
@@ -559,7 +561,7 @@ const BankReceived = () => {
       });
 
     } catch (error: any) {
-      toastRefusal(typeof error === 'string' ? error : error?.message || 'Something went wrong while saving.');
+      toastRefusal(typeof error === 'string' ? error : error?.message || t('trxUi.saveError'));
     } finally {
       setSaveButtonLoading(false);
       setIsLoading(false);
@@ -581,21 +583,23 @@ const BankReceived = () => {
   // sentence a second time, one toast away. Same fix as TilesBankReceived.
 
   const handleBankReceivedUpdate = async () => {
-
+    if (updatingLoading) return;
     setUpdatingLoading(true);
     setIsLoading(true);
 
     // ✅ Validation
     const transactions = tableData.flatMap((item) => item.transactionList || []);
     if (!transactions.length) {
-      toast.warning('No transactions to update.');
+      toast.warning(t('trxUi.noTransactionsToUpdate'));
       setUpdatingLoading(false);
+      setIsLoading(false);
       return;
     }
 
     if (!formData.bankReceivedAccount) {
-      toast.warning('Please select Receiver Bank Account.');
+      toast.warning(t('trxUi.selectReceiverBank'));
       setUpdatingLoading(false);
+      setIsLoading(false);
       return;
     }
 
@@ -645,7 +649,7 @@ const BankReceived = () => {
 
     } catch (error: any) {
       console.error('❌ Error updating transaction:', error);
-      toast.error(error?.message || 'Failed to update transaction.');
+      toast.error(error?.message || t('trxUi.updateFailed'));
     } finally {
       setIsLoading(false);
       setUpdatingLoading(false);
@@ -656,7 +660,7 @@ const BankReceived = () => {
   }
   // useCtrlS(handleSave);
   useCtrlS(() => {
-    if (isUpdateButton) return handleBankReceivedUpdate();
+    if (isUpdateButton) return; // Ctrl+U updates; Ctrl+S only ever saves.
     return handleSave();
   });
 
@@ -664,7 +668,7 @@ const BankReceived = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Bank Received" screen="bank-received" />
+        <HelmetTitle title={t('uiLabel.Bank Received')} screen="bank-received" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {isLoading && <Loader />}
@@ -682,13 +686,13 @@ const BankReceived = () => {
                     <>
                       <div className="min-w-0 flex-1">
                         <label htmlFor="search">
-                          Search Bank Received Voucher
+                          {t('trxUi.searchBankReceivedVoucher')}
                         </label>
                         <InputOnly
                           id="search"
                           value={search}
                           name="search"
-                          placeholder="Search Bank Received Voucher"
+                          placeholder={t('trxUi.searchBankReceivedVoucher')}
                           label=""
                           className="py-1 w-full"
                           onChange={(e) => setSearch(e.target.value)}
@@ -716,7 +720,7 @@ const BankReceived = () => {
                   disagree about whether an order may be named. */}
               {orderFieldEnabled ? (
                 <div className="relative">
-                  <label htmlFor="">Select Order (Optional) </label>
+                  <label htmlFor="">{t('uiLabel.Select Order (Optional)')} </label>
                   <OrderDropdown
                     /* Sales only: money coming in answers to a sale. */
                     orderType="2"
@@ -741,7 +745,7 @@ const BankReceived = () => {
                 </div>
               ) : null}
               <div className="">
-                <label htmlFor="">Bank Received Account</label>
+                <label htmlFor="">{t('uiLabel.Bank Received Account')}</label>
                 <CategoryDropdown
                   onChange={bankReceivedAccountHandler}
                   className={`w-full font-medium text-sm ${formData.mtmId && 'border! border-red-800!'}`}
@@ -751,12 +755,12 @@ const BankReceived = () => {
               </div>
 
               <div>
-                <label htmlFor="">Select Transaction Account</label>
+                <label htmlFor="">{t('trxUi.selectTransactionAccount')}</label>
                 <DdlMultiline
  id="account"
  name="account"
  className=""
- placeholder="Select Transaction Account"
+ placeholder={t('trxUi.selectTransactionAccount')}
  isDisabled={isAccountLockedByOrder}
  onSelect={transactionAccountHandler} // ✅ পুরোনো handler বাদ
  value={
@@ -779,8 +783,7 @@ const BankReceived = () => {
                 />
                 {isAccountLockedByOrder && (
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                    The order names the party, so this cannot be changed here.
-                    Clear the order above to choose another account.
+                    {t('trxUi.orderLocksAccount')}
                   </p>
                 )}
               </div>
@@ -789,8 +792,8 @@ const BankReceived = () => {
                 id="remarks"
                 value={formData.transactionList?.[0]?.remarks || ''}
                 name="remarks"
-                placeholder={'Enter Remarks'}
-                label={'Enter Remarks'}
+                placeholder={t('trxUi.enterRemarks')}
+                label={t('trxUi.enterRemarks')}
                 className={''}
                 list="bank-received-remark-suggestions"
                 autoComplete="off"
@@ -821,8 +824,8 @@ const BankReceived = () => {
                 value={String(formData.transactionList?.[0]?.amount || '')}
                 name="amount"
                 type="number"
-                placeholder="Enter Amount"
-                label="Amount (Tk.)"
+                placeholder={t('uiLabel.Enter Amount')}
+                label={t('uiLabel.Amount (Tk.)')}
                 onChange={(e) => {
                   const current = formData.transactionList?.[0] || {
                     id: Date.now(),
@@ -876,7 +879,7 @@ const BankReceived = () => {
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editReceivedVoucher}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -897,7 +900,7 @@ const BankReceived = () => {
                     }
                   }}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Loading...' : 'Add New'}
+                  label={buttonLoading ? t('uiLabel.Loading...') : t('uiLabel.Add New')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -910,7 +913,7 @@ const BankReceived = () => {
                 <ButtonLoading
                   onClick={handleBankReceivedUpdate}
                   buttonLoading={updatingLoading}
-                  label={updatingLoading ? 'Updating...' : 'Update'}
+                  label={updatingLoading ? t('trxUi.updating') : t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -922,7 +925,7 @@ const BankReceived = () => {
                   disabled={saveButtonLoading}
                   onClick={handleSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -935,7 +938,7 @@ const BankReceived = () => {
                 disabled={saveButtonLoading}
                 onClick={handleHome}
                 buttonLoading={saveButtonLoading}
-                label={`Home`}
+                label={t('uiLabel.Home')}
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
@@ -956,24 +959,24 @@ const BankReceived = () => {
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Description{' '}
+                  {t('uiLabel.Description')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Remarks{' '}
+                  {t('uiLabel.Remarks')}{' '}
                 </th>
                 {trackedProducts.length > 0 ? (
                   <th scope="col" className={`px-2 py-2 `}>
                     {' '}
-                    Product{' '}
+                    {t('uiLabel.Product')}{' '}
                   </th>
                 ) : null}
                 <th scope="col" className={`px-2 py-2 text-right`}>
                   {' '}
-                  Amount{' '}
+                  {t('uiLabel.Amount')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                  Action
+                  {t('uiLabel.Action')}
                 </th>
               </tr>
             </thead>
@@ -1023,7 +1026,7 @@ const BankReceived = () => {
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={trackedProducts.length > 0 ? 3 : 2}
                 >
-                  Received Total
+                  {t('uiLabel.Received Total')}
                 </td>
                 <td
                   className={`px-2 py-2 font-bold whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right  text-gray-900`}

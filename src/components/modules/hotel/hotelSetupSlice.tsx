@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 import { wholeBuildings } from './setupHelpers';
 import {
   API_HOTEL_BUILDING_URL,
@@ -53,9 +54,9 @@ const listThunk = <T,>(name: string, url: string) =>
       try {
         const res = await httpService.get(url, { params });
         if (res.data?.success === true) return unwrap(res);
-        return rejectWithValue(res.data?.message || `Failed to load ${name}`);
+        return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.loadFailed', { name }));
       } catch (error: any) {
-        return rejectWithValue(said(error, `Failed to load ${name}`));
+        return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.loadFailed', { name })));
       }
     },
   );
@@ -68,9 +69,9 @@ const ddlThunk = (name: string, url: string) =>
       try {
         const res = await httpService.get(url, { params });
         if (res.data?.success === true) return unwrap(res) || [];
-        return rejectWithValue(res.data?.message || `Failed to load ${name}`);
+        return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.loadFailed', { name }));
       } catch (error: any) {
-        return rejectWithValue(said(error, `Failed to load ${name}`));
+        return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.loadFailed', { name })));
       }
     },
   );
@@ -90,11 +91,11 @@ const saveThunk = <T,>(name: string, url: (payload: any) => string) =>
       try {
         const res = await httpService.post(url(payload), payload);
         if (res.data?.success === true) {
-          return { message: res.data?.message || 'Saved successfully', data: unwrap(res) };
+          return { message: res.data?.message || i18n.t('hotelUi.setupSlice.saved'), data: unwrap(res) };
         }
-        return rejectWithValue(res.data?.message || 'Save failed');
+        return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.saveFailed'));
       } catch (error: any) {
-        return rejectWithValue(said(error, 'Save failed'));
+        return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.saveFailed')));
       }
     },
   );
@@ -106,11 +107,11 @@ const deleteThunk = (name: string, url: string) =>
       try {
         const res = await httpService.post(`${url}/delete/${id}`);
         if (res.data?.success === true) {
-          return { id, message: res.data?.message || 'Deleted successfully' };
+          return { id, message: res.data?.message || i18n.t('hotelUi.setupSlice.deleted') };
         }
-        return rejectWithValue(res.data?.message || 'Delete failed');
+        return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.deleteFailed'));
       } catch (error: any) {
-        return rejectWithValue(said(error, 'Delete failed'));
+        return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.deleteFailed')));
       }
     },
   );
@@ -210,9 +211,9 @@ export const resourceKinds = createAsyncThunk<ResourceKind[], void, { rejectValu
     try {
       const res = await httpService.get(`${API_HOTEL_RESOURCE_URL}/types`);
       if (res.data?.success === true) return unwrap(res) || [];
-      return rejectWithValue(res.data?.message || 'Failed to load resource kinds');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.kindsFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Failed to load resource kinds'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.kindsFailed')));
     }
   },
 );
@@ -233,9 +234,9 @@ export const layoutRead = createAsyncThunk<
   try {
     const res = await httpService.get(API_HOTEL_LAYOUT_URL, { params });
     if (res.data?.success === true) return unwrap(res) || { buildings: [] };
-    return rejectWithValue(res.data?.message || 'Failed to load the layout');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.layoutFailed'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Failed to load the layout'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.layoutFailed')));
   }
 });
 
@@ -246,9 +247,9 @@ export const resourceEdit = createAsyncThunk<HotelResource, number, { rejectValu
     try {
       const res = await httpService.get(`${API_HOTEL_RESOURCE_URL}/edit/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Failed to load room');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.roomFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Failed to load room'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.roomFailed')));
     }
   },
 );
@@ -268,11 +269,11 @@ export const seatSave = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_RESOURCE_URL}/seats/update/${payload.id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Seat updated', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.setupSlice.seatUpdated'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Seat update failed');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.setupSlice.seatUpdateFailed'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Seat update failed'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.setupSlice.seatUpdateFailed')));
   }
 });
 
@@ -403,7 +404,7 @@ const hotelSetupSlice = createSlice({
         })
         .addCase(thunk.rejected, (state: any, action: any) => {
           state.saving = false;
-          state.error = action.payload || 'Save failed';
+          state.error = action.payload || i18n.t('hotelUi.setupSlice.saveFailed');
         });
     };
 
@@ -456,7 +457,7 @@ const hotelSetupSlice = createSlice({
       })
       .addCase(resourceEdit.rejected, (state, action) => {
         state.editingResource = null;
-        state.error = action.payload || 'Failed to load room';
+        state.error = action.payload || i18n.t('hotelUi.setupSlice.roomFailed');
       });
   },
 });

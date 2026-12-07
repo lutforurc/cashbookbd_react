@@ -34,6 +34,7 @@ import { useReportQuery } from '../../../utils/hooks/useReportQuery';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { ClientType } from '../../../utils/fields/DataConstant';
 import { getEmployeesDDL } from '../../hrms/employee/employeeSlice';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The classifications Add Customers saves in `cust_party_infos.party_type_id`.
@@ -49,6 +50,7 @@ const DUE_LIST_TYPE_FILTER = [
 ];
 
 const DueList = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const mobileFormat = useMobileFormat();
@@ -125,6 +127,18 @@ const DueList = (user: any) => {
     setTableData(dueList?.data?.records);
   }, [dueList]);
 
+  // The classification names, in the screen's language. The ids stay the ones
+  // the API filters on.
+  const typeFilterData = DUE_LIST_TYPE_FILTER.map((entry) => ({
+    ...entry,
+    name:
+      entry.id === ''
+        ? t('reportUiA.duelist.allTypes')
+        : entry.id === 3
+          ? t('reportUiA.duelist.supplierAndCustomer')
+          : t(`uiLabel.${entry.name}`),
+  }));
+
   const dueSummary: { debit: number; credit: number; balance: number; count: number } | null =
     dueList?.data?.summary ?? null;
 
@@ -186,8 +200,8 @@ const DueList = (user: any) => {
 
   // The picker's rows, built exactly as List Customers builds them.
   const employeeFilterData = [
-    { id: '', name: 'All Employees' },
-    { id: 'none', name: 'No Employee' },
+    { id: '', name: t('uiLabel.All Employees') },
+    { id: 'none', name: t('reportUiA.duelist.noEmployee') },
     ...(Array.isArray(employees?.employeeDDL?.data?.data)
       ? employees.employeeDDL.data.data.map((item: any) => ({
           id: item?.id?.toString() ?? '',
@@ -198,8 +212,8 @@ const DueList = (user: any) => {
 
   // What the print header says it is showing.
   const clientTypeLabel =
-    DUE_LIST_TYPE_FILTER.find((entry) => String(entry.id) === String(partyTypeId))?.name ||
-    'All Types';
+    typeFilterData.find((entry) => String(entry.id) === String(partyTypeId))?.name ||
+    t('reportUiA.duelist.allTypes');
 
   const employeeLabel = employeeId
     ? employeeFilterData.find((entry) => String(entry.id) === String(employeeId))?.name || employeeId
@@ -248,7 +262,7 @@ const DueList = (user: any) => {
   const footerRows: TableFooterCell[][] = displayRows.length
     ? [
         [
-          { label: 'Grand Total', colSpan: showArea ? 4 : 3, className: 'text-right' },
+          { label: t('uiLabel.Grand Total'), colSpan: showArea ? 4 : 3, className: 'text-right' },
           { label: money(footerTotals.debit), className: 'text-right' },
           { label: money(footerTotals.credit), className: 'text-right' },
           ...(showAgeing
@@ -326,7 +340,21 @@ const DueList = (user: any) => {
     setFilterOpen(false);
   };
 
+  // Back to how the screen opens: the reader's branch on its transaction date,
+  // every classification, every employee, ageing on, the print knobs at rest.
   const handleResetFilters = () => {
+    const transactionDate = branchDdlData?.protectedData?.transactionDate;
+    if (transactionDate) {
+      const [day, month, year] = transactionDate.split('/');
+      setEndDate(new Date(Number(year), Number(month) - 1, Number(day)));
+    }
+    setBranchId(user.user.branch_id);
+    setPartyTypeId('');
+    setEmployeeId('');
+    setShowAgeing(true);
+    setPerPage(0);
+    setFontSize(10);
+    setTableData([]);
     setFilterOpen(false);
   };
 
@@ -391,13 +419,13 @@ const DueList = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'coa4_name',
-      header: 'Customer/Supplier',
+      header: t('reportUiA.duelist.customerSupplier'),
       render: (row: any) => (
         <>
           <p>{row.coa4_name}</p>
@@ -412,7 +440,7 @@ const DueList = (user: any) => {
     },
     {
       key: 'ledger_page',
-      header: 'Page',
+      header: t('uiLabel.Page'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
@@ -420,7 +448,7 @@ const DueList = (user: any) => {
       ? [
           {
             key: 'area_id',
-            header: 'Area Code',
+            header: t('reportUiA.duelist.areaCode'),
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (row: any) => (
@@ -433,7 +461,7 @@ const DueList = (user: any) => {
       : []),
     {
       key: 'debit',
-      header: 'Debit',
+      header: t('uiLabel.Debit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -444,7 +472,7 @@ const DueList = (user: any) => {
     },
     {
       key: 'credit',
-      header: 'Credit',
+      header: t('uiLabel.Credit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -469,7 +497,7 @@ const DueList = (user: any) => {
     ...(showAgeing
       ? [{
           key: 'last_paid',
-          header: 'Last Paid',
+          header: t('uiLabel.Last Paid'),
           headerClass: 'text-center w-28',
           cellClass: 'text-center w-28',
           render: (row: any) => (
@@ -489,7 +517,7 @@ const DueList = (user: any) => {
               // "not known", and never having paid at all is the strongest
               // thing this column has to say -- so it is said in the colour the
               // report uses for trouble, not the grey it uses for asides.
-              <p className="text-danger">never</p>
+              <p className="text-danger">{t('reportUiA.duelist.never')}</p>
             )
           ),
         }]
@@ -512,7 +540,7 @@ const DueList = (user: any) => {
     ...(showAgeing
       ? ['0-30', '31-60', '61-90', '90+'].map((label) => ({
           key: `ageing_${label}`,
-          header: label === '90+' ? '90+ days' : `${label} d`,
+          header: label === '90+' ? t('reportUiA.duelist.days90Plus') : t('reportUiA.duelist.daysRange', { range: label }),
           headerClass: 'text-right',
           cellClass: 'text-right w-24',
           render: (row: any) => {
@@ -558,7 +586,7 @@ const DueList = (user: any) => {
 
   const printBespoke = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Due Report',
+    documentTitle: t('reportUiA.duelist.dueReport'),
   });
 
   // The list about to be printed through a saved layout, held with its data
@@ -568,7 +596,7 @@ const DueList = (user: any) => {
   const dueDocRef = useRef<HTMLDivElement>(null);
   const printDueDoc = useReactToPrint({
     contentRef: dueDocRef,
-    documentTitle: 'Due Report',
+    documentTitle: t('reportUiA.duelist.dueReport'),
     onAfterPrint: () => setDueDoc(null),
   });
 
@@ -634,14 +662,8 @@ const DueList = (user: any) => {
 
   return (
     <div className="">
-      <HelmetTitle title={'Due List'} />
+      <HelmetTitle title={t('tabLabel.Due List')} />
       <div className="py-3">
-        {selectedOption && (
-          <div className="mt-4">
-            <p>Selected:</p>
-            <p className="font-bold">{selectedOption.label}</p>
-          </div>
-        )}
         <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-center' : 'flex flex-wrap items-end'}`}>
           {/*
             ⚠️ `contents` IN THE INLINE ARRANGEMENT, and it is the whole fix.
@@ -661,8 +683,8 @@ const DueList = (user: any) => {
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                title="Open filters"
-                aria-label="Open filters"
+                title={t('uiLabel.Open filters')}
+                aria-label={t('uiLabel.Open filters')}
               >
                 <FiFilter size={16} />
               </Button>
@@ -690,7 +712,7 @@ const DueList = (user: any) => {
                       field is as wide as the panel. Branch is the one that
                       carries a shop's full name, so it gets the room. */}
                   <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-60 xl:w-64'}>
-                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
                     {branchDdlData.isLoading == true ? <Loader /> : ''}
                     <BranchDropdown
  onChange={handleBranchChange}
@@ -701,14 +723,14 @@ const DueList = (user: any) => {
                   </div>
 
                   <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-40 xl:w-44'}>
-                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">Client Type</label>
+                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Client Type')}</label>
                     <DropdownCommon
  id="party_type_id"
  name="party_type_id"
  value={partyTypeId}
  onChange={handlePartyTypeChange}
  className="font-medium text-sm"
- data={DUE_LIST_TYPE_FILTER}
+ data={typeFilterData}
                     />
                   </div>
 
@@ -718,7 +740,7 @@ const DueList = (user: any) => {
                       can never go on narrowing the report. */}
                   {handleByEmployeeOn && (
                     <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-52 xl:w-60'}>
-                      <label className="mb-1 block whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">Employee</label>
+                      <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Employee')}</label>
                       <DropdownCommon
  id="handle_by_employee_id"
  name="handle_by_employee_id"
@@ -731,7 +753,7 @@ const DueList = (user: any) => {
                   )}
 
                   <div className={useFilterMenuEnabled ? undefined : 'w-full sm:w-40'}>
-                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                    <label className="mb-1 block whitespace-nowrap text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                     <InputDatePicker
  setCurrentDate={handleEndDate}
  className="w-full font-medium text-sm "
@@ -750,14 +772,14 @@ const DueList = (user: any) => {
                       onClick={handleActionButtonClick}
                       buttonLoading={buttonLoading}
                       icon={<FiCheckSquare />}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       className="px-6"
                     />
                     <ButtonLoading
                       onClick={handleResetFilters}
                       buttonLoading={false}
                       icon={<FiRotateCcw />}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       className="px-4"
                     />
                   </div>
@@ -768,11 +790,11 @@ const DueList = (user: any) => {
 
           <div
             className={`${useFilterMenuEnabled
-                ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300'
+                ? 'hidden min-w-[180px] flex-1 text-sm text-[rgb(var(--c-text-muted))] md:block'
                 : 'hidden'
               }`}
           >
-            Use the filter
+            {t('uiLabel.Use the filter')}
           </div>
 
           {/*
@@ -793,14 +815,14 @@ const DueList = (user: any) => {
                   onClick={handleActionButtonClick}
                   buttonLoading={buttonLoading}
                   icon={<FiCheckSquare />}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   className="px-6"
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
                   icon={<FiRotateCcw />}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   className="px-4"
                 />
               </>
@@ -810,7 +832,7 @@ const DueList = (user: any) => {
                 high against them. */}
             <div className="pb-2">
               <ToggleSwitch
-                label="Ageing"
+                label={t('tabLabel.Ageing')}
                 checked={showAgeing}
                 onChange={setShowAgeing}
               />
@@ -818,7 +840,7 @@ const DueList = (user: any) => {
             <PrintRowsInput
  id="perPage"
  name="perPage"
- label="Rows"
+ label={t('uiLabel.Rows')}
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
@@ -827,7 +849,7 @@ const DueList = (user: any) => {
             <PrintFontInput
  id="fontSize"
  name="fontSize"
- label="Font"
+ label={t('uiLabel.Font')}
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
@@ -835,7 +857,7 @@ const DueList = (user: any) => {
             />
             <PrintButton
               onClick={handlePrint}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="px-6"
               // ⚠️ NOT WHILE A RUN IS IN FLIGHT. The sheet is built from the
               // rows in state, so printing mid-request would open the dialog on
@@ -869,12 +891,12 @@ const DueList = (user: any) => {
           // customers; both are gone, and the Balance is stated once, below the
           // table, where nothing can add it up again.
           footerRows={footerRows}
-          noDataMessage={partyTypeId ? 'No records for the selected classification.' : undefined}
+          noDataMessage={partyTypeId ? t('reportUiA.duelist.noRecordsForClassification') : undefined}
         />
 
         {displayRows.length ? (
-          <div className="mt-2 flex justify-end gap-4 pr-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            <span>Balance (Debit − Credit)</span>
+          <div className="mt-2 flex justify-end gap-4 pr-1 text-sm font-semibold text-[rgb(var(--c-text))]">
+            <span>{t('reportUiA.duelist.balanceDebitMinusCredit')}</span>
             <span>{money(footerTotals.balance)}</span>
           </div>
         ) : null}
@@ -892,7 +914,7 @@ const DueList = (user: any) => {
             clientType={clientTypeLabel}
             employee={handleByEmployeeOn ? employeeLabel : ''}
             summary={footerTotals}
-            title="Due List"
+            title={t('tabLabel.Due List')}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
             showAgeing={showAgeing}

@@ -1,5 +1,7 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from "react-redux";
 
 import HelmetTitle from "../../../utils/others/HelmetTitle";
@@ -32,6 +34,7 @@ import { useReactToPrint } from "react-to-print";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 
 const CatWiseInOut = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData = useSelector((state) => state.branchDdl);
@@ -107,7 +110,7 @@ const CatWiseInOut = (user: any) => {
 
   const handleRun = () => {
     if (!reportType) {
-      toast.info("Please select report type.");
+      toast.info(t('reportUiA.catwiseinout.selectReportType'));
       return;
     }
 
@@ -130,9 +133,17 @@ const CatWiseInOut = (user: any) => {
   const handleResetFilters = () => {
     setCategoryId(null);
     setReportType("");
-    setPerPage(20);
+    setPerPage(0);
     setFontSize(11);
     setBranchId(user.user.branch_id);
+    // The dates go back to the branch's transaction date, as the screen opens.
+    const trxDate = branchDdlData?.protectedData?.transactionDate;
+    if (trxDate) {
+      const [day, month, year] = trxDate.split("/");
+      const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
+      setStartDate(parsedDate);
+      setEndDate(parsedDate);
+    }
     setFilterOpen(false);
     setTableData([]);
     dispatch({ type: CAT_WISE_IN_OUT_DATA_LIST_RESET });
@@ -141,20 +152,20 @@ const CatWiseInOut = (user: any) => {
   // Print handler
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Category Wise In Out",
+    documentTitle: t("uiLabel.Category Wise In & Out"),
   });
 
   // Table columns
   const columns = [
     {
       key: "sl_number",
-      header: "Sl",
+      header: t("uiLabel.Sl"),
       headerClass: "text-center",
       cellClass: "text-center",
     },
     {
       key: "product_name",
-      header: "Product Name",
+      header: t("uiLabel.Product Name"),
       render: (row) => {
         return (
           <>
@@ -166,7 +177,7 @@ const CatWiseInOut = (user: any) => {
     },
     {
       key: "cat_name",
-      header: "Brand Name / Manufacturer",
+      header: t('reportUiA.catwiseinout.brandManufacturer'),
       render: (row) => {
         return (
           <>
@@ -177,7 +188,7 @@ const CatWiseInOut = (user: any) => {
     },
     {
       key: "quantity",
-      header: "Quantity",
+      header: t("uiLabel.Quantity"),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row) => {
@@ -213,14 +224,14 @@ const CatWiseInOut = (user: any) => {
 
     return [
       [
-        { label: "Grand Total", colSpan: 3, className: "text-right" },
+        { label: t("uiLabel.Grand Total"), colSpan: 3, className: "text-right" },
         {
           label: `${thousandSeparator(grandTotal)} ${totalUnit}`.trim(),
           className: "text-center",
         },
       ],
     ];
-  }, [tableData, grandTotal, totalUnit]);
+  }, [tableData, grandTotal, totalUnit, t]);
 
   const handleCategoryChange = (selectedOption: any) => {
     if (selectedOption) {
@@ -231,7 +242,7 @@ const CatWiseInOut = (user: any) => {
   };
 
   const optionsWithAll = [
-    { id: '', name: 'All Product' },
+    { id: '', name: t('uiLabel.All Products') },
     ...(Array.isArray(ddlCategory) ? ddlCategory : []),
   ];
 
@@ -239,8 +250,10 @@ const CatWiseInOut = (user: any) => {
 
   // Report Type
   const reportTypeWithAll = [
-    { id: '', name: 'Select Type' },
-    ...(Array.isArray(orderType) ? orderType : []),
+    { id: '', name: t('reportUiA.catwiseinout.selectType') },
+    ...(Array.isArray(orderType)
+      ? orderType.map((item) => ({ ...item, name: t(`reportLabel.${item.name}`) }))
+      : []),
   ];
   const selectedCategoryName = useMemo(() => {
     const found = optionsWithAll.find((item: any) => String(item.id) === String(categoryId ?? ''));
@@ -257,7 +270,7 @@ const CatWiseInOut = (user: any) => {
   const filterFields = (
     <>
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Branch')}</label>
         <BranchDropdown
           onChange={(e) => setBranchId(e.target.value)}
           value={branchId == null ? "" : String(branchId)}
@@ -267,7 +280,7 @@ const CatWiseInOut = (user: any) => {
       </div>
 
       <div className="min-w-[220px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Category')}</label>
         {categoryData.isLoading ? (
           <Loader />
         ) : (
@@ -281,7 +294,7 @@ const CatWiseInOut = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Report Type</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Report Type')}</label>
         <DropdownCommon
           name="reportType"
           value={reportType}
@@ -292,7 +305,7 @@ const CatWiseInOut = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
         <InputDatePicker
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -302,7 +315,7 @@ const CatWiseInOut = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
         <InputDatePicker
  selectedDate={endDate}
  setSelectedDate={setEndDate}
@@ -315,7 +328,7 @@ const CatWiseInOut = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title={"Category Wise In & Out"} />
+      <HelmetTitle title={t("uiLabel.Category Wise In & Out")} />
 
       <div className=" px-0 py-3 ">
         {/* One wrapping row (owner, 2026-09-23): the five fields stretch to
@@ -337,14 +350,14 @@ const CatWiseInOut = (user: any) => {
                 <ButtonLoading
                   onClick={handleRun}
                   buttonLoading={buttonLoading}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   icon={<FiCheckSquare />}
                   className="px-6"
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   icon={<FiRotateCcw />}
                   className="px-4"
                 />
@@ -357,19 +370,19 @@ const CatWiseInOut = (user: any) => {
           {useFilterMenuEnabled ? (
             <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedCategoryName ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedCategoryName}>{selectedCategoryName}</span>
                 </div>
               ) : null}
               {reportType ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedReportTypeName}>{selectedReportTypeName}</span>
                 </div>
               ) : null}
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -378,7 +391,7 @@ const CatWiseInOut = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -386,7 +399,7 @@ const CatWiseInOut = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
               />
             </div>
@@ -395,21 +408,21 @@ const CatWiseInOut = (user: any) => {
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -418,7 +431,7 @@ const CatWiseInOut = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -426,7 +439,7 @@ const CatWiseInOut = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
               />
             </div>

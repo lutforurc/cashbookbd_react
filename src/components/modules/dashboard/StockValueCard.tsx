@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaBoxes } from 'react-icons/fa';
 import { money, count } from './dashboardKit';
 
@@ -37,8 +38,11 @@ interface StockValueCardProps {
  * is asking is which pile to do something about.
  */
 const StockValueCard: React.FC<StockValueCardProps> = ({ stock, isLoading }) => {
+  const { t } = useTranslation();
+  const products = (n: number) =>
+    n === 1 ? t('stockUi.dash.oneProduct', { n: count(n) }) : t('stockUi.dash.nProducts', { n: count(n) });
   if (isLoading && !stock) {
-    return <div className="h-56 animate-pulse bg-slate-100 dark:bg-gray-800" />;
+    return <div className="h-56 animate-pulse bg-[rgb(var(--c-border))]" />;
   }
 
   if (!stock) return null;
@@ -49,21 +53,21 @@ const StockValueCard: React.FC<StockValueCardProps> = ({ stock, isLoading }) => 
     <div className="flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))]">
       <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
         <span className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
-          Stock on Hand
+          {t('stockUi.dash.stockOnHand')}
         </span>
         <FaBoxes className="shrink-0 text-slate-400" />
       </div>
 
       <div className="px-4 pt-3">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-          Cost of what is in the godown
+          {t('stockUi.dash.costInGodown')}
         </p>
         <p className="text-2xl font-bold tabular-nums text-slate-700 dark:text-slate-100">
           {money(stock.value)}
         </p>
         <p className="text-[11px] text-slate-400">
-          {count(stock.items)} {stock.items === 1 ? 'product' : 'products'} ·{' '}
-          {count(stock.qty)} on hand
+          {products(stock.items)} ·{' '}
+          {t('stockUi.trading.qtyOnHand', { qty: count(stock.qty) })}
         </p>
       </div>
 
@@ -74,18 +78,18 @@ const StockValueCard: React.FC<StockValueCardProps> = ({ stock, isLoading }) => 
         <div className="mt-3 border-t border-[rgb(var(--c-border))] px-4 pt-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              Not sold in {stock.dead_days} days
+              {t('stockUi.trading.notSoldInDays', { n: stock.dead_days })}
             </span>
             <span className="text-[12px] font-bold tabular-nums text-amber-600 dark:text-amber-300">
               {money(stock.dead_value)}
             </span>
           </div>
           <p className="text-[11px] text-slate-400">
-            {count(stock.dead_items)} {stock.dead_items === 1 ? 'product' : 'products'}
+            {products(stock.dead_items)}
             {stock.items > 0 && stock.value > 0 && (
               <>
                 {' '}
-                — {Math.round((stock.dead_value / stock.value) * 100)}% of the godown
+                — {t('stockUi.dash.pctOfGodown', { pct: Math.round((stock.dead_value / stock.value) * 100) })}
               </>
             )}
           </p>
@@ -108,7 +112,7 @@ const StockValueCard: React.FC<StockValueCardProps> = ({ stock, isLoading }) => 
                       age of the stock instead would put a checkable-looking
                       figure on a different fact. */}
                   <span className="w-16 shrink-0 text-right text-[10px] tabular-nums text-slate-400">
-                    {item.idle_days === null ? 'never sold' : `${item.idle_days}d ago`}
+                    {item.idle_days === null ? t('stockUi.trading.neverSold') : t('stockUi.dash.nDaysAgoShort', { n: item.idle_days })}
                   </span>
                   <span className="w-20 shrink-0 text-right text-[12px] font-bold tabular-nums text-amber-600 dark:text-amber-300">
                     {money(item.value)}

@@ -46,6 +46,7 @@ import {
   getVoucherEditTarget,
 } from '../../../utils/utils-functions/voucherEditNavigation';
 import { Input } from '../../../utils/fields/FormControls';
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(utc);
 
@@ -137,10 +138,12 @@ const TilesCombinedEntry = () => {
   const dispatch = useDispatch<any>();
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const settings = useSelector((s: any) => s.settings);
   const { showWarehouse, defaultWarehouseId, branchWarehouseIds } = useTilesWarehouseField();
-  const fieldLabel = (key: string, fallback: string) => branchLabel(settings, key, fallback);
+  // The branch's own wording wins; the fallback is the shared label, translated.
+  const fieldLabel = (key: string, fallback: string) => branchLabel(settings, key, t(`uiLabel.${fallback}`));
 
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   const [stockWarning, setStockWarning] = useState<StockShortage | null>(null);
@@ -276,14 +279,14 @@ const TilesCombinedEntry = () => {
         const editData = result?.data?.data || {};
 
         if (!result?.success || !editData?.combined_number) {
-          toast.error(result?.message || 'Combined entry not found.');
+          toast.error(result?.message || t('invoiceUi.combinedNotFound'));
           return;
         }
 
         const combinedOpenState = getCombinedVoucherOpenState(editData);
         if (combinedOpenState.hasApprovedVoucher) {
           if (!combinedOpenState.editableVoucherNo) {
-            toast.error('Approved voucher cannot be opened.');
+            toast.error(t('invoiceUi.approvedCannotOpen'));
             navigate(-1);
             return;
           }
@@ -292,11 +295,11 @@ const TilesCombinedEntry = () => {
           const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
           if (!editTarget || !editState) {
-            toast.error('Edit route not found for this voucher.');
+            toast.error(t('invoiceUi.editRouteNotFound'));
             return;
           }
 
-          toast.info('Approved voucher is locked. Opening the editable voucher.');
+          toast.info(t('invoiceUi.approvedLockedOpeningEditable'));
           navigate(editTarget.route, { state: editState, replace: true });
           return;
         }
@@ -356,7 +359,7 @@ const TilesCombinedEntry = () => {
         void loadPurchasePreviousPayable(editData.supplierAccount, editData.purchase_mtm_id ?? '');
         void loadSalesPreviousBalance(editData.customerAccount, editData.sales_mtm_id ?? '');
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || error?.message || 'Failed to load combined entry.');
+        toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.combinedLoadFailed'));
       }
     };
 
@@ -395,16 +398,16 @@ const TilesCombinedEntry = () => {
     salesPreviousBalance + salesTotal - salesDiscount - receivedAmount;
 
   const purchaseTerms: [string, number][] = [
-    ['Previous Payable', purchasePreviousPayable],
-    ['Current Purchase', purchaseTotal],
-    ['Discount', purchaseDiscount],
-    ['Payment Amount Tk.', paymentAmount],
+    [t('invoiceUi.previousPayable'), purchasePreviousPayable],
+    [t('invoiceUi.currentPurchase'), purchaseTotal],
+    [t('uiLabel.Discount'), purchaseDiscount],
+    [t('invoiceUi.paymentAmountTk'), paymentAmount],
   ];
   const salesTerms: [string, number][] = [
-    ['Previous Balance', salesPreviousBalance],
-    ['Current Invoice', salesTotal],
-    ['Discount', salesDiscount],
-    ['Rcvd Amt Tk.', receivedAmount],
+    [t('uiLabel.Previous Balance'), salesPreviousBalance],
+    [t('uiLabel.Current Invoice'), salesTotal],
+    [t('uiLabel.Discount'), salesDiscount],
+    [t('invoiceUi.rcvdAmtTk'), receivedAmount],
   ];
 
   const focusField = (fieldId: string, delay = 100) => {
@@ -516,7 +519,7 @@ const TilesCombinedEntry = () => {
       const purchase = formData.purchaseNotes.trim();
       const sales = formData.salesNotes.trim();
       if (purchase && sales && purchase !== sales) {
-        toast.info(`Kept the Purchase note; the Sales note ("${sales}") was dropped.`);
+        toast.info(t('invoiceUi.keptPurchaseNote', { sales }));
       }
       setFormData((prev) => ({
         ...prev,
@@ -605,23 +608,23 @@ const TilesCombinedEntry = () => {
 
   const addProduct = () => {
     if (!productData.product) {
-      toast.info('Please select a product.');
+      toast.info(t('invoiceUi.selectProduct'));
       return;
     }
     if (!(Number(productData.qty) > 0)) {
-      toast.info('Please enter a valid quantity.');
+      toast.info(t('invoiceUi.validQuantity'));
       return;
     }
     if (!(Number(productData.purchase_price) >= 0)) {
-      toast.info('Please enter a valid purchase price.');
+      toast.info(t('invoiceUi.validPurchasePrice'));
       return;
     }
     if (!(Number(productData.sales_price) >= 0)) {
-      toast.info('Please enter a valid sales price.');
+      toast.info(t('invoiceUi.validSalesPrice'));
       return;
     }
     if (isProductAlreadyAdded(editingProductId)) {
-      toast.info('This product is already added.');
+      toast.info(t('invoiceUi.productAlreadyAdded'));
       return;
     }
 
@@ -703,29 +706,30 @@ const TilesCombinedEntry = () => {
   // allowNegative is the operator's "Continue Save" on the stock-shortage
   // question: the same form sent again, with the branch's warning answered.
   const handleSave = async (allowNegative = false) => {
+    if (saveButtonLoading) return;
     const payment = Number(formData.paymentAmount || 0);
     const received = Number(formData.receivedAmount || 0);
 
     if (!formData.supplierAccount) {
-      toast.info('Please select Supplier');
+      toast.info(t('invoiceUi.selectSupplier'));
       focusField('supplierAccount');
       return;
     }
     if (!formData.customerAccount) {
-      toast.info('Please select Customer');
+      toast.info(t('invoiceUi.selectCustomer'));
       focusField('customerAccount');
       return;
     }
     if (!Number.isFinite(payment) || payment < 0) {
-      toast.info('Please enter a valid payment amount.');
+      toast.info(t('invoiceUi.validPaymentAmount'));
       return;
     }
     if (!Number.isFinite(received) || received < 0) {
-      toast.info('Please enter a valid received amount.');
+      toast.info(t('invoiceUi.validReceivedAmount'));
       return;
     }
     if (formData.products.length === 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       return;
     }
 
@@ -783,7 +787,7 @@ const TilesCombinedEntry = () => {
         setStockWarning({
           rows: Array.isArray(result?.shortage_rows) ? result.shortage_rows : [],
           shortages: Array.isArray(result?.shortages) ? result.shortages : [],
-          message: result?.message || 'Not enough stock.',
+          message: result?.message || t('invoiceUi.notEnoughStock'),
           blocked: Boolean(result?.stock_blocked),
         });
         return;
@@ -791,9 +795,9 @@ const TilesCombinedEntry = () => {
 
       if (result?.success) {
         const data = result?.data?.data || {};
-        const purchaseVr = data?.purchase_vr_no ? `Purchase: ${data.purchase_vr_no}` : '';
-        const salesVr = data?.sales_vr_no ? `Sales: ${data.sales_vr_no}` : '';
-        toast.success([purchaseVr, salesVr].filter(Boolean).join(' | ') || result?.message || 'Saved successfully.');
+        const purchaseVr = data?.purchase_vr_no ? t('invoiceUi.purchaseVrNo', { vrNo: data.purchase_vr_no }) : '';
+        const salesVr = data?.sales_vr_no ? t('invoiceUi.salesVrNo', { vrNo: data.sales_vr_no }) : '';
+        toast.success([purchaseVr, salesVr].filter(Boolean).join(' | ') || result?.message || t('invoiceUi.savedSuccessfully'));
         resetForm({
           keepParties: true,
           keepProduct: true,
@@ -805,10 +809,10 @@ const TilesCombinedEntry = () => {
         void loadSalesPreviousBalance(keptCustomerAccount);
         focusField('product');
       } else {
-        toast.error(result?.message || 'Failed to save combined entry.');
+        toast.error(result?.message || t('invoiceUi.combinedSaveFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to save combined entry.');
+      toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.combinedSaveFailed'));
     } finally {
       setSaveButtonLoading(false);
     }
@@ -826,12 +830,12 @@ const TilesCombinedEntry = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Supplier</label>
+                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('uiLabel.Select Supplier')}</label>
                 <DdlMultiline
                   id="supplierAccount"
                   className=""
                   onSelect={supplierAccountHandler}
-                  actionOptionLabel="+ Add New Supplier"
+                  actionOptionLabel={t('invoiceUi.addNewSupplier')}
                   onActionSelect={(typedName: string) => openPartyModal('supplier', typedName)}
                   value={
                     selectedSupplierOption ||
@@ -846,12 +850,12 @@ const TilesCombinedEntry = () => {
                 />
               </div>
               <div>
-                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Customer</label>
+                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('uiLabel.Select Customer')}</label>
                 <DdlMultiline
                   id="customerAccount"
                   className=""
                   onSelect={customerAccountHandler}
-                  actionOptionLabel="+ Add New Customer"
+                  actionOptionLabel={t('invoiceUi.addNewCustomer')}
                   onActionSelect={(typedName: string) => openPartyModal('customer', typedName)}
                   value={
                     selectedCustomerOption ||
@@ -872,8 +876,8 @@ const TilesCombinedEntry = () => {
                 value={formData.paymentAmount ?? ''}
                 name="paymentAmount"
                 type="number"
-                placeholder="Payment Amount"
-                label="Payment Tk."
+                placeholder={t('uiLabel.Payment Amount')}
+                label={t('uiLabel.Payment Tk.')}
                 disabled={Number(formData.supplierAccount) === 17}
                 className="py-1"
                 onChange={handleFormChange}
@@ -884,8 +888,8 @@ const TilesCombinedEntry = () => {
                 value={formData.receivedAmount ?? ''}
                 name="receivedAmount"
                 type="number"
-                placeholder="Received Amount"
-                label="Received Tk."
+                placeholder={t('uiLabel.Received Amount')}
+                label={t('uiLabel.Received Tk.')}
                 disabled={Number(formData.customerAccount) === 17}
                 className="py-1"
                 onChange={handleFormChange}
@@ -894,7 +898,7 @@ const TilesCombinedEntry = () => {
               <InputDatePicker
                 id="invoice_date"
                 name="invoice_date"
-                label="Date"
+                label={t('uiLabel.Date')}
                 className="font-medium text-sm w-full"
                 selectedDate={asDate(formData.invoice_date)}
                 setSelectedDate={(date: Date | null) =>
@@ -917,8 +921,8 @@ const TilesCombinedEntry = () => {
                 value={String(formData.purchaseDiscountAmt ?? '')}
                 name="purchaseDiscountAmt"
                 type="number"
-                placeholder="Purchase Discount"
-                label="Purchase Discount"
+                placeholder={t('uiLabel.Purchase Discount')}
+                label={t('uiLabel.Purchase Discount')}
                 className="py-1"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'salesDiscountAmt')}
@@ -928,8 +932,8 @@ const TilesCombinedEntry = () => {
                 value={String(formData.salesDiscountAmt ?? '')}
                 name="salesDiscountAmt"
                 type="number"
-                placeholder="Sales Discount"
-                label="Sales Discount"
+                placeholder={t('uiLabel.Sales Discount')}
+                label={t('uiLabel.Sales Discount')}
                 className="py-1"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
@@ -939,7 +943,7 @@ const TilesCombinedEntry = () => {
                     (NotesApplyToStrip), so label and strip share the line. */}
                 <div className="@container mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <label htmlFor="notes" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                    Notes
+                    {t('uiLabel.Notes')}
                   </label>
 
                   {showCombinedInvoiceNote && (
@@ -953,14 +957,14 @@ const TilesCombinedEntry = () => {
                       value={`P: ${formData.purchaseNotes || '-'} | S: ${formData.salesNotes || '-'}`}
                       name="notes"
                       readOnly
-                      title={`Purchase: ${formData.purchaseNotes || '-'}\nSales: ${formData.salesNotes || '-'}`}
+                      title={`${t('invoiceUi.purchase')}: ${formData.purchaseNotes || '-'}\n${t('invoiceUi.sales')}: ${formData.salesNotes || '-'}`}
                       onFocus={() => setShowNotesModal(true)}
                       onKeyDown={(e) => handleInputKeyDown(e, 'product')}
                       className={fieldClass(undefined, 'w-full cursor-pointer pr-9')}
                     />
                     <IconButton
                       icon={<FiEdit2 className="h-4 w-4" />}
-                      title="Edit the two notes"
+                      title={t('uiLabel.Edit the two notes')}
                       tone="primary"
                       onClick={() => setShowNotesModal(true)}
                       className="absolute right-2 top-1/2 -translate-y-1/2"
@@ -971,7 +975,7 @@ const TilesCombinedEntry = () => {
                     id="notes"
                     value={formData.notes}
                     name="notes"
-                    placeholder="Notes"
+                    placeholder={t('uiLabel.Notes')}
                     autoComplete="off"
                     onChange={handleFormChange}
                     onKeyDown={(e) => handleInputKeyDown(e, 'product')}
@@ -984,7 +988,7 @@ const TilesCombinedEntry = () => {
 
             <div className="grid grid-cols-1 gap-2">
               <div>
-                <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">Purchase</p>
+                <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.purchase')}</p>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
                   <InputElement
                     id="purchase_manual_voucher_no"
@@ -1031,7 +1035,7 @@ const TilesCombinedEntry = () => {
                 </div>
               </div>
               <div>
-                <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">Sales</p>
+                <p className="mb-0 mt-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.sales')}</p>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
                   <InputElement
                     id="manual_voucher_no"
@@ -1086,7 +1090,7 @@ const TilesCombinedEntry = () => {
             <div className={`grid grid-cols-1 gap-2 ${showWarehouse ? 'md:grid-cols-2' : ''}`}>
               <div>
                 <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>
-                  Select Product
+                  {t('uiLabel.Select Product')}
                 </label>
                 <ProductDropdown
                   id="product"
@@ -1108,7 +1112,7 @@ const TilesCombinedEntry = () => {
               {showWarehouse ? (
                 <div>
                   <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>
-                    Select Warehouse
+                    {t('invoiceUi.selectWarehouse')}
                   </label>
                   <WarehouseDropdown
                     id="warehouse"
@@ -1128,21 +1132,21 @@ const TilesCombinedEntry = () => {
                   value={productData.qty || ''}
                   name="qty"
                   type="number"
-                  placeholder="Quantity"
-                  label="Quantity"
+                  placeholder={t('uiLabel.Quantity')}
+                  label={t('uiLabel.Quantity')}
                   className="py-1"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'purchase_price')}
+                  suffix={productData.unit || ''}
                 />
-                <span className="absolute right-3 top-8 z-50 text-xs">{productData.unit || ''}</span>
               </div>
               <InputElement
                 id="purchase_price"
                 value={productData.purchase_price || ''}
                 name="purchase_price"
                 type="number"
-                placeholder="Enter Purchase Rate"
-                label="Purchase Rate"
+                placeholder={t('invoiceUi.enterPurchaseRate')}
+                label={t('uiLabel.Purchase Rate')}
                 className="py-1"
                 onChange={handleProductChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'sales_price')}
@@ -1152,8 +1156,8 @@ const TilesCombinedEntry = () => {
                 value={productData.sales_price || ''}
                 name="sales_price"
                 type="number"
-                placeholder="Sales Rate"
-                label="Sales Rate"
+                placeholder={t('uiLabel.Sales Rate')}
+                label={t('uiLabel.Sales Rate')}
                 className="py-1"
                 onChange={handleProductChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
@@ -1165,7 +1169,7 @@ const TilesCombinedEntry = () => {
                 id="addProduct"
                 onClick={addProduct}
                 buttonLoading={buttonLoading}
-                label={editingProductId ? 'Update Item' : 'Add New'}
+                label={editingProductId ? t('uiLabel.Update Item') : t('uiLabel.Add New')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
                 icon={
@@ -1179,7 +1183,7 @@ const TilesCombinedEntry = () => {
               <ButtonLoading
                 onClick={() => handleSave()}
                 buttonLoading={saveButtonLoading}
-                label={saveButtonLoading ? 'Saving...' : editingCombinedNumber ? 'Update' : 'Save'}
+                label={saveButtonLoading ? t('uiLabel.Saving...') : editingCombinedNumber ? t('uiLabel.Update') : t('uiLabel.Save')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiSave className="text-lg mr-2" />}
@@ -1188,7 +1192,7 @@ const TilesCombinedEntry = () => {
               <ButtonLoading
                 onClick={resetForm}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -1196,7 +1200,7 @@ const TilesCombinedEntry = () => {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -1206,7 +1210,7 @@ const TilesCombinedEntry = () => {
 
             <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div className="w-full text-sm font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
-                <p className="mb-1 text-xs uppercase text-gray-500 dark:text-gray-400">Purchase</p>
+                <p className="mb-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.purchase')}</p>
                 {purchaseTerms.map(([label, amount]) => (
                   <div key={label} className="flex justify-between gap-4">
                     <span>{label}</span>
@@ -1215,12 +1219,12 @@ const TilesCombinedEntry = () => {
                 ))}
                 <div className="my-1 border-t border-gray-400" />
                 <div className="flex justify-between gap-4 text-base font-bold">
-                  <span>Total Tk.</span>
+                  <span>{t('uiLabel.Total Tk.')}</span>
                   <span>{money(purchaseTotalTk)}</span>
                 </div>
               </div>
               <div className="ml-auto w-full text-sm font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
-                <p className="mb-1 text-xs uppercase text-gray-500 dark:text-gray-400">Sales</p>
+                <p className="mb-1 text-xs uppercase text-gray-500 dark:text-gray-400">{t('invoiceUi.sales')}</p>
                 {salesTerms.map(([label, amount]) => (
                   <div key={label} className="flex justify-between gap-4">
                     <span>{label}</span>
@@ -1229,7 +1233,7 @@ const TilesCombinedEntry = () => {
                 ))}
                 <div className="my-1 border-t border-gray-400" />
                 <div className="flex justify-between gap-4 text-base font-bold">
-                  <span>Total Tk.</span>
+                  <span>{t('uiLabel.Total Tk.')}</span>
                   <span>{money(salesTotalTk)}</span>
                 </div>
               </div>
@@ -1241,14 +1245,14 @@ const TilesCombinedEntry = () => {
           <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
             <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
               <tr>
-                <th className="px-2 py-2 text-center">SL. NO.</th>
-                <th className="px-2 py-2">PRODUCT NAME</th>
-                <th className="px-2 py-2 text-right">QUANTITY</th>
-                <th className="px-2 py-2 text-right">PURCHASE RATE</th>
-                <th className="px-2 py-2 text-right">PURCHASE</th>
-                <th className="px-2 py-2 text-right">SALES RATE</th>
-                <th className="px-2 py-2 text-right">TOTAL</th>
-                <th className="px-2 py-2 text-center">ACTION</th>
+                <th className="px-2 py-2 text-center">{t('uiLabel.SL. NO.')}</th>
+                <th className="px-2 py-2">{t('uiLabel.PRODUCT NAME')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.QUANTITY')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.PURCHASE RATE')}</th>
+                <th className="px-2 py-2 text-right">{t('invoiceUi.purchaseColumn')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.SALES RATE')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.TOTAL')}</th>
+                <th className="px-2 py-2 text-center">{t('uiLabel.ACTION')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1289,7 +1293,7 @@ const TilesCombinedEntry = () => {
                           onClick={() => handleEdit(row)}
                           className="px-1.5 text-blue-500"
                           type="button"
-                          title="Edit"
+                          title={t('uiLabel.Edit')}
                         >
                           <FiEdit2 className="h-6 w-6" />
                         </Button>
@@ -1297,7 +1301,7 @@ const TilesCombinedEntry = () => {
                           onClick={() => handleDelete(row.id)}
                           className="px-1.5 text-danger"
                           type="button"
-                          title="Delete"
+                          title={t('uiLabel.Delete')}
                         >
                           <FiTrash2 className="h-6 w-6" />
                         </Button>

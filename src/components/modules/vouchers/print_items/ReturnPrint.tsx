@@ -34,7 +34,7 @@ const ReturnPrint = React.forwardRef<HTMLDivElement, Props>(
     // reads the ref's `.current` at print time for exactly this reason; do not
     // "simplify" this into a single always-DocumentPrint.
     if (!master) {
-      return <div ref={ref}>No return data found</div>;
+      return <div ref={ref}>{t('invoiceUi2.noReturnData')}</div>;
     }
 
     const documentData = toReturnDocumentData(data, kind);

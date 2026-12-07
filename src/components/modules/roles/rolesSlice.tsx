@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"; 
 import httpService from "../../services/httpService";
+import i18n from "../../../i18n";
 import { API_DDL_ROLE_LIST_URL } from "../../services/apiRoutes";
 
 
@@ -10,7 +11,7 @@ export const getRoles = createAsyncThunk<Role[], void, { rejectValue: { message:
         const { data } = await httpService.get(API_DDL_ROLE_LIST_URL);
         return data;
       } catch (error: unknown) {
-        return rejectWithValue({ message: "Authentication failed, please try again!" });
+        return rejectWithValue({ message: i18n.t('adminUi.roles.authFailed') });
       }
     }
   );
@@ -55,7 +56,7 @@ const rolesSlice = createSlice({
       })
       .addCase(getRoles.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       });
   },
 });

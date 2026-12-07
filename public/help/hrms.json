@@ -1093,7 +1093,7 @@
   "salary-generate": {
     "title": "বেতন তৈরি",
     "module": "HRM",
-    "updated": "06/12/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক মাসের বেতন শিট তৈরি হয় — কর্মচারী বেছে তাদের হাজিরা ও ঋণের হিসাব ধরে বেতন হিসাব হয়, তারপর Salary Generate চাপলে শিট তৈরি হয়।",
@@ -1104,7 +1104,7 @@
         "steps": [
           "Branch, Department (একটি বিভাগের কর্মচারী চাইলে; নাহলে All Department) ও Designation Level নির্বাচন করুন।",
           "Monthly Salary বা Overtime Salary নির্বাচন করুন। Monthly Salary শিটে আসেন মাসিক (Monthly) ও শিফটের (Shift Based) কর্মচারী — দুজনেরই হাজিরার জরিমানা (Att. Ded) কাটা হয়। Overtime Salary শিটে (ছাপা হয় Daily Basis Salary Sheet নামে) আসেন সব দৈনিক শ্রমিক (Daily Labour), Overtime Eligible হোক বা না হোক, আর Overtime Eligible মাসিক ও শিফটের কর্মচারী।",
-          "Month দিন, Search চাপুন।",
+          "Month দিন, Search চাপুন। Search-এর পরে Month বা Branch বদলালে তালিকা খালি হয়ে যায় — আবার Search চাপুন।",
           "তালিকা মিলিয়ে Salary Generate চাপুন।",
           "স্ক্রিন বাংলায় থাকলে কলামের নাম, কর্মচারী ও পদবির নাম, খাতের নাম এবং সব সংখ্যা বাংলায় দেখায়; যার বাংলা নাম নেই তা ইংরেজিতেই আসে। বেতন শিটের প্রিন্টও বাংলায় আসে।"
         ]
@@ -1223,7 +1223,7 @@
   "festival-bonus-generate": {
     "title": "উৎসব বোনাস তৈরি",
     "module": "HRM",
-    "updated": "06/12/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "বেসিক বেতনের একটি শতাংশ ধরে উৎসব বোনাসের তালিকা তৈরি করা হয়।",
@@ -1236,7 +1236,7 @@
           "Bonus % of Basic, Branch ও Bonus Month দিন।",
           "Bonus Title নির্বাচন করুন; Other হলে Custom Bonus Title লিখুন।",
           "Designation Level নির্বাচন করুন, নাহলে All levels রাখুন।",
-          "Load Employees চাপুন, উপরে Total Basic Salary, Eligible Employees ও Projected Bonus মিলিয়ে নিন।",
+          "Load Employees চাপুন, উপরে Total Basic Salary, Eligible Employees ও Projected Bonus মিলিয়ে নিন। এরপর Bonus Month, Branch বা Bonus Title বদলালে তালিকা খালি হয়ে যায় — আবার Load Employees চাপুন। Bonus % বদলালে তালিকার Bonus Amount সঙ্গে সঙ্গে নতুন হারে হিসাব হয়।",
           "Generate Bonus চাপুন।",
           "দরকার হলে Department নির্বাচন করুন; All Department-এ সব বিভাগ।"
         ]

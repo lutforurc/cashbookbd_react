@@ -20,6 +20,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import ROUTES from '../../../services/appRoutes';
 import { displayName } from '../../../../i18n/displayName';
 import { useLanguage } from '../../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 
 type BrandRow = {
   id: string | number;
@@ -38,6 +39,7 @@ const Brands = () => {
   const navigate = useNavigate();
   const brandState = useSelector((state: any) => state.brand);
   const { code: languageCode } = useLanguage();
+  const { t } = useTranslation();
 
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
@@ -77,15 +79,15 @@ const Brands = () => {
 
   const handleEditSave = async () => {
     if (!editForm.name.trim()) {
-      toast.info('Brand name is required');
+      toast.info(t('stockUi.brand.nameRequired'));
       return;
     }
     if (!editForm.address.trim()) {
-      toast.info('Address is required');
+      toast.info(t('stockUi.brand.addressRequired'));
       return;
     }
     if (!editForm.contacts.trim()) {
-      toast.info('Contact is required');
+      toast.info(t('stockUi.brand.contactRequired'));
       return;
     }
 
@@ -93,14 +95,14 @@ const Brands = () => {
     try {
       const res = await dispatch(updateBrand(editForm)).unwrap();
       if (res?.success) {
-        toast.success(res?.message || 'Brand updated successfully');
+        toast.success(res?.message || t('stockUi.brand.updatedOk'));
         closeEdit();
         dispatch(fetchBrands({ search, page, per_page: perPage }));
       } else {
-        toast.error(res?.message || 'Failed to update brand');
+        toast.error(res?.message || t('stockUi.brand.updateFailed'));
       }
     } catch (err: any) {
-      toast.error(typeof err === 'string' ? err : 'Failed to update brand');
+      toast.error(typeof err === 'string' ? err : t('stockUi.brand.updateFailed'));
     } finally {
       setEditLoading(false);
     }
@@ -113,15 +115,15 @@ const Brands = () => {
     try {
       const res = await dispatch(deleteBrand(deleteRow.id)).unwrap();
       if (res?.success) {
-        toast.success(res?.message || 'Brand deleted successfully');
+        toast.success(res?.message || t('stockUi.brand.deletedOk'));
         setDeleteRow(null);
         dispatch(fetchBrands({ search, page, per_page: perPage }));
       } else {
-        toast.error(res?.message || 'Unable to delete brand');
+        toast.error(res?.message || t('stockUi.brand.deleteFailed'));
         setDeleteRow(null);
       }
     } catch (err: any) {
-      toast.error(typeof err === 'string' ? err : 'Unable to delete brand');
+      toast.error(typeof err === 'string' ? err : t('stockUi.brand.deleteFailed'));
       setDeleteRow(null);
     } finally {
       setDeleteLoading(false);
@@ -178,37 +180,37 @@ const Brands = () => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Brand',
+      header: t('uiLabel.Brand'),
       // The Bangla name on a Bangla screen; English where there is none.
       render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'email',
-      header: 'Email',
+      header: t('uiLabel.Email'),
     },
     {
       key: 'address',
-      header: 'Address',
+      header: t('uiLabel.Address'),
     },
     {
       key: 'contacts',
-      header: 'Contact',
+      header: t('uiLabel.Contact'),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => openEdit(data)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(data)} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => openEdit(data)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(data)} />
         </div>
       ),
     },
@@ -224,7 +226,7 @@ const Brands = () => {
 
   return (
     <div>
-      <HelmetTitle title="Brand List" />
+      <HelmetTitle title={t('uiLabel.Brand List')} />
 
       {/* Top Search Panel */}
       <div className="flex overflow-x-auto justify-between mb-1">
@@ -243,7 +245,7 @@ const Brands = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="" />}
             className="whitespace-nowrap"
           />
@@ -251,7 +253,7 @@ const Brands = () => {
 
         <ButtonLoading
           onClick={() => navigate(ROUTES.brand_create)}
-          label="New Brand"
+          label={t('uiLabel.New Brand')}
           size="sm"
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-white text-base ml-1 mr-1" />}
@@ -276,22 +278,22 @@ const Brands = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-3">
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Edit Brand</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Edit Brand')}</h3>
               <Button
                 type="button"
                 onClick={closeEdit}
                 className={ICON_BUTTON_QUIET}
-                aria-label="Close"
+                aria-label={t('uiLabel.Close')}
               >
                 <FiX />
               </Button>
             </div>
 
             <div className="space-y-3 p-5">
-              <InputElement id="name" name="name" label="Brand Name" placeholder="Brand Name" value={editForm.name} onChange={handleEditChange} />
-              <InputElement id="email" name="email" label="Email" placeholder="Email" value={editForm.email} onChange={handleEditChange} />
-              <InputElement id="address" name="address" label="Address" placeholder="Address" value={editForm.address} onChange={handleEditChange} />
-              <InputElement id="contacts" name="contacts" label="Contact" placeholder="Contact" value={editForm.contacts} onChange={handleEditChange} />
+              <InputElement id="name" name="name" label={t('uiLabel.Brand Name')} placeholder={t('uiLabel.Brand Name')} value={editForm.name} onChange={handleEditChange} />
+              <InputElement id="email" name="email" label={t('uiLabel.Email')} placeholder={t('uiLabel.Email')} value={editForm.email} onChange={handleEditChange} />
+              <InputElement id="address" name="address" label={t('uiLabel.Address')} placeholder={t('uiLabel.Address')} value={editForm.address} onChange={handleEditChange} />
+              <InputElement id="contacts" name="contacts" label={t('uiLabel.Contact')} placeholder={t('uiLabel.Contact')} value={editForm.contacts} onChange={handleEditChange} />
             </div>
 
             <div className="flex justify-end gap-2 border-t border-[rgb(var(--c-border))] px-5 py-3">
@@ -301,14 +303,14 @@ const Brands = () => {
                 variant="outline"
                 className="px-4 text-sm font-medium"
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleEditSave}
                 buttonLoading={editLoading}
                 disabled={editLoading}
-                label="Update"
+                label={t('uiLabel.Update')}
                 className="px-6"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
@@ -324,14 +326,14 @@ const Brands = () => {
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                 <FiTrash2 />
               </span>
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Delete Brand</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.brand.deleteTitle')}</h3>
             </div>
 
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-[rgb(var(--c-text-muted))]">
-              Are you sure you want to delete
+              {t('stockUi.productList.deleteProductAsk')}
               <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"> {deleteRow.name}</span>?
               <p className="mt-1 text-xs text-slate-400">
-                If any product exists under this brand, it cannot be deleted.
+                {t('stockUi.brand.deleteNote')}
               </p>
             </div>
 
@@ -342,14 +344,14 @@ const Brands = () => {
                 variant="outline"
                 className="px-4 text-sm font-medium"
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleDeleteConfirm}
                 buttonLoading={deleteLoading}
                 disabled={deleteLoading}
-                label="Delete"
+                label={t('uiLabel.Delete')}
                 icon={<FiTrash2 className="mr-2" />}
                 variant="danger"
                 className="px-6"

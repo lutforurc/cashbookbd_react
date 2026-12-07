@@ -96,22 +96,22 @@ const AddHrmDesignation = () => {
 
   const validate = () => {
     if (!(formData.name || '').trim()) {
-      toast.error('Please enter designation name.');
+      toast.error(t('hrmUi.des_nameRequired'));
       return false;
     }
     // "Enable Bangla" on: the Bangla name is required too.
     if (localCode && !(formData.name_local || '').trim()) {
-      toast.error(t('data.localRequired', { field: 'Designation Name', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Designation Name'), language: localName }));
       return false;
     }
 
     if (!(formData.level_id || '').trim()) {
-      toast.error('Please select designation level.');
+      toast.error(t('hrmUi.des_levelRequired'));
       return false;
     }
 
     if (!(formData.post_sequence || '').trim()) {
-      toast.error('Please enter sequence.');
+      toast.error(t('hrmUi.des_sequenceRequired'));
       return false;
     }
 
@@ -131,10 +131,10 @@ const AddHrmDesignation = () => {
           post_sequence: Number(formData.post_sequence),
         }),
       ).unwrap();
-      toast.success(response?.message || 'Designation saved successfully');
+      toast.success(response?.message || t('hrmUi.des_saved'));
       setTimeout(() => navigate(ROUTES.hrms_designation_list), 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to save designation');
+      toast.error(err || t('hrmUi.des_saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -153,23 +153,23 @@ const AddHrmDesignation = () => {
           post_sequence: Number(formData.post_sequence),
         }),
       ).unwrap();
-      toast.success(response?.message || 'Designation updated successfully');
+      toast.success(response?.message || t('hrmUi.des_updated'));
       setTimeout(() => navigate(ROUTES.hrms_designation_list), 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to update designation');
+      toast.error(err || t('hrmUi.des_updateFailed'));
     } finally {
       setButtonLoading(false);
     }
   };
 
   const levelOptions = [
-    { id: '', name: 'Select Level' },
+    { id: '', name: t('hrmUi.des_selectLevel') },
     ...(hrmDesignationState?.designationLevelDdl || []),
   ];
 
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Edit Designation' : 'Add Designation'} />
+      <HelmetTitle title={formData?.id ? t('hrmUi.des_editTitle') : t('uiLabel.Add Designation')} />
 
       <div className="mx-auto mt-10 mb-10 w-full items-center md:w-4/5 lg:w-3/5 xl:w-2/5">
         <div className="grid">
@@ -178,7 +178,7 @@ const AddHrmDesignation = () => {
           <div className="w-full">
             <div className="mb-2 text-left">
               <label htmlFor="level_id" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                Designation Level
+                {t('uiLabel.Designation Level')}
               </label>
               <DropdownCommon
  id="level_id"
@@ -196,8 +196,8 @@ const AddHrmDesignation = () => {
                 kind="name"
                 value={formData.name}
                 localValue={formData.name_local || ''}
-                placeholder="Enter designation name"
-                label="Designation Name"
+                placeholder={t('uiLabel.Enter designation name')}
+                label={t('uiLabel.Designation Name')}
                 onChange={handleInputChange}
                 onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
               />
@@ -208,8 +208,8 @@ const AddHrmDesignation = () => {
                 id="post_sequence"
                 value={formData.post_sequence}
                 name="post_sequence"
-                placeholder="Enter sequence"
-                label="Sequence"
+                placeholder={t('uiLabel.Enter sequence')}
+                label={t('uiLabel.Sequence')}
                 type="number"
                 onChange={handleInputChange}
               />
@@ -220,8 +220,8 @@ const AddHrmDesignation = () => {
               kind="description"
               value={formData.description}
               localValue={formData.description_local || ''}
-              placeholder="Enter short description"
-              label="Description"
+              placeholder={t('hrmDesigLevel.descriptionPh')}
+              label={t('uiLabel.Description')}
               onChange={handleInputChange}
               onLocalChange={(value) => setFormData((prev) => ({ ...prev, description_local: value }))}
             />
@@ -231,7 +231,7 @@ const AddHrmDesignation = () => {
                 <ButtonLoading
                   onClick={handleUpdate}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Updating...' : 'Update'}
+                  label={buttonLoading ? t('hrmDesigLevel.updating') : t('uiLabel.Update')}
                   className="mr-0 whitespace-nowrap p-2 text-center"
                   icon={<FiSave className="mr-2 text-lg" />}
                 />
@@ -239,7 +239,7 @@ const AddHrmDesignation = () => {
                 <ButtonLoading
                   onClick={handleSave}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Saving...' : 'Save'}
+                  label={buttonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   className="mr-0 whitespace-nowrap p-2 text-center"
                   icon={<FiSave className="mr-2 text-lg" />}
                 />
@@ -248,7 +248,7 @@ const AddHrmDesignation = () => {
               <ButtonLoading
                 onClick={() => navigate(ROUTES.hrms_designation_list)}
                 buttonLoading={false}
-                label="Back"
+                label={t('uiLabel.Back')}
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
               />

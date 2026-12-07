@@ -5,6 +5,8 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 export type PrintColumn = {
   key: string;
@@ -34,6 +36,7 @@ type Props = {
  */
 const SalesReferrerPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ report, columns, bills, billColumns, openLabel, fontSize = 9 }, ref) => {
+    const { t } = useTranslation();
     const rows: any[] = report?.rows ?? [];
 
     // The screen's widths (w-36, w-40 ...) are pixels sized for a monitor; a
@@ -79,10 +82,10 @@ const SalesReferrerPrint = React.forwardRef<HTMLDivElement, Props>(
           <PadPrinting />
 
           <div className="mb-2">
-            <h1 className="text-2xl font-bold text-center">Referer</h1>
+            <h1 className="text-2xl font-bold text-center">{t('tabLabel.Referer')}</h1>
             <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
               <div>
-                <span className="font-semibold">Report Date:</span>{' '}
+                <span className="font-semibold">{rl('Report Date:')}</span>{' '}
                 {report?.from ? dayjs(report.from).format(appDayjsFormat()) : '-'} to{' '}
                 {report?.to ? dayjs(report.to).format(appDayjsFormat()) : '-'}
               </div>
@@ -105,7 +108,7 @@ const SalesReferrerPrint = React.forwardRef<HTMLDivElement, Props>(
             <tfoot>
               <tr className="font-semibold">
                 <td colSpan={2} className="border border-gray-900 px-2 py-1 text-right">
-                  Total
+                  {t('uiLabel.Total')}
                 </td>
                 {columns.slice(2).map((c) => (
                   <td key={c.key} className={cell(c)}>

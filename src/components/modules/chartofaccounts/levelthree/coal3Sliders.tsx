@@ -1,4 +1,5 @@
-﻿import { Dispatch } from 'react';
+﻿import i18n from '../../../../i18n';
+import { Dispatch } from 'react';
 import {
   COAL3_BY_COAL4_LIST_ERROR,
   COAL3_BY_COAL4_LIST_PENDING,
@@ -67,7 +68,7 @@ export const getCoal3 = ({ page, perPage, search = '', coal1Id = '', coal2Id = '
       if (requestId !== latestRequestId) return;
       dispatch({
         type: COAL3_LIST_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };
@@ -103,7 +104,7 @@ export const getCoal3ByCoal4 = (id: number | null) => async (dispatch: any) => {
     .catch((error) => {
       dispatch({
         type: COAL3_BY_COAL4_LIST_ERROR,
-        payload: error || 'Something went wrong',
+        payload: error || i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };

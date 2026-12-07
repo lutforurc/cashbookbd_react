@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { rl } from "../../../../i18n/reportLabel";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
@@ -31,6 +33,7 @@ const CashFlowStatementPrint = React.forwardRef<
   HTMLDivElement,
   CashFlowStatementPrintProps
 >(({ branchName, startDate, endDate, rows, fontSize, depreciationSupported }, ref) => {
+  const { t } = useTranslation();
   const fs = Number.isFinite(fontSize) ? Number(fontSize) : 12;
 
   return (
@@ -84,18 +87,18 @@ const CashFlowStatementPrint = React.forwardRef<
 
         <div className="mb-4" style={{ fontSize: `${fs}px` }}>
           <h1 className="mt-3 text-center font-bold" style={{ fontSize: `${fs + 10}px` }}>
-            Cash Flow Statement
+            {t("tabLabel.Cash Flow Statement")}
           </h1>
           <p className="mt-1 text-center text-xs text-black">
-            Indirect method
+            {t('reportUiA.cashFlowStatement.indirectMethod')}
           </p>
 
           <div className="mt-2 grid grid-cols-2 gap-1 text-xs">
             <div className="text-left">
-              <span className="font-semibold">Branch:</span> {branchName || "-"}
+              <span className="font-semibold">{t('reportUiA.cashFlowStatement.branchColon')}</span> {branchName || "-"}
             </div>
             <div className="text-right">
-              <span className="font-semibold">Period:</span> {startDate} - {endDate}
+              <span className="font-semibold">{rl("Period:")}</span> {startDate} - {endDate}
             </div>
           </div>
         </div>
@@ -112,13 +115,13 @@ const CashFlowStatementPrint = React.forwardRef<
                   style={{ fontSize: fs }}
                   className="border border-gray-900 px-2 py-1 text-left"
                 >
-                  Particulars
+                  {t("uiLabel.Particulars")}
                 </th>
                 <th
                   style={{ fontSize: fs }}
                   className="border border-gray-900 px-2 py-1 text-right"
                 >
-                  Amount (BDT)
+                  {t('reportUiA.cashFlowStatement.amountBdt')}
                 </th>
               </tr>
             </thead>
@@ -148,7 +151,7 @@ const CashFlowStatementPrint = React.forwardRef<
                     colSpan={2}
                     className="border border-gray-900 px-3 py-6 text-center text-black"
                   >
-                    No data found
+                    {t("uiLabel.No data found")}
                   </td>
                 </tr>
               )}
@@ -157,29 +160,13 @@ const CashFlowStatementPrint = React.forwardRef<
         </div>
 
         <div className="mt-3 text-[11px] leading-snug text-black">
-          <p>
-            Net profit is the Profit &amp; Loss Account's own result for the same
-            branch and period. Inventory is adjusted separately by opening stock
-            less closing stock on that account's valuation, because the closing
-            stock is a valuation and not a ledger balance.
-          </p>
+          <p>{t('reportUiA.cashFlowStatement.printNotePl')}</p>
+          <p className="mt-1">{t('reportUiA.cashFlowStatement.printNoteBasis')}</p>
           <p className="mt-1">
-            Basis: posted vouchers only, with year-closing entries excluded -- the
-            same posted ledger Trial Balance Details prints. Cash and cash
-            equivalents are the accounts the branch's Cash, Bank and Mobile
-            Banking groups hold; transfers between them are internal and are not
-            counted as cash flow. Investing and financing show only movements from
-            vouchers that touched a cash or cash-equivalent account; a non-cash
-            entry is excluded from those sections and its P&amp;L effect is added
-            back above. A posted line whose chart parent cannot be resolved is
-            shown under "Other movements not classified" rather than assigned to
-            operating activities.
-          </p>
-          <p className="mt-1">
-            Non-cash adjustments:{" "}
+            {t('reportUiA.cashFlowStatement.nonCashLabel')}{" "}
             {depreciationSupported
-              ? "depreciation on the expense heads nominated by the Asset module, plus non-cash purchases, sales and other P&L items whose vouchers did not touch cash."
-              : "non-cash purchases, sales and other P&L items whose vouchers did not touch cash; no Asset category has nominated a depreciation expense head."}
+              ? t('reportUiA.cashFlowStatement.nonCashDep')
+              : t('reportUiA.cashFlowStatement.nonCashNoDep')}
           </p>
         </div>
 

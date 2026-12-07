@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -54,6 +55,7 @@ const transactionDate = (value?: string) => {
 };
 
 const CashBankReceivedPayment = ({ user }: { user: any }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchData = useSelector((state: any) => state.branchDdl);
   const printRef = useRef<HTMLDivElement>(null);
@@ -96,11 +98,11 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
 
   const loadReport = async () => {
     if (!branchId || !startDate || !endDate) {
-      toast.info('Please select project and date range.');
+      toast.info(t('reportUiA.cashBankReceivedPayment.selectBranchAndDates'));
       return;
     }
     if (dayjs(startDate).isAfter(dayjs(endDate), 'day')) {
-      toast.info('Start date cannot be after end date.');
+      toast.info(t('reportUiA.cashBankReceivedPayment.startAfterEnd'));
       return;
     }
     setLoading(true);
@@ -117,13 +119,13 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
     } catch (error: any) {
       setRows([]);
       setBankDetails([]);
-      toast.error(error?.response?.data?.message || 'Report data load failed.');
+      toast.error(error?.response?.data?.message || t('reportUiA.cashBankReceivedPayment.loadFailed'));
     } finally {
       setLoading(false);
     }
   };
 
-  const print = useReactToPrint({ contentRef: printRef, documentTitle: 'Cash & Bank Received & Payment' });
+  const print = useReactToPrint({ contentRef: printRef, documentTitle: t('reportUiA.cashBankReceivedPayment.title') });
   const branches = branchData?.protectedData?.data || [];
 
   useEffect(() => {
@@ -131,6 +133,20 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
       setBranchId(String(branches[0].id));
     }
   }, [branches]);
+
+  // Reset puts the screen back as it opened: own branch (or the only branch),
+  // the transaction date in both boxes, default print settings, no rows.
+  const handleReset = () => {
+    setBranchId(branches.length === 1 ? String(branches[0].id) : defaultBranch);
+    const date = branchData?.protectedData?.transactionDate;
+    const parsed = date ? transactionDate(date) : new Date();
+    setStartDate(parsed);
+    setEndDate(parsed);
+    setRowsPerPage(0);
+    setFontSize(12);
+    setRows([]);
+    setBankDetails([]);
+  };
 
   const selectedBranchRow = branches.find((branch: any) => String(branch.id) === branchId);
   const selectedBranch = selectedBranchRow?.name || '';
@@ -147,56 +163,56 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
           phone: selectedBranchRow.phone,
         }
       : undefined;
-  const labelClass = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
+  const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
   const amounts = [totals.cashReceived, totals.cashPayment, totals.bankReceived, totals.bankPayment];
   const balances = [balance.cashReceived, balance.cashPayment, balance.bankReceived, balance.bankPayment];
 
   return (
-    <div className="text-slate-900 dark:text-[rgb(var(--c-text))]">
-      <HelmetTitle title="Cash & Bank (Received & Payment)" />
+    <div className="text-[rgb(var(--c-text))]">
+      <HelmetTitle title={t('reportUiA.cashBankReceivedPayment.title')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-3 xl:max-w-[75%]">
           <div>
-            <label className={labelClass}>Select Branch</label>
+            <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchData.isLoading ? <Loader /> : ''}
             <BranchDropdown
               defaultValue={defaultBranch}
               value={branchId}
               onChange={(event) => setBranchId(event.target.value)}
-              className="h-10 w-full p-2 text-sm font-medium"
+              className="w-full p-2 text-sm font-medium"
               branchDdl={branches}
             />
           </div>
-          <div><label className={labelClass}>Start Date <span className="text-red-500">*</span></label><InputDatePicker selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} className="font-medium text-sm w-full " /></div>
-          <div><label className={labelClass}>End Date <span className="text-red-500">*</span></label><InputDatePicker selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} className="font-medium text-sm w-full " /></div>
+          <div><label className={labelClass}>{t('uiLabel.Start Date')} <span className="text-red-500">*</span></label><InputDatePicker selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} className="font-medium text-sm w-full " /></div>
+          <div><label className={labelClass}>{t('uiLabel.End Date')} <span className="text-red-500">*</span></label><InputDatePicker selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} className="font-medium text-sm w-full " /></div>
         </div>
         <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_88px_88px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
-          <ButtonLoading onClick={loadReport} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-5" />
-          <ButtonLoading onClick={() => { setRows([]); setBankDetails([]); }} buttonLoading={false} label="Reset" icon={<FiRefreshCcw />} className="px-5" />
+          <ButtonLoading onClick={loadReport} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-5" />
+          <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRefreshCcw />} className="px-5" />
           <PrintRowsInput id="cash-bank-rows" name="cash-bank-rows" label="" value={String(rowsPerPage)} onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)} type="text" className="w-full! text-center text-sm font-medium" />
           <PrintFontInput id="cash-bank-font" name="cash-bank-font" label="" value={String(fontSize)} onChange={(event: any) => setFontSize(Number(event.target.value) || 12)} type="text" className="w-full! text-center text-sm font-medium" />
-          <PrintButton onClick={print} label="Print" className="px-5" disabled={!rows.length} />
+          <PrintButton onClick={print} label={t('uiLabel.Print')} className="px-5" disabled={!rows.length} />
         </div>
       </div>
 
       {loading ? <div className="py-12"><Loader /></div> : <div className={`overflow-x-auto ${SURFACE}`}>
         <table className="w-full min-w-[760px] border-collapse" style={{ fontSize }}>
-          <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}><tr><th rowSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">Sl. No.</th><th rowSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-3 text-left">Account Name</th><th colSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-2 text-center">Cash Details</th><th colSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-2 text-center">Bank Details</th></tr><tr><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">Received (Tk.)</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">Payment (Tk.)</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">Received (Tk.)</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">Payment (Tk.)</th></tr></thead>
-          <tbody className="divide-y divide-[rgb(var(--c-border))]">{rows.length ? rows.map((row, index) => <tr key={`${row.name}-${index}`} className={TABLE_BODY}><td className="px-3 py-3 text-center">{index + 1}</td><td className="px-3 py-3">{row.name || '-'}</td>{[row.cash_debit, row.cash_credit, row.bank_debit, row.bank_credit].map((amount, cell) => <td key={cell} className="px-3 py-3 text-right">{thousandSeparator(numberValue(amount))}</td>)}</tr>) : <tr><td colSpan={6} className="px-3 py-8 text-center text-slate-500">No report data found</td></tr>}</tbody>
-          <tfoot className={TABLE_FOOT}><tr><td colSpan={2} className="px-3 py-3 text-right">Total</td>{amounts.map((amount, index) => <td key={index} className="px-3 py-3 text-right">{thousandSeparator(amount)}</td>)}</tr><tr><td colSpan={2} className="px-3 py-3 text-right">Balance</td>{balances.map((amount, index) => <td key={index} className="px-3 py-3 text-right">{thousandSeparator(amount)}</td>)}</tr></tfoot>
+          <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}><tr><th rowSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">{t('uiLabel.Sl. No.')}</th><th rowSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-3 text-left">{t('uiLabel.Account Name')}</th><th colSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-2 text-center">{t('uiLabel.Cash Details')}</th><th colSpan={2} className="border border-[rgb(var(--c-border))] px-3 py-2 text-center">{t('uiLabel.Bank Details')}</th></tr><tr><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">{t('reportUiA.cashBankReceivedPayment.receivedTk')}</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">{t('reportUiA.cashBankReceivedPayment.paymentTk')}</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">{t('reportUiA.cashBankReceivedPayment.receivedTk')}</th><th className="border border-[rgb(var(--c-border))] px-3 py-3 text-center">{t('reportUiA.cashBankReceivedPayment.paymentTk')}</th></tr></thead>
+          <tbody className="divide-y divide-[rgb(var(--c-border))]">{rows.length ? rows.map((row, index) => <tr key={`${row.name}-${index}`} className={TABLE_BODY}><td className="px-3 py-3 text-center">{index + 1}</td><td className="px-3 py-3">{row.name || '-'}</td>{[row.cash_debit, row.cash_credit, row.bank_debit, row.bank_credit].map((amount, cell) => <td key={cell} className="px-3 py-3 text-right">{thousandSeparator(numberValue(amount))}</td>)}</tr>) : <tr><td colSpan={6} className="px-3 py-8 text-center text-[rgb(var(--c-text-muted))]">{t('reportUiA.cashBankReceivedPayment.noData')}</td></tr>}</tbody>
+          <tfoot className={TABLE_FOOT}><tr><td colSpan={2} className="px-3 py-3 text-right">{t('uiLabel.Total')}</td>{amounts.map((amount, index) => <td key={index} className="px-3 py-3 text-right">{thousandSeparator(amount)}</td>)}</tr><tr><td colSpan={2} className="px-3 py-3 text-right">{t('uiLabel.Balance')}</td>{balances.map((amount, index) => <td key={index} className="px-3 py-3 text-right">{thousandSeparator(amount)}</td>)}</tr></tfoot>
         </table>
       </div>}
 
       {!loading && bankDetails.length > 0 && <div className={`mt-5 overflow-x-auto ${SURFACE}`}>
-        <h2 className="bg-slate-200 px-3 py-3 text-center text-sm font-bold uppercase text-slate-950 dark:bg-[rgb(var(--c-strokedark))] dark:text-[rgb(var(--c-text))]">Bank-wise Details</h2>
+        <h2 className={`${TABLE_HEAD} px-3 py-3 text-center text-sm font-bold uppercase`}>{t('uiLabel.Bank-wise Details')}</h2>
         <table className="w-full min-w-[620px] border-collapse" style={{ fontSize }}>
-          <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}><tr><th className="px-3 py-3 text-center">Sl. No.</th><th className="px-3 py-3 text-left">Bank Account</th><th className="px-3 py-3 text-right">Received (Tk.)</th><th className="px-3 py-3 text-right">Payment (Tk.)</th><th className="px-3 py-3 text-right">Balance (Tk.)</th></tr></thead>
+          <thead className={`${TABLE_HEAD} text-xs font-bold uppercase`}><tr><th className="px-3 py-3 text-center">{t('uiLabel.Sl. No.')}</th><th className="px-3 py-3 text-left">{t('uiLabel.Bank Account')}</th><th className="px-3 py-3 text-right">{t('reportUiA.cashBankReceivedPayment.receivedTk')}</th><th className="px-3 py-3 text-right">{t('reportUiA.cashBankReceivedPayment.paymentTk')}</th><th className="px-3 py-3 text-right">{t('reportUiA.cashBankReceivedPayment.balanceTk')}</th></tr></thead>
           <tbody className="divide-y divide-[rgb(var(--c-border))]">{bankDetails.map((bank, index) => {
             const received = numberValue(bank.received);
             const payment = numberValue(bank.payment);
             return <tr key={`${bank.bank_account_id ?? bank.bank_name}-${index}`}><td className="px-3 py-3 text-center">{index + 1}</td><td className="px-3 py-3 font-medium">{bank.bank_name || '-'}</td><td className="px-3 py-3 text-right">{received > 0 ? thousandSeparator(received) : '-'}</td><td className="px-3 py-3 text-right">{payment > 0 ? thousandSeparator(payment) : '-'}</td><td className="px-3 py-3 text-right font-bold">{thousandSeparator(received - payment)}</td></tr>;
           })}</tbody>
-          <tfoot className={TABLE_FOOT}><tr><td colSpan={2} className="px-3 py-3 text-right">Total</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.payment), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received) - numberValue(bank.payment), 0))}</td></tr></tfoot>
+          <tfoot className={TABLE_FOOT}><tr><td colSpan={2} className="px-3 py-3 text-right">{t('uiLabel.Total')}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.payment), 0))}</td><td className="px-3 py-3 text-right">{thousandSeparator(bankDetails.reduce((sum, bank) => sum + numberValue(bank.received) - numberValue(bank.payment), 0))}</td></tr></tfoot>
         </table>
       </div>}
       <div className="hidden"><CashBankReceivedPaymentPrint ref={printRef} rows={rows} bankDetails={bankDetails} projectName={selectedBranch} startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'} rowsPerPage={rowsPerPage} fontSize={fontSize} branch={printBranch} /></div>

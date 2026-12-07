@@ -997,13 +997,9 @@ const SalarySheetGenerate = ({ user }: any) => {
         : fallbackDays;
 
     setSelectedMonthDays(daysInMonth);
-    setEmployees((prev) =>
-      prev.map((emp) => ({
-        ...emp,
-        month_days: daysInMonth,
-        working_days: daysInMonth,
-      }))
-    );
+    // Loaded rows carry the old month's attendance; make the user search again.
+    setEmployees([]);
+    setSearched(false);
   };
 
   const moveRow = (draggedId: number, targetId: number) => {
@@ -1048,7 +1044,11 @@ const SalarySheetGenerate = ({ user }: any) => {
           departmentOptions={departmentOptions}
           onDepartmentChange={setDepartmentId}
           designationLevelOptions={designationLevelOptions}
-          onBranchChange={(value) => setBranchId(value)}
+          onBranchChange={(value) => {
+            setBranchId(value);
+            setEmployees([]);
+            setSearched(false);
+          }}
           onMonthChange={handleOnMonthChange}
           onSheetTypeChange={(e) => {
             setSalarySheetType(e.target.value);
@@ -1078,6 +1078,8 @@ const SalarySheetGenerate = ({ user }: any) => {
             onChange={(e: any) => {
               const value = e.target.value;
               setBranchId(value === "" ? "" : Number(value));
+              setEmployees([]);
+              setSearched(false);
             }}
             className="w-60 font-medium text-sm p-2 mr-2 "
             branchDdl={dropdownData}
@@ -1090,7 +1092,7 @@ const SalarySheetGenerate = ({ user }: any) => {
               value={departmentId}
               data={departmentOptions}
               onChange={(e) => setDepartmentId(e.target.value)}
-              className="h-[2.3rem] min-w-40 bg-transparent"
+              className="min-w-40 bg-transparent"
             />
           </div>
 
@@ -1114,7 +1116,7 @@ const SalarySheetGenerate = ({ user }: any) => {
                 setEmployees([]);
                 setSearched(false);
               }}
-              className="h-[2.3rem] min-w-40 bg-transparent"
+              className="min-w-40 bg-transparent"
             />
           </div>
 
@@ -1123,7 +1125,7 @@ const SalarySheetGenerate = ({ user }: any) => {
               id="month_id"
               name="month_id"
               value={monthId}
-              className="h-[2.3rem] bg-transparent ml-2 mr-2 min-w-35"
+              className="bg-transparent ml-2 mr-2 min-w-35"
               onChange={handleOnMonthChange}
             />
           </div>

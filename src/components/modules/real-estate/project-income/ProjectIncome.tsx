@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -75,7 +77,7 @@ const emptyRow = (): Omit<IncomeRow, 'key'> => ({
  */
 const payloadOf = (response: any) => response?.data?.data?.data;
 const refusedWith = (response: any) =>
-  response?.data?.success ? null : response?.data?.message || 'The server refused that.';
+  response?.data?.success ? null : response?.data?.message || i18n.t('hotelUi.payment.serverRefused');
 
 /** Cash is an account like any other in this chart; 17 is the one. */
 const CASH_COA4_ID = 17;
@@ -115,6 +117,7 @@ const focusField = (id: string) => {
  * the report keeps it in a column of its own rather than inventing a split.
  */
 const ProjectIncome = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -302,12 +305,12 @@ const ProjectIncome = () => {
 
   const handleAdd = () => {
     if (!form.account) {
-      toast.error('Choose an account.');
+      toast.error(t('moduleUi2.reAVoucher.chooseAccount'));
       return;
     }
 
     if (!form.amount || Number(form.amount) <= 0) {
-      toast.error('Enter an amount greater than zero.');
+      toast.error(t('stockUi.installment.amountRequired'));
       return;
     }
 
@@ -417,15 +420,16 @@ const ProjectIncome = () => {
   });
 
   const handleSave = async () => {
+    if (saving) return;
     if (rows.length === 0) {
-      toast.error('Add at least one line before saving.');
+      toast.error(t('hotelUi.assetPurchase.addLine'));
       return;
     }
 
     // What is in the form has not been written back to its row yet. Saving now
     // would quietly discard the correction being made.
     if (editingRowKey) {
-      toast.error('Finish the line you are editing first — Save Line, or Cancel.');
+      toast.error(t('moduleUi2.reAVoucher.finishLineFirst'));
       return;
     }
 
@@ -446,11 +450,11 @@ const ProjectIncome = () => {
         return;
       }
 
-      toast.success(response?.data?.message || 'Saved');
+      toast.success(response?.data?.message || t('uiLabel.Saved'));
       resetVoucher();
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+        toast.error(error?.response?.data?.message || error?.message || t('hotelUi.payment.couldNotSave'));
       }
     } finally {
       setSaving(false);
@@ -461,7 +465,7 @@ const ProjectIncome = () => {
     const vrNo = (voucherNumber ?? search).trim();
 
     if (!vrNo) {
-      toast.error('Enter a voucher number to look up.');
+      toast.error(t('moduleUi2.reAVoucher.enterVoucherToLookUp'));
       return;
     }
 
@@ -508,10 +512,10 @@ const ProjectIncome = () => {
       setNote(data?.note || '');
       setReceivedIn({ id: data?.received_in ?? null, name: data?.received_in_name || '' });
       setEditing({ mtmId: data?.mtm_id, vrNo: data?.vr_no });
-      toast.info(`Voucher ${data?.vr_no} loaded`);
+      toast.info(t('moduleUi2.reAVoucher.voucherLoaded', { no: data?.vr_no }));
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not find that voucher');
+        toast.error(error?.response?.data?.message || t('moduleUi2.reAVoucher.couldNotFindVoucher'));
       }
     } finally {
       setSearching(false);
@@ -521,14 +525,14 @@ const ProjectIncome = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Project Income" />
+        <HelmetTitle title={t('tabLabel.Project Income')} />
       </div>
 
       {/* Worth saying out loud, because the form has no field for it and the
           voucher would otherwise look like a cash receipt on screen. */}
       {editing && receivedIn.id && receivedIn.id !== CASH_COA4_ID ? (
         <p className="mb-3 text-center text-sm text-amber-600 dark:text-amber-400">
-          Received into {receivedIn.name} — not cash. Saving keeps it that way.
+          {t('moduleUi2.reAVoucher.receivedIntoNotCash', { name: receivedIn.name })}
         </p>
       ) : null}
 
@@ -538,12 +542,12 @@ const ProjectIncome = () => {
             <div className="w-full">
               <div className="flex w-full items-end">
                 <div className="min-w-0 flex-1">
-                  <label htmlFor="search">Search Voucher</label>
+                  <label htmlFor="search">{t('moduleUi2.reAVoucher.searchVoucher')}</label>
                   <InputOnly
                     id="search"
                     name="search"
                     value={search}
-                    placeholder="Voucher number"
+                    placeholder={t('uiLabel.Voucher number')}
                     label=""
                     className={`w-full py-1`}
                     onChange={(e: any) => setSearch(e.target.value)}
@@ -568,12 +572,12 @@ const ProjectIncome = () => {
             </div>
 
             <div>
-              <label htmlFor="account">Select Account</label>
+              <label htmlFor="account">{t('trxUi.selectAccount')}</label>
               <DdlMultiline
                 id="account"
                 name="account"
                 className={FIELD_HEIGHT}
-                placeholder="Select an account"
+                placeholder={t('moduleUi2.reAVoucher.selectAnAccount')}
                 fetchOptions={loadAccountOptions}
                 minChars={3}
                 value={
@@ -586,7 +590,7 @@ const ProjectIncome = () => {
             </div>
 
             <div>
-              <label htmlFor="project_id">Select Project (Optional)</label>
+              <label htmlFor="project_id">{t('moduleUi2.reAVoucher.selectProjectOptional')}</label>
               <FormSelect
                 id="project_id"
                 name="project_id"
@@ -603,7 +607,7 @@ const ProjectIncome = () => {
                   }
                 }}
               >
-                <option value="">Branch income (no project)</option>
+                <option value="">{t('uiLabel.Branch income (no project)')}</option>
                 {projects.map((project) => (
                   <option key={project.value} value={project.value}>
                     {project.label}
@@ -613,7 +617,7 @@ const ProjectIncome = () => {
             </div>
 
             <div>
-              <label htmlFor="building_id">Select Building</label>
+              <label htmlFor="building_id">{t('moduleUi2.reAVoucher.selectBuilding')}</label>
               <FormSelect
                 id="building_id"
                 name="building_id"
@@ -628,7 +632,7 @@ const ProjectIncome = () => {
                   }
                 }}
               >
-                <option value="">Whole project (no single building)</option>
+                <option value="">{t('uiLabel.Whole project (no single building)')}</option>
                 {buildings.map((building) => (
                   <option key={building.value} value={building.value}>
                     {building.label}
@@ -640,8 +644,8 @@ const ProjectIncome = () => {
             <RemarkAutocomplete
               id="remarks"
               name="remarks"
-              label="Enter Remarks"
-              placeholder="Enter Remarks"
+              label={t('trxUi.enterRemarks')}
+              placeholder={t('trxUi.enterRemarks')}
               className={FIELD_HEIGHT}
               value={form.remarks}
               onChange={(value) => setForm((prev) => ({ ...prev, remarks: value }))}
@@ -653,8 +657,8 @@ const ProjectIncome = () => {
               id="amount"
               name="amount"
               type="number"
-              label="Amount (Tk.)"
-              placeholder="Enter Amount"
+              label={t('uiLabel.Amount (Tk.)')}
+              placeholder={t('uiLabel.Enter Amount')}
               className={FIELD_HEIGHT}
               value={form.amount}
               onChange={(e) => setForm((prev) => ({ ...prev, amount: e.target.value }))}
@@ -669,8 +673,8 @@ const ProjectIncome = () => {
             <InputElement
               id="note"
               name="note"
-              label="Voucher Note"
-              placeholder="Optional note for the whole voucher"
+              label={t('uiLabel.Voucher Note')}
+              placeholder={t('moduleUi2.reAVoucher.optionalVoucherNote')}
               className={FIELD_HEIGHT}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -683,7 +687,7 @@ const ProjectIncome = () => {
                 id="add_new_button"
                 name="add_new_button"
                 onClick={handleAdd}
-                label={editingRowKey ? 'Save Line' : 'Add New'}
+                label={editingRowKey ? t('uiLabel.Save Line') : t('uiLabel.Add New')}
                 className="mr-0 whitespace-nowrap text-center"
                 icon={
                   editingRowKey ? (
@@ -696,7 +700,7 @@ const ProjectIncome = () => {
               {editingRowKey ? (
                 <ButtonLoading
                   onClick={handleCancelRowEdit}
-                  label="Cancel"
+                  label={t('uiLabel.Cancel')}
                   className="mr-0 whitespace-nowrap text-center"
                   icon={<FiX className="mr-2 h-6 text-lg" />}
                 />
@@ -705,14 +709,14 @@ const ProjectIncome = () => {
                   disabled={saving}
                   onClick={handleSave}
                   buttonLoading={saving}
-                  label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
+                  label={saving ? t('uiLabel.Saving...') : editing ? t('uiLabel.Update') : t('uiLabel.Save')}
                   className="mr-0 whitespace-nowrap text-center"
                   icon={<FiSave className="mr-2 h-6 text-lg" />}
                 />
               )}
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
-                label="Home"
+                label={t('uiLabel.Home')}
                 className="mr-0 whitespace-nowrap p-2 text-center"
                 icon={<FiHome className="mr-2 text-lg h-6" />}
               />
@@ -727,11 +731,11 @@ const ProjectIncome = () => {
           <table className="min-w-[680px] w-full text-left text-sm text-gray-500 rtl:text-right dark:text-gray-400">
             <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
               <tr>
-                <th scope="col" className="px-2 py-2">Description</th>
-                <th scope="col" className="px-2 py-2">Remarks</th>
-                <th scope="col" className="px-2 py-2">Project / Building</th>
-                <th scope="col" className="px-2 py-2 text-right">Amount</th>
-                <th scope="col" className="w-16 px-2 py-2 text-center">Action</th>
+                <th scope="col" className="px-2 py-2">{t('uiLabel.Description')}</th>
+                <th scope="col" className="px-2 py-2">{t('uiLabel.Remarks')}</th>
+                <th scope="col" className="px-2 py-2">{t('uiLabel.Project / Building')}</th>
+                <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Amount')}</th>
+                <th scope="col" className="w-16 px-2 py-2 text-center">{t('uiLabel.Action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -754,10 +758,10 @@ const ProjectIncome = () => {
                     {row.remarks}
                   </td>
                   <td className="px-2 py-2 font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                    {row.isIncome ? row.projectName || 'Branch income' : 'Not tracked'}
+                    {row.isIncome ? row.projectName || t('moduleUi2.reAVoucher.branchIncome') : t('moduleUi2.reAVoucher.notTracked')}
                     <span className="block text-xs text-gray-500 dark:text-gray-400">
                       {row.isIncome && row.projectId
-                        ? row.buildingName || 'Whole project'
+                        ? row.buildingName || t('uiLabel.Whole project')
                         : ''}
                     </span>
                   </td>
@@ -768,8 +772,8 @@ const ProjectIncome = () => {
                     <div className="flex items-center justify-center gap-3">
                       <Button
                         type="button"
-                        aria-label="Edit line"
-                        title="Edit this line"
+                        aria-label={t('uiLabel.Edit line')}
+                        title={t('uiLabel.Edit this line')}
                         onClick={() => handleEditRow(row.key)}
                         className={iconButtonQuiet('edit')}
                       >
@@ -777,8 +781,8 @@ const ProjectIncome = () => {
                       </Button>
                       <Button
                         type="button"
-                        aria-label="Remove line"
-                        title="Remove this line"
+                        aria-label={t('uiLabel.Remove line')}
+                        title={t('uiLabel.Remove this line')}
                         onClick={() => handleRemove(row.key)}
                         className={iconButtonQuiet('danger')}
                       >
@@ -792,7 +796,7 @@ const ProjectIncome = () => {
             <tfoot>
               <tr className={TABLE_FOOT}>
                 <td className="px-2 py-2" colSpan={3}>
-                  Receipt Total
+                  {t('uiLabel.Receipt Total')}
                 </td>
                 <td className="px-2 py-2 text-right">{thousandSeparator(total)}</td>
                 <td />

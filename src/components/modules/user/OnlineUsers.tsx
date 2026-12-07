@@ -9,6 +9,7 @@ import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import httpService from '../../services/httpService';
 import { API_ONLINE_USERS_URL } from '../../services/apiRoutes';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 interface OnlineUser {
   id: number;
@@ -22,6 +23,7 @@ interface OnlineUser {
 }
 
 const OnlineUsers = () => {
+  const { t } = useTranslation();
   const [users, setUsers] = useState<OnlineUser[]>([]);
   const [count, setCount] = useState(0);
   const [thresholdMinutes, setThresholdMinutes] = useState(3);
@@ -45,13 +47,13 @@ const OnlineUsers = () => {
       setThresholdMinutes(Number(payload.threshold_minutes || 3));
       setLastRefreshAt(dayjs().format(`${appDayjsFormat()} hh:mm A`));
     } catch (error: any) {
-      toast.error(error?.response?.data?.error?.message || 'Failed to load online users.');
+      toast.error(error?.response?.data?.error?.message || t('adminUi.loginLog.onlineLoadFailed'));
     } finally {
       if (showLoading) {
         setLoading(false);
       }
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchOnlineUsers();
@@ -62,40 +64,40 @@ const OnlineUsers = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: t('adminUi.loginLog.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       render: () => (
         <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          Online
+          {t('uiLabel.Online')}
         </span>
       ),
     },
     {
       key: 'name',
-      header: 'User Name',
+      header: t('uiLabel.User Name'),
     },
     {
       key: 'branch',
-      header: 'Working Branch',
+      header: t('adminUi.loginLog.workingBranch'),
     },
     {
       key: 'email',
-      header: 'Email',
+      header: t('uiLabel.Email'),
     },
     {
       key: 'role',
-      header: 'Role',
+      header: t('uiLabel.Role'),
       render: (row: OnlineUser) => <span>{row.role || '-'}</span>,
     },
     {
       key: 'last_seen_at',
-      header: 'Last Seen',
+      header: t('adminUi.loginLog.lastSeen'),
       render: (row: OnlineUser) => (
         <span>{row.last_seen_at ? dayjs(row.last_seen_at).format(`${appDayjsFormat()} hh:mm A`) : '-'}</span>
       ),
@@ -104,7 +106,7 @@ const OnlineUsers = () => {
 
   return (
     <div>
-      <HelmetTitle title="Online Users" />
+      <HelmetTitle title={t('adminUi.loginLog.onlineUsers')} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -113,10 +115,12 @@ const OnlineUsers = () => {
           </div>
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-              Online Users: {count}
+              {t('adminUi.loginLog.onlineUsersCount', { count })}
             </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              Active within last {thresholdMinutes} minutes{lastRefreshAt ? `, refreshed ${lastRefreshAt}` : ''}
+              {lastRefreshAt
+                ? t('adminUi.loginLog.activeWithinRefreshed', { minutes: thresholdMinutes, time: lastRefreshAt })
+                : t('adminUi.loginLog.activeWithin', { minutes: thresholdMinutes })}
             </p>
           </div>
         </div>
@@ -124,7 +128,7 @@ const OnlineUsers = () => {
         <ButtonLoading
           onClick={() => fetchOnlineUsers()}
           buttonLoading={loading}
-          label="Refresh"
+          label={t('uiLabel.Refresh')}
           className="whitespace-nowrap"
           icon={<FiRefreshCw />}
         />
@@ -132,7 +136,7 @@ const OnlineUsers = () => {
 
       <div className="relative overflow-x-auto overflow-y-hidden">
         {loading ? <Loader /> : null}
-        <Table columns={columns as any} data={users} noDataMessage="No users are online right now." />
+        <Table columns={columns as any} data={users} noDataMessage={t('adminUi.loginLog.noneOnline')} />
       </div>
     </div>
   );

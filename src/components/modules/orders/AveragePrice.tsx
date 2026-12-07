@@ -111,11 +111,11 @@ const AveragePrice = (user: any) => {
 
     return (
         <>
-            <HelmetTitle title={'Average Price'} />
+            <HelmetTitle title={t('tabLabel.Average Price')} />
             <div className="flex justify-between mb-2">
                 {selectedOption && (
                     <div className="mt-4">
-                        <p>Selected:</p>
+                        <p>{t('invoiceUi2.selected')}:</p>
                         <p className="">{selectedOption.label}</p>
                     </div>
                 )}
@@ -123,7 +123,7 @@ const AveragePrice = (user: any) => {
                     <div>
                         <div>
                             {' '}
-                            <label htmlFor="">Select Branch</label>
+                            <label htmlFor="">{t('uiLabel.Select Branch')}</label>
                         </div>
                         <div className='w-full'>
                             {branchDdlData.isLoading == true ? <Loader /> : ''}
@@ -135,7 +135,7 @@ const AveragePrice = (user: any) => {
                         </div>
                     </div>
                     <div className=''>
-                        <label htmlFor="">Select Order</label>
+                        <label htmlFor="">{t('uiLabel.Select Order')}</label>
                         <OrderDropdown  onSelect={selectedOrderOptionHandler}  />
                     </div>
                     <div className=''>
@@ -143,7 +143,7 @@ const AveragePrice = (user: any) => {
                             {categoryData.isLoading == true ? <Loader /> : ''}
                             <DropdownCommon id="category_type_id"
  name={'category_type_id'}
- label="Report Type"
+ label={t('uiLabel.Report Type')}
  onChange={handleReportTypeChange}
  className="bg-transparent"
  data={orderType} />
@@ -153,7 +153,7 @@ const AveragePrice = (user: any) => {
                         <ButtonLoading
                             onClick={handleActionButtonClick}
                             buttonLoading={buttonLoading}
-                            label="Run"
+                            label={t('uiLabel.Run')}
                             className="mt-0 md:mt-2 w-full"
                             icon={<FiCheckSquare className="text-lg" />}
                         />
@@ -166,7 +166,7 @@ const AveragePrice = (user: any) => {
                     <>
                         <div className='text-sm'>
                             <div className="grid items-center justify-center uppercase text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] font-bold decoration-double underline">
-                                {orderData?.data?.total_purchase_product} Purchase Cost
+                                {orderData?.data?.total_purchase_product} {t('invoiceUi2.purchaseCost')}
                             </div>
                             <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
                                 <div className="">
@@ -176,7 +176,7 @@ const AveragePrice = (user: any) => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="hover:underline">
-                                            Total Quantity
+                                           {t('invoiceUi2.totalQuantity')}
                                         </a>
                                     ) : (
                                         'Total Quantity'
@@ -190,14 +190,14 @@ const AveragePrice = (user: any) => {
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                                <div className="">Total Cost</div>
+                                <div className="">{t('uiLabel.Total Cost')}</div>
                                 <div className="text-right">
                                     {thousandSeparator(
                                         orderData?.data?.total_purchase_cost)}
                                 </div>
                             </div>
                             <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                                <div className="">Average Per Unit</div>
+                                <div className="">{t('invoiceUi2.averagePerUnit')}</div>
                                 <div className="text-right">
                                     {thousandSeparator(
                                         (orderData?.data?.total_purchase_cost) /
@@ -207,12 +207,12 @@ const AveragePrice = (user: any) => {
                         </div>
                         <div className='text-sm'>
                             <div className="mt-2 decoration-double grid underline items-center justify-center uppercase text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] font-bold">
-                                {orderData?.data?.total_purchase_product} Increase / Decrease
+                                {orderData?.data?.total_purchase_product} {t('invoiceUi2.increaseDecrease')}
                             </div>
                             <div className="">
                                 <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
                                     <div className="">
-                                        Total increase quantity
+                                       {t('uiLabel.Total increase quantity')}
                                     </div>
                                     <div className="text-right">
                                         {orderData?.data?.total_increase_qty ? thousandSeparator(orderData?.data?.total_increase_qty) : '-'}
@@ -222,7 +222,7 @@ const AveragePrice = (user: any) => {
                             </div>
                             <div className="">
                                 <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                                    <div className="">Total decrease quantity</div>
+                                    <div className="">{t('invoiceUi2.totalDecreaseQuantity')}</div>
                                     <div className="text-right">
                                         {orderData?.data?.total_decrease_qty ? thousandSeparator(orderData?.data?.total_decrease_qty) : '-'}
                                         {orderData?.data?.total_decrease_qty ? " " + orderData?.data?.product_unit : ""}
@@ -233,7 +233,7 @@ const AveragePrice = (user: any) => {
 
                         <div className='text-sm'>
                             <div className="mt-2 decoration-double grid underline items-center justify-center uppercase text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] font-bold">
-                                {orderData?.data?.total_purchase_product} Others Cost
+                                {orderData?.data?.total_purchase_product} {t('invoiceUi2.othersCost')}
                             </div>
                             { }
                             <div className="">
@@ -250,7 +250,7 @@ const AveragePrice = (user: any) => {
                                     ))
                                 )}
                                 <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                                    <div className="">Grand Total Cost</div>
+                                    <div className="">{t('invoiceUi2.grandTotalCost')}</div>
                                     <div className="text-right">
                                         {thousandSeparator(
                                             orderData?.data?.grand_total_expense 
@@ -258,7 +258,7 @@ const AveragePrice = (user: any) => {
                                     </div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-2 border-b border-black dark:border-white pb-1 pt-1 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                                    <div className="">Net per unit</div>
+                                    <div className="">{t('invoiceUi2.netPerUnit')}</div>
                                     <div className="text-right">
                                         {thousandSeparator(
                                             (orderData?.data?.grand_total_expense) /
@@ -270,7 +270,7 @@ const AveragePrice = (user: any) => {
                             </div>
                         </div>
                     </>
-                ) : (<div className='mb-10 grid items-center justify-center'>No Purchase Details Found</div>)}
+                ) : (<div className='mb-10 grid items-center justify-center'>{t('invoiceUi2.noPurchaseDetails')}</div>)}
 
 
 

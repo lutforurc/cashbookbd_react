@@ -4,6 +4,7 @@ import {
   API_REPORT_EXPENSE_URL,
   API_REPORT_EXPENSE_DETAILS_URL,
 } from "../../../services/apiRoutes";
+import i18n from "../../../../i18n";
 
 /* ================= TYPES ================= */
 
@@ -96,11 +97,11 @@ export const fetchExpenseReport = createAsyncThunk<
     }
 
     return thunkAPI.rejectWithValue(
-      res.data?.message || "Failed to load Expense Report",
+      res.data?.message || i18n.t("reportUiA.expenseReport.loadFailed"),
     );
   } catch (error: any) {
     return thunkAPI.rejectWithValue(
-      error?.response?.data?.message || error.message || "Request failed",
+      error?.response?.data?.message || error.message || i18n.t("reportUiA.expenseReport.requestFailed"),
     );
   }
 });
@@ -140,11 +141,11 @@ export const fetchExpenseReportDetails = createAsyncThunk<
     }
 
     return thunkAPI.rejectWithValue(
-      res.data?.message || "Failed to load Expense Report details",
+      res.data?.message || i18n.t("reportUiA.expenseReport.detailsLoadFailed"),
     );
   } catch (error: any) {
     return thunkAPI.rejectWithValue(
-      error?.response?.data?.message || error.message || "Request failed",
+      error?.response?.data?.message || error.message || i18n.t("reportUiA.expenseReport.requestFailed"),
     );
   }
 });

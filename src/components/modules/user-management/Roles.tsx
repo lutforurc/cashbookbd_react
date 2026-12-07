@@ -38,11 +38,12 @@ interface Role {
   team_id?: number | null;
 }
 
+// Values are translation keys, read with t() where drawn.
 const smsPermissionLabels: Record<string, string> = {
-  'branch.sms.received.update': 'Received SMS',
-  'branch.sms.payment.update': 'Payment SMS',
-  'branch.sms.sales.update': 'Sales SMS',
-  'branch.sms.purchase.update': 'Purchase SMS',
+  'branch.sms.received.update': 'uiLabel.Received SMS',
+  'branch.sms.payment.update': 'uiLabel.Payment SMS',
+  'branch.sms.sales.update': 'uiLabel.Sales SMS',
+  'branch.sms.purchase.update': 'uiLabel.Purchase SMS',
 };
 
 /**
@@ -54,11 +55,11 @@ const smsPermissionLabels: Record<string, string> = {
  * of View, Receive and Reverse Receipt.
  */
 const permissionLabelOverrides: Record<string, string> = {
-  'interbranch.transfer.view': 'View Inter-Branch Transfers',
-  'interbranch.transfer.receive': 'Receive Transfer',
-  'interbranch.transfer.reverse': 'Reverse Transfer',
-  'inter_branch.receipt.reverse': 'Reverse Receipt',
-  'interbranch.transfer.dashboard': 'Show on dashboard',
+  'interbranch.transfer.view': 'adminUi.userMgmt.viewInterBranchTransfers',
+  'interbranch.transfer.receive': 'adminUi.userMgmt.receiveTransfer',
+  'interbranch.transfer.reverse': 'uiLabel.Reverse Transfer',
+  'inter_branch.receipt.reverse': 'uiLabel.Reverse Receipt',
+  'interbranch.transfer.dashboard': 'adminUi.userMgmt.showOnDashboard',
 };
 
 const Roles = () => {
@@ -236,14 +237,14 @@ const Roles = () => {
 
   const handleUpdatePermissions = async () => {
     if (updating) return;
-    if (!selectedRole) return toast.info('No role selected');
-    if (isReadonlyRole) return toast.info('Plan role permissions cannot be changed. Only company custom roles are editable.');
+    if (!selectedRole) return toast.info(t('adminUi.userMgmt.noRoleSelected'));
+    if (isReadonlyRole) return toast.info(t('adminUi.userMgmt.planRoleReadonly'));
     // The server REPLACES the role's whole set, so an Update before the role's
     // own permissions have loaded would send just the few toggles on screen and
     // wipe every other assignment. Wait for the load.
     // Number(): role ids may arrive as strings from the API.
     if (Number(loadedPermissionsRoleId) !== Number(roleId)) {
-      return toast.info('This role’s permissions are still loading. Try again in a moment.');
+      return toast.info(t('adminUi.userMgmt.permissionsStillLoading'));
     }
     const selectedPermissionIds = permissions
       .filter((permission) => selectedPermissions.includes(permission.name))
@@ -254,9 +255,9 @@ const Roles = () => {
       await dispatch(updateRolePermissions({ roleId, selectedPermissions: selectedPermissionIds }) as any).unwrap();
       await dispatch(getSelectedPermissions(roleId) as any);
       await dispatch(getSettings() as any);
-      toast.success(rolesPermissions?.updatePermission?.message || 'Permissions updated successfully');
+      toast.success(rolesPermissions?.updatePermission?.message || t('adminUi.userMgmt.permissionsUpdated'));
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to update permissions');
+      toast.error(error?.message || t('adminUi.userMgmt.updatePermissionsFailed'));
     } finally {
       setUpdating(false);
     }
@@ -264,11 +265,11 @@ const Roles = () => {
 
   return (
     <div>
-      <HelmetTitle title="Role List" />
+      <HelmetTitle title={t('uiLabel.Role List')} />
 
       <div className="flex justify-end mb-1 gap-2">
         {!isReadonlyRole && (
-          <ButtonLoading className="p-2 w-30" icon={<FiCheckSquare />} onClick={handleUpdatePermissions} buttonLoading={updating} label="Update" />
+          <ButtonLoading className="p-2 w-30" icon={<FiCheckSquare />} onClick={handleUpdatePermissions} buttonLoading={updating} label={t('uiLabel.Update')} />
         )}
         {canManageDashboardCards && selectedRole && (
           <ButtonLoading
@@ -279,12 +280,12 @@ const Roles = () => {
           />
         )}
         {!isCompanyBoundRoleView && (
-          <ButtonLoading className="p-2 w-40" icon={<FiPlus size={16} className="mr-2" />} onClick={() => navigate(routes.add_role)} buttonLoading={addingRole} label="Add Role" />
+          <ButtonLoading className="p-2 w-40" icon={<FiPlus size={16} className="mr-2" />} onClick={() => navigate(routes.add_role)} buttonLoading={addingRole} label={t('uiLabel.Add Role')} />
         )}
       </div>
 
       <div>
-        <label className="mb-1 block text-left text-sm text-black dark:text-white">Roles</label>
+        <label className="mb-1 block text-left text-sm text-black dark:text-white">{t('adminUi.userMgmt.roles')}</label>
 
         <CategoryDropdown
           categoryDdl={roleOptions}
@@ -292,16 +293,16 @@ const Roles = () => {
           onChange={handleRoleChange}
           placeholder={
             rolesLoading
-              ? 'Loading roles…'
+              ? t('adminUi.userMgmt.loadingRoles')
               : rolesError
-                ? 'Could not load roles'
+                ? t('adminUi.userMgmt.couldNotLoadRoles')
                 : roles.length === 0
-                  ? 'No roles available'
-                  : 'Select Role'
+                  ? t('adminUi.userMgmt.noRolesAvailable')
+                  : t('uiLabel.Select Role')
           }
           isSearchable={roles.length > 7}
           isDisabled={rolesLoading || Boolean(rolesError) || roles.length === 0}
-          ariaLabel="Roles"
+          ariaLabel={t('adminUi.userMgmt.roles')}
           menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
           maxMenuHeight={240}
           className="w-full max-w-sm"
@@ -310,20 +311,20 @@ const Roles = () => {
         {rolesError ? (
           <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{rolesError}</p>
         ) : rolesLoading ? (
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Loading roles…</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('adminUi.userMgmt.loadingRoles')}</p>
         ) : roles.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">No roles available for this company.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('adminUi.userMgmt.noRolesForCompany')}</p>
         ) : null}
       </div>
 
       <div className="text-sm mt-6">
         <div className="mb-4 flex items-center justify-between border-b pb-2 border-[rgb(var(--c-border))]">
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
-            Permissions
+            {t('uiLabel.Permissions')}
           </h2>
           {!isReadonlyRole && (
             <ToggleSwitch
-              label="All"
+              label={t('uiLabel.All')}
               checked={isAllSelected}
               onChange={handleRootToggle}
             />
@@ -333,10 +334,10 @@ const Roles = () => {
         {isReadonlyRole && (
           <div className="mb-4 rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-300">
             {selectedRole?.is_company_owned_role
-              ? 'This is a company-owned role. Software Company user cannot change its permissions here.'
+              ? t('adminUi.userMgmt.companyOwnedRoleReadonly')
               : isSoftwareCompanyUser
-                ? 'This global role can be managed by Software Company user.'
-                : 'This is a global role. Company users cannot change its permissions because it would affect other companies too.'}
+                ? t('adminUi.userMgmt.globalRoleManagedBySoftware')
+                : t('adminUi.userMgmt.globalRoleReadonly')}
           </div>
         )}
 
@@ -366,7 +367,7 @@ const Roles = () => {
                 </h3>
                 {!isReadonlyRole && (
                   <ToggleSwitch
-                    label="All"
+                    label={t('uiLabel.All')}
                     checked={allSelectedInGroup}
                     onChange={handleGroupToggle}
                   />
@@ -378,9 +379,9 @@ const Roles = () => {
                   <ToggleSwitch
                     key={perm.id}
                     label={
-                      permissionLabelOverrides[perm.name] ||
-                      smsPermissionLabels[perm.name] ||
-                      formatRoleNameForCashBook(perm.name)
+                      permissionLabelOverrides[perm.name] || smsPermissionLabels[perm.name]
+                        ? t(permissionLabelOverrides[perm.name] || smsPermissionLabels[perm.name])
+                        : formatRoleNameForCashBook(perm.name)
                     }
                     checked={selectedPermissions.includes(perm.name)}
                     disabled={isReadonlyRole}

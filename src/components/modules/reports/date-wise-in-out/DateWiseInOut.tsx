@@ -5,6 +5,7 @@ import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { FiCheckSquare, FiHome, FiRefreshCcw } from 'react-icons/fi';
 import Loader from '../../../../common/Loader';
@@ -109,6 +110,7 @@ const mapDateWiseInOutRows = (payload: any): DateWiseInOutRow[] => {
 };
 
 const DateWiseInOut = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -172,7 +174,7 @@ const DateWiseInOut = ({ user }: any) => {
 
   const runReport = async () => {
     if (!startDate || !endDate) {
-      setError('Please select start date and end date.');
+      setError(t('reportUiA.dateWiseInOut.selectDates'));
       return;
     }
 
@@ -201,7 +203,7 @@ const DateWiseInOut = ({ user }: any) => {
       setRows(mapDateWiseInOutRows(response?.data));
     } catch (err: any) {
       setRows([]);
-      setError(err?.response?.data?.message || err?.message || 'Date wise in/out report load failed.');
+      setError(err?.response?.data?.message || err?.message || t('reportUiA.dateWiseInOut.loadFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -209,12 +211,12 @@ const DateWiseInOut = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Date Wise In Out',
+    documentTitle: t('uiLabel.Date Wise In Out'),
   });
 
   const handleMainPrint = () => {
     if (!rows.length) {
-      setError('Please run the report before printing.');
+      setError(t('reportUiA.dateWiseInOut.runBeforePrint'));
       return;
     }
 
@@ -223,7 +225,7 @@ const DateWiseInOut = ({ user }: any) => {
 
   const handleDetailPrint = useReactToPrint({
     contentRef: detailPrintRef,
-    documentTitle: `Date Wise In Out ${detailDate || ''}`.trim(),
+    documentTitle: `${t('uiLabel.Date Wise In Out')} ${detailDate || ''}`.trim(),
   });
 
   useEffect(() => {
@@ -262,7 +264,7 @@ const DateWiseInOut = ({ user }: any) => {
 
       const data = response?.data?.data || {};
       setDetailDate(row.vr_date);
-      setDetailProductName(selectedProductOption?.label || 'All Products');
+      setDetailProductName(selectedProductOption?.label || '');
       setDetailRows({
         sales: Array.isArray(data?.sales) ? data.sales : [],
         purchase: Array.isArray(data?.purchase) ? data.purchase : [],
@@ -270,7 +272,7 @@ const DateWiseInOut = ({ user }: any) => {
       setDetailPrintReady(true);
     } catch (err: any) {
       setDetailRows({ sales: [], purchase: [] });
-      setError(err?.response?.data?.message || err?.message || 'Date details load failed.');
+      setError(err?.response?.data?.message || err?.message || t('reportUiA.dateWiseInOut.detailsLoadFailed'));
     } finally {
       setDetailLoadingDate('');
     }
@@ -281,13 +283,13 @@ const DateWiseInOut = ({ user }: any) => {
       const baseColumns = [
       {
         key: 'sl_no',
-        header: 'Sl. No.',
+        header: t('uiLabel.Sl. No.'),
         headerClass: 'text-center',
         cellClass: 'text-center',
       },
       {
         key: 'vr_date',
-        header: 'Date',
+        header: t('uiLabel.Date'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: DateWiseInOutRow) => (
@@ -296,7 +298,7 @@ const DateWiseInOut = ({ user }: any) => {
             onClick={() => handleDatePrint(row)}
             className="font-medium text-emerald-600 hover:underline disabled:cursor-wait disabled:opacity-70"
             disabled={detailLoadingDate === row.vr_date}
-            title="Open React print"
+            title={t('reportUiA.dateWiseInOut.printDay')}
           >
             {row.vr_date}
           </Button>
@@ -304,31 +306,31 @@ const DateWiseInOut = ({ user }: any) => {
       },
       {
         key: 'in_qty',
-        header: 'In Qty',
+        header: t('reportUiA.dateWiseInOut.inQty'),
         headerClass: 'text-right',
         cellClass: 'text-right',
       },
       {
         key: 'out_qty',
-        header: 'Out Qty',
+        header: t('reportUiA.dateWiseInOut.outQty'),
         headerClass: 'text-right',
         cellClass: 'text-right',
       },
       {
         key: 'damage',
-        header: 'Damage',
+        header: t('reportUiA.dateWiseInOut.damage'),
         headerClass: 'text-right',
         cellClass: 'text-right',
       },
       {
         key: 'over',
-        header: 'Over',
+        header: t('reportUiA.dateWiseInOut.over'),
         headerClass: 'text-right',
         cellClass: 'text-right',
       },
       {
         key: 'stock',
-        header: 'Balance',
+        header: t('uiLabel.Balance'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: DateWiseInOutRow) => (
@@ -341,7 +343,7 @@ const DateWiseInOut = ({ user }: any) => {
 
       return baseColumns;
     },
-    [branchId, detailLoadingDate, productId],
+    [branchId, detailLoadingDate, productId, t],
   );
 
   const totals = useMemo(
@@ -368,7 +370,7 @@ const DateWiseInOut = ({ user }: any) => {
 
     return [
       [
-        { label: 'Total', colSpan: 2, className: 'text-right' },
+        { label: t('uiLabel.Total'), colSpan: 2, className: 'text-right' },
         { label: formatQuantity(totals.inQty), className: 'text-right' },
         { label: formatQuantity(totals.outQty), className: 'text-right' },
         { label: formatQuantity(totals.damage), className: 'text-right' },
@@ -379,17 +381,17 @@ const DateWiseInOut = ({ user }: any) => {
         },
       ],
     ];
-  }, [rows.length, totals]);
+  }, [rows.length, totals, t]);
 
   return (
     <div>
-      <HelmetTitle title="Date Wise In Out" />
+      <HelmetTitle title={t('uiLabel.Date Wise In Out')} />
 
       <div className="px-0 py-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[minmax(220px,1fr)_minmax(260px,1.5fr)_minmax(150px,0.6fr)_minmax(150px,0.6fr)_auto]">
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              Select Branch <span className="text-red-600">*</span>
+              {t('uiLabel.Select Branch')} <span className="text-red-600">*</span>
             </label>
             {branchDdlData?.isLoading ? <Loader /> : null}
             <Select
@@ -397,7 +399,7 @@ const DateWiseInOut = ({ user }: any) => {
               onChange={(event) => setBranchId(event.target.value)}
               className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
             >
-              <option value="">All Branch</option>
+              <option value="">{t('uiLabel.All Branch')}</option>
               {dropdownData.map((item: any) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
@@ -408,12 +410,12 @@ const DateWiseInOut = ({ user }: any) => {
 
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">Select Item / Product</label>
+              <label className="block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Item / Product')}</label>
               <Button
                 type="button"
                 onClick={() => selectedProduct(null)}
                 className={ICON_BUTTON_QUIET}
-                title="Clear product"
+                title={t('uiLabel.Clear product')}
               >
                 <FiRefreshCcw size={14} />
               </Button>
@@ -426,7 +428,7 @@ const DateWiseInOut = ({ user }: any) => {
           </div>
 
           <InputDatePicker
- label="Start Date"
+ label={t('uiLabel.Start Date')}
  selectedDate={startDate}
  setSelectedDate={setStartDate}
  setCurrentDate={setStartDate}
@@ -434,7 +436,7 @@ const DateWiseInOut = ({ user }: any) => {
           />
 
           <InputDatePicker
- label="End Date"
+ label={t('uiLabel.End Date')}
  selectedDate={endDate}
  setSelectedDate={setEndDate}
  setCurrentDate={setEndDate}
@@ -445,14 +447,14 @@ const DateWiseInOut = ({ user }: any) => {
             <ButtonLoading
               onClick={runReport}
               buttonLoading={buttonLoading}
-              label="OK"
+              label={t('uiLabel.OK')}
               icon={<FiCheckSquare />}
               className="px-6"
             />
             <PrintRowsInput
               id="dateWiseInOutRowsPerPage"
               name="rowsPerPage"
-              label="Rows"
+              label={t('uiLabel.Rows')}
               value={String(rowsPerPage)}
               onChange={(event) => setRowsPerPage(Number(event.target.value) || 0)}
               type="text"
@@ -461,7 +463,7 @@ const DateWiseInOut = ({ user }: any) => {
             <PrintFontInput
               id="dateWiseInOutFontSize"
               name="fontSize"
-              label="Font"
+              label={t('uiLabel.Font')}
               value={String(fontSize)}
               onChange={(event) => setFontSize(Number(event.target.value) || 12)}
               type="text"
@@ -469,13 +471,13 @@ const DateWiseInOut = ({ user }: any) => {
             />
             <PrintButton
               onClick={handleMainPrint}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="px-5"
             />
             <ButtonLoading
               onClick={() => navigate('/')}
               buttonLoading={false}
-              label="Home"
+              label={t('uiLabel.Home')}
               icon={<FiHome />}
               className="px-5"
             />
@@ -497,7 +499,7 @@ const DateWiseInOut = ({ user }: any) => {
             theadClassName=""
             tbodyClassName="divide-y"
             footerRows={footerRows as any}
-            noDataMessage="No data found"
+            noDataMessage={t('uiLabel.No data found')}
           />
         </div>
       </div>
@@ -516,7 +518,7 @@ const DateWiseInOut = ({ user }: any) => {
           ref={detailPrintRef}
           detailDate={detailDate}
           detailRows={detailRows}
-          productName={detailProductName || selectedProductOption?.label || 'All Products'}
+          productName={detailProductName || selectedProductOption?.label || ''}
           showProductColumn={!productId}
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BOOKING_LOOKS } from '../layoutPalette';
 import { money } from '../setupHelpers';
 import formatDate from '../../../utils/utils-functions/formatDate';
@@ -41,7 +42,10 @@ const lookOfSitting = (cell: any, chosen: boolean) => {
   return BOOKING_LOOKS[cell.state] ?? BOOKING_LOOKS.booked;
 };
 
-const HallCards = ({ cards, isChosen, isOurs, onToggle }: HallCardsProps) => (
+const HallCards = ({ cards, isChosen, isOurs, onToggle }: HallCardsProps) => {
+  const { t } = useTranslation();
+
+  return (
   <div className="flex flex-wrap items-start gap-4">
     {cards.map((card) => (
       <div key={card.id} className="max-w-full rounded border border-[rgb(var(--c-border))]">
@@ -53,10 +57,12 @@ const HallCards = ({ cards, isChosen, isOurs, onToggle }: HallCardsProps) => (
 
           <div className="text-xs text-gray-700 dark:text-gray-200">
             {card.building ? `${card.building} · ` : ''}
-            {card.capacity ? `${card.capacity} seats` : 'no seating set'}
+            {card.capacity ? t('hotelUi.hallCards.seats', { count: card.capacity }) : t('hotelUi.hallCards.noSeating')}
             {/* §2.8: on a hall the rent is the price of ONE sitting. The room
                 card beside it means the other thing by "rent". */}
-            {card.rent === null ? ' · no rate set' : ` · ${money(card.rent)} a sitting`}
+            {card.rent === null
+              ? t('hotelUi.hallCards.noRate')
+              : t('hotelUi.hallCards.perSitting', { amount: money(card.rent) })}
           </div>
         </div>
 
@@ -115,7 +121,7 @@ const HallCards = ({ cards, isChosen, isOurs, onToggle }: HallCardsProps) => (
                         {/* Beside the colour, never instead of it -- the same
                             rule the room tiles follow. */}
                         <span className="text-[0.6rem] font-bold uppercase leading-none opacity-70">
-                          {chosen ? 'TAKING' : look.badge}
+                          {chosen ? t('hotelUi.hallCards.taking') : look.badge}
                         </span>
                       </span>
 
@@ -132,6 +138,7 @@ const HallCards = ({ cards, isChosen, isOurs, onToggle }: HallCardsProps) => (
       </div>
     ))}
   </div>
-);
+  );
+};
 
 export default HallCards;

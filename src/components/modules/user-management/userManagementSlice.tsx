@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import httpService from "../../services/httpService";
+import i18n from "../../../i18n";
 import {
   API_DDL_ROLE_LIST_URL,
   API_GET_PERMISSIONS_URL,
@@ -116,7 +117,7 @@ export const getRoles = createAsyncThunk<Role[], void, { rejectValue: ErrorRespo
 
       return normalizeRolesPayload(mergedRoles) as any;
     } catch {
-      return rejectWithValue({ message: "Authentication failed, please try again!" });
+      return rejectWithValue({ message: i18n.t('adminUi.roles.authFailed') });
     }
   }
 );
@@ -126,7 +127,7 @@ export const getPermissions = createAsyncThunk<Permission[], void, { rejectValue
       const { data } = await httpService.get(API_GET_PERMISSIONS_URL);
       return data;
     } catch {
-      return rejectWithValue({ message: "Authentication failed, please try again!" });
+      return rejectWithValue({ message: i18n.t('adminUi.roles.authFailed') });
     }
   }
 );
@@ -136,7 +137,7 @@ export const getPermissionGroups = createAsyncThunk<any, void, { rejectValue: Er
       const { data } = await httpService.get(API_GET_PERMISSION_GROUPS_URL);
       return data;
     } catch {
-      return rejectWithValue({ message: "Authentication failed, please try again!" });
+      return rejectWithValue({ message: i18n.t('adminUi.roles.authFailed') });
     }
   }
 );
@@ -146,7 +147,7 @@ export const storePermission = createAsyncThunk<any, any, { rejectValue: ErrorRe
       const response = await httpService.post(API_PERMISSION_STORE_URL, formData);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -156,7 +157,7 @@ export const updatePermission = createAsyncThunk<any, { id: number | string; nam
       const response = await httpService.put(`${API_PERMISSION_UPDATE_URL}/${id}`, { name, group_name });
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -166,7 +167,7 @@ export const getSelectedPermissions = createAsyncThunk<number[], number | string
       const { data } = await httpService.get(`${API_GET_SELECTED_PERMISSIONS_URL}/${roleId}`);
       return data;
     } catch {
-      return rejectWithValue({ message: "Authentication failed, please try again!" });
+      return rejectWithValue({ message: i18n.t('adminUi.roles.authFailed') });
     }
   }
 );
@@ -176,7 +177,7 @@ export const updateRolePermissions = createAsyncThunk<any, UpdateRolePermissions
       const response = await httpService.put(`${API_UPDATE_ROLE_PERMISSIONS_URL}/${roleId}`, selectedPermissions);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -186,7 +187,7 @@ export const storeRole = createAsyncThunk<any, any, { rejectValue: ErrorResponse
       const response = await httpService.post(API_ROLE_STORE_URL, formData);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -198,7 +199,7 @@ export const getOwnerRoleGroup = createAsyncThunk<any, void, { rejectValue: Erro
       const { data } = await httpService.get(API_OWNER_ROLE_GROUP_URL);
       return data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -210,7 +211,7 @@ export const updateOwnerRoleGroup = createAsyncThunk<any, number[], { rejectValu
       const response = await httpService.put(API_OWNER_ROLE_GROUP_URL, { permission_ids: permissionIds });
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -222,7 +223,7 @@ export const syncOwnerRoleGroup = createAsyncThunk<any, void, { rejectValue: Err
       const response = await httpService.post(API_OWNER_ROLE_GROUP_SYNC_URL);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data || { message: "Something went wrong!" });
+      return rejectWithValue(error.response?.data || { message: i18n.t('adminUi.roles.somethingWrong') });
     }
   }
 );
@@ -249,7 +250,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(getRoles.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // getPermissions
@@ -263,7 +264,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(getPermissions.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // getPermissionGroups
@@ -277,7 +278,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(getPermissionGroups.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // storePermission
@@ -291,7 +292,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(storePermission.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // updatePermission
@@ -305,7 +306,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(updatePermission.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // getSelectedPermissions
@@ -324,7 +325,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(getSelectedPermissions.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // owner role group
@@ -338,7 +339,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(getOwnerRoleGroup.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
       .addCase(updateOwnerRoleGroup.pending, (state) => {
         state.loading = true;
@@ -351,7 +352,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(updateOwnerRoleGroup.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
       .addCase(syncOwnerRoleGroup.pending, (state) => {
         state.loading = true;
@@ -364,7 +365,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(syncOwnerRoleGroup.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // updateRolePermissions
@@ -378,7 +379,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(updateRolePermissions.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       })
 
       // storeRole
@@ -392,7 +393,7 @@ const userManagementSlice = createSlice({
       })
       .addCase(storeRole.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || "Something went wrong!";
+        state.error = action.payload?.message || i18n.t('adminUi.roles.somethingWrong');
       });
   },
 });

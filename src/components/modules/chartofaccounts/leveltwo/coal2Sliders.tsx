@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import {
   COAL2_LIST_ERROR, COAL2_LIST_PENDING, COAL2_LIST_SUCCESS,
 } from '../../../constant/constant/constant';
@@ -37,7 +38,7 @@ export const getCoal2 = ({ page, perPage, search = '', coal1Id = '', missingLoca
     .catch((err) => {
       dispatch({
         type: COAL2_LIST_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };

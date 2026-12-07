@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import { FiRefreshCcw, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -42,6 +43,7 @@ const duration = (minutes?: number | null) => {
 };
 
 const LoginLogReport: React.FC = () => {
+  const { t } = useTranslation();
   const mobileFormat = useMobileFormat();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -86,8 +88,8 @@ const LoginLogReport: React.FC = () => {
       const status = error?.response?.status;
       const message =
         status === 404
-          ? 'The login history endpoint was not found. Clear the API route cache and try again.'
-          : error?.response?.data?.message || 'Could not load the login history.';
+          ? t('adminUi.loginLog.endpointMissing')
+          : error?.response?.data?.message || t('adminUi.loginLog.loadFailed');
 
       setLoadError(message);
       toast.info(message);
@@ -122,14 +124,14 @@ const LoginLogReport: React.FC = () => {
     () => [
       {
         key: 'serial',
-        header: 'Sl. No.',
+        header: t('adminUi.loginLog.slNo'),
         headerClass: 'text-center',
         cellClass: 'text-center w-20',
         render: (row: any) => row.serial,
       },
       {
         key: 'user_name',
-        header: 'User',
+        header: t('uiLabel.User'),
         cellClass: 'text-left',
         // An attempt on a login nobody has names no user. What it CAN show is
         // what was typed, which is the whole value of the row: it says which
@@ -141,7 +143,7 @@ const LoginLogReport: React.FC = () => {
               {row.user_name
                 ? row.email || formatMobile(row.phone, mobileFormat) || ''
                 : row.login_input
-                  ? 'no such user'
+                  ? t('adminUi.loginLog.noSuchUser')
                   : ''}
             </div>
           </div>
@@ -149,14 +151,14 @@ const LoginLogReport: React.FC = () => {
       },
       {
         key: 'result',
-        header: 'Result',
+        header: t('uiLabel.Result'),
         cellClass: 'text-left',
         render: (row: any) =>
           (row.result ?? 'success') === 'success' ? (
-            <span className="text-xs text-[rgb(var(--c-text))] dark:text-emerald-400">Signed in</span>
+            <span className="text-xs text-[rgb(var(--c-text))] dark:text-emerald-400">{t('uiLabel.Signed in')}</span>
           ) : (
             <div>
-              <div className="text-xs font-semibold text-red-600 dark:text-red-400">Refused</div>
+              <div className="text-xs font-semibold text-red-600 dark:text-red-400">{t('uiLabel.Refused')}</div>
               {row.reason ? (
                 <div className="text-xs text-gray-500 dark:text-gray-400 capitalize">{row.reason}</div>
               ) : null}
@@ -165,13 +167,13 @@ const LoginLogReport: React.FC = () => {
       },
       {
         key: 'in_time',
-        header: 'Logged In',
+        header: t('adminUi.loginLog.loggedIn'),
         cellClass: 'text-left',
         render: (row: any) => dateTime(row.in_time),
       },
       {
         key: 'out_time',
-        header: 'Logged Out',
+        header: t('adminUi.loginLog.loggedOut'),
         cellClass: 'text-left',
         // Still signed in, or simply never signed out -- the log cannot tell
         // the two apart, so it claims neither.
@@ -188,19 +190,19 @@ const LoginLogReport: React.FC = () => {
               <div>
                 <div>{dateTime(row.out_time)}</div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">
-                  {row.out_reason === 'new login' ? 'Last active · logged in again' : 'Last active · device removed'}
+                  {row.out_reason === 'new login' ? t('adminUi.loginLog.lastActiveLoggedInAgain') : t('adminUi.loginLog.lastActiveDeviceRemoved')}
                 </div>
               </div>
             ) : (
               dateTime(row.out_time)
             )
           ) : (
-            <span className="text-xs text-[rgb(var(--c-text))] dark:text-amber-400">Not signed out</span>
+            <span className="text-xs text-[rgb(var(--c-text))] dark:text-amber-400">{t('adminUi.loginLog.notSignedOut')}</span>
           ),
       },
       {
         key: 'duration_minutes',
-        header: 'Duration / Company',
+        header: t('adminUi.loginLog.durationCompany'),
         cellClass: 'text-left',
         // Duration on top, the company under it (owner's layout, 2026-12-07);
         // the branch rides in the hover title. Each line truncates itself --
@@ -214,7 +216,7 @@ const LoginLogReport: React.FC = () => {
       },
       {
         key: 'ip_address',
-        header: 'IP Address',
+        header: t('adminUi.loginLog.ipAddress'),
         // Wide enough for 255.255.255.255 after the cell's px-3 padding (130
         // was not: "103.138.164.1…"); an IPv6 address ends in an ellipsis,
         // whole on hover.
@@ -224,24 +226,23 @@ const LoginLogReport: React.FC = () => {
       },
       {
         key: 'computer_name',
-        header: 'Device',
+        header: t('adminUi.loginLog.device'),
         cellClass: 'text-left',
         render: (row: any) => row.computer_name || '-',
       },
     ],
-    [],
+    [t],
   );
 
   return (
     <div>
-      <HelmetTitle title="Login History" />
+      <HelmetTitle title={t('adminUi.loginLog.title')} />
 
       <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <div className="mb-3">
-          <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Login History</h2>
+          <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.loginLog.title')}</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            When each user signed in, from which address and on what device — and every
-            attempt that was refused.
+            {t('adminUi.loginLog.intro')}
           </p>
         </div>
 
@@ -260,7 +261,7 @@ const LoginLogReport: React.FC = () => {
         <div className="@container">
           <div className="grid grid-cols-1 items-end gap-2 @xl:grid-cols-2 @3xl:grid-cols-4 @4xl:grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.4fr)_auto]">
             <div>
-              <label className="block text-sm">From</label>
+              <label className="block text-sm">{t('uiLabel.From')}</label>
               <InputDatePicker
                 className="w-full text-sm font-medium"
                 selectedDate={dateFrom}
@@ -270,7 +271,7 @@ const LoginLogReport: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm">To</label>
+              <label className="block text-sm">{t('uiLabel.To')}</label>
               <InputDatePicker
                 className="w-full text-sm font-medium"
                 selectedDate={dateTo}
@@ -280,20 +281,20 @@ const LoginLogReport: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-sm">Result</label>
+              <label className="block text-sm">{t('uiLabel.Result')}</label>
               <Select
                 className={`${FIELD_SELECT} w-full px-2 text-sm`}
                 value={result}
                 onChange={(event) => setResult(event.target.value)}
               >
-                <option value="">All</option>
-                <option value="success">Signed in</option>
-                <option value="failed">Refused</option>
+                <option value="">{t('uiLabel.All')}</option>
+                <option value="success">{t('uiLabel.Signed in')}</option>
+                <option value="failed">{t('uiLabel.Refused')}</option>
               </Select>
             </div>
 
             <div>
-              <label className="block text-sm">Search</label>
+              <label className="block text-sm">{t('uiLabel.Search')}</label>
               <SearchInput
                 search={search}
                 setSearchValue={setSearch}
@@ -313,7 +314,7 @@ const LoginLogReport: React.FC = () => {
               <ButtonLoading
                 onClick={handleSearch}
                 buttonLoading={loading}
-                label="Search"
+                label={t('uiLabel.Search')}
                 variant="primary"
                 className="flex-1 whitespace-nowrap text-sm @xl:flex-none"
                 icon={<FiSearch />}
@@ -321,7 +322,7 @@ const LoginLogReport: React.FC = () => {
               <ButtonLoading
                 onClick={handleReset}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 className="flex-1 whitespace-nowrap text-sm @xl:flex-none"
                 icon={<FiRefreshCcw />}
               />
@@ -353,10 +354,10 @@ const LoginLogReport: React.FC = () => {
               // table's own `min-w-full` would otherwise win over a class.
               tableStyle={{ minWidth: 900, width: '100%' }}
               toolbarLeft={<span className="text-sm text-gray-500 dark:text-gray-400">
-              {total} record{total === 1 ? '' : 's'}
+              {t(total === 1 ? 'adminUi.loginLog.recordOne' : 'adminUi.loginLog.recordMany', { count: total })}
             </span>}
               noDataMessage={
-                loadError ? 'Nothing could be loaded' : 'Nothing recorded for this period'
+                loadError ? t('adminUi.loginLog.nothingLoaded') : t('adminUi.loginLog.nothingRecorded')
               }
             />
           </div>

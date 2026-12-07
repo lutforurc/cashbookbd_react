@@ -8,6 +8,7 @@ import {
   API_HRMS_SALARY_STRUCTURE_STORE_URL,
   API_HRMS_SALARY_STRUCTURE_UPDATE_URL,
 } from '../../../services/apiRoutes';
+import i18n from '../../../../i18n';
 
 const unwrapApiData = (payload: any) => payload?.data?.data ?? payload?.data ?? payload;
 
@@ -70,7 +71,7 @@ export const fetchSalaryStructures = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary structures',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary structures'),
     );
   }
 });
@@ -85,7 +86,7 @@ export const fetchSalaryStructureDdl = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary structures',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary structures'),
     );
   }
 });
@@ -100,7 +101,7 @@ export const editSalaryStructure = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary structure',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary structure'),
     );
   }
 });
@@ -113,12 +114,12 @@ export const saveSalaryStructure = createAsyncThunk<
   try {
     const res = await httpService.post(API_HRMS_SALARY_STRUCTURE_STORE_URL, payload);
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to save salary structure');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to save salary structure'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to save salary structure',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to save salary structure'),
     );
   }
 });
@@ -134,12 +135,12 @@ export const updateSalaryStructure = createAsyncThunk<
       payload,
     );
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to update salary structure');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to update salary structure'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to update salary structure',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to update salary structure'),
     );
   }
 });
@@ -152,12 +153,12 @@ export const setSalaryStructureStatus = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HRMS_SALARY_STRUCTURE_STATUS_URL}/${id}`, { status });
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to change status');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to change status'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to change status',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to change status'),
     );
   }
 });
@@ -185,13 +186,13 @@ const salaryStructureSlice = createSlice({
       })
       .addCase(fetchSalaryStructures.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch salary structures';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary structures');
       })
       .addCase(fetchSalaryStructureDdl.fulfilled, (state, action: PayloadAction<SalaryStructureItem[]>) => {
         state.ddl = action.payload;
       })
       .addCase(fetchSalaryStructureDdl.rejected, (state, action) => {
-        state.error = action.payload || 'Failed to fetch salary structures';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary structures');
       })
       .addCase(editSalaryStructure.pending, (state) => {
         state.isLoading = true;
@@ -203,7 +204,7 @@ const salaryStructureSlice = createSlice({
       })
       .addCase(editSalaryStructure.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch salary structure';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary structure');
       })
       .addCase(saveSalaryStructure.pending, (state) => {
         state.isLoading = true;
@@ -214,7 +215,7 @@ const salaryStructureSlice = createSlice({
       })
       .addCase(saveSalaryStructure.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save salary structure';
+        state.error = action.payload || i18n.t('hrmUi.Failed to save salary structure');
       })
       .addCase(updateSalaryStructure.pending, (state) => {
         state.isLoading = true;
@@ -226,7 +227,7 @@ const salaryStructureSlice = createSlice({
       })
       .addCase(updateSalaryStructure.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to update salary structure';
+        state.error = action.payload || i18n.t('hrmUi.Failed to update salary structure');
       })
       .addCase(setSalaryStructureStatus.pending, (state) => {
         state.isLoading = true;
@@ -237,7 +238,7 @@ const salaryStructureSlice = createSlice({
       })
       .addCase(setSalaryStructureStatus.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to change status';
+        state.error = action.payload || i18n.t('hrmUi.Failed to change status');
       });
   },
 });

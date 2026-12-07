@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -21,6 +22,7 @@ import { STATUS_OPTIONS, blankBuilding, useDebounced } from './setupHelpers';
  */
 const BuildingsTab = ({ branchId }: { branchId: number }) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const { buildings, loading, saving } = useSelector((state: any) => state.hotelSetup);
 
   const [page, setPage] = useState(1);
@@ -50,7 +52,7 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
     if (!form) return;
 
     if (!form.name?.trim()) {
-      toast.error('The building needs a name');
+      toast.error(t('hotelUi.buildings.needsName'));
       return;
     }
 
@@ -83,15 +85,15 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
   const columns = useMemo(
     () => [
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
-      { key: 'name', header: 'Building' },
+      { key: 'name', header: t('uiLabel.Building') },
       {
         key: 'code',
-        header: 'Short label',
+        header: t('uiLabel.Short label'),
         render: (row: any) => row.code || <span className="text-gray-400">—</span>,
       },
       {
         key: 'floors_count',
-        header: 'Floors',
+        header: t('tabLabel.Floors'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         // A resort's cottages have no floors and none is invented for them, so
@@ -100,26 +102,26 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
       },
       {
         key: 'rooms_count',
-        header: 'Rooms',
+        header: t('uiLabel.Rooms'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => row.rooms_count ?? 0,
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) =>
           Number(row.status) === 1 ? (
-            <span className="text-success">Active</span>
+            <span className="text-success">{t('uiLabel.Active')}</span>
           ) : (
-            <span className="text-gray-400">Inactive</span>
+            <span className="text-gray-400">{t('uiLabel.Inactive')}</span>
           ),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -136,12 +138,12 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
         ),
       },
     ],
-    [confirmId],
+    [confirmId, t],
   );
 
   return (
     <SetupShell
-      noun="Building"
+      noun={t('uiLabel.Building')}
       // note="A building here is a location, not a separate set of books. Room numbers repeat between buildings — 101 in the main block and 101 in the annexe are two different rooms, and the screens tell them apart by the short label."
       note=""
       toolbar={
@@ -159,32 +161,32 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
             <InputElement
               id="name"
               name="name"
-              label="Building name"
-              placeholder="Main Block"
+              label={t('uiLabel.Building name')}
+              placeholder={t('hotelUi.buildings.namePlaceholder')}
               value={form.name}
               onChange={set('name')}
             />
             <InputElement
               id="code"
               name="code"
-              label="Short label"
+              label={t('uiLabel.Short label')}
               placeholder="MB"
-              title="Printed in front of a room number, so that 101 in the annexe reads as ANX / 101."
+              title={t('hotelUi.buildings.shortLabelHint')}
               value={form.code ?? ''}
               onChange={set('code')}
             />
             <InputElement
               id="address"
               name="address"
-              label="Address"
-              placeholder="Optional"
+              label={t('uiLabel.Address')}
+              placeholder={t('uiLabel.Optional')}
               value={form.address ?? ''}
               onChange={set('address')}
             />
             <DropdownCommon
               id="status"
               name="status"
-              label="Status"
+              label={t('uiLabel.Status')}
               data={STATUS_OPTIONS}
               value={String(form.status)}
               onChange={set('status')}
@@ -193,8 +195,8 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
               <InputElement
                 id="notes"
                 name="notes"
-                label="Notes"
-                placeholder="Optional"
+                label={t('uiLabel.Notes')}
+                placeholder={t('uiLabel.Optional')}
                 value={form.notes ?? ''}
                 onChange={set('notes')}
               />
@@ -205,7 +207,7 @@ const BuildingsTab = ({ branchId }: { branchId: number }) => {
       columns={columns}
       rows={buildings?.data ?? []}
       loading={loading}
-      emptyMessage="No buildings yet. Add the first block, then its floors and rooms."
+      emptyMessage={t('hotelUi.buildings.empty')}
       page={page}
       totalPages={Math.ceil((buildings?.total ?? 0) / (buildings?.per_page || 10))}
       onPageChange={setPage}

@@ -18,6 +18,7 @@ import UiTranslator from '../i18n/UiTranslator';
 import { moduleOffFor } from '../components/modules/branch/branchModules';
 import ModuleOffPanel from '../components/modules/branch/ModuleOffPanel';
 import Loader from '../common/Loader';
+import ErrorBoundary from '../components/utils/components/ErrorBoundary';
 
 interface DefaultLayoutProps {
   isLoggedIn: boolean;
@@ -96,14 +97,20 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
           {/* <!-- ===== Main Content Start ===== --> */}
           <main>
             {/* <div className="mx-auto max-w-(--breakpoint-2xl) p-4 2xl:p-6">  */}
-            <div className="mx-auto max-w-screen-max-w-4xl p-4 2xl:p-6">
+            <div className="mx-auto p-4 2xl:p-6">
               {/* One help dialog for the whole project: screens only ask it to
                   open their topic, and it sits above the routed screen so a
                   half-typed form is never unmounted. */}
               <HelpProvider>
                 <SubscriptionStatusBanner subscription={subscription.current} />
                 <DayCloseReminder />
-                {moduleOff ? <ModuleOffPanel title={moduleOff.title} /> : <Outlet />}
+                {moduleOff ? (
+                  <ModuleOffPanel title={moduleOff.title} />
+                ) : (
+                  <ErrorBoundary key={location.pathname}>
+                    <Outlet />
+                  </ErrorBoundary>
+                )}
               </HelpProvider>
             </div>
           </main>
@@ -114,7 +121,9 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
       {/* <!-- ===== Page Wrapper End ===== --> */}
 
       {/* Admin-authored pop-up campaigns, above every screen. */}
-      <InAppMessageHost />
+      <ErrorBoundary quiet>
+        <InAppMessageHost />
+      </ErrorBoundary>
     </div>
   ) : (
     <Navigate to={ROUTES.login} replace state={{ from: location }} />

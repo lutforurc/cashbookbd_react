@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { Trans, useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputElement from '../../../utils/fields/InputElement';
@@ -46,10 +47,10 @@ import ExpenseItemSelect, { ExpenseItem } from './ExpenseItemSelect';
 
 type Kind = 'issue' | 'opening' | 'adjust';
 
-const TITLES: Record<Kind, string> = {
-  issue: 'New Amenity Issue',
-  opening: 'Opening Stock',
-  adjust: 'Count Adjustment',
+const TITLE_KEYS: Record<Kind, string> = {
+  issue: 'hotelUi.amenityIssueForm.titleIssue',
+  opening: 'uiLabel.Opening Stock',
+  adjust: 'uiLabel.Count Adjustment',
 };
 
 /**
@@ -71,6 +72,7 @@ type Line = {
 };
 
 const AmenityIssueForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const kind: Kind = (['issue', 'opening', 'adjust'].includes(params.get('kind') ?? '')
@@ -122,7 +124,7 @@ const AmenityIssueForm = () => {
       setItems(Array.isArray(list) ? list : []);
     } catch (error: any) {
       setItems([]);
-      toast.error(error?.response?.data?.message || 'Could not read the items');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssueForm.errReadItems'));
     }
   }, []);
 
@@ -138,14 +140,14 @@ const AmenityIssueForm = () => {
       .then((res: any) => {
         const list = res?.data?.data?.data ?? res?.data?.data ?? [];
         setBuildingOptions([
-          { id: '', name: 'Select a building' },
+          { id: '', name: t('hotelUi.amenityIssueForm.selectBuilding') },
           ...(Array.isArray(list) ? list : []).map((b: any) => ({
             id: String(b.id ?? b.value),
             name: b.name ?? b.label,
           })),
         ]);
       })
-      .catch(() => setBuildingOptions([{ id: '', name: 'Select a building' }]));
+      .catch(() => setBuildingOptions([{ id: '', name: t('hotelUi.amenityIssueForm.selectBuilding') }]));
 
     // ⚠️ Swallowed into an empty list on purpose. This list answers to
     // hotel.booking.view, which a storekeeper may well not hold, and an OPTIONAL
@@ -157,14 +159,14 @@ const AmenityIssueForm = () => {
         const list = Array.isArray(root) ? root : root?.data ?? [];
 
         setBookingOptions([
-          { id: '', name: 'Not for one event' },
+          { id: '', name: t('hotelUi.amenityIssueForm.notForEvent') },
           ...list.map((b: any) => ({
             id: String(b.id),
             name: `${b.booking_no}${b.booker_name ? ' — ' + b.booker_name : ''}`,
           })),
         ]);
       })
-      .catch(() => setBookingOptions([{ id: '', name: 'Not for one event' }]));
+      .catch(() => setBookingOptions([{ id: '', name: t('hotelUi.amenityIssueForm.notForEvent') }]));
   }, [isIssue]);
 
   const onHand = useMemo(() => {
@@ -197,7 +199,7 @@ const AmenityIssueForm = () => {
       setSettled(Array.isArray(data.settled) ? data.settled : []);
 
       if (!rows.length) {
-        toast.info(data.note || 'Nothing is due for those nights.');
+        toast.info(data.note || t('hotelUi.amenityIssueForm.nothingDue'));
         return;
       }
 
@@ -207,7 +209,7 @@ const AmenityIssueForm = () => {
       const fresh = rows.filter((row: any) => !already.has(Number(row.item_id)));
 
       if (!fresh.length) {
-        toast.info('Every item due is already on the list.');
+        toast.info(t('hotelUi.amenityIssueForm.allDueListed'));
         return;
       }
 
@@ -224,10 +226,10 @@ const AmenityIssueForm = () => {
         })),
       ]);
 
-      setForm((prev) => ({ ...prev, note: prev.note || `Room make-up ${from} to ${to}` }));
-      toast.success(`${fresh.length} line(s) loaded. Change any quantity before saving.`);
+      setForm((prev) => ({ ...prev, note: prev.note || t('hotelUi.amenityIssueForm.defaultNote', { from, to }) }));
+      toast.success(t('hotelUi.amenityIssueForm.linesLoaded', { n: fresh.length }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not work out what is due');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssueForm.errDue'));
     } finally {
       setLoadingDue(false);
     }
@@ -235,18 +237,18 @@ const AmenityIssueForm = () => {
 
   const addLine = () => {
     if (!pick) {
-      toast.error('Pick an item first');
+      toast.error(t('hotelUi.amenityIssueForm.pickItem'));
       return;
     }
 
     // An adjustment may find nought; anything else needs a quantity.
     if (isAdjust ? qty === '' || Number(qty) < 0 : !Number(qty)) {
-      toast.error(isAdjust ? 'How many did the count find?' : 'How many of them?');
+      toast.error(isAdjust ? t('hotelUi.amenityIssueForm.howManyCounted') : t('hotelUi.amenityIssueForm.howMany'));
       return;
     }
 
     if (lines.some((row) => row.itemId === pick.id)) {
-      toast.error('That item is already on the list');
+      toast.error(t('hotelUi.amenityIssueForm.alreadyOnList'));
       return;
     }
 
@@ -271,12 +273,12 @@ const AmenityIssueForm = () => {
     // ⚠️ An issue has to say WHERE it went. The server holds the same rule --
     // this is only so the message arrives before the round trip.
     if (isIssue && !form.buildingId) {
-      toast.error('Which building is this going to?');
+      toast.error(t('hotelUi.amenityIssueForm.whichBuilding'));
       return;
     }
 
     if (!lines.length) {
-      toast.error('Nothing on the list yet');
+      toast.error(t('hotelUi.amenityIssueForm.nothingOnList'));
       return;
     }
 
@@ -301,7 +303,7 @@ const AmenityIssueForm = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The server refused that.');
+        toast.error(body?.message || t('hotelUi.amenityIssueForm.serverRefused'));
         return;
       }
 
@@ -310,13 +312,13 @@ const AmenityIssueForm = () => {
       if (negative.length) {
         toast.warn(body.message, { autoClose: 9000 });
       } else {
-        toast.success(body.message || 'Saved');
+        toast.success(body.message || t('uiLabel.Saved'));
       }
 
       reset();
       navigate(routes.hotel_amenity_issue);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssueForm.errSave'));
     } finally {
       setSaving(false);
     }
@@ -324,42 +326,33 @@ const AmenityIssueForm = () => {
 
   return (
     <div>
-      <HelmetTitle title={TITLES[kind]} />
+      <HelmetTitle title={t(TITLE_KEYS[kind])} />
 
       {/* The page's name is HelmetTitle's to show. */}
       <div className="mb-3">
         <ButtonLoading
           onClick={() => navigate(routes.hotel_amenity_issue)}
-          label="Back to the list"
+          label={t('uiLabel.Back to the list')}
           icon={<FiArrowLeft size={16} />}
         />
       </div>
 
       <p className="mb-3 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
         {isIssue ? (
-          <>
-            Nothing leaves the store until you press <strong>Save</strong>. Quantities loaded from
-            the kits are a suggestion — change any of them first.
-          </>
+          <Trans t={t} i18nKey="hotelUi.amenityIssueForm.introIssue" components={{ b: <strong /> }} />
         ) : isAdjust ? (
-          <>
-            Enter what the count <strong>found</strong>. The difference from the book is saved; an
-            item whose count matches the book is left alone.
-          </>
+          <Trans t={t} i18nKey="hotelUi.amenityIssueForm.introAdjust" components={{ b: <strong /> }} />
         ) : (
-          <>
-            What was on the shelf on the day the store started being counted. One opening per
-            item — a later difference is a count adjustment.
-          </>
+          t('hotelUi.amenityIssueForm.introOpening')
         )}{' '}
-        Quantities only — the cost was charged to the expense head when the item was bought.
+        {t('hotelUi.amenityIssueForm.introTail')}
       </p>
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3">
         <InputDatePicker
           id="moveDate"
           name="moveDate"
-          label="Date"
+          label={t('uiLabel.Date')}
           selectedDate={asDate(form.date)}
           setSelectedDate={(date: Date | null) => setForm((prev) => ({ ...prev, date: asText(date) }))}
           setCurrentDate={(date: Date | null) => setForm((prev) => ({ ...prev, date: asText(date) }))}
@@ -371,28 +364,28 @@ const AmenityIssueForm = () => {
             <DropdownCommon
               id="buildingId"
               name="buildingId"
-              label="Building"
+              label={t('uiLabel.Building')}
               data={buildingOptions}
               value={form.buildingId}
               onChange={set('buildingId')}
-              description="Housekeeping and the store follow the building, not the floor."
+              description={t('hotelUi.amenityIssueForm.buildingHelp')}
             />
 
             <DropdownCommon
               id="bookingId"
               name="bookingId"
-              label="For which booking / event"
+              label={t('hotelUi.amenityIssueForm.forBooking')}
               data={bookingOptions}
               value={form.bookingId}
               onChange={set('bookingId')}
-              description="Leave blank for the rooms' own make-up, staff meals and general use. Naming the event is what makes its material cost readable afterwards — and it cannot be added later."
+              description={t('hotelUi.amenityIssueForm.bookingHelp')}
             />
 
             <InputElement
               id="receivedBy"
               name="receivedBy"
-              label="Received by"
-              placeholder="Housekeeper / cook"
+              label={t('hotelUi.amenityIssueForm.receivedBy')}
+              placeholder={t('hotelUi.amenityIssueForm.receivedByPh')}
               value={form.receivedBy}
               onChange={set('receivedBy')}
             />
@@ -402,8 +395,8 @@ const AmenityIssueForm = () => {
         <InputElement
           id="note"
           name="note"
-          label="Note"
-          placeholder="Optional"
+          label={t('uiLabel.Note')}
+          placeholder={t('uiLabel.Optional')}
           value={form.note}
           onChange={set('note')}
         />
@@ -416,7 +409,7 @@ const AmenityIssueForm = () => {
             <InputDatePicker
               id="dueFrom"
               name="dueFrom"
-              label="Nights from"
+              label={t('hotelUi.amenityIssueForm.nightsFrom')}
               selectedDate={asDate(from)}
               setSelectedDate={(date: Date | null) => setFrom(asText(date))}
               setCurrentDate={(date: Date | null) => setFrom(asText(date))}
@@ -425,7 +418,7 @@ const AmenityIssueForm = () => {
             <InputDatePicker
               id="dueTo"
               name="dueTo"
-              label="To"
+              label={t('uiLabel.To')}
               selectedDate={asDate(to)}
               setSelectedDate={(date: Date | null) => setTo(asText(date))}
               setCurrentDate={(date: Date | null) => setTo(asText(date))}
@@ -434,7 +427,7 @@ const AmenityIssueForm = () => {
             <ButtonLoading
               onClick={loadFromKits}
               buttonLoading={loadingDue}
-              label="Load from amenity kits"
+              label={t('hotelUi.amenityIssueForm.loadFromKits')}
               variant="primary"
               icon={<FiPlus size={16} />}
             />
@@ -442,22 +435,24 @@ const AmenityIssueForm = () => {
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
             {dueNote ||
-              'Works the quantities out from the kits — rooms sold on those nights, less what has already been issued against them. Every quantity can be changed before saving.'}
+              t('hotelUi.amenityIssueForm.dueHelp')}
           </p>
 
           {/* ⚠️ Why a kit of three filled only two lines in. */}
           {settled.length ? (
             <p className="mt-2 text-xs leading-snug text-amber-700 dark:text-amber-300">
-              Nothing due on{' '}
-              {settled
-                .map(
-                  (row: any) =>
-                    `${row.item_name} (${Number(row.expected)} expected, ${Number(row.issued)} already issued${
-                      row.unit_name ? ' ' + row.unit_name : ''
-                    })`,
-                )
-                .join('; ')}
-              .
+              {t('hotelUi.amenityIssueForm.nothingDueOn', {
+                list: settled
+                  .map((row: any) =>
+                    t('hotelUi.amenityIssueForm.settledItem', {
+                      name: row.item_name,
+                      expected: Number(row.expected),
+                      issued: Number(row.issued),
+                      unit: row.unit_name ? ' ' + row.unit_name : '',
+                    }),
+                  )
+                  .join('; '),
+              })}
             </p>
           ) : null}
         </div>
@@ -467,7 +462,7 @@ const AmenityIssueForm = () => {
         <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-12">
           <div className="md:col-span-6">
             <label htmlFor="stockItem" className={`${FIELD_LABEL} text-left text-sm`}>
-              Item
+              {t('uiLabel.Item')}
             </label>
             <ExpenseItemSelect
               id="stockItem"
@@ -478,7 +473,7 @@ const AmenityIssueForm = () => {
             />
             {pick ? (
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                On hand: {onHand[pick.id] ?? 0} {pick.unit_name ?? ''}
+                {t('hotelUi.amenityIssueForm.onHandValue', { n: onHand[pick.id] ?? 0, unit: pick.unit_name ?? '' })}
               </p>
             ) : null}
           </div>
@@ -489,7 +484,7 @@ const AmenityIssueForm = () => {
               name="quantity"
               type="number"
               min={0}
-              label={`${isAdjust ? 'Counted' : 'Quantity'}${pick?.unit_name ? ` (${pick.unit_name})` : ''}`}
+              label={`${isAdjust ? t('uiLabel.Counted') : t('uiLabel.Quantity')}${pick?.unit_name ? ` (${pick.unit_name})` : ''}`}
               placeholder="0"
               value={qty}
               onChange={(e: any) => setQty(e.target.value)}
@@ -497,7 +492,7 @@ const AmenityIssueForm = () => {
           </div>
 
           <div className="md:col-span-3">
-            <ButtonLoading onClick={addLine} label="Add item" icon={<FiPlus size={16} />} />
+            <ButtonLoading onClick={addLine} label={t('hotelUi.amenityIssueForm.addItem')} icon={<FiPlus size={16} />} />
           </div>
         </div>
 
@@ -506,11 +501,11 @@ const AmenityIssueForm = () => {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                  <th className="py-1 pr-2">Item</th>
-                  <th className="py-1 pr-2 text-right">On hand</th>
-                  <th className="py-1 pr-2 text-right">{isAdjust ? 'Counted' : 'Quantity'}</th>
-                  {isAdjust ? <th className="py-1 pr-2 text-right">Difference</th> : null}
-                  <th className="w-16 py-1 text-center">Out</th>
+                  <th className="py-1 pr-2">{t('uiLabel.Item')}</th>
+                  <th className="py-1 pr-2 text-right">{t('hotelUi.amenityIssueForm.onHand')}</th>
+                  <th className="py-1 pr-2 text-right">{isAdjust ? t('uiLabel.Counted') : t('uiLabel.Quantity')}</th>
+                  {isAdjust ? <th className="py-1 pr-2 text-right">{t('uiLabel.Difference')}</th> : null}
+                  <th className="w-16 py-1 text-center">{t('hotelUi.amenityIssueForm.colOut')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -556,7 +551,7 @@ const AmenityIssueForm = () => {
                           type="button"
                           className={iconButtonQuiet('danger')}
                           onClick={() => setLines((prev) => prev.filter((i) => i.key !== row.key))}
-                          title="Take this line off"
+                          title={t('hotelUi.amenityIssueForm.removeLine')}
                         >
                           <FiTrash2 size={15} />
                         </button>
@@ -570,8 +565,8 @@ const AmenityIssueForm = () => {
         ) : (
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             {isIssue
-              ? 'Nothing on the issue yet — load it from the kits above, or add an item by hand.'
-              : 'Nothing on the list yet — add an item above.'}
+              ? t('hotelUi.amenityIssueForm.emptyIssue')
+              : t('hotelUi.amenityIssueForm.emptyList')}
           </p>
         )}
 
@@ -579,11 +574,11 @@ const AmenityIssueForm = () => {
           <ButtonLoading
             onClick={save}
             buttonLoading={saving}
-            label="Save"
+            label={t('uiLabel.Save')}
             variant="primary"
             icon={<FiSave size={16} />}
           />
-          <ButtonLoading onClick={reset} label="Reset" icon={<FiRefreshCcw size={16} />} />
+          <ButtonLoading onClick={reset} label={t('uiLabel.Reset')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>
     </div>

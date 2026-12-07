@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import httpService from "../../../services/httpService";
 import { API_REPORT_BALANCE_SHEET_URL } from "../../../services/apiRoutes";
+import i18n from "../../../../i18n";
 
 export interface BalanceSheetRequest {
   branchId?: number;
@@ -74,11 +75,11 @@ export const fetchBalanceSheet = createAsyncThunk<
     }
 
     return thunkAPI.rejectWithValue(
-      res.data?.message || "Failed to load balance sheet",
+      res.data?.message || i18n.t('reportUiA.balanceSheet.loadFailed'),
     );
   } catch (error: any) {
     return thunkAPI.rejectWithValue(
-      error?.response?.data?.message || error.message || "Request failed",
+      error?.response?.data?.message || error.message || i18n.t('reportUiA.balanceSheet.loadFailed'),
     );
   }
 });
@@ -123,7 +124,7 @@ const balanceSheetSlice = createSlice({
       )
       .addCase(fetchBalanceSheet.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to load balance sheet";
+        state.error = action.payload || i18n.t('reportUiA.balanceSheet.loadFailed');
         state.progress = 0;
       });
   },

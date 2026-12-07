@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { FiMinus, FiPlus, FiPrinter, FiSearch } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import httpService from '../../services/httpService';
 import { API_BRANCH_TRANSFER_COMPARISON_URL } from '../../services/apiRoutes';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -45,6 +46,7 @@ const asDate = (value: any) =>
   value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '-';
 
 const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const received = useSelector((s: any) => s.branchReceived);
   // A receive is a row of inventory_transfer_masters like an issue is, so the
@@ -97,7 +99,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
       setComparison(response?.data?.data?.data ?? null);
       setComparedReceiveId(receiveId);
     } catch {
-      toast.error('Could not load the issued versus received figures.');
+      toast.error(t('stockUi.transferList.compareLoadFailed'));
       setComparedReceiveId(null);
       setComparison(null);
     } finally {
@@ -108,7 +110,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const printReceiveNote = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Received Challan',
+    documentTitle: t('stockUi.challan.receivedChallan'),
   });
 
   // Fetch the receive's lines by id, then print once the hidden component has
@@ -166,7 +168,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
         return (
           <Button
             type="button"
-            title={isOpen ? 'Hide issued vs received' : 'Show issued vs received'}
+            title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
             onClick={() => toggleComparison(id)}
             className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
           >
@@ -183,14 +185,14 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center w-16 pl-0!',
       cellClass: 'text-center w-16 pl-0!',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'vr_no',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       headerClass: 'w-40',
       cellClass: 'w-40',
       render: (row: any) => (
@@ -199,7 +201,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'transfer_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'w-36',
       cellClass: 'w-36',
       render: (row: any) => (
@@ -208,7 +210,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'from_branch',
-      header: 'From',
+      header: t('uiLabel.From'),
       headerClass: 'w-56',
       cellClass: 'w-56',
       render: (row: any) => (
@@ -217,7 +219,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'to_branch',
-      header: 'To',
+      header: t('uiLabel.To'),
       headerClass: 'w-56',
       cellClass: 'w-56',
       render: (row: any) => (
@@ -226,12 +228,12 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'product',
-      header: 'Product',
+      header: t('uiLabel.Product'),
       render: (row: any) => <span>{pickFirst(row, ['product_name', 'product']) || '-'}</span>,
     },
     {
       key: 'qty',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-right w-24',
       cellClass: 'text-right w-24',
       render: (row: any) => (
@@ -240,7 +242,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => (
@@ -249,7 +251,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right w-30',
       cellClass: 'text-right w-30',
       render: (row: any) => {
@@ -260,14 +262,14 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-24',
       cellClass: 'text-center w-24',
       render: (row: any) => (
         <div className="flex items-center justify-center gap-3">
           <Button
             type="button"
-            title="Print receive note"
+            title={t('stockUi.whReceive.printTip')}
             disabled={printingId === row.id}
             onClick={() => handlePrint(row.id)}
             className="text-primary hover:opacity-80 disabled:opacity-40"
@@ -289,7 +291,7 @@ const ReceiveList = ({ refreshKey = 0 }: ReceiveListProps) => {
           <ButtonLoading
             onClick={handleSearch}
             buttonLoading={searchLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="mr-2 h-4 w-4" />}
             className="whitespace-nowrap"
           />

@@ -324,7 +324,7 @@ const ImportFile = () => {
   const isPosted = header.status === 'posted';
   const locked = IMPORT_LOCKED_STATUSES.includes(header.status);
   const headerReadOnly = locked || (fileId ? !canEdit : !canCreate);
-  const itemsReadOnly = locked || !canEdit;
+  const itemsReadOnly = locked || (fileId ? !canEdit : !canCreate);
   const costsReadOnly = locked || !canCost;
 
   // The landed cost, live from what is on screen.

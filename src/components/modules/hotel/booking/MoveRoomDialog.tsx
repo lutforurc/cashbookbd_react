@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
@@ -88,6 +89,7 @@ const asText = (date: Date | null): string => {
 const unwrap = (res: any) => res?.data?.data?.data ?? res?.data?.data ?? null;
 
 const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
+  const { t } = useTranslation();
   const [options, setOptions] = useState<Options | null>(null);
   const [fromRoom, setFromRoom] = useState<string>('');
   const [toRoom, setToRoom] = useState<string>('');
@@ -120,7 +122,7 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
         });
 
         if (res.data?.success !== true) {
-          toast.error(res.data?.message || 'Could not read the rooms');
+          toast.error(res.data?.message || t('hotelUi.moveRoom.readFailed'));
           onClose();
           return;
         }
@@ -142,13 +144,13 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
           current && (got.free_rooms ?? []).some((room) => String(room.id) === current) ? current : '',
         );
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not read the rooms');
+        toast.error(error?.response?.data?.message || error?.message || t('hotelUi.moveRoom.readFailed'));
         onClose();
       } finally {
         setReading(false);
       }
     },
-    [bookingId, onClose],
+    [bookingId, onClose, t],
   );
 
   // Fresh on every open. A dialog reopened on another booking must not show
@@ -203,12 +205,12 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
           setPreviewSaid(res.data?.message || '');
         } else {
           setPreview({ refused: true });
-          setPreviewSaid(res.data?.message || 'That move cannot be made');
+          setPreviewSaid(res.data?.message || t('hotelUi.moveRoom.cannotMove'));
         }
       } catch (error: any) {
         if (stale) return;
         setPreview({ refused: true });
-        setPreviewSaid(error?.response?.data?.message || error?.message || 'That move cannot be made');
+        setPreviewSaid(error?.response?.data?.message || error?.message || t('hotelUi.moveRoom.cannotMove'));
       }
     };
 
@@ -230,7 +232,7 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
 
   const confirm = async () => {
     if (!bookingId || !fromRoom || !toRoom || !fromDate) {
-      toast.error('Pick the room the guest is leaving, and the one they are going to.');
+      toast.error(t('hotelUi.moveRoom.pickBoth'));
       return;
     }
 
@@ -246,14 +248,14 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
       });
 
       if (res.data?.success === true) {
-        toast.success(res.data?.message || 'Moved');
+        toast.success(res.data?.message || t('hotelUi.moveRoom.moved'));
         onMoved();
         onClose();
       } else {
-        toast.error(res.data?.message || 'Could not move the room');
+        toast.error(res.data?.message || t('hotelUi.moveRoom.moveFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Could not move the room');
+      toast.error(error?.response?.data?.message || error?.message || t('hotelUi.moveRoom.moveFailed'));
     } finally {
       setSaving(false);
     }
@@ -265,12 +267,20 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
   const chosenFrom = rooms.find((room) => String(room.room_id) === fromRoom);
   const chosenTo = free.find((room) => String(room.id) === toRoom);
 
+  // The housekeeping code stays as sent; only the word shown is translated.
+  const hkWord = (state?: string) =>
+    state === 'dirty'
+      ? t('hotelUi.moveRoom.hkDirty')
+      : state === 'cleaning'
+        ? t('hotelUi.moveRoom.hkCleaning')
+        : String(state ?? '').replace(/_/g, ' ');
+
   return (
     <ConfirmModal
       show={Boolean(booking)}
-      title="Transfer to another room"
-      confirmLabel="Transfer the guest"
-      cancelLabel="Keep them where they are"
+      title={t('hotelUi.moveRoom.title')}
+      confirmLabel={t('hotelUi.moveRoom.confirm')}
+      cancelLabel={t('hotelUi.moveRoom.cancel')}
       className="bg-primary hover:bg-primary/90"
       loading={saving || reading}
       disabled={!preview || preview.refused || !fromRoom || !toRoom}
@@ -288,8 +298,7 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
 
           {options && !movable.length ? (
             <span className="mt-3 block rounded border border-amber-400 bg-amber-50 p-2 text-left text-sm text-amber-900 dark:bg-amber-500/15 dark:text-amber-50">
-              Nothing on this stay can be moved from {formatDayMonthYear(fromDate)}: the rooms have
-              no night left from that date, have already been let go, or are let by the bed.
+              {t('hotelUi.moveRoom.nothingMovable', { date: formatDayMonthYear(fromDate) })}
             </span>
           ) : null}
 
@@ -298,12 +307,12 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
             <DropdownCommon
               id="move_from_room"
               name="from_room_id"
-              label="Leaving"
+              label={t('uiLabel.Leaving')}
               data={[
-                ...(movable.length === 1 ? [] : [{ id: '', name: 'Which room?' }]),
+                ...(movable.length === 1 ? [] : [{ id: '', name: t('hotelUi.moveRoom.whichRoom') }]),
                 ...movable.map((room) => ({
                   id: room.room_id,
-                  name: `${room.display_name ?? room.room_id}${room.guests ? ` · ${room.guests} guest${room.guests === 1 ? '' : 's'}` : ''}`,
+                  name: `${room.display_name ?? room.room_id}${room.guests ? ` · ${t('hotelUi.moveRoom.guests', { count: room.guests })}` : ''}`,
                 })),
               ]}
               value={fromRoom}
@@ -312,14 +321,17 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
             <DropdownCommon
               id="move_to_room"
               name="to_room_id"
-              label="Going to"
+              label={t('uiLabel.Going to')}
               data={[
-                { id: '', name: free.length ? 'Pick a free room' : 'Nothing free on those nights' },
+                {
+                  id: '',
+                  name: free.length ? t('hotelUi.moveRoom.pickFree') : t('hotelUi.moveRoom.nothingFree'),
+                },
                 ...free.map((room) => ({
                   id: room.id,
                   name: `${room.display_name} · ${money(room.rent)}${
                     room.housekeeping === 'dirty' || room.housekeeping === 'cleaning'
-                      ? ` · ${room.housekeeping}`
+                      ? ` · ${hkWord(room.housekeeping)}`
                       : ''
                   }`,
                 })),
@@ -330,7 +342,7 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
             <InputDatePicker
               id="move_from_date"
               name="from_date"
-              label="From the night of"
+              label={t('hotelUi.moveRoom.fromNight')}
               selectedDate={asDate(fromDate)}
               setSelectedDate={changeDate}
               setCurrentDate={() => undefined}
@@ -351,9 +363,9 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
                 className="mt-0.5"
               />
               <span>
-                <strong className="text-black dark:text-white">Keep the old rate</strong>
-                {chosenFrom ? ` — ${money(chosenFrom.rate)} a night` : ''}. The hotel's problem
-                does not raise the guest's rent.
+                <strong className="text-black dark:text-white">{t('hotelUi.moveRoom.keepOld')}</strong>
+                {chosenFrom ? ` — ${t('hotelUi.moveRoom.aNight', { amount: money(chosenFrom.rate) })}` : ''}.{' '}
+                {t('hotelUi.moveRoom.keepOldWhy')}
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2">
@@ -365,9 +377,9 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
                 className="mt-0.5"
               />
               <span>
-                <strong className="text-black dark:text-white">Charge the new room's rate</strong>
-                {chosenTo ? ` — ${money(chosenTo.rent)} a night` : ''}. For a guest who asked for
-                the upgrade.
+                <strong className="text-black dark:text-white">{t('hotelUi.moveRoom.chargeNew')}</strong>
+                {chosenTo ? ` — ${t('hotelUi.moveRoom.aNight', { amount: money(chosenTo.rent) })}` : ''}.{' '}
+                {t('hotelUi.moveRoom.chargeNewWhy')}
               </span>
             </label>
           </div>
@@ -377,40 +389,48 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
             <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-left text-sm text-slate-600 dark:text-slate-300">
               <div>
                 <strong className="text-black dark:text-white">
-                  {preview.nights_moving} {preview.nights_moving === 1 ? 'night' : 'nights'}
+                  {t('hotelUi.moveRoom.nights', { count: preview.nights_moving })}
                 </strong>{' '}
-                move from {preview.from_room?.display_name} to {preview.to_room?.display_name},
-                from {formatDayMonthYear(preview.from_date)}
+                {t('hotelUi.moveRoom.moveFromTo', {
+                  from: preview.from_room?.display_name,
+                  to: preview.to_room?.display_name,
+                  date: formatDayMonthYear(preview.from_date),
+                })}
                 {preview.guests_moving
-                  ? `, with ${preview.guests_moving} guest${preview.guests_moving === 1 ? '' : 's'}`
+                  ? t('hotelUi.moveRoom.withGuests', { count: preview.guests_moving })
                   : ''}
                 .
               </div>
               {preview.billed_moving ? (
                 <div className="mt-1">
-                  {preview.billed_moving} of them {preview.billed_moving === 1 ? 'is' : 'are'} already
-                  on the bill — the line and its voucher stay as they are, re-pointed at the new
-                  room.
+                  {t('hotelUi.moveRoom.billedAlready', { count: preview.billed_moving })}
                 </div>
               ) : null}
               {Math.abs(Number(preview.difference)) >= 0.005 ? (
                 <div className="mt-1">
-                  {preview.to_room?.display_name} lists {money(preview.new_rate)} against{' '}
-                  {money(preview.old_rate)} —{' '}
+                  {t('hotelUi.moveRoom.rateDiff', {
+                    room: preview.to_room?.display_name,
+                    newRate: money(preview.new_rate),
+                    oldRate: money(preview.old_rate),
+                  })}{' '}
                   {preview.keep_rate ? (
-                    <>the guest goes on paying {money(preview.charging)}.</>
+                    t('hotelUi.moveRoom.goesOnPaying', { amount: money(preview.charging) })
                   ) : (
-                    <>
-                      the guest will pay <strong>{money(preview.charging)}</strong> a night from
-                      the move.
-                    </>
+                    <Trans
+                      t={t}
+                      i18nKey="hotelUi.moveRoom.willPay"
+                      values={{ amount: money(preview.charging) }}
+                      components={{ b: <strong /> }}
+                    />
                   )}
                 </div>
               ) : null}
               {preview.to_room_dirty ? (
                 <div className="mt-1 text-amber-700 dark:text-amber-300">
-                  {preview.to_room?.display_name} is {preview.to_room?.housekeeping} — housekeeping
-                  has not made it up yet.
+                  {t('hotelUi.moveRoom.notMadeUp', {
+                    room: preview.to_room?.display_name,
+                    state: hkWord(preview.to_room?.housekeeping),
+                  })}
                 </div>
               ) : null}
             </div>
@@ -424,14 +444,14 @@ const MoveRoomDialog = ({ booking, onClose, onMoved }: Props) => {
 
           <span className="mt-3 block text-left">
             <span className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
-              Why (optional, kept in the history)
+              {t('hotelUi.moveRoom.whyLabel')}
             </span>
             <Textarea
               value={reason}
               onChange={(event: any) => setReason(event.target.value)}
               rows={2}
               maxLength={255}
-              placeholder="AC failed, guest asked for a sea view…"
+              placeholder={t('hotelUi.moveRoom.whyPlaceholder')}
               className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
             />
           </span>

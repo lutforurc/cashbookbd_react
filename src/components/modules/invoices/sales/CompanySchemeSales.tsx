@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -19,7 +20,7 @@ import { FiEdit, FiEdit2, FiHome, FiPlus, FiRefreshCcw, FiSave, FiShare, FiTrash
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ProductTotalsRow from '../../../utils/utils-functions/ProductTotalsRow';
 import { formatDayMonthYear } from '../../../utils/utils-functions/formatDate';
-import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
+import { FIELD_PADDING, FIELD_TEXTAREA, fieldClass } from '../../../../theme/fieldStyles';
 import { validateProductData } from '../../../utils/utils-functions/productValidationHandler';
 import { invoiceMessage } from '../../../utils/utils-functions/invoiceMessage';
 import { validateForm } from '../../../utils/utils-functions/validationUtils';
@@ -171,6 +172,7 @@ const getCashReceivedDebit = (transaction: any): string => {
  * left behind (or never made).
  */
 const CompanySchemeSales = () => {
+  const { t } = useTranslation('common');
   const sales = useSelector((s: any) => s.electronicsSales);
   const settings = useSelector((s: any) => s.settings);
   const dispatch = useDispatch();
@@ -438,7 +440,7 @@ const CompanySchemeSales = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (!invoiceNo) {
-      toast.info('Please enter an invoice number');
+      toast.info(t('invoiceUi.pleaseEnterInvoiceNumber'));
       return;
     }
 
@@ -458,7 +460,7 @@ const CompanySchemeSales = () => {
           if (message) {
             toast.error(message);
           } else {
-            toast.success('Invoice loaded successfully');
+            toast.success(t('invoiceUi.invoiceLoaded'));
           }
         },
       ),
@@ -670,7 +672,7 @@ const CompanySchemeSales = () => {
     const voucherNo = sales?.data?.vr_no || '';
     if (voucherNo !== '') {
       setSchemeInvoice(null);
-      toast.success(`Voucher No.: ${voucherNo}`);
+      toast.success(t('invoiceUi.voucherNo', { voucherNo }));
       setFormData((prevState) => ({
         ...prevState,
         products: [],
@@ -679,6 +681,9 @@ const CompanySchemeSales = () => {
   }, [sales?.data?.vr_no]);
 
   useEffect(() => {
+    // Only a finished update clears the lines: the flag also drops back to
+    // false when the next save starts, and that must not empty the form.
+    if (!sales.isUpdated) return;
     setFormData((prevState) => ({
       ...prevState,
       products: [],
@@ -690,10 +695,10 @@ const CompanySchemeSales = () => {
   /** What a Company Scheme sale still lacks, or null when it is complete. */
   const companySchemeProblem = (): string | null => {
     if (!isCompanyScheme) return null;
-    if (Number(formData.account) === 17) return "Select the brand's scheme account, not Cash.";
-    if (!formData.name.trim() || !formData.mobile.trim()) return "Enter the buyer's name and mobile number.";
+    if (Number(formData.account) === 17) return t('invoiceUi.schemeAccountNotCash');
+    if (!formData.name.trim() || !formData.mobile.trim()) return t('invoiceUi.enterBuyerNameMobile');
     if (formData.products.some((p) => splitSerials(p.serial_no).length === 0)) {
-      return 'Every line of a Company Scheme sale needs its IMEI / serial number.';
+      return t('invoiceUi.schemeLineNeedsImei');
     }
     return null;
   };
@@ -735,18 +740,18 @@ const CompanySchemeSales = () => {
           setStockWarning({
             rows: Array.isArray(answer?.shortage_rows) ? answer.shortage_rows : [],
             shortages: Array.isArray(answer?.shortages) ? answer.shortages : [],
-            message: answer?.message || 'Not enough stock.',
+            message: answer?.message || t('invoiceUi.notEnoughStock'),
             blocked: Boolean(answer?.stock_blocked),
             payload: body,
           });
           return;
         }
         if (!answer?.success) {
-          toast.info(answer?.message || answer?.error?.message || 'Not saved.');
+          toast.info(answer?.message || answer?.error?.message || t('invoiceUi.notSaved'));
           return;
         }
         const saved = answer?.data?.data ?? {};
-        toast.success(answer.message || `Voucher No.: ${saved.vr_no}`);
+        toast.success(answer.message || t('invoiceUi.voucherNo', { voucherNo: saved.vr_no }));
         setSchemeInvoice(saved.id ? { id: Number(saved.id), vr_no: String(saved.vr_no ?? '') } : null);
         if (saved.vr_no) setSearch(saved.vr_no);
         resetProducts();
@@ -756,11 +761,13 @@ const CompanySchemeSales = () => {
         // with a fresh due date, rather than drop back to an ordinary sale.
         handleCompanySchemeChange(true);
       })
-      .catch((e) => toast.error(e?.response?.data?.message ?? 'Not saved.'))
+      .catch((e) => toast.error(e?.response?.data?.message ?? t('invoiceUi.notSaved')))
       .finally(() => setSaveButtonLoading(false));
   };
 
   const handleInvoiceSave = async () => {
+    // Enter can reach this while a save is still on its way.
+    if (saveButtonLoading) return;
     setSaveButtonLoading(true);
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -769,12 +776,12 @@ const CompanySchemeSales = () => {
       return;
     }
     if (formData.receivedAmt === '') {
-      toast.info('Please enter received amount');
+      toast.info(t('invoiceUi.enterReceivedAmount'));
       setSaveButtonLoading(false);
       return;
     }
     if (formData.products.length === 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       setSaveButtonLoading(false);
       return;
     }
@@ -783,7 +790,8 @@ const CompanySchemeSales = () => {
       isInstallment &&
       (!installmentData.amount || !installmentData.numberOfInstallments)
     ) {
-      toast.info('Please fill all installment details.');
+      toast.info(t('invoiceUi.fillInstallmentDetails'));
+      setSaveButtonLoading(false);
       return;
     }
 
@@ -842,7 +850,7 @@ const CompanySchemeSales = () => {
             setStockWarning({
               rows: Array.isArray(response?.shortage_rows) ? response.shortage_rows : [],
               shortages: Array.isArray(response?.shortages) ? response.shortages : [],
-              message: response?.message || 'Not enough stock.',
+              message: response?.message || t('invoiceUi.notEnoughStock'),
               blocked: Boolean(response?.stock_blocked),
               payload,
             });
@@ -856,6 +864,12 @@ const CompanySchemeSales = () => {
             toast.error(message);
           }
 
+          // A refused save keeps everything the operator entered.
+          if (!response?.success) {
+            setSaveButtonLoading(false);
+            return;
+          }
+
           setTimeout(() => {
             setSaveButtonLoading(false);
             resetProducts();
@@ -864,13 +878,13 @@ const CompanySchemeSales = () => {
         }),
       );
     } catch (error) {
-      toast.error('Failed to save invoice!');
+      toast.error(t('invoiceUi.invoiceSaveFailed'));
       setSaveButtonLoading(false);
     }
   };
 
   const handleInvoiceUpdate = async () => {
-    // setUpdateButtonLoading(true);
+    if (updateButtonLoading || saveButtonLoading) return;
 
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -878,7 +892,7 @@ const CompanySchemeSales = () => {
       return;
     }
     if (!formData.account || formData.products.length === 0) {
-      toast.error('Please add products information!');
+      toast.error(t('invoiceUi.addProductsInfo'));
       return;
     }
     if (
@@ -887,7 +901,7 @@ const CompanySchemeSales = () => {
         !installmentData.startDate ||
         !installmentData.numberOfInstallments)
     ) {
-      toast.info('Please fill all installment details.');
+      toast.info(t('invoiceUi.fillInstallmentDetails'));
       return;
     }
 
@@ -909,9 +923,16 @@ const CompanySchemeSales = () => {
       installmentData: isInstallment ? installmentData : null,
       ...companySchemePayload(),
     };
-    // try{
+    setUpdateButtonLoading(true);
     dispatch(
-      electronicsSalesUpdate(payload, (message, saved) => {
+      electronicsSalesUpdate(payload, (message, saved, _refused, ok) => {
+        // A refused update keeps the edit on screen.
+        if (!ok) {
+          toast.error(message || t('invoiceUi.updateFailed'));
+          setUpdateButtonLoading(false);
+          return;
+        }
+
         if (message) {
           toast.info(message);
         }
@@ -923,15 +944,16 @@ const CompanySchemeSales = () => {
           setSearch(saved.vr_no);
           setFormData((prevState: any) => ({ ...prevState, searchInvoice: saved.vr_no }));
         }
+
+        setTimeout(() => {
+          resetProducts();
+          setEditedInstallments([]);
+          setUpdateButtonLoading(false);
+          setIsUpdateButton(false);
+        }, 2000);
       }),
     );
-    setTimeout(() => {
-      resetProducts();
-      setEditedInstallments([]);
-      setUpdateButtonLoading(false);
-      setIsUpdateButton(false);
-    }, 2000);
- 
+
 
     setIsUpdating(false);
   };
@@ -1115,9 +1137,9 @@ const CompanySchemeSales = () => {
       .post(API_ELECTRONICS_SALES_INVOICE_PRINT_URL, { mt: schemeInvoice.id })
       .then((res) => {
         if (res?.data?.success) setSchemePrintData({ ...res.data.data.data });
-        else toast.info(res?.data?.message || 'Nothing to print.');
+        else toast.info(res?.data?.message || t('invoiceUi.nothingToPrint'));
       })
-      .catch(() => toast.error('Nothing to print.'));
+      .catch(() => toast.error(t('invoiceUi.nothingToPrint')));
   };
 
   // Print once the payload is in the hidden paper.
@@ -1175,7 +1197,7 @@ const CompanySchemeSales = () => {
   // const handlePrint = useReactToPrint({
   //   content: () => {
   //     if (!printRef.current) {
-  //       toast.info('Invoice data not ready');
+  //       toast.info(t('invoiceUi.invoiceDataNotReady'));
   //       return null;
   //     }
   //     return printRef.current;
@@ -1192,7 +1214,7 @@ const CompanySchemeSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.electronics"  helpTopic="sales-company-scheme" />
+        <HelmetTitle title={t('uiLabel.Sales Invoice')} screen="sales.electronics"  helpTopic="sales-company-scheme" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -1200,12 +1222,12 @@ const CompanySchemeSales = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="">{isCompanyScheme ? 'Company (scheme account)' : 'Select Customer'}</label>
+                <label htmlFor="">{isCompanyScheme ? t('uiLabel.Company (scheme account)') : t('uiLabel.Select Customer')}</label>
                 <div className="mt-1 flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     <DdlMultiline
                       onSelect={customerAccountHandler}
-                      placeholder="Select Customer"
+                      placeholder={t('uiLabel.Select Customer')}
                       actionOptionLabel="+ Add New Customer"
                       onActionSelect={openCustomerModal}
                       defaultValue={
@@ -1230,14 +1252,14 @@ const CompanySchemeSales = () => {
                     which matched nothing else in the app. */}
                 <div className="mt-8 ml-0 flex flex-wrap gap-4">
                   <ToggleSwitch
-                    label="Installment Sale"
+                    label={t('uiLabel.Installment Sale')}
                     checked={isInstallment}
                     onChange={handleInstallmentChange}
                     disabled={isUpdateButton && isCompanyScheme}
                   />
                   {/* Locked while editing: a saved invoice keeps its kind. */}
                   <ToggleSwitch
-                    label="Company Scheme"
+                    label={t('invoiceUi.companyScheme')}
                     checked={isCompanyScheme}
                     onChange={handleCompanySchemeChange}
                     disabled={isUpdateButton}
@@ -1261,15 +1283,15 @@ const CompanySchemeSales = () => {
                   <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-4 pt-50">
                     <div className={`${SURFACE} p-6 rounded border-solid border-2 border-[rgb(var(--c-border-strong))] shadow-lg w-96 max-w-full`}>
                       <h3 className="text-lg font-bold mb-4 text-gray-700 dark:text-[rgb(var(--c-text))]">
-                        Installment Details
+                        {t('uiLabel.Installment Details')}
                       </h3>
                       <div className="grid grid-cols-2 gap-4">
                         <InputElement
                           id="installmentAmount"
                           value={installmentData.amount.toString()}
                           name="amount"
-                          placeholder="Installment Amount"
-                          label="Installment Amount"
+                          placeholder={t('uiLabel.Installment Amount')}
+                          label={t('uiLabel.Installment Amount')}
                           className="py-1 w-full"
                           onChange={handleInstallmentDataChange}
                         />
@@ -1278,14 +1300,14 @@ const CompanySchemeSales = () => {
                             className="dark:text-[rgb(var(--c-text))] text-gray-900"
                             htmlFor=""
                           >
-                            Installment Start Date
+                            {t('uiLabel.Installment Start Date')}
                           </label>
                           <InputDatePicker
  setCurrentDate={handleInstallmentDateChange}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
  setSelectedDate={setStartDate}
- placeholderText="Select Start Date" // ফাঁকা থাকলে প্লেসহোল্ডার দেখাবে
+ placeholderText={t('invoiceUi.selectStartDate')} // ফাঁকা থাকলে প্লেসহোল্ডার দেখাবে
                           />
                         </div>
 
@@ -1293,14 +1315,14 @@ const CompanySchemeSales = () => {
                           id="numberOfInstallments"
                           value={installmentData.numberOfInstallments.toString()}
                           name="numberOfInstallments"
-                          placeholder="Installments No."
-                          label="Installments No."
+                          placeholder={t('uiLabel.Installments No.')}
+                          label={t('uiLabel.Installments No.')}
                           className="py-1 w-full"
                           onChange={handleInstallmentDataChange}
                         />
                         <div className="flex items-end pb-1">
                           <ToggleSwitch
-                            label="Early Payment"
+                            label={t('uiLabel.Early Payment')}
                             checked={isEarlyPayment}
                             onChange={handleEarlyPayment}
                           />
@@ -1313,8 +1335,8 @@ const CompanySchemeSales = () => {
                                 installmentData.earlyDiscount ?? 0
                               ).toString()}
                               name="earlyDiscount"
-                              placeholder="Early Discount"
-                              label="Early Discount"
+                              placeholder={t('uiLabel.Early Discount')}
+                              label={t('uiLabel.Early Discount')}
                               className="py-1 w-full"
                               onChange={handleInstallmentDataChange}
                             />
@@ -1324,7 +1346,7 @@ const CompanySchemeSales = () => {
                                 className="dark:text-[rgb(var(--c-text))] text-gray-900"
                                 htmlFor=""
                               >
-                                Early Payment Date
+                                {t('uiLabel.Early Payment Date')}
                               </label>
 
                               <InputDatePicker
@@ -1340,7 +1362,7 @@ const CompanySchemeSales = () => {
                       <ButtonLoading
                         onClick={handleCloseInstallmentPopup}
                         buttonLoading={buttonLoading}
-                        label="Close"
+                        label={t('uiLabel.Close')}
                         className="whitespace-nowrap text-center mr-0 mt-5 py-2"
                         icon={
                           <FiShare className="text-white text-lg mr-2" />
@@ -1361,9 +1383,9 @@ const CompanySchemeSales = () => {
                   <InputElement
                     id="companyDueDate"
                     name="companyDueDate"
-                    label="Company Due Date"
+                    label={t('uiLabel.Company Due Date')}
                     value={schemeDueDate ? formatDayMonthYear(toIsoDate(schemeDueDate)) : ''}
-                    placeholder="From Branch Setup"
+                    placeholder={t('uiLabel.From Branch Setup')}
                     className="w-full"
                     disabled
                     onChange={() => undefined}
@@ -1373,8 +1395,8 @@ const CompanySchemeSales = () => {
                   id="name"
                   value={formData.name}
                   name="name"
-                  placeholder="Buyer Name"
-                  label="Buyer Name"
+                  placeholder={t('uiLabel.Buyer Name')}
+                  label={t('uiLabel.Buyer Name')}
                   className="py-1 w-full"
                   onChange={handleOnChange}
                 />
@@ -1382,8 +1404,8 @@ const CompanySchemeSales = () => {
                   id="mobile"
                   value={formData.mobile}
                   name="mobile"
-                  placeholder="Buyer Mobile"
-                  label="Buyer Mobile"
+                  placeholder={t('uiLabel.Buyer Mobile')}
+                  label={t('uiLabel.Buyer Mobile')}
                   className="py-1 w-full"
                   onChange={handleOnChange}
                 />
@@ -1391,8 +1413,8 @@ const CompanySchemeSales = () => {
                   id="address"
                   value={formData.address}
                   name="address"
-                  placeholder="Buyer Address"
-                  label="Buyer Address"
+                  placeholder={t('uiLabel.Buyer Address')}
+                  label={t('uiLabel.Buyer Address')}
                   className="py-1 w-full"
                   onChange={handleOnChange}
                 />
@@ -1408,25 +1430,20 @@ const CompanySchemeSales = () => {
                   id="receivedAmt"
                   value={formData.receivedAmt ?? ""}
                   name="receivedAmt"
-                  placeholder="Received Amount"
-                  label="Received / Total Amount"
+                  placeholder={t('uiLabel.Received Amount')}
+                  label={t('uiLabel.Received / Total Amount')}
                   className="py-1 w-full"
                   onChange={handleOnChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'discountAmt')}
+                  suffix={thousandSeparator(invoiceTotal)}
                 />
-                {/* Pinned to the input itself -- the bottom of this box, one
-                    control high, centred -- not to a fixed top offset, which
-                    left it a few pixels low under this label. */}
-                <span className={`pointer-events-none absolute bottom-0 right-3 z-50 flex items-center ${FIELD_HEIGHT}`}>
-                  {thousandSeparator(invoiceTotal)}
-                </span>
               </div>
               <InputElement
                 id="discountAmt"
                 value={formData.discountAmt ?? ""}
                 name="discountAmt"
-                placeholder="Discount Amount"
-                label="Discount Amount"
+                placeholder={t('uiLabel.Discount Amount')}
+                label={t('uiLabel.Discount Amount')}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
@@ -1435,8 +1452,8 @@ const CompanySchemeSales = () => {
                 id="notes"
                 value={formData.notes ?? ""}
                 name="notes"
-                placeholder="Notes"
-                label="Notes"
+                placeholder={t('uiLabel.Notes')}
+                label={t('uiLabel.Notes')}
                 className="py-1 w-full"
                 list="sales-notes-suggestions"
                 autoComplete="off"
@@ -1511,7 +1528,7 @@ const CompanySchemeSales = () => {
                 loaded for editing keeps the one it was saved with. */}
             <div className="grid grid-cols-1 gap-2">
               <div>
-                <label htmlFor="">Select Product</label>
+                <label htmlFor="">{t('uiLabel.Select Product')}</label>
                 <ProductDropdown
                   id="product"
                   name="product"
@@ -1543,16 +1560,13 @@ const CompanySchemeSales = () => {
                   htmlFor="serial_no"
                   className="block text-sm font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] mb-1"
                 >
-                  Enter Serial Number
+                  {t('uiLabel.Enter Serial Number')}
                 </label>
                 <Textarea
  id="serial_no"
  name="serial_no"
- placeholder="Enter Serial Number"
- className={`w-full px-3 py-1 text-gray-600 bg-white border  
- outline-none dark:bg-transparent dark:border-gray-600 dark:text-[rgb(var(--c-text))] 
- dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 
- dark:focus:ring-blue-400 dark:focus:border-blue-400`}
+ placeholder={t('uiLabel.Enter Serial Number')}
+ className={`${FIELD_TEXTAREA} ${FIELD_PADDING} w-full`}
  value={productData.serial_no}
  onChange={handleProductSerialNumberChange}
  rows={1}
@@ -1565,27 +1579,27 @@ const CompanySchemeSales = () => {
                   id="qty"
                   value={productData.qty}
                   name="qty"
-                  placeholder="Enter Quantity"
-                  label="Quantity"
+                  placeholder={t('uiLabel.Enter Quantity')}
+                  label={t('uiLabel.Quantity')}
                   type="number"
                   className="py-1 w-full"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'price')}
+                  suffix={unit}
                 />
-                <span className={`pointer-events-none absolute bottom-0 right-3 z-50 flex items-center ${FIELD_HEIGHT}`}>{unit}</span>
               </div>
               <div className="block relative">
                 <InputElement
                   id="price"
                   value={productData.price}
                   name="price"
-                  placeholder="Enter Price"
-                  label="Enter Price"
+                  placeholder={t('uiLabel.Enter Price')}
+                  label={t('uiLabel.Enter Price')}
                   className="py-1 w-full"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
+                  suffix={lineTotal}
                 />
-                <span className={`pointer-events-none absolute bottom-0 right-3 z-50 flex items-center ${FIELD_HEIGHT}`}>{lineTotal}</span>
               </div>
             </div>
             <div className="@container flex flex-wrap gap-x-1 gap-y-1">
@@ -1593,7 +1607,7 @@ const CompanySchemeSales = () => {
                 <ButtonLoading
                   onClick={editProduct}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -1603,7 +1617,7 @@ const CompanySchemeSales = () => {
                   id="addProduct"
                   onClick={addProduct}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -1623,7 +1637,7 @@ const CompanySchemeSales = () => {
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
                   buttonLoading={updateButtonLoading}
-                  label={updateButtonLoading ? 'Updating...' : 'Update'}
+                  label={updateButtonLoading ? t('invoiceUi.updating') : t('uiLabel.Update')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit className="text-lg mr-2" />}
@@ -1633,7 +1647,7 @@ const CompanySchemeSales = () => {
                 <ButtonLoading
                   onClick={handleInvoiceSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiSave className="text-lg mr-2" />}
@@ -1644,7 +1658,7 @@ const CompanySchemeSales = () => {
               <ButtonLoading
                 onClick={resetProducts}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -1654,8 +1668,8 @@ const CompanySchemeSales = () => {
                   <PrintRowsInput
  id="perPage"
  name="perPage"
-                    // label="Rows"
- title="Rows per page"
+                    // label={t('uiLabel.Rows')}
+ title={t('uiLabel.Rows per page')}
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
@@ -1666,8 +1680,8 @@ const CompanySchemeSales = () => {
                   <PrintFontInput
  id="fontSize"
  name="fontSize"
-                    // label="Font"
- title="Font Size"
+                    // label={t('uiLabel.Font')}
+ title={t('uiLabel.Font Size')}
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
@@ -1677,7 +1691,7 @@ const CompanySchemeSales = () => {
 
                 <PrintButton
                   onClick={printInvoice}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   responsiveLabel="xl"
                 />
               </div>
@@ -1691,22 +1705,22 @@ const CompanySchemeSales = () => {
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr className="bg-black-700">
               <th scope="col" className="px-2 py-2 text-center">
-                Sl. No.
+                {t('uiLabel.Sl. No.')}
               </th>
               <th scope="col" className="px-2 py-2">
-                Product Name
+                {t('uiLabel.Product Name')}
               </th>
               <th scope="col" className="px-2 py-2 text-right">
-                Quantity
+                {t('uiLabel.Quantity')}
               </th>
               <th scope="col" className="px-2 py-2 text-right">
-                Rate
+                {t('uiLabel.Rate')}
               </th>
               <th scope="col" className="px-2 py-2 text-right">
-                Total
+                {t('uiLabel.Total')}
               </th>
               <th scope="col" className="px-2 py-2 text-center w-20">
-                Action
+                {t('uiLabel.Action')}
               </th>
             </tr>
           </thead>
@@ -1812,7 +1826,7 @@ const CompanySchemeSales = () => {
                   });
                 }}
                 buttonLoading={buttonLoading}
-                label="Add"
+                label={t('uiLabel.Add')}
                 className="whitespace-nowrap text-center pt-1.5 pb-1.5 pr-4 ml-6 pl-3!"
                 icon={<FiPlus className="text-lg mr-2" />}
               />
@@ -1832,9 +1846,7 @@ const CompanySchemeSales = () => {
                     <Input
                       value={installment.installment_no}
                       readOnly
-                      className={`form-input text-gray-600 outline-none border rounded-xs bg-white dark:bg-transparent 
- dark:border-gray-600 dark:text-[rgb(var(--c-text))] dark:placeholder-gray-500 focus:outline-none focus:border-blue-500 
- dark:focus:ring-blue-400 dark:focus:border-blue-400 mt-1 block w-10 text-center`}
+                      className={fieldClass(undefined, 'mt-1 block w-10 text-center')}
                       style={{
                         appearance: 'textfield', // for Firefox
                         MozAppearance: 'textfield', // for older Firefox
@@ -1852,8 +1864,7 @@ const CompanySchemeSales = () => {
                         updated[index].amount = parseFloat(e.target.value);
                         setEditedInstallments(updated);
                       }}
-                      className={`form-input px-3 py-1 text-gray-600 outline-none border rounded-xs bg-white dark:bg-transparent 
-                    dark:border-gray-600 dark:text-[rgb(var(--c-text))] dark:placeholder-gray-500 focus:outline-none  focus:border-blue-500 dark:focus:ring-blue-400 dark:focus:border-blue-400 mt-1 block w-26 text-right`}
+                      className={fieldClass(undefined, 'mt-1 block w-26 text-right')}
                       style={{
                         appearance: 'textfield', // for Firefox
                         MozAppearance: 'textfield', // for older Firefox
@@ -1871,7 +1882,7 @@ const CompanySchemeSales = () => {
                         setEditedInstallments(updated);
                       }}
                       className="font-medium text-sm h-[34px] mt-1 w-26 ml-5"
-                      placeholderText="Select Due Date"
+                      placeholderText={t('invoiceUi.selectDueDate')}
                     />
                   </div>
 

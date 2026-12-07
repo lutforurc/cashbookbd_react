@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -30,6 +31,7 @@ import {
  * New on the right, and the row's own actions at the end.
  */
 const LabourCategoryList = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
 
@@ -60,11 +62,11 @@ const LabourCategoryList = () => {
     setRowToDelete(null);
 
     if (labourCategoryDelete.rejected.match(result)) {
-      toast.info(String(result.payload ?? 'Could not delete the labour category'));
+      toast.info(String(result.payload ?? t('stockUi.labour.deleteCategoryFailed')));
       return;
     }
 
-    toast.success('Labour category deleted');
+    toast.success(t('stockUi.labour.categoryDeleted'));
     load();
   };
 
@@ -83,27 +85,27 @@ const LabourCategoryList = () => {
 
     if (labourCategoryStatus.rejected.match(result)) {
       dispatch(setCategoryStatus({ id: row.id, status: checked ? 0 : 1 }));
-      toast.info(String(result.payload ?? 'Could not change the status'));
+      toast.info(String(result.payload ?? t('stockUi.labour.statusChangeFailed')));
     }
   };
 
   const columns = [
-    { key: 'serial_no', header: 'Sl. No.', headerClass: 'text-center w-24', cellClass: 'text-center' },
-    { key: 'name', header: 'Category Name' },
+    { key: 'serial_no', header: t('uiLabel.Sl. No.'), headerClass: 'text-center w-24', cellClass: 'text-center' },
+    { key: 'name', header: t('uiLabel.Category Name') },
     {
       key: 'description',
-      header: 'Category Description',
+      header: t('uiLabel.Category Description'),
       render: (row: LabourCategoryRow) => <div>{row.description || '-'}</div>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center w-32',
       cellClass: 'text-center',
       render: (row: LabourCategoryRow) => (
         <div className="flex justify-center">
           <ToggleSwitch
-            ariaLabel={`${row.name} active`}
+            ariaLabel={t('stockUi.labour.nameActive', { name: row.name })}
             checked={Number(row.status) === 1}
             disabled={!canEdit}
             onChange={(checked) => handleStatusChange(row, checked)}
@@ -113,7 +115,7 @@ const LabourCategoryList = () => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center',
       render: (row: LabourCategoryRow) => (
@@ -121,7 +123,7 @@ const LabourCategoryList = () => {
           {canEdit ? (
             <Button
               type="button"
-              title="Edit"
+              title={t('uiLabel.Edit')}
               onClick={() => navigate(`${routes.labour_category_edit}/${row.id}`)}
               className="text-blue-500"
             >
@@ -129,7 +131,7 @@ const LabourCategoryList = () => {
             </Button>
           ) : null}
           {canDelete ? (
-            <Button type="button" title="Delete" onClick={() => setRowToDelete(row)} className="text-red-500">
+            <Button type="button" title={t('uiLabel.Delete')} onClick={() => setRowToDelete(row)} className="text-red-500">
               <FiTrash2 className="cursor-pointer" />
             </Button>
           ) : null}
@@ -140,7 +142,7 @@ const LabourCategoryList = () => {
 
   return (
     <div>
-      <HelmetTitle title="Labour Category List" />
+      <HelmetTitle title={t('uiLabel.Labour Category List')} />
 
       <div className="mb-1 flex justify-between overflow-x-auto">
         <div className="flex">
@@ -159,7 +161,7 @@ const LabourCategoryList = () => {
               setQ(search);
               setPage(1);
             }}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch />}
             className="whitespace-nowrap"
           />
@@ -168,7 +170,7 @@ const LabourCategoryList = () => {
         {canEdit ? (
           <ButtonLoading
             onClick={() => navigate(routes.labour_category_create)}
-            label="New Category"
+            label={t('uiLabel.New Category')}
             icon={<FiPlus size={18} />}
             className="whitespace-nowrap"
           />
@@ -187,13 +189,13 @@ const LabourCategoryList = () => {
 
       <ConfirmModal
         show={rowToDelete !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete
+            {t('uiLabel.Are you sure you want to delete')}
             <span className="mt-1 block font-bold">{rowToDelete?.name} ?</span>
             <span className="mt-2 block text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-              A category with labour items under it cannot be deleted.
+              {t('stockUi.labour.categoryHasItems')}
             </span>
           </>
         }

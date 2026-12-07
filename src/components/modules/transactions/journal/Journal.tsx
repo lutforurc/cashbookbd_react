@@ -9,6 +9,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { clearJournalState, saveJournalPayment } from './journalSlice';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 interface FormData {
     payer_code: string;
@@ -40,6 +41,7 @@ const initialFormData: FormData = {
 };
 
 const Journal = () => {
+    const { t } = useTranslation('common');
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const journal = useSelector((state: any) => state.journal);
@@ -87,17 +89,17 @@ const Journal = () => {
         const amountValue = String(formData.amount ?? '').trim();
 
         if (!payerCode) {
-            nextErrors.payer_code = 'Payer account is required.';
+            nextErrors.payer_code = t('trxUi.payerRequired');
         }
 
         if (!receiverCode) {
-            nextErrors.receiver_code = 'Receiver account is required.';
+            nextErrors.receiver_code = t('trxUi.receiverRequired');
         }
 
         if (!amountValue) {
-            nextErrors.amount = 'Amount is required.';
+            nextErrors.amount = t('trxUi.amountRequired');
         } else if (Number(amountValue) <= 0) {
-            nextErrors.amount = 'Amount must be greater than 0.';
+            nextErrors.amount = t('trxUi.amountAboveZero');
         }
 
         return nextErrors;
@@ -118,6 +120,7 @@ const Journal = () => {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (journal?.loading) return;
 
         const validationErrors = validate();
         if (Object.keys(validationErrors).length > 0) {
@@ -146,7 +149,7 @@ const Journal = () => {
     return (
         <>
             <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-              <HelmetTitle title="Journal Entry" screen="journal" />
+              <HelmetTitle title={t('uiLabel.Journal Entry')} screen="journal" />
             </div>
             <div className="mb-4 w-full px-2 md:px-0 flex justify-center">
                 <form
@@ -158,7 +161,7 @@ const Journal = () => {
                         <div className="w-full">
                             <div className="grid grid-cols-1 gap-y-2">
                                 <div className="">
-                                    <label htmlFor="">Select Payer Account</label>
+                                    <label htmlFor="">{t('trxUi.selectPayerAccount')}</label>
                                     <DdlMultiline
                                         id="payer_code"
                                         name="payer_code"
@@ -188,7 +191,7 @@ const Journal = () => {
                                             }
                                         }}
                                         acType={''}
-                                        placeholder="Search payer account"
+                                        placeholder={t('trxUi.searchPayerAccount')}
                                     />
                                 </div>
                                 {errors.payer_code ? (
@@ -196,7 +199,7 @@ const Journal = () => {
                                 ) : null}
 
                                 <div className="">
-                                    <label htmlFor="">Select Receiver Account</label>
+                                    <label htmlFor="">{t('trxUi.selectReceiverAccount')}</label>
                                     <DdlMultiline
                                         id="receiver_code"
                                         name="receiver_code"
@@ -226,7 +229,7 @@ const Journal = () => {
                                             }
                                         }}
                                         acType={''}
-                                        placeholder="Search receiver account"
+                                        placeholder={t('trxUi.searchReceiverAccount')}
                                     />
                                 </div>
                                 {errors.receiver_code ? (
@@ -236,8 +239,8 @@ const Journal = () => {
                                     id="note"
                                     name="note"
                                     value={formData.note}
-                                    label="Note"
-                                    placeholder="Enter note"
+                                    label={t('uiLabel.Note')}
+                                    placeholder={t('trxUi.enterNote')}
                                     className="py-1.5"
                                     onChange={handleChange}
                                 />
@@ -247,8 +250,8 @@ const Journal = () => {
                                     name="amount"
                                     type="number"
                                     value={formData.amount}
-                                    label="Amount"
-                                    placeholder="Enter amount"
+                                    label={t('uiLabel.Amount')}
+                                    placeholder={t('uiLabel.Enter Amount')}
                                     className="py-1.5"
                                     onChange={handleChange}
                                 />
@@ -263,14 +266,14 @@ const Journal = () => {
                                         onClick={triggerSubmit}
                                         disabled={journal?.loading}
                                         buttonLoading={journal?.loading}
-                                        label={journal?.loading ? 'Saving...' : 'Save'}
+                                        label={journal?.loading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                                         className="whitespace-nowrap text-center mr-0 w-full"
                                         icon={<FiSave className="text-lg mr-2" />}
                                     />                                    
                                     <ButtonLoading
                                       onClick={() => navigate('/dashboard')}
                                       buttonLoading={false}
-                                      label="Home"
+                                      label={t('uiLabel.Home')}
                                       className="whitespace-nowrap text-center mr-0"
                                       icon={<FiHome className="text-lg mr-2" />}
                                     />

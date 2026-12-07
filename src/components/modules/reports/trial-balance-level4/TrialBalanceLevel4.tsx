@@ -28,6 +28,9 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { rl } from '../../../../i18n/reportLabel';
+import i18n from '../../../../i18n';
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 type TrialBalanceRow = {
   key: string;
@@ -109,7 +112,7 @@ const normalizeRows = (items: any[]): TrialBalanceRow[] => {
           "account_name",
           "title",
           "particulars",
-        ]) || "Unnamed Head",
+        ]) || i18n.t('reportLabel.Unnamed Head'),
       ),
       openingDebit: toNum(
         pickFirst(item, ["opening_debit_bal", "opening_debit", "opening_dr"]),
@@ -149,6 +152,7 @@ const formatAmount = (amount: number) => {
 };
 
 const TrialBalanceLevel4 = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -178,6 +182,19 @@ const TrialBalanceLevel4 = (user: any) => {
     setBranchId(Number(user?.user?.branch_id) || null);
   }, []);
 
+  // 1 January of the transaction date's year up to that date; Reset returns here.
+  const applyDefaultDates = (trxDate?: string) => {
+    if (!trxDate) return;
+    const [day, month, year] = trxDate
+      .split("/")
+      .map((str: string) => Number(str.trim()));
+
+    if (!year || year < 1900 || year > 2100) return;
+
+    setStartDate(new Date(year, 0, 1));
+    setEndDate(new Date(year, month - 1, day));
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
@@ -188,20 +205,7 @@ const TrialBalanceLevel4 = (user: any) => {
       setDropdownData(ddl);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (!year || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, 0, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates(trxDate);
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -268,7 +272,7 @@ const TrialBalanceLevel4 = (user: any) => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(branchId),
     );
-    return selected?.name || "Selected Branch";
+    return selected?.name || i18n.t('reportUiB.selectedBranch');
   }, [dropdownData, branchId]);
 
   const handleBranchChange = (e: any) => {
@@ -277,8 +281,8 @@ const TrialBalanceLevel4 = (user: any) => {
   };
 
   const handleActionButtonClick = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(i18n.t('reportUiB.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(i18n.t('reportUiB.selectDates'));
 
     setButtonLoading(true);
 
@@ -293,7 +297,7 @@ const TrialBalanceLevel4 = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "Trial Balance Details load failed");
+      toast.error(action?.payload || i18n.t('reportUiB.reportLoadFailed'));
       return;
     }
 
@@ -306,13 +310,17 @@ const TrialBalanceLevel4 = (user: any) => {
   });
 
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
+    setRowsPerPage(0);
+    setFontSize(10);
     setFilterOpen(false);
   };
 
   const columns = [
     {
       key: "sl_number",
-      header: "Sl. No",
+      header: t('uiLabel.Sl. No'),
       headerClass: "text-center",
       cellClass: "text-center w-20",
       render: (row: any) => <div>{row.sl_number}</div>,
@@ -369,7 +377,7 @@ const TrialBalanceLevel4 = (user: any) => {
 
   const headerRows = [
     [
-      { label: "Sl. No", rowSpan: 2, className: "text-center" },
+      { label: t('uiLabel.Sl. No'), rowSpan: 2, className: "text-center" },
       { label: rl("Description"), rowSpan: 2 },
       { label: rl("Opening"), colSpan: 2, className: "text-center" },
       { label: rl("Movement"), colSpan: 2, className: "text-center" },
@@ -399,7 +407,7 @@ const TrialBalanceLevel4 = (user: any) => {
 
   return (
     <div ref={digitsRef} className="contents">
-      <HelmetTitle title="Trial Balance Details" />
+      <HelmetTitle title={t('reportLabel.Trial Balance Details')} />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
@@ -409,8 +417,8 @@ const TrialBalanceLevel4 = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -432,7 +440,7 @@ const TrialBalanceLevel4 = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                         {rl("Select Branch")}
                       </label>
                       <BranchDropdown
@@ -445,7 +453,7 @@ const TrialBalanceLevel4 = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                         {rl("Start Date")}
                       </label>
                       <InputDatePicker
@@ -457,7 +465,7 @@ const TrialBalanceLevel4 = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                         {rl("End Date")}
                       </label>
                       <InputDatePicker
@@ -476,14 +484,14 @@ const TrialBalanceLevel4 = (user: any) => {
                       } ${useFilterMenuEnabled ? "" : "md:col-span-2 xl:col-span-1"}`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         onClick={handleActionButtonClick}
                         buttonLoading={buttonLoading}
                         className="px-6"
                          icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         onClick={handleResetFilters}
                         buttonLoading={false}
                         className="px-4"
@@ -502,7 +510,7 @@ const TrialBalanceLevel4 = (user: any) => {
                   : "hidden"
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -524,7 +532,7 @@ const TrialBalanceLevel4 = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   onClick={handlePrint}
                   className="px-6"
                   disabled={!hasReportData}
@@ -534,7 +542,7 @@ const TrialBalanceLevel4 = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
                     className="px-6"
@@ -542,7 +550,7 @@ const TrialBalanceLevel4 = (user: any) => {
                   />
 
                   <ButtonLoading
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     onClick={handleResetFilters}
                     buttonLoading={false}
                     className="px-4"
@@ -567,7 +575,7 @@ const TrialBalanceLevel4 = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     onClick={handlePrint}
                     className="px-6"
                     disabled={!hasReportData}
@@ -587,10 +595,10 @@ const TrialBalanceLevel4 = (user: any) => {
         {!trialBalanceState?.loading && !hasReportData && (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
             <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No trial balance loaded yet
+              {t('uiLabel.No trial balance loaded yet')}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a branch and date range, then click Load Report.
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t('reportUiB.loadReportHint')}
             </p>
           </div>
         )}
@@ -598,8 +606,8 @@ const TrialBalanceLevel4 = (user: any) => {
         {!trialBalanceState?.loading && hasReportData && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <SummaryCard title="Closing Debit" value={totals.closingDebit} tone="emerald" />
-              <SummaryCard title="Closing Credit" value={totals.closingCredit} tone="blue" />
+              <SummaryCard title={t('uiLabel.Closing Debit')} value={totals.closingDebit} tone="emerald" />
+              <SummaryCard title={t('uiLabel.Closing Credit')} value={totals.closingCredit} tone="blue" />
               <SummaryCard
                 title={rl("Difference")}
                 value={totals.closingDebit - totals.closingCredit}
@@ -616,9 +624,9 @@ const TrialBalanceLevel4 = (user: any) => {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                      Trial Balance Rows
+                      {t('uiLabel.Trial Balance Rows')}
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-[rgb(var(--c-text-muted))]">
                       {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} to{" "}
                       {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
@@ -635,7 +643,7 @@ const TrialBalanceLevel4 = (user: any) => {
                   data={tableData || []}
                   headerRows={headerRows}
                   footerRows={footerRows}
-                  noDataMessage="No trial balance data found"
+                  noDataMessage={t('reportUiB.noTrialBalanceData')}
                 />
               </div>
             </div>

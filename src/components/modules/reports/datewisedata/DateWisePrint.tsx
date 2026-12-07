@@ -1,5 +1,6 @@
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from "react";
+import { useTranslation } from "react-i18next";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
@@ -42,7 +43,8 @@ const toNumber = (value: number | string | undefined) => {
 };
 
 const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ rows, startDate, endDate, title = "Date-wise Report", rowsPerPage = 25, fontSize = 10 }, ref) => {
+  ({ rows, startDate, endDate, title, rowsPerPage = 25, fontSize = 10 }, ref) => {
+    const { t } = useTranslation();
     const pages = chunkRows(rows, rowsPerPage);
     const fs = fontSize;
 
@@ -56,10 +58,10 @@ const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
 
             {/* Header */}
             <div className="text-center mb-4">
-              <h1 className="text-2xl font-bold">{title}</h1>
+              <h1 className="text-2xl font-bold">{title || t('uiLabel.Date-wise Report')}</h1>
               <div className="text-xs">
-                <strong>From:</strong> {startDate || "-"}  
-                <strong className="ml-4">To:</strong> {endDate || "-"}
+                <strong>{t('uiLabel.From')}:</strong> {startDate || "-"}  
+                <strong className="ml-4">{t('uiLabel.To')}:</strong> {endDate || "-"}
               </div>
             </div>
 
@@ -67,13 +69,13 @@ const DateWisePrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse table-fixed">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2">Sl</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2">Vr Date</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Debit</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Credit</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Cum. Debit</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Cum. Credit</th>
-                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Balance</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2">{t('uiLabel.Sl')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2">{t('reportUiA.datewisedata.vrDate')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Debit')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Credit')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Cum. Debit')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Cum. Credit')}</th>
+                  <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Balance')}</th>
                 </tr>
               </thead>
 

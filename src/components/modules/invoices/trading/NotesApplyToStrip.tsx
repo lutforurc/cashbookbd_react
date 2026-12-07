@@ -2,6 +2,7 @@ import React from 'react';
 import { FiColumns, FiCopy, FiShoppingCart, FiTag } from 'react-icons/fi';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useTooltip } from '../../../utils/others/useTooltip';
+import { useTranslation } from 'react-i18next';
 
 export type NotesApplyTo = 'purchase' | 'sales' | 'both' | 'separate';
 
@@ -13,10 +14,10 @@ interface Choice {
 }
 
 const CHOICES: Choice[] = [
-  { value: 'both', label: 'Both', icon: <FiCopy className="h-4 w-4" />, hint: 'the same note on the Purchase and the Sales voucher' },
-  { value: 'purchase', label: 'Purchase', icon: <FiShoppingCart className="h-4 w-4" />, hint: 'the note on the Purchase voucher only' },
-  { value: 'sales', label: 'Sales', icon: <FiTag className="h-4 w-4" />, hint: 'the note on the Sales voucher only' },
-  { value: 'separate', label: 'Separate', icon: <FiColumns className="h-4 w-4" />, hint: 'a different note on each voucher, entered in a popup' },
+  { value: 'both', label: 'uiLabel.Both', icon: <FiCopy className="h-4 w-4" />, hint: 'invoiceUi.notesHintBoth' },
+  { value: 'purchase', label: 'invoiceUi.purchase', icon: <FiShoppingCart className="h-4 w-4" />, hint: 'invoiceUi.notesHintPurchase' },
+  { value: 'sales', label: 'invoiceUi.sales', icon: <FiTag className="h-4 w-4" />, hint: 'invoiceUi.notesHintSales' },
+  { value: 'separate', label: 'invoiceUi.separate', icon: <FiColumns className="h-4 w-4" />, hint: 'invoiceUi.notesHintSeparate' },
 ];
 
 /**
@@ -33,9 +34,11 @@ const StripButton: React.FC<{ choice: Choice; active: boolean; onPick: (value: N
   active,
   onPick,
 }) => {
+  const { t } = useTranslation();
+  const label = t(choice.label);
   const { anchorProps, tooltip } = useTooltip<HTMLButtonElement>(
     <>
-      <span className="font-semibold">{choice.label}</span> — {choice.hint}
+      <span className="font-semibold">{label}</span> — {t(choice.hint)}
     </>,
   );
 
@@ -45,7 +48,7 @@ const StripButton: React.FC<{ choice: Choice; active: boolean; onPick: (value: N
         type="button"
         {...anchorProps}
         onClick={() => onPick(choice.value)}
-        aria-label={choice.label}
+        aria-label={label}
         aria-pressed={active}
         // h-full!, because this strip is 20px and a button stands at the
         // shared control height unless it says otherwise.
@@ -56,7 +59,7 @@ const StripButton: React.FC<{ choice: Choice; active: boolean; onPick: (value: N
         }`}
       >
         <span className="inline-flex items-center @min-[290px]:hidden">{choice.icon}</span>
-        <span className="hidden @min-[290px]:inline">{choice.label}</span>
+        <span className="hidden @min-[290px]:inline">{label}</span>
       </Button>
       {tooltip}
     </>

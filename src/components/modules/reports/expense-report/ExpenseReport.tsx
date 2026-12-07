@@ -24,10 +24,13 @@ import httpService from "../../../services/httpService";
 import { API_REPORT_EXPENSE_DETAILS_URL } from "../../../services/apiRoutes";
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
-import { fetchExpenseReport } from "./expenseReportSlice";
+import { clearExpenseReportState, fetchExpenseReport } from "./expenseReportSlice";
 import ExpenseReportPrint from "./ExpenseReportPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+import i18n from "../../../../i18n";
 
 type ExpenseRow = {
   key: string;
@@ -58,9 +61,10 @@ type ExpenseDetailRow = ExpenseRow & {
  */
 type ViewMode = "group" | "details";
 
+// Names are translation keys, read at render so a language switch follows.
 const VIEW_MODES = [
-  { id: "group", name: "Group Report" },
-  { id: "details", name: "Details Report" },
+  { id: "group", name: "tabLabel.Group Report" },
+  { id: "details", name: "reportUiA.expenseReport.detailsReport" },
 ];
 
 const toNum = (value: any) => {
@@ -129,7 +133,7 @@ const normalizeRows = (items: any[]): ExpenseRow[] => {
         "account_name",
         "title",
         "particulars",
-      ]) || "Unnamed Head",
+      ]) || i18n.t("reportLabel.Unnamed Head"),
     ),
     openingDebit: toNum(
       pickFirst(item, ["opening_debit_bal", "opening_debit", "opening_dr"]),
@@ -175,7 +179,7 @@ const normalizeDetailRows = (items: any[]): ExpenseDetailRow[] => {
         "account_name",
         "title",
         "particulars",
-      ]) || "Unnamed Head",
+      ]) || i18n.t("reportLabel.Unnamed Head"),
     ),
     openingDebit: toNum(
       pickFirst(item, ["opening_debit_bal", "opening_debit", "opening_dr"]),
@@ -221,6 +225,7 @@ const sumBalances = (rows: ExpenseRow[]) => {
 };
 
 const ExpenseReport = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -254,30 +259,35 @@ const ExpenseReport = (user: any) => {
     setBranchId(Number(user?.user?.branch_id) || null);
   }, []);
 
+  // The dates the screen opens on: 1 January of the transaction year to the
+  // transaction date. Reset puts them back through the same function.
+  const applyDefaultDates = () => {
+    const trxDate = branchDdlData?.protectedData?.transactionDate;
+    if (!trxDate) return;
+
+    try {
+      const [day, month, year] = trxDate
+        .split("/")
+        .map((str: string) => Number(str.trim()));
+
+      if (!year || year < 1900 || year > 2100) return;
+
+      setStartDate(new Date(year, 0, 1));
+      setEndDate(new Date(year, month - 1, day));
+    } catch (error) {
+      console.warn("Failed to parse transactionDate:", trxDate, error);
+    }
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
 
-    const { data: ddl, transactionDate: trxDate } = protectedData;
-
-    if (ddl) {
-      setDropdownData(ddl);
+    if (protectedData.data) {
+      setDropdownData(protectedData.data);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (!year || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, 0, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates();
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -349,7 +359,7 @@ const ExpenseReport = (user: any) => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(branchId),
     );
-    return selected?.name || "Selected Branch";
+    return selected?.name || t("reportUiA.expenseReport.selectedBranch");
   }, [dropdownData, branchId]);
 
   const handleBranchChange = (e: any) => {
@@ -381,7 +391,7 @@ const ExpenseReport = (user: any) => {
       setDetailRows(normalizeDetailRows(findArrayCollection(res.data)));
     } catch (error: any) {
       setDetailError(
-        error?.response?.data?.message || error.message || "Details load failed",
+        error?.response?.data?.message || error.message || t("reportUiA.expenseReport.detailsLoadFailed"),
       );
     } finally {
       setDetailLoading(false);
@@ -389,8 +399,8 @@ const ExpenseReport = (user: any) => {
   };
 
   const handleActionButtonClick = async () => {
-    if (!branchId) return alert("Please select a branch");
-    if (!startDate || !endDate) return alert("Please choose a start and end date");
+    if (!branchId) return toast.info(t("reportUiA.expenseReport.selectBranch"));
+    if (!startDate || !endDate) return toast.info(t("reportUiA.expenseReport.chooseDates"));
 
     setButtonLoading(true);
     setExpandedL3Id(null);
@@ -408,7 +418,14 @@ const ExpenseReport = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "Expense Report load failed");
+      // The slice rejects with a string, but a server can answer with an
+      // object -- never show "[object Object]".
+      const message = action?.payload;
+      toast.error(
+        typeof message === "string" && message
+          ? message
+          : message?.message || t("reportUiA.expenseReport.loadFailed"),
+      );
       return;
     }
 
@@ -439,65 +456,76 @@ const ExpenseReport = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Expense Report",
+    documentTitle: t("tabLabel.Expense Report"),
   });
 
+  // Back to how the screen opens: the reader's branch, the year to the
+  // transaction date, the group view, the print knobs at rest, nothing loaded.
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates();
+    setViewMode("group");
+    setPerPage(0);
+    setFontSize(10);
+    setExpandedL3Id(null);
+    setDetailRows([]);
+    setDetailError(null);
+    dispatch(clearExpenseReportState());
     setFilterOpen(false);
   };
 
   const columns = [
     {
       key: "sl_number",
-      header: "Sl. No",
+      header: t("uiLabel.Sl. No"),
       headerClass: "text-center",
       cellClass: "text-center w-20",
       render: (row: any) => <div>{row.sl_number}</div>,
     },
     {
       key: "name",
-      header: "Description",
+      header: t("uiLabel.Description"),
       cellClass: "w-80",
       render: (row: any) => <div className="whitespace-normal">{row.name}</div>,
     },
     {
       key: "openingDebit",
-      header: "Dr",
+      header: t("reportLabel.Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.openingDebit ? thousandSeparator(row.openingDebit) : '-'}</div>,
     },
     {
       key: "openingCredit",
-      header: "Cr",
+      header: t("reportLabel.Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.openingCredit ? thousandSeparator(row.openingCredit) : '-'}</div>,
     },
     {
       key: "movementDebit",
-      header: "Dr",
+      header: t("reportLabel.Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.movementDebit ? thousandSeparator(row.movementDebit) : '-'}</div>,
     },
     {
       key: "movementCredit",
-      header: "Cr",
+      header: t("reportLabel.Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.movementCredit ? thousandSeparator(row.movementCredit) : '-'}</div>,
     },
     {
       key: "closingDebit",
-      header: "Dr",
+      header: t("reportLabel.Dr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.closingDebit ? thousandSeparator(row.closingDebit) : '-'}</div>,
     },
     {
       key: "closingCredit",
-      header: "Cr",
+      header: t("reportLabel.Cr"),
       headerClass: "text-right",
       cellClass: "text-right w-32",
       render: (row: any) => <div>{row.closingCredit ? thousandSeparator(row.closingCredit) : '-'}</div>,
@@ -506,19 +534,19 @@ const ExpenseReport = (user: any) => {
 
   const headerRows = [
     [
-      { label: "Sl. No", rowSpan: 2, className: "text-center" },
-      { label: "Description", rowSpan: 2 },
-      { label: "Opening", colSpan: 2, className: "text-center" },
-      { label: "Movement", colSpan: 2, className: "text-center" },
-      { label: "Closing", colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Sl. No"), rowSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Description"), rowSpan: 2 },
+      { label: t("uiLabel.Opening"), colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Movement"), colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Closing"), colSpan: 2, className: "text-center" },
     ],
     [
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
-      { label: "Dr", className: "text-center" },
-      { label: "Cr", className: "text-center" },
+      { label: t("reportLabel.Dr"), className: "text-center" },
+      { label: t("reportLabel.Cr"), className: "text-center" },
+      { label: t("reportLabel.Dr"), className: "text-center" },
+      { label: t("reportLabel.Cr"), className: "text-center" },
+      { label: t("reportLabel.Dr"), className: "text-center" },
+      { label: t("reportLabel.Cr"), className: "text-center" },
     ],
   ];
 
@@ -526,19 +554,19 @@ const ExpenseReport = (user: any) => {
   // column spliced in beside Description.
   const detailHeaderRows = [
     [
-      { label: "Sl. No", rowSpan: 2, className: "text-center" },
-      { label: "Group", rowSpan: 2 },
-      { label: "Description", rowSpan: 2 },
-      { label: "Opening", colSpan: 2, className: "text-center" },
-      { label: "Movement", colSpan: 2, className: "text-center" },
-      { label: "Closing", colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Sl. No"), rowSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Group"), rowSpan: 2 },
+      { label: t("uiLabel.Description"), rowSpan: 2 },
+      { label: t("uiLabel.Opening"), colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Movement"), colSpan: 2, className: "text-center" },
+      { label: t("uiLabel.Closing"), colSpan: 2, className: "text-center" },
     ],
     headerRows[1],
   ];
 
   const footerRows = [
     [
-      { label: "Grand Total", colSpan: 2, className: "text-right" },
+      { label: t("uiLabel.Grand Total"), colSpan: 2, className: "text-right" },
       { label: totals.openingDebit ? thousandSeparator(totals.openingDebit) : '-', className: "text-right" },
       { label: totals.openingCredit ? thousandSeparator(totals.openingCredit) : '-', className: "text-right" },
       { label: totals.movementDebit ? thousandSeparator(totals.movementDebit) : '-', className: "text-right" },
@@ -582,10 +610,10 @@ const ExpenseReport = (user: any) => {
     columns[0],
     {
       key: "groupName",
-      header: "Group",
+      header: t("uiLabel.Group"),
       cellClass: "w-56",
       render: (row: any) => (
-        <div className="whitespace-normal text-slate-500 dark:text-slate-400">
+        <div className="whitespace-normal text-[rgb(var(--c-text-muted))]">
           {row.groupName}
         </div>
       ),
@@ -595,7 +623,7 @@ const ExpenseReport = (user: any) => {
 
   const detailFooterRows = [
     [
-      { label: "Grand Total", colSpan: 3, className: "text-right" },
+      { label: t("uiLabel.Grand Total"), colSpan: 3, className: "text-right" },
       { label: detailTotals.openingDebit ? thousandSeparator(detailTotals.openingDebit) : '-', className: "text-right" },
       { label: detailTotals.openingCredit ? thousandSeparator(detailTotals.openingCredit) : '-', className: "text-right" },
       { label: detailTotals.movementDebit ? thousandSeparator(detailTotals.movementDebit) : '-', className: "text-right" },
@@ -618,11 +646,11 @@ const ExpenseReport = (user: any) => {
     return (
       <div className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h4 className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-            {row.name} — Level 4 Details
+          <h4 className="font-semibold text-[rgb(var(--c-text))]">
+            {t("reportUiA.expenseReport.levelFourDetails", { name: row.name })}
           </h4>
-          <div className={`rounded-sm ${SURFACE} px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200`}>
-            Accounts: {detailLoading ? "Loading..." : selectedDetailRows.length}
+          <div className={`rounded-sm ${SURFACE} px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]`}>
+            {t("uiLabel.Accounts")}: {detailLoading ? t("uiLabel.Loading...") : selectedDetailRows.length}
           </div>
         </div>
 
@@ -633,24 +661,24 @@ const ExpenseReport = (user: any) => {
         )}
 
         {!detailLoading && !detailError && selectedDetailRows.length === 0 && (
-          <div className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            No Level 4 details found
+          <div className="py-6 text-center text-sm text-[rgb(var(--c-text-muted))]">
+            {t("reportUiA.expenseReport.noLevelFourDetails")}
           </div>
         )}
 
         {selectedDetailRows.length > 0 && (
           <div className="mt-3 overflow-x-auto">
-            <table className="min-w-full table-fixed text-left text-sm text-slate-700 dark:text-slate-200">
-              <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
+            <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+              <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
                 <tr>
-                  <th className="w-16 px-3 py-3 text-center">Sl. No</th>
-                  <th className="w-80 px-3 py-3">Account</th>
-                  <th className="w-32 px-3 py-3 text-right">Opening Dr</th>
-                  <th className="w-32 px-3 py-3 text-right">Opening Cr</th>
-                  <th className="w-32 px-3 py-3 text-right">Movement Dr</th>
-                  <th className="w-32 px-3 py-3 text-right">Movement Cr</th>
-                  <th className="w-32 px-3 py-3 text-right">Closing Dr</th>
-                  <th className="w-32 px-3 py-3 text-right">Closing Cr</th>
+                  <th className="w-16 px-3 py-3 text-center">{t("uiLabel.Sl. No")}</th>
+                  <th className="w-80 px-3 py-3">{t("uiLabel.Account")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Opening Dr")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Opening Cr")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Movement Dr")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Movement Cr")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Closing Dr")}</th>
+                  <th className="w-32 px-3 py-3 text-right">{t("uiLabel.Closing Cr")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
@@ -669,7 +697,7 @@ const ExpenseReport = (user: any) => {
               </tbody>
               <tfoot className={TABLE_FOOT}>
                 <tr>
-                  <td colSpan={2} className="px-3 py-3 text-right">Total</td>
+                  <td colSpan={2} className="px-3 py-3 text-right">{t("uiLabel.Total")}</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(selectedDetailTotals.openingDebit)}</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(selectedDetailTotals.openingCredit)}</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(selectedDetailTotals.movementDebit)}</td>
@@ -687,7 +715,7 @@ const ExpenseReport = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Expense Report" />
+      <HelmetTitle title={t("tabLabel.Expense Report")} />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? "flex flex-wrap items-center gap-3" : "flex flex-wrap items-end"}`}>
@@ -697,8 +725,8 @@ const ExpenseReport = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t("uiLabel.Open filters")}
+                  aria-label={t("uiLabel.Open filters")}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -720,8 +748,8 @@ const ExpenseReport = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Select Branch")}
                       </label>
                       <BranchDropdown
  branchDdl={dropdownData}
@@ -733,8 +761,8 @@ const ExpenseReport = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Start Date")}
                       </label>
                       <InputDatePicker
  selectedDate={startDate}
@@ -745,8 +773,8 @@ const ExpenseReport = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.End Date")}
                       </label>
                       <InputDatePicker
  selectedDate={endDate}
@@ -761,15 +789,15 @@ const ExpenseReport = (user: any) => {
                         Apply already fetched, so switching is instant and the two
                         can never show different totals. */}
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Report Type
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Report Type")}
                       </label>
                       <DropdownCommon
  id="view_mode"
  name="view_mode"
  className=""
  value={viewMode}
- data={VIEW_MODES}
+ data={VIEW_MODES.map((mode) => ({ ...mode, name: t(mode.name) }))}
  onChange={(e) => setViewMode(e.target.value as ViewMode)}
                       />
                     </div>
@@ -782,14 +810,14 @@ const ExpenseReport = (user: any) => {
                       } ${useFilterMenuEnabled ? "" : "md:col-span-2 xl:col-span-1"}`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t("uiLabel.Apply")}
                         onClick={handleActionButtonClick}
                         buttonLoading={buttonLoading}
                         className="px-6"
                         icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
+                        label={t("uiLabel.Reset")}
                         onClick={handleResetFilters}
                         buttonLoading={false}
                         className="px-4"
@@ -805,11 +833,11 @@ const ExpenseReport = (user: any) => {
             <div
               className={`${
                 useFilterMenuEnabled
-                  ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300"
+                  ? "hidden min-w-[180px] flex-1 text-sm text-[rgb(var(--c-text-muted))] md:block"
                   : "hidden"
               }`}
             >
-              Use the filter
+              {t("uiLabel.Use the filter")}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -831,7 +859,7 @@ const ExpenseReport = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label="Print"
+                  label={t("uiLabel.Print")}
                   onClick={handlePrint}
                   className="px-6"
                   disabled={!hasReportData}
@@ -841,7 +869,7 @@ const ExpenseReport = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t("uiLabel.Apply")}
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
                     className="px-6"
@@ -849,7 +877,7 @@ const ExpenseReport = (user: any) => {
                   />
 
                   <ButtonLoading
-                    label="Reset"
+                    label={t("uiLabel.Reset")}
                     onClick={handleResetFilters}
                     buttonLoading={false}
                     className="px-4"
@@ -874,7 +902,7 @@ const ExpenseReport = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label="Print"
+                    label={t("uiLabel.Print")}
                     onClick={handlePrint}
                     className="px-6"
                     disabled={!hasReportData}
@@ -893,11 +921,11 @@ const ExpenseReport = (user: any) => {
 
         {!expenseReportState?.loading && !hasReportData && (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No expense report loaded yet
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {t("reportUiA.expenseReport.notLoadedYet")}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a branch and date range, then click Apply.
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t("reportUiA.expenseReport.selectBranchAndDates")}
             </p>
           </div>
         )}
@@ -909,17 +937,17 @@ const ExpenseReport = (user: any) => {
                 — rather than the trial balance's Dr against Cr. */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
               <SummaryCard
-                title="Opening Expense"
+                title={t("uiLabel.Opening Expense")}
                 value={totals.openingDebit - totals.openingCredit}
                 tone="slate"
               />
               <SummaryCard
-                title="Expense This Period"
+                title={t("uiLabel.Expense This Period")}
                 value={totals.movementDebit - totals.movementCredit}
                 tone="emerald"
               />
               <SummaryCard
-                title="Closing Expense"
+                title={t("uiLabel.Closing Expense")}
                 value={totals.closingDebit - totals.closingCredit}
                 tone="blue"
               />
@@ -929,16 +957,16 @@ const ExpenseReport = (user: any) => {
               <div className="border-b border-[rgb(var(--c-border))] px-5 py-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                      {showingDetails ? "Expense Details" : "Expense Groups"}
+                    <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+                      {showingDetails ? t("reportUiA.expenseReport.expenseDetails") : t("reportUiA.expenseReport.expenseGroups")}
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
-                      {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} to{" "}
+                    <p className="text-sm text-[rgb(var(--c-text-muted))]">
+                      {branchName}, {startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} {t("reportLabel.to")}{" "}
                       {endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
-                    Rows: {showingDetails ? detailTableData.length : rows.length}
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-[rgb(var(--c-text-muted))]">
+                    {t("uiLabel.Rows")}: {showingDetails ? detailTableData.length : rows.length}
                   </div>
                 </div>
               </div>
@@ -961,7 +989,7 @@ const ExpenseReport = (user: any) => {
                       headerRows={detailHeaderRows}
                       footerRows={detailFooterRows}
                       noDataMessage={
-                        detailLoading ? "Loading details..." : "No expense data found"
+                        detailLoading ? t("reportUiA.expenseReport.loadingDetails") : t("reportUiA.expenseReport.noExpenseData")
                       }
                     />
                   ) : (
@@ -971,7 +999,7 @@ const ExpenseReport = (user: any) => {
                       perPage={perPage}
                       headerRows={headerRows}
                       footerRows={footerRows}
-                      noDataMessage="No expense data found"
+                      noDataMessage={t("reportUiA.expenseReport.noExpenseData")}
                       onRowClick={handleGroupRowClick}
                       rowClassName={(row: any) =>
                         Number(row.key) === Number(expandedL3Id)
@@ -998,7 +1026,7 @@ const ExpenseReport = (user: any) => {
           branchName={branchName}
           startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"}
           endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}
-          title="Expense Report"
+          title={t("tabLabel.Expense Report")}
           rows={rows}
           detailRows={detailRows}
           showDetails={showingDetails}
@@ -1033,7 +1061,7 @@ const SummaryCard = ({
 
   return (
     <div className={`rounded border px-4 py-4 shadow-sm ${toneMap[tone]}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
         {title}
       </p>
       <p className="mt-3 text-2xl font-semibold">{thousandSeparator(value)}</p>

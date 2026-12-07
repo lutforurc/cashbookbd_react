@@ -3,7 +3,12 @@ import Cookies from 'js-cookie';
 import { toast } from 'react-toastify';
 import { API_BASE_URL, API_LOGIN_URL, API_CSRF_COOKIES } from './apiRoutes';
 import { getDeviceId } from './deviceId';
-import { getCurrentLanguage } from '../../i18n/currentLanguage';
+import {
+    getCurrentLanguage,
+    CURRENT_DIRECTION_STORAGE_KEY,
+    CURRENT_LANGUAGE_STORAGE_KEY,
+} from '../../i18n/currentLanguage';
+import i18n from '../../i18n';
 import { NEGATIVE_VALUE_MESSAGE, findNegativePath } from '../utils/utils-functions/nonNegative';
 
 const AUTH_TOKEN_COOKIE = '_trio_lead_token';
@@ -65,13 +70,35 @@ httpService.interceptors.request.use(function (config) {
     return config;
 });
 
-// Clear all client-side auth/session state (mirrors authReducer.removeData()).
-const clearSession = () => {
+/**
+ * The reports keep their last filters -- branch included -- in sessionStorage,
+ * which outlives a reload, a branch switch and a logout. Left there, the next
+ * report opens on a branch the user has left, or on another user's. Every one
+ * of their keys says "filter"; nothing else in sessionStorage does.
+ */
+export const clearReportFilters = () => {
+    Object.keys(window.sessionStorage)
+        .filter((key) => key.includes('filter'))
+        .forEach((key) => window.sessionStorage.removeItem(key));
+};
+
+/**
+ * Clear all client-side auth/session state. The one copy: authReducer's
+ * removeData() is this function, so an expired session (below) and a logout
+ * clear exactly the same things.
+ */
+export const clearSession = () => {
     Cookies.remove(AUTH_TOKEN_COOKIE, { path: '/' });
     Cookies.remove('laravel_session');
     Cookies.remove('XSRF-TOKEN');
     try {
         localStorage.removeItem('settings');
+        // The language belongs to the user who chose it. Left behind, the next
+        // user on this browser would open the login page -- and their first
+        // requests -- in the previous user's language.
+        localStorage.removeItem(CURRENT_LANGUAGE_STORAGE_KEY);
+        localStorage.removeItem(CURRENT_DIRECTION_STORAGE_KEY);
+        clearReportFilters();
     } catch {
         /* ignore storage access errors */
     }
@@ -113,7 +140,7 @@ httpService.interceptors.response.use(
         if (!error?.response) {
             const isCancelled = (typeof axios.isCancel === 'function' && axios.isCancel(error)) || error?.code === 'ERR_CANCELED';
             if (!isCancelled) {
-                toast.error('Network error — please check your connection and try again.', {
+                toast.error(i18n.t('shellUi.networkError'), {
                     toastId: 'network-error',
                 });
                 return Promise.reject(markReported(error));
@@ -131,7 +158,7 @@ httpService.interceptors.response.use(
             if (!sessionExpiredHandled) {
                 sessionExpiredHandled = true;
                 clearSession();
-                toast.error('Your session has expired. Please log in again.', {
+                toast.error(i18n.t('shellUi.sessionExpired'), {
                     toastId: 'session-expired',
                 });
                 setTimeout(() => {
@@ -163,7 +190,7 @@ httpService.interceptors.response.use(
             if (!subscriptionBlockHandled && !onRenewPage) {
                 subscriptionBlockHandled = true;
                 toast.error(
-                    error.response?.data?.message || 'Your subscription has expired. Renew to restore access.',
+                    error.response?.data?.message || i18n.t('shellUi.subscriptionExpired'),
                     { toastId: 'subscription-blocked' },
                 );
                 setTimeout(() => {
@@ -189,7 +216,7 @@ httpService.interceptors.response.use(
 
         // Authenticated but not allowed — components rarely handle 403 distinctly.
         if (status === 403 && !isDeviceLimit) {
-            const message = error.response?.data?.message || 'You do not have permission to perform this action.';
+            const message = error.response?.data?.message || i18n.t('shellUi.noPermission');
             // Some refusals are not faults — the server simply says no, and the
             // user is being told who to ask. Those come marked as a notice, and
             // red would overstate them.

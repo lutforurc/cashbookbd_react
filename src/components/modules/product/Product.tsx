@@ -21,6 +21,7 @@ import PrintFontInput from '../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../utils/fields/PrintRowsInput';
 import { toast } from 'react-toastify';
 import { useLanguage } from '../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 import CategoryDropdown from '../../utils/utils-functions/CategoryDropdown';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
 import { hasPermission } from '../../utils/permissionChecker';
@@ -112,6 +113,7 @@ const Product = (user: any) => {
   // Phase 6: the company's local language. Null when it is switched off, and
   // the Bangla name is then not drawn at all -- the list reads as it did.
   const { localCode } = useLanguage();
+  const { t } = useTranslation();
   const categoryData = useSelector((state: any) => state.category);
   const brand = useSelector((state: any) => state.brand);
   const productGroupData = useSelector((state: any) => state.productGroup);
@@ -135,8 +137,8 @@ const Product = (user: any) => {
   // Memoized so the columns below are not rebuilt on every render.
   const unitDdl = categoryData?.ddlData?.data?.unit;
   const unitSelectOptions = useMemo(
-    () => [{ id: '', name: 'Not applicable' }, ...(Array.isArray(unitDdl) ? unitDdl : [])],
-    [unitDdl],
+    () => [{ id: '', name: t('stockUi.productList.notApplicable') }, ...(Array.isArray(unitDdl) ? unitDdl : [])],
+    [unitDdl, t],
   );
 
   const dispatch = useDispatch();
@@ -263,7 +265,7 @@ const Product = (user: any) => {
       setHistoryEvents(Array.isArray(payload?.events) ? payload.events : []);
     } catch (error) {
       console.error(error);
-      toast.error('Could not load the change log for this product.');
+      toast.error(t('stockUi.productList.historyLoadFailed'));
       setHistoryProduct(null);
     } finally {
       setHistoryLoading(false);
@@ -468,27 +470,27 @@ const Product = (user: any) => {
   // the screen. Each pair goes together and each value keeps its own scale --
   // the same sentences the Add / Edit forms use.
   const inlineFieldError = (fields: any): string | null => {
-    const decimal = (value: any, label: string, pattern: RegExp, word: string) => {
+    const decimal = (value: any, label: string, pattern: RegExp, places: number) => {
       const text = String(value ?? '').trim();
       if (text === '') return null;
-      return pattern.test(text) ? null : `${label} must be a number with at most ${word} decimals.`;
+      return pattern.test(text) ? null : t('stockUi.productList.decimalError', { label, n: places });
     };
 
     const valueError =
-      decimal(fields.measurement, 'Measurement', MEASUREMENT_PATTERN, 'three') ||
-      decimal(fields.package_size, 'Package size', PACKAGE_SIZE_PATTERN, 'two');
+      decimal(fields.measurement, t('uiLabel.Measurement'), MEASUREMENT_PATTERN, 3) ||
+      decimal(fields.package_size, t('uiLabel.Package Size'), PACKAGE_SIZE_PATTERN, 2);
     if (valueError) return valueError;
 
     const hasMeasurement = String(fields.measurement ?? '').trim() !== '';
     const hasMeasurementUnit = String(fields.measurement_unit_id ?? '').trim() !== '';
     if (hasMeasurement !== hasMeasurementUnit) {
-      return 'Measurement and measurement unit must be given together.';
+      return t('stockUi.productList.measurementPairError');
     }
 
     const hasPackageSize = String(fields.package_size ?? '').trim() !== '';
     const hasPackageUnit = String(fields.package_unit_id ?? '').trim() !== '';
     if (hasPackageSize !== hasPackageUnit) {
-      return 'Package size and package type must be given together.';
+      return t('stockUi.productList.packagePairError');
     }
 
     return null;
@@ -555,16 +557,16 @@ const Product = (user: any) => {
           return copy;
         });
 
-        toast.success(result?.message || 'Product updated successfully.');
+        toast.success(result?.message || t('stockUi.product.updatedOk'));
       } else {
-        toast.error(result?.message || 'Could not save the measurement.');
+        toast.error(result?.message || t('stockUi.productList.measurementSaveFailed'));
       }
     } catch (err: any) {
       // A refusal from this endpoint rides a 4xx; the interceptor has already
       // spoken for the ones that are its own (no permission, no network).
       if (!err?.toastReported) {
         toast.error(
-          err?.response?.data?.message || err?.message || 'Could not save the measurement.',
+          err?.response?.data?.message || err?.message || t('stockUi.productList.measurementSaveFailed'),
         );
       }
     }
@@ -609,7 +611,7 @@ const Product = (user: any) => {
     // A negative opening is taken only on the customer screens and Account
     // Opening Balance; the server refuses it here too.
     if (Number(payload.qty) < 0 || Number(payload.rate) < 0) {
-      toast.error('Qty and Rate cannot be negative.');
+      toast.error(t('stockUi.productList.negativeQtyRate'));
       return;
     }
 
@@ -660,7 +662,7 @@ const Product = (user: any) => {
       // for those and shows the rest.
       if (!err?.toastReported) {
         toast.error(
-          err?.response?.data?.message || err?.message || 'Could not save the opening stock.'
+          err?.response?.data?.message || err?.message || t('stockUi.productList.openingSaveFailed')
         );
       }
     }
@@ -699,7 +701,7 @@ const Product = (user: any) => {
       );
 
       if (res?.success) {
-        toast.success(res?.message || 'Opening stock deleted.');
+        toast.success(res?.message || t('stockUi.productList.openingDeleted'));
 
         setTableData((prev) =>
           prev.map((item) => {
@@ -725,7 +727,7 @@ const Product = (user: any) => {
           return copy;
         });
       } else {
-        toast.error(res?.message || 'Opening stock could not be deleted.');
+        toast.error(res?.message || t('stockUi.product.openingDeleteFailed'));
       }
     } finally {
       setOpeningDeleteLoading(false);
@@ -743,12 +745,12 @@ const Product = (user: any) => {
         setDeleteRow(null);
 
         if (res?.success) {
-          toast.success(res?.message || 'Product deleted successfully.');
+          toast.success(res?.message || t('stockUi.product.deletedOk'));
           dispatch(
             getProduct({ page, perPage, categoryId, brandId, groupId, search: appliedSearch, sortBy, sortDir }) as any,
           );
         } else {
-          toast.error(res?.message || 'Product could not be deleted.');
+          toast.error(res?.message || t('stockUi.product.deleteFailed'));
         }
       }) as any,
     );
@@ -764,12 +766,12 @@ const Product = (user: any) => {
         setPurchaseDeleteRow(null);
 
         if (res?.success) {
-          toast.success(res?.message || 'Product deleted successfully.');
+          toast.success(res?.message || t('stockUi.product.deletedOk'));
           dispatch(
             getProduct({ page, perPage, categoryId, brandId, groupId, search: appliedSearch, sortBy, sortDir }) as any,
           );
         } else {
-          toast.error(res?.message || 'Product and its opening invoice could not be deleted.');
+          toast.error(res?.message || t('stockUi.product.deleteWithPurchaseFailed'));
         }
       }) as any,
     );
@@ -805,7 +807,7 @@ const Product = (user: any) => {
   const serialQtyRateColumns = [
     {
       key: 'serial_no',
-      header: 'IMEI / Serial',
+      header: t('uiLabel.IMEI / Serial'),
       // A width in cellClass, not headerClass: that is the one the Table puts
       // on the <col>, and a table-fixed takes its column widths from there.
       // The Product column carries none on purpose -- it takes the rest.
@@ -815,7 +817,7 @@ const Product = (user: any) => {
         return (
           <Textarea
             className={`${FIELD_TEXTAREA} w-full px-3 py-1 resize-none`}
-            placeholder="IMEI Number"
+            placeholder={t('uiLabel.IMEI Number')}
             value={editedRows[row.product_id]?.serial_no ?? row.serial_no ?? ''}
             onChange={(e) => handleProductInputChange(row.product_id, 'serial_no', e.target.value)}
             onBlur={() => handleSerialBlur(row)}
@@ -825,7 +827,7 @@ const Product = (user: any) => {
     },
     {
       key: 'qty',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-center',
       cellClass: 'text-right w-24',
       render: (row: any) => {
@@ -835,7 +837,7 @@ const Product = (user: any) => {
             type="number"
             step="0.01"
             className="text-right w-16"
-            placeholder="Qty"
+            placeholder={t('uiLabel.Qty')}
             min={0}
             value={editedRows[row.product_id]?.qty ?? row.qty ?? row.openingbalance ?? ''}
             onChange={(e) => handleProductInputChange(row.product_id, 'qty', e.target.value)}
@@ -846,7 +848,7 @@ const Product = (user: any) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-center',
       cellClass: 'text-right w-28',
       render: (row: any) => {
@@ -854,7 +856,7 @@ const Product = (user: any) => {
         return (
           <InputElement
             type="number"
-            placeholder="Rate"
+            placeholder={t('uiLabel.Rate')}
             min={0}
             className="text-right w-20"
             value={editedRows[row.product_id]?.rate ?? row.purchase ?? ''}
@@ -866,7 +868,7 @@ const Product = (user: any) => {
     },
     {
       key: 'save',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center w-36',
       render: (row: any) => {
@@ -880,15 +882,15 @@ const Product = (user: any) => {
         return (
           <div className="flex flex-col items-center gap-1">
             <div className="flex justify-center gap-1">
-              <ButtonLoading icon={<FiCheckSquare />} title="Save" label="" className='py-1 px-2' type="button" disabled={!dirty} onClick={() => handleSaveRow(row)} />
-              <ButtonLoading icon={<FiX />} title="Cancel" label="" className='py-1 px-2' type="button" disabled={!editedRows[row.product_id]} onClick={() => handleCancelRow(row)} />
+              <ButtonLoading icon={<FiCheckSquare />} title={t('uiLabel.Save')} label="" className='py-1 px-2' type="button" disabled={!dirty} onClick={() => handleSaveRow(row)} />
+              <ButtonLoading icon={<FiX />} title={t('uiLabel.Cancel')} label="" className='py-1 px-2' type="button" disabled={!editedRows[row.product_id]} onClick={() => handleCancelRow(row)} />
 
               {/* Only where there is a voucher to delete. A product with no
                   opening stock has nothing to offer here. */}
               {row.opening_vr_no && canDeleteVoucher && (
                 <ButtonLoading
                   icon={<FiTrash2 />}
-                  title="Delete opening stock"
+                  title={t('stockUi.productList.deleteOpeningStock')}
                   label=""
                   variant="danger"
                   className="py-1 px-2"
@@ -904,7 +906,7 @@ const Product = (user: any) => {
                 is a quantity nobody can trace back. */}
             {row.opening_vr_no && (
               <span
-                title={`Opening stock voucher ${row.opening_vr_no}`}
+                title={t('stockUi.productList.openingVoucher', { no: row.opening_vr_no })}
                 className="font-mono text-[10px] leading-tight text-slate-500 dark:text-slate-400"
               >
                 {row.opening_vr_no}
@@ -927,7 +929,7 @@ const Product = (user: any) => {
   const priceActionColumns = [
     {
       key: 'purchase',
-      header: 'P. Price',
+      header: t('uiLabel.P. Price'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       sortKey: 'purchase',
@@ -938,7 +940,7 @@ const Product = (user: any) => {
     },
     {
       key: 'sales',
-      header: 'S. Price',
+      header: t('uiLabel.S. Price'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       sortKey: 'sales',
@@ -949,7 +951,7 @@ const Product = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: deleteWithOpeningInvoice ? '180px' : '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -959,14 +961,14 @@ const Product = (user: any) => {
           <div className="flex flex-nowrap items-center justify-center gap-2">
             {/* Icon chips, the way Category List does it. The clock stands
                 where a book icon that did nothing used to. */}
-            <IconButton icon={<FiClock className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Change log" onClick={() => handleShowHistory(row)} />
-            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => handleProductEdit(row)} />
-            <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(row)} />
+            <IconButton icon={<FiClock className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.Change log')} onClick={() => handleShowHistory(row)} />
+            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => handleProductEdit(row)} />
+            <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(row)} />
             {/* The deeper delete: the product AND the one old opening invoice
                 that brought it in. The server refuses unless the owner's
                 conditions all hold. */}
             {deleteWithOpeningInvoice && (
-              <IconButton icon={<FiTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete with opening invoice" onClick={() => setPurchaseDeleteRow(row)} />
+              <IconButton icon={<FiTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('stockUi.productList.deleteWithOpeningInvoice')} onClick={() => setPurchaseDeleteRow(row)} />
             )}
           </div>
         );
@@ -978,14 +980,14 @@ const Product = (user: any) => {
     return [
       {
         key: 'serial',
-        header: 'Sl',
+        header: t('uiLabel.Sl'),
         headerClass: 'text-center',
         cellClass: 'text-center w-14',
         render: (row: any) => (isGroupRow(row) ? '' : row.serial),
       },
       {
         key: 'name',
-        header: 'Product',
+        header: t('uiLabel.Product'),
         // The API's own name for the field. ⚠️ `serial` above carries none on
         // purpose: Sl is a row number the API mints as it reads the page, so
         // "sorting by it" would be sorting the numbering.
@@ -994,14 +996,14 @@ const Product = (user: any) => {
           if (isGroupRow(row)) {
             return (
               <div className="font-semibold py-1">
-                Category: {row.category}{' '}
+                {t('uiLabel.Category')}: {row.category}{' '}
                 <span className="text-xs text-gray-500">({row._count})</span>
               </div>
             );
           }
           return (
             <div>
-              <div className="text-sm text-gray-500">{row.brand && <> Brand: {row.brand} </>}</div>
+              <div className="text-sm text-gray-500">{row.brand && <> {t('uiLabel.Brand')}: {row.brand} </>}</div>
               <div>{row.code && <>{row.code} - </>} {row.name}</div>
               {/* Phase 6: the local-language name under its English one, the
                   same shape the old Bijoy `bangla` used to print in. Only
@@ -1024,7 +1026,7 @@ const Product = (user: any) => {
       // it was never the place somebody reads a product's category off.
       {
         key: 'category',
-        header: 'Category',
+        header: t('uiLabel.Category'),
         cellClass: 'w-32',
         // Sorting by this one reorders the category HEADINGS rather than the
         // products inside them -- see ProductListSort on the API.
@@ -1033,7 +1035,7 @@ const Product = (user: any) => {
       },
       {
         key: 'unit',
-        header: 'Unit',
+        header: t('uiLabel.Unit'),
         cellClass: 'w-24',
         sortKey: 'unit',
         render: (row: any) => (isGroupRow(row) ? '' : row.unit),
@@ -1046,7 +1048,7 @@ const Product = (user: any) => {
         ? [
             {
               key: 'measurement',
-              header: 'Measurement',
+              header: t('uiLabel.Measurement'),
               cellClass: 'w-28',
               render: (row: any) => {
                 if (isGroupRow(row)) return '';
@@ -1055,7 +1057,7 @@ const Product = (user: any) => {
                     type="text"
                     inputMode="decimal"
                     className="w-24"
-                    placeholder="e.g. 0.667"
+                    placeholder={t('stockUi.productList.egValue', { v: '0.667' })}
                     value={fieldValue(row, 'measurement')}
                     onChange={(e) => handleFieldEdit(row.product_id, 'measurement', e.target.value)}
                     onBlur={() => handleFieldBlur(row)}
@@ -1065,7 +1067,7 @@ const Product = (user: any) => {
             },
             {
               key: 'measurement_unit_id',
-              header: 'Measurement Unit',
+              header: t('uiLabel.Measurement Unit'),
               cellClass: 'w-40',
               render: (row: any) => {
                 if (isGroupRow(row)) return '';
@@ -1085,7 +1087,7 @@ const Product = (user: any) => {
             },
             {
               key: 'package_size',
-              header: 'Package Size',
+              header: t('uiLabel.Package Size'),
               cellClass: 'w-28',
               render: (row: any) => {
                 if (isGroupRow(row)) return '';
@@ -1094,7 +1096,7 @@ const Product = (user: any) => {
                     type="text"
                     inputMode="decimal"
                     className="w-24"
-                    placeholder="e.g. 10"
+                    placeholder={t('stockUi.productList.egValue', { v: '10' })}
                     value={fieldValue(row, 'package_size')}
                     onChange={(e) => handleFieldEdit(row.product_id, 'package_size', e.target.value)}
                     onBlur={() => handleFieldBlur(row)}
@@ -1104,7 +1106,7 @@ const Product = (user: any) => {
             },
             {
               key: 'package_unit_id',
-              header: 'Package Type',
+              header: t('uiLabel.Package Type'),
               cellClass: 'w-40',
               render: (row: any) => {
                 if (isGroupRow(row)) return '';
@@ -1138,7 +1140,7 @@ const Product = (user: any) => {
             // again.
             {
               key: 'current_stock',
-              header: 'Stock Qty',
+              header: t('stockUi.productList.colStockQty'),
               headerClass: 'text-right',
               cellClass: 'text-right w-24',
               // ⚠️ The stock the API WORKED OUT for this branch -- bought,
@@ -1167,23 +1169,23 @@ const Product = (user: any) => {
     // does not rebuild when the page changes, so without it the pencil kept
     // handing over the address from page one and the edit came back to page
     // one. Cost me a walk-through to see it.
-  }, [settings, editedRows, fieldEdits, unitSelectOptions, inlineEditOn, openingDeleteRow, openingDeleteLoading, canDeleteVoucher, openingOn, location, localCode]);
+  }, [settings, editedRows, fieldEdits, unitSelectOptions, inlineEditOn, openingDeleteRow, openingDeleteLoading, canDeleteVoucher, openingOn, location, localCode, t]);
 
   /* ================= RENDER ================= */
   const optionsWithAll = [
-    { id: '', name: 'All Categories' },
+    { id: '', name: t('uiLabel.All Categories') },
     ...(Array.isArray(ddlCategory) ? ddlCategory : []),
   ];
 
   const brandOptions = [
-    { id: '', name: 'All Brand' },
+    { id: '', name: t('uiLabel.All Brands') },
     ...(brand?.brandDdl?.data || []),
   ];
 
   // "All Groups" first, so the list opens unfiltered -- and the empty option
   // asks the API for no group at all (`group_id` reaches it as 0).
   const groupOptions = [
-    { id: '', name: 'All Groups' },
+    { id: '', name: t('uiLabel.All Groups') },
     ...(Array.isArray(productGroupData?.ddlData?.data) ? productGroupData.ddlData.data : []),
   ];
 
@@ -1207,7 +1209,7 @@ const Product = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Product Stock',
+    documentTitle: t('stockUi.productList.printTitle'),
   });
 
   /**
@@ -1245,7 +1247,7 @@ const Product = (user: any) => {
       const products = productListFromResponse(response?.data);
 
       if (!products.length) {
-        toast.info('No products to export.');
+        toast.info(t('stockUi.productList.noExport'));
         return;
       }
 
@@ -1262,7 +1264,7 @@ const Product = (user: any) => {
       XLSX.writeFile(workbook, `product-opening-${stamp}.xlsx`);
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'Could not export the product list.',
+        error?.response?.data?.message || error?.message || t('stockUi.productList.exportFailed'),
       );
     } finally {
       setExportLoading(false);
@@ -1271,7 +1273,7 @@ const Product = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Product List" />
+      <HelmetTitle title={t('stockUi.productList.title')} />
 
       <div className="mb-2">
         {/* ⚠️ Three named boxes, arranged as Stock Details arranges them: a word
@@ -1280,7 +1282,7 @@ const Product = (user: any) => {
             dropdowns; the same word over each is what says which is which. */}
         <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-nowrap lg:items-end">
           <div className="w-full lg:flex-1">
-            <label className={FILTER_LABEL}>Brand</label>
+            <label className={FILTER_LABEL}>{t('uiLabel.Brand')}</label>
             <CategoryDropdown
               onChange={handleBrandChange}
               className="w-full text-sm !"
@@ -1290,7 +1292,7 @@ const Product = (user: any) => {
           </div>
 
           <div className="w-full lg:flex-1">
-            <label className={FILTER_LABEL}>Category</label>
+            <label className={FILTER_LABEL}>{t('uiLabel.Category')}</label>
             {categoryData.isLoading ? (
               <Loader />
             ) : (
@@ -1305,7 +1307,7 @@ const Product = (user: any) => {
 
           {needProductGroup ? (
             <div className="w-full lg:flex-1">
-              <label className={FILTER_LABEL}>Group</label>
+              <label className={FILTER_LABEL}>{t('uiLabel.Group')}</label>
               <CategoryDropdown
                 onChange={handleGroupChange}
                 className="w-full text-sm !"
@@ -1326,7 +1328,7 @@ const Product = (user: any) => {
           >
             <div className="w-full shrink-0 sm:w-24">
               <SelectOption
-                className="w-full! h-9"
+                className="w-full!"
                 onChange={(e: any) => {
                   const v = Number(e.target.value); // ✅ string -> number
                   const next = Number.isFinite(v) ? v : 10;
@@ -1375,14 +1377,14 @@ const Product = (user: any) => {
                 nothing said so. Beside Print, at the filters' own height. */}
             <Button
               type="button"
-              title="Clear search, filters and page"
+              title={t('stockUi.productList.resetTitle')}
               onClick={handleReset}
               variant="outline"
               className="whitespace-nowrap px-4 text-sm font-medium"
             >
-              Reset
+              {t('uiLabel.Reset')}
             </Button>
-            <PrintButton onClick={handlePrint} label="Print" className="" />
+            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="" />
 
             {/* The catalogue as the Opening Import sheet -- the same file the
                 import screen hands out, filled in, so a download here can be
@@ -1390,10 +1392,10 @@ const Product = (user: any) => {
             <ButtonLoading
               onClick={handleExcelExport}
               buttonLoading={exportLoading}
-              label="Excel"
+              label={t('uiLabel.Excel')}
               icon={<FiDownload />}
               className="whitespace-nowrap"
-              title="Download the whole product list as a Product Opening Import sheet"
+              title={t('stockUi.productList.excelTitle')}
             />
 
             {/* Beside Print, at Print's own size, rather than in a cell of
@@ -1407,7 +1409,7 @@ const Product = (user: any) => {
                   state: { from: `${location.pathname}${location.search}` },
                 })
               }
-              label="New"
+              label={t('uiLabel.New')}
               className="whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
               icon={<FiPlus className="h-5 w-5" />}
             />
@@ -1432,7 +1434,7 @@ const Product = (user: any) => {
           // has always had.
           sort={sort}
           onSortChange={handleSortChange}
-          noDataMessage={product.errors ? product.errors : 'No products found.'}
+          noDataMessage={product.errors ? product.errors : t('stockUi.productList.noProducts')}
         />
         {totalPages > 1 && (
           <Pagination currentPage={page} totalPages={totalPages} handlePageChange={handlePageChange} />
@@ -1442,7 +1444,7 @@ const Product = (user: any) => {
           <ProductPrint
             ref={printRef}
             rows={(tableData || []).filter((r: any) => !isGroupRow(r))} // ✅ group row print এ যাবে না
-            title="Product List"
+            title={t('stockUi.productList.title')}
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}
           />
@@ -1454,7 +1456,7 @@ const Product = (user: any) => {
           <div className="bg-[rgb(var(--c-surface))] rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
             <div className="flex justify-between items-center px-4 py-3 bg-[rgb(var(--c-table-head))] border-b border-[rgb(var(--c-border))]">
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
-                Change Log — {historyProduct?.name}
+                {t('stockUi.productList.changeLogTitle')} — {historyProduct?.name}
               </h2>
 
               <Button
@@ -1469,10 +1471,10 @@ const Product = (user: any) => {
               <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))] border-b border-[rgb(var(--c-border))]">
                   <tr>
-                    <th className="px-3 py-2 w-44">When</th>
-                    <th className="px-3 py-2 w-40">Who</th>
-                    <th className="px-3 py-2 w-24">Action</th>
-                    <th className="px-3 py-2">What changed</th>
+                    <th className="px-3 py-2 w-44">{t('uiLabel.When')}</th>
+                    <th className="px-3 py-2 w-40">{t('uiLabel.Who')}</th>
+                    <th className="px-3 py-2 w-24">{t('uiLabel.Action')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.What changed')}</th>
                   </tr>
                 </thead>
 
@@ -1480,7 +1482,7 @@ const Product = (user: any) => {
                   {historyLoading ? (
                     <tr>
                       <td colSpan={4} className="text-center py-4 text-gray-500 dark:text-gray-400">
-                        Loading…
+                        {t('uiLabel.Loading…')}
                       </td>
                     </tr>
                   ) : historyEvents.length > 0 ? (
@@ -1521,8 +1523,7 @@ const Product = (user: any) => {
                   ) : (
                     <tr>
                       <td colSpan={4} className="text-center py-4 text-gray-500 dark:text-gray-400">
-                        Nothing recorded for this product yet. Changes made before the log was
-                        switched on are not in it.
+                        {t('stockUi.productList.historyEmpty')}
                       </td>
                     </tr>
                   )}
@@ -1543,25 +1544,24 @@ const Product = (user: any) => {
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                 <FiTrash2 />
               </span>
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Delete Opening Stock</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.productList.deleteOpeningTitle')}</h3>
             </div>
 
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-[rgb(var(--c-text-muted))]">
-              Delete the opening stock of
+              {t('stockUi.productList.deleteOpeningAsk')}
               <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"> {openingDeleteRow.name}</span>?
               <div className="mt-2">
-                Quantity{' '}
+                {t('uiLabel.Quantity')}{' '}
                 <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
                   {openingDeleteRow.qty ?? openingDeleteRow.openingbalance ?? 0}
                 </span>
-                {' · '}Voucher{' '}
+                {' · '}{t('uiLabel.Voucher')}{' '}
                 <span className="font-mono font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
                   {openingDeleteRow.opening_vr_no}
                 </span>
               </div>
               <p className="mt-2 text-xs text-slate-400">
-                The voucher goes to the trash, not away for good. The product is
-                not deleted. Stock already sold on cannot be removed this way.
+                {t('stockUi.productList.deleteOpeningNote')}
               </p>
             </div>
 
@@ -1572,14 +1572,14 @@ const Product = (user: any) => {
                 variant="outline"
                 className="px-4 text-sm font-medium"
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleOpeningDeleteConfirm}
                 buttonLoading={openingDeleteLoading}
                 disabled={openingDeleteLoading}
-                label="Delete"
+                label={t('uiLabel.Delete')}
                 icon={<FiTrash2 className="mr-2" />}
                 variant="danger"
                 className="px-6"
@@ -1596,15 +1596,14 @@ const Product = (user: any) => {
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                 <FiTrash2 />
               </span>
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Delete Product</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.productList.deleteProductTitle')}</h3>
             </div>
 
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-[rgb(var(--c-text-muted))]">
-              Are you sure you want to delete
+              {t('stockUi.productList.deleteProductAsk')}
               <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"> {deleteRow.name}</span>?
               <p className="mt-1 text-xs text-slate-400">
-                This cannot be undone. A product already used in a transaction
-                will not be deleted.
+                {t('stockUi.productList.deleteProductNote')}
               </p>
             </div>
 
@@ -1615,14 +1614,14 @@ const Product = (user: any) => {
                 variant="outline"
                 className="px-4 text-sm font-medium"
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleDeleteConfirm}
                 buttonLoading={deleteLoading}
                 disabled={deleteLoading}
-                label="Delete"
+                label={t('uiLabel.Delete')}
                 icon={<FiTrash2 className="mr-2" />}
                 variant="danger"
                 className="px-6"
@@ -1639,18 +1638,15 @@ const Product = (user: any) => {
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                 <FiTrash />
               </span>
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Delete Product with Opening Invoice</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.productList.deleteWithInvoiceTitle')}</h3>
             </div>
 
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-[rgb(var(--c-text-muted))]">
-              Delete
+              {t('stockUi.productList.deleteWithInvoiceAsk')}
               <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"> {purchaseDeleteRow.name}</span>
-              {' '}and the one old opening invoice that brought it in?
+              {' '}{t('stockUi.productList.deleteWithInvoiceAsk2')}
               <p className="mt-2 text-xs text-slate-400">
-                Only where the product has never been sold, sits in at most one
-                opening invoice with no other product on it, and that invoice is
-                dated before 01/10/2026. The invoice's stock and ledger voucher go
-                with it. This cannot be undone.
+                {t('stockUi.productList.deleteWithInvoiceNote')}
               </p>
             </div>
 
@@ -1661,14 +1657,14 @@ const Product = (user: any) => {
                 variant="outline"
                 className="px-4 text-sm font-medium"
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handlePurchaseDeleteConfirm}
                 buttonLoading={purchaseDeleteLoading}
                 disabled={purchaseDeleteLoading}
-                label="Delete"
+                label={t('uiLabel.Delete')}
                 icon={<FiTrash className="mr-2" />}
                 variant="danger"
                 className="px-6"

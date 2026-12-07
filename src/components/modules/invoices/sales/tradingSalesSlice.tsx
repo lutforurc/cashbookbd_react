@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import { SALES_TRADING_EDIT_ERROR, SALES_TRADING_EDIT_PENDING, SALES_TRADING_EDIT_SUCCESS, SALES_TRADING_STORE_ERROR, SALES_TRADING_STORE_PENDING, SALES_TRADING_STORE_SUCCESS, SALES_TRADING_UPDATE_ERROR, SALES_TRADING_UPDATE_PENDING, SALES_TRADING_UPDATE_SUCCESS } from '../../../constant/constant/constant';
 import httpService from '../../../services/httpService';
 import { API_TRADING_SALES_EDIT_URL, API_TRADING_SALES_STORE_URL, API_TRADING_SALES_UPDATE_URL } from '../../../services/apiRoutes';
@@ -67,7 +68,7 @@ export const tradingSalesStore = (data: formData, callback?: (message: string, r
       } else {
         dispatch({
           type: SALES_TRADING_STORE_ERROR,
-          payload: _data?.error?.message ?? _data?.message ?? 'Something went wrong.',
+          payload: _data?.error?.message ?? _data?.message ?? i18n.t('invoiceUi.somethingWentWrong'),
         });
         if ('function' == typeof callback) {
           callback(_data.message, _data);
@@ -77,7 +78,7 @@ export const tradingSalesStore = (data: formData, callback?: (message: string, r
     .catch((err) => {
       dispatch({
         type: SALES_TRADING_STORE_ERROR,
-        payload: 'Something went wrong.',
+        payload: i18n.t('invoiceUi.somethingWentWrong'),
       });
       if ('function' == typeof callback) {
         callback(err.message);
@@ -88,7 +89,8 @@ export const tradingSalesStore = (data: formData, callback?: (message: string, r
 // The second argument carries whatever the save answered with. A sale that was
 // settled after being sold on credit comes back renumbered, and the screen has
 // to be told its new number -- the box is still holding the old one.
-export const tradingSalesUpdate = (data: formData, callback?: (message: string, saved?: any) => void) => (dispatch: any) => {
+// The third says whether it saved; a refusal or a network failure is false.
+export const tradingSalesUpdate = (data: formData, callback?: (message: string, saved?: any, ok?: boolean) => void) => (dispatch: any) => {
   dispatch({ type: SALES_TRADING_UPDATE_PENDING });
   httpService.post(API_TRADING_SALES_UPDATE_URL, data)
     .then((res) => {
@@ -99,7 +101,7 @@ export const tradingSalesUpdate = (data: formData, callback?: (message: string, 
           payload: _data.data.data,
         });
         if ('function' == typeof callback) {
-          callback(_data.message, _data.data?.data);
+          callback(_data.message, _data.data?.data, true);
         }
       } else {
         dispatch({
@@ -107,7 +109,7 @@ export const tradingSalesUpdate = (data: formData, callback?: (message: string, 
           payload: _data.message,
         });
         if ('function' == typeof callback) {
-          callback(_data.message);
+          callback(_data.message, undefined, false);
         }
       }
     })

@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import httpService from "../../../services/httpService";
 import { API_REPORT_CASH_FLOW_STATEMENT_URL } from "../../../services/apiRoutes";
+import i18n from "../../../../i18n";
 
 export interface CashFlowStatementRequest {
   branch_id?: number;
@@ -43,11 +44,11 @@ export const fetchCashFlowStatement = createAsyncThunk<
     }
 
     return thunkAPI.rejectWithValue(
-      res.data?.message || "Failed to load the Cash Flow Statement",
+      res.data?.message || i18n.t('reportUiA.cashFlowStatement.loadFailed'),
     );
   } catch (error: any) {
     return thunkAPI.rejectWithValue(
-      error?.response?.data?.message || error.message || "Request failed",
+      error?.response?.data?.message || error.message || i18n.t('reportUiA.cashFlowStatement.requestFailed'),
     );
   }
 });
@@ -86,7 +87,7 @@ const cashFlowStatementSlice = createSlice({
       })
       .addCase(fetchCashFlowStatement.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to load the Cash Flow Statement";
+        state.error = action.payload || i18n.t('reportUiA.cashFlowStatement.loadFailed');
         state.progress = 0;
       });
   },

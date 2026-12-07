@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Table from '../../../utils/others/Table';
@@ -25,6 +26,7 @@ import { money } from '../setupHelpers';
  */
 const BookingDueReport = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [loading, setLoading] = useState(true);
   const [report, setReport] = useState<any>(null);
@@ -38,14 +40,14 @@ const BookingDueReport = () => {
       if (res.data?.success === true) {
         setReport(res.data?.data?.data ?? res.data?.data ?? null);
       } else {
-        toast.error(res.data?.message || 'Could not load the report');
+        toast.error(res.data?.message || t('hotelUi.bookingDue.loadFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the report');
+      toast.error(error?.response?.data?.message || t('hotelUi.bookingDue.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -55,7 +57,7 @@ const BookingDueReport = () => {
     () => [
       {
         key: 'booking_no',
-        header: 'Booking',
+        header: t('uiLabel.Booking'),
         render: (row: any) => (
           <button
             type="button"
@@ -66,37 +68,37 @@ const BookingDueReport = () => {
           </button>
         ),
       },
-      { key: 'guest', header: 'Guest', render: (row: any) => row.guest ?? '—' },
-      { key: 'mobile', header: 'Mobile', render: (row: any) => row.mobile ?? '—' },
+      { key: 'guest', header: t('uiLabel.Guest'), render: (row: any) => row.guest ?? '—' },
+      { key: 'mobile', header: t('uiLabel.Mobile'), render: (row: any) => row.mobile ?? '—' },
       {
         key: 'checkout_date',
-        header: 'Checked out',
+        header: t('uiLabel.Checked out'),
         render: (row: any) => (row.checkout_date ? formatDayMonthYear(row.checkout_date) : '—'),
       },
       {
         key: 'billed',
-        header: 'Billed',
+        header: t('uiLabel.Billed'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.billed),
       },
       {
         key: 'paid',
-        header: 'Paid',
+        header: t('uiLabel.Paid'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.paid),
       },
       {
         key: 'written_off',
-        header: 'Written off',
+        header: t('uiLabel.Written off'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => (Number(row.written_off) ? money(row.written_off) : '—'),
       },
       {
         key: 'due',
-        header: 'Due',
+        header: t('uiLabel.Due'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => (
@@ -105,26 +107,25 @@ const BookingDueReport = () => {
       },
       {
         key: 'days_overdue',
-        header: 'Days',
+        header: t('uiLabel.Days'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => row.days_overdue ?? '—',
       },
-      { key: 'checked_out_by', header: 'Checked out by', render: (row: any) => row.checked_out_by ?? '—' },
-      { key: 'reason', header: 'Reason', render: (row: any) => row.reason ?? '—' },
+      { key: 'checked_out_by', header: t('hotelUi.bookingDue.checkedOutBy'), render: (row: any) => row.checked_out_by ?? '—' },
+      { key: 'reason', header: t('uiLabel.Reason'), render: (row: any) => row.reason ?? '—' },
     ],
-    [navigate],
+    [navigate, t],
   );
 
   return (
     <div>
-      <HelmetTitle title="Booking-wise Due" />
+      <HelmetTitle title={t('hotelUi.bookingDue.title')} />
 
       {loading ? <Loader /> : null}
 
       <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-        Checked-out bookings whose guest still owes. A balance moved to a party is on that
-        party&rsquo;s ledger and is not listed here.
+        {t('hotelUi.bookingDue.intro')}
       </p>
 
       {/* Nothing below until the answer is in: an empty table and 0.00 totals
@@ -134,15 +135,16 @@ const BookingDueReport = () => {
       <Table
         columns={columns}
         data={report?.rows ?? []}
-        noDataMessage="Nothing is owing on any checked-out booking."
+        noDataMessage={t('hotelUi.bookingDue.noData')}
       />
 
       {/* The two halves of the Advance Against Booking head. */}
       <div className="mt-4 grid max-w-xl grid-cols-1 gap-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm sm:grid-cols-2">
         <div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            Total due ({report?.totals?.count ?? 0}{' '}
-            {report?.totals?.count === 1 ? 'booking' : 'bookings'})
+            {report?.totals?.count === 1
+              ? t('hotelUi.bookingDue.totalDueOne', { n: report?.totals?.count ?? 0 })
+              : t('hotelUi.bookingDue.totalDueMany', { n: report?.totals?.count ?? 0 })}
           </div>
           <div className="text-base font-semibold text-danger dark:text-red-400">
             {money(report?.totals?.due ?? 0)}
@@ -150,7 +152,7 @@ const BookingDueReport = () => {
         </div>
         <div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            Advance held on open bookings
+            {t('hotelUi.bookingDue.advanceHeld')}
           </div>
           <div className="text-base font-semibold text-black dark:text-white">
             {money(report?.totals?.advance_held ?? 0)}

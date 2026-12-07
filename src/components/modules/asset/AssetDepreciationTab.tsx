@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { FiPlay, FiRotateCcw } from 'react-icons/fi';
 
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -57,18 +59,20 @@ const onTheDay = (value?: string | null): string => {
  * of January and a heading that said July would be a heading about somebody
  * else's books.
  */
-const dayMonth = (value?: string | null, fallback = ''): string => {
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const dayMonth = (t: TFunction, value?: string | null): string => {
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
-  if (!parts) return fallback;
+  // The usual year start when the answer has none yet.
+  if (!parts) return `1 ${t('uiLabel.July')}`;
 
-  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-  return `${Number(parts[3])} ${months[Number(parts[2]) - 1]}`;
+  return `${Number(parts[3])} ${t(`uiLabel.${MONTHS[Number(parts[2]) - 1]}`)}`;
 };
 
 const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
+  const { t } = useTranslation();
 
   // The date the year is asked about. The server turns it into the company's
   // year end it falls on or before -- the 30th of June for most, the 31st of
@@ -97,7 +101,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
 
       setPlan(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not work the year out');
+      toast.error(error?.response?.data?.message || t('stockUi.assetDep.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -120,10 +124,10 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
 
       // Held on screen for longer than a toast usually is: it carries the
       // voucher number, which is the thing somebody types into the accounts.
-      toast.success(res?.data?.message || 'Charged', { autoClose: 8000 });
+      toast.success(res?.data?.message || t('stockUi.assetDep.charged'), { autoClose: 8000 });
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not charge the year');
+      toast.error(error?.response?.data?.message || t('stockUi.assetDep.chargeFailed'));
     } finally {
       setSaving(false);
     }
@@ -138,13 +142,13 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
         {},
       );
 
-      toast.success(res?.data?.message || 'Reversed', { autoClose: 8000 });
+      toast.success(res?.data?.message || t('stockUi.assetDep.reversed'), { autoClose: 8000 });
       setUndoing(null);
       load();
     } catch (error: any) {
       // Usually the refusal: the voucher has been approved, so it is somebody's
       // signed decision. The server's sentence says exactly that.
-      toast.error(error?.response?.data?.message || 'Could not reverse it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetDep.reverseFailed'));
     } finally {
       setSaving(false);
     }
@@ -153,10 +157,10 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
   const columns = [
     {
       key: 'code',
-      header: 'Asset',
+      header: t('uiLabel.Asset'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.name}</div>
           <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
             {row.code} · {row.category_name}
           </div>
@@ -165,21 +169,21 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
     },
     {
       key: 'opening_wdv',
-      header: `Worth at ${dayMonth(plan?.year_start, '1 July')}`,
+      header: t('stockUi.assetDep.worthAt', { day: dayMonth(t, plan?.year_start) }),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => money(row.opening_wdv),
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => `${Number(row.rate)}%`,
     },
     {
       key: 'days',
-      header: 'Days',
+      header: t('uiLabel.Days'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       /**
@@ -191,14 +195,14 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
         Number(row.days) === 365 ? (
           <span className="text-gray-500 dark:text-gray-400">365</span>
         ) : (
-          <span className="font-medium text-primary dark:text-secondary" title="Owned for part of the year only — charged by the day.">
+          <span className="font-medium text-primary dark:text-secondary" title={t('stockUi.assetDep.partYear')}>
             {row.days}
           </span>
         ),
     },
     {
       key: 'amount',
-      header: 'Depreciation',
+      header: t('uiLabel.Depreciation'),
       headerClass: 'text-right',
       cellClass: 'text-right font-medium',
       render: (row: any) =>
@@ -207,7 +211,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
         ) : (
           <span
             className="text-xs text-gray-400"
-            title="Nothing to charge — either it is already at its floor, or it was not owned during this year."
+            title={t('stockUi.assetDep.nothingToChargeRow')}
           >
             —
           </span>
@@ -215,7 +219,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
     },
     {
       key: 'closing_wdv',
-      header: 'Worth after',
+      header: t('stockUi.assetDep.worthAfter'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => money(row.closing_wdv),
@@ -228,7 +232,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
       render: (row: any) =>
         row.charged ? (
           <span className="inline-flex h-5.5 items-center rounded border border-teal-400 bg-teal-100 px-2 text-[0.65rem] font-semibold leading-none text-teal-900 dark:border-teal-400/60 dark:bg-teal-500/25 dark:text-teal-50">
-            charged
+            {t('stockUi.assetDep.chargedBadge')}
           </span>
         ) : null,
     },
@@ -273,7 +277,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
           <InputDatePicker
             id="dep_as_at"
             name="as_at"
-            label="Year ending on or after"
+            label={t('stockUi.assetDep.yearEndingOnOrAfter')}
             selectedDate={asDate(asAt)}
             setSelectedDate={(date: Date | null) => setAsAt(asText(date))}
             setCurrentDate={() => undefined}
@@ -283,8 +287,8 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
 
         {plan ? (
           <div className="text-sm">
-            <div className="text-gray-500 dark:text-gray-400">Charging the year ending</div>
-            <div className="text-base font-semibold text-black dark:text-white">
+            <div className="text-gray-500 dark:text-gray-400">{t('stockUi.assetDep.chargingYearEnding')}</div>
+            <div className="text-base font-semibold text-[rgb(var(--c-text))]">
               {onTheDay(plan.year_ending)}
             </div>
           </div>
@@ -295,11 +299,11 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
         {done ? (
           <div className="flex items-center gap-3">
             <span className="rounded border border-teal-400 bg-teal-100 px-3 py-1.5 text-xs font-semibold text-teal-900 dark:border-teal-400/60 dark:bg-teal-500/25 dark:text-teal-50">
-              Already charged — {plan.run.asset_count} asset(s), {money(plan.run.total_amount)}
+              {t('stockUi.assetDep.alreadyCharged', { n: plan.run.asset_count, amount: money(plan.run.total_amount) })}
             </span>
             <ButtonLoading
               onClick={() => setUndoing(plan.run)}
-              label="Undo this year"
+              label={t('stockUi.assetDep.undoYear')}
               icon={<FiRotateCcw size={16} />}
             />
           </div>
@@ -309,10 +313,10 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
             buttonLoading={saving}
             label={
               total
-                ? `Charge ${money(total)}`
+                ? t('stockUi.assetDep.chargeAmount', { amount: money(total) })
                 : stuck
-                  ? 'Waiting for the ledger heads'
-                  : 'Nothing to charge'
+                  ? t('stockUi.assetDep.waitingHeads')
+                  : t('stockUi.assetDep.nothingToCharge')
             }
             icon={<FiPlay size={16} />}
             variant={total ? 'primary' : 'default'}
@@ -326,8 +330,8 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
           the assets nobody was told about. */}
       {plan?.blocked?.length ? (
         <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-2.5 text-xs leading-snug text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-          <strong>Left out:</strong> {plan.blocked.join(', ')} — these categories have no ledger
-          heads yet, so their assets cannot be charged.{' '}
+          <strong>{t('stockUi.assetDep.leftOut')}</strong>{' '}
+          {t('stockUi.assetDep.leftOutBody', { list: plan.blocked.join(', ') })}{' '}
           <button
             type="button"
             onClick={() => {
@@ -337,16 +341,16 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
             }}
             className="font-semibold underline"
           >
-            Choose them on the Categories tab
+            {t('stockUi.assetDep.chooseOnCategories')}
           </button>
-          , then come back.
+          {t('stockUi.assetDep.thenComeBack')}
         </p>
       ) : null}
 
       {plan?.totals?.length ? (
         <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
-          <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            What the voucher will say
+          <div className="mb-2 text-sm font-medium text-[rgb(var(--c-text))]">
+            {t('stockUi.assetDep.voucherWillSay')}
           </div>
 
           {/* One line per category, which is one pair of legs on the voucher. */}
@@ -357,20 +361,19 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
             >
               <span className="text-gray-600 dark:text-gray-300">
                 {one.category_name}{' '}
-                <span className="text-xs text-gray-400">({one.assets} asset(s))</span>
+                <span className="text-xs text-gray-400">{t('stockUi.assetDep.assetCount', { n: one.assets })}</span>
               </span>
-              <span className="font-medium text-black dark:text-white">{money(one.amount)}</span>
+              <span className="font-medium text-[rgb(var(--c-text))]">{money(one.amount)}</span>
             </div>
           ))}
 
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm">
-            <span className="font-semibold text-black dark:text-white">Total</span>
-            <span className="font-semibold text-black dark:text-white">{money(total)}</span>
+            <span className="font-semibold text-[rgb(var(--c-text))]">{t('uiLabel.Total')}</span>
+            <span className="font-semibold text-[rgb(var(--c-text))]">{money(total)}</span>
           </div>
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Debit each category’s depreciation head, credit its accumulated depreciation — one
-            journal for this property, dated {onTheDay(plan.year_ending)}.
+            {t('stockUi.assetDep.journalNote', { date: onTheDay(plan.year_ending) })}
           </p>
         </div>
       ) : null}
@@ -378,14 +381,14 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
       <Table
         columns={columns}
         data={rows}
-        noDataMessage="No assets in this property’s register for that year."
+        noDataMessage={t('stockUi.assetDep.noData')}
         footerRows={
           rows.length
             ? [
                 [
                   {
-                    label: `Total — ${rows.length} asset(s)`,
-                    className: 'text-black dark:text-white',
+                    label: t('stockUi.assetDep.totalAssets', { n: rows.length }),
+                    className: 'text-[rgb(var(--c-text))]',
                   },
                   { label: money(sumOf('opening_wdv')), className: 'text-right' },
                   // Rate and days are not things that add up. A column of
@@ -402,7 +405,7 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
                             waiting for its category's ledger heads. */}
                         {Math.abs(shownDepreciation - total) > 0.005 ? (
                           <div className="text-xs font-normal text-gray-500 dark:text-gray-400">
-                            {money(total)} of it left to charge
+                            {t('stockUi.assetDep.leftToCharge', { amount: money(total) })}
                           </div>
                         ) : null}
                       </div>
@@ -421,8 +424,8 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
           than guessing which Junes have been done. */}
       {plan?.history?.length ? (
         <div className="mt-4">
-          <div className="mb-2 text-sm font-medium text-black dark:text-white">
-            Years already charged
+          <div className="mb-2 text-sm font-medium text-[rgb(var(--c-text))]">
+            {t('stockUi.assetDep.yearsCharged')}
           </div>
           <ul className="text-sm">
             {plan.history.map((one: any) => (
@@ -431,9 +434,9 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
                 className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 last:border-0"
               >
                 <span className="text-gray-600 dark:text-gray-300">
-                  {onTheDay(one.year_ending)} · {one.asset_count} asset(s)
+                  {onTheDay(one.year_ending)} · {t('stockUi.assetDep.historyAssets', { n: one.asset_count })}
                 </span>
-                <span className="text-black dark:text-white">{money(one.total_amount)}</span>
+                <span className="text-[rgb(var(--c-text))]">{money(one.total_amount)}</span>
               </li>
             ))}
           </ul>
@@ -442,14 +445,14 @@ const AssetDepreciationTab = ({ branchId }: { branchId?: number | null }) => {
 
       <ConfirmModal
         show={Boolean(undoing)}
-        title="Undo this year’s depreciation?"
+        title={t('stockUi.assetDep.undoTitle')}
         message={
           undoing
-            ? `A second journal will be written, reversing every line of the first — the books keep both, so what happened can be shown. The ${undoing.asset_count} asset(s) go back to what they were worth before, and the year can be charged again.`
+            ? t('stockUi.assetDep.undoMessage', { n: undoing.asset_count })
             : ''
         }
-        confirmLabel="Undo it"
-        cancelLabel="Leave it"
+        confirmLabel={t('stockUi.assetDep.undoIt')}
+        cancelLabel={t('stockUi.assetDep.leaveIt')}
         onConfirm={undo}
         onCancel={() => setUndoing(null)}
         loading={saving}

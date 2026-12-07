@@ -4,6 +4,7 @@ import { buttonClass, ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
 import { FiCheckCircle, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import httpService from '../../services/httpService';
 import { API_INTERBRANCH_TRANSFER_ACCOUNTS_URL, API_INTERBRANCH_TRANSFER_RECEIVE_URL } from '../../services/apiRoutes';
@@ -37,6 +38,7 @@ type Props = {
  * only this one transfer is marked received.
  */
 const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
+  const { t } = useTranslation();
   const [accounts, setAccounts] = useState<any[]>([]);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [accountId, setAccountId] = useState<string>('');
@@ -51,7 +53,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
       .get(API_INTERBRANCH_TRANSFER_ACCOUNTS_URL)
       .then((res) => setAccounts(res?.data?.data?.data ?? []))
       .catch((err) =>
-        toast.error(err?.response?.data?.message || err?.message || 'Could not load accounts.'),
+        toast.error(err?.response?.data?.message || err?.message || t('stockUi.interBranch.accountsLoadFailed')),
       )
       .finally(() => setLoadingAccounts(false));
   }, [transfer]);
@@ -60,7 +62,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
 
   const handleConfirm = async () => {
     if (!accountId) {
-      toast.error('Select the cash or bank account the money is received into.');
+      toast.error(t('stockUi.interBranch.selectReceiveAccount'));
       return;
     }
 
@@ -75,17 +77,17 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
       if (result?.success) {
         toast.success(
           result?.data?.data?.already_received
-            ? 'This transfer was already received.'
-            : `Received. Receipt ${result?.data?.data?.vr_no ?? ''}`.trim() + '.',
+            ? t('stockUi.interBranch.alreadyReceived')
+            : t('stockUi.interBranch.receivedToast', { vrNo: result?.data?.data?.vr_no ?? '' }),
         );
         onReceived(result?.data?.data);
         onClose();
         return;
       }
 
-      toast.error(result?.message || 'The transfer could not be received.');
+      toast.error(result?.message || t('stockUi.interBranch.receiveFailed'));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'The transfer could not be received.');
+      toast.error(err?.response?.data?.message || err?.message || t('stockUi.interBranch.receiveFailed'));
     } finally {
       setSaving(false);
     }
@@ -96,7 +98,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
       <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-            Receive Inter-Branch Transfer
+            {t('stockUi.interBranch.receiveTitle')}
           </h3>
           <button type="button" onClick={onClose} className={ICON_BUTTON_QUIET}>
             <FiX />
@@ -106,19 +108,19 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
         <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">From</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.From')}</p>
               <p className="font-semibold">{transfer.from_branch_name || '-'}</p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Reference</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Reference')}</p>
               <p className="font-semibold">{transfer.reference}</p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Payment Date</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Payment Date')}</p>
               <p className="font-semibold">{formatDayMonthYear(transfer.payment_date)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Amount</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Amount')}</p>
               <p className="font-semibold text-emerald-600 dark:text-emerald-400">
                 {thousandSeparator(Number(transfer.amount) || 0)}
               </p>
@@ -131,7 +133,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
 
           <div className="mt-4">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Receive Into (Cash / Bank)
+              {t('stockUi.interBranch.receiveInto')}
             </label>
             <select
               value={accountId}
@@ -139,7 +141,7 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
               disabled={loadingAccounts}
               className={`${FIELD_SELECT} w-full px-3 text-sm`}
             >
-              <option value="">{loadingAccounts ? 'Loading…' : 'Select account'}</option>
+              <option value="">{loadingAccounts ? t('uiLabel.Loading...') : t('stockUi.interBranch.selectAccount')}</option>
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.group} — {account.name}
@@ -155,13 +157,13 @@ const ReceiveTransferModal = ({ transfer, onClose, onReceived }: Props) => {
             onClick={onClose}
             className={buttonClass('outline', 'px-4 text-sm')}
           >
-            Cancel
+            {t('uiLabel.Cancel')}
           </button>
           <ButtonLoading
             type="button"
             onClick={handleConfirm}
             buttonLoading={saving}
-            label="Receive"
+            label={t('uiLabel.Receive')}
             className="whitespace-nowrap px-4 py-2"
             icon={<FiCheckCircle className="mr-2 text-lg" />}
             disabled={saving || loadingAccounts}

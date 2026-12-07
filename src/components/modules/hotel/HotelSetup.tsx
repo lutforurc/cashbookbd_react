@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FiHome,
   FiLayers,
@@ -71,24 +72,25 @@ type TabKey =
   | 'charges'
   | 'taxes';
 
+// `label` is a translation key, read at render.
 const TABS: { key: TabKey; label: string; icon: React.ReactNode; hint: string }[] = [
-  { key: 'buildings', label: 'Buildings', icon: <FiHome size={15} />, hint: 'Blocks and zones' },
-  { key: 'floors', label: 'Floors', icon: <FiLayers size={15} />, hint: 'Optional' },
-  { key: 'room-types', label: 'Room Types', icon: <FiTag size={15} />, hint: 'Deluxe, Dormitory' },
+  { key: 'buildings', label: 'tabLabel.Buildings', icon: <FiHome size={15} />, hint: 'Blocks and zones' },
+  { key: 'floors', label: 'tabLabel.Floors', icon: <FiLayers size={15} />, hint: 'Optional' },
+  { key: 'room-types', label: 'hotelUi.setup.tabRoomTypes', icon: <FiTag size={15} />, hint: 'Deluxe, Dormitory' },
   // Before the rooms, because a room ticks these off a list that has to exist
   // first -- the same reason a floor comes before a room. And after the types,
   // because it is the second half of the same question: what a room IS, then
   // what it offers.
   {
     key: 'facilities',
-    label: 'Facilities',
+    label: 'uiLabel.Facilities',
     icon: <FiCheckSquare size={15} />,
     hint: 'AC, Wi-Fi, projector',
   },
-  { key: 'rooms', label: 'Rooms & Seats', icon: <FiGrid size={15} />, hint: 'The inventory' },
+  { key: 'rooms', label: 'hotelUi.setup.tabRoomsSeats', icon: <FiGrid size={15} />, hint: 'The inventory' },
   // After the inventory, because a sitting is a way of SELLING something that
   // has to exist first -- and only halls and community centres use them.
-  { key: 'slots', label: 'Shift', icon: <FiClock size={15} />, hint: 'How a hall is sold' },
+  { key: 'slots', label: 'uiLabel.Shift', icon: <FiClock size={15} />, hint: 'How a hall is sold' },
   // After the rooms, because a kit is written against a room TYPE and there is
   // nothing to stock until the property has been described. Before the money
   // tabs, because it is still a fact about the room rather than about the bill.
@@ -96,22 +98,23 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode; hint: string }[
   // ⚠️ It issues nothing. The kit is the standard an issue is measured against
   // -- see AmenityKitsTab -- and soap leaves the store on Amenity Issue, as an
   // expense item from Assets → Items.
-  { key: 'kits', label: 'Amenity Kits', icon: <FiPackage size={15} />, hint: 'What a room is made up with' },
-  { key: 'layout', label: 'Layout', icon: <FiMap size={15} />, hint: 'The property drawn' },
+  { key: 'kits', label: 'hotelUi.setup.tabAmenityKits', icon: <FiPackage size={15} />, hint: 'What a room is made up with' },
+  { key: 'layout', label: 'tabLabel.Layout', icon: <FiMap size={15} />, hint: 'The property drawn' },
   // Last, because it is the only tab that is optional: a property that never
   // opens it bills exactly as it would have. See ChargeTypesTab.
-  { key: 'charges', label: 'Charges', icon: <FiDollarSign size={15} />, hint: 'What a bill may say' },
+  { key: 'charges', label: 'tabLabel.Charges', icon: <FiDollarSign size={15} />, hint: 'What a bill may say' },
   // Beside the charges, because the two are the money half of the setup: what a
   // bill may say, and what is added on top of it. Last of the two because a
   // property has to be able to bill before it can decide what to tax.
   // ⚠️ The service charge only. VAT is the item's -- 15% on an air-conditioned
   // room, 7.5% without, 5% on food -- and is set on Room Types and Charges.
-  { key: 'taxes', label: 'Service Charge', icon: <FiPercent size={15} />, hint: 'One rate, the property’s own' },
+  { key: 'taxes', label: 'uiLabel.Service Charge', icon: <FiPercent size={15} />, hint: 'One rate, the property’s own' },
 ];
 
 const TAB_KEYS = TABS.map((t) => t.key);
 
 const HotelSetup = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
 
@@ -194,7 +197,7 @@ const HotelSetup = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Hotel Setup" />
+      <HelmetTitle title={t('uiLabel.Hotel Setup')} />
 
       {/* Drawn only where there is a choice to make. The whole row goes with it
           rather than just the field -- an empty row still carries its own
@@ -202,7 +205,7 @@ const HotelSetup = ({ user }: any) => {
       {choosable ? (
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div className="w-64">
-            <label className="text-sm text-black dark:text-white">Property</label>
+            <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
             <BranchDropdown
               value={branchId === '' ? '' : String(branchId)}
               defaultValue={branchId === '' ? '' : String(branchId)}
@@ -216,19 +219,19 @@ const HotelSetup = ({ user }: any) => {
 
       {/* The tabs. Their order is the order the tables depend on each other. */}
       <div className={TAB_BAR}>
-        {TABS.map((t) => {
-          const active = tab === t.key;
+        {TABS.map((tb) => {
+          const active = tab === tb.key;
 
           return (
             <button
-              key={t.key}
+              key={tb.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => setTab(tb.key)}
               className={tabPill(active)}
             >
-              {t.icon}
-              <TabLabel>{t.label}</TabLabel>
-              {/* <span className="hidden text-xs text-gray-400 sm:inline">· {t.hint}</span> */}
+              {tb.icon}
+              <TabLabel>{t(tb.label)}</TabLabel>
+              {/* <span className="hidden text-xs text-gray-400 sm:inline">· {tb.hint}</span> */}
             </button>
           );
         })}
@@ -244,8 +247,8 @@ const HotelSetup = ({ user }: any) => {
         // the reader looking for a field that is not there.
         <div className="rounded border border-[rgb(var(--c-border))] p-8 text-center text-sm text-gray-500 dark:text-gray-400">
           {choosable
-            ? 'Choose a property above to set up its rooms.'
-            : 'No property is available for this account to set up.'}
+            ? t('hotelUi.setup.chooseProperty')
+            : t('hotelUi.setup.noProperty')}
         </div>
       ) : (
         <>

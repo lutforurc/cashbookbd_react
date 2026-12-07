@@ -14,8 +14,10 @@ import { floorList, flatDelete } from './flatSlice';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import ActionButtons from '../../../utils/fields/ActionButton';
+import { useTranslation } from 'react-i18next';
 
 const FloorList = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
 
@@ -46,7 +48,7 @@ const FloorList = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
 
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: '', name: 'All Branches' }, ...baseData]);
+        setDropdownData([{ id: '', name: t('uiLabel.All Branches') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -94,7 +96,7 @@ const FloorList = ({ user }: any) => {
   const handleFloorDelete = async (id: number) => {
     try {
       const response = await dispatch(flatDelete(id)).unwrap();
-      toast.success(response?.message || 'Flat deleted successfully');
+      toast.success(response?.message || t('moduleUi2.reBFlat.deleted'));
       dispatch(
         floorList({
           page,
@@ -103,7 +105,7 @@ const FloorList = ({ user }: any) => {
         })
       );
     } catch (error: any) {
-      toast.error(error || 'Failed to delete flat');
+      toast.error(error || t('moduleUi2.reBFlat.deleteFailed'));
     }
   };
 
@@ -111,53 +113,53 @@ const FloorList = ({ user }: any) => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center w-20',
       cellClass: 'text-center',
     },
     {
       key: 'floor_no',
-      header: 'Floor No',
+      header: t('moduleUi2.reBFlat.floorNo'),
       headerClass: 'text-center w-30',
       cellClass: 'text-center',
       render: (row: any) => <div>{row.floor_no}</div>,
     },
      {
       key: 'flat_name',
-      header: 'Flat Name', 
+      header: t('uiLabel.Flat Name'), 
       render: (row: any) => <div>{row.flat_name}</div>,
     },
     {
       key: 'building',
-      header: 'Building Name', 
+      header: t('moduleUi2.reBFlat.buildingName'), 
       render: (row: any) => <div>{row.building.name}</div>,
     },
    
     {
       key: 'location',
-      header: 'Location', 
+      header: t('tabLabel.Location'), 
       render: (row: any) => <div>{row.building.project.area.name}</div>,
     },
     {
       key: 'total_units',
-      header: 'Units',
+      header: t('tabLabel.Units'),
       headerClass: 'text-center w-30',
       cellClass: 'text-center',
       render: (row: any) => <div>{row.total_units ?? '-'}</div>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       render: (row: any) => (
         <span className="font-medium">
-          {row.status === 1 && 'Active'}
-          {row.status === 0 && 'Inactive'}
+          {row.status === 1 && t('uiLabel.Active')}
+          {row.status === 0 && t('uiLabel.Inactive')}
         </span>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -179,7 +181,7 @@ const FloorList = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Floor List" />
+      <HelmetTitle title={t('uiLabel.Floor List')} />
 
       <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
         <div className="flex flex-wrap lg:flex-nowrap gap-y-1">
@@ -198,7 +200,7 @@ const FloorList = ({ user }: any) => {
         <ButtonLoading
           className=""
           onClick={handleCreateFloor}
-          label="New Floor"
+          label={t('uiLabel.New Floor')}
           icon={<FiPlus size={18} />}
         />
       </div>

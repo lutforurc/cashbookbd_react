@@ -23,8 +23,9 @@ import {
   fetchLeaveTypes,
   saveLeaveApplication,
 } from './attendanceSlice';
+import { localDate } from '../localDate';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 const iconButtonClass = `${ICON_BUTTON} h-8!`;
@@ -44,15 +45,15 @@ const dateToString = (date: Date | null) => {
   return `${year}-${month}-${day}`;
 };
 
-const initialForm = {
+const initialForm = () => ({
   employee_id: '',
   employee_name: '',
   branch_id: '',
   leave_type_id: '',
-  from_date: today,
-  to_date: today,
+  from_date: today(),
+  to_date: today(),
   reason: '',
-};
+});
 
 const LeaveApplications = ({ user }: any) => {
   const dispatch = useDispatch<any>();
@@ -66,14 +67,14 @@ const LeaveApplications = ({ user }: any) => {
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
   const { t } = useTranslation();
 
-  const [form, setForm] = useState<any>({ ...initialForm, branch_id: userBranchId });
-  const [filters, setFilters] = useState<any>({ date_from: today, date_to: today, branch_id: userBranchId });
+  const [form, setForm] = useState<any>({ ...initialForm(), branch_id: userBranchId });
+  const [filters, setFilters] = useState<any>({ date_from: today(), date_to: today(), branch_id: userBranchId });
   const [buttonLoading, setButtonLoading] = useState(false);
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
     dispatch(fetchLeaveTypes());
-    dispatch(fetchLeaveApplications({ date_from: today, date_to: today, branch_id: userBranchId }));
+    dispatch(fetchLeaveApplications({ date_from: today(), date_to: today(), branch_id: userBranchId }));
   }, [dispatch, userBranchId]);
 
   const handleChange = (setter: any) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -92,7 +93,7 @@ const LeaveApplications = ({ user }: any) => {
     dispatch(fetchLeaveApplications(params));
   };
 
-  const reset = () => setForm({ ...initialForm, branch_id: userBranchId });
+  const reset = () => setForm({ ...initialForm(), branch_id: userBranchId });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

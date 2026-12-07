@@ -3,6 +3,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { formatMobile } from '../../../utils/utils-functions/mobileFormat';
 import formatAge from '../../../utils/utils-functions/formatAge';
+import i18n from '../../../../i18n';
 
 /**
  * The Due List in the shape the print designer draws.
@@ -76,7 +77,7 @@ export const toDueListDocumentData = ({
     const address = showAddress ? String(row?.manual_address ?? '').trim() : '';
 
     const lastPaid = row?.last_paid ? dayjs(row.last_paid).format(appDayjsFormat()) : '';
-    const lastPaidAge = row?.last_paid ? formatAge(row?.last_paid_age) : 'never';
+    const lastPaidAge = row?.last_paid ? formatAge(row?.last_paid_age) : i18n.t('reportUiA.duelist.never');
 
     // Only against the oldest bucket, and only once it is past ninety days:
     // below that the column heading already says the age closely enough.
@@ -111,7 +112,7 @@ export const toDueListDocumentData = ({
   return {
     basic: {
       as_on_date: endDate ? dayjs(endDate).format(appDayjsFormat()) : '',
-      ageing_rule: showAgeing ? 'From voucher date, oldest unpaid amount settled first.' : '',
+      ageing_rule: showAgeing ? i18n.t('reportUiA.duelist.ageingRuleDoc') : '',
       party_count: list.length,
       branch_name: branchName ?? '',
       /**
@@ -120,7 +121,7 @@ export const toDueListDocumentData = ({
        * the joined line the bespoke sheet shows (`filter_line`), which
        * DocumentPrint's `{filter_line}` token resolves because it reads `basic`.
        */
-      party_type_label: clientType || 'All Types',
+      party_type_label: clientType || i18n.t('reportUiA.duelist.allTypes'),
       employee_name: employee ?? '',
       /**
        * The three figures, each with its own meaning. A layout may print them in
@@ -131,8 +132,8 @@ export const toDueListDocumentData = ({
       total_credit: Number(summary?.credit ?? 0),
       balance_amount: Number(summary?.balance ?? 0),
       filter_line: [
-        `Client Type: ${clientType || 'All Types'}`,
-        employee ? `Employee: ${employee}` : '',
+        `${i18n.t('uiLabel.Client Type')}: ${clientType || i18n.t('reportUiA.duelist.allTypes')}`,
+        employee ? `${i18n.t('uiLabel.Employee')}: ${employee}` : '',
       ]
         .filter(Boolean)
         .join('  |  '),

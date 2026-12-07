@@ -2,11 +2,13 @@
 import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import routes from "../../services/appRoutes";
 import { formatDayMonthYear } from "../../utils/utils-functions/formatDate";
 
 export default function NoAccess() {
   const location = useLocation();
+  const { t } = useTranslation();
   const from = (location.state as any)?.from;
   const quotaType = (location.state as any)?.quota_type;
   const quotaLimit = (location.state as any)?.quota_limit;
@@ -31,24 +33,28 @@ export default function NoAccess() {
     : null;
 
   const title = isSubscriptionQuota
-    ? "Plan Limit Reached"
+    ? t("shellUi.noAccessPlanLimitTitle")
     : isSubscription
-      ? "Subscription Expired"
-      : "Access Denied";
+      ? t("shellUi.noAccessSubExpiredTitle")
+      : t("shellUi.noAccessDeniedTitle");
 
   const description = isSubscriptionQuota
     ? quotaType === "users"
-      ? "Your subscription user limit has been reached. Upgrade the plan or reduce users to add a new one."
+      ? t("shellUi.noAccessUserLimit")
       : quotaType === "branches"
-        ? "Your subscription branch limit has been reached. Upgrade the plan or disable a branch to add a new one."
-        : "Your subscription limit has been reached for this action."
+        ? t("shellUi.noAccessBranchLimit")
+        : t("shellUi.noAccessLimit")
     : isSubscription
-      ? `Entries and reports are closed because the subscription${
-          endedOn ? ` ended on ${endedOn}` : " has expired"
-        }${
-          graceEndedOn ? `, and the grace period ended on ${graceEndedOn}` : ""
-        }. Submit a payment to restore access — your data is untouched and comes back the moment the plan is renewed.`
-      : "You do not have permission to access this page.";
+      ? [
+          endedOn
+            ? t("shellUi.noAccessSubEndedOn", { date: endedOn })
+            : t("shellUi.noAccessSubExpired"),
+          graceEndedOn ? t("shellUi.noAccessGraceEndedOn", { date: graceEndedOn }) : "",
+          t("shellUi.noAccessSubRestore"),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : t("shellUi.noAccessDenied");
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
@@ -57,18 +63,18 @@ export default function NoAccess() {
         <p className="mt-2 text-sm text-gray-600">{description}</p>
         {from && (
           <p className="mt-1 text-xs text-gray-500">
-            Requested: <span className="font-medium">{from}</span>
+            {t("shellUi.noAccessRequested")} <span className="font-medium">{from}</span>
           </p>
         )}
         {isSubscriptionQuota && quotaLimit ? (
           <p className="mt-1 text-xs text-gray-500">
-            Usage: <span className="font-medium">{currentUsage}</span> /{" "}
+            {t("shellUi.noAccessUsage")} <span className="font-medium">{currentUsage}</span> /{" "}
             <span className="font-medium">{quotaLimit}</span>
           </p>
         ) : null}
         {isSubscription && status && (
           <p className="mt-1 text-xs text-gray-500">
-            Current status: <span className="font-medium">{status}</span>
+            {t("shellUi.noAccessStatus")} <span className="font-medium">{status}</span>
           </p>
         )}
 
@@ -78,16 +84,16 @@ export default function NoAccess() {
               on a round trip back to this page. */}
           {!isSubscription && (
             <Link to="/dashboard" className="text-blue-600 hover:underline">
-              Go to Dashboard
+              {t("uiLabel.Go to Dashboard")}
             </Link>
           )}
           {(isSubscription || isSubscriptionQuota) && (
             <>
               <Link to={routes.my_subscription} className="text-blue-600 hover:underline">
-                My Subscription
+                {t("uiLabel.My Subscription")}
               </Link>
               <Link to={routes.subscription_payment_submit} className="text-blue-600 hover:underline">
-                Submit Payment
+                {t("uiLabel.Submit Payment")}
               </Link>
             </>
           )}

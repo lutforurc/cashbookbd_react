@@ -1,5 +1,6 @@
 import LogoLoader from '../../common/Loader/LogoLoader';
 import React from 'react';
+import i18n from '../../i18n';
 import {
   FiArrowLeft, FiArrowRight, FiCalendar, FiCheck, FiCheckCircle, FiCheckSquare, FiClock,
   FiDownload, FiEdit2, FiEye, FiPlay, FiPlus, FiPrinter, FiRefreshCw, FiRotateCcw, FiSave,
@@ -280,7 +281,7 @@ export const ButtonLoading: React.FC<ButtonProps> = ({
       name={name}
       type={type}
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || buttonLoading}
       onKeyDown={onKeyDown}
       title={title ?? (responsiveLabel && hasLabel ? safeLabel : undefined)}
       className={`${BUTTON_BASE} ${BUTTON_VARIANT[variant]} ${textClass} ${paddingClass} ${className}`}
@@ -378,7 +379,9 @@ export const PrintButton: React.FC<PrintButtonProps> = ({
     icon={<FiPrinter className="h-5 w-5" />}
     size={size}
     responsiveLabel={responsiveLabel}
-    title={title}
+    // An icon-only Print still names itself: the tooltip, and what Ctrl+P
+    // (components/utils/hooks/useCtrlUUpdate.ts) finds the button by.
+    title={title ?? (label.trim() ? undefined : i18n.t('uiLabel.Print'))}
     // With no label the button is 52px wide with the icon centred: wider than
     // a square, which the owner found too small beside the Rows and Font boxes,
     // narrower than the 60px the label padding gave a 20px icon. The screens

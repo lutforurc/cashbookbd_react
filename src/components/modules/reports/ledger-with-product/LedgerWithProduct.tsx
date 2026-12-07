@@ -1,5 +1,6 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import dayjs from 'dayjs';
 import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
@@ -79,6 +80,7 @@ import {
   shouldShowZeroProductAmountMark,
   isZeroAmount,
 } from './ledgerWithProductUtils';
+import { useTranslation } from 'react-i18next';
 
 const formatAmountOrZeroMark = (value: unknown) =>
   isZeroAmount(value) ? '-' : thousandSeparator(value);
@@ -87,7 +89,7 @@ const joinedZeroMarkClass =
   'block -mx-3 border-red-600 px-3 leading-5 text-red-600';
 
 const numberControlClass =
-  'font-medium text-sm h-10 w-20! text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+  'font-medium text-sm w-20! text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
 
 const escapeExcelHtml = (value: unknown) =>
   String(value ?? '')
@@ -172,6 +174,7 @@ const parseSavedDate = (value?: string | null) => {
 };
 
 const LedgerWithProduct = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -471,7 +474,7 @@ const LedgerWithProduct = (user: any) => {
     const selected = dropdownData.find(
       (branch: any) => Number(branch.id) === Number(branchId),
     );
-    return selected?.name || 'Selected Branch';
+    return selected?.name || t('reportUiB.selectedBranch');
   }, [dropdownData, branchId]);
 
   const transactionTypeLabel =
@@ -497,15 +500,15 @@ const LedgerWithProduct = (user: any) => {
 
   const handleRun = async () => {
     if (!branchId) {
-      openMessageModal('Validation', 'Please select branch.');
+      openMessageModal(t('reportUiB.validation'), t('reportUiB.selectBranch'));
       return;
     }
     if (!partyId) {
-      openMessageModal('Validation', 'Please select customer or supplier.');
+      openMessageModal(t('reportUiB.validation'), t('reportUiB.selectCustomerOrSupplier'));
       return;
     }
     if (!startDate || !endDate) {
-      openMessageModal('Validation', 'Please select start date and end date.');
+      openMessageModal(t('reportUiB.validation'), t('reportUiB.selectDates'));
       return;
     }
 
@@ -523,8 +526,8 @@ const LedgerWithProduct = (user: any) => {
 
     if (action?.meta?.requestStatus !== 'fulfilled') {
       openMessageModal(
-        'Report Load Failed',
-        action?.payload || 'Statement load failed',
+        t('reportUiB.reportLoadFailedTitle'),
+        action?.payload || t('reportUiB.reportLoadFailed'),
       );
       return;
     }
@@ -566,7 +569,7 @@ const LedgerWithProduct = (user: any) => {
     const voucherId = getVoucherId(row);
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiB.approvalIdNotFound'));
       return;
     }
 
@@ -580,19 +583,19 @@ const LedgerWithProduct = (user: any) => {
 
       if (result === '1' || result?.success) {
         dispatch(setRowApproval({ voucherId, isApproved: true }));
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiB.voucherApproved'));
         return;
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiB.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiB.voucherApprovalFailed'));
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'Voucher approval failed.',
+        error?.response?.data?.message || error?.message || t('reportUiB.voucherApprovalFailed'),
       );
     } finally {
       setApprovingId(null);
@@ -622,7 +625,7 @@ const LedgerWithProduct = (user: any) => {
     const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiB.editRouteNotFound'));
       return;
     }
 
@@ -645,7 +648,7 @@ const LedgerWithProduct = (user: any) => {
 
   const printBespoke = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Customer Supplier Statement',
+    documentTitle: t('uiLabel.Customer Supplier Statement'),
   });
 
   // The statement about to be printed through a saved layout, held with its
@@ -659,7 +662,7 @@ const LedgerWithProduct = (user: any) => {
   const ledgerPrintRef = useRef<HTMLDivElement>(null);
   const printLedgerDoc = useReactToPrint({
     contentRef: ledgerPrintRef,
-    documentTitle: 'Ledger Details',
+    documentTitle: t('tabLabel.Ledger Details'),
     onAfterPrint: () => setLedgerDoc(null),
   });
 
@@ -739,7 +742,7 @@ const LedgerWithProduct = (user: any) => {
 
   const handleExcelExport = () => {
     if (!rows.length) {
-      openMessageModal('Export', 'No report data found to export.');
+      openMessageModal(t('uiLabel.Export'), t('reportUiB.nothingToExport'));
       return;
     }
 
@@ -830,7 +833,7 @@ const LedgerWithProduct = (user: any) => {
             </colgroup>
             <tr>
               <th colspan="14" style="border:.5pt solid rgb(var(--c-gray-300));padding:5px;text-align:center;font-size:16px;font-weight:700;">
-                Ledger Details
+                {t('tabLabel.Ledger Details')}
               </th>
             </tr>
             <tr>
@@ -888,14 +891,14 @@ const LedgerWithProduct = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => <div>{row.sl_number || ''}</div>,
     },
     {
       key: 'vr_date',
-      header: 'Vr No. & Date',
+      header: t('reportUiB.vrNoAndDate'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -927,7 +930,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'description',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       headerClass: 'w-[13%]',
       cellClass: 'w-[13%]',
       render: (row: any) => (
@@ -956,14 +959,14 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'truck_no',
-      header: 'Vehicle No',
+      header: t('uiLabel.Vehicle No'),
       headerClass: 'w-[9%]',
       cellClass: 'w-[9%]',
       render: (row: any) => <div>{ formatTransportationNumber(row.truck_no || '')}</div>,
     },
     {
       key: 'purchase_qty',
-      header: 'Pur. Qty.',
+      header: t('uiLabel.Pur. Qty.'),
       headerClass: 'w-[10.5%] text-right',
       cellClass: 'w-[10.5%] text-right',
       render: (row: any) => {
@@ -978,7 +981,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'sales_qty',
-      header: 'Sal. Qty.',
+      header: t('uiLabel.Sal. Qty.'),
       headerClass: 'w-[10.5%] text-right',
       cellClass: 'w-[10.5%] text-right',
       render: (row: any) => {
@@ -993,7 +996,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'w-[7%] text-right',
       cellClass: 'w-[7%] text-right',
       render: (row: any) => {
@@ -1024,7 +1027,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'purchase_total',
-      header: 'Pur. Total',
+      header: t('uiLabel.Pur. Total'),
       headerClass: 'w-[7.5%] text-right',
       cellClass: 'w-[7.5%] text-right',
       render: (row: any) => {
@@ -1055,7 +1058,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'sales_total',
-      header: 'Sal. Total',
+      header: t('uiLabel.Sal. Total'),
       headerClass: 'w-[7.5%] text-right',
       cellClass: 'w-[7.5%] text-right',
       render: (row: any) => {
@@ -1086,7 +1089,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'inv_amount',
-      header: 'Inv. Amt',
+      header: t('uiLabel.Inv. Amt'),
       headerClass: 'w-[7.5%] text-right',
       cellClass: 'w-[7.5%] text-right',
       render: (row: any) => {
@@ -1101,7 +1104,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'debit',
-      header: 'Debit',
+      header: t('uiLabel.Debit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -1116,7 +1119,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'credit',
-      header: 'Credit',
+      header: t('uiLabel.Credit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -1131,7 +1134,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right font-semibold',
       render: (row: any) => (
@@ -1140,7 +1143,7 @@ const LedgerWithProduct = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -1180,8 +1183,8 @@ const LedgerWithProduct = (user: any) => {
         label: (
           <div className="flex flex-wrap items-center justify-end gap-x-8 gap-y-1">
             <div>
-              <span className="text-slate-500 dark:text-slate-400">
-                Opening:
+              <span className="text-[rgb(var(--c-text-muted))]">
+                {t('uiLabel.Opening')}:
               </span>{' '}
               <span className="font-semibold text-slate-800 dark:text-slate-100">
                 {Number(summary?.opening_balance || 0)
@@ -1191,8 +1194,8 @@ const LedgerWithProduct = (user: any) => {
             </div>
             {Number(summary?.purchase_qty || 0) > 0 ? (
               <div>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Pur. Qty:
+                <span className="text-[rgb(var(--c-text-muted))]">
+                  {t('reportUiB.purQtyColon')}
                 </span>{' '}
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
                   {thousandSeparator(Number(summary?.purchase_qty || 0))}
@@ -1201,8 +1204,8 @@ const LedgerWithProduct = (user: any) => {
             ) : null}
             {Number(summary?.sales_qty || 0) > 0 ? (
               <div>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Sal. Qty:
+                <span className="text-[rgb(var(--c-text-muted))]">
+                  {t('reportUiB.salQtyColon')}
                 </span>{' '}
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
                   {thousandSeparator(Number(summary?.sales_qty || 0))}
@@ -1211,8 +1214,8 @@ const LedgerWithProduct = (user: any) => {
             ) : null}
             {Number(summary?.purchase_amt || 0) > 0 ? (
               <div>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Pur. Amt:
+                <span className="text-[rgb(var(--c-text-muted))]">
+                  {t('reportUiB.purAmtColon')}
                 </span>{' '}
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
                   {thousandSeparator(Number(summary?.purchase_amt || 0))}
@@ -1221,8 +1224,8 @@ const LedgerWithProduct = (user: any) => {
             ) : null}
             {Number(summary?.sales_amt || 0) > 0 ? (
               <div>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Sal. Amt:
+                <span className="text-[rgb(var(--c-text-muted))]">
+                  {t('reportUiB.salAmtColon')}
                 </span>{' '}
                 <span className="font-semibold text-slate-800 dark:text-slate-100">
                   {thousandSeparator(Number(summary?.sales_amt || 0))}
@@ -1230,30 +1233,30 @@ const LedgerWithProduct = (user: any) => {
               </div>
             ) : null}
             <div>
-              <span className="text-slate-500 dark:text-slate-400">
-                Inv. Amt:
+              <span className="text-[rgb(var(--c-text-muted))]">
+                {t('uiLabel.Inv. Amt')}:
               </span>{' '}
               <span className="font-semibold text-slate-800 dark:text-slate-100">
                 {thousandSeparator(Number(summary?.inv_amt || 0))}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">Debit:</span>{' '}
+              <span className="text-[rgb(var(--c-text-muted))]">{t('uiLabel.Debit')}:</span>{' '}
               <span className="font-semibold text-slate-800 dark:text-slate-100">
                 {thousandSeparator(footerReceivedValue)}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">
-                Credit:
+              <span className="text-[rgb(var(--c-text-muted))]">
+                {t('uiLabel.Credit')}:
               </span>{' '}
               <span className="font-semibold text-slate-800 dark:text-slate-100">
                 {thousandSeparator(footerPaymentValue)}
               </span>
             </div>
             <div>
-              <span className="text-slate-500 dark:text-slate-400">
-                Closing:
+              <span className="text-[rgb(var(--c-text-muted))]">
+                {t('uiLabel.Closing')}:
               </span>{' '}
               <span className="font-bold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(footerClosingValue)}
@@ -1269,7 +1272,7 @@ const LedgerWithProduct = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Ledger Details" />
+      <HelmetTitle title={t('tabLabel.Ledger Details')} />
       <div className="mx-auto space-y-2 ">
         <div className="py-3">
           <div
@@ -1287,8 +1290,8 @@ const LedgerWithProduct = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -1310,8 +1313,8 @@ const LedgerWithProduct = (user: any) => {
                       }
                     >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Select Branch')}
                       </label>
                       <BranchDropdown
                         branchDdl={dropdownData}
@@ -1320,13 +1323,13 @@ const LedgerWithProduct = (user: any) => {
                         }
                         value={branchId ? String(branchId) : ''}
                         defaultValue={branchId ? String(branchId) : ''}
-                        className="w-full font-medium text-sm h-10 pl-1"
+                        className="w-full font-medium text-sm pl-1"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Ledger
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('reportUiB.selectLedger')}
                       </label>
                       <DdlMultiline
                         key={ledgerSelectKey}
@@ -1345,12 +1348,12 @@ const LedgerWithProduct = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Transaction Type
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Transaction Type')}
                       </label>
                       <TransactionTypes
                         onChange={handleSelectChange}
-                        className="h-10 w-full"
+                        className="w-full"
                         value={transactionType}
                         id="transaction_type"
                         name="transaction_type"
@@ -1366,13 +1369,13 @@ const LedgerWithProduct = (user: any) => {
                     </div>
 
                     <div className="relative">
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Product
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Select Product')}
                       </label>
                       <div
                         onClick={() => selectedProduct(null)}
                         className="absolute right-2 top-9 z-10 cursor-pointer"
-                        title="Clear selected product"
+                        title={t('uiLabel.Clear selected product')}
                       ></div>
                       <ProductDropdown
  id="product"
@@ -1385,8 +1388,8 @@ const LedgerWithProduct = (user: any) => {
 
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Start Date')}
                       </label>
                       <InputDatePicker
  selectedDate={startDate}
@@ -1397,8 +1400,8 @@ const LedgerWithProduct = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.End Date')}
                       </label>
                       <InputDatePicker
  selectedDate={endDate}
@@ -1412,14 +1415,14 @@ const LedgerWithProduct = (user: any) => {
                         Vehicle No. or Rate. Typing does not re-run the report,
                         so the table never blinks. */}
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Search
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Search')}
                       </label>
                       <SearchInput
                         id="statement-search"
                         search={search}
                         setSearchValue={setSearch}
-                        placeholder="Vr / Order / Vehicle No. / Rate"
+                        placeholder={t('uiLabel.Vr / Order / Vehicle No. / Rate')}
                         className="w-full font-medium text-sm"
                       />
                     </div>
@@ -1431,14 +1434,14 @@ const LedgerWithProduct = (user: any) => {
                         } ${useFilterMenuEnabled ? '' : 'md:col-span-2 xl:col-span-1'}`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         onClick={handleRun}
                         icon={<FiCheckSquare />}
                         buttonLoading={statementState?.loading}
                         className="px-6"
                       />
                       <ButtonLoading
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         onClick={handleResetFilters}
                         buttonLoading={false}
                         className="px-4"
@@ -1456,20 +1459,20 @@ const LedgerWithProduct = (user: any) => {
                   : 'hidden'
                 }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
               <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {partyLabel ? (
-                  <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                  <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                     <span className="truncate" title={partyLabel}>
                       {partyLabel}
                     </span>
                   </div>
                 ) : null}
                 {selectedProductOption?.label ? (
-                  <div className={`flex h-10 min-w-[180px] max-w-[280px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                  <div className={`flex ${FIELD_HEIGHT} min-w-[180px] max-w-[280px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                     <span
                       className="truncate"
                       title={selectedProductOption.label}
@@ -1484,8 +1487,8 @@ const LedgerWithProduct = (user: any) => {
                   type="number"
                   id="cs-statement-rows"
                   label=""
-                  title="Rows per print page — leave empty to let each sheet hold as many as it fits"
-                  placeholder="All"
+                  title={t('reportUiB.rowsPerPrintPageHint')}
+                  placeholder={t('uiLabel.All')}
                   value={rowsPerPage}
                   onChange={(e: any) => setRowsPerPage(e.target.value)}
                   min={0}
@@ -1495,8 +1498,8 @@ const LedgerWithProduct = (user: any) => {
                   type="number"
                   id="cs-statement-font"
                   label=""
-                  title="Report font size"
-                  placeholder="Font"
+                  title={t('uiLabel.Report font size')}
+                  placeholder={t('uiLabel.Font')}
                   value={fontSize}
                   onChange={(e: any) => setFontSize(e.target.value)}
                   onBlur={() =>
@@ -1506,13 +1509,13 @@ const LedgerWithProduct = (user: any) => {
                   className={numberControlClass}
                 />
                 <PrintButton
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   onClick={handlePrint}
                   className="px-6"
                   disabled={!rows.length}
                 />
                 <ButtonLoading
-                  label="Excel"
+                  label={t('uiLabel.Excel')}
                   onClick={handleExcelExport}
                   buttonLoading={false}
                   className="px-5"
@@ -1524,7 +1527,7 @@ const LedgerWithProduct = (user: any) => {
               <div className="flex w-full flex-wrap items-end justify-end gap-3">
                 <div className="flex flex-wrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     onClick={handleRun}
                     buttonLoading={statementState?.loading}
                     className="px-6"
@@ -1532,7 +1535,7 @@ const LedgerWithProduct = (user: any) => {
                   />
 
                   <ButtonLoading
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     onClick={handleResetFilters}
                     buttonLoading={false}
                     className="px-4"
@@ -1545,8 +1548,8 @@ const LedgerWithProduct = (user: any) => {
                     type="number"
                     id="cs-statement-rows"
                     label=""
-                    title="Rows per print page — leave empty to let each sheet hold as many as it fits"
-                    placeholder="All"
+                    title={t('reportUiB.rowsPerPrintPageHint')}
+                    placeholder={t('uiLabel.All')}
                     value={rowsPerPage}
                     onChange={(e: any) => setRowsPerPage(e.target.value)}
                     min={0}
@@ -1556,8 +1559,8 @@ const LedgerWithProduct = (user: any) => {
                     type="number"
                     id="cs-statement-font"
                     label=""
-                    title="Report font size"
-                    placeholder="Font"
+                    title={t('uiLabel.Report font size')}
+                    placeholder={t('uiLabel.Font')}
                     value={fontSize}
                     onChange={(e: any) => setFontSize(e.target.value)}
                     onBlur={() =>
@@ -1567,13 +1570,13 @@ const LedgerWithProduct = (user: any) => {
                     className={numberControlClass}
                   />
                   <PrintButton
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     onClick={handlePrint}
                     className="px-6"
                     disabled={!rows.length}
                   />
                   <ButtonLoading
-                    label="Excel"
+                    label={t('uiLabel.Excel')}
                     onClick={handleExcelExport}
                     buttonLoading={false}
                     className="px-5"
@@ -1595,7 +1598,7 @@ const LedgerWithProduct = (user: any) => {
         {!statementState?.loading && !hasLoaded ? (
           <div className={`rounded-sm ${CARD} px-6 py-12 text-center shadow-default`}>
             <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No statement loaded yet
+              {t('uiLabel.No statement loaded yet')}
             </h3>
             <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">
               Select branch, customer/supplier and date range, then click Load
@@ -1611,12 +1614,12 @@ const LedgerWithProduct = (user: any) => {
               data={numberedRows}
               noDataMessage={
                 search.trim()
-                  ? 'No results found'
+                  ? t('reportUiB.noResults')
                   : hasTransactions
-                    ? 'No statement rows found'
-                    : 'No transactions found'
+                    ? t('reportUiB.noStatementRows')
+                    : t('uiLabel.No transactions found')
               }
-              // tableClassName="min-w-full table-fixed text-sm text-slate-700 dark:text-slate-100"
+              // tableClassName="min-w-full table-fixed text-sm text-[rgb(var(--c-text))]"
               // theadClassName="bg-slate-100 text-xs uppercase text-slate-700 dark:bg-[rgb(var(--c-form-strokedark))] dark:text-slate-100"
               // tbodyClassName="divide-y-0 bg-transparent dark:bg-transparent"
               // rowClassName="border-t border-slate-200 bg-white dark:border-slate-700 dark:bg-[rgb(var(--c-strokedark))]"
@@ -1678,8 +1681,8 @@ const LedgerWithProduct = (user: any) => {
         show={showMessageModal}
         title={modalTitle}
         message={modalMessage}
-        confirmLabel="OK"
-        cancelLabel="Close"
+        confirmLabel={t('uiLabel.OK')}
+        cancelLabel={t('uiLabel.Close')}
         loading={false}
         onCancel={() => setShowMessageModal(false)}
         onConfirm={() => setShowMessageModal(false)}

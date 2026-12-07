@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SURFACE, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
@@ -65,6 +66,7 @@ const titleCase = (value?: string | null) =>
  * customer.
  */
 const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
+  const { t } = useTranslation();
   const mobileFormat = useMobileFormat();
   const [available, setAvailable] = useState<CustomerNominee[]>([]);
   const [picks, setPicks] = useState<Record<number, Pick>>({});
@@ -377,7 +379,7 @@ const SaleNomineeModal: React.FC<Props> = ({ unit, onClose, onSaved }) => {
           />
           <ButtonLoading
             onClick={onClose}
-            label="Close"
+            label={t('uiLabel.Close')}
             disabled={saving}
             className="mt-0 w-full pb-[0.45rem] pt-[0.45rem]"
             icon={<FiX className="" />}

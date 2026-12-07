@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDashboard, getDashboardSummary } from './dashboardSlice';
 import KpiRow, { DEFAULT_TILES } from './KpiRow';
@@ -44,27 +45,29 @@ import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
  */
 const NORMAL_DASHBOARD_WIDGETS: DashboardWidget[] = [
   // Head office only -- filtered out for everyone else below.
-  { id: 'all-branches', title: 'All Branches' },
-  { id: 'kpi-sales', title: 'Today Sales' },
-  { id: 'kpi-purchase', title: 'Today Purchase' },
-  { id: 'kpi-newCustomers', title: 'New Customers' },
-  { id: 'kpi-vouchers', title: 'Today Vouchers' },
-  { id: 'summary', title: 'Balance Summary' },
-  { id: 'summary-range', title: 'Cash Book (Range)' },
-  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
-  { id: 'due-aging', title: 'Receivable Ageing' },
-  { id: 'payable-aging', title: 'Payable Ageing' },
-  { id: 'low-stock', title: 'Low Stock' },
-  { id: 'stock-value', title: 'Stock on Hand' },
-  { id: 'installments', title: 'Installments Due' },
-  { id: 'top-sales', title: 'Top Sales Products' },
-  { id: 'top-purchase', title: 'Top Purchase Products' },
-  { id: 'daily-sales', title: 'Daily Sales Chart' },
-  { id: 'daily-purchase', title: 'Daily Purchase Chart' },
-  { id: 'monthly-purchase-sales', title: 'Monthly Purchase Sales Chart' },
+  // Titles are translation keys; the Customize panel translates them.
+  { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
+  { id: 'kpi-sales', title: 'stockUi.dash.w.todaySales' },
+  { id: 'kpi-purchase', title: 'stockUi.dash.w.todayPurchase' },
+  { id: 'kpi-newCustomers', title: 'stockUi.dash.w.newCustomers' },
+  { id: 'kpi-vouchers', title: 'stockUi.dash.w.todayVouchers' },
+  { id: 'summary', title: 'stockUi.dash.w.balanceSummary' },
+  { id: 'summary-range', title: 'stockUi.dash.w.cashBookRange' },
+  { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
+  { id: 'due-aging', title: 'stockUi.dash.receivableAgeing' },
+  { id: 'payable-aging', title: 'stockUi.dash.payableAgeing' },
+  { id: 'low-stock', title: 'stockUi.dash.w.lowStock' },
+  { id: 'stock-value', title: 'stockUi.dash.stockOnHand' },
+  { id: 'installments', title: 'stockUi.dash.installmentsDue' },
+  { id: 'top-sales', title: 'stockUi.computerDash.topSalesProducts' },
+  { id: 'top-purchase', title: 'stockUi.computerDash.topPurchaseProducts' },
+  { id: 'daily-sales', title: 'stockUi.dash.w.dailySalesChart' },
+  { id: 'daily-purchase', title: 'stockUi.dash.w.dailyPurchaseChart' },
+  { id: 'monthly-purchase-sales', title: 'stockUi.dash.w.monthlyPurchaseSalesChart' },
 ];
 
 const ComputerAccessories = () => {
+  const { t } = useTranslation();
   const me = useSelector((s: any) => s.auth?.me);
   const settings = useSelector((s: any) => s.settings);
   const { purchaseSales } = useSelector((state) => state.charts);
@@ -97,7 +100,7 @@ const ComputerAccessories = () => {
     if (days == null || days === '') return null;
     const n = Number(days);
     if (!n) return null;
-    return n === 1 ? 'Today' : `${n} Days`;
+    return n === 1 ? t('stockUi.computerDash.today') : t('stockUi.computerDash.nDays', { n });
   };
   const salesDaysLabel = daysLabel(purchaseSales?.data?.data?.topProductDays);
   const purchaseDaysLabel = daysLabel(purchaseSales?.data?.data?.topPurchaseDays);
@@ -160,7 +163,7 @@ const ComputerAccessories = () => {
 
   return (
     <div>
-      <HelmetTitle title="Dashboard" />
+      <HelmetTitle title={t('stockUi.dash.dashboard')} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         {/* The trade, then the dates it was read over -- the shape the trade
             dashboard has had all along. ⚠️ The name is off the branch: this
@@ -243,9 +246,9 @@ const ComputerAccessories = () => {
                   aging={summaryData?.payableAging}
                   href={links.dueList}
                   isLoading={summary?.isLoading}
-                  title="Payable Ageing"
-                  overdueLabel="to pay"
-                  advanceLabel="Advance paid"
+                  title={t('stockUi.dash.payableAgeing')}
+                  overdueLabel={t('stockUi.dash.toPay')}
+                  advanceLabel={t('stockUi.dash.advancePaid')}
                 />
               );
             }
@@ -286,7 +289,7 @@ const ComputerAccessories = () => {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">
-                    <CardTitle href={links.salesLedger}>Top Sales Products</CardTitle>
+                    <CardTitle href={links.salesLedger}>{t('stockUi.computerDash.topSalesProducts')}</CardTitle>
                   </span>
                   {salesDaysLabel && (
                     <span className="shrink-0 rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
@@ -318,7 +321,7 @@ const ComputerAccessories = () => {
                               <Link
                                 to={links.productLedger(item.product_id, item.name)}
                                 className={`min-w-0 truncate font-semibold hover:underline ${fontClass}`}
-                                title="Open this product's ledger"
+                                title={t('stockUi.dash.openProductLedger')}
                               >
                                 {item.name}
                               </Link>
@@ -343,7 +346,7 @@ const ComputerAccessories = () => {
                     </ul>
                   ) : (
                     <p className="px-4 py-6 text-center text-xs italic text-slate-400">
-                      No sales found
+                      {t('stockUi.computerDash.noSalesFound')}
                     </p>
                   )}
                 </div>
@@ -353,7 +356,7 @@ const ComputerAccessories = () => {
                     mid-card leaves an empty stretch below it. It keeps the
                     body's columns so each total lands under its own figure. */}
                 <div className={`mt-auto ${ROW_GRID} border-t border-[rgb(var(--c-border))] bg-slate-50 ${listRowClass} font-bold dark:bg-gray-700/50`}>
-                  <span className="col-span-2 text-[12px]">Total</span>
+                  <span className="col-span-2 text-[12px]">{t('uiLabel.Total')}</span>
                   <span className="text-right text-[12px] tabular-nums text-sky-600 dark:text-sky-300">
                     {thousandSeparator(topProductsSalesQty)}
                   </span>
@@ -371,7 +374,7 @@ const ComputerAccessories = () => {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
                   <span className="min-w-0 text-sm font-bold">
-                    <CardTitle href={links.purchaseLedger}>Top Purchase Products</CardTitle>
+                    <CardTitle href={links.purchaseLedger}>{t('stockUi.computerDash.topPurchaseProducts')}</CardTitle>
                   </span>
                   {purchaseDaysLabel && (
                     <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
@@ -403,7 +406,7 @@ const ComputerAccessories = () => {
                               <Link
                                 to={links.productLedger(item.product_id, item.name)}
                                 className={`min-w-0 truncate font-semibold hover:underline ${fontClass}`}
-                                title="Open this product's ledger"
+                                title={t('stockUi.dash.openProductLedger')}
                               >
                                 {item.name}
                               </Link>
@@ -420,13 +423,13 @@ const ComputerAccessories = () => {
                     </ul>
                   ) : (
                     <p className="px-4 py-6 text-center text-xs italic text-slate-400">
-                      No purchase found
+                      {t('stockUi.computerDash.noPurchaseFound')}
                     </p>
                   )}
                 </div>
 
                 <div className={`mt-auto ${ROW_GRID} border-t border-[rgb(var(--c-border))] bg-slate-50 ${listRowClass} font-bold dark:bg-gray-700/50`}>
-                  <span className="col-span-2 text-[12px]">Total</span>
+                  <span className="col-span-2 text-[12px]">{t('uiLabel.Total')}</span>
                   <span className="text-right text-[12px] tabular-nums text-amber-600 dark:text-amber-300">
                     {thousandSeparator(topProductsPurchaseQty)}
                   </span>

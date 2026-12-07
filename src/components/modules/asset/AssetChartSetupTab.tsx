@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
 import { FiPlus } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import Table from '../../utils/others/Table';
 import Loader from '../../../common/Loader';
@@ -27,44 +29,45 @@ import { API_ASSET_SETUP_URL } from '../../services/apiRoutes';
  * AssetSetupController. Nothing here decides what a head should be.
  */
 
-const ready = (row: any) => {
+const ready = (t: TFunction, row: any) => {
   if (row.status === 'ok') {
-    return <span className="text-green-700 dark:text-green-400">Ready</span>;
+    return <span className="text-green-700 dark:text-green-400">{t('stockUi.assetChart.ready')}</span>;
   }
 
   if (row.status === 'missing') {
     return (
       <span className="text-amber-700 dark:text-amber-300" title={row.detail}>
-        {row.detail || 'Will be created'}
+        {row.detail || t('stockUi.assetChart.willBeCreated')}
       </span>
     );
   }
 
   return (
     <span className="text-red-700 dark:text-red-300">
-      {row.detail || 'Cannot be created from here'}
+      {row.detail || t('stockUi.assetChart.cannotBeCreated')}
     </span>
   );
 };
 
-const nameColumn = {
+const nameColumn = (t: TFunction) => ({
   key: 'name',
-  header: 'What',
+  header: t('uiLabel.What'),
   render: (row: any) => (
     <div>
-      <div className="text-black dark:text-white">{row.name}</div>
-      <div className="text-xs text-gray-500 dark:text-gray-400">under {row.under}</div>
+      <div className="text-[rgb(var(--c-text))]">{row.name}</div>
+      <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.assetChart.under', { name: row.under })}</div>
     </div>
   ),
-};
+});
 
-const stateColumn = {
+const stateColumn = (t: TFunction) => ({
   key: 'status',
-  header: 'State',
-  render: ready,
-};
+  header: t('stockUi.assetChart.colState'),
+  render: (row: any) => ready(t, row),
+});
 
 const AssetChartSetupTab = () => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -81,7 +84,7 @@ const AssetChartSetupTab = () => {
       const res = await httpService.get(API_ASSET_SETUP_URL);
       setData(res?.data?.data?.data ?? res?.data?.data ?? {});
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the setup');
+      toast.error(error?.response?.data?.message || t('stockUi.assetChart.readFailed'));
     } finally {
       setLoading(false);
     }
@@ -100,10 +103,10 @@ const AssetChartSetupTab = () => {
       const res = await httpService.post(`${API_ASSET_SETUP_URL}/create`, {});
       // Shown for longer than the usual toast: the message names what was
       // actually made, which is the answer to "what did it just do to my chart".
-      toast.success(res?.data?.message || 'Done', { autoClose: 7000 });
+      toast.success(res?.data?.message || t('uiLabel.Done'), { autoClose: 7000 });
       await load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not create them');
+      toast.error(error?.response?.data?.message || t('stockUi.assetChart.createFailed'));
     } finally {
       setSaving(false);
     }
@@ -116,11 +119,7 @@ const AssetChartSetupTab = () => {
   return (
     <div>
       <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-xs leading-snug text-gray-600 dark:text-gray-300">
-        Fixed assets need four group heads and two heads of their own. The two per-category ones
-        — what a thing cost, and the depreciation written off it — are made for each category;
-        the yearly charge and the gain or loss on a sale are one head for the whole company and
-        are shared. Everything below is made here, under the right parent and on the right side
-        of the accounts. A head somebody has already chosen is never replaced.
+        {t('stockUi.assetChart.intro')}
       </p>
 
       <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -128,38 +127,38 @@ const AssetChartSetupTab = () => {
           onClick={create}
           buttonLoading={saving}
           icon={<FiPlus size={16} />}
-          label="Create what is missing"
+          label={t('stockUi.assetChart.createMissing')}
           variant="primary"
         />
 
         <span className="text-sm text-gray-600 dark:text-gray-300">
           {data?.ready
-            ? 'Everything is in place. Categories can be depreciated.'
-            : `${missing} thing${missing === 1 ? '' : 's'} missing.`}
+            ? t('stockUi.assetChart.allReady')
+            : t('stockUi.assetChart.missingCount', { n: missing })}
         </span>
       </div>
 
-      <h3 className="mb-2 text-sm font-semibold text-black dark:text-white">
-        Groups on the chart
+      <h3 className="mb-2 text-sm font-semibold text-[rgb(var(--c-text))]">
+        {t('stockUi.assetChart.groupsHeading')}
       </h3>
-      <Table columns={[nameColumn, stateColumn]} data={data?.groups ?? []} perPage={20} />
+      <Table columns={[nameColumn(t), stateColumn(t)]} data={data?.groups ?? []} perPage={20} />
 
-      <h3 className="mb-2 mt-4 text-sm font-semibold text-black dark:text-white">
-        Heads the company shares
+      <h3 className="mb-2 mt-4 text-sm font-semibold text-[rgb(var(--c-text))]">
+        {t('stockUi.assetChart.sharedHeading')}
       </h3>
-      <Table columns={[nameColumn, stateColumn]} data={data?.heads ?? []} perPage={20} />
+      <Table columns={[nameColumn(t), stateColumn(t)]} data={data?.heads ?? []} perPage={20} />
 
-      <h3 className="mb-2 mt-4 text-sm font-semibold text-black dark:text-white">Categories</h3>
+      <h3 className="mb-2 mt-4 text-sm font-semibold text-[rgb(var(--c-text))]">{t('stockUi.assetChart.categoriesHeading')}</h3>
       <Table
         columns={[
           {
             key: 'name',
-            header: 'Category',
-            render: (row: any) => <span className="text-black dark:text-white">{row.name}</span>,
+            header: t('uiLabel.Category'),
+            render: (row: any) => <span className="text-[rgb(var(--c-text))]">{row.name}</span>,
           },
           {
             key: 'missing',
-            header: 'Missing',
+            header: t('stockUi.assetChart.colMissing'),
             render: (row: any) => (
               <span className="text-xs text-amber-700 dark:text-amber-300">
                 {row.missing.join(', ')}
@@ -169,7 +168,7 @@ const AssetChartSetupTab = () => {
         ]}
         data={data?.categories ?? []}
         perPage={20}
-        noDataMessage="Every category has its heads."
+        noDataMessage={t('stockUi.assetChart.noneMissing')}
       />
     </div>
   );

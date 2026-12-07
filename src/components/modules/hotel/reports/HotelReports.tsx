@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
@@ -67,19 +68,20 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
  * figure would read nought, which is indistinguishable from a bad month.
  */
 
+// `name` is a translation key, read at render.
 const MODES = [
-  { id: 'in_house', name: 'In the building' },
-  { id: 'arrivals', name: 'Arriving' },
-  { id: 'departures', name: 'Leaving' },
+  { id: 'in_house', name: 'hotelUi.reports.modeInHouse' },
+  { id: 'arrivals', name: 'hotelUi.reports.modeArriving' },
+  { id: 'departures', name: 'hotelUi.reports.modeLeaving' },
 ];
 
 const METHODS = [
-  { id: '', name: 'Every method' },
-  { id: 'cash', name: 'Cash' },
-  { id: 'bank', name: 'Bank' },
-  { id: 'card', name: 'Card' },
-  { id: 'mobile', name: 'Mobile' },
-  { id: 'adjustment', name: 'Adjustment' },
+  { id: '', name: 'hotelUi.reports.methodEvery' },
+  { id: 'cash', name: 'uiLabel.Cash' },
+  { id: 'bank', name: 'uiLabel.Bank' },
+  { id: 'card', name: 'hotelUi.reports.methodCard' },
+  { id: 'mobile', name: 'uiLabel.Mobile' },
+  { id: 'adjustment', name: 'hotelUi.reports.methodAdjustment' },
 ];
 
 const asText = (date: Date | null) => {
@@ -162,6 +164,7 @@ const Figure = ({
 
 const HotelReports = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
   const register = useSelector((state: any) => state.hotelReport.register);
   const collection = useSelector((state: any) => state.hotelReport.collection);
@@ -209,7 +212,7 @@ const HotelReports = () => {
   const printRef = useRef<HTMLDivElement>(null);
   const printRegister = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Guest Register ${date}`,
+    documentTitle: t('hotelUi.reports.printTitle', { date }),
   });
 
   useEffect(() => {
@@ -302,13 +305,13 @@ const HotelReports = () => {
       { key: 'serial_no', header: '#', headerClass: 'w-12 text-center', cellClass: 'text-center' },
       {
         key: 'name',
-        header: 'Guest',
+        header: t('uiLabel.Guest'),
         render: (row: any) => (
           <div>
             <div className="text-black dark:text-white">
               {row.name}
               {row.is_primary ? (
-                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">(main)</span>
+                <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">({t('hotelUi.reports.main')})</span>
               ) : null}
             </div>
             {/* ⚠️ Said on the row, not left to be assumed. A register that
@@ -316,7 +319,7 @@ const HotelReports = () => {
                 would be wrong about the one fact it exists to record. */}
             {!row.named ? (
               <div className="text-xs text-amber-700 dark:text-amber-300">
-                nobody named yet — this is the booker
+                {t('hotelUi.reports.nobodyNamed')}
               </div>
             ) : null}
           </div>
@@ -324,45 +327,45 @@ const HotelReports = () => {
       },
       {
         key: 'room',
-        header: 'Room',
+        header: t('uiLabel.Room'),
         render: (row: any) => row.room || <span className="text-gray-400">—</span>,
       },
       {
         key: 'mobile',
-        header: 'Mobile',
+        header: t('uiLabel.Mobile'),
         render: (row: any) => row.mobile || <span className="text-gray-400">—</span>,
       },
       {
         key: 'national_id',
-        header: 'NID',
+        header: t('uiLabel.NID'),
         render: (row: any) => row.national_id || <span className="text-gray-400">—</span>,
       },
       {
         key: 'check_in_date',
-        header: 'Stay',
+        header: t('uiLabel.Stay'),
         render: (row: any) => (
           <span className="whitespace-nowrap text-xs">
             {formatDayMonthYear(row.check_in_date)} → {formatDayMonthYear(row.check_out_date)}
           </span>
         ),
       },
-      { key: 'booking_no', header: 'Booking' },
+      { key: 'booking_no', header: t('uiLabel.Booking') },
     ],
-    [],
+    [t],
   );
 
   const collectionColumns = useMemo(
     () => [
       { key: 'serial_no', header: '#', headerClass: 'w-12 text-center', cellClass: 'text-center' },
-      { key: 'payment_no', header: 'Receipt' },
+      { key: 'payment_no', header: t('hotelUi.reports.colReceipt') },
       {
         key: 'payment_date',
-        header: 'Date',
+        header: t('uiLabel.Date'),
         render: (row: any) => formatDayMonthYear(row.payment_date),
       },
       {
         key: 'booking_no',
-        header: 'Booking',
+        header: t('uiLabel.Booking'),
         render: (row: any) => (
           <div>
             <div className="text-black dark:text-white">{row.booking_no}</div>
@@ -370,17 +373,17 @@ const HotelReports = () => {
           </div>
         ),
       },
-      { key: 'purpose', header: 'For' },
-      { key: 'method', header: 'How' },
+      { key: 'purpose', header: t('uiLabel.For') },
+      { key: 'method', header: t('uiLabel.How') },
       {
         key: 'account',
-        header: 'Account',
+        header: t('uiLabel.Account'),
         render: (row: any) =>
-          row.account || <span className="text-amber-700 dark:text-amber-300">not recorded</span>,
+          row.account || <span className="text-amber-700 dark:text-amber-300">{t('hotelUi.reports.notRecorded')}</span>,
       },
       {
         key: 'signed',
-        header: 'Amount',
+        header: t('uiLabel.Amount'),
         headerClass: 'text-right',
         cellClass: 'text-right font-medium',
         // The sign comes from the server, worked out once, so this screen and
@@ -394,7 +397,7 @@ const HotelReports = () => {
       },
       {
         key: 'vr_no',
-        header: 'Voucher',
+        header: t('uiLabel.Voucher'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) =>
@@ -402,12 +405,12 @@ const HotelReports = () => {
             <span className="whitespace-nowrap font-mono text-xs">{row.vr_no}</span>
           ) : (
             <span className="whitespace-nowrap rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[0.65rem] font-semibold text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/20 dark:text-amber-50">
-              not posted
+              {t('hotelUi.reports.notPosted')}
             </span>
           ),
       },
     ],
-    [],
+    [t],
   );
 
   /**
@@ -433,37 +436,37 @@ const HotelReports = () => {
     () => [
       {
         key: 'date',
-        header: 'Night',
+        header: t('hotelUi.reports.colNight'),
         render: (row: any) => (
           <span className="whitespace-nowrap">{formatDayMonthYear(row.date)}</span>
         ),
       },
       {
         key: 'sold',
-        header: 'Rooms sold',
+        header: t('hotelUi.reports.colRoomsSold'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         // "3 / 44 (1 free)" -- the free room is in the 3 and not in the money.
         render: (row: any) =>
-          `${row.sold} / ${row.room_nights_available}${row.comp ? ` (${row.comp} free)` : ''}`,
+          `${row.sold} / ${row.room_nights_available}${row.comp ? ` (${t('hotelUi.reports.freeCount', { n: row.comp })})` : ''}`,
       },
       {
         key: 'occupancy',
-        header: 'Occupancy',
+        header: t('uiLabel.Occupancy'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => <OccupancyCell value={Number(row.occupancy)} />,
       },
       {
         key: 'revenue',
-        header: 'Room revenue',
+        header: t('uiLabel.Room revenue'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => row.revenue ? thousandSeparator(row.revenue) : <span className="text-gray-400">—</span>,
       },
       {
         key: 'adr',
-        header: 'ADR',
+        header: t('uiLabel.ADR'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         // Nought rooms sold has no average rate, and printing 0.00 would put a
@@ -473,49 +476,49 @@ const HotelReports = () => {
       },
       {
         key: 'revpar',
-        header: 'RevPAR',
+        header: t('uiLabel.RevPAR'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => row.revpar ? money(row.revpar) : <span className="text-gray-400">—</span>,
       },
     ],
-    [],
+    [t],
   );
 
   const roomTypeColumns = useMemo(
     () => [
-      { key: 'name', header: 'Room type' },
+      { key: 'name', header: t('uiLabel.Room type') },
       {
         key: 'rooms',
-        header: 'Rooms',
+        header: t('uiLabel.Rooms'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
       },
       {
         key: 'sold',
-        header: 'Room-nights sold',
+        header: t('hotelUi.reports.colRoomNightsSold'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) =>
-          `${row.sold} / ${row.room_nights_available}${row.comp ? ` (${row.comp} free)` : ''}`,
+          `${row.sold} / ${row.room_nights_available}${row.comp ? ` (${t('hotelUi.reports.freeCount', { n: row.comp })})` : ''}`,
       },
       {
         key: 'occupancy',
-        header: 'Occupancy',
+        header: t('uiLabel.Occupancy'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => <OccupancyCell value={Number(row.occupancy)} />,
       },
       {
         key: 'revenue',
-        header: 'Room revenue',
+        header: t('uiLabel.Room revenue'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => row.revenue ? thousandSeparator(row.revenue) : <span className="text-gray-400">—</span>,
       },
       {
         key: 'adr',
-        header: 'ADR',
+        header: t('uiLabel.ADR'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) =>
@@ -523,13 +526,13 @@ const HotelReports = () => {
       },
       {
         key: 'revpar',
-        header: 'RevPAR',
+        header: t('uiLabel.RevPAR'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => row.revpar?  money(row.revpar) : <span className="text-gray-400">—</span>,
       },
     ],
-    [],
+    [t],
   );
 
   /**
@@ -543,18 +546,18 @@ const HotelReports = () => {
     () => [
       {
         key: 'rate',
-        header: 'VAT Rate',
+        header: t('hotelUi.reports.colVatRate'),
         render: (row: any) => `${Number(row.rate)}%`,
       },
       {
         key: 'vat',
-        header: 'VAT Collected',
+        header: t('hotelUi.reports.colVatCollected'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => money(row.vat),
       },
     ],
-    [],
+    [t],
   );
 
   /**
@@ -566,33 +569,33 @@ const HotelReports = () => {
    */
   const varianceColumns = useMemo(
     () => [
-      { key: 'item_name', header: 'Item' },
+      { key: 'item_name', header: t('uiLabel.Item') },
       {
         key: 'basis',
-        header: 'Counted',
+        header: t('uiLabel.Counted'),
         render: (row: any) => (
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            {row.basis === 'guest' ? 'per guest' : row.basis === 'room' ? 'per room' : row.basis}
+            {row.basis === 'guest' ? t('hotelUi.reports.perGuest') : row.basis === 'room' ? t('hotelUi.reports.perRoom') : row.basis}
           </span>
         ),
       },
       {
         key: 'expected',
-        header: 'Expected',
+        header: t('hotelUi.reports.colExpected'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => `${Number(row.expected)} ${row.unit_name ?? ''}`,
       },
       {
         key: 'issued',
-        header: 'Issued',
+        header: t('uiLabel.Issued'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => `${Number(row.issued)} ${row.unit_name ?? ''}`,
       },
       {
         key: 'variance',
-        header: 'Gap',
+        header: t('hotelUi.reports.colGap'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         /**
@@ -620,38 +623,38 @@ const HotelReports = () => {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   /** What each tagged event cost the store. */
   const eventColumns = useMemo(
     () => [
-      { key: 'booking_no', header: 'Booking' },
+      { key: 'booking_no', header: t('uiLabel.Booking') },
       {
         key: 'booker_name',
-        header: 'In the name of',
+        header: t('hotelUi.reports.colInNameOf'),
         render: (row: any) => row.booker_name || <span className="text-gray-400">—</span>,
       },
       {
         key: 'date',
-        header: 'From',
+        header: t('uiLabel.From'),
         render: (row: any) => (row.date ? formatDayMonthYear(row.date) : '—'),
       },
       {
         key: 'issues',
-        header: 'Issues',
+        header: t('hotelUi.reports.colIssues'),
         headerClass: 'text-center',
         cellClass: 'text-center',
       },
       {
         key: 'value',
-        header: 'Material cost',
+        header: t('hotelUi.reports.colMaterialCost'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => money(row.value),
       },
     ],
-    [],
+    [t],
   );
 
   const counts = register?.counts;
@@ -660,7 +663,7 @@ const HotelReports = () => {
 
   return (
     <div>
-      <HelmetTitle title="Hotel Reports" />
+      <HelmetTitle title={t('uiLabel.Hotel Reports')} />
 
       <div className={TAB_BAR}>
         <button
@@ -668,14 +671,14 @@ const HotelReports = () => {
           onClick={() => setTab('register')}
           className={tabPill(tab === 'register')}
         >
-          <TabLabel>Guest register</TabLabel>
+          <TabLabel>{t('uiLabel.Guest register')}</TabLabel>
         </button>
         <button
           type="button"
           onClick={() => setTab('collection')}
           className={tabPill(tab === 'collection')}
         >
-          <TabLabel>Collection</TabLabel>
+          <TabLabel>{t('uiLabel.Collection')}</TabLabel>
         </button>
 
         <button
@@ -683,7 +686,7 @@ const HotelReports = () => {
           onClick={() => setTab('vat')}
           className={tabPill(tab === 'vat')}
         >
-          <TabLabel>VAT by rate</TabLabel>
+          <TabLabel>{t('uiLabel.VAT by rate')}</TabLabel>
         </button>
 
         {/* Only on a property that lets rooms. The server refuses the figures
@@ -694,7 +697,7 @@ const HotelReports = () => {
             onClick={() => setTab('performance')}
             className={tabPill(tab === 'performance')}
           >
-            <TabLabel>Performance</TabLabel>
+            <TabLabel>{t('uiLabel.Performance')}</TabLabel>
           </button>
         ) : null}
 
@@ -706,14 +709,14 @@ const HotelReports = () => {
           onClick={() => setTab('amenity')}
           className={tabPill(tab === 'amenity')}
         >
-          <TabLabel>Amenity &amp; issues</TabLabel>
+          <TabLabel>{t('hotelUi.reports.tabAmenity')}</TabLabel>
         </button>
       </div>
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <span className="mt-1 mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Property
+            {t('uiLabel.Property')}
           </span>
           <BranchDropdown
             id="hotel_report_branch"
@@ -729,7 +732,7 @@ const HotelReports = () => {
             <InputDatePicker
               id="performance_from"
               name="run_from"
-              label="From"
+              label={t('uiLabel.From')}
               selectedDate={localDate(runFrom)}
               setSelectedDate={(d: Date | null) => setRunFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setRunFrom(asText(d))}
@@ -738,7 +741,7 @@ const HotelReports = () => {
             <InputDatePicker
               id="performance_to"
               name="run_to"
-              label="To"
+              label={t('uiLabel.To')}
               selectedDate={localDate(runTo)}
               setSelectedDate={(d: Date | null) => setRunTo(asText(d))}
               setCurrentDate={(d: Date | null) => setRunTo(asText(d))}
@@ -750,7 +753,7 @@ const HotelReports = () => {
             <InputDatePicker
               id="register_date"
               name="date"
-              label="Night of"
+              label={t('uiLabel.Night of')}
               selectedDate={localDate(date)}
               setSelectedDate={(d: Date | null) => setDate(asText(d))}
               setCurrentDate={(d: Date | null) => setDate(asText(d))}
@@ -759,14 +762,14 @@ const HotelReports = () => {
             <DropdownCommon
               id="register_mode"
               name="mode"
-              label="Showing"
-              data={MODES}
+              label={t('uiLabel.Showing')}
+              data={MODES.map((m) => ({ ...m, name: t(m.name) }))}
               value={mode}
               onChange={(event: any) => setMode(event.target.value)}
             />
             <div>
               <span className="mt-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Find
+                {t('uiLabel.Find')}
               </span>
               {/* Name, mobile, NID or room — the four things somebody standing
                   at the counter is holding when they ask. */}
@@ -778,7 +781,7 @@ const HotelReports = () => {
             <InputDatePicker
               id="collection_from"
               name="from"
-              label="From"
+              label={t('uiLabel.From')}
               selectedDate={localDate(from)}
               setSelectedDate={(d: Date | null) => setFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setFrom(asText(d))}
@@ -787,7 +790,7 @@ const HotelReports = () => {
             <InputDatePicker
               id="collection_to"
               name="to"
-              label="To"
+              label={t('uiLabel.To')}
               selectedDate={localDate(to)}
               setSelectedDate={(d: Date | null) => setTo(asText(d))}
               setCurrentDate={(d: Date | null) => setTo(asText(d))}
@@ -796,8 +799,8 @@ const HotelReports = () => {
             <DropdownCommon
               id="collection_method"
               name="method"
-              label="Method"
-              data={METHODS}
+              label={t('uiLabel.Method')}
+              data={METHODS.map((m) => ({ ...m, name: t(m.name) }))}
               value={method}
               onChange={(event: any) => setMethod(event.target.value)}
             />
@@ -819,30 +822,31 @@ const HotelReports = () => {
             <>
               <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
                 <Figure
-                  label="Room-nights"
+                  label={t('hotelUi.reports.roomNights')}
                   value={String(amenity.coverage?.room_nights ?? 0)}
-                  working={`${amenity.coverage?.guest_nights ?? 0} guest-nights, over ${amenity.days} night(s)`}
+                  working={t('hotelUi.reports.guestNightsOver', { guests: amenity.coverage?.guest_nights ?? 0, days: amenity.days })}
                 />
                 <Figure
-                  label="Kits"
+                  label={t('uiLabel.Kits')}
                   value={String(amenity.coverage?.kits ?? 0)}
-                  working="room types with a standard"
+                  working={t('hotelUi.reports.kitsWorking')}
                 />
                 <Figure
-                  label="Issued this range"
+                  label={t('hotelUi.reports.issuedThisRange')}
                   value={money(amenity.issues?.value)}
-                  working={`${amenity.issues?.count ?? 0} issue(s), at the average price paid`}
+                  working={t('hotelUi.reports.issuesAtAverage', { n: amenity.issues?.count ?? 0 })}
                 />
                 {/* ⚠️ The lead figure of this half, and §6.7 made it a condition
                     of building the column at all. A per-event food cost read off
                     a half-tagged month is every event looking cheaper than it
                     was, with nothing on the figure itself to show it. */}
                 <Figure
-                  label="Tagged to an event"
+                  label={t('hotelUi.reports.taggedToEvent')}
                   value={`${amenity.issues?.tagged_pct ?? 0}%`}
-                  working={`${money(amenity.issues?.tagged_value)} of ${money(
-                    amenity.issues?.value,
-                  )}`}
+                  working={t('hotelUi.reports.xOfY', {
+                    x: money(amenity.issues?.tagged_value),
+                    y: money(amenity.issues?.value),
+                  })}
                   lead
                 />
               </div>
@@ -861,34 +865,28 @@ const HotelReports = () => {
               ) : null}
 
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
-                Expected against issued
+                {t('hotelUi.reports.expectedVsIssued')}
               </div>
               <Table
                 columns={varianceColumns}
                 data={amenity.rows ?? []}
-                noDataMessage="No kits are set up for this property yet — there is nothing to measure the issues against. Hotel Setup → Amenity Kits."
+                noDataMessage={t('hotelUi.reports.noKits')}
                 className="mb-3"
               />
 
               <p className="mb-6 rounded border border-[rgb(var(--c-border))] bg-gray-50 p-2.5 text-xs leading-snug text-gray-600 dark:bg-meta-4/40 dark:text-gray-300">
                 {/* ⚠️ Every sentence here is something somebody would otherwise
                     read backwards off the table above. */}
-                Expected is <strong>per night</strong>: per-room lines once for each room-night,
-                per-guest lines for every person in the room that night — from the guest register
-                where the desk has filled it in, and from the beds held where it has not. Issued is
-                every Amenity Issue of those items from this property in the range, whoever it
-                went to. Amenities are issued in <strong>batches</strong>, so a month issued on the
-                1st reads over on the 1st and under afterwards — only the range as a whole means
-                anything. An item on no kit is not counted here at all.
+                {t('hotelUi.reports.amenityExplain')}
               </p>
 
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
-                What each event ate
+                {t('hotelUi.reports.whatEachEventAte')}
               </div>
               <Table
                 columns={eventColumns}
                 data={amenity.issues?.by_booking ?? []}
-                noDataMessage="No issue in this range names a booking. Nothing is wrong — staff meals and general use have none — but per-event cost cannot be worked out for the ones that do."
+                noDataMessage={t('hotelUi.reports.noEventIssues')}
               />
 
               <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
@@ -911,31 +909,31 @@ const HotelReports = () => {
             <>
               <div className="mb-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
                 <Figure
-                  label="Occupancy"
+                  label={t('uiLabel.Occupancy')}
                   value={`${run.occupancy}%`}
-                  working={`${run.room_nights_sold} of ${run.room_nights_available} room-nights`}
+                  working={t('hotelUi.reports.roomNightsOf', { sold: run.room_nights_sold, available: run.room_nights_available })}
                 />
                 <Figure
-                  label="ADR"
-                  hint="Average Daily Rate — room revenue divided by the room-nights actually sold"
+                  label={t('uiLabel.ADR')}
+                  hint={t('hotelUi.reports.adrHint')}
                   value={money(run.adr)}
-                  working="per room-night SOLD"
+                  working={t('hotelUi.reports.adrWorking')}
                 />
                 {/* ⚠️ The lead figure, and deliberately so. Occupancy can be
                     bought with discounts and ADR can be had by selling three
                     rooms at a high rate. RevPAR is the only one of the three
                     that both of those show up in. */}
                 <Figure
-                  label="RevPAR"
-                  hint="Revenue Per Available Room — room revenue divided by every room-night the property had, sold or not"
+                  label={t('uiLabel.RevPAR')}
+                  hint={t('hotelUi.reports.revparHint')}
                   value={money(run.revpar)}
-                  working="per room the property HAS"
+                  working={t('hotelUi.reports.revparWorking')}
                   lead
                 />
                 <Figure
-                  label="Room revenue"
+                  label={t('uiLabel.Room revenue')}
                   value={money(run.revenue)}
-                  working={`${performance.rooms} rooms over ${performance.days} nights`}
+                  working={t('hotelUi.reports.roomsOverNights', { rooms: performance.rooms, days: performance.days })}
                 />
               </div>
 
@@ -945,15 +943,18 @@ const HotelReports = () => {
                     was: one guest in a four-bed room is a full room and a
                     quarter of the beds, and both are true at once (§2.5). */}
                 <span>
-                  <strong className="text-black dark:text-white">Beds:</strong>{' '}
-                  {run.bed_nights_sold} of {run.bed_nights_available} bed-nights ({run.bed_occupancy}
-                  %)
+                  <strong className="text-black dark:text-white">{t('hotelUi.reports.beds')}:</strong>{' '}
+                  {t('hotelUi.reports.bedNightsOf', {
+                    sold: run.bed_nights_sold,
+                    available: run.bed_nights_available,
+                    pct: run.bed_occupancy,
+                  })}
                 </span>
 
                 {run.held_room_nights ? (
                   <span className="text-amber-700 dark:text-amber-300">
-                    <strong>{run.held_room_nights} room-nights are on hold</strong> and are not in
-                    any figure above — a hold is a telephone call that expires on its own.
+                    <strong>{t('hotelUi.reports.heldRoomNights', { n: run.held_room_nights })}</strong>{' '}
+                    {t('hotelUi.reports.heldExplain')}
                   </span>
                 ) : null}
 
@@ -963,9 +964,9 @@ const HotelReports = () => {
                 {run.free_room_nights ? (
                   <span>
                     <strong className="text-black dark:text-white">
-                      {run.free_room_nights} room-nights complimentary or house use
+                      {t('hotelUi.reports.freeRoomNights', { n: run.free_room_nights })}
                     </strong>{' '}
-                    — counted in occupancy, left out of ADR and RevPAR.
+                    {t('hotelUi.reports.freeExplain')}
                   </span>
                 ) : null}
 
@@ -975,10 +976,13 @@ const HotelReports = () => {
                 {run.no_shows ? (
                   <span className="text-orange-700 dark:text-orange-300">
                     <strong>
-                      {run.no_shows} no-show{run.no_shows === 1 ? '' : 's'}
+                      {run.no_shows === 1
+                        ? t('hotelUi.reports.noShowOne', { n: run.no_shows })
+                        : t('hotelUi.reports.noShowMany', { n: run.no_shows })}
                     </strong>{' '}
-                    — {run.no_show_room_nights} room-night
-                    {run.no_show_room_nights === 1 ? '' : 's'} that stood empty on a booking.
+                    {run.no_show_room_nights === 1
+                      ? t('hotelUi.reports.noShowNightsOne', { n: run.no_show_room_nights })
+                      : t('hotelUi.reports.noShowNightsMany', { n: run.no_show_room_nights })}
                   </span>
                 ) : null}
               </div>
@@ -987,33 +991,26 @@ const HotelReports = () => {
                 {/* ⚠️ Every one of these three sentences is a figure somebody
                     would otherwise argue about in a meeting, so they are said
                     on the report rather than left in the code. */}
-                Rooms only — halls and community centres are let by the sitting, not the night, and
-                counting them would push occupancy past 100%. Confirmed, checked-in and checked-out
-                stays count; holds and no-shows do not. Rent is the <strong>full tariff</strong>: a
-                room let at 6,000 with 600 off is a 6,000 room and a 600 discount, so a discount
-                lowers the takings and never the ADR. A complimentary or house-use room is occupied
-                and earns nothing, so it is in occupancy and out of ADR and RevPAR. Measured against
-                the {performance.rooms} rooms this property has <strong>today</strong> — a floor
-                opened last week makes last month read low.
+                {t('hotelUi.reports.performanceExplain', { rooms: performance.rooms })}
               </p>
 
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
-                By room type
+                {t('uiLabel.By room type')}
               </div>
               <Table
                 columns={roomTypeColumns}
                 data={performance?.by_room_type ?? []}
-                noDataMessage="No rooms set up for this property."
+                noDataMessage={t('hotelUi.reports.noRooms')}
                 className="mb-6"
               />
 
               <div className="mb-2 text-sm font-semibold text-black dark:text-white">
-                Night by night
+                {t('uiLabel.Night by night')}
               </div>
               <Table
                 columns={dailyColumns}
                 data={performance?.daily ?? []}
-                noDataMessage="No nights in that range."
+                noDataMessage={t('hotelUi.reports.noNights')}
               />
             </>
           ) : null}
@@ -1034,8 +1031,9 @@ const HotelReports = () => {
                     {money(vatSummary.totals?.vat)}
                   </div>
                   <div className="text-xs text-gray-500 dark:text-gray-400">
-                    VAT collected · {vatSummary.totals?.rates ?? 0} rate
-                    {(vatSummary.totals?.rates ?? 0) === 1 ? '' : 's'}
+                    {(vatSummary.totals?.rates ?? 0) === 1
+                      ? t('hotelUi.reports.vatCollectedOne', { n: vatSummary.totals?.rates ?? 0 })
+                      : t('hotelUi.reports.vatCollectedMany', { n: vatSummary.totals?.rates ?? 0 })}
                   </div>
                 </div>
               </div>
@@ -1045,14 +1043,14 @@ const HotelReports = () => {
                 data={vatSummary.rows ?? []}
                 footerRows={[
                   [
-                    { label: 'Grand Total', className: 'text-right' },
+                    { label: t('uiLabel.Grand Total'), className: 'text-right' },
                     {
                       label: money(vatSummary.totals?.vat),
                       className: 'text-right tabular-nums',
                     },
                   ],
                 ]}
-                noDataMessage="No VAT was charged in that range."
+                noDataMessage={t('hotelUi.reports.noVat')}
               />
 
               <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
@@ -1065,9 +1063,9 @@ const HotelReports = () => {
         <>
           {counts ? (
             <div className="mb-3 grid grid-cols-3 gap-2 sm:max-w-md">
-              <Count label="In the building" value={counts.in_house} />
-              <Count label="Arriving" value={counts.arrivals} />
-              <Count label="Leaving" value={counts.departures} />
+              <Count label={t('hotelUi.reports.modeInHouse')} value={counts.in_house} />
+              <Count label={t('hotelUi.reports.modeArriving')} value={counts.arrivals} />
+              <Count label={t('hotelUi.reports.modeLeaving')} value={counts.departures} />
             </div>
           ) : null}
 
@@ -1076,12 +1074,12 @@ const HotelReports = () => {
             <ButtonLoading
               onClick={() => {
                 if (!register?.rows?.length) {
-                  toast.error('Nothing to print.');
+                  toast.error(t('hotelUi.reports.nothingToPrint'));
                   return;
                 }
                 printRegister();
               }}
-              label="Print"
+              label={t('uiLabel.Print')}
               icon={<FiPrinter size={16} />}
               disabled={!register?.rows?.length}
             />
@@ -1098,7 +1096,7 @@ const HotelReports = () => {
           <Table
             columns={registerColumns}
             data={register?.rows ?? []}
-            noDataMessage={reportErrors.register ? 'Could not read the register.' : 'Nobody on this list for that night.'}
+            noDataMessage={reportErrors.register ? t('hotelUi.reportSlice.registerFailed') : t('hotelUi.reports.noRegister')}
           />
 
           <div className="hidden">
@@ -1115,25 +1113,25 @@ const HotelReports = () => {
         <>
           {totals ? (
             <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:max-w-2xl">
-              <Count label="Receipts" value={totals.count} />
+              <Count label={t('hotelUi.reports.receipts')} value={totals.count} />
               <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-black dark:text-white">
                   {money(totals.received)}
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">Taken</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.reports.taken')}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] px-3 py-2 text-center">
                 <div className="text-lg font-semibold text-danger dark:text-red-400">
                   {money(totals.refunded)}
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">Given back</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.reports.givenBack')}</div>
               </div>
               {/* ⚠️ The one figure that should match the drawer. */}
               <div className="rounded border border-primary px-3 py-2 text-center dark:border-secondary">
                 <div className="text-lg font-semibold text-primary dark:text-secondary">
                   {money(totals.net)}
                 </div>
-                <div className="text-xs text-gray-500 dark:text-gray-400">In hand</div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.In hand')}</div>
               </div>
             </div>
           ) : null}
@@ -1141,18 +1139,18 @@ const HotelReports = () => {
           {collection?.unposted ? (
             <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
               <strong>
-                {collection.unposted} {collection.unposted === 1 ? 'receipt is' : 'receipts are'} not
-                in the ledger.
+                {collection.unposted === 1
+                  ? t('hotelUi.reports.unpostedOne', { n: collection.unposted })
+                  : t('hotelUi.reports.unpostedMany', { n: collection.unposted })}
               </strong>{' '}
-              Money written down before the vouchers were wired up keeps its blank. Everything taken
-              since raises its voucher as it is saved, so this number should not grow.
+              {t('hotelUi.reports.unpostedExplain')}
             </p>
           ) : null}
 
           {totals?.by_method?.length ? (
             <div className="mb-3 flex flex-wrap gap-4 text-xs">
               <div>
-                <div className="mb-1 font-semibold text-black dark:text-white">By method</div>
+                <div className="mb-1 font-semibold text-black dark:text-white">{t('uiLabel.By method')}</div>
                 {totals.by_method.map((item: any) => (
                   <div key={item.name} className="text-gray-600 dark:text-gray-300">
                     {item.name}: {money(item.amount)}
@@ -1162,7 +1160,7 @@ const HotelReports = () => {
               <div>
                 {/* For the person reconciling the cash book rather than the
                     person counting the drawer — different question, same rows. */}
-                <div className="mb-1 font-semibold text-black dark:text-white">By account</div>
+                <div className="mb-1 font-semibold text-black dark:text-white">{t('uiLabel.By account')}</div>
                 {(totals.by_account ?? []).map((item: any) => (
                   <div key={item.name} className="text-gray-600 dark:text-gray-300">
                     {item.name}: {money(item.amount)}
@@ -1183,7 +1181,7 @@ const HotelReports = () => {
           <Table
             columns={collectionColumns}
             data={collection?.rows ?? []}
-            noDataMessage={reportErrors.collection ? 'Could not read the collection.' : 'No money taken in that range.'}
+            noDataMessage={reportErrors.collection ? t('hotelUi.reportSlice.collectionFailed') : t('hotelUi.reports.noCollection')}
           />
         </>
       )}

@@ -6,6 +6,7 @@ import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   master: any;
@@ -43,9 +44,10 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ master, details, fontSize = 11, rowsPerPage = 0, title }, ref) => {
     // Read before the guard below returns, so the hook runs on every render.
     const mobileFormat = useMobileFormat();
+    const { t } = useTranslation();
 
     if (!master) {
-      return <div ref={ref}>No challan data.</div>;
+      return <div ref={ref}>{t('stockUi.challan.noData')}</div>;
     }
 
     // transfer_type: 1 = issue, 2 = receive.
@@ -56,7 +58,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
     // component prints from the Transfer List, the Receive List, and wherever
     // it is reached from next -- and a heading that depends on the route it
     // was reached by will eventually be reached by the wrong one.
-    const heading = title || (isReceive ? 'Received Challan' : 'Delivery Challan');
+    const heading = title || (isReceive ? t('stockUi.challan.receivedChallan') : t('uiLabel.Delivery Challan'));
 
     const rawDate = master?.challan_date || master?.vr_date;
     const challanDate = rawDate ? dayjs(rawDate).format(appDayjsFormat()) : '';
@@ -229,30 +231,30 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
               raised on and its date, then the person the goods were handed to
               and the number to reach them on. */}
           <div className="space-y-1">
-            <Meta label="Challan No" value={master?.challan_number} hideIfEmpty groupEnd />
-            <Meta label="Voucher No" value={master?.vr_no} />
-            <Meta label="Date" value={challanDate} groupEnd />
-            <Meta label="Receiver" value={master?.receiver_name} />
-            <Meta label="Receiver Mobile" value={formatMobile(master?.receiver_mobile_number, mobileFormat)} />
+            <Meta label={t('uiLabel.Challan No')} value={master?.challan_number} hideIfEmpty groupEnd />
+            <Meta label={t('uiLabel.Voucher No')} value={master?.vr_no} />
+            <Meta label={t('uiLabel.Date')} value={challanDate} groupEnd />
+            <Meta label={t('uiLabel.Receiver')} value={master?.receiver_name} />
+            <Meta label={t('uiLabel.Receiver Mobile')} value={formatMobile(master?.receiver_mobile_number, mobileFormat)} />
           </div>
           {/* And three on this side: where the goods left, where they are
               going, and who is carrying them. The two branches close
               themselves -- an address already carries the wider gap. */}
           <div className="space-y-1">
             <Meta
-              label="From Branch"
+              label={t('uiLabel.From Branch')}
               value={master?.from_branch_name}
               sub={master?.from_branch_address}
             />
             <Meta
-              label="To Branch"
+              label={t('uiLabel.To Branch')}
               value={master?.to_branch_name}
               sub={master?.to_branch_address}
             />
             {/* Falls back to the old single Transport box, which is all an
                 entry made before the split has. */}
-            <Meta label="Driver" value={master?.driver_name || master?.reference} />
-            <Meta label="Driver Mobile" value={formatMobile(master?.driver_mobile, mobileFormat)} />
+            <Meta label={t('uiLabel.Driver')} value={master?.driver_name || master?.reference} />
+            <Meta label={t('uiLabel.Driver Mobile')} value={formatMobile(master?.driver_mobile, mobileFormat)} />
           </div>
         </div>
 
@@ -260,12 +262,12 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
           <thead>
             <tr>
               <th className="border border-black px-2 py-1 text-center w-10">#</th>
-              <th className="border border-black px-2 py-1 text-left">Product</th>
-              <th className="border border-black px-2 py-1 text-right w-24">Qty</th>
-              <th className="border border-black px-2 py-1 text-right w-28">Damaged</th>
-              <th className="border border-black px-2 py-1 text-right w-24">Short</th>
-              {hasCost && <th className="border border-black px-2 py-1 text-right w-24">Rate</th>}
-              {hasCost && <th className="border border-black px-2 py-1 text-right w-28">Amount</th>}
+              <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
+              <th className="border border-black px-2 py-1 text-right w-24">{t('uiLabel.Qty')}</th>
+              <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Damaged')}</th>
+              <th className="border border-black px-2 py-1 text-right w-24">{t('uiLabel.Short')}</th>
+              {hasCost && <th className="border border-black px-2 py-1 text-right w-24">{t('uiLabel.Rate')}</th>}
+              {hasCost && <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Amount')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -314,7 +316,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
                         <tr key={`${d?.id ?? i}-${index}`}>
                           <td className="border border-black px-2 py-1"></td>
                           <td className="border border-black px-2 py-1 pl-6 text-left">
-                            at {thousandSeparator(Number(layer?.rate ?? 0))}
+                            {t('stockUi.challan.atRate', { rate: thousandSeparator(Number(layer?.rate ?? 0)) })}
                           </td>
                           <td className="border border-black px-2 py-1 text-right">
                             {thousandSeparator(Number(layer?.qty ?? 0))}
@@ -335,7 +337,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
             ) : (
               <tr>
                 <td className="border border-black px-2 py-3 text-center" colSpan={hasCost ? 7 : 5}>
-                  No product on this challan.
+                  {t('stockUi.challan.noProduct')}
                 </td>
               </tr>
             )}
@@ -346,7 +348,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
           <tfoot className={isLastPage ? '' : 'hidden'}>
             <tr className="font-semibold">
               <td className="border border-black px-2 py-1 text-right" colSpan={2}>
-                Total
+                {t('uiLabel.Total')}
               </td>
               <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totalQty)}</td>
               <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totalDamaged)}</td>
@@ -366,7 +368,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
             challan whose remaining pages nobody has read. */}
         {isLastPage && master?.notes ? (
           <div className="mt-3">
-            <span className="font-semibold">Note: </span>
+            <span className="font-semibold">{t('uiLabel.Note')}: </span>
             {master.notes}
           </div>
         ) : null}
@@ -393,11 +395,11 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
                 {!isReceive && master?.issued_by_name ? (
                   <div className="font-semibold leading-tight">{master.issued_by_name}</div>
                 ) : null}
-                <div>Delivered By</div>
+                <div>{t('stockUi.challan.deliveredBy')}</div>
               </div>
             </div>
             <div className="text-center">
-              <div className="border-t border-black pt-1">Driver</div>
+              <div className="border-t border-black pt-1">{t('uiLabel.Driver')}</div>
             </div>
             <div className="text-center">
               <div className="border-t border-black pt-1">
@@ -408,7 +410,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
                 {master?.received_by_name ? (
                   <div className="font-semibold leading-tight">{master.received_by_name}</div>
                 ) : null}
-                <div>Received By</div>
+                <div>{t('uiLabel.Received By')}</div>
               </div>
             </div>
           </div>
@@ -423,7 +425,7 @@ const ChallanPrint = React.forwardRef<HTMLDivElement, Props>(
         <PrintFooter
           page={pageIndex + 1}
           total={pages.length}
-          note={isLastPage ? undefined : '— continued'}
+          note={isLastPage ? undefined : `— ${t('stockUi.challan.continued')}`}
         />
             </div>
           );

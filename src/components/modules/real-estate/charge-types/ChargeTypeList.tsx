@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HelmetTitle from "../../../utils/others/HelmetTitle";
@@ -16,6 +17,7 @@ import ActionButtons from "../../../utils/fields/ActionButton";
 import { FiPlus, FiSearch } from "react-icons/fi";
 
 const ChargeTypeList = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -45,7 +47,7 @@ const ChargeTypeList = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
 
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: "", name: "All Branches" }, ...baseData]);
+        setDropdownData([{ id: "", name: t('uiLabel.All Branches') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -137,18 +139,18 @@ const ChargeTypeList = ({ user }: any) => {
   const columns = [
     {
       key: "serial_no",
-      header: "Sl. No.",
+      header: t('uiLabel.Sl. No.'),
       headerClass: "text-center w-20",
       cellClass: "text-center",
     },
     {
       key: "name",
-      header: "Name",
+      header: t('uiLabel.Name'),
       render: (row: any) => <div className="font-medium">{row.name}</div>,
     },
     {
       key: "effect",
-      header: "Effect",
+      header: t('uiLabel.Effect'),
       headerClass: "text-center w-28",
       cellClass: "text-center",
       render: (row: any) => (
@@ -158,21 +160,21 @@ const ChargeTypeList = ({ user }: any) => {
     
     {
       key: "notes",
-      header: "Notes",
+      header: t('uiLabel.Notes'),
       render: (row: any) => <div>{row.notes}</div>,
     },
     {
       key: "is_active",
-      header: "Status",
+      header: t('uiLabel.Status'),
       headerClass: "text-center w-28",
       cellClass: "text-center",
       render: (row: any) => (
-        <span className="font-medium">{row.is_active === true ? "Active" : "Inactive"}</span>
+        <span className="font-medium">{row.is_active === true ? t('uiLabel.Active') : t('uiLabel.Inactive')}</span>
       ),
     },
     {
       key: "sort_order",
-      header: "Sort",
+      header: t('uiLabel.Sort'),
       headerClass: "text-center w-24",
       cellClass: "text-center",
       render: (row: any) => <div>{row.sort_order}</div>,
@@ -180,7 +182,7 @@ const ChargeTypeList = ({ user }: any) => {
     
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
       width: "70px",
       headerClass: "text-center",
       cellClass: "text-center",
@@ -217,7 +219,7 @@ const ChargeTypeList = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Unit Charge Types" />
+      <HelmetTitle title={t('uiLabel.Unit Charge Types')} />
 
       <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
         <div className="flex flex-wrap lg:flex-nowrap gap-y-1">
@@ -244,14 +246,14 @@ const ChargeTypeList = ({ user }: any) => {
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
-              label="Search"
+              label={t('uiLabel.Search')}
               className="whitespace-nowrap"
               icon={<FiSearch size={18} />}
             />
           </div>
         </div>
 
-        <ButtonLoading className="" icon={<FiPlus size={18} />} onClick={handleCreate} label="New Charge Type" />
+        <ButtonLoading className="" icon={<FiPlus size={18} />} onClick={handleCreate} label={t('uiLabel.New Charge Type')} />
       </div>
 
       <div className="relative no-scrollbar">

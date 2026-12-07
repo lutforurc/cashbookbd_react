@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FaBalanceScale,
   FaBoxes,
@@ -97,35 +98,36 @@ import { listedValue, rankProducts } from './topProducts';
  */
 const TRADING_DASHBOARD_WIDGETS: DashboardWidget[] = [
   // Head office only -- filtered out for everyone else below.
-  { id: 'all-branches', title: 'All Branches' },
-  { id: 'kpi-sales', title: 'Today Sales' },
-  { id: 'kpi-purchase', title: 'Today Purchase' },
-  { id: 'kpi-received', title: 'Today Received' },
-  { id: 'kpi-payment', title: 'Today Payment' },
-  { id: 'stock-value', title: 'Stock Value' },
-  { id: 'stock-qty', title: 'Quantity on Hand' },
-  { id: 'stock-lines', title: 'Lines in Stock' },
-  { id: 'stock-dead', title: 'Not Sold Lately' },
-  { id: 'money-asleep', title: 'Money Asleep' },
-  { id: 'profit-sales', title: 'Sales' },
-  { id: 'profit-cogs', title: 'Cost of Goods' },
-  { id: 'profit-variance', title: 'Purchase Variance' },
-  { id: 'profit-gross', title: 'Gross Profit' },
-  { id: 'profit-margin', title: 'Margin' },
-  { id: 'dues-balance', title: 'Cash Book' },
-  { id: 'dues-balance-range', title: 'Cash Book (Range)' },
-  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
-  { id: 'dues-receivable', title: 'Receivable Ageing' },
-  { id: 'dues-payable', title: 'Payable Ageing' },
-  { id: 'dues-net', title: 'Net Position' },
-  { id: 'top-profit', title: 'What Made the Money' },
-  { id: 'top-sales', title: 'Top Sales Products by Quantity' },
-  { id: 'top-sales-value', title: 'Top Sales Products by Value' },
-  { id: 'top-purchase', title: 'Top Purchase Products by Quantity' },
-  { id: 'top-purchase-value', title: 'Top Purchase Products by Value' },
-  { id: 'daily-sales', title: 'Daily Sales Chart' },
-  { id: 'daily-purchase', title: 'Daily Purchase Chart' },
-  { id: 'monthly-purchase-sales', title: 'Monthly Purchase Sales Chart' },
+  // Titles are translation keys; the Customize panel translates them.
+  { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
+  { id: 'kpi-sales', title: 'stockUi.dash.w.todaySales' },
+  { id: 'kpi-purchase', title: 'stockUi.dash.w.todayPurchase' },
+  { id: 'kpi-received', title: 'stockUi.dash.w.todayReceived' },
+  { id: 'kpi-payment', title: 'stockUi.dash.w.todayPayment' },
+  { id: 'stock-value', title: 'stockUi.dash.w.stockValue' },
+  { id: 'stock-qty', title: 'stockUi.trading.w.quantityOnHand' },
+  { id: 'stock-lines', title: 'stockUi.trading.w.linesInStock' },
+  { id: 'stock-dead', title: 'stockUi.trading.w.notSoldLately' },
+  { id: 'money-asleep', title: 'stockUi.trading.moneyAsleep' },
+  { id: 'profit-sales', title: 'stockUi.trading.sales' },
+  { id: 'profit-cogs', title: 'stockUi.trading.w.costOfGoods' },
+  { id: 'profit-variance', title: 'stockUi.trading.w.purchaseVariance' },
+  { id: 'profit-gross', title: 'stockUi.trading.w.grossProfit' },
+  { id: 'profit-margin', title: 'stockUi.trading.margin' },
+  { id: 'dues-balance', title: 'stockUi.dash.w.cashBook' },
+  { id: 'dues-balance-range', title: 'stockUi.dash.w.cashBookRange' },
+  { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
+  { id: 'dues-receivable', title: 'stockUi.dash.receivableAgeing' },
+  { id: 'dues-payable', title: 'stockUi.dash.payableAgeing' },
+  { id: 'dues-net', title: 'stockUi.trading.w.netPosition' },
+  { id: 'top-profit', title: 'stockUi.trading.whatMadeTheMoney' },
+  { id: 'top-sales', title: 'stockUi.dash.w.topSalesQty' },
+  { id: 'top-sales-value', title: 'stockUi.dash.w.topSalesValue' },
+  { id: 'top-purchase', title: 'stockUi.dash.w.topPurchaseQty' },
+  { id: 'top-purchase-value', title: 'stockUi.dash.w.topPurchaseValue' },
+  { id: 'daily-sales', title: 'stockUi.dash.w.dailySalesChart' },
+  { id: 'daily-purchase', title: 'stockUi.dash.w.dailyPurchaseChart' },
+  { id: 'monthly-purchase-sales', title: 'stockUi.dash.w.monthlyPurchaseSalesChart' },
 ];
 
 /**
@@ -145,6 +147,7 @@ const qty = (value: number | null | undefined) => {
 
 const TradingDashboard = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
   const currentBranch = useSelector(
     (state: any) => state.branchList?.currentBranch,
@@ -352,14 +355,15 @@ const TradingDashboard = () => {
       byQuantity ? units(value) : money(value);
     // The window the server actually counted -- the branch's own setting, not
     // the page's month -- said in the foot so the list is not read as the month.
-    const windowLabel = (d: number) => (d === 1 ? 'today' : `last ${d} days`);
+    const windowLabel = (d: number) =>
+      d === 1 ? t('stockUi.dash.today') : t('stockUi.dash.lastNDays', { n: d });
     const window = windowLabel(days);
     return (
       <div className={`mb-4 ${CARD}`}>
         <div className={CARD_HEAD}>
-          <CardTitle href={href}>{title}</CardTitle>
+          <CardTitle href={href}>{t(title)}</CardTitle>
           <span className="shrink-0 text-[11px] font-normal text-slate-400">
-            by {byQuantity ? 'quantity' : 'value'}
+            {byQuantity ? t('stockUi.dash.byQuantity') : t('stockUi.dash.byValue')}
           </span>
         </div>
 
@@ -375,7 +379,7 @@ const TradingDashboard = () => {
               {/* The product's own ledger, on this branch and range. */}
               <Link
                 to={links.productLedger(row.id, row.name)}
-                title="Open this product's ledger"
+                title={t('stockUi.dash.openProductLedger')}
                 className="min-w-0 truncate font-semibold text-slate-700 hover:underline dark:text-slate-100"
               >
                 {row.name}
@@ -390,10 +394,10 @@ const TradingDashboard = () => {
         </ul>
 
         <div
-          className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-slate-50 dark:bg-gray-700/50`}
+          className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]`}
         >
           <span className="min-w-0 truncate text-slate-500 dark:text-slate-300">
-            Top {ranked.length} · {window}
+            {t('stockUi.dash.topN', { n: ranked.length })} · {window}
           </span>
           <span className={`shrink-0 font-bold tabular-nums ${tone}`}>
             {format(listedValue(ranked, metric))}
@@ -429,13 +433,13 @@ const TradingDashboard = () => {
           stock &&
           (isWidgetVisible('stock-value') ? (
             <Tile
-              label="Stock value"
+              label={t('stockUi.trading.stockValue')}
               value={money(stock.value)}
-              working="at what it cost, as at today"
+              working={t('stockUi.trading.stockValueWorking')}
               icon={<FaBoxes className="text-[11px] text-slate-400" />}
               lead
               tone="text-primary dark:text-secondary"
-              hint="Purchase cost of what is still on hand — not what it would sell for"
+              hint={t('stockUi.trading.stockValueHint')}
             />
           ) : null)
         );
@@ -444,9 +448,9 @@ const TradingDashboard = () => {
           stock &&
           (isWidgetVisible('stock-qty') ? (
             <Tile
-              label="Quantity on hand"
+              label={t('stockUi.trading.quantityOnHand')}
               value={qty(stock.qty)}
-              working="across every line held"
+              working={t('stockUi.trading.quantityOnHandWorking')}
               icon={<FaTruckLoading className="text-[11px] text-slate-400" />}
             />
           ) : null)
@@ -456,9 +460,9 @@ const TradingDashboard = () => {
           stock &&
           (isWidgetVisible('stock-lines') ? (
             <Tile
-              label="Lines in stock"
+              label={t('stockUi.trading.linesInStock')}
               value={count(stock.items)}
-              working="products with something on the floor"
+              working={t('stockUi.trading.linesInStockWorking')}
               icon={
                 <FaFileInvoiceDollar className="text-[11px] text-slate-400" />
               }
@@ -470,11 +474,13 @@ const TradingDashboard = () => {
           stock &&
           (isWidgetVisible('stock-dead') ? (
             <Tile
-              label={`Not sold in ${deadDays} days`}
+              label={t('stockUi.trading.notSoldInDays', { n: deadDays })}
               value={money(stock.dead_value)}
-              working={`${count(stock.dead_items)} ${
-                Number(stock.dead_items) === 1 ? 'line' : 'lines'
-              } sitting still`}
+              working={
+                Number(stock.dead_items) === 1
+                  ? t('stockUi.trading.lineSittingStill', { n: count(stock.dead_items) })
+                  : t('stockUi.trading.linesSittingStill', { n: count(stock.dead_items) })
+              }
               icon={<FaSnowflake className="text-[11px] text-sky-500" />}
               tone={
                 Number(stock.dead_value) > 0
@@ -491,9 +497,9 @@ const TradingDashboard = () => {
             <div>
               <div className={CARD}>
                 <div className={CARD_HEAD}>
-                  <span className="truncate">Money Asleep</span>
+                  <span className="truncate">{t('stockUi.trading.moneyAsleep')}</span>
                   <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                    {deadDays}+ days
+                    {t('stockUi.trading.nPlusDays', { n: deadDays })}
                   </span>
                 </div>
 
@@ -508,7 +514,7 @@ const TradingDashboard = () => {
                           {item.name}
                         </p>
                         <p className="truncate text-[11px] text-slate-400">
-                          {qty(item.qty)} on hand ·{' '}
+                          {t('stockUi.trading.qtyOnHand', { qty: qty(item.qty) })} ·{' '}
                           {/* ⚠️ "never" is a different
                           claim from "a long time ago", and a product nobody has
                           ever bought is the one most likely to be a buying
@@ -516,8 +522,8 @@ const TradingDashboard = () => {
                           number of days nobody can check. */}
                           {item.idle_days === null ||
                           item.idle_days === undefined
-                            ? 'never sold'
-                            : `last sold ${count(item.idle_days)} days ago`}
+                            ? t('stockUi.trading.neverSold')
+                            : t('stockUi.trading.lastSoldDaysAgo', { n: count(item.idle_days) })}
                         </p>
                       </div>
                       <span className="text-right font-bold tabular-nums text-amber-600 dark:text-amber-400">
@@ -528,12 +534,12 @@ const TradingDashboard = () => {
                 </ul>
 
                 <div
-                  className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-slate-50 font-bold dark:bg-gray-700/50`}
+                  className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] font-bold`}
                 >
                   <span className="min-w-0 truncate text-slate-500 dark:text-slate-300">
                     {dead.length < Number(stock.dead_items)
-                      ? `Worst ${dead.length} of ${count(stock.dead_items)}`
-                      : 'All of it'}
+                      ? t('stockUi.trading.worstNOfM', { n: dead.length, m: count(stock.dead_items) })
+                      : t('stockUi.trading.allOfIt')}
                   </span>
                   <span className="shrink-0 tabular-nums text-amber-600 dark:text-amber-400">
                     {money(listedValue(dead, 'value'))}
@@ -548,11 +554,13 @@ const TradingDashboard = () => {
           profit &&
           (isWidgetVisible('profit-sales') ? (
             <Tile
-              label="Sales"
+              label={t('stockUi.trading.sales')}
               value={money(profit.sales)}
-              working={`${count(profit.invoices)} ${
-                Number(profit.invoices) === 1 ? 'invoice' : 'invoices'
-              } · ${qty(profit.sold_qty)} billed`}
+              working={
+                Number(profit.invoices) === 1
+                  ? t('stockUi.trading.invoiceBilled', { n: count(profit.invoices), qty: qty(profit.sold_qty) })
+                  : t('stockUi.trading.invoicesBilled', { n: count(profit.invoices), qty: qty(profit.sold_qty) })
+              }
               icon={
                 <FaFileInvoiceDollar className="text-[11px] text-slate-400" />
               }
@@ -564,9 +572,9 @@ const TradingDashboard = () => {
           profit &&
           (isWidgetVisible('profit-cogs') ? (
             <Tile
-              label="Cost of goods"
+              label={t('stockUi.trading.costOfGoods')}
               value={money(profit.cogs)}
-              working="what the goods that left had cost to buy"
+              working={t('stockUi.trading.costOfGoodsWorking')}
               icon={<FaTruckLoading className="text-[11px] text-slate-400" />}
             />
           ) : null)
@@ -576,18 +584,20 @@ const TradingDashboard = () => {
           profit &&
           (isWidgetVisible('profit-variance') && variance !== 0 ? (
             <Tile
-              label="Purchase variance"
+              label={t('stockUi.trading.purchaseVariance')}
               value={money(variance)}
-              working={`${variance > 0 ? 'short' : 'over'} on ${money(
-                profit.purchase_billed,
-              )} billed`}
+              working={
+                variance > 0
+                  ? t('stockUi.trading.shortOnBilled', { amount: money(profit.purchase_billed) })
+                  : t('stockUi.trading.overOnBilled', { amount: money(profit.purchase_billed) })
+              }
               icon={<FaBalanceScale className="text-[11px] text-slate-400" />}
               tone={
                 variance > 0
                   ? 'text-rose-600 dark:text-rose-400'
                   : 'text-emerald-600 dark:text-emerald-400'
               }
-              hint="What this period's purchase bills put on the books, less what the godown took in. Positive means more was paid for than arrived — normal trading, in either direction, and the reason this band's gross profit matches the Profit & Loss report."
+              hint={t('stockUi.trading.purchaseVarianceHint')}
             />
           ) : null)
         );
@@ -596,9 +606,13 @@ const TradingDashboard = () => {
           profit &&
           (isWidgetVisible('profit-gross') ? (
             <Tile
-              label="Gross profit"
+              label={t('stockUi.trading.grossProfit')}
               value={money(profit.gross)}
-              working={`sales less cost${variance !== 0 ? ', less purchase variance' : ''}`}
+              working={
+                variance !== 0
+                  ? t('stockUi.trading.salesLessCostLessVariance')
+                  : t('stockUi.trading.salesLessCost')
+              }
               lead
               tone={
                 Number(profit.gross) < 0
@@ -613,11 +627,11 @@ const TradingDashboard = () => {
           profit &&
           (isWidgetVisible('profit-margin') ? (
             <Tile
-              label="Margin"
+              label={t('stockUi.trading.margin')}
               value={margin}
-              working="before rent, salary and every other expense"
+              working={t('stockUi.trading.marginWorking')}
               icon={<FaChartLine className="text-[11px] text-slate-400" />}
-              hint="Gross profit as a share of sales. Rent, wages and everything else are not deducted"
+              hint={t('stockUi.trading.marginHint')}
             />
           ) : null)
         );
@@ -646,9 +660,9 @@ const TradingDashboard = () => {
             <DueAgingCard
               aging={dues.payable}
               href={links.dueList}
-              title="Payable Ageing"
-              overdueLabel="to pay"
-              advanceLabel="Advance paid"
+              title={t('stockUi.dash.payableAgeing')}
+              overdueLabel={t('stockUi.dash.toPay')}
+              advanceLabel={t('stockUi.dash.advancePaid')}
             />
           ) : null)
         );
@@ -657,16 +671,16 @@ const TradingDashboard = () => {
           dues &&
           (isWidgetVisible('dues-net') ? (
             <Tile
-              label="Net position"
+              label={t('stockUi.trading.netPosition')}
               value={money(dues.net)}
-              working="receivables less payables"
+              working={t('stockUi.trading.netPositionWorking')}
               icon={<FaBalanceScale className="text-[11px]" />}
               tone={
                 Number(dues.net) < 0
                   ? 'text-rose-600 dark:text-rose-400'
                   : 'text-slate-700 dark:text-slate-100'
               }
-              hint="What customers owe this branch, less what this branch owes its suppliers. Amounts paid ahead are not set against these — a party in credit is a different party, and each side's advance is shown on its own card."
+              hint={t('stockUi.trading.netPositionHint')}
             />
           ) : null)
         );
@@ -674,9 +688,9 @@ const TradingDashboard = () => {
         return isWidgetVisible('top-profit') && top.length > 0 ? (
           <div className={`mb-4 ${CARD}`}>
             <div className={CARD_HEAD}>
-              <span className="truncate">What Made the Money</span>
+              <span className="truncate">{t('stockUi.trading.whatMadeTheMoney')}</span>
               <span className="shrink-0 text-[11px] font-normal text-slate-400">
-                by profit
+                {t('stockUi.trading.byProfit')}
               </span>
             </div>
 
@@ -692,13 +706,13 @@ const TradingDashboard = () => {
                   <div className="min-w-0">
                     <Link
                       to={links.productLedger(row.id, row.name)}
-                      title="Open this product's ledger"
+                      title={t('stockUi.dash.openProductLedger')}
                       className="block truncate font-semibold text-slate-700 hover:underline dark:text-slate-100"
                     >
                       {row.name}
                     </Link>
                     <p className="truncate text-[11px] text-slate-400">
-                      {money(row.sales)} sold · {money(row.cogs)} cost
+                      {t('stockUi.trading.soldAndCost', { sold: money(row.sales), cost: money(row.cogs) })}
                     </p>
                   </div>
                   <span className="w-14 shrink-0 text-right text-[11px] tabular-nums text-slate-400">
@@ -720,7 +734,7 @@ const TradingDashboard = () => {
             </ul>
 
             <div
-              className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-slate-50 dark:bg-gray-700/50`}
+              className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]`}
             >
               {/* ⚠️ The footer says how much of the month these rows are, because
                 five rows above a big number reads as the whole of it. A line
@@ -728,13 +742,13 @@ const TradingDashboard = () => {
                 the five are the five best — and on a month that went wrong the
                 best of them can still be a loss. */}
               <span className="min-w-0 truncate text-slate-500 dark:text-slate-300">
-                Top {top.length}
+                {t('stockUi.dash.topN', { n: top.length })}
                 {/* ⚠️ A share of a NEGATIVE gross is not a share of anything —
                   percent-of-a-loss reads as a percent of a profit and would be
                   the wrong number with the right sign. Said only when there is
                   a profit for these rows to be a share of. */}
                 {profit && Number(profit.gross) > 0
-                  ? ` · ${share(topProfit, Number(profit.gross))}% of gross profit`
+                  ? ` · ${t('stockUi.trading.pctOfGrossProfit', { pct: share(topProfit, Number(profit.gross)) })}`
                   : ''}
               </span>
               <span
@@ -752,7 +766,7 @@ const TradingDashboard = () => {
       case 'top-sales':
         return productCard(
           'top-sales',
-          'Top Sales by Quantity',
+          'stockUi.dash.topSalesByQty',
           topSales,
           'qty',
           'text-emerald-600 dark:text-emerald-400',
@@ -762,7 +776,7 @@ const TradingDashboard = () => {
       case 'top-sales-value':
         return productCard(
           'top-sales-value',
-          'Top Sales by Value',
+          'stockUi.dash.topSalesByValue',
           topSalesValue,
           'amount',
           'text-emerald-600 dark:text-emerald-400',
@@ -772,7 +786,7 @@ const TradingDashboard = () => {
       case 'top-purchase':
         return productCard(
           'top-purchase',
-          'Top Purchase by Quantity',
+          'stockUi.dash.topPurchaseByQty',
           topPurchase,
           'qty',
           'text-primary dark:text-secondary',
@@ -782,7 +796,7 @@ const TradingDashboard = () => {
       case 'top-purchase-value':
         return productCard(
           'top-purchase-value',
-          'Top Purchase by Value',
+          'stockUi.dash.topPurchaseByValue',
           topPurchaseValue,
           'amount',
           'text-primary dark:text-secondary',
@@ -820,17 +834,17 @@ const TradingDashboard = () => {
 
   return (
     <div>
-      <HelmetTitle title="Dashboard" />
+      <HelmetTitle title={t('stockUi.dash.dashboard')} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            {branchDisplayName(payload?.branch || currentBranch) || 'The trade'}
+            {branchDisplayName(payload?.branch || currentBranch) || t('stockUi.trading.theTrade')}
           </h1>
           <p className="text-xs text-slate-400">
             {payload?.from && payload?.to
               ? rangeCaption(payload.from, payload.to, refreshedAt)
-              : 'Reading the godown…'}
+              : t('stockUi.trading.readingGodown')}
           </p>
         </div>
 
@@ -887,11 +901,7 @@ const TradingDashboard = () => {
           came back empty. */}
       {settled && !payload ? (
         <p className="mt-4 text-[11px] leading-snug text-slate-400">
-          Nothing could be read. These figures are served only to a branch that
-          buys goods and sells them on, and a route cache that has not been
-          cleared since the endpoint was added looks exactly like a branch that
-          does not trade. Nothing here is drawn as nought — a figure this page
-          could not read is left out.
+          {t('stockUi.trading.nothingReadNote')}
         </p>
       ) : null}
 
@@ -899,11 +909,7 @@ const TradingDashboard = () => {
           report is one link away and will not always agree to the paisa. */}
       {profit ? (
         <p className="mt-2 text-[11px] leading-snug text-slate-400">
-          Gross profit is worked out from the purchase layers at the moment the
-          page is opened, so it is the same for everyone looking at this branch
-          and it does not write anything. Product Profit/Loss builds its layers
-          afresh each run and can read a little differently on a line received
-          in part units — on those, this page is the closer of the two.
+          {t('stockUi.trading.grossProfitNote')}
         </p>
       ) : null}
     </div>

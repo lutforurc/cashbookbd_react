@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import { booksLockedUntil, inClosedYear, lockedUntilLabel } from '../../utils/userFeatureSettings';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import useTooltip from '../../utils/others/useTooltip';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The app's own tooltip, put round one button.
@@ -99,11 +100,16 @@ const VoucherActionButtons = ({
   onPrint,
   onChallan,
   stopPropagation = false,
-  printTitle = 'Print Voucher',
-  editTitle = 'Edit Voucher',
-  challanTitle = 'Print Delivery Challan',
+  printTitle,
+  editTitle,
+  challanTitle,
   confirmInline = false,
 }: VoucherActionButtonsProps) => {
+  const { t } = useTranslation('common');
+  const printHint = printTitle ?? t('trxUi.printVoucher');
+  const editHint = editTitle ?? t('trxUi.editVoucher');
+  const challanHint = challanTitle ?? t('trxUi.printDeliveryChallan');
+
   /**
    * ⚠️ A CLOSED YEAR'S ROW SHOWS A LOCK, NOT A PENCIL (§42). The server refuses
    * an edit, a delete or an un-approval on a voucher dated inside a closed
@@ -200,7 +206,7 @@ const VoucherActionButtons = ({
    * the icon an approved row actually shows. One phrase, so a row cannot answer
    * the same question three ways.
    */
-  const approvedBy = approvedByName ? `Approved by ${approvedByName}` : 'Approved';
+  const approvedBy = approvedByName ? t('trxUi.approvedBy', { name: approvedByName }) : t('uiLabel.Approved');
 
   // The lock already says "approved", so the approve button's green tick would
   // be a second badge for the same fact. Drop it and keep the row to two icons.
@@ -214,7 +220,7 @@ const VoucherActionButtons = ({
   return (
     <div className="flex items-center justify-center gap-2">
       {canShowApproveAction && !showApprovedLock ? (
-        <Hint label={isApproved ? approvedBy : 'Approve voucher'}>
+        <Hint label={isApproved ? approvedBy : t('uiLabel.Approve voucher')}>
           <Button
             type="button"
             onClick={
@@ -254,7 +260,7 @@ const VoucherActionButtons = ({
       ) : null}
 
       {canShowPrintAction ? (
-        <Hint label={printTitle}>
+        <Hint label={printHint}>
           <Button
             type="button"
             onClick={withEventGuard(onPrint)}
@@ -270,7 +276,7 @@ const VoucherActionButtons = ({
           the printer icon does not give him. A lorry, not a second printer --
           two printers side by side say nothing about which prints what. */}
       {canShowChallanAction ? (
-        <Hint label={challanTitle}>
+        <Hint label={challanHint}>
           <Button
             type="button"
             onClick={withEventGuard(onChallan)}
@@ -282,7 +288,7 @@ const VoucherActionButtons = ({
       ) : null}
 
       {canShowEditAction && !closedYear ? (
-        <Hint label={editTitle}>
+        <Hint label={editHint}>
           <Button
             type="button"
             onClick={withEventGuard(onEdit)}
@@ -295,24 +301,24 @@ const VoucherActionButtons = ({
 
       {showClosedYearLock ? (
         <Hint
-          label={`The year ending ${lockedUntilLabel(lockedUntil)} is closed, so this voucher is locked. Undo the closing on the Year Closing screen to change it.`}
+          label={t('trxUi.yearClosedLocked', { date: lockedUntilLabel(lockedUntil) })}
         >
           <span className="inline-flex cursor-help text-amber-600 dark:text-amber-400">
             <FiLock />
-            <span className="sr-only">Year closed — locked</span>
+            <span className="sr-only">{t('trxUi.yearClosedShort')}</span>
           </span>
         </Hint>
       ) : null}
 
       {showApprovedLock ? (
         <Hint
-          label={`${approvedBy}, so editing is locked.${
-            canShowRemoveApprovalAction ? ' Remove the approval to edit it.' : ''
+          label={`${t('trxUi.approvedLocked', { approved: approvedBy })}${
+            canShowRemoveApprovalAction ? ` ${t('trxUi.removeApprovalToEdit')}` : ''
           }`}
         >
           <span className="inline-flex cursor-help text-amber-600 dark:text-amber-400">
             <FiLock />
-            <span className="sr-only">{approvedBy} — locked for editing</span>
+            <span className="sr-only">{t('trxUi.lockedForEditing', { approved: approvedBy })}</span>
           </span>
         </Hint>
       ) : null}
@@ -334,8 +340,8 @@ const VoucherActionButtons = ({
         >
           <div className="relative bg-[rgb(var(--c-surface))] border border-[rgb(var(--c-border))] shadow-md rounded-md px-4 py-3">
             <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-[rgb(var(--c-surface))] border-l border-t border-[rgb(var(--c-border))] rotate-45"></div>
-            <p className="text-sm text-black-900 dark:text-gray-200 mb-3 text-center whitespace-nowrap">
-              {pending === 'approve' ? 'Approve this voucher?' : 'Remove approval?'}
+            <p className="text-sm text-[rgb(var(--c-text))] mb-3 text-center whitespace-nowrap">
+              {pending === 'approve' ? t('trxUi.approveThisVoucher') : t('trxUi.removeApprovalQ')}
             </p>
             <div className="flex justify-center gap-3">
               <Button
@@ -345,7 +351,7 @@ const VoucherActionButtons = ({
                 variant={pending === 'approve' ? 'success' : 'warning'}
                 className="px-4 text-sm rounded"
               >
-                Yes
+                {t('uiLabel.Yes')}
               </Button>
               <Button
                 type="button"
@@ -353,7 +359,7 @@ const VoucherActionButtons = ({
                 variant="ghost"
                 className="px-4 text-sm rounded"
               >
-                No
+                {t('uiLabel.No')}
               </Button>
             </div>
           </div>

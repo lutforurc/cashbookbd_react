@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -25,6 +27,12 @@ type Props = {
   months: string[];
   rowsPerPage?: number;
   fontSize?: number;
+};
+
+/** Section titles stay English codes (the screen compares them); this names them. */
+export const sectionLabelKey: Record<string, string> = {
+  'Operating Cost': 'reportUiA.groupReport.operatingCost',
+  'Purchase Cost': 'reportUiA.groupReport.purchaseCost',
 };
 
 const chunkRows = <T,>(data: T[], size: number): T[][] => {
@@ -82,7 +90,7 @@ const valueColumnWidth = (hasValue: boolean, fontSize: number) => {
 const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
   (
     {
-      title = 'Group Report',
+      title,
       startDate,
       endDate,
       sections,
@@ -92,6 +100,8 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
+    const heading = title || t('tabLabel.Group Report');
     const fs = Number.isFinite(fontSize) ? Number(fontSize) : 8;
     const pages = sections.flatMap((section) => {
       const rows = Object.entries(section.rows || {});
@@ -120,8 +130,8 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
 
         {pages.length ? pages.map(({ section, sectionRows, pageRows, pageIndex, pageCount }, pageNumber) => {
           const isPurchase = section.title === 'Purchase Cost';
-          const leftHeader = isPurchase ? 'Qty' : 'Payment';
-          const rightHeader = isPurchase ? 'Amount' : 'Bill';
+          const leftHeader = isPurchase ? t('uiLabel.Qty') : t('uiLabel.Payment');
+          const rightHeader = isPurchase ? t('uiLabel.Amount') : t('uiLabel.Bill');
           const pageTotals = buildTotals(pageRows, months, isPurchase);
           const sectionTotals = buildTotals(sectionRows, months, isPurchase);
           const isLastSectionPage = pageIndex === pageCount - 1;
@@ -140,11 +150,11 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
             <div key={`${section.title}-${pageNumber}`} className="print-page group-report-print-page">
               <PadPrinting />
               <div className="">
-                <h1 className="text-center text-2xl font-bold">{title}</h1>
+                <h1 className="text-center text-2xl font-bold">{heading}</h1>
                 <div className="flex items-center justify-between gap-4 text-xs">
-                  <div className="text-sm font-semibold">{section.title}</div>
+                  <div className="text-sm font-semibold">{sectionLabelKey[section.title] ? t(sectionLabelKey[section.title]) : section.title}</div>
                   <div className="text-right">
-                    <span className="font-semibold">Report Date:</span> {startDate || '-'} to {endDate || '-'}
+                    <span className="font-semibold">{rl('Report Date:')}</span> {startDate || '-'} {t('reportLabel.to')} {endDate || '-'}
                   </div>
                 </div>
               </div>
@@ -169,7 +179,7 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-1 py-1 text-left align-middle"
                       >
-                        Description
+                        {t('uiLabel.Description')}
                       </th>
                       {months.map((month) => (
                         <th
@@ -186,7 +196,7 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-1 py-1 text-center"
                       >
-                        Line Total
+                        {t('uiLabel.Line Total')}
                       </th>
                     </tr>
                     <tr>
@@ -236,13 +246,13 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}
                     <tr className="font-bold">
                       <td style={{ fontSize: fs }} className="border border-gray-900 px-1 py-1 text-right">
-                        {isLastSectionPage ? 'Grand Total' : 'Page Total'}
+                        {isLastSectionPage ? t('uiLabel.Grand Total') : t('uiLabel.Page Total')}
                       </td>
                       {months.map((month) => (
                         <React.Fragment key={`${month}-total`}>
@@ -265,8 +275,8 @@ const GroupReportPrint = React.forwardRef<HTMLDivElement, Props>(
         }) : (
           <div className="print-page group-report-print-page">
             <PadPrinting />
-            <h1 className="text-center text-2xl font-bold">{title}</h1>
-            <div className="mt-6 text-center text-sm text-gray-500">No data found</div>
+            <h1 className="text-center text-2xl font-bold">{heading}</h1>
+            <div className="mt-6 text-center text-sm text-gray-500">{t('uiLabel.No data found')}</div>
           </div>
         )}
       </div>

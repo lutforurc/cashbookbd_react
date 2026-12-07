@@ -3,6 +3,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import {
   FiEdit,
   FiFileText,
@@ -77,10 +78,11 @@ import BookingDetailsDialog from './BookingDetailsDialog';
  * paging past lunches to find who is arriving tonight. Asked for by name, the
  * meals come on their own; asked for together, everything the property sold.
  */
+// `name` holds the translation key; translated where it is drawn.
 const KIND_OPTIONS = [
-  { id: 'stay', name: 'Rooms & halls' },
-  { id: 'walk_in', name: 'Walk-in only' },
-  { id: 'all', name: 'Everything' },
+  { id: 'stay', name: 'hotelUi.bookings.kindStay' },
+  { id: 'walk_in', name: 'hotelUi.bookings.kindWalkIn' },
+  { id: 'all', name: 'hotelUi.bookings.kindAll' },
 ];
 
 /**
@@ -106,18 +108,18 @@ const asText = (date: Date | null): string => {
 };
 
 const FILTER_OPTIONS = [
-  { id: '', name: 'All bookings' },
-  { id: 'confirmed', name: 'Confirmed' },
-  { id: 'hold', name: 'Held' },
-  { id: 'checked_in', name: 'Checked in' },
-  { id: 'checked_out', name: 'Checked out' },
-  { id: 'cancelled', name: 'Cancelled' },
+  { id: '', name: 'hotelUi.bookings.allBookings' },
+  { id: 'confirmed', name: 'uiLabel.Confirmed' },
+  { id: 'hold', name: 'hotelUi.bookings.statusHeld' },
+  { id: 'checked_in', name: 'hotelUi.bookings.statusCheckedIn' },
+  { id: 'checked_out', name: 'uiLabel.Checked out' },
+  { id: 'cancelled', name: 'uiLabel.Cancelled' },
   // ⚠️ Two different endings, named as their chips name them (STATUS_LOOK).
   // "Hold expired" is a hold nobody confirmed in time; "Expired" is the desk's
   // word for a no-show -- confirmed, and the guest never came. The lapsed
   // holds had no entry here and could not be filtered for at all.
-  { id: 'expired', name: 'Hold expired' },
-  { id: 'no_show', name: 'Expired' },
+  { id: 'expired', name: 'hotelUi.bookings.statusHoldExpired' },
+  { id: 'no_show', name: 'uiLabel.Expired' },
 ];
 
 /**
@@ -168,34 +170,34 @@ const STATUS_LOOK: Record<string, { className: string; label: string }> = {
   hold: {
     className:
       'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/60 dark:text-amber-50',
-    label: 'Held',
+    label: 'hotelUi.bookings.statusHeld',
   },
   confirmed: {
     className:
       'bg-rose-100 border-rose-400 text-rose-900 dark:bg-rose-500/25 dark:border-rose-400/60 dark:text-rose-50',
-    label: 'Confirmed',
+    label: 'uiLabel.Confirmed',
   },
   checked_in: {
     className:
       'bg-violet-100 border-violet-400 text-violet-900 dark:bg-violet-500/25 dark:border-violet-400/60 dark:text-violet-50',
-    label: 'Checked in',
+    label: 'hotelUi.bookings.statusCheckedIn',
   },
   checked_out: {
     className:
       'bg-teal-100 border-teal-400 text-teal-900 dark:bg-teal-500/25 dark:border-teal-400/60 dark:text-teal-50',
     // Teal, the colour of a free room -- because that is what it now is. The
     // guests have gone and the nights it held are behind it.
-    label: 'Checked out',
+    label: 'uiLabel.Checked out',
   },
   cancelled: {
     className:
       'bg-gray-100 border-gray-300 text-gray-500 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-400',
-    label: 'Cancelled',
+    label: 'uiLabel.Cancelled',
   },
   expired: {
     className:
       'bg-gray-100 border-gray-300 text-gray-500 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-400',
-    label: 'Hold expired',
+    label: 'hotelUi.bookings.statusHoldExpired',
   },
   // Orange, and not the grey the other two endings wear. A cancellation and an
   // expired hold are bookings that went quietly; a no-show is a room that stood
@@ -204,7 +206,7 @@ const STATUS_LOOK: Record<string, { className: string; label: string }> = {
   no_show: {
     className:
       'bg-orange-100 border-orange-400 text-orange-900 dark:bg-orange-500/25 dark:border-orange-400/60 dark:text-orange-50',
-    label: 'Expired',
+    label: 'uiLabel.Expired',
   },
 };
 
@@ -307,6 +309,7 @@ const useTicking = (active: boolean, everyMs = 30000) => {
  * the last instant anybody has, and it should look like one.
  */
 const HoldDeadline = ({ until }: { until?: string | null }) => {
+  const { t } = useTranslation();
   // ⚠️ Parsed and the timer started BEFORE either early return below. Hooks run
   // in the same order on every render or React loses track of them, and a
   // `return` above a hook is exactly how that order changes between renders.
@@ -321,8 +324,8 @@ const HoldDeadline = ({ until }: { until?: string | null }) => {
     // hold_until was written. Said plainly rather than left blank, because a
     // hold with no end is one nothing will ever release on its own.
     return (
-      <span className="text-[0.6rem] text-gray-500 dark:text-gray-400" title="No expiry set on this hold.">
-        no deadline
+      <span className="text-[0.6rem] text-gray-500 dark:text-gray-400" title={t('hotelUi.bookings.noExpiryTitle')}>
+        {t('hotelUi.bookings.noDeadline')}
       </span>
     );
   }
@@ -353,7 +356,7 @@ const HoldDeadline = ({ until }: { until?: string | null }) => {
    * somebody reads out to a guest on the telephone.
    */
   const left = (mins: number): string => {
-    if (mins < 60) return `${Math.max(1, mins)} min left`;
+    if (mins < 60) return t('hotelUi.bookings.minLeft', { n: Math.max(1, mins) });
 
     if (mins < 1440) {
       const hours = Math.floor(mins / 60);
@@ -361,22 +364,24 @@ const HoldDeadline = ({ until }: { until?: string | null }) => {
 
       // "1 hr 5 min", but plain "3 hr" on the hour -- a trailing "0 min" is
       // noise in a line this short.
-      return rest ? `${hours} hr ${rest} min left` : `${hours} hr left`;
+      return rest
+        ? t('hotelUi.bookings.hrMinLeft', { h: hours, m: rest })
+        : t('hotelUi.bookings.hrLeft', { h: hours });
     }
 
     const days = Math.round(mins / 1440);
 
-    return `${days} day${days === 1 ? '' : 's'} left`;
+    return days === 1 ? t('hotelUi.bookings.dayLeft') : t('hotelUi.bookings.daysLeft', { n: days });
   };
 
   const said = lapsed
     ? gone < 1
-      ? 'lapsed just now'
+      ? t('hotelUi.bookings.lapsedJustNow')
       : gone < 60
-        ? `lapsed ${gone} min ago`
+        ? t('hotelUi.bookings.lapsedMinAgo', { n: gone })
         : gone < 1440
-          ? `lapsed ${Math.round(gone / 60)} hr ago`
-          : `lapsed ${Math.round(gone / 1440)} days ago`
+          ? t('hotelUi.bookings.lapsedHrAgo', { n: Math.round(gone / 60) })
+          : t('hotelUi.bookings.lapsedDaysAgo', { n: Math.round(gone / 1440) })
     : left(minutes);
 
   // Three hours, because that is about as far ahead as a desk acts on anything.
@@ -395,8 +400,8 @@ const HoldDeadline = ({ until }: { until?: string | null }) => {
       // and a date with no hour on it is what this replaced.
       title={
         lapsed
-          ? `Held until ${formatDayMonthYear(until)}, ${onTheClock(at)}. The sweep runs every five minutes — ring the guest or confirm the booking now.`
-          : `Held until ${formatDayMonthYear(until)}, ${onTheClock(at)}. The beds go back on sale after that.`
+          ? t('hotelUi.bookings.heldUntilLapsed', { date: formatDayMonthYear(until), time: onTheClock(at) })
+          : t('hotelUi.bookings.heldUntil', { date: formatDayMonthYear(until), time: onTheClock(at) })
       }
     >
       {said}
@@ -461,6 +466,7 @@ const ActionIcon = ({
  * status) and are read here; their bills take only Print.
  */
 const BookingsScreen = ({ user, settled = false }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -730,7 +736,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
     const giving = keeping ? 0 : Number(noShowRefund || 0);
 
     if (giving > 0 && !noShowTill) {
-      toast.error('Which account is the refund paid out of?');
+      toast.error(t('hotelUi.bookings.refundAccountMissing'));
       return;
     }
 
@@ -758,7 +764,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
     const giving = Number(refund || 0);
 
     if (giving > 0 && !refundTill) {
-      toast.error('Which account is the refund paid out of?');
+      toast.error(t('hotelUi.bookings.refundAccountMissing'));
       return;
     }
 
@@ -826,7 +832,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
       {
         key: 'booking_no',
-        header: 'Booking',
+        header: t('uiLabel.Booking'),
         render: (row: any) => (
           <div>
             {/* The number opens the booking in full -- rooms, halls, bill and
@@ -837,7 +843,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               // Drawn as a link at rest, not only on hover: a number in plain
               // black did not look like something that could be pressed.
               className="block cursor-pointer text-left font-medium text-primary underline underline-offset-2 hover:text-primary/80 dark:text-secondary dark:hover:text-secondary/80"
-              title="Booking details"
+              title={t('hotelUi.bookings.bookingDetails')}
             >
               {row.booking_no}
             </button>
@@ -851,7 +857,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   setProfileOf({ mobile: row.booker_mobile, name: row.booker_name })
                 }
                 className="block text-left text-xs text-gray-800 hover:text-primary hover:underline dark:text-gray-100 dark:hover:text-secondary"
-                title="Every stay this guest has had here"
+                title={t('hotelUi.bookings.guestHistoryTitle')}
               >
                 {row.booker_name}
               </button>
@@ -863,7 +869,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       },
       {
         key: 'stay',
-        header: 'Booking Information',
+        header: t('hotelUi.bookings.colBookingInfo'),
         render: (row: any) =>
           // ⚠️ A walk-in sale has no stay to show. Left to the arrow below it
           // would read "27/08 → 27/08, 0 nights", which looks like a booking
@@ -875,7 +881,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             
             <div className="text-xs">
               <div className="font-xs text-black dark:text-white">{formatDate(row.check_in_date)}</div>
-              <div className="text-gray-500 dark:text-gray-400">Walk-in, no room</div>
+              <div className="text-gray-500 dark:text-gray-400">{t('hotelUi.bookings.walkInNoRoom')}</div>
             </div>
           ) : (
             <div className="text-xs">
@@ -885,14 +891,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               {/* Nights, not days. The number the database worked out from the
                   two dates, so the screen cannot disagree with the booking. */}
               <div className="font-xs text-black dark:text-white">
-                {row.nights} {Number(row.nights) === 1 ? 'night' : 'nights'} <span className="text-xs">({ 'Booked on: ' } {formatDate(row.booking_date) })</span>
+                {Number(row.nights) === 1 ? t('hotelUi.bookings.oneNight', { n: row.nights }) : t('hotelUi.bookings.nNights', { n: row.nights })} <span className="text-xs">({ t('hotelUi.bookings.bookedOn') } {formatDate(row.booking_date) })</span>
               </div>
             </div>
           ),
       },
       {
         key: 'stated_rooms',
-        header: 'Holds',
+        header: t('hotelUi.bookings.colHolds'),
         headerClass: 'text-left',
         cellClass: 'text-left',
         /**
@@ -916,7 +922,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             <span className="inline-flex flex-col items-left leading-tight">
               {rooms ? (
                 <span className="text-black dark:text-white">
-                  {rooms} {rooms === 1 ? 'Room' : 'Rooms'}
+                  {rooms} {rooms === 1 ? t('uiLabel.Room') : t('uiLabel.Rooms')}
                 </span>
               ) : null}
 
@@ -924,9 +930,9 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               {rooms && Number(guests) > 0 ? (
                 <span
                   className="text-xs text-gray-500 dark:text-gray-200"
-                  title="Adults and children as stated at booking. What actually arrives is recorded at check-in."
+                  title={t('hotelUi.bookings.statedGuestsTitle')}
                 >
-                  {guests} Guest
+                  {guests} {t('uiLabel.Guest')}
                 </span>
               ) : null}
 
@@ -935,14 +941,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   left as another number in a column of numbers. */}
               {sittings ? (
                 <span className="text-xs font-medium text-primary dark:text-secondary">
-                  {sittings} {sittings === 1 ? 'Hall Room' : 'Hall Rooms'}
+                  {sittings} {sittings === 1 ? t('hotelUi.bookings.hallRoom') : t('hotelUi.bookings.hallRooms')}
                 </span>
               ) : null}
 
               {/* A hall's own figure is its chairs, never the guest count. */}
               {sittings && Number(row.hall_seats) > 0 ? (
-                <span className="text-xs text-gray-500 dark:text-gray-200" title="Seats in the hall">
-                  {row.hall_seats} Seats
+                <span className="text-xs text-gray-500 dark:text-gray-200" title={t('hotelUi.bookings.hallSeatsTitle')}>
+                  {t('hotelUi.bookings.nSeats', { n: row.hall_seats })}
                 </span>
               ) : null}
 
@@ -953,7 +959,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-left',
         cellClass: 'text-left',
         render: (row: any) => {
@@ -978,7 +984,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   look?.className ?? ''
                 }`}
               >
-                {look?.label ?? (row.status ?? '').replace('_', ' ')}
+                {look ? t(look.label) : (row.status ?? '').replace('_', ' ')}
 
                 {/* Drawn only once somebody has been named. "(0)" against a
                     booking nobody has checked in yet says nothing the word
@@ -994,8 +1000,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                     className="ml-1 opacity-75"
                     title={
                       arrived === stated
-                        ? `${arrived} guests named at the desk — the whole party stated at booking.`
-                        : `${arrived} guests named at the desk; ${stated} were stated at booking. Booked for one number and arrived as another is normal — food and amenities go by this one.`
+                        ? t('hotelUi.bookings.arrivedAll', { n: arrived })
+                        : t('hotelUi.bookings.arrivedDiffers', { n: arrived, stated })
                     }
                   >
                     ({arrived})
@@ -1016,11 +1022,11 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               {row.stay_kind && row.stay_kind !== 'paid' ? (
                 <span
                   className="text-[0.6rem] font-semibold text-amber-700 dark:text-amber-300"
-                  title={`${row.stay_kind === 'house_use' ? 'House use' : 'Complimentary'} — the rooms are not charged.${
+                  title={`${row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUseNotCharged') : t('hotelUi.bookings.complimentaryNotCharged')}${
                     row.stay_kind_reason ? ` ${row.stay_kind_reason}` : ''
                   }`}
                 >
-                  {row.stay_kind === 'house_use' ? 'house use' : 'complimentary'}
+                  {row.stay_kind === 'house_use' ? t('hotelUi.bookings.houseUse') : t('hotelUi.bookings.complimentary')}
                 </span>
               ) : null}
               {/* {row.status === 'confirmed' ? (
@@ -1032,7 +1038,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         // Seven slots wide -- see the grid below. Left narrower they wrap.
         headerClass: 'text-center w-[14rem]',
         cellClass: 'text-center',
@@ -1082,8 +1088,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 {row.booking_type !== 'walk_in' ? (
                   row.status === 'checked_in' || row.status === 'checked_out' ? (
                     <ActionIcon
-                      label="Guests"
-                      hint="Who is in the rooms, and add a late arrival."
+                      label={t('uiLabel.Guests')}
+                      hint={t('hotelUi.bookings.hintGuests')}
                       onClick={() => navigate(`${routes.hotel_booking_check_in}/${row.id}`)}
                       className="text-primary dark:text-secondary cursor-pointer"
                     >
@@ -1091,8 +1097,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                     </ActionIcon>
                   ) : (
                     <ActionIcon
-                      label="Check in"
-                      hint="Check in — put the guests in their rooms."
+                      label={t('uiLabel.Check in')}
+                      hint={t('hotelUi.bookings.hintCheckIn')}
                       onClick={() => navigate(`${routes.hotel_booking_check_in}/${row.id}`)}
                       className="text-primary dark:text-secondary cursor-pointer"
                     >
@@ -1114,14 +1120,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   same slot so the row does not shuffle while it turns. */}
               <span>
                 <ActionIcon
-                  label="Bill"
-                  hint={openingBill === row.id ? 'Opening the bill…' : 'The bill — charges, payments, what is owed.'}
+                  label={t('uiLabel.Bill')}
+                  hint={openingBill === row.id ? t('hotelUi.bookings.openingBill') : t('hotelUi.bookings.hintBill')}
                   onClick={() => openBill(row.id)}
                   disabled={openingBill === row.id}
                   className="text-primary dark:text-secondary cursor-pointer"
                 >
                   {openingBill === row.id ? (
-                    <span aria-label="Opening the bill" className="inline-block align-middle"><LogoLoader size={12} className="block" /></span>
+                    <span aria-label={t('hotelUi.bookings.openingBill')}className="inline-block align-middle"><LogoLoader size={12} className="block" /></span>
                   ) : (
                     <FiFileText size={20} />
                   )}
@@ -1135,8 +1141,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <span>
                 {row.status === 'checked_in' ? (
                   <ActionIcon
-                    label="Check out"
-                    hint="Check out — settle the bill and free the rooms."
+                    label={t('uiLabel.Check out')}
+                    hint={t('hotelUi.bookings.hintCheckOut')}
                     onClick={() => navigate(`${routes.hotel_booking_check_out}/${row.id}`)}
                     className="text-primary dark:text-secondary cursor-pointer"
                   >
@@ -1152,8 +1158,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <span>
                 {!['checked_out', ...DEAD_STATUSES].includes(row.status) ? (
                   <ActionIcon
-                    label="Edit"
-                    hint="Edit the booking — dates, rooms, the party."
+                    label={t('uiLabel.Edit')}
+                    hint={t('hotelUi.bookings.hintEdit')}
                     onClick={() => openEdit(row)}
                     className="text-primary dark:text-secondary cursor-pointer"
                   >
@@ -1170,8 +1176,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <span>
                 {canBeNoShow(row) ? (
                   <ActionIcon
-                    label="Expired"
-                    hint="Mark as expired — confirmed, the arrival night has passed, and nobody was checked in."
+                    label={t('uiLabel.Expired')}
+                    hint={t('hotelUi.bookings.hintExpired')}
                     onClick={() => askNoShow(row)}
                     className="text-amber-700 dark:text-amber-300 cursor-pointer"
                   >
@@ -1190,8 +1196,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 row.booking_type !== 'walk_in' &&
                 Number(row.rooms_held ?? row.stated_rooms ?? 0) > 0 ? (
                   <ActionIcon
-                    label="Transfer"
-                    hint="Transfer the guest to another room from tonight. Billed nights keep their lines."
+                    label={t('hotelUi.bookings.transfer')}
+                    hint={t('hotelUi.bookings.hintTransfer')}
                     onClick={() => setMoving(row)}
                     className="text-primary dark:text-secondary cursor-pointer"
                   >
@@ -1207,8 +1213,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <span>
                 {row.status === 'checked_out' ? null : (
                   <ActionIcon
-                    label="Cancel"
-                    hint="Cancel the booking — the rooms go back on sale."
+                    label={t('uiLabel.Cancel')}
+                    hint={t('hotelUi.bookings.hintCancel')}
                     onClick={() => askToCancel(row)}
                     className="text-danger dark:text-red-400 cursor-pointer"
                   >
@@ -1221,14 +1227,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
         },
       },
     ],
-    [branchId, openingBill, openBill],
+    [branchId, openingBill, openBill, t],
   );
 
   const branchName = branches.find((b: any) => String(b.id) === String(branchId))?.name;
 
   return (
     <div>
-      <HelmetTitle title={settled ? 'Settled Booking List' : 'Bookings'} />
+      <HelmetTitle title={settled ? t('hotelUi.bookings.settledTitle') : t('hotelUi.bookings.title')} />
 
       {/* ⚠️ The two times, where the desk sits.
 
@@ -1243,15 +1249,15 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           which is the other reason it is not tucked away in a settings page. */}
       {times ? (
         <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
-          Check in <strong className="text-black dark:text-white">{clockTime(times.check_in)}</strong>
+          {t('uiLabel.Check in')} <strong className="text-black dark:text-white">{clockTime(times.check_in)}</strong>
           {' · '}
-          Check out <strong className="text-black dark:text-white">{clockTime(times.check_out)}</strong>
+          {t('uiLabel.Check out')} <strong className="text-black dark:text-white">{clockTime(times.check_out)}</strong>
           {times.branch_ref ? (
             <Link
               to={`/branch/branch-edit/${times.branch_ref}`}
               className="ml-2 text-xs text-primary hover:underline dark:text-secondary print:hidden"
             >
-              Change
+              {t('uiLabel.Change')}
             </Link>
           ) : null}
         </p>
@@ -1262,7 +1268,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           property is selected rather than merely assumed. */}
       {branches.length > 1 ? (
         <div className="mb-3 w-64">
-          <label className="text-sm text-black dark:text-white">Property</label>
+          <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
           <BranchDropdown
             value={branchId ? String(branchId) : ''}
             defaultValue={branchId ? String(branchId) : ''}
@@ -1276,7 +1282,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
       ) : null}
 
       <SetupShell
-        noun="Booking"
+        noun={t('uiLabel.Booking')}
         // note={`Rooms are held from the night of arrival up to, but not including, the night of departure — the 15th to the 18th is three nights. Whole rooms only for now; a room sold by the bed says so in the list.${branchName ? ` Booking into: ${branchName}.` : ''}`}
         toolbar={
           <>
@@ -1285,7 +1291,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 reads as something other than a filter. */}
             <SearchInput
               id="booking_search"
-              label="Search"
+              label={t('uiLabel.Search')}
               search={search}
               setSearchValue={(value: string) => setFilter({ q: value })}
               className="w-56"
@@ -1302,8 +1308,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <InputDatePicker
                 id="booking_date_from"
                 name="booking_date_from"
-                label="Start Date"
-                placeholder="Start Date"
+                label={t('uiLabel.Start Date')}
+                placeholder={t('uiLabel.Start Date')}
                 selectedDate={asDate(dateFrom)}
                 setSelectedDate={(date: Date | null) => setFilter({ from: asText(date) })}
                 setCurrentDate={() => undefined}
@@ -1314,8 +1320,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <InputDatePicker
                 id="booking_date_to"
                 name="booking_date_to"
-                label="End Date"
-                placeholder="End Date"
+                label={t('uiLabel.End Date')}
+                placeholder={t('uiLabel.End Date')}
                 selectedDate={asDate(dateTo)}
                 setSelectedDate={(date: Date | null) => setFilter({ to: asText(date) })}
                 setCurrentDate={() => undefined}
@@ -1326,8 +1332,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <DropdownCommon
                 id="booking_kind_filter"
                 name="booking_kind_filter"
-                label="Sold"
-                data={KIND_OPTIONS}
+                label={t('uiLabel.Sold')}
+                data={KIND_OPTIONS.map((o) => ({ ...o, name: t(o.name) }))}
                 value={kindFilter}
                 onChange={(e: any) => setFilter({ kind: e.target.value })}
               />
@@ -1337,8 +1343,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               <DropdownCommon
                 id="booking_status_filter"
                 name="booking_status_filter"
-                label="Show"
-                data={FILTER_OPTIONS}
+                label={t('uiLabel.Show')}
+                data={FILTER_OPTIONS.map((o) => ({ ...o, name: t(o.name) }))}
                 value={statusFilter}
                 onChange={(e: any) => setFilter({ status: e.target.value })}
               />
@@ -1360,7 +1366,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
         columns={columns}
         rows={bookings?.data ?? []}
         loading={loading}
-        emptyMessage="No bookings yet. Press New Booking, pick the dates, and see what is free."
+        emptyMessage={t('hotelUi.bookings.emptyMessage')}
         page={page}
         totalPages={Math.ceil((bookings?.total ?? 0) / (bookings?.per_page || 10))}
         onPageChange={(next: number) => setFilter({ page: String(next) })}
@@ -1372,9 +1378,9 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           keeps. */}
       <ConfirmModal
         show={Boolean(cancelling)}
-        title="Cancel this booking"
-        confirmLabel="Cancel the booking"
-        cancelLabel="Keep it"
+        title={t('hotelUi.bookings.cancelTitle')}
+        confirmLabel={t('hotelUi.bookings.cancelConfirm')}
+        cancelLabel={t('uiLabel.Keep it')}
         // DeleteButton carries text-white and no background of its own -- the
         // colour is the caller's to give. Left off, the confirm button was white
         // text on the dialog's own surface and did not read as a button at all,
@@ -1400,15 +1406,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             <span className="mt-1 block text-sm text-[rgb(var(--c-text-muted))]">
               {formatDayMonthYear(cancelling?.check_in_date)} →{' '}
               {formatDayMonthYear(cancelling?.check_out_date)} ·{' '}
-              {cancelling?.stated_rooms} {cancelling?.stated_rooms === 1 ? 'room' : 'rooms'}
+              {cancelling?.stated_rooms} {cancelling?.stated_rooms === 1 ? t('hotelUi.bookings.roomLower') : t('hotelUi.bookings.roomsLower')}
             </span>
 
             {/* Said plainly, because it is the half people get wrong: the rooms
                 go back on sale immediately, and the booking itself stays on the
                 books so there is still something to show it existed. */}
             <span className="mt-3 block text-sm">
-              The rooms go back on sale straight away. The booking stays on the books,
-              marked cancelled.
+              {t('hotelUi.bookings.cancelExplain')}
             </span>
 
             {/* ⚠️ The refusal, said as a fact before the button is pressed. A
@@ -1417,16 +1422,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 have and must not counterfeit. */}
             {cancellation?.billed_lines ? (
               <span className="mt-3 block rounded border border-danger bg-rose-50 p-2 text-left text-sm text-rose-900 dark:bg-rose-500/15 dark:text-rose-50">
-                This booking has already been billed, so it cannot be cancelled — the guest has
-                been charged and the VAT has fallen due. <strong>Check it out instead</strong>, and
-                settle or carry what is owed.
+                {t('hotelUi.bookings.cancelBilledA')} <strong>{t('hotelUi.bookings.checkItOutInstead')}</strong>
+                {t('hotelUi.bookings.settleOrCarry')}
               </span>
             ) : null}
 
             {cancellation?.chart_missing?.length ? (
               <span className="mt-3 block rounded border border-danger bg-rose-50 p-2 text-left text-sm text-rose-900 dark:bg-rose-500/15 dark:text-rose-50">
-                Money has been taken against this booking, but the chart of accounts is not ready
-                to record giving it back. Missing: {cancellation.chart_missing.join(', ')}.
+                {t('hotelUi.bookings.cancelChartMissing', { list: cancellation.chart_missing.join(', ') })}
               </span>
             ) : null}
 
@@ -1439,7 +1442,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
               // moves the fields out from under this box.
               <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-left">
                 <div className="text-sm text-slate-600 dark:text-slate-300">
-                  This booking is holding{' '}
+                  {t('hotelUi.bookings.bookingIsHolding')}{' '}
                   <strong className="text-black dark:text-white">
                     {money(cancellation.amount_held)}
                   </strong>
@@ -1450,7 +1453,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   <InputElement
                     id="cancel_refund"
                     name="refund_amount"
-                    label="Give back"
+                    label={t('uiLabel.Give back')}
                     type="number"
                     min={0}
                     value={refund}
@@ -1459,7 +1462,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                   <DropdownCommon
                     id="cancel_refund_till"
                     name="coa4_id"
-                    label="Out of which account"
+                    label={t('hotelUi.bookings.outOfWhichAccount')}
                     data={(cancellation.tills ?? tills ?? []).map((till: any) => ({
                       id: till.id,
                       name: `${till.name} (${till.group_name})`,
@@ -1475,13 +1478,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                     such. Said in a sentence rather than as a second figure in a
                     box, because the point is what it BECOMES. */}
                 <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                  {money(Math.max(0, Number(cancellation.amount_held) - Number(refund || 0)))} stays
-                  with the hotel as a cancellation charge, and is posted as income.
+                  {t('hotelUi.bookings.staysAsCancelCharge', {
+                    amount: money(Math.max(0, Number(cancellation.amount_held) - Number(refund || 0))),
+                  })}
                 </div>
 
                 {Number(refund || 0) > Number(cancellation.amount_held) ? (
                   <div className="mt-2 text-sm text-danger dark:text-red-400">
-                    That is more than the booking is holding.
+                    {t('hotelUi.bookings.moreThanHeld')}
                   </div>
                 ) : null}
               </div>
@@ -1489,14 +1493,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
 
             <span className="mt-3 block text-left">
               <span className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
-                Why, for the record (optional)
+                {t('hotelUi.bookings.whyForRecord')}
               </span>
               <Textarea
                 value={reason}
                 onChange={(event: any) => setReason(event.target.value)}
                 rows={2}
                 maxLength={255}
-                placeholder="Guest changed plans, double entry, …"
+                placeholder={t('hotelUi.bookings.cancelReasonPlaceholder')}
                 className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
               />
             </span>
@@ -1514,7 +1518,11 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           the row itself offers Bill -- a cancelled or expired booking has none. */}
       <BookingDetailsDialog
         booking={detailsOf}
-        statusLook={detailsOf ? STATUS_LOOK[detailsOf.status] : undefined}
+        statusLook={
+          detailsOf && STATUS_LOOK[detailsOf.status]
+            ? { ...STATUS_LOOK[detailsOf.status], label: t(STATUS_LOOK[detailsOf.status].label) }
+            : undefined
+        }
         onOpenBill={
           detailsOf && !DEAD_STATUSES.includes(detailsOf.status) ? openBill : undefined
         }
@@ -1526,9 +1534,9 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           money defaults the other way. */}
       <ConfirmModal
         show={Boolean(noShowing)}
-        title="Mark as Expired"
-        confirmLabel="Mark expired"
-        cancelLabel="Keep it"
+        title={t('hotelUi.bookings.noShowTitle')}
+        confirmLabel={t('hotelUi.bookings.noShowConfirm')}
+        cancelLabel={t('uiLabel.Keep it')}
         className="bg-warning hover:bg-warning/90"
         loading={saving}
         disabled={Boolean(cancellation?.billed_lines) || Boolean(cancellation?.chart_missing?.length)}
@@ -1543,37 +1551,34 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             <span className="mt-1 block text-sm text-[rgb(var(--c-text-muted))]">
               {formatDayMonthYear(noShowing?.check_in_date)} →{' '}
               {formatDayMonthYear(noShowing?.check_out_date)} ·{' '}
-              {noShowing?.stated_rooms} {noShowing?.stated_rooms === 1 ? 'room' : 'rooms'}
+              {noShowing?.stated_rooms} {noShowing?.stated_rooms === 1 ? t('hotelUi.bookings.roomLower') : t('hotelUi.bookings.roomsLower')}
             </span>
 
             {/* Said plainly, because it is the half people get wrong: this is
                 not a cancellation. The guest did not ring; the record will say
                 they did not come, and their history will carry it. */}
             <span className="mt-3 block text-sm">
-              The rooms go back on sale straight away. The booking stays on the books,
-              marked <strong>no-show</strong> — not cancelled. The guest's history will say
-              they did not arrive.
+              {t('hotelUi.bookings.noShowExplainA')} <strong>{t('hotelUi.bookings.noShowWord')}</strong>{' '}
+              {t('hotelUi.bookings.noShowExplainB')}
             </span>
 
             {cancellation?.billed_lines ? (
               <span className="mt-3 block rounded border border-danger bg-rose-50 p-2 text-left text-sm text-rose-900 dark:bg-rose-500/15 dark:text-rose-50">
-                This booking has already been billed, so it cannot be marked as a no-show — the
-                guest has been charged and the VAT has fallen due.{' '}
-                <strong>Check it out instead</strong>, and settle or carry what is owed.
+                {t('hotelUi.bookings.noShowBilledA')}{' '}
+                <strong>{t('hotelUi.bookings.checkItOutInstead')}</strong>{t('hotelUi.bookings.settleOrCarry')}
               </span>
             ) : null}
 
             {cancellation?.chart_missing?.length ? (
               <span className="mt-3 block rounded border border-danger bg-rose-50 p-2 text-left text-sm text-rose-900 dark:bg-rose-500/15 dark:text-rose-50">
-                Money has been taken against this booking, but the chart of accounts is not ready
-                to record what happens to it. Missing: {cancellation.chart_missing.join(', ')}.
+                {t('hotelUi.bookings.noShowChartMissing', { list: cancellation.chart_missing.join(', ') })}
               </span>
             ) : null}
 
             {!cancellation?.billed_lines && Number(cancellation?.amount_held) > 0 ? (
               <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-2.5 text-left">
                 <div className="text-sm text-slate-600 dark:text-slate-300">
-                  This booking is holding{' '}
+                  {t('hotelUi.bookings.bookingIsHolding')}{' '}
                   <strong className="text-black dark:text-white">
                     {money(cancellation.amount_held)}
                   </strong>
@@ -1593,8 +1598,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                       className="mt-0.5"
                     />
                     <span>
-                      <strong className="text-black dark:text-white">Keep it</strong> as a no-show
-                      charge — posted as income, the same head a cancellation charge goes to.
+                      <strong className="text-black dark:text-white">{t('uiLabel.Keep it')}</strong>{' '}
+                      {t('hotelUi.bookings.keepItExplain')}
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-2">
@@ -1606,8 +1611,8 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                       className="mt-0.5"
                     />
                     <span>
-                      <strong className="text-black dark:text-white">Give some or all back</strong>{' '}
-                      — the rest is kept as the charge.
+                      <strong className="text-black dark:text-white">{t('hotelUi.bookings.giveSomeBack')}</strong>{' '}
+                      {t('hotelUi.bookings.giveSomeBackExplain')}
                     </span>
                   </label>
                 </div>
@@ -1618,7 +1623,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                       <InputElement
                         id="no_show_refund"
                         name="refund_amount"
-                        label="Give back"
+                        label={t('uiLabel.Give back')}
                         type="number"
                         min={0}
                         value={noShowRefund}
@@ -1627,7 +1632,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                       <DropdownCommon
                         id="no_show_refund_till"
                         name="coa4_id"
-                        label="Out of which account"
+                        label={t('hotelUi.bookings.outOfWhichAccount')}
                         data={(cancellation.tills ?? tills ?? []).map((till: any) => ({
                           id: till.id,
                           name: `${till.name} (${till.group_name})`,
@@ -1638,15 +1643,16 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                     </div>
 
                     <div className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                      {money(
-                        Math.max(0, Number(cancellation.amount_held) - Number(noShowRefund || 0)),
-                      )}{' '}
-                      stays with the hotel as the no-show charge.
+                      {t('hotelUi.bookings.staysAsNoShowCharge', {
+                        amount: money(
+                          Math.max(0, Number(cancellation.amount_held) - Number(noShowRefund || 0)),
+                        ),
+                      })}
                     </div>
 
                     {Number(noShowRefund || 0) > Number(cancellation.amount_held) ? (
                       <div className="mt-2 text-sm text-danger dark:text-red-400">
-                        That is more than the booking is holding.
+                        {t('hotelUi.bookings.moreThanHeld')}
                       </div>
                     ) : null}
                   </>
@@ -1656,14 +1662,14 @@ const BookingsScreen = ({ user, settled = false }: any) => {
 
             <span className="mt-3 block text-left">
               <span className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
-                Anything worth noting (optional)
+                {t('hotelUi.bookings.anythingWorthNoting')}
               </span>
               <Textarea
                 value={noShowReason}
                 onChange={(event: any) => setNoShowReason(event.target.value)}
                 rows={2}
                 maxLength={255}
-                placeholder="Rang the mobile twice, no answer…"
+                placeholder={t('hotelUi.bookings.noShowReasonPlaceholder')}
                 className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
               />
             </span>

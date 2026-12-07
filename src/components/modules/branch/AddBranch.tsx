@@ -757,7 +757,7 @@ const AddBranch = () => {
 
 
   const paperSizeOptions = [
-    { id: '', name: 'Select Invoice Page Size' },
+    { id: '', name: t('adminUi.branch.selectInvoicePageSize') },
     ...((settings?.branchSettings?.paperSize || []).map((item: any) => ({
       id: String(item?.id ?? ''),
       name: item?.name ?? '',
@@ -1093,10 +1093,10 @@ const AddBranch = () => {
       url: API_BRANCH_CLEAR_OPENING_URL,
       setBusy: setClearingOpening,
       closeDialog: () => setConfirmClearOpening(false),
-      running: 'Clearing opening balances...',
-      done: 'Opening cleared',
-      successFallback: 'Opening cleared',
-      errorFallback: 'Could not clear the opening',
+      running: t('adminUi.branch.clearingOpeningBalances'),
+      done: t('adminUi.branch.openingCleared'),
+      successFallback: t('adminUi.branch.openingCleared'),
+      errorFallback: t('adminUi.branch.couldNotClearOpening'),
     });
   };
 
@@ -1107,10 +1107,10 @@ const AddBranch = () => {
       url: API_BRANCH_CLEAR_TRANSACTION_URL,
       setBusy: setClearingTransactions,
       closeDialog: () => setConfirmClearTransactions(false),
-      running: 'Clearing transactions...',
-      done: 'Transactions cleared',
-      successFallback: 'Transactions cleared',
-      errorFallback: 'Could not clear the transactions',
+      running: t('adminUi.branch.clearingTransactions'),
+      done: t('adminUi.branch.transactionsCleared'),
+      successFallback: t('adminUi.branch.transactionsCleared'),
+      errorFallback: t('adminUi.branch.couldNotClearTransactions'),
     });
   };
 
@@ -1393,7 +1393,7 @@ const AddBranch = () => {
   /** "Enable Bangla" on: the Bangla branch name is required too. */
   const localNameMissing = () => {
     if (localCode && !String((formData as any).name_local || '').trim()) {
-      toast.error(t('data.localRequired', { field: 'Branch Name', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Branch Name'), language: localName }));
       return true;
     }
     return false;
@@ -1427,7 +1427,7 @@ const AddBranch = () => {
         if (!cancelled && value) setAttendanceDevice(value);
       })
       .catch(() => {
-        if (!cancelled) toast.error('Could not load the face terminal settings');
+        if (!cancelled) toast.error(t('adminUi.branch.couldNotLoadTerminal'));
       })
       .finally(() => {
         if (!cancelled) setAttendanceDeviceLoading(false);
@@ -1450,7 +1450,7 @@ const AddBranch = () => {
     const branchId = formData?.id;
 
     if (!branchId) {
-      toast.error('Save the branch first, then set its terminal options');
+      toast.error(t('adminUi.branch.saveBranchFirstTerminal'));
       return;
     }
 
@@ -1464,15 +1464,15 @@ const AddBranch = () => {
       });
 
       if (response?.data?.success === false) {
-        toast.error(response.data.message || 'The terminal settings could not be saved');
+        toast.error(response.data.message || t('adminUi.branch.terminalNotSaved'));
         return;
       }
 
-      toast.success('Face terminal settings saved');
+      toast.success(t('adminUi.branch.terminalSaved'));
       const value = response?.data?.data?.data;
       if (value) setAttendanceDevice((prev: any) => ({ ...prev, ...value }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The terminal settings could not be saved');
+      toast.error(error?.response?.data?.message || t('adminUi.branch.terminalNotSaved'));
     } finally {
       setAttendanceDeviceSaving(false);
     }
@@ -1494,7 +1494,7 @@ const AddBranch = () => {
     padLogoEnabled && companyLogoPreviewUrl
       ? {
           src: companyLogoPreviewUrl,
-          alt: settings?.data?.company?.name || 'Company logo',
+          alt: settings?.data?.company?.name || t('adminUi.branch.companyLogo'),
           position: normalizePadLogoPosition(formData.pad_logo_position),
           width: padLogoWidth(formData.pad_logo_width),
           height: padLogoHeight(formData.pad_logo_height),
@@ -1534,9 +1534,9 @@ const AddBranch = () => {
   const padLogoDisabledNotice = !padLogoEnabled
     ? ''
     : usesPreprintedPad
-      ? 'Pre-printed Pad is chosen, so the logo is not printed -- the paper already carries it.'
+      ? t('adminUi.branch.logoOffPreprinted')
       : Number(formData?.pad_heading_print) === 3
-        ? 'Custom Image Pad is chosen, so the logo is not printed -- the uploaded image is the letterhead.'
+        ? t('adminUi.branch.logoOffCustomImage')
         : '';
 
   // Both conditions, not either: the permission says who may clear an opening,
@@ -1593,25 +1593,25 @@ const AddBranch = () => {
   }));
 
   const receivedNote = receivedUnified
-    ? 'Received Entry Form is the one screen this branch uses, so Cash Received and Bank Received are not used. Their saved choices are kept, and come back if Separate is chosen.'
+    ? t('adminUi.branch.receivedUnifiedNote')
     : [
         !canReceivedEntry
-          ? 'You do not have permission to open the Received Entry form, so that mode cannot be selected.'
+          ? t('adminUi.branch.noPermReceivedEntry')
           : '',
         !canCashReceived || !canBankReceived
-          ? 'You do not have permission to open every cash/bank received form, so those cannot be selected.'
+          ? t('adminUi.branch.noPermReceivedForms')
           : '',
       ]
         .filter(Boolean)
         .join(' ');
   const paymentNote = paymentUnified
-    ? 'Payment Entry Form is the one screen this branch uses, so Cash Payment and Bank Payment are not used. Their saved choices are kept, and come back if Separate is chosen.'
+    ? t('adminUi.branch.paymentUnifiedNote')
     : [
         !canPaymentEntry
-          ? 'You do not have permission to open the Payment Entry form, so that mode cannot be selected.'
+          ? t('adminUi.branch.noPermPaymentEntry')
           : '',
         !canCashPayment || !canBankPayment
-          ? 'You do not have permission to open every cash/bank payment form, so those cannot be selected.'
+          ? t('adminUi.branch.noPermPaymentForms')
           : '',
       ]
         .filter(Boolean)
@@ -1735,13 +1735,13 @@ const AddBranch = () => {
         enabled: checked ? 1 : 0,
       });
       if (response?.data?.success === false) {
-        toast.error(response?.data?.message || 'Could not change the salary engine.');
+        toast.error(response?.data?.message || t('adminUi.branch.couldNotChangeSalaryEngine'));
         return;
       }
       setSalaryEngineOn(checked);
-      toast.success(response?.data?.message || 'Saved.');
+      toast.success(response?.data?.message || t('adminUi.branch.savedDot'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not change the salary engine.');
+      toast.error(error?.response?.data?.message || t('adminUi.branch.couldNotChangeSalaryEngine'));
     } finally {
       setSalaryEngineSaving(false);
     }
@@ -1754,7 +1754,7 @@ const AddBranch = () => {
       updateBranch(buildBranchFormData(formData, padHeaderFile), (res: any) => {
         setButtonLoading(false);
         if (res?.success) {
-          toast.success(res?.message || 'Branch updated successfully');
+          toast.success(res?.message || t('adminUi.branch.branchUpdated'));
           // The language settings have their own endpoint; they save here, with
           // the branch, before the screen is left. A refusal shows its own toast.
           const saveLanguage = languageSave.current;
@@ -1769,7 +1769,7 @@ const AddBranch = () => {
           return;
         }
 
-        toast.info(res?.error?.message || res?.message || 'Failed to update branch');
+        toast.info(res?.error?.message || res?.message || t('adminUi.branch.failedUpdateBranch'));
       })
     );
   };
@@ -1781,13 +1781,13 @@ const AddBranch = () => {
       storeBranch(buildBranchFormData(formData, padHeaderFile), (res: any) => {
         setButtonLoading(false);
         if (res?.success) {
-          toast.success(res?.message || 'Branch saved successfully');
+          toast.success(res?.message || t('adminUi.branch.branchSaved'));
           setFormData(initialBranch);
           setPadHeaderFile(null);
           setPadHeaderPreview('');
           return;
         }
-        toast.info(res?.error?.message || res?.message || 'Failed to save branch');
+        toast.info(res?.error?.message || res?.message || t('adminUi.branch.failedSaveBranch'));
       })
     );
   };
@@ -1801,7 +1801,7 @@ const AddBranch = () => {
   };
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Update Branch Settings' : 'Add New Branch'} />
+      <HelmetTitle title={formData?.id ? t('adminUi.branch.updateBranchSettings') : t('adminUi.branch.addNewBranch')} />
       <div className='md:mt-2'></div>
       {/* Pinned to the top of the window rather than to the form, so it stays in
           view wherever the page happens to be scrolled. Above the modal layer,
@@ -1810,7 +1810,7 @@ const AddBranch = () => {
         <div
           className="fixed inset-x-0 top-0 z-999999 h-1 bg-danger/20"
           role="progressbar"
-          aria-label="Clearing opening balances"
+          aria-label={t('uiLabel.Clearing opening balances')}
           aria-valuenow={Math.round(clearProgress)}
           aria-valuemin={0}
           aria-valuemax={100}
@@ -1839,25 +1839,25 @@ const AddBranch = () => {
                     {steps[currentStep]}
                   </h2>
                   <p className="mt-0.5 text-xs leading-snug text-gray-500">
-                    {currentStep === stepIndex('Basic Info') && 'Branch identity, contact details, and status.'}
-                    {currentStep === stepIndex('Print Setup') && 'Print preferences, page size, and letterhead setup.'}
+                    {currentStep === stepIndex('Basic Info') && t('adminUi.branch.hintBasicInfo')}
+                    {currentStep === stepIndex('Print Setup') && t('adminUi.branch.hintPrintSetup')}
                     {currentStep === stepIndex('Language Settings') &&
                       'Whether the software also runs in Bangla, and this branch\'s default screen and print language.'}
-                    {currentStep === stepIndex('Invoice Setup') && 'Invoice labels, notes, formatting, and invoice display options.'}
-                    {currentStep === stepIndex('Forms Setup') && 'Which existing form each invoice category opens.'}
-                    {currentStep === stepIndex('Customer Setup') && 'Customer and supplier related options for this branch.'}
-                    {currentStep === stepIndex('Product Setup') && 'How products are ordered and priced in this branch.'}
+                    {currentStep === stepIndex('Invoice Setup') && t('adminUi.branch.hintInvoiceSetup')}
+                    {currentStep === stepIndex('Forms Setup') && t('adminUi.branch.hintFormsSetup')}
+                    {currentStep === stepIndex('Customer Setup') && t('adminUi.branch.hintCustomerSetup')}
+                    {currentStep === stepIndex('Product Setup') && t('adminUi.branch.hintProductSetup')}
                     {currentStep === stepIndex('Dropdown') &&
-                      'Which details the customer, supplier and product search boxes show.'}
-                    {currentStep === stepIndex('Real Estate Setup') && 'Real estate options for this branch.'}
+                      t('adminUi.branch.hintDropdown')}
+                    {currentStep === stepIndex('Real Estate Setup') && t('adminUi.branch.hintRealEstate')}
                     {currentStep === stepIndex('Hotel Setup') &&
-                      'When the day turns over at this property, for a branch that is a hotel.'}
-                    {currentStep === stepIndex('Feature Controls') && 'Operational controls, sharing options, and SMS preferences.'}
+                      t('adminUi.branch.hintHotel')}
+                    {currentStep === stepIndex('Feature Controls') && t('adminUi.branch.hintFeatureControls')}
                     {currentStep === stepIndex('Modules') && t('branchModules.stepHint')}
                     {currentStep === faceAttendanceStep &&
-                      'Face terminals: whether their punches are approved as they land, and how long the raw punch log is kept.'}
+                      t('adminUi.branch.hintFaceAttendance')}
                     {currentStep === SAAS_STEP &&
-                      'Platform settings. Only this account sees them.'}
+                      t('adminUi.branch.hintSaas')}
                   </p>
                 </div>
 
@@ -1875,17 +1875,17 @@ const AddBranch = () => {
                         kind="name"
                         value={formData.name || ''}
                         localValue={(formData as any).name_local || ''}
-                        placeholder={'Enter Branch Name'}
-                        label={'Enter Branch Name'}
-                        description="How the branch is named everywhere it is listed, and on its printed papers."
+                        placeholder={t('adminUi.branch.enterBranchName')}
+                        label={t('adminUi.branch.enterBranchName')}
+                        description={t('adminUi.branch.descBranchName')}
                         onChange={handleOnChange}
                         onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
                       />
                       <DropdownCommon
                         id="branch_types_id"
                         name={'branch_types_id'}
-                        label="Select Branch Type"
-                        description="Head office or an ordinary branch. The head office sees company-wide figures and lists the others do not."
+                        label={t('uiLabel.Select Branch Type')}
+                        description={t('adminUi.branch.descBranchType')}
                         onChange={handleOnSelectChange}
                         value={formData?.branch_types_id || ''}
                         className="bg-transparent"
@@ -1894,8 +1894,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="business_type_id"
                         name={'business_type_id'}
-                        label="Select Business Type"
-                        description="The trade the branch is in. It decides which dashboard the branch opens on."
+                        label={t('uiLabel.Select Business Type')}
+                        description={t('adminUi.branch.descBusinessType')}
                         onChange={handleOnSelectChange}
                         value={formData?.business_type_id || ''}
                         className="bg-transparent"
@@ -1904,8 +1904,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="inventory_system_id"
                         name={'inventory_system_id'}
-                        label="Select Inventory System"
-                        description="Which purchase and sales screens the branch works with -- electronics, construction or trading."
+                        label={t('uiLabel.Select Inventory System')}
+                        description={t('adminUi.branch.descInventorySystem')}
                         onChange={handleOnSelectChange}
                         value={formData?.inventory_system_id || ''}
                         className="bg-transparent"
@@ -1915,9 +1915,9 @@ const AddBranch = () => {
                         id="email"
                         value={formData.email || ''}
                         name="email"
-                        placeholder={'Enter Branch Email'}
-                        label={'Enter Branch Email'}
-                        description="The branch's own address, printed on its papers so customers can write back."
+                        placeholder={t('adminUi.branch.enterBranchEmail')}
+                        label={t('adminUi.branch.enterBranchEmail')}
+                        description={t('adminUi.branch.descBranchEmail')}
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -1925,9 +1925,9 @@ const AddBranch = () => {
                         id="phone"
                         value={formData.phone || ''}
                         name="phone"
-                        placeholder={'Enter Branch Phone'}
-                        label={'Enter Branch Phone'}
-                        description="The number printed on invoices and letters from this branch."
+                        placeholder={t('adminUi.branch.enterBranchPhone')}
+                        label={t('adminUi.branch.enterBranchPhone')}
+                        description={t('adminUi.branch.descBranchPhone')}
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -1936,9 +1936,9 @@ const AddBranch = () => {
                         localLabel={t('customerLocal.contact_person')}
                         value={formData.contact_person || ''}
                         localValue={(formData as any).contact_person_local || ''}
-                        placeholder={'Enter Contact Person'}
-                        label={'Enter Contact Person'}
-                        description="Who to ask for at this branch -- the manager or whoever answers for it."
+                        placeholder={t('adminUi.branch.enterContactPerson')}
+                        label={t('adminUi.branch.enterContactPerson')}
+                        description={t('adminUi.branch.descContactPerson')}
                         onChange={handleOnChange}
                         onLocalChange={(value) => setFormData((prev) => ({ ...prev, contact_person_local: value }))}
                       />
@@ -1947,9 +1947,9 @@ const AddBranch = () => {
                         kind="address"
                         value={formData.address || ''}
                         localValue={(formData as any).address_local || ''}
-                        placeholder={'Enter Branch Address'}
-                        label={'Enter Branch Address'}
-                        description="Where the branch sits. It goes under the heading on its printed papers."
+                        placeholder={t('adminUi.branch.enterBranchAddress')}
+                        label={t('adminUi.branch.enterBranchAddress')}
+                        description={t('adminUi.branch.descBranchAddress')}
                         onChange={handleOnChange}
                         onLocalChange={(value) => setFormData((prev) => ({ ...prev, address_local: value }))}
                       />
@@ -1958,17 +1958,17 @@ const AddBranch = () => {
                         localLabel={t('companyLocal.notes')}
                         value={formData.notes || ''}
                         localValue={(formData as any).notes_local || ''}
-                        placeholder={'Enter notes'}
-                        label={'Enter notes'}
-                        description="For the office's own remarks about this branch. Nothing here is printed."
+                        placeholder={t('adminUi.branch.enterNotes')}
+                        label={t('adminUi.branch.enterNotes')}
+                        description={t('adminUi.branch.descNotes')}
                         onChange={handleOnChange}
                         onLocalChange={(value) => setFormData((prev) => ({ ...prev, notes_local: value }))}
                       />
                       <DropdownCommon
                         id="status"
                         name={'status'}
-                        label="Select Status"
-                        description="An inactive branch stays on record with all its figures, but nobody can work in it."
+                        label={t('adminUi.branch.selectStatus')}
+                        description={t('adminUi.branch.descStatus')}
                         onChange={handleOnSelectChange}
                         className="bg-transparent"
                         value={formData?.status?.toString() ?? ''}
@@ -1984,8 +1984,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="pad_heading_print"
                         name={'pad_heading_print'}
-                        label="Select Print Heading"
-                        description="Whose letterhead the software draws at the top -- this branch's, the company's, or an uploaded image."
+                        label={t('uiLabel.Select Print Heading')}
+                        description={t('adminUi.branch.descPrintHeading')}
                         onChange={handleOnSelectChange}
                         value={formData?.pad_heading_print || ''}
                         className="bg-transparent"
@@ -1994,8 +1994,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="print_size"
                         name={'print_size'}
-                        label="Select Printer Settings"
-                        description="A normal printer prints a full page; a POS printer prints the narrow roll used at a counter."
+                        label={t('uiLabel.Select Printer Settings')}
+                        description={t('adminUi.branch.descPrinterSettings')}
                         onChange={handleOnSelectChange}
                         className="bg-transparent"
                         value={formData?.print_size || ''}
@@ -2004,8 +2004,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="paper_size"
                         name={'paper_size'}
-                        label="Invoice Page Size"
-                        description="The paper an invoice is laid out for, so it fills the sheet the branch actually prints on."
+                        label={t('uiLabel.Invoice Page Size')}
+                        description={t('adminUi.branch.descInvoicePageSize')}
                         onChange={handleOnSelectChange}
                         className="bg-transparent"
                         value={formData?.paper_size || ''}
@@ -2015,23 +2015,21 @@ const AddBranch = () => {
 
                     {/* ---------- Pad Head ---------- */}
                     <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                      Pad Head
+                      {t('uiLabel.Pad Head')}
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                       <div>
                         <DropdownCommon
                           id="pad_print_mode"
                           name={'pad_print_mode'}
-                          label="Pad Head Printing"
+                          label={t('uiLabel.Pad Head Printing')}
                           onChange={handleOnSelectChange}
                           value={formData?.pad_print_mode || ''}
                           className="bg-transparent"
                           data={padPrintModes}
                         />
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                          Software generated draws the heading chosen above.
-                          Pre-printed draws none, for paper that comes from the
-                          press with the letterhead already on it.
+                          {t('adminUi.branch.padHeadPrintingHint')}
                         </p>
                       </div>
                       {/* Always on show, so the paper can be measured before the
@@ -2046,16 +2044,16 @@ const AddBranch = () => {
                           min={0}
                           max={600}
                           step="1"
-                          placeholder={'Enter Blank Space (px)'}
-                          label={'Blank Space at Top (px)'}
+                          placeholder={t('adminUi.branch.enterBlankSpace')}
+                          label={t('uiLabel.Blank Space at Top (px)')}
                           className={''}
                           onChange={handleOnNumberChange}
                           disabled={!usesPreprintedPad}
                         />
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                           {usesPreprintedPad
-                            ? 'How deep the printed pad head is, so nothing prints on top of it. 96 px is about an inch of paper.'
-                            : 'Used only when Pre-printed Pad is chosen.'}
+                            ? t('adminUi.branch.blankSpaceHint')
+                            : t('adminUi.branch.blankSpaceOnlyPreprinted')}
                         </p>
                       </div>
                     </div>
@@ -2067,7 +2065,7 @@ const AddBranch = () => {
                             htmlFor="pad_header_image"
                             className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
                           >
-                            Pad Header Image
+                            {t('uiLabel.Pad Header Image')}
                           </label>
                           <Input
                             id="pad_header_image"
@@ -2078,7 +2076,7 @@ const AddBranch = () => {
                             className={FIELD_FILE}
                           />
                           <span className="mt-1 text-xs text-gray-500">
-                            This image will print when `Custom Image Pad` is selected.
+                            {t('adminUi.branch.padHeaderImageHint')}
                           </span>
                         </div>
                         <div className="md:col-span-2">
@@ -2086,13 +2084,13 @@ const AddBranch = () => {
                             <div className="rounded border border-gray-300 p-2">
                               <img
                                 src={padHeaderPreview}
-                                alt="Pad header preview"
+                                alt={t('adminUi.branch.padHeaderPreview')}
                                 className="max-h-28 w-full object-contain"
                               />
                             </div>
                           ) : (
                             <div className="flex h-full min-h-28 items-center justify-center rounded border border-dashed border-gray-300 text-sm text-gray-500">
-                              No image selected
+                              {t('uiLabel.No image selected')}
                             </div>
                           )}
                         </div>
@@ -2101,11 +2099,11 @@ const AddBranch = () => {
 
                     {/* ---------- Pad Logo ---------- */}
                     <h4 className="mb-2 mt-4 border-t border-[rgb(var(--c-border))] pt-4 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                      Pad Logo
+                      {t('uiLabel.Pad Logo')}
                     </h4>
                     <FormToggleField
-                      label="Show Company Logo on Pad"
-                      description="Prints the company's logo on every pad head. Off by default, so the pad prints exactly as it did before. The image is uploaded once on the Company screen -- here only its place, size and margins are set."
+                      label={t('uiLabel.Show Company Logo on Pad')}
+                      description={t('adminUi.branch.showCompanyLogoOnPadHint')}
                       checked={padLogoEnabled}
                       onChange={(checked) => handleToggleFieldChange('pad_logo_enabled', checked)}
                       className="mb-2"
@@ -2119,7 +2117,7 @@ const AddBranch = () => {
                         htmlFor="pad_logo_size"
                         className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"
                       >
-                        Logo Size
+                        {t('uiLabel.Logo Size')}
                       </label>
                       <div className="flex items-center gap-2">
                         <button
@@ -2127,8 +2125,8 @@ const AddBranch = () => {
                           onClick={() => setPadLogoSize(padLogoCurrentWidth * 0.9)}
                           disabled={!padLogoEnabled || padLogoCurrentWidth <= PAD_LOGO_MIN_WIDTH}
                           className="h-8 w-8 shrink-0 rounded border border-[rgb(var(--c-border))] text-lg leading-none disabled:opacity-40"
-                          title="Make the logo smaller"
-                          aria-label="Make the logo smaller"
+                          title={t('uiLabel.Make the logo smaller')}
+                          aria-label={t('uiLabel.Make the logo smaller')}
                         >
                           −
                         </button>
@@ -2148,8 +2146,8 @@ const AddBranch = () => {
                           onClick={() => setPadLogoSize(padLogoCurrentWidth * 1.1 + 1)}
                           disabled={!padLogoEnabled || padLogoCurrentWidth >= PAD_LOGO_MAX_WIDTH}
                           className="h-8 w-8 shrink-0 rounded border border-[rgb(var(--c-border))] text-lg leading-none disabled:opacity-40"
-                          title="Make the logo bigger"
-                          aria-label="Make the logo bigger"
+                          title={t('uiLabel.Make the logo bigger')}
+                          aria-label={t('uiLabel.Make the logo bigger')}
                         >
                           +
                         </button>
@@ -2158,7 +2156,7 @@ const AddBranch = () => {
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        Drag, or press − / +, to make the whole logo smaller or bigger. It keeps its shape.
+                        {t('adminUi.branch.logoSizeHint')}
                       </p>
                     </div>
 
@@ -2166,8 +2164,8 @@ const AddBranch = () => {
                       <DropdownCommon
                         id="pad_logo_position"
                         name={'pad_logo_position'}
-                        label="Logo Position"
-                        description="Which part of the pad head the logo takes. Top puts it above the branch name."
+                        label={t('uiLabel.Logo Position')}
+                        description={t('adminUi.branch.logoPositionHint')}
                         onChange={handleOnSelectChange}
                         className="bg-transparent"
                         value={formData?.pad_logo_position || 'right'}
@@ -2182,9 +2180,9 @@ const AddBranch = () => {
                         min={PAD_LOGO_MIN_WIDTH}
                         max={PAD_LOGO_MAX_WIDTH}
                         step="1"
-                        placeholder={'Enter Logo Width'}
-                        label={'Logo Width (px)'}
-                        description="The width of the box the logo is drawn in. The image keeps its own shape inside it."
+                        placeholder={t('uiLabel.Enter Logo Width')}
+                        label={t('adminUi.branch.logoWidth')}
+                        description={t('adminUi.branch.logoWidthHint')}
                         className={''}
                         onChange={handleOnNumberChange}
                         disabled={!padLogoEnabled}
@@ -2197,9 +2195,9 @@ const AddBranch = () => {
                         min={PAD_LOGO_MIN_HEIGHT}
                         max={PAD_LOGO_MAX_HEIGHT}
                         step="1"
-                        placeholder={'Enter Logo Height'}
-                        label={'Logo Height (px)'}
-                        description="The height of that same box. A wide logo leaves blank space above and below, so it is never stretched."
+                        placeholder={t('uiLabel.Enter Logo Height')}
+                        label={t('adminUi.branch.logoHeight')}
+                        description={t('adminUi.branch.logoHeightHint')}
                         className={''}
                         onChange={handleOnNumberChange}
                         disabled={!padLogoEnabled}
@@ -2213,9 +2211,9 @@ const AddBranch = () => {
                         allowNegative
                         max={PAD_LOGO_MAX_MARGIN}
                         step="1"
-                        placeholder={'Enter Top Margin'}
-                        label={'Top Margin (px)'}
-                        description="Distance from the top of the pad head to the logo. Read for every position. A minus value pulls the logo up."
+                        placeholder={t('uiLabel.Enter Top Margin')}
+                        label={t('adminUi.branch.topMargin')}
+                        description={t('adminUi.branch.topMarginHint')}
                         className={''}
                         onChange={handleOnNumberChange}
                         disabled={!padLogoEnabled}
@@ -2229,9 +2227,9 @@ const AddBranch = () => {
                         allowNegative
                         max={PAD_LOGO_MAX_MARGIN}
                         step="1"
-                        placeholder={'Enter Right Margin'}
-                        label={'Right Margin (px)'}
-                        description="Distance from the paper's right edge. Used when the logo sits on the right. A minus value pushes the logo further right."
+                        placeholder={t('uiLabel.Enter Right Margin')}
+                        label={t('adminUi.branch.rightMargin')}
+                        description={t('adminUi.branch.rightMarginHint')}
                         className={''}
                         onChange={handleOnNumberChange}
                         disabled={!padLogoEnabled || formData.pad_logo_position !== 'right'}
@@ -2245,9 +2243,9 @@ const AddBranch = () => {
                         allowNegative
                         max={PAD_LOGO_MAX_MARGIN}
                         step="1"
-                        placeholder={'Enter Left Margin'}
-                        label={'Left Margin (px)'}
-                        description="Distance from the paper's left edge. Used when the logo sits on the left. A minus value pushes the logo further left."
+                        placeholder={t('uiLabel.Enter Left Margin')}
+                        label={t('adminUi.branch.leftMargin')}
+                        description={t('adminUi.branch.leftMarginHint')}
                         className={''}
                         onChange={handleOnNumberChange}
                         disabled={!padLogoEnabled || formData.pad_logo_position !== 'left'}
@@ -2259,7 +2257,7 @@ const AddBranch = () => {
                     {padLogoEnabled && (
                       <div className="mb-2">
                         <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                          Pad Logo Preview
+                          {t('uiLabel.Pad Logo Preview')}
                         </label>
                         <div className="rounded border border-gray-300 bg-white p-3">
                           <div
@@ -2268,30 +2266,25 @@ const AddBranch = () => {
                           >
                             {!padLogoPreviewConfig && (
                               <div className="mb-2 flex min-h-10 items-center justify-center text-xs text-gray-500">
-                                No company logo uploaded yet -- add one on the Company screen.
+                                {t('adminUi.branch.noCompanyLogo')}
                               </div>
                             )}
                             <PadLogo config={padLogoPreviewConfig}>
                               <div className="text-center text-base font-bold uppercase text-gray-900">
-                                {formData.name || 'Branch Name'}
+                                {formData.name || t('uiLabel.Branch Name')}
                               </div>
                               <div className="text-center text-xs text-gray-900">
-                                {formData.address || 'Branch address'}
+                                {formData.address || t('adminUi.branch.branchAddressPh')}
                               </div>
                               <div className="text-center text-xs text-gray-900">
-                                {formData.phone || 'Phone'}
+                                {formData.phone || t('uiLabel.Phone')}
                               </div>
                             </PadLogo>
                             {/* The rule under the head, as the print draws it. */}
                             <div className="mt-1 border-t-2 border-gray-900" />
                           </div>
                           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            The logo prints on this branch's pad head and on the
-                            company pad head -- every sheet of every print. A
-                            pre-printed pad or a Custom Image Pad draws none,
-                            because the paper already carries the mark. On a
-                            narrow POS roll, use a smaller size or the Top
-                            position.
+                            {t('adminUi.branch.padLogoPreviewHint')}
                           </p>
                         </div>
                       </div>
@@ -2311,9 +2304,9 @@ const AddBranch = () => {
                         id="salutation_male"
                         name="salutation_male"
                         value={formData.salutation_male || ''}
-                        placeholder={'Dear Sir,'}
-                        label={'Salutation (Male)'}
-                        description="How a letter greets a male customer. Left blank, the software's own wording is used."
+                        placeholder={t('adminUi.branch.dearSir')}
+                        label={t('adminUi.branch.salutationMale')}
+                        description={t('adminUi.branch.salutationMaleHint')}
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -2321,9 +2314,9 @@ const AddBranch = () => {
                         id="salutation_female"
                         name="salutation_female"
                         value={formData.salutation_female || ''}
-                        placeholder={'Dear Madam,'}
-                        label={'Salutation (Female)'}
-                        description="How a letter greets a female customer. Left blank, the software's own wording is used."
+                        placeholder={t('adminUi.branch.dearMadam')}
+                        label={t('adminUi.branch.salutationFemale')}
+                        description={t('adminUi.branch.salutationFemaleHint')}
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -2331,9 +2324,9 @@ const AddBranch = () => {
                         id="salutation_other"
                         name="salutation_other"
                         value={formData.salutation_other || ''}
-                        placeholder={'Dear Sir/Madam,'}
-                        label={'Salutation (Other / Not Set)'}
-                        description="Used when the customer's sex is not recorded, so a letter never goes out addressed wrongly."
+                        placeholder={t('adminUi.branch.dearSirMadam')}
+                        label={t('adminUi.branch.salutationOther')}
+                        description={t('adminUi.branch.salutationOtherHint')}
                         className={''}
                         onChange={handleOnChange}
                       />
@@ -2341,21 +2334,17 @@ const AddBranch = () => {
 
                     <div className="mb-2">
                       <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                        Letter Signature Block
+                        {t('uiLabel.Letter Signature Block')}
                       </label>
                       <RichTextEditor
                         value={formData.letter_signature || ''}
-                        placeholder="Authorized Signatory and Company Seal"
+                        placeholder={t('uiLabel.Authorized Signatory and Company Seal')}
                         onChange={(html) =>
                           setFormData((prev) => ({ ...prev, letter_signature: html }))
                         }
                       />
                       <span className="mt-1 block text-xs text-gray-500">
-                        Prints at the foot of the allotment letter. Leave it empty and
-                        the letter signs off with the company name. The table button
-                        lays three signatories across the page; each row is a line,
-                        so add a row for the name under a signature, and add or drop
-                        a column to sign with more or fewer than three.
+                        {t('adminUi.branch.letterSignatureHint')}
                       </span>
                     </div>
 

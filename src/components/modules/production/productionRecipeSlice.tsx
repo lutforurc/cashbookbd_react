@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
   API_PRODUCTION_RECIPE_DESTROY_URL,
@@ -48,9 +49,9 @@ export const getProductionRecipes = createAsyncThunk<any[], { date?: string } | 
         return Array.isArray(payload) ? payload : (payload?.data ?? []);
       }
 
-      return rejectWithValue(pickError(body, 'Failed to load recipes'));
+      return rejectWithValue(pickError(body, i18n.t('stockUi.production.loadRecipesFailed')));
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data?.message || error?.message || 'Failed to load recipes');
+      return rejectWithValue(error?.response?.data?.message || error?.message || i18n.t('stockUi.production.loadRecipesFailed'));
     }
   },
 );
@@ -71,11 +72,11 @@ export const getProductionRecipe = createAsyncThunk<
       return payload;
     }
 
-    callback?.({ success: false, message: pickError(body, 'Could not open the recipe') });
+    callback?.({ success: false, message: pickError(body, i18n.t('stockUi.production.openRecipeFailed')) });
 
-    return rejectWithValue(pickError(body, 'Could not open the recipe'));
+    return rejectWithValue(pickError(body, i18n.t('stockUi.production.openRecipeFailed')));
   } catch (error: any) {
-    const message = error?.response?.data?.message || error?.message || 'Could not open the recipe';
+    const message = error?.response?.data?.message || error?.message || i18n.t('stockUi.production.openRecipeFailed');
     callback?.({ success: false, message });
 
     return rejectWithValue(message);
@@ -138,7 +139,7 @@ const productionRecipeSlice = createSlice({
       })
       .addCase(getProductionRecipes.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = (action.payload as string) || 'Failed to load recipes';
+        state.errors = (action.payload as string) || i18n.t('stockUi.production.loadRecipesFailed');
       })
       .addCase(getProductionRecipe.fulfilled, (state, action) => {
         state.recipe = action.payload;

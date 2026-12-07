@@ -1,3 +1,5 @@
+import i18n from '../../../i18n';
+
 export const orderType = [
   { id: 1, name: 'Purchase' },
   { id: 2, name: 'Sales' },
@@ -160,18 +162,28 @@ export const Attachment = [
   { id: 2, name: 'No Image' },
 ];
 
-export const InstallmentStatus = [ 
-  { id: 'overdue', name: 'Overdue' },
-  { id: 'pending', name: 'Pending' },
-  { id: 'upcoming', name: 'Upcoming' },
-  { id: 'partial', name: 'Partial' },
+// `name` is what the English screen shows; `name_local` is read by
+// displayName() on a local-language screen, translated at run time. The ids
+// (sent to the API) are unchanged.
+// A getter on the row itself (not spread in, which would read it once).
+const localName = <T extends object>(row: T, key: string) =>
+  Object.defineProperty(row, 'name_local', {
+    get: () => i18n.t(`adminUi.dataConstant.${key}`),
+    enumerable: true,
+  }) as T & { name_local: string };
+
+export const InstallmentStatus = [
+  localName({ id: 'overdue', name: 'Overdue' }, 'overdue'),
+  localName({ id: 'pending', name: 'Pending' }, 'pending'),
+  localName({ id: 'upcoming', name: 'Upcoming' }, 'upcoming'),
+  localName({ id: 'partial', name: 'Partial' }, 'partial'),
 ];
 export const ClientType = [
-  { id: '', name: 'Select Client Type' },
-  { id: 1, name: 'Customer' },
-  { id: 2, name: 'Supplier' }, 
-  { id: 3, name: 'Supplier & Customer' }, 
-  { id: 4, name: 'Advance' }, 
+  localName({ id: '', name: 'Select Client Type' }, 'selectClientType'),
+  localName({ id: 1, name: 'Customer' }, 'customer'),
+  localName({ id: 2, name: 'Supplier' }, 'supplier'),
+  localName({ id: 3, name: 'Supplier & Customer' }, 'supplierAndCustomer'),
+  localName({ id: 4, name: 'Advance' }, 'advance'),
 ];
 
 

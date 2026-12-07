@@ -1,6 +1,7 @@
 import React from 'react';
 import { FIELD_LABEL, fieldClass } from '../../../theme/fieldStyles';
 import { Input } from './FormControls';
+import { useTranslation } from 'react-i18next';
 
 interface SearchObject {
   search: string;
@@ -36,6 +37,7 @@ const SearchInput: React.FC<SearchObject> = ({
   placeholder,
   onEnter,
 }) => {
+  const { t } = useTranslation();
   /**
    * ⚠️ `w-50` is a default width, not a width.
    *
@@ -63,7 +65,7 @@ const SearchInput: React.FC<SearchObject> = ({
       name={id}
       type="text"
       className={fieldClass(undefined, `${defaultWidth} ${className}`)}
-      placeholder={placeholder || 'Search...'}
+      placeholder={placeholder || t('shellUi.searchPlaceholder')}
       value={search}
       onChange={(e) => setSearchValue(e.target.value)} // Call the passed function
       onKeyDown={

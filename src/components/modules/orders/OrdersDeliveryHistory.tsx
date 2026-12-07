@@ -6,6 +6,7 @@ import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { FIELD_LABEL } from '../../../theme/fieldStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import type { Column, TableFooterCell } from '../../utils/others/Table';
@@ -389,15 +390,15 @@ const OrdersDeliveryHistory: React.FC = () => {
 
   return (
     <div>
-      <HelmetTitle title={'Delivery History'} />
+      <HelmetTitle title={t('tabLabel.Delivery History')} />
 
       <div className={`mb-3 rounded-sm ${CARD} p-3`}>
         {/* One row that wraps: the order box takes what is left, the buttons
             and the print controls follow it; on a phone they drop below. */}
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-full md:w-auto md:min-w-[18rem] md:flex-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Order
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Select Order')}
             </label>
             <OrderDropdown onSelect={setSelectedOrder} value={selectedOrder} className="" />
           </div>
@@ -405,14 +406,14 @@ const OrdersDeliveryHistory: React.FC = () => {
             <ButtonLoading
               onClick={handleApply}
               buttonLoading={false}
-              label="Apply"
+              label={t('uiLabel.Apply')}
               className="whitespace-nowrap"
               icon={<FiCheckSquare />}
             />
             <ButtonLoading
               onClick={handleReset}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="whitespace-nowrap"
               icon={<FiRefreshCw />}
             />
@@ -440,7 +441,7 @@ const OrdersDeliveryHistory: React.FC = () => {
           />
           <PrintButton
             onClick={() => void handlePrintClick()}
-            label="Print"
+            label={t('uiLabel.Print')}
             className="px-6"
             disabled={!history || history.lines.length === 0 || printing}
           />
@@ -461,26 +462,26 @@ const OrdersDeliveryHistory: React.FC = () => {
           {/* Order Qty → Contract Qty → Delivered → Deliveries → Remaining,
               the strip the report is read for. */}
           <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
-            <SummaryBox label="Order No" value={history.orderNumber} />
-            <SummaryBox label="Order For" value={history.orderFor} />
-            <SummaryBox label="Order Date" value={formatAppDate(history.orderDate) || history.orderDate} />
-            <SummaryBox label="Order Qty" value={`${formatNumber(history.orderQty)}${history.unit ? ` ${history.unit}` : ''}`} />
+            <SummaryBox label={t('trxUi.orderNo')} value={history.orderNumber} />
+            <SummaryBox label={t('uiLabel.Order For')} value={history.orderFor} />
+            <SummaryBox label={t('uiLabel.Order Date')} value={formatAppDate(history.orderDate) || history.orderDate} />
+            <SummaryBox label={t('uiLabel.Order Qty')} value={`${formatNumber(history.orderQty)}${history.unit ? ` ${history.unit}` : ''}`} />
             <SummaryBox
-              label="Contract Qty"
+              label={t('trxUi.contractQty')}
               value={history.contractQty == null ? '-' : formatNumber(history.contractQty)}
             />
             <SummaryBox
-              label="Delivered Qty"
+              label={t('trxUi.deliveredQty')}
               value={`${formatNumber(history.deliveredQty)}${history.unit ? ` ${history.unit}` : ''}`}
               highlight
             />
           </div>
 
           <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3">
-            <SummaryBox label="No. of Deliveries" value={String(history.lines.length)} />
-            <SummaryBox label="Product" value={history.productName} />
+            <SummaryBox label={t('uiLabel.No. of Deliveries')} value={String(history.lines.length)} />
+            <SummaryBox label={t('uiLabel.Product')} value={history.productName} />
             <SummaryBox
-              label="Last Remaining Qty"
+              label={t('uiLabel.Last Remaining Qty')}
               value={`${formatNumber(history.remainingQty)}${history.unit ? ` ${history.unit}` : ''}`}
               highlight
             />

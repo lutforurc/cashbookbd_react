@@ -303,7 +303,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
             {printReferenceNo && (
               <div className="mb-2 flex items-baseline justify-between text-xs leading-4">
                 <span>{referencePrefix ? `Ref: ${referencePrefix}` : ''}</span>
-                <span>Date: {referenceHeadingDate}</span>
+                <span>{t('uiLabel.Date')}: {referenceHeadingDate}</span>
               </div>
             )}
 
@@ -316,40 +316,40 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="space-y-1">
                 <InfoRow label={partyLabel} value={partyName} labelWidth="104px" />
                 <InfoRow
-                  label="Address"
+                  label={t('uiLabel.Address')}
                   value={payload?.customer?.manual_address || payload?.customer?.address || '-'}
                   labelWidth="104px"
                 />
-                <InfoRow label="Duration" value={durationText || '-'} labelWidth="104px" />
-                <InfoRow label="Delivery Location" value={payload?.delivery_location || '-'} labelWidth="104px" />
-                <InfoRow label="Order No." value={payload?.order_number || '-'} labelWidth="104px" />
+                <InfoRow label={t('uiLabel.Duration')} value={durationText || '-'} labelWidth="104px" />
+                <InfoRow label={t('uiLabel.Delivery Location')} value={payload?.delivery_location || '-'} labelWidth="104px" />
+                <InfoRow label={t('invoiceUi2.orderNoDot')} value={payload?.order_number || '-'} labelWidth="104px" />
               </div>
               <div className="space-y-1 text-left">
-                <InfoRow label="Product Name" value={productName} labelWidth="84px" />
-                <InfoRow label="Contact Qty" value={formatNumberOrDash(payload?.contract_order_qty)} labelWidth="84px" />
-                <InfoRow label="Order Rate" value={formatNumberOrDash(payload?.order_rate)} labelWidth="84px" />
+                <InfoRow label={t('uiLabel.Product Name')} value={productName} labelWidth="84px" />
+                <InfoRow label={t('trxUi.contractQty')} value={formatNumberOrDash(payload?.contract_order_qty)} labelWidth="84px" />
+                <InfoRow label={t('uiLabel.Order Rate')} value={formatNumberOrDash(payload?.order_rate)} labelWidth="84px" />
                 <InfoRow
-                  label="Order Qty"
+                  label={t('uiLabel.Order Qty')}
                   value={`${formatNumberOrDash(payload?.total_order)} ${unitName}`.trim()}
                   labelWidth="84px"
                 />
-                <InfoRow label="Amount" value={`Tk. ${thousandSeparator(computedOrderAmount)}`} labelWidth="84px" />
+                <InfoRow label={t('uiLabel.Amount')} value={`Tk. ${thousandSeparator(computedOrderAmount)}`} labelWidth="84px" />
               </div>
             </div>
 
             <table className="w-full border-collapse">
               <thead>
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">Sl. No</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">Chal. No. & Date</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">Product & Details</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left w-25">Truck Number</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 w-25  text-center">Quantity</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">Rate</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">Total</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">Discount</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Sl. No')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">{t('uiLabel.Chal. No. & Date')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left">{t('uiLabel.Product & Details')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-left w-25">{t('invoiceUi.truckNumber')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 w-25  text-center">{t('uiLabel.Quantity')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Rate')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Total')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Discount')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{paymentColumnLabel}</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">Balance</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-1 text-center">{t('uiLabel.Balance')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -396,7 +396,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td style={{ fontSize: fs }} colSpan={10} className="border border-black px-2 py-2 text-center">
-                      No order transaction data found.
+                     {t('uiLabel.No order transaction data found.')}
                     </td>
                   </tr>
                 )}
@@ -409,7 +409,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
                       colSpan={4}
                       className="border border-black px-2 py-1 text-right font-semibold"
                     >
-                      Total
+                     {t('uiLabel.Total')}
                     </td>
                     <td
                       style={{ fontSize: fs, lineHeight: 1.2 }}
@@ -453,7 +453,7 @@ const OrderWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
                 something that fell off the end of it. */}
             {pageIndex === pages.length - 1 && String(payload?.notes ?? '').trim() ? (
               <div style={{ fontSize: fs }} className="mt-2 whitespace-pre-line">
-                <span className="font-semibold">Note:</span> {String(payload?.notes).trim()}
+                <span className="font-semibold">{t('uiLabel.Note')}:</span> {String(payload?.notes).trim()}
               </div>
             ) : null}
 

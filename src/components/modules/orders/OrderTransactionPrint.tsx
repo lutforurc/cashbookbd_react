@@ -259,7 +259,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
             {printReferenceNo && (
               <div className="mt-3 flex items-baseline justify-between text-xs leading-4 md:text-sm">
                 <span>{referencePrefix ? `Ref: ${referencePrefix}` : ''}</span>
-                <span>Date: {referenceHeadingDate}</span>
+                <span>{t('uiLabel.Date')}: {referenceHeadingDate}</span>
               </div>
             )}
 
@@ -270,21 +270,21 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                   <span className="">{order?.order_for || '-'}</span>
                 </div>
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Address:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Address')}:</span>
                   <span className="">{order?.address || '-'}</span>
                 </div>
                 { order?.mobile && order?.mobile.length >= 5 && (
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Mobile:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Mobile')}:</span>
                   <span className="">{formatMobile(order?.mobile, mobileFormat) || '-'}</span>
                 </div>
                 )}
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Duration:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Duration')}:</span>
                   <span className="">{order?.duration || '-'}</span>
                 </div>
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Delivery Location:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Delivery Location')}:</span>
                   <span className="">{order?.delivery_location || '-'}</span>
                 </div>
                 {/* Optional, and blank on every order saved before it existed --
@@ -292,12 +292,12 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                     say on it. */}
                 {order?.transaction_account ? (
                   <div className="flex flex-wrap leading-4">
-                    <span className="w-24 shrink-0">Transaction A/C:</span>
+                    <span className="w-24 shrink-0">{t('invoiceUi2.transactionAc')}:</span>
                     <span className="">{order.transaction_account}</span>
                   </div>
                 ) : null}
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Order No.</span>
+                  <span className="w-24 shrink-0">{t('invoiceUi2.orderNoDot')}</span>
                   <span className="">{order?.order_number || '-'}</span>
                 </div>
               </div>
@@ -310,10 +310,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                   <table className="w-full border-collapse">
                     <thead className="bg-gray-100">
                       <tr>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-left">Product</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">Qty</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">Rate</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">Amount</th>
+                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-left">{t('uiLabel.Product')}</th>
+                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Qty')}</th>
+                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Rate')}</th>
+                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Amount')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -340,10 +340,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                     <tfoot>
                       <tr className="bg-gray-100 font-bold">
                         <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right" colSpan={3}>
-                          Total
+                         {t('uiLabel.Total')}
                         </td>
                         <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">
-                          Tk. {thousandSeparator(orderItemsAmount)}
+                         {t('invoiceUi2.tk')} {thousandSeparator(orderItemsAmount)}
                         </td>
                       </tr>
                     </tfoot>
@@ -352,13 +352,13 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
               ) : (
               <div className="justify-self-end w-[200px] space-y-1 text-left">
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Product Name:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Product Name')}:</span>
                   <span className="">{order?.product_name || '-'}</span>
                 </div>
 
                 { order?.contract_order_qty && (
                   <div className="flex flex-wrap leading-4">
-                    <span className="w-24 shrink-0">Contact Qty:</span>
+                    <span className="w-24 shrink-0">{t('trxUi.contractQty')}:</span>
                     <span className="">{thousandSeparator(toNumber(order?.contract_order_qty || 0))} </span>
                     {/* <span className="">{thousandSeparator(toNumber(order?.contract_order_qty || 0))} { order?.unit }</span> */}
                   </div>
@@ -366,18 +366,18 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 
                 
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Order Rate:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Order Rate')}:</span>
                   <span className="">{thousandSeparator(toNumber(order?.order_rate))}</span>
                 </div>
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Order Qty:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Order Qty')}:</span>
                   <span className="">{thousandSeparator(toNumber(order?.total_order))} { order?.unit }</span>
                 </div>
 
                 <div className="flex flex-wrap leading-4">
-                  <span className="w-24 shrink-0">Amount:</span>
+                  <span className="w-24 shrink-0">{t('uiLabel.Amount')}:</span>
                   <span className="">
-                    Tk. {thousandSeparator(computedOrderAmount)}
+                   {t('invoiceUi2.tk')} {thousandSeparator(computedOrderAmount)}
                   </span>
                 </div>
               </div>
@@ -391,15 +391,15 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Sl. No.</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Inv. No.</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Inv. Date</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Vehicle No.</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Quantity</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Rate</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Amount</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Sl. No.')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. No.')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. Date')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('invoiceUi2.vehicleNoDot')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Quantity')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Rate')}</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Amount')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{receivedOrPaymentText}</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">Due Amount</th>
+                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Due Amount')}</th>
                 </tr>
               </thead>
 
@@ -497,7 +497,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className="border border-black px-3 py-6 text-center text-gray-500"
                     >
-                      No transaction rows found
+                     {t('uiLabel.No transaction rows found')}
                     </td>
                   </tr>
                 )}
@@ -507,7 +507,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 		                {!isLastPage ? (
 		                  <tr className="bg-gray-100 font-semibold">
 		                    <td style={{ fontSize: fs }} colSpan={4} className="border border-black px-2 py-2 text-right">
-		                      Page Total
+		                     {t('uiLabel.Page Total')}
 		                    </td>
 		                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
 		                      {thousandSeparator(pageTotals.weight)} 
@@ -527,7 +527,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 		                {isLastPage ? (
 		                  <tr className="bg-gray-200 font-bold">
 	                    <td style={{ fontSize: fs }} colSpan={4} className="border border-black px-2 py-2 text-right">
-	                      Grand Total
+	                     {t('uiLabel.Grand Total')}
 	                    </td>
                     <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
                       {thousandSeparator(totals.weight)}
@@ -559,7 +559,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 
             {order?.notes ? (
               <div style={{ fontSize: fs }} className="mt-4 text-xs md:text-sm">
-                <span className="font-semibold">Notes:</span> {order.notes}
+                <span className="font-semibold">{t('uiLabel.Notes')}:</span> {order.notes}
               </div>
             ) : null}
 
@@ -567,9 +567,9 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
               <div style={{ fontSize: fs }} className="mt-16 flex items-start justify-between text-xs">
                 <div className="w-32 border-t border-gray-700 pt-1 text-center">
                   {preparedByName ? <div className="font-semibold">{preparedByName}</div> : null}
-                  <div>Prepared by</div>
+                  <div>{t('invoiceUi2.preparedByLower')}</div>
                 </div>
-                <div className="w-32 border-t border-gray-700 pt-1 text-center">Authorized by</div>
+                <div className="w-32 border-t border-gray-700 pt-1 text-center">{t('invoiceUi2.authorizedByLower')}</div>
               </div>
             ) : null}
 

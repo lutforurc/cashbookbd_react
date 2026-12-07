@@ -316,7 +316,7 @@ export const buildProfitLossNotes = (
     const periodBn =
       period.startDate && period.endDate
         ? `${period.startDate} থেকে ${period.endDate}`
-        : "বাছাই করা সময়";
+        : "নির্বাচিত সময়";
     const incomeLinesBn = incomes
       .map((group) => {
         const inner = (Array.isArray(group.children) ? group.children : [])
@@ -331,7 +331,7 @@ export const buildProfitLossNotes = (
     const bn: Record<number, { title?: string; body: string }> = {
       [index.basis]: {
         body:
-          `হিসাবটি বাছাই করা শাখার ${periodBn} সময়ের। আয় ও খরচ নেওয়া হয়েছে যোগ্য পোস্ট করা ভাউচার থেকে: পোস্ট করা, ` +
+          `হিসাবটি নির্বাচিত শাখার ${periodBn} সময়ের। আয় ও খরচ নেওয়া হয়েছে যোগ্য পোস্ট করা ভাউচার থেকে: পোস্ট করা, ` +
           "বছর-শেষের সমাপনী এন্ট্রি নয়, এই কোম্পানি ও শাখার, এবং সময়ের মধ্যে তারিখের। নিট বিক্রয় = বিক্রয় থেকে সেই সময়ের " +
           "বিক্রয় ফেরত ও বিক্রয় ছাড় বাদ; নিট ক্রয় = ক্রয় থেকে ক্রয় ফেরত ও ক্রয় ছাড় বাদ। অন্য শাখায় পাঠানো বা অন্য শাখা থেকে " +
           "পাওয়া পণ্য ক্রয়মূল্যে শাখায় পাঠানো পণ্য ও শাখা থেকে পাওয়া পণ্য হিসেবে একবারই ধরা হয়। প্রতিটি শাখা চালানের নিজের " +

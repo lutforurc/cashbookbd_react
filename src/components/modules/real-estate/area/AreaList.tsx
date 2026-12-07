@@ -10,9 +10,11 @@ import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
 import ActionButtons from '../../../utils/fields/ActionButton';
+import { useTranslation } from 'react-i18next';
 
 
 const AreaList = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const realEstateArea = useSelector((state) => state.realEstateArea);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -31,19 +33,19 @@ const AreaList = () => {
   const columns = [
     {
       key: 'id',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'text-center w-20',
       cellClass: 'text-center',
       render: (_row: any, index: number) => <div>{index + 1}</div>,
     },
     {
       key: 'name',
-      header: 'Name of areas',
+      header: t('moduleUi2.reBArea.nameOfAreas'),
       width: '80px',
     },
     {
       key: 'branch',
-      header: 'Branch',
+      header: t('uiLabel.Branch'),
       width: '80px',
       render: (row: any) => <div>
         {row?.branch?.name ? row?.branch?.name : ''}
@@ -52,7 +54,7 @@ const AreaList = () => {
     },
     {
       key: 'company',
-      header: 'Company',
+      header: t('uiLabel.Company'),
       width: '80px',
       render: (row: any) => <div>
         {row?.company?.name ? row?.company?.name : ''}
@@ -61,7 +63,7 @@ const AreaList = () => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -89,10 +91,10 @@ const AreaList = () => {
   const handleAreaDelete = async (id: number) => {
     try {
       const response = await dispatch(deleteArea(id)).unwrap();
-      toast.success(response?.message || 'Area deleted successfully');
+      toast.success(response?.message || t('moduleUi2.reBArea.deleted'));
       dispatch(fetchAreas());
     } catch (error: any) {
-      toast.error(error || 'Failed to delete area');
+      toast.error(error || t('moduleUi2.reBArea.deleteFailed'));
     }
   };
 
@@ -108,7 +110,7 @@ const AreaList = () => {
   };
   return (
     <div>
-      <HelmetTitle title={'List of Project Locations'} />
+      <HelmetTitle title={t('uiLabel.List of Project Locations')} />
       <div className="flex justify-between mb-1">
         <SelectOption
           onChange={handleSelectChange}
@@ -116,12 +118,12 @@ const AreaList = () => {
         <ButtonLoading
           onClick={handleSearchButton}
           buttonLoading={buttonLoading}
-          label="New Location"
+          label={t('uiLabel.New Location')}
           icon={<FiPlus size={18} />}
         />
       </div>
       {realEstateArea.isLoading ? <Loader /> : ''}
-      <Table columns={columns} data={tableData || []} noDataMessage="No areas found" />
+      <Table columns={columns} data={tableData || []} noDataMessage={t('moduleUi2.reBArea.noAreas')} />
     </div>
   )
 }

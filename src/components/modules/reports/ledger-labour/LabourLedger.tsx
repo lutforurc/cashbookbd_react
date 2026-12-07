@@ -1,6 +1,8 @@
 import { CARD, SURFACE, TABLE_BODY, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -28,6 +30,7 @@ const LabourLedger = (user: any) => {
     total: number;
   };
 
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const ledgerData = useSelector((state) => state.labourLedger);
@@ -65,7 +68,7 @@ const LabourLedger = (user: any) => {
       const originalData = branchDdlData?.protectedData?.data || [];
       const finalData =
         originalData.length > 1
-          ? [{ id: '', name: 'Select All' }, ...originalData]
+          ? [{ id: '', name: t('reportUiB.selectAll') }, ...originalData]
           : originalData;
 
       setDropdownData(finalData);
@@ -148,8 +151,8 @@ const LabourLedger = (user: any) => {
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                title="Open filters"
-                aria-label="Open filters"
+                title={t('uiLabel.Open filters')}
+                aria-label={t('uiLabel.Open filters')}
               >
                 <FiFilter size={16} />
               </Button>
@@ -171,8 +174,8 @@ const LabourLedger = (user: any) => {
                   }
                 >
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Select Branch
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                      {t('uiLabel.Select Branch')}
                     </label>
                     {branchDdlData.isLoading === true ? <Loader /> : ''}
                     <BranchDropdown
@@ -184,8 +187,8 @@ const LabourLedger = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Select Account
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                      {t('reportUiB.selectAccount')}
                     </label>
                     <DdlMultiline
  onSelect={selectedLedgerOptionHandler}
@@ -195,8 +198,8 @@ const LabourLedger = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Select Labour
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                      {t('reportUiB.selectLabour')}
                     </label>
                     <LabourDropdown
  value={selectedLabourOption}
@@ -207,8 +210,8 @@ const LabourLedger = (user: any) => {
 
                   {useFilterMenuEnabled && (
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Start Date')}
                       </label>
                       <InputDatePicker
  setCurrentDate={handleStartDate}
@@ -221,8 +224,8 @@ const LabourLedger = (user: any) => {
 
                   {useFilterMenuEnabled && (
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.End Date')}
                       </label>
                       <InputDatePicker
  setCurrentDate={handleEndDate}
@@ -243,14 +246,14 @@ const LabourLedger = (user: any) => {
                     <ButtonLoading
                       onClick={handleActionButtonClick}
                       buttonLoading={buttonLoading}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       icon={<FiCheckSquare />}
                       className="px-6"
                     />
                     <ButtonLoading
                       onClick={handleResetFields}
                       buttonLoading={false}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       className="px-4"
                       icon={<FiRotateCcw />}
                     />
@@ -268,25 +271,25 @@ const LabourLedger = (user: any) => {
                   : 'hidden'
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
           {useFilterMenuEnabled ? (
             <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedLedgerLabel ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedLedgerLabel}>{selectedLedgerLabel}</span>
                 </div>
               ) : null}
               {selectedLabourOption?.label ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedLabourOption.label}>{selectedLabourOption.label}</span>
                 </div>
               ) : null}
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Run"
+                label={t('uiLabel.Run')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
@@ -295,8 +298,8 @@ const LabourLedger = (user: any) => {
             <>
               <div className="flex w-full flex-nowrap items-end gap-3 overflow-x-auto xl:ml-auto xl:w-auto">
                 <div className="min-w-[220px]">
-                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                    Start Date
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.Start Date')}
                   </label>
                   <InputDatePicker
  setCurrentDate={handleStartDate}
@@ -306,8 +309,8 @@ const LabourLedger = (user: any) => {
                   />
                 </div>
                 <div className="min-w-[220px]">
-                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                    End Date
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.End Date')}
                   </label>
                   <InputDatePicker
  setCurrentDate={handleEndDate}
@@ -320,21 +323,21 @@ const LabourLedger = (user: any) => {
                   <ButtonLoading
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
-                    label="Run"
+                    label={t('uiLabel.Run')}
                     icon={<FiCheckSquare />}
                     className="px-6"
                   />
                   <ButtonLoading
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     className="px-6"
                     icon={<FiCheckSquare />}
                   />
                   <ButtonLoading
                     onClick={handleResetFields}
                     buttonLoading={false}
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     className="px-4"
                     icon={<FiRotateCcw />}
                   />
@@ -371,19 +374,19 @@ const LabourLedger = (user: any) => {
 
                   return (
                     <div key={groupName} className="ml-2 mt-4">
-                      <h3 className="mb-2 text-md font-semibold text-gray-700 dark:text-gray-300">
+                      <h3 className="mb-2 text-md font-semibold text-[rgb(var(--c-text))]">
                         {groupName}
                       </h3>
                       <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))] shadow-sm">
                         <div className="min-w-[640px]">
                           <div className={`flex ${TABLE_HEAD} text-xs font-semibold uppercase sm:text-sm`}>
-                            <div className="w-1/6 px-3 py-3 text-center">SL</div>
-                            <div className="w-1/6 px-3 py-3">VR No</div>
-                            <div className="w-1/6 px-3 py-3">Date</div>
-                            <div className="w-1/6 px-3 py-3">Description</div>
-                            <div className="w-1/6 px-3 py-3 text-right">Qty</div>
-                            <div className="w-1/6 px-3 py-3 text-right">Rate</div>
-                            <div className="w-1/6 px-3 py-3 text-right">Total</div>
+                            <div className="w-1/6 px-3 py-3 text-center">{t('uiLabel.SL')}</div>
+                            <div className="w-1/6 px-3 py-3">{t('uiLabel.Vr No')}</div>
+                            <div className="w-1/6 px-3 py-3">{t('uiLabel.Date')}</div>
+                            <div className="w-1/6 px-3 py-3">{t('uiLabel.Description')}</div>
+                            <div className="w-1/6 px-3 py-3 text-right">{t('uiLabel.Qty')}</div>
+                            <div className="w-1/6 px-3 py-3 text-right">{t('uiLabel.Rate')}</div>
+                            <div className="w-1/6 px-3 py-3 text-right">{t('uiLabel.Total')}</div>
                           </div>
 
                           <div className={`divide-y divide-[rgb(var(--c-border))] ${TABLE_BODY}`}>
@@ -402,10 +405,10 @@ const LabourLedger = (user: any) => {
                                   {formatDate(item.vr_date)}
                                 </div>
                                 <div className="flex w-full flex-col whitespace-nowrap px-3 py-2 sm:w-1/6">
-                                  <span className="block text-xs font-bold text-gray-500 dark:text-gray-400">
+                                  <span className="block text-xs font-bold text-[rgb(var(--c-text-muted))]">
                                     {item.coa4_name}
                                   </span>
-                                  <span className="wrap-break-word whitespace-normal text-xs text-gray-500 dark:text-gray-400">
+                                  <span className="wrap-break-word whitespace-normal text-xs text-[rgb(var(--c-text-muted))]">
                                     {item.note}
                                   </span>
                                 </div>
@@ -422,7 +425,7 @@ const LabourLedger = (user: any) => {
                             ))}
 
                             <div className={`flex border-t border-[rgb(var(--c-border))] ${TABLE_FOOT} text-sm`}>
-                              <div className="w-4/5 px-3 py-2 text-right">Total:</div>
+                              <div className="w-4/5 px-3 py-2 text-right">{t('uiLabel.Total')}:</div>
                               <div className="w-1/5 px-3 py-2 text-right">
                                 {thousandSeparator(groupTotal)}
                               </div>
@@ -434,11 +437,11 @@ const LabourLedger = (user: any) => {
                   );
                 })}
 
-                <div className="ml-2 mt-2 flex rounded-md border-t border-indigo-300 bg-indigo-100 text-sm font-bold dark:border-gray-700 dark:bg-gray-900">
-                  <div className="w-4/5 px-3 py-2 text-right text-indigo-700 dark:text-indigo-400">
-                    Grand Total for {branchName}:
+                <div className={`ml-2 mt-2 flex rounded-md border-t border-[rgb(var(--c-border))] ${TABLE_FOOT} text-sm font-bold`}>
+                  <div className="w-4/5 px-3 py-2 text-right">
+                    {t('reportUiB.grandTotalFor', { branch: branchName })}
                   </div>
-                  <div className="w-1/5 px-3 py-2 text-right text-indigo-700 dark:text-indigo-400">
+                  <div className="w-1/5 px-3 py-2 text-right">
                     {thousandSeparator(Number(branchTotal))}
                   </div>
                 </div>
@@ -448,8 +451,8 @@ const LabourLedger = (user: any) => {
         ) : !ledgerData.loading ? (
           <div className="mt-4 overflow-x-auto rounded-md border border-[rgb(var(--c-border))] shadow-sm">
             <div className={`min-w-[640px] ${SURFACE}`}>
-              <div className="flex h-20 items-center justify-center text-sm text-gray-500 dark:text-gray-400">
-                No data found
+              <div className="flex h-20 items-center justify-center text-sm text-[rgb(var(--c-text-muted))]">
+                {t('uiLabel.No data found')}
               </div>
             </div>
           </div>

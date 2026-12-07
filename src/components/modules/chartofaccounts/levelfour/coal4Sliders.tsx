@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import {
   COAL4_BY_ID_ERROR,
   COAL4_BY_ID_PENDING,
@@ -76,7 +77,7 @@ export const getCoal4 = ({ page, perPage, search = '', coal1Id = '', coal2Id = '
       if (requestId !== latestRequestId) return;
       dispatch({
         type: COAL4_LIST_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };
@@ -102,7 +103,7 @@ export const getCoal4Ddl = (searchName: string | null) => async (dispatch: any) 
     .catch((err) => {
       dispatch({
         type: COAL4_DDL_LIST_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };
@@ -129,7 +130,7 @@ export const getCoal4ById = (id: number | null) => async (dispatch: any) => {
     .catch((error) => {
       dispatch({
         type: COAL4_BY_ID_ERROR,
-        payload: error || 'Something went wrong',
+        payload: error || i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };

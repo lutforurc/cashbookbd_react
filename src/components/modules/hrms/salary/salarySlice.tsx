@@ -232,7 +232,7 @@ const salarySlice = createSlice({
       )
       .addCase(salaryView.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to fetch salary data";
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary data');
       })
 
       /* ===== Salary Generate ===== */
@@ -249,7 +249,7 @@ const salarySlice = createSlice({
       .addCase(salarySheetPrint.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload || "Failed to generate salary";
+          action.payload || i18n.t('hrmUi.Failed to generate salary');
       })
       /* ===== Salary Generate ===== */
       .addCase(salaryGenerate.pending, (state) => {
@@ -265,7 +265,7 @@ const salarySlice = createSlice({
       .addCase(salaryGenerate.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload || "Failed to generate salary";
+          action.payload || i18n.t('hrmUi.Failed to generate salary');
       })
       .addCase(salarySheetUpdate.pending, (state) => {
         state.loading = true;
@@ -280,7 +280,7 @@ const salarySlice = createSlice({
       .addCase(salarySheetUpdate.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload || "Failed to update salary sheet";
+          action.payload || i18n.t('hrmUi.Failed to update salary sheet');
       })
       .addCase(salarySheetRowDelete.pending, (state) => {
         state.loading = true;
@@ -295,7 +295,7 @@ const salarySlice = createSlice({
       .addCase(salarySheetRowDelete.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload || "Failed to delete salary row";
+          action.payload || i18n.t('hrmUi.Failed to delete salary row');
       });
   },
 });

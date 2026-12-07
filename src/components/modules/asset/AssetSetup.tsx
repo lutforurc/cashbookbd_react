@@ -1,5 +1,6 @@
 import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -83,15 +84,15 @@ type TabKey =
  * built, and the one-time chart setup.
  */
 const TABS: { key: TabKey; label: string; icon: React.ReactNode; hint: string }[] = [
-  { key: 'items', label: 'Items', icon: <FiList size={15} />, hint: '' },
-  { key: 'register', label: 'Register', icon: <FiPackage size={15} />, hint: '' },
-  { key: 'handovers', label: 'Handovers', icon: <FiRepeat size={15} />, hint: '' },
-  { key: 'verification', label: 'Verification', icon: <FiCheckSquare size={15} />, hint: '' },
-  { key: 'categories', label: 'Categories', icon: <FiTag size={15} />, hint: '' },
-  { key: 'depreciation', label: 'Depreciation', icon: <FiTrendingDown size={15} />, hint: '' },
-  { key: 'schedule', label: 'Schedule', icon: <FiFileText size={15} />, hint: '' },
-  { key: 'cwip', label: 'Under construction', icon: <FiTool size={15} />, hint: '' },
-  { key: 'setup', label: 'Setup', icon: <FiSettings size={15} />, hint: '' },
+  { key: 'items', label: 'uiLabel.Items', icon: <FiList size={15} />, hint: '' },
+  { key: 'register', label: 'stockUi.asset.tabRegister', icon: <FiPackage size={15} />, hint: '' },
+  { key: 'handovers', label: 'uiLabel.Handovers', icon: <FiRepeat size={15} />, hint: '' },
+  { key: 'verification', label: 'uiLabel.Verification', icon: <FiCheckSquare size={15} />, hint: '' },
+  { key: 'categories', label: 'stockUi.asset.tabCategories', icon: <FiTag size={15} />, hint: '' },
+  { key: 'depreciation', label: 'uiLabel.Depreciation', icon: <FiTrendingDown size={15} />, hint: '' },
+  { key: 'schedule', label: 'stockUi.asset.tabSchedule', icon: <FiFileText size={15} />, hint: '' },
+  { key: 'cwip', label: 'stockUi.asset.tabUnderConstruction', icon: <FiTool size={15} />, hint: '' },
+  { key: 'setup', label: 'stockUi.asset.tabSetup', icon: <FiSettings size={15} />, hint: '' },
 ];
 
 const TAB_KEYS = TABS.map((one) => one.key);
@@ -114,6 +115,7 @@ const TAB_HELP: Record<TabKey, string> = {
 };
 
 const AssetSetup = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
 
@@ -233,12 +235,12 @@ const AssetSetup = ({ user }: any) => {
   return (
     <div>
       <HelmetTitle
-        title="Assets"
+        title={t('stockUi.asset.title')}
         helpTopic={TAB_HELP[tab]}
       />
 
-      <h2 className="mb-3 text-center text-xl font-semibold text-black dark:text-white">
-        Fixed Assets
+      <h2 className="mb-3 text-center text-xl font-semibold text-[rgb(var(--c-text))]">
+        {t('uiLabel.Fixed Assets')}
       </h2>
 
       {/* Drawn wherever there is a choice, on EVERY tab (owner, 14 Nov 2026).
@@ -248,7 +250,7 @@ const AssetSetup = ({ user }: any) => {
           is chosen here is simply carried to the tabs that do read it. */}
       {branches.length > 1 ? (
         <div className="mb-3 w-64">
-          <label className="text-sm text-black dark:text-white">Property</label>
+          <label className="text-sm text-[rgb(var(--c-text))]">{t('uiLabel.Property')}</label>
           <BranchDropdown
             value={branchId ? String(branchId) : ''}
             defaultValue={branchId ? String(branchId) : ''}
@@ -273,7 +275,7 @@ const AssetSetup = ({ user }: any) => {
               className={tabPill(active)}
             >
               {one.icon}
-              <TabLabel>{one.label}</TabLabel>
+              <TabLabel>{t(one.label)}</TabLabel>
               <span className="hidden text-[0.65rem] text-gray-400 md:inline">{one.hint}</span>
             </button>
           );

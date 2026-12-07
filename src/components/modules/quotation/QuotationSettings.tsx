@@ -33,6 +33,7 @@ const QuotationSettings = () => {
   }, [t]);
 
   const save = async () => {
+    if (saving) return;
     const value = Number(days);
     if (!Number.isInteger(value) || value < 1 || value > 365) {
       toast.error(t('quotation.settings.daysRange'));

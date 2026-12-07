@@ -2,6 +2,7 @@ import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 import { FiBook, FiCheckSquare, FiClock, FiEdit2, FiEye, FiList, FiPlus, FiPlusSquare, FiPrinter, FiRefreshCcw, FiSearch, FiSquare, FiTrash2, FiUsers, FiX } from "react-icons/fi";
 import HelmetTitle from "../../utils/others/HelmetTitle";
 import SelectOption from "../../utils/utils-functions/SelectOption";
@@ -69,6 +70,11 @@ const CustomerSupplier = () => {
   const mobileFormat = useMobileFormat();
   const dispatch = useDispatch();
   const { code } = useLanguage();
+  const { t } = useTranslation();
+  // The module-level list's blank row, worded in the screen's language.
+  const customerTypeFilter = CUSTOMER_TYPE_FILTER.map((entry) =>
+    entry.id === '' ? { ...entry, name: t('stockUi.customer.allTypes') } : entry,
+  );
 
   /**
    * Where the list is -- in the address bar, not only in this component.
@@ -421,8 +427,8 @@ const CustomerSupplier = () => {
    * each one to somebody.
    */
   const employeeFilterData = [
-    { id: '', name: 'All Employees' },
-    { id: 'none', name: 'No Employee' },
+    { id: '', name: t('uiLabel.All Employees') },
+    { id: 'none', name: t('stockUi.customer.noEmployee') },
     ...(Array.isArray(employees?.employeeDDL?.data?.data)
       ? employees.employeeDDL.data.data.map((item: any) => ({
           id: item?.id?.toString() ?? '',
@@ -577,7 +583,7 @@ const CustomerSupplier = () => {
         }
       })
       .catch((err) => {
-        toast.error(err?.message || "Update failed");
+        toast.error(err?.message || t('stockUi.customer.updateFailed'));
       });
   };
 
@@ -615,11 +621,11 @@ const CustomerSupplier = () => {
           dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
           toast.success(res.message);
         } else {
-          toast.info(res?.message || "No changes were made.");
+          toast.info(res?.message || t('stockUi.customer.noChanges'));
         }
       })
       .catch((err) => {
-        toast.error(err?.message || err || "Ledger Page update failed");
+        toast.error(err?.message || err || t('stockUi.customer.ledgerPageUpdateFailed'));
       });
   };
 
@@ -635,7 +641,7 @@ const CustomerSupplier = () => {
     dispatch(deleteCustomerOpening(openingDeleteRow.id))
       .unwrap()
       .then((res) => {
-        toast.success(res?.message || 'Opening balance deleted');
+        toast.success(res?.message || t('stockUi.customer.openingDeleted'));
         setOpeningDeleteRow(null);
         // The typed-but-unsaved figure would otherwise sit in the box looking
         // like the balance survived.
@@ -643,7 +649,7 @@ const CustomerSupplier = () => {
         dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
       })
       .catch((err) => {
-        toast.error(err || 'Opening balance could not be deleted');
+        toast.error(err || t('stockUi.customer.openingDeleteFailed'));
         setOpeningDeleteRow(null);
       })
       .finally(() => {
@@ -696,7 +702,7 @@ const CustomerSupplier = () => {
       setHistoryEvents(Array.isArray(payload?.events) ? payload.events : []);
     } catch (error) {
       console.error(error);
-      toast.error('Could not load the change log for this customer.');
+      toast.error(t('stockUi.customer.historyLoadFailed'));
       setHistoryCustomer(null);
     } finally {
       setHistoryLoading(false);
@@ -751,7 +757,7 @@ const CustomerSupplier = () => {
       setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
     } catch (error: any) {
       printTab?.close();
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to build the PDF');
+      toast.error(error?.response?.data?.message || error?.message || t('stockUi.customer.pdfFailed'));
     } finally {
       setPrintingCustomerId(null);
     }
@@ -859,7 +865,7 @@ const CustomerSupplier = () => {
       const rows = data?.data?.data?.data;
 
       if (!Array.isArray(rows) || !rows.length) {
-        toast.info('There is nothing to print for this list.');
+        toast.info(t('stockUi.customer.nothingToPrint'));
         return;
       }
 
@@ -876,8 +882,8 @@ const CustomerSupplier = () => {
        */
       const typeValue = String(partyTypeId ?? '').trim();
       const typeName =
-        CUSTOMER_TYPE_FILTER.find((entry) => String(entry.id) === typeValue)?.name ??
-        (typeValue || 'All Types');
+        customerTypeFilter.find((entry) => String(entry.id) === typeValue)?.name ??
+        (typeValue || t('stockUi.customer.allTypes'));
 
       // And whose customers, when that is what the list was narrowed to.
       const employeeName = employeeId
@@ -887,16 +893,16 @@ const CustomerSupplier = () => {
 
       // The count is the set the sheet actually holds, so a short sheet cannot
       // be mistaken for a filter that matched little.
-      const count = `${rows.length} ${rows.length === 1 ? 'customer' : 'customers'}`;
+      const count = t('stockUi.customer.customerCount', { count: rows.length });
 
       const filterLine = [
-        `Client Type: ${typeName}`,
-        employeeName ? `Employee: ${employeeName}` : null,
+        `${t('uiLabel.Client Type')}: ${typeName}`,
+        employeeName ? `${t('uiLabel.Employee')}: ${employeeName}` : null,
         search.trim()
           ? (() => {
               // A search that is exactly one of the ▾ ranges prints by its name.
               const range = balanceRanges.find((r) => balanceRangeExpression(r) === search.trim());
-              return range ? `Balance: ${range.name}` : `Search: ${search.trim()}`;
+              return range ? `${t('uiLabel.Balance')}: ${range.name}` : `${t('uiLabel.Search')}: ${search.trim()}`;
             })()
           : null,
         count,
@@ -931,7 +937,7 @@ const CustomerSupplier = () => {
       setPrintFilterLine(filterLine);
       setPrintPending(true);
     } catch (error: any) {
-      toast.error(error?.message || 'Could not load the list for printing.');
+      toast.error(error?.message || t('stockUi.customer.printLoadFailed'));
     } finally {
       setPrintingList(false);
     }
@@ -956,12 +962,12 @@ const CustomerSupplier = () => {
     dispatch(deleteCustomer(deleteConfirmRow.id))
       .unwrap()
       .then((res) => {
-        toast.success(res?.message || 'Customer deleted successfully');
+        toast.success(res?.message || t('stockUi.customer.deletedOk'));
         setDeleteConfirmRow(null);
         dispatch(getCustomer({ page, per_page: perPage, search, partyTypeId, employeeId }));
       })
       .catch((err) => {
-        toast.error(err || 'Customer delete failed');
+        toast.error(err || t('stockUi.customer.deleteFailed'));
         setDeleteConfirmRow(null);
       })
       .finally(() => {
@@ -989,7 +995,7 @@ const CustomerSupplier = () => {
         }
       })
       .catch((err) => {
-        toast.error(err?.message || 'Update failed');
+        toast.error(err?.message || t('stockUi.customer.updateFailed'));
       });
   };
 
@@ -1000,14 +1006,14 @@ const CustomerSupplier = () => {
   // address and the mobile number.
   const openingFigureColumn = {
     key: 'openingbalance',
-    header: 'Opening',
+    header: t('uiLabel.Opening'),
     headerClass: 'text-right w-40',
     cellClass: 'text-center',
     render: (row: any) => (
       <div className="flex flex-col items-end gap-0.5">
         <InputElement
           type="number"   // 🔥 FIX HERE
-          placeholder="Opening"
+          placeholder={t('uiLabel.Opening')}
           allowNegative
           value={editedRows[row.id]?.openingbalance ?? row.openingbalance ?? ""}
           className="text-right w-20"
@@ -1021,7 +1027,7 @@ const CustomerSupplier = () => {
         {row.opening_vr_no && (
           <Button
             type="button"
-            title={`Journal voucher ${row.opening_vr_no} — open ledger`}
+            title={t('stockUi.customer.openLedgerTitle', { vr: row.opening_vr_no })}
             onClick={() => handleOpenLedger(row)}
             className="font-mono text-[10px] leading-tight text-blue-600 hover:underline dark:text-blue-400"
           >
@@ -1041,7 +1047,7 @@ const CustomerSupplier = () => {
    */
   const openingActionColumn = {
     key: 'opening_action',
-    header: 'Action',
+    header: t('uiLabel.Action'),
     headerClass: 'text-center',
     // The table lays out fixed and honours no `width` of its own, so a column
     // left without one takes an equal share of the page. Icons need far less
@@ -1058,7 +1064,7 @@ const CustomerSupplier = () => {
         <div className="flex items-center justify-center gap-1">
           <ButtonLoading
             icon={<FiCheckSquare />}
-            title="Save"
+            title={t('uiLabel.Save')}
             label=""
             className="py-1 px-2"
             type="button"
@@ -1067,7 +1073,7 @@ const CustomerSupplier = () => {
           />
           <ButtonLoading
             icon={<FiX />}
-            title="Cancel"
+            title={t('uiLabel.Cancel')}
             label=""
             className="py-1 px-2 mr-3"
             type="button"
@@ -1083,7 +1089,7 @@ const CustomerSupplier = () => {
             {row.opening_vr_no && canDeleteVoucher ? (
               <ButtonLoading
                 icon={<FiTrash2 />}
-                title="Delete opening balance"
+                title={t('uiLabel.Delete Opening Balance')}
                 label=""
                 variant="danger"
                 className="py-1 px-2 mr-2"
@@ -1102,18 +1108,18 @@ const CustomerSupplier = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center',
       cellClass: 'text-center w-20',
     },
     {
       key: "name",
-      header: "Name",
+      header: t('uiLabel.Name'),
       render: (row: any) => displayName(row, 'name', code),
     },
     {
       key: "national_id",
-      header: "National ID",
+      header: t('uiLabel.National ID'),
       render: (row: any) => (
         <>
           {row.national_id && row.national_id !== "0" ? row.national_id : ""}
@@ -1123,7 +1129,7 @@ const CustomerSupplier = () => {
 
     {
       key: "manual_address",
-      header: "Address",
+      header: t('uiLabel.Address'),
       render: (row: any) =>
         displayName(row, 'manual_address', code, 'address_local'),
     },
@@ -1144,18 +1150,18 @@ const CustomerSupplier = () => {
       ? [
           {
             key: 'handle_by_employee_name',
-            header: 'Employee',
+            header: t('uiLabel.Employee'),
             render: (row: any) => <>{row.handle_by_employee_name ?? ''}</>,
           },
         ]
       : []),
     {
       key: 'ledger_page',
-      header: 'Ledger Page',
+      header: t('uiLabel.Ledger Page'),
       render: (row: any) => (
         <InputElement
           type="text"   // 🔥 FIX HERE
-          placeholder="Ledger Page"
+          placeholder={t('uiLabel.Ledger Page')}
           value={editedRows[row.id]?.ledger_page ?? row.ledger_page ?? ""}
           className="text-center w-35"
           onChange={(e) =>
@@ -1173,7 +1179,7 @@ const CustomerSupplier = () => {
 
     {
       key: 'mobile',
-      header: 'Mobile',
+      header: t('uiLabel.Mobile'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // Grouped the way this branch asked for in its Customer Setup. What is
@@ -1182,7 +1188,7 @@ const CustomerSupplier = () => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       // The party's ledger, signed: a plain figure is what they owe, a leading
@@ -1197,7 +1203,7 @@ const CustomerSupplier = () => {
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       // ⚠️ One icon where seven slots used to stand. Left without a width the
       // column takes an equal share of the page -- the same ~188px Name and
@@ -1209,8 +1215,8 @@ const CustomerSupplier = () => {
       // menu was opened for -- this is only the thing that opens it.
       render: (row: any) => (
         <Button
-          title="Actions"
-          aria-label="Actions"
+          title={t('uiLabel.Actions')}
+          aria-label={t('uiLabel.Actions')}
           aria-haspopup="true"
           aria-expanded={rowMenuRow?.id === row.id}
           className="text-gray-600 hover:text-gray-900 dark:text-gray-300"
@@ -1249,7 +1255,7 @@ const CustomerSupplier = () => {
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="List Customers" screen="customer-supplier" />
+        <HelmetTitle title={t('uiLabel.List Customers')} screen="customer-supplier" />
       </div>
 
       {/* Top Search Panel */}
@@ -1262,7 +1268,7 @@ const CustomerSupplier = () => {
               the empty one. */}
           <div className="mr-1 md:mr-2">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Client Type
+              {t('uiLabel.Client Type')}
             </label>
             <DropdownCommon
               id="party_type_id"
@@ -1270,7 +1276,7 @@ const CustomerSupplier = () => {
               value={partyTypeId}
               onChange={handlePartyTypeChange}
               className="font-medium text-sm"
-              data={CUSTOMER_TYPE_FILTER}
+              data={customerTypeFilter}
             />
           </div>
 
@@ -1281,7 +1287,7 @@ const CustomerSupplier = () => {
           {handleByEmployeeOn && (
             <div className="mr-1 md:mr-2">
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Employee
+                {t('uiLabel.Employee')}
               </label>
               <DropdownCommon
                 id="handle_by_employee_id"
@@ -1317,7 +1323,7 @@ const CustomerSupplier = () => {
               search={searchText}
               setSearchValue={setSearchText}
               className="text-nowrap"
-              placeholder="Search... or > 0 and < 500"
+              placeholder={t('stockUi.customer.searchPlaceholder')}
             />
             <BalanceRangeMenu
               ranges={balanceRanges}
@@ -1330,7 +1336,7 @@ const CustomerSupplier = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             className="whitespace-nowrap"
             icon={<FiSearch size={15} />}
           />
@@ -1370,7 +1376,7 @@ const CustomerSupplier = () => {
 
           <PrintButton
             onClick={handlePrintList}
-            label="Print"
+            label={t('uiLabel.Print')}
             className="whitespace-nowrap"
             disabled={printingList}
           />
@@ -1379,7 +1385,7 @@ const CustomerSupplier = () => {
         <ButtonLoading
           onClick={() => navigate('/customer-supplier/create')}
           buttonLoading={false}
-          label="Add Customer"
+          label={t('uiLabel.Add Customer')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-lg mr-2" />}
         />
@@ -1396,7 +1402,7 @@ const CustomerSupplier = () => {
           // one it is empty for rather than looking like a branch with no
           // customers at all.
           noDataMessage={
-            partyTypeId ? 'No records for the selected client type.' : undefined
+            partyTypeId ? t('stockUi.customer.noRecordsForType') : undefined
           }
         />
 
@@ -1428,8 +1434,8 @@ const CustomerSupplier = () => {
           {rowMenuRow.guarantors?.length > 0 && (
             <Button
               role="menuitem"
-              title="View guarantors"
-              aria-label="View guarantors"
+              title={t('uiLabel.View guarantors')}
+              aria-label={t('uiLabel.View guarantors')}
               className="text-indigo-600 hover:text-indigo-800"
               onClick={() => {
                 closeRowMenu();
@@ -1444,8 +1450,8 @@ const CustomerSupplier = () => {
           {rowMenuRow.nominees?.length > 0 && (
             <Button
               role="menuitem"
-              title="View nominees"
-              aria-label="View nominees"
+              title={t('uiLabel.View nominees')}
+              aria-label={t('uiLabel.View nominees')}
               className="text-emerald-600 hover:text-emerald-800"
               onClick={() => {
                 closeRowMenu();
@@ -1459,8 +1465,8 @@ const CustomerSupplier = () => {
 
           <Button
             role="menuitem"
-            title="Print profile (PDF)"
-            aria-label="Print profile (PDF)"
+            title={t('stockUi.customer.printProfilePdf')}
+            aria-label={t('stockUi.customer.printProfilePdf')}
             className="text-gray-500 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300 dark:hover:text-white"
             disabled={printingCustomerId === rowMenuRow.id}
             onClick={() => {
@@ -1473,8 +1479,8 @@ const CustomerSupplier = () => {
 
           <Button
             role="menuitem"
-            title="Change log"
-            aria-label="Change log"
+            title={t('uiLabel.Change log')}
+            aria-label={t('uiLabel.Change log')}
             className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
             onClick={() => {
               closeRowMenu();
@@ -1487,8 +1493,8 @@ const CustomerSupplier = () => {
           {canViewLedger && (
             <Button
               role="menuitem"
-              title="Recent transactions"
-              aria-label="Recent transactions"
+              title={t('uiLabel.Recent transactions')}
+              aria-label={t('uiLabel.Recent transactions')}
               className="text-teal-600 hover:text-teal-800"
               onClick={() => {
                 closeRowMenu();
@@ -1502,8 +1508,8 @@ const CustomerSupplier = () => {
           {canEditCustomer && (
             <Button
               role="menuitem"
-              title="Edit"
-              aria-label="Edit"
+              title={t('uiLabel.Edit')}
+              aria-label={t('uiLabel.Edit')}
               className="text-blue-600 hover:text-blue-800"
               onClick={() => {
                 closeRowMenu();
@@ -1522,8 +1528,8 @@ const CustomerSupplier = () => {
           {canDeleteCustomer && (
             <Button
               role="menuitem"
-              title="Delete"
-              aria-label="Delete"
+              title={t('uiLabel.Delete')}
+              aria-label={t('uiLabel.Delete')}
               className="text-red-600 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={deletingCustomerId === rowMenuRow.id}
               onClick={() => {
@@ -1539,17 +1545,17 @@ const CustomerSupplier = () => {
 
       <ConfirmModal
         show={Boolean(deleteConfirmRow)}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <div className="text-base leading-7 text-slate-700 dark:text-slate-200">
-            <div>Are you sure you want to delete voucher</div>
+            <div>{t('stockUi.customer.confirmDeleteLead')}</div>
             <div className="font-bold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              {deleteConfirmRow?.name || 'this customer'} ?
+              {deleteConfirmRow?.name || t('stockUi.customer.thisCustomer')} ?
             </div>
           </div>
         }
-        cancelLabel="Cancel"
-        confirmLabel="Confirm"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Confirm')}
         className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingCustomerId === deleteConfirmRow?.id}
         onCancel={() => setDeleteConfirmRow(null)}
@@ -1561,31 +1567,30 @@ const CustomerSupplier = () => {
           check it is the right one. */}
       <ConfirmModal
         show={Boolean(openingDeleteRow)}
-        title="Delete Opening Balance"
+        title={t('uiLabel.Delete Opening Balance')}
         message={
           <div className="text-base leading-7 text-slate-700 dark:text-slate-200">
-            <div>Delete the opening balance of</div>
+            <div>{t('stockUi.customer.deleteOpeningLead')}</div>
             <div className="font-bold text-slate-800 dark:text-[rgb(var(--c-text))]">
               {openingDeleteRow?.name}
             </div>
             <div className="mt-2 text-sm">
-              Amount{' '}
+              {t('uiLabel.Amount')}{' '}
               <span className="font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
                 {openingDeleteRow?.openingbalance}
               </span>
-              {' · '}Voucher{' '}
+              {' · '}{t('uiLabel.Voucher')}{' '}
               <span className="font-mono font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
                 {openingDeleteRow?.opening_vr_no}
               </span>
             </div>
             <div className="mt-2 text-xs text-slate-400">
-              The voucher goes to the trash, not away for good. The customer is
-              not deleted.
+              {t('stockUi.customer.openingDeleteNote')}
             </div>
           </div>
         }
-        cancelLabel="Cancel"
-        confirmLabel="Delete"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Delete')}
         className="bg-danger hover:bg-danger/90 min-w-[128px]"
         loading={deletingOpeningId === openingDeleteRow?.id}
         onCancel={() => setOpeningDeleteRow(null)}
@@ -1609,7 +1614,7 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
-                Change Log — {historyCustomer?.name}
+                {t('uiLabel.Change log')} — {historyCustomer?.name}
               </h2>
 
               <Button
@@ -1628,10 +1633,10 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
-                    <th className="px-3 py-2 w-44">When</th>
-                    <th className="px-3 py-2 w-40">Who</th>
-                    <th className="px-3 py-2 w-24">Action</th>
-                    <th className="px-3 py-2">What changed</th>
+                    <th className="px-3 py-2 w-44">{t('uiLabel.When')}</th>
+                    <th className="px-3 py-2 w-40">{t('uiLabel.Who')}</th>
+                    <th className="px-3 py-2 w-24">{t('uiLabel.Action')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.What changed')}</th>
                   </tr>
                 </thead>
 
@@ -1642,7 +1647,7 @@ const CustomerSupplier = () => {
                   {historyLoading ? (
                     <tr>
                       <td colSpan={4} className="text-center py-4 text-gray-500 dark:text-gray-400">
-                        Loading…
+                        {t('uiLabel.Loading…')}
                       </td>
                     </tr>
                   ) : historyEvents.length > 0 ? (
@@ -1683,8 +1688,7 @@ const CustomerSupplier = () => {
                   ) : (
                     <tr>
                       <td colSpan={4} className="text-center py-4 text-gray-500 dark:text-gray-400">
-                        Nothing recorded for this customer yet. Changes made before the log was
-                        switched on are not in it.
+                        {t('stockUi.customer.historyEmpty')}
                       </td>
                     </tr>
                   )}
@@ -1716,7 +1720,7 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
-                Guarantor Details
+                {t('uiLabel.Guarantor Details')}
               </h2>
 
               <Button
@@ -1738,11 +1742,11 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
-                    <th className="px-3 py-2">Name</th>
-                    <th className="px-3 py-2">Father</th>
-                    <th className="px-3 py-2 text-center">Mobile</th>
-                    <th className="px-3 py-2">Address</th>
-                    <th className="px-3 py-2 text-center">National ID</th>
+                    <th className="px-3 py-2">{t('uiLabel.Name')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.Father')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.Mobile')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.Address')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.National ID')}</th>
                   </tr>
                 </thead>
 
@@ -1770,7 +1774,7 @@ const CustomerSupplier = () => {
                         colSpan={5}
                         className="text-center py-4 text-gray-500 dark:text-gray-400"
                       >
-                        No guarantor found
+                        {t('uiLabel.No guarantor found')}
                       </td>
                     </tr>
                   )}
@@ -1800,7 +1804,7 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]"
             >
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
-                Nominee Details
+                {t('uiLabel.Nominee Details')}
               </h2>
 
               <Button
@@ -1819,14 +1823,14 @@ const CustomerSupplier = () => {
  border-b border-[rgb(var(--c-border))]`}
                 >
                   <tr>
-                    <th className="px-3 py-2">Name</th>
-                    <th className="px-3 py-2">Relation</th>
-                    <th className="px-3 py-2">Mobile</th>
-                    <th className="px-3 py-2 text-center">Share %</th>
-                    <th className="px-3 py-2 text-center">Priority</th>
-                    <th className="px-3 py-2 text-center">Minor</th>
-                    <th className="px-3 py-2">Guardian</th>
-                    <th className="px-3 py-2 text-center">Status</th>
+                    <th className="px-3 py-2">{t('uiLabel.Name')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.Relation')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.Mobile')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.Share %')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.Priority')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.Minor')}</th>
+                    <th className="px-3 py-2">{t('uiLabel.Guardian')}</th>
+                    <th className="px-3 py-2 text-center">{t('uiLabel.Status')}</th>
                   </tr>
                 </thead>
 
@@ -1845,9 +1849,9 @@ const CustomerSupplier = () => {
                         <td className="px-3 py-2">{n.mobile || ''}</td>
                         <td className="px-3 py-2 text-center">{n.share_percentage || ''}</td>
                         <td className="px-3 py-2 text-center">{n.priority_order || ''}</td>
-                        <td className="px-3 py-2 text-center">{Number(n.is_minor) === 1 ? 'Yes' : 'No'}</td>
+                        <td className="px-3 py-2 text-center">{Number(n.is_minor) === 1 ? t('uiLabel.Yes') : t('uiLabel.No')}</td>
                         <td className="px-3 py-2 truncate">{n.guardian_name || ''}</td>
-                        <td className="px-3 py-2 text-center">{n.status || 'active'}</td>
+                        <td className="px-3 py-2 text-center">{n.status === 'inactive' ? t('uiLabel.Inactive') : t('uiLabel.Active')}</td>
                       </tr>
                     ))
                   ) : (
@@ -1856,7 +1860,7 @@ const CustomerSupplier = () => {
                         colSpan={8}
                         className="text-center py-4 text-gray-500 dark:text-gray-400"
                       >
-                        No nominee found
+                        {t('uiLabel.No nominee found')}
                       </td>
                     </tr>
                   )}

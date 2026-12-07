@@ -58,17 +58,18 @@ type Field =
   | 'ledger_page'
   | 'opening';
 
+// `header` is an i18n key, translated where the heading is drawn.
 const FIELDS: { key: Field; header: string; className: string; numeric?: boolean }[] = [
-  { key: 'name', header: 'Name', className: 'min-w-56' },
-  { key: 'name_local', header: 'Name (Bangla)', className: 'min-w-56' },
-  { key: 'type', header: 'Type', className: 'min-w-28' },
-  { key: 'mobile', header: 'Mobile', className: 'min-w-28' },
-  { key: 'customer_number', header: 'Customer No.', className: 'min-w-28' },
-  { key: 'address', header: 'Address', className: 'min-w-56' },
+  { key: 'name', header: 'uiLabel.Name', className: 'min-w-56' },
+  { key: 'name_local', header: 'stockUi.customer.nameBangla', className: 'min-w-56' },
+  { key: 'type', header: 'uiLabel.Type', className: 'min-w-28' },
+  { key: 'mobile', header: 'uiLabel.Mobile', className: 'min-w-28' },
+  { key: 'customer_number', header: 'stockUi.customer.customerNo', className: 'min-w-28' },
+  { key: 'address', header: 'uiLabel.Address', className: 'min-w-56' },
   // Wide enough for the shape the owner's book writes them in, "Page # 01,
   // Ledger # 12" -- a narrower box hides most of it behind the cursor.
-  { key: 'ledger_page', header: 'Ledger Page', className: 'min-w-44' },
-  { key: 'opening', header: 'Opening', className: 'min-w-24 text-right', numeric: true },
+  { key: 'ledger_page', header: 'uiLabel.Ledger Page', className: 'min-w-44' },
+  { key: 'opening', header: 'uiLabel.Opening', className: 'min-w-24 text-right', numeric: true },
 ];
 
 /**
@@ -119,8 +120,16 @@ interface GridRow {
  */
 const rowsFromWorkbook = (workbook: XLSX.WorkBook): SheetRow[] | null => {
   const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const table = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1, defval: '' });
-  const lines = table.filter((line) => line.some((cell) => String(cell ?? '').trim() !== ''));
+  // Text columns take what the cell shows, so a code kept as text or under a
+  // 00000 format keeps its noughts; number columns take the stored value, so a
+  // display format never rounds an amount. Same options, so rows line up.
+  const values = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1, defval: '' });
+  const shown = XLSX.utils.sheet_to_json<any[]>(sheet, { header: 1, defval: '', raw: false });
+  const keep = values
+    .map((_, index) => index)
+    .filter((index) => values[index].some((cell) => String(cell ?? '').trim() !== ''));
+  const lines = keep.map((index) => values[index]);
+  const shownLines = keep.map((index) => shown[index] ?? []);
 
   if (lines.length === 0) return [];
 
@@ -134,10 +143,14 @@ const rowsFromWorkbook = (workbook: XLSX.WorkBook): SheetRow[] | null => {
 
   return lines
     .slice(1)
-    .map((line) =>
-      FIELDS.reduce((row, { key }) => {
+    .map((line, at) =>
+      FIELDS.reduce((row, { key, numeric }) => {
         const column = columnOf(key);
-        row[key] = column < 0 ? '' : String(line[column] ?? '').trim();
+        const cell = numeric ? line[column] : shownLines[at + 1][column];
+        row[key] = column < 0 ? '' : String(cell ?? '').trim();
+        // A mobile typed as a number loses its leading 0 (01711... arrives as
+        // 1711...), which would then match nobody and make a duplicate.
+        if (key === 'mobile' && /^1\d{9}$/.test(row[key])) row[key] = `0${row[key]}`;
         return row;
       }, {} as SheetRow),
     )
@@ -164,11 +177,11 @@ const CustomerOpeningImport = () => {
 
   const loadRows = (parsed: SheetRow[] | null) => {
     if (parsed === null) {
-      toast.error(`The first row must be the heading row: ${SHEET_HEADINGS.join(', ')}`);
+      toast.error(t('stockUi.customer.headingRowRequired', { headings: SHEET_HEADINGS.join(', ') }));
       return;
     }
     if (parsed.length === 0) {
-      toast.info('The sheet has no rows.');
+      toast.info(t('stockUi.customer.sheetNoRows'));
       return;
     }
 
@@ -186,14 +199,14 @@ const CustomerOpeningImport = () => {
     try {
       loadRows(rowsFromWorkbook(XLSX.read(await file.arrayBuffer(), { type: 'array' })));
     } catch {
-      toast.error('This file could not be read.');
+      toast.error(t('stockUi.customer.fileUnreadable'));
     }
   };
 
   // raw keeps pasted text as text, so a customer number like 00123 keeps its noughts.
   const handlePaste = () => {
     if (!pasteText.trim()) {
-      toast.info('Paste the rows from Excel first, heading row included.');
+      toast.info(t('stockUi.customer.pasteFirst'));
       return;
     }
     loadRows(rowsFromWorkbook(XLSX.read(pasteText, { type: 'string', raw: true })));
@@ -247,7 +260,7 @@ const CustomerOpeningImport = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The sheet could not be checked.');
+        toast.error(body?.message || t('stockUi.customer.checkFailed'));
         return;
       }
 
@@ -277,23 +290,27 @@ const CustomerOpeningImport = () => {
         });
 
         if (blocking.length) {
-          const firstConflict = blocking[0].result.errors?.[0] ?? 'a conflicting row';
+          const firstConflict = blocking[0].result.errors?.[0] ?? t('stockUi.customer.conflictingRow');
           toast.error(
-            `Import blocked by ${blocking.length} row(s) — rows ${blocking.map(({ row }) => row).join(', ')}. ${firstConflict}`,
+            t('stockUi.customer.importBlocked', {
+              count: blocking.length,
+              rows: blocking.map(({ row }) => row).join(', '),
+              reason: firstConflict,
+            }),
           );
         } else if (warnedRows.length) {
           toast.warning(
-            `Sheet checked successfully. ${warnedRows.length} customer ${warnedRows.length === 1 ? 'row' : 'rows'} have mobile-number warnings. You can still import.`,
+            t('stockUi.customer.checkedWithWarnings', { count: warnedRows.length }),
           );
         } else {
-          toast.success('Sheet checked successfully. Ready to import.');
+          toast.success(t('stockUi.customer.checkedOk'));
         }
       } catch (notificationError) {
         console.error('Customer opening import check toast failed', notificationError);
       }
     } catch (error: any) {
       console.error('Customer opening import check request failed', error);
-      toast.error(error?.response?.data?.message || 'The sheet could not be checked.');
+      toast.error(error?.response?.data?.message || t('stockUi.customer.checkFailed'));
     } finally {
       setChecking(false);
     }
@@ -313,7 +330,7 @@ const CustomerOpeningImport = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The import could not be saved.');
+        toast.error(body?.message || t('stockUi.customer.importSaveFailed'));
         setSaving(null);
         return;
       }
@@ -333,10 +350,10 @@ const CustomerOpeningImport = () => {
         }),
       );
       setSaving(null);
-      toast.success(`${queue.length} customer(s) saved.`);
+      toast.success(t('stockUi.customer.importSaved', { count: queue.length }));
     } catch (error: any) {
       setSaving(null);
-      toast.error(error?.response?.data?.message || 'The import could not be saved.');
+      toast.error(error?.response?.data?.message || t('stockUi.customer.importSaveFailed'));
     }
   };
 
@@ -359,7 +376,7 @@ const CustomerOpeningImport = () => {
     if (row.saved) {
       return (
         <span className="text-green-600">
-          Saved{row.voucherNo ? ` · ${row.voucherNo}` : ''}
+          {t('uiLabel.Saved')}{row.voucherNo ? ` · ${row.voucherNo}` : ''}
         </span>
       );
     }
@@ -367,7 +384,7 @@ const CustomerOpeningImport = () => {
       return <span className="text-red-500">{row.saveError}</span>;
     }
     if (!row.check) {
-      return <span className="text-gray-500">{stale ? 'Changed — press Check' : 'Not checked'}</span>;
+      return <span className="text-gray-500">{stale ? t('stockUi.customer.changedPressCheck') : t('stockUi.customer.notChecked')}</span>;
     }
     if (row.check.status === 'error') {
       return (
@@ -384,12 +401,12 @@ const CustomerOpeningImport = () => {
       <div>
         <span className={row.check.status === 'new' ? 'text-blue-600 dark:text-blue-400' : 'text-green-600'}>
           {row.check.status === 'new'
-            ? 'New customer'
-            : `Existing: ${row.check.party_name ?? ''} — its opening changes`}
+            ? t('stockUi.customer.newCustomer')
+            : t('stockUi.customer.existingOpeningChanges', { name: row.check.party_name ?? '' })}
         </span>
         {row.check.creates.length > 0 && (
           <div className="text-xs text-gray-600 dark:text-gray-300">
-            Will create — {row.check.creates.join(', ')}
+            {t('stockUi.customer.willCreate', { list: row.check.creates.join(', ') })}
           </div>
         )}
         {row.check.notes.map((note) => {
@@ -416,7 +433,7 @@ const CustomerOpeningImport = () => {
 
   return (
     <>
-      <HelmetTitle title="Customer Opening Import" />
+      <HelmetTitle title={t('uiLabel.Customer Opening Import')} />
 
       {!openingOn && (
         <div className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-transparent dark:text-amber-300">
@@ -427,32 +444,25 @@ const CustomerOpeningImport = () => {
       <div className="rounded-sm p-4 shadow-default">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <p className="max-w-2xl text-sm text-gray-600 dark:text-gray-300">
-            A row is matched by its customer number, else by its name and mobile together — a name
-            or a mobile alone never matches. A row that matches nobody is made into a customer —
-            type, mobile, address and ledger page are used for that. On a customer that already
-            exists the opening and the ledger page are written, and the Name (Bangla) field is
-            corrected too when you fill it — leave it blank to keep the Bangla name the record has.
-            Leave the ledger page blank to keep the page the list has. Write the page as your book
-            has it, e.g. "Page # 01, Ledger # 12". A positive opening is what the customer owes;
-            enter a minus when the books owe them.
+            {t('stockUi.customer.importHelp')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLoading
               onClick={downloadFormat}
               buttonLoading={false}
-              label="Download Format"
+              label={t('uiLabel.Download Format')}
               className="px-4 py-2"
               icon={<FiDownload />}
             />
             <label className="inline-flex cursor-pointer items-center gap-2 rounded bg-primary px-3 py-2 text-sm font-medium text-white">
               <FiUpload />
-              Upload
+              {t('uiLabel.Upload')}
               <Input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={handleFile} />
             </label>
             <ButtonLoading
               onClick={() => setShowPaste((open) => !open)}
               buttonLoading={false}
-              label={showPaste ? 'Hide Paste Box' : 'Paste Rows'}
+              label={showPaste ? t('uiLabel.Hide Paste Box') : t('uiLabel.Paste Rows')}
               className="px-4 py-2"
               icon={<FiEdit2 />}
             />
@@ -464,14 +474,14 @@ const CustomerOpeningImport = () => {
             <Textarea
               value={pasteText}
               onChange={(event) => setPasteText(event.target.value)}
-              placeholder={`Paste from Excel, heading row included:\n${SHEET_HEADINGS.join('\t')}`}
+              placeholder={`${t('stockUi.customer.pastePlaceholder')}\n${SHEET_HEADINGS.join('\t')}`}
               className={`${FIELD_TEXTAREA} h-40 w-full p-3 text-sm`}
             />
             <div className="mt-2 flex justify-end">
               <ButtonLoading
                 onClick={handlePaste}
                 buttonLoading={false}
-                label="Load Rows"
+                label={t('uiLabel.Load Rows')}
                 className="px-4 py-2"
                 icon={<FiCheck />}
               />
@@ -481,12 +491,12 @@ const CustomerOpeningImport = () => {
 
         {rows.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm dark:text-[rgb(var(--c-text))]">
-            <span>Rows: {rows.length}</span>
-            <span>Saved: {rows.length - pending.length}</span>
-            <span className="text-blue-600 dark:text-blue-400">New: {count('new')}</span>
-            <span className="text-green-600">Existing: {count('existing')}</span>
-            <span className="text-red-500">To fix: {count('error')}</span>
-            <span>Opening total: {thousandSeparator(openingValue) || '0'}</span>
+            <span>{t('uiLabel.Rows')}: {rows.length}</span>
+            <span>{t('uiLabel.Saved')}: {rows.length - pending.length}</span>
+            <span className="text-blue-600 dark:text-blue-400">{t('uiLabel.New')}: {count('new')}</span>
+            <span className="text-green-600">{t('stockUi.customer.existing')}: {count('existing')}</span>
+            <span className="text-red-500">{t('stockUi.customer.toFix')}: {count('error')}</span>
+            <span>{t('stockUi.customer.openingTotal')}: {thousandSeparator(openingValue) || '0'}</span>
           </div>
         )}
 
@@ -497,10 +507,10 @@ const CustomerOpeningImport = () => {
                 <th className="px-2 py-2 text-center">#</th>
                 {FIELDS.map((field) => (
                   <th key={field.key} className={`px-2 py-2 ${field.numeric ? 'text-right' : ''}`}>
-                    {field.header}
+                    {t(field.header)}
                   </th>
                 ))}
-                <th className="min-w-64 px-2 py-2">Status</th>
+                <th className="min-w-64 px-2 py-2">{t('uiLabel.Status')}</th>
                 <th className="px-2 py-2" />
               </tr>
             </thead>
@@ -508,7 +518,7 @@ const CustomerOpeningImport = () => {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={FIELDS.length + 3} className="px-3 py-4 text-center text-gray-500 dark:text-gray-400">
-                    Upload the Excel sheet or paste its rows. Headings: {SHEET_HEADINGS.join(', ')}
+                    {t('stockUi.customer.emptyHint', { headings: SHEET_HEADINGS.join(', ') })}
                   </td>
                 </tr>
               ) : (
@@ -538,7 +548,7 @@ const CustomerOpeningImport = () => {
                       {!row.saved && (
                         <Button
                           type="button"
-                          title="Remove this row"
+                          title={t('uiLabel.Remove this row')}
                           disabled={!!saving || checking}
                           onClick={() => removeRow(row.id)}
                           className="text-red-500"
@@ -557,7 +567,7 @@ const CustomerOpeningImport = () => {
         <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
           {saving && (
             <span className="mr-auto text-sm dark:text-[rgb(var(--c-text))]">
-              Saving {saving.done} / {saving.total}...
+              {t('stockUi.customer.savingProgress', { done: saving.done, total: saving.total })}
             </span>
           )}
           <ButtonLoading
@@ -567,7 +577,7 @@ const CustomerOpeningImport = () => {
             }}
             buttonLoading={false}
             disabled={!!saving || rows.length === 0}
-            label="Clear"
+            label={t('uiLabel.Clear')}
             className="px-4 py-2"
             icon={<FiRefreshCcw />}
           />
@@ -575,7 +585,7 @@ const CustomerOpeningImport = () => {
             onClick={runCheck}
             buttonLoading={checking}
             disabled={!canCheck}
-            label={checking ? 'Checking...' : 'Check'}
+            label={checking ? t('uiLabel.Checking...') : t('uiLabel.Check')}
             className="px-4 py-2"
             icon={<FiSearch />}
           />
@@ -583,7 +593,7 @@ const CustomerOpeningImport = () => {
             onClick={runSave}
             buttonLoading={!!saving}
             disabled={!canSave}
-            label={saving ? 'Saving...' : 'Ok'}
+            label={saving ? t('uiLabel.Saving...') : t('uiLabel.OK')}
             className="px-6 py-2"
             icon={<FiCheck />}
           />

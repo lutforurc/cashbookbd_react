@@ -1,12 +1,12 @@
 ﻿import React, { useEffect, useState } from "react";
 import ApexChart from '../../utils/interop/ApexChart';
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { getBranchChart } from "./chartSlice";
-import useLocalStorage from "../../../hooks/useLocalStorage";
 import Loader from "../../../common/Loader";
 import thousandSeparator from "../../utils/utils-functions/thousandSeparator";
 import { userCurrentBranch } from "../branch/branchSlice";
-import { readToken } from '../../../theme/themeColors';
+import { useIsDark, readToken } from '../../../theme/themeColors';
 
 // Define types for the response data
 interface ChartData {
@@ -20,8 +20,10 @@ const TransactionChart: React.FC<{ branchId?: number | string | null }> = ({ bra
   const charts = useSelector((state) => state.charts);
   const currentBranch = useSelector((state) => state.branchList);
   const dispatch = useDispatch();
-  const [colorMode, setColorMode] = useLocalStorage('color-theme', 'light');
-  const [titleColor, setTitleColor] = useState(readToken('chart-text'));
+  const { t } = useTranslation();
+  // Taken from the document, so switching the theme redraws the chart.
+  const isDark = useIsDark();
+  const titleColor = readToken('chart-text');
 
   const [chartData, setChartData] = useState<ChartData>({
     labels: [],
@@ -43,7 +45,6 @@ const TransactionChart: React.FC<{ branchId?: number | string | null }> = ({ bra
   }, [charts?.transactionChart?.data?.data]);
 
 
-  const isDark = colorMode === 'dark';
   const axisColor = readToken('chart-text');
 
   const options: any = {
@@ -110,7 +111,7 @@ const TransactionChart: React.FC<{ branchId?: number | string | null }> = ({ bra
     },
 
     title: {
-      text: `Received and Payment by ${currentBranch?.currentBranch?.name}`,
+      text: t('stockUi.dash.receivedAndPaymentBy', { name: currentBranch?.currentBranch?.name }),
       align: 'center',
       style: { color: titleColor, fontSize: '15px', fontWeight: 700 },
     },

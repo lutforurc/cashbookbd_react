@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiHome, FiSave } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -20,6 +21,7 @@ import { labourCategoryList, labourCategorySave } from './labourSetupSlice';
  * leaving the fields blank with an id in the address bar.
  */
 const LabourCategoryAdd = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -57,7 +59,7 @@ const LabourCategoryAdd = () => {
           status: Number(row.status) === 1,
         });
       } else {
-        toast.info('That labour category no longer exists');
+        toast.info(t('stockUi.labour.categoryGone'));
         navigate(routes.labour_category);
       }
 
@@ -67,24 +69,24 @@ const LabourCategoryAdd = () => {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      toast.info('Please enter a category name');
+      toast.info(t('stockUi.labour.enterCategoryName'));
       return;
     }
 
     const result = await dispatch(labourCategorySave({ id: editingId, ...form }));
 
     if (labourCategorySave.rejected.match(result)) {
-      toast.info(String(result.payload ?? 'Could not save the labour category'));
+      toast.info(String(result.payload ?? t('stockUi.labour.saveCategoryFailed')));
       return;
     }
 
-    toast.success(editingId ? 'Labour category updated' : 'Labour category saved');
+    toast.success(editingId ? t('stockUi.labour.categoryUpdated') : t('stockUi.labour.categorySaved'));
     navigate(routes.labour_category);
   };
 
   return (
     <div>
-      <HelmetTitle title={editingId ? 'Edit Labour Category' : 'New Labour Category'} />
+      <HelmetTitle title={editingId ? t('stockUi.labour.editCategory') : t('stockUi.labour.newCategory')} />
 
       {loadingRow ? <Loader /> : null}
 
@@ -95,8 +97,8 @@ const LabourCategoryAdd = () => {
         <InputElement
  id="name"
  name="name"
- label="Enter Category Name"
- placeholder="Category Name"
+ label={t('stockUi.labour.enterCategoryNameLabel')}
+ placeholder={t('uiLabel.Category Name')}
  value={form.name}
  className="mb-0 "
  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
@@ -105,8 +107,8 @@ const LabourCategoryAdd = () => {
         <InputElement
  id="description"
  name="description"
- label="Category Description"
- placeholder="Enter Category Description"
+ label={t('uiLabel.Category Description')}
+ placeholder={t('stockUi.labour.enterCategoryDescription')}
  value={form.description}
  className="mb-0 "
  onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
@@ -114,7 +116,7 @@ const LabourCategoryAdd = () => {
 
         <div className="mt-1">
           <ToggleSwitch
-            label="Active"
+            label={t('uiLabel.Active')}
             checked={form.status}
             onChange={(checked) => setForm((prev) => ({ ...prev, status: checked }))}
           />
@@ -124,13 +126,13 @@ const LabourCategoryAdd = () => {
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={saving}
-            label={editingId ? 'Update' : 'Save'}
+            label={editingId ? t('uiLabel.Update') : t('uiLabel.Save')}
             className="mr-0 whitespace-nowrap text-center"
             icon={<FiSave className="mr-2 text-lg" />}
           />
           <ButtonLoading
             onClick={() => navigate(routes.labour_category)}
-            label="Back"
+            label={t('uiLabel.Back')}
             className="mr-0 whitespace-nowrap text-center"
             icon={<FiHome className="mr-2 text-lg" />}
           />

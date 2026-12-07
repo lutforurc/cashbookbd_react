@@ -27,6 +27,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import ProductProfitSummaryPrint from "./ProductProfitSummaryPrint";
 import type { ProductProfitSummaryRow, ProductProfitSummaryTotals } from "./ProductProfitSummaryPrint";
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY_SUMMARY: ProductProfitSummaryTotals = {
   totalQty: 0,
@@ -42,6 +44,7 @@ const getNetLabel = (amount: number) => {
 };
 
 const ProductProfitSummary = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -151,18 +154,18 @@ const ProductProfitSummary = (user: any) => {
 
   const handleRunReport = async () => {
     if (!branchId) {
-      alert("Please select branch");
+      toast.info(t('reportUiB.selectBranch'));
       return;
     }
 
     if (!startDate || !endDate) {
-      alert("Please select start and end date");
+      toast.info(t('reportUiB.selectDates'));
       return;
     }
 
     const rangeError = dateRangeError(startDate, endDate);
     if (rangeError) {
-      alert(rangeError);
+      toast.info(rangeError);
       return;
     }
 
@@ -182,7 +185,7 @@ const ProductProfitSummary = (user: any) => {
       const payload = response?.data;
 
       if (!payload?.success) {
-        throw new Error(payload?.message || "Product profit summary load failed");
+        throw new Error(payload?.message || t('reportUiB.reportLoadFailed'));
       }
 
       const reportData = payload?.data?.data ?? payload?.data ?? {};
@@ -199,7 +202,7 @@ const ProductProfitSummary = (user: any) => {
       if (adjustment !== 0) {
         rows.push({
           sl: rows.length + 1,
-          product_name: "Discount & other adjustments",
+          product_name: t('reportUiB.discountAndAdjustments'),
           is_adjustment: true,
           profit: adjustment,
         });
@@ -227,7 +230,7 @@ const ProductProfitSummary = (user: any) => {
       setError(
         err?.response?.data?.message ||
           err?.message ||
-          "Product profit summary load failed"
+          t('reportUiB.reportLoadFailed')
       );
     } finally {
       setButtonLoading(false);
@@ -243,7 +246,7 @@ const ProductProfitSummary = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Product Profit Summary",
+    documentTitle: t('tabLabel.Product Profit Summary'),
   });
 
   const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -262,14 +265,14 @@ const ProductProfitSummary = (user: any) => {
   const columns = [
     {
       key: "sl",
-      header: "SL",
+      header: t('uiLabel.SL'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: ProductProfitSummaryRow) => <div>{row?.sl ?? "-"}</div>,
     },
     {
       key: "product_name",
-      header: "Code - Product Name",
+      header: t('uiLabel.Code - Product Name'),
       render: (row: ProductProfitSummaryRow) => (
         <div className={row?.is_adjustment ? "italic" : "font-medium"}>
           {row?.code ? `${row.code} - ` : ""}
@@ -279,33 +282,33 @@ const ProductProfitSummary = (user: any) => {
     },
     {
       key: "unit",
-      header: "Unit",
+      header: t('uiLabel.Unit'),
       render: (row: ProductProfitSummaryRow) => <div>{row?.unit || ""}</div>,
     },
     {
       key: "sales_qty",
-      header: "Qty",
+      header: t('uiLabel.Qty'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitSummaryRow) => <div>{amountCell(row?.sales_qty, row)}</div>,
     },
     {
       key: "sales_amount",
-      header: "Sales Amount",
+      header: t('uiLabel.Sales Amount'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitSummaryRow) => <div>{amountCell(row?.sales_amount, row)}</div>,
     },
     {
       key: "cost_amount",
-      header: "Cost Amount",
+      header: t('uiLabel.Cost Amount'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitSummaryRow) => <div>{amountCell(row?.cost_amount, row)}</div>,
     },
     {
       key: "profit",
-      header: "Profit Amount",
+      header: t('uiLabel.Profit Amount'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitSummaryRow) => <div>{amountCell(row?.profit, row)}</div>,
@@ -315,7 +318,7 @@ const ProductProfitSummary = (user: any) => {
   const footerRows = tableData.length
     ? [
         [
-          { label: "Grand Total", colSpan: 3, className: "text-left" },
+          { label: t('uiLabel.Grand Total'), colSpan: 3, className: "text-left" },
           { label: thousandSeparator(summary.totalQty), className: "text-right" },
           { label: thousandSeparator(summary.totalSales), className: "text-right" },
           { label: thousandSeparator(summary.totalCost), className: "text-right" },
@@ -324,19 +327,19 @@ const ProductProfitSummary = (user: any) => {
       ]
     : undefined;
 
-  const labelClass = "mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200";
+  const labelClass = "mb-1 block text-sm font-medium text-[rgb(var(--c-text))]";
 
   const actionButtons = (
     <>
       <ButtonLoading
-        label="Apply"
+        label={t('uiLabel.Apply')}
         onClick={handleRunReport}
         buttonLoading={buttonLoading}
         className="px-6"
         icon={<FiCheckSquare />}
       />
       <ButtonLoading
-        label="Reset"
+        label={t('uiLabel.Reset')}
         onClick={handleResetFilters}
         buttonLoading={false}
         icon={<FiRotateCcw />}
@@ -369,7 +372,7 @@ const ProductProfitSummary = (user: any) => {
 
       <PrintButton
         onClick={handlePrint}
-        label="Print"
+        label={t('uiLabel.Print')}
         className="px-6"
         disabled={tableData.length === 0}
       />
@@ -378,7 +381,7 @@ const ProductProfitSummary = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Product Profit Summary" />
+      <HelmetTitle title={t('tabLabel.Product Profit Summary')} />
 
       <div className="space-y-3">
         <div className="pl-0 pr-1 py-3">
@@ -389,8 +392,8 @@ const ProductProfitSummary = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -412,7 +415,7 @@ const ProductProfitSummary = (user: any) => {
                     }
                   >
                     <div>
-                      <label className={labelClass}>Select Branch</label>
+                      <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
                       <BranchDropdown
                         branchDdl={dropdownData}
                         onChange={handleBranchChange}
@@ -422,14 +425,14 @@ const ProductProfitSummary = (user: any) => {
                     </div>
 
                     <div>
-                      <label className={labelClass}>Category</label>
+                      <label className={labelClass}>{t('uiLabel.Category')}</label>
                       {categoryData?.loaded ? (
                         <CategoryDropdown
                           onChange={(opt: any) => setCategoryId(String(opt?.value ?? ""))}
                           className="w-full text-sm"
                           categoryDdl={categoryOptions}
                           value={categoryId}
-                          placeholder="All Categories"
+                          placeholder={t('uiLabel.All Categories')}
                         />
                       ) : (
                         <FieldLoading />
@@ -437,14 +440,14 @@ const ProductProfitSummary = (user: any) => {
                     </div>
 
                     <div>
-                      <label className={labelClass}>Brand</label>
+                      <label className={labelClass}>{t('uiLabel.Brand')}</label>
                       {brandData?.loaded ? (
                         <CategoryDropdown
                           onChange={(opt: any) => setBrandId(String(opt?.value ?? ""))}
                           className="w-full text-sm"
                           categoryDdl={brandOptions}
                           value={brandId}
-                          placeholder="All Brand"
+                          placeholder={t('reportUiB.allBrand')}
                         />
                       ) : (
                         <FieldLoading />
@@ -452,14 +455,14 @@ const ProductProfitSummary = (user: any) => {
                     </div>
 
                     <div>
-                      <label className={labelClass}>Group</label>
+                      <label className={labelClass}>{t('uiLabel.Group')}</label>
                       {productGroupData?.loaded ? (
                         <CategoryDropdown
                           onChange={(opt: any) => setGroupId(String(opt?.value ?? ""))}
                           className="w-full text-sm"
                           categoryDdl={groupOptions}
                           value={groupId}
-                          placeholder="All Groups"
+                          placeholder={t('uiLabel.All Groups')}
                         />
                       ) : (
                         <FieldLoading />
@@ -467,7 +470,7 @@ const ProductProfitSummary = (user: any) => {
                     </div>
 
                     <div>
-                      <label className={labelClass}>Start Date</label>
+                      <label className={labelClass}>{t('uiLabel.Start Date')}</label>
                       <InputDatePicker
                         selectedDate={startDate}
                         setSelectedDate={setStartDate}
@@ -477,7 +480,7 @@ const ProductProfitSummary = (user: any) => {
                     </div>
 
                     <div>
-                      <label className={labelClass}>End Date</label>
+                      <label className={labelClass}>{t('uiLabel.End Date')}</label>
                       <InputDatePicker
                         selectedDate={endDate}
                         setSelectedDate={setEndDate}
@@ -513,7 +516,7 @@ const ProductProfitSummary = (user: any) => {
                   : "hidden"
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -535,21 +538,21 @@ const ProductProfitSummary = (user: any) => {
         <div className="mt-2">
           <div className="grid grid-cols-2 gap-3 border-b border-[rgb(var(--c-border))] pb-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Qty.</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">{t('uiLabel.Qty.')}</p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalQty)}
               </p>
             </div>
 
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Sales</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">{t('reportLabel.Sales')}</p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalSales)}
               </p>
             </div>
 
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">Cost</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">{t('uiLabel.Cost')}</p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalCost)}
               </p>
@@ -570,7 +573,7 @@ const ProductProfitSummary = (user: any) => {
               columns={columns}
               data={tableData || []}
               footerRows={footerRows}
-              noDataMessage="No report data found. Select the filters and date range, then click Apply."
+              noDataMessage={t('reportUiB.noDataFiltersApply')}
             />
           </div>
         </div>
@@ -586,7 +589,7 @@ const ProductProfitSummary = (user: any) => {
             group={lastRun?.group}
             startDate={lastRun?.startDate ?? (startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined)}
             endDate={lastRun?.endDate ?? (endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined)}
-            title="Product Profit Summary"
+            title={t('tabLabel.Product Profit Summary')}
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}
           />

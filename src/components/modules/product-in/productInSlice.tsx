@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
   API_PRODUCT_IN_DESTROY_URL,
@@ -102,10 +103,10 @@ export const getProductIns = createAsyncThunk<
       return normalizeListPayload(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to load receipts'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.productIn.failedToLoadReceipts')));
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong'),
     );
   }
 });
@@ -122,10 +123,10 @@ export const getProductInReasons = createAsyncThunk<any, void, { rejectValue: st
         return Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
       }
 
-      return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to load reasons'));
+      return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.inOut.failedToLoadReasons')));
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err?.response?.data?.message || err?.message || 'Something went wrong',
+        err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong'),
       );
     }
   },
@@ -146,11 +147,11 @@ const getProductInDetailsThunk = createAsyncThunk<
       return details;
     }
 
-    const message = pickError(responseData, 'Failed to load receipt details');
+    const message = pickError(responseData, i18n.t('stockUi.productIn.failedToLoadReceiptDetails'));
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -178,9 +179,9 @@ const storeProductInThunk = createAsyncThunk<
       return unwrap(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to save receipt'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.productIn.failedToSaveReceipt')));
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -198,7 +199,7 @@ export const updateProductIn =
       const res = await httpService.post(`${API_PRODUCT_IN_UPDATE_URL}/${id}`, data);
       if (typeof callback === 'function') callback(res.data);
     } catch (err: any) {
-      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
       if (typeof callback === 'function') callback({ success: false, message });
     }
   };
@@ -218,9 +219,9 @@ const destroyProductInThunk = createAsyncThunk<
       return unwrap(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to delete receipt'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.productIn.failedToDeleteReceipt')));
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -246,9 +247,9 @@ const saveReasonThunk = createAsyncThunk<
       return unwrap(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to save reason'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.inOut.failedToSaveReason')));
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -274,9 +275,9 @@ const destroyReasonThunk = createAsyncThunk<
       return unwrap(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to delete reason'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.inOut.failedToDeleteReason')));
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -302,11 +303,11 @@ const getProductInReportThunk = createAsyncThunk<
       return report;
     }
 
-    const message = pickError(responseData, 'Failed to load the register');
+    const message = pickError(responseData, i18n.t('stockUi.inOut.failedToLoadRegister'));
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -337,7 +338,7 @@ const productInSlice = createSlice({
       })
       .addCase(getProductIns.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = action.payload || 'Failed to load receipts';
+        state.errors = action.payload || i18n.t('stockUi.productIn.failedToLoadReceipts');
       })
       .addCase(getProductInReasons.fulfilled, (state, action) => {
         state.reasons = action.payload;
@@ -352,7 +353,7 @@ const productInSlice = createSlice({
       })
       .addCase(storeProductInThunk.rejected, (state, action) => {
         state.isSaving = false;
-        state.errors = action.payload || 'Failed to save receipt';
+        state.errors = action.payload || i18n.t('stockUi.productIn.failedToSaveReceipt');
       })
       .addCase(getProductInReportThunk.fulfilled, (state, action) => {
         state.report = action.payload;

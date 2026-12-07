@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CARD } from '../../../../theme/surfaceStyles';
 import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
 import React, { useEffect, useRef, useState } from 'react';
@@ -138,6 +139,7 @@ const getCashReceivedDebit = (transaction: any): string => {
 };
 
 const TradingBusinessSales = () => {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const sales = useSelector((s: any) => s.trasingSales);
@@ -278,7 +280,7 @@ const TradingBusinessSales = () => {
 
         if (!order) {
           loadedOrderRef.current = null;
-          toast.error('That order could not be loaded.');
+          toast.error(t('invoiceUi.orderLoadFailed'));
           return;
         }
 
@@ -314,7 +316,7 @@ const TradingBusinessSales = () => {
         }));
       } catch {
         loadedOrderRef.current = null;
-        toast.error('That order could not be loaded.');
+        toast.error(t('invoiceUi.orderLoadFailed'));
       }
     };
 
@@ -346,10 +348,10 @@ const TradingBusinessSales = () => {
 
     const item = orderItemFor(productId);
 
-    if (!item) return 'Only the products on this order can be sold on its invoice.';
+    if (!item) return t('invoiceUi.onlyOrderProducts');
 
     if (qty > Number(item.remaining_qty) + 0.000001) {
-      return `${item.product_name}: only ${item.remaining_qty} left on this order.`;
+      return t('invoiceUi.onlyLeftOnOrder', { product: item.product_name, qty: item.remaining_qty });
     }
 
     return null;
@@ -518,7 +520,7 @@ const TradingBusinessSales = () => {
     }
 
     toast.info(
-      'Customer comes from the selected Sales Order. Change or clear the Sales Order to use another name.',
+      t('invoiceUi.customerFromSalesOrder'),
     );
 
     // The dropdown shows whatever was clicked the moment it was clicked, and
@@ -621,7 +623,7 @@ const TradingBusinessSales = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (!invoiceNo) {
-      toast.info('Please enter an invoice number');
+      toast.info(t('invoiceUi.pleaseEnterInvoiceNumber'));
       return;
     }
 
@@ -747,7 +749,7 @@ const TradingBusinessSales = () => {
       lockedOrder &&
       formData.products.some((line) => String(line.product) === String(productData.product))
     ) {
-      toast.error('That product is already on this invoice.');
+      toast.error(t('invoiceUi.productAlreadyOnInvoice'));
       return;
     }
 
@@ -792,7 +794,7 @@ const TradingBusinessSales = () => {
           index !== updateId && String(line.product) === String(productData.product),
       )
     ) {
-      toast.error('That product is already on this invoice.');
+      toast.error(t('invoiceUi.productAlreadyOnInvoice'));
       return;
     }
     // let products = formData.products;
@@ -933,6 +935,9 @@ const TradingBusinessSales = () => {
   // }, [sales?.data?.vr_no]);
 
   useEffect(() => {
+    // Only a finished update clears the lines: the flag also drops back to
+    // false when the next save starts, and that must not empty the form.
+    if (!sales.isUpdated) return;
     setFormData((prevState) => ({
       ...prevState, // Spread the previous state to retain all other properties
       products: [], // Reset only the `products` array
@@ -940,6 +945,8 @@ const TradingBusinessSales = () => {
   }, [sales.isUpdated]);
 
   const handleInvoiceSave = async () => {
+    // Enter can reach this while a save is still on its way.
+    if (saveButtonLoading) return;
     setSaveButtonLoading(true);
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -948,7 +955,7 @@ const TradingBusinessSales = () => {
       return;
     }
     if (formData.products.length == 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       setSaveButtonLoading(false);
       return;
     }
@@ -994,7 +1001,7 @@ const TradingBusinessSales = () => {
             setStockWarning({
               rows: Array.isArray(response?.shortage_rows) ? response.shortage_rows : [],
               shortages: Array.isArray(response?.shortages) ? response.shortages : [],
-              message: response?.message || 'Not enough stock.',
+              message: response?.message || t('invoiceUi.notEnoughStock'),
               blocked: Boolean(response?.stock_blocked),
               payload,
             });
@@ -1002,8 +1009,10 @@ const TradingBusinessSales = () => {
             return;
           }
 
-          if (message) {
-            toast.success(message);
+          // Only a save the server confirmed clears the form; a refusal or a
+          // lost connection keeps everything entered.
+          if (response?.success) {
+            if (message) toast.success(message);
             setTimeout(() => {
               setSaveButtonLoading(false);
               setFormData((prevFormData) => ({
@@ -1028,12 +1037,14 @@ const TradingBusinessSales = () => {
               setSaveButtonLoading(false);
             }, 1000);
           } else {
-            toast.info(message);
+            toast.error(message || t('invoiceUi.invoiceSaveFailed'));
+            setSaveButtonLoading(false);
           }
         }),
       );
     } catch (error) {
-      toast.error('Failed to save invoice!');
+      toast.error(t('invoiceUi.invoiceSaveFailed'));
+      setSaveButtonLoading(false);
     }
   };
 
@@ -1064,7 +1075,7 @@ const TradingBusinessSales = () => {
     const voucher = sales?.data?.transaction ?? sales?.data;
 
     if (!voucher?.id || !voucher?.vr_no) {
-      toast.info('Save the invoice first, or search one to print.');
+      toast.info(t('invoiceUi.saveOrSearchToPrint'));
       return;
     }
 
@@ -1072,6 +1083,7 @@ const TradingBusinessSales = () => {
   };
 
   const handleInvoiceUpdate = async () => {
+    if (saveButtonLoading) return;
     // Check Required fields are not empty
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -1080,7 +1092,7 @@ const TradingBusinessSales = () => {
     }
 
     if (!formData.account || formData.products.length === 0) {
-      toast.error('Please add products information!');
+      toast.error(t('invoiceUi.addProductsInfo'));
       return;
     }
 
@@ -1092,16 +1104,23 @@ const TradingBusinessSales = () => {
     };
 
     // Save Invoice Update
+    setSaveButtonLoading(true);
     dispatch(
-      tradingSalesUpdate(payload, function (message, saved) {
-        if (message) {
-          toast.info(message);
-          setFormData((prevState) => ({
-            ...prevState,
-            discountAmt: '',
-            products: [],
-          }));
+      tradingSalesUpdate(payload, function (message, saved, ok) {
+        setSaveButtonLoading(false);
+        // A refused update keeps the edit on screen.
+        if (!ok) {
+          toast.error(message || t('invoiceUi.updateFailed'));
+          return;
         }
+        if (message) toast.info(message);
+        setFormData((prevState) => ({
+          ...prevState,
+          discountAmt: '',
+          products: [],
+        }));
+        setIsUpdateButton(false);
+        setIsUpdating(false);
 
         // Settled at last, so the voucher left the credit-sales run for the
         // receipt one and came back under a new number. The box has to follow
@@ -1112,9 +1131,6 @@ const TradingBusinessSales = () => {
         }
       }),
     );
-
-    setIsUpdateButton(false);
-    setIsUpdating(false);
   };
 
   useEffect(() => {
@@ -1564,7 +1580,7 @@ const TradingBusinessSales = () => {
   };
 
 
-  useCtrlS(handleInvoiceSave);
+  useCtrlS(isUpdateButton ? () => {} : handleInvoiceSave);
 
   // The invoice on screen, opened or just saved, whose author the footer names.
   // A save leaves it at the slice root, an edit nests it under `transaction`.
@@ -1573,7 +1589,7 @@ const TradingBusinessSales = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Sales Invoice" screen="sales.trading"  helpTopic="sales-trading" />
+        <HelmetTitle title={t('uiLabel.Sales Invoice')} screen="sales.trading"  helpTopic="sales-trading" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
@@ -1581,7 +1597,7 @@ const TradingBusinessSales = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="">Select Customer</label>
+                <label htmlFor="">{t('uiLabel.Select Customer')}</label>
                 <div className="flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     <DdlMultiline
@@ -1618,8 +1634,8 @@ const TradingBusinessSales = () => {
                 id="vehicleNumber"
                 value={formData.vehicleNumber}
                 name="vehicleNumber"
-                placeholder={'Vehicle Number'}
-                label={'Vehicle Number'}
+                placeholder={t('uiLabel.Vehicle Number')}
+                label={t('uiLabel.Vehicle Number')}
                 className={'py-1.5'}
                 list="sales-vehicle-suggestions"
                 autoComplete="off"
@@ -1636,7 +1652,7 @@ const TradingBusinessSales = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
                 <div>
-                  <label htmlFor="">Select Purchase Order</label>
+                  <label htmlFor="">{t('invoiceUi.selectPurchaseOrder')}</label>
                   <OrderDropdown
                     id="purchaseOrderNumber"
                     name="purchaseOrderNumber"
@@ -1662,7 +1678,7 @@ const TradingBusinessSales = () => {
               </div>
               <div>
                 <div>
-                  <label htmlFor="">Select Sales Order</label>
+                  <label htmlFor="">{t('invoiceUi.selectSalesOrder')}</label>
                   <OrderDropdown
                     id="salesOrderNumber"
                     name="salesOrderNumber"
@@ -1680,7 +1696,7 @@ const TradingBusinessSales = () => {
                   />
                   {lockedOrder ? (
                     <p className="mt-0.5 text-[11px] leading-tight text-emerald-600 dark:text-emerald-400">
-                      Order {lockedOrder.number} — only its products can be sold on this invoice.
+                      {t('invoiceUi.orderLockedNote', { order: lockedOrder.number })}
                     </p>
                   ) : null}
                 </div>
@@ -1692,8 +1708,8 @@ const TradingBusinessSales = () => {
                 value={formData.receivedAmt}
                 name="receivedAmt"
                 type="number"
-                placeholder={'Received Amount'}
-                label={'Received Amount'}
+                placeholder={t('uiLabel.Received Amount')}
+                label={t('uiLabel.Received Amount')}
                 disabled={Number(formData.account) === 17}
                 className={'py-1'}
                 onChange={handleOnChange}
@@ -1704,8 +1720,8 @@ const TradingBusinessSales = () => {
                 value={formData.discountAmt?.toString() ?? ''}
                 name="discountAmt"
                 type="number"
-                placeholder={'Discount Amount'}
-                label={'Discount Amount'}
+                placeholder={t('uiLabel.Discount Amount')}
+                label={t('uiLabel.Discount Amount')}
                 className={'py-1'}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')} // Pass the next field's ID
@@ -1714,8 +1730,8 @@ const TradingBusinessSales = () => {
                 id="notes"
                 value={formData.notes}
                 name="notes"
-                placeholder={'Notes'}
-                label={'Notes'}
+                placeholder={t('uiLabel.Notes')}
+                label={t('uiLabel.Notes')}
                 className={'py-1'}
                 list="sales-notes-suggestions"
                 autoComplete="off"
@@ -1773,7 +1789,7 @@ const TradingBusinessSales = () => {
                 id="trackedProductId"
                 value={formData.trackedProductId}
                 products={trackedProducts}
-                helpText="Which product this invoice is against. Left empty, the figures stay as they were."
+                helpText={t('invoiceUi.trackedProductHelp')}
                 onChange={(productId) =>
                   setFormData((prev) => ({ ...prev, trackedProductId: productId }))
                 }
@@ -1786,7 +1802,7 @@ const TradingBusinessSales = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label htmlFor="">Select Product</label>
+                <label htmlFor="">{t('uiLabel.Select Product')}</label>
                 {lockedOrder ? (
                   // From an order, the box only ever lists that order's lines:
                   // the product search behind the normal dropdown is what would
@@ -1798,7 +1814,7 @@ const TradingBusinessSales = () => {
                     onChange={lockedProductChange}
                     className="bg-transparent"
                     data={[
-                      { id: '', name: 'Select order product' },
+                      { id: '', name: t('invoiceUi.selectOrderProduct') },
                       ...lockedOrder.items
                         .filter(
                           (item: any) =>
@@ -1841,7 +1857,7 @@ const TradingBusinessSales = () => {
                 )}
               </div>
               <div>
-                <label htmlFor="">Select Warehouse</label>
+                <label htmlFor="">{t('invoiceUi.selectWarehouse')}</label>
                 {warehouse.isLoading == true ? <Loader /> : ''}
                 <WarehouseDropdown
                   onChange={handleWarehouseChange}
@@ -1857,8 +1873,8 @@ const TradingBusinessSales = () => {
                 value={productData.bag || ''}
                 name="bag"
                 type="number"
-                placeholder={'Enter bag number'}
-                label={'Enter Bag Number'}
+                placeholder={t('invoiceUi.enterBagNumber')}
+                label={t('invoiceUi.enterBagNumber')}
                 className={'py-1'}
                 onChange={handleProductChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'variance')}
@@ -1869,24 +1885,24 @@ const TradingBusinessSales = () => {
                   value={productData.variance}
                   name="variance"
                   type="number"
-                  placeholder={'Weight Variance'}
-                  label={'Weight Variance'}
+                  placeholder={t('uiLabel.Weight Variance')}
+                  label={t('uiLabel.Weight Variance')}
                   className={'py-1'}
                   disabled={!productData.variance_type || productData.variance_type === 'Not Applicable'}
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'qty')}
+                  suffix={unit}
                 />
-                <span className="absolute top-7 right-3 z-50">{unit}</span>
               </div>
               <div>
                 <label htmlFor="" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                  {'Variance Type'}
+                  {t('uiLabel.Variance Type')}
                 </label>
                 <SelectWeightVariance
                   value={productData.variance_type}
                   onChange={weightVarianceType}
                   defaultValue={productData?.variance_type || ''}
-                  className="w-full h-8.5"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -1896,14 +1912,14 @@ const TradingBusinessSales = () => {
                   id="qty"
                   value={productData.qty}
                   name="qty"
-                  placeholder={'Enter Quantity'}
-                  label={'Enter Quantity'}
+                  placeholder={t('uiLabel.Enter Quantity')}
+                  label={t('uiLabel.Enter Quantity')}
                   type="number"
                   className={`py-1 ${autofillHighlights.qty ? autofillHighlightClass : ''}`}
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'price')}
+                  suffix={unit}
                 />
-                <span className="absolute top-7 right-3 z-50">{unit}</span>
               </div>
               <div className="block relative">
                 <InputElement
@@ -1911,17 +1927,17 @@ const TradingBusinessSales = () => {
                   value={productData.price}
                   name="price"
                   type="number"
-                  placeholder={'Enter Price'}
-                  label={'Enter Price'}
+                  placeholder={t('uiLabel.Enter Price')}
+                  label={t('uiLabel.Enter Price')}
                   disabled={Boolean(lockedOrder)}
                   description={
-                    lockedOrder ? 'The rate is fixed by this order and cannot be changed.' : undefined
+                    lockedOrder ? t('invoiceUi.rateFixedByOrder') : undefined
                   }
                   className={`py-1 ${autofillHighlights.price ? autofillHighlightClass : ''}`}
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
+                  suffix={lineTotal}
                 />
-                <span className="absolute top-8 right-3 z-50">{lineTotal}</span>
               </div>
             </div>
             <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
@@ -1929,7 +1945,7 @@ const TradingBusinessSales = () => {
                 <ButtonLoading
                   onClick={editProduct}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -1939,7 +1955,7 @@ const TradingBusinessSales = () => {
                   id="addProduct"
                   onClick={addProduct}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -1959,8 +1975,8 @@ const TradingBusinessSales = () => {
               {isUpdateButton ? (
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
-                  buttonLoading={buttonLoading}
-                  label="Update"
+                  buttonLoading={saveButtonLoading}
+                  label={t('uiLabel.Update')}
                   responsiveLabel
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit className="text-lg mr-2" />}
@@ -1969,7 +1985,7 @@ const TradingBusinessSales = () => {
                 <ButtonLoading
                   onClick={handleInvoiceSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel
 
                   className="whitespace-nowrap text-center mr-0"
@@ -1981,7 +1997,7 @@ const TradingBusinessSales = () => {
               <ButtonLoading
                 onClick={resetProducts}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={
@@ -1992,7 +2008,7 @@ const TradingBusinessSales = () => {
               <ButtonLoading
                 onClick={handleInvoicePrint}
                 buttonLoading={buttonLoading}
-                label="Print"
+                label={t('uiLabel.Print')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiPrinter className="text-lg mr-2" />}
@@ -2001,7 +2017,7 @@ const TradingBusinessSales = () => {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 responsiveLabel
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -2019,30 +2035,30 @@ const TradingBusinessSales = () => {
             <tr className="bg-black-700">
               <th scope="col" className={`px-2 py-2 text-center `}>
                 {' '}
-                Sl. No.{' '}
+                {t('uiLabel.Sl. No.')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 `}>
                 {' '}
-                Product Name{' '}
+                {t('uiLabel.Product Name')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Weight Variance{' '}
+                {t('uiLabel.Weight Variance')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Quantity{' '}
+                {t('uiLabel.Quantity')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Rate{' '}
+                {t('uiLabel.Rate')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-right`}>
                 {' '}
-                Total{' '}
+                {t('uiLabel.Total')}{' '}
               </th>
               <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                Action
+                {t('uiLabel.Action')}
               </th>
             </tr>
           </thead>
@@ -2088,10 +2104,10 @@ const TradingBusinessSales = () => {
                       onChange={(event) => updateLineField(row.id, 'qty', event.target.value)}
                       onFocus={(event) => event.currentTarget.select()}
                       onBlur={(event) => commitLineField(row, 'qty', event.target.value)}
-                      aria-label={`Quantity for ${row.product_name}`}
+                      aria-label={t('invoiceUi.quantityFor', { product: row.product_name })}
                       title={
                         lockedOrder && orderItemFor(row.product)
-                          ? `Up to ${orderItemFor(row.product).remaining_qty} on this order`
+                          ? t('invoiceUi.upToOnOrder', { qty: orderItemFor(row.product).remaining_qty })
                           : undefined
                       }
                       className={fieldClass('sm', `w-20 px-1! text-right ${FIELD_TRANSPARENT}`)}
@@ -2103,7 +2119,7 @@ const TradingBusinessSales = () => {
                   >
                     {lockedOrder ? (
                       // The invoice sells at the rate the order was taken at.
-                      <span title="Rate fixed by the order">{thousandSeparator(Number(row.price))}</span>
+                      <span title={t('uiLabel.Rate fixed by the order')}>{thousandSeparator(Number(row.price))}</span>
                     ) : (
                       <input
                         type="number"
@@ -2113,7 +2129,7 @@ const TradingBusinessSales = () => {
                         onChange={(event) => updateLineField(row.id, 'price', event.target.value)}
                         onFocus={(event) => event.currentTarget.select()}
                         onBlur={(event) => commitLineField(row, 'price', event.target.value)}
-                        aria-label={`Rate for ${row.product_name}`}
+                        aria-label={t('invoiceUi.rateFor', { product: row.product_name })}
                         className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
                       />
                     )}

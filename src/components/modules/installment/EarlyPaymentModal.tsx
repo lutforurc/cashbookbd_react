@@ -1,5 +1,6 @@
 import { SURFACE } from '../../../theme/surfaceStyles';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -56,7 +57,7 @@ const SummaryRow = ({
     className={`flex items-center justify-between gap-3 rounded-sm border px-3 py-2 ${
  highlight
  ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-950/40 dark:text-blue-100'
- : 'border-[rgb(var(--c-border))] bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-200'
+ : 'border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] text-gray-700 dark:text-gray-200'
  }`}
   >
     <span className="text-sm font-medium">{label}</span>
@@ -71,48 +72,49 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
   onApply,
   applyLoading = false,
 }) => {
+  const { t } = useTranslation();
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
       <div className={`w-full max-w-xl rounded-lg border-2 border-gray-900 ${SURFACE} p-6 text-gray-900 shadow-md dark:border-gray-500 dark:text-gray-100`}>
-        <h2 className="mb-1 text-lg font-bold">Early Payment</h2>
+        <h2 className="mb-1 text-lg font-bold">{t('uiLabel.Early Payment')}</h2>
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">
-          This shows whether the early payment discount can be applied.
+          {t('stockUi.installment.earlyIntro')}
         </p>
 
         {summary ? (
           <div className="space-y-3">
-            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-gray-50 p-3 dark:bg-gray-900">
+            <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] p-3">
               <div className="text-sm">
-                <span className="font-medium">Invoice:</span> {summary.invoiceNo || '-'}
+                <span className="font-medium">{t('uiLabel.Invoice')}:</span> {summary.invoiceNo || '-'}
               </div>
               <div className="text-sm">
-                <span className="font-medium">Early Payment Date:</span>{' '}
+                <span className="font-medium">{t('uiLabel.Early Payment Date')}:</span>{' '}
                 {summary.deadline ? formatDisplayDate(summary.deadline) : '-'}
               </div>
             </div>
 
             <SummaryRow
-              label="Installment Total Amount"
+              label={t('uiLabel.Installment Total Amount')}
               value={formatAmount(summary.invoiceTotalAmount)}
             />
             <SummaryRow
-              label="Early Payment Amount"
+              label={t('uiLabel.Early Payment Amount')}
               value={formatAmount(summary.earlyPaymentAmount)}
             />
             <SummaryRow
-              label="Paid Before Deadline"
+              label={t('uiLabel.Paid Before Deadline')}
               value={formatAmount(summary.totalPaidBeforeDeadline)}
             />
             
             <SummaryRow
-              label="Remaining After Discount"
+              label={t('uiLabel.Remaining After Discount')}
               value={formatAmount(summary.remainingAfterDiscount)}
               highlight
             />
             <SummaryRow
-              label="Early Payment Discount"
+              label={t('uiLabel.Early Payment Discount')}
               value={formatAmount(summary.discount)}
             />
 
@@ -128,7 +130,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
           </div>
         ) : (
           <div className="rounded-sm border border-red-300 bg-red-50 px-3 py-3 text-sm text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-100">
-            Early payment data is not available.
+            {t('stockUi.installment.earlyNoData')}
           </div>
         )}
 
@@ -136,7 +138,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
           {summary?.canApply && !summary?.alreadyApplied ? (
             <ButtonLoading
               onClick={onApply}
-              label={applyLoading ? 'Applying...' : 'Apply Now'}
+              label={applyLoading ? t('stockUi.installment.applying') : t('stockUi.installment.applyNow')}
               buttonLoading={applyLoading}
               disabled={applyLoading}
               className="mt-0 pt-[0.45rem] pb-[0.45rem] w-full"
@@ -145,7 +147,7 @@ const EarlyPaymentModal: React.FC<EarlyPaymentModalProps> = ({
           ) : null}
           <ButtonLoading
             onClick={onClose}
-            label="Close"
+            label={t('uiLabel.Close')}
             disabled={applyLoading}
             className="mt-0 pt-[0.45rem] pb-[0.45rem] w-full"
             icon={<FiX className="" />}

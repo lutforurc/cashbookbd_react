@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
 import { FiPrinter } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -58,9 +59,9 @@ const onTheDay = (value?: string | null): string => {
 };
 
 const CHOICES: { id: string; label: string; on: string }[] = [
-  { id: 'found', label: 'There', on: 'bg-success text-white border-success' },
-  { id: 'damaged', label: 'Damaged', on: 'bg-amber-500 text-white border-amber-500' },
-  { id: 'missing', label: 'Not there', on: 'bg-danger text-white border-danger' },
+  { id: 'found', label: 'stockUi.assetVerify.there', on: 'bg-success text-white border-success' },
+  { id: 'damaged', label: 'uiLabel.Damaged', on: 'bg-amber-500 text-white border-amber-500' },
+  { id: 'missing', label: 'stockUi.assetVerify.notThere', on: 'bg-danger text-white border-danger' },
 ];
 
 const AssetVerificationTab = ({
@@ -70,6 +71,7 @@ const AssetVerificationTab = ({
   branchId?: number | null;
   branchName?: string;
 }) => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -86,7 +88,7 @@ const AssetVerificationTab = ({
   const [seenAt, setSeenAt] = useState<Record<number, string>>({});
 
   const printRef = useRef<HTMLDivElement>(null);
-  const print = useReactToPrint({ contentRef: printRef, documentTitle: 'Asset verification' });
+  const print = useReactToPrint({ contentRef: printRef, documentTitle: t('stockUi.assetVerify.docTitle') });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -98,7 +100,7 @@ const AssetVerificationTab = ({
 
       setData(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the round');
+      toast.error(error?.response?.data?.message || t('stockUi.assetVerify.readFailed'));
     } finally {
       setLoading(false);
     }
@@ -142,7 +144,7 @@ const AssetVerificationTab = ({
       setData({ ...data, rows: was });
       toast.error(
         error?.response?.data?.message ||
-          (found === null ? 'Could not take it back' : 'Could not record it'),
+          (found === null ? t('stockUi.assetVerify.undoFailed') : t('stockUi.assetVerify.recordFailed')),
       );
     }
   };
@@ -160,7 +162,7 @@ const AssetVerificationTab = ({
           <InputDatePicker
             id="round_counted_on"
             name="counted_on"
-            label="The count of"
+            label={t('stockUi.assetVerify.countOf')}
             selectedDate={asDate(countedOn)}
             setSelectedDate={(date: Date | null) => setCountedOn(asText(date))}
             setCurrentDate={() => undefined}
@@ -174,28 +176,28 @@ const AssetVerificationTab = ({
             different line from the date field and the button beside it. */}
         <div className="flex h-8.5 items-center whitespace-nowrap">
           <FormToggleField
-            label="Only what is left"
+            label={t('stockUi.assetVerify.onlyLeft')}
             checked={onlyLeft}
             onChange={setOnlyLeft}
             className=""
           />
         </div>
 
-        <ButtonLoading onClick={print} label="Print the list" icon={<FiPrinter size={16} />} />
+        <ButtonLoading onClick={print} label={t('stockUi.assetVerify.printList')} icon={<FiPrinter size={16} />} />
       </div>
 
       {/* ⚠️ Untouched first and in words, because it is the number that says
           whether the count is finished. */}
       <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-[rgb(var(--c-border))] p-2 text-sm">
-        <span className="text-black dark:text-white">
-          <strong>{summary.not_looked}</strong> of {summary.total} not looked at yet
+        <span className="text-[rgb(var(--c-text))]">
+          {t('stockUi.assetVerify.notLookedOf', { n: summary.not_looked, total: summary.total })}
         </span>
-        <span className="text-success dark:text-emerald-400">There {summary.found}</span>
-        <span className="text-amber-600 dark:text-amber-400">Damaged {summary.damaged}</span>
-        <span className="text-danger dark:text-red-400">Not there {summary.missing}</span>
+        <span className="text-success dark:text-emerald-400">{t('stockUi.assetVerify.thereN', { n: summary.found })}</span>
+        <span className="text-amber-600 dark:text-amber-400">{t('stockUi.assetVerify.damagedN', { n: summary.damaged })}</span>
+        <span className="text-danger dark:text-red-400">{t('stockUi.assetVerify.notThereN', { n: summary.missing })}</span>
         {summary.missing ? (
           <span className="text-gray-500 dark:text-gray-400">
-            Nothing is written off from here — take the missing ones to whoever decides.
+            {t('stockUi.assetVerify.noWriteOff')}
           </span>
         ) : null}
       </div>
@@ -204,15 +206,15 @@ const AssetVerificationTab = ({
         <table className="w-full table-auto">
           <thead>
             <tr className="bg-[rgb(var(--c-table-head))] text-left">
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Asset</th>
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">
-                Register says
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Asset')}</th>
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('stockUi.assetVerify.colRegisterSays')}
               </th>
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">
-                Actually at
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('stockUi.assetVerify.colActuallyAt')}
               </th>
-              <th className="px-3 py-2 text-center text-sm font-medium text-black dark:text-white">
-                What the count found
+              <th className="px-3 py-2 text-center text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('stockUi.assetVerify.colFound')}
               </th>
             </tr>
           </thead>
@@ -221,7 +223,7 @@ const AssetVerificationTab = ({
               rows.map((row: any) => (
                 <tr key={row.asset_id} className="border-b border-[rgb(var(--c-border))]">
                   <td className="px-3 py-2">
-                    <div className="text-black dark:text-white">{row.name}</div>
+                    <div className="text-[rgb(var(--c-text))]">{row.name}</div>
                     <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
                       {row.code}
                     </div>
@@ -236,7 +238,7 @@ const AssetVerificationTab = ({
                     <InputElement
                       id={`seen_at_${row.asset_id}`}
                       name="seen_at"
-                      placeholder={row.register_says || 'Where it was'}
+                      placeholder={row.register_says || t('stockUi.assetVerify.whereItWas')}
                       value={seenAt[row.asset_id] ?? row.seen_at ?? ''}
                       onChange={(e: any) =>
                         setSeenAt({ ...seenAt, [row.asset_id]: e.target.value })
@@ -260,7 +262,7 @@ const AssetVerificationTab = ({
                                start of a search for something that never went
                                missing. */
                             onClick={() => tick(row, picked ? null : choice.id)}
-                            title={picked ? 'Click again to take this back' : undefined}
+                            title={picked ? t('stockUi.assetVerify.clickToUndo') : undefined}
                             aria-pressed={picked}
                             className={`rounded border px-2 py-1 text-xs transition ${
                               picked
@@ -268,7 +270,7 @@ const AssetVerificationTab = ({
                                 : 'border-[rgb(var(--c-border))] text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white'
                             }`}
                           >
-                            {choice.label}
+                            {t(choice.label)}
                           </button>
                         );
                       })}
@@ -280,8 +282,8 @@ const AssetVerificationTab = ({
               <tr>
                 <td colSpan={4} className="px-3 py-4 text-center text-sm text-gray-500">
                   {onlyLeft
-                    ? 'Nothing left — everything in this branch has been looked at.'
-                    : 'Nothing in the register for this branch yet.'}
+                    ? t('stockUi.assetVerify.nothingLeft')
+                    : t('stockUi.assetVerify.emptyRegister')}
                 </td>
               </tr>
             )}

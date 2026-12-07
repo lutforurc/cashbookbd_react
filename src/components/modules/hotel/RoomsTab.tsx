@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -65,6 +66,7 @@ import {
  * twice, and the copy that drifts.
  */
 const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: string }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const {
     resources,
@@ -251,6 +253,20 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
 
   const saleMode: SaleMode = (form?.sale_mode ?? 'whole') as SaleMode;
 
+  // The option lists live in setupHelpers in English; their names are drawn here.
+  const saleModes = useMemo(
+    () =>
+      SALE_MODE_OPTIONS.map((o) => ({
+        ...o,
+        name: t(`hotelUi.roomTypes.saleMode.${o.id}`, { defaultValue: o.name }),
+      })),
+    [t],
+  );
+  const statuses = useMemo(
+    () => STATUS_OPTIONS.map((o) => ({ ...o, name: t(`uiLabel.${o.name}`, { defaultValue: o.name }) })),
+    [t],
+  );
+
   /** Making a run, as opposed to one room. Never true over a room that exists. */
   const bulk = several && !form?.id;
 
@@ -309,24 +325,22 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
     if (!form) return;
 
     if (!form.resource_type_id) {
-      toast.error('Choose what kind of resource this is');
+      toast.error(t('hotelUi.roomsTab.errKind'));
       return;
     }
 
     if (!form.building_id) {
-      toast.error('Choose which building it is in');
+      toast.error(t('hotelUi.roomsTab.errBuilding'));
       return;
     }
 
     if (!form.code?.trim()) {
-      toast.error(bulk ? 'The run needs a number to start from' : 'The room needs a number');
+      toast.error(bulk ? t('hotelUi.roomsTab.errRunStart') : t('hotelUi.roomsTab.errRoomNumber'));
       return;
     }
 
     if (bulk && !run.length) {
-      toast.error(
-        'The first room number has to end in a number — 301, or A-01 — so the rest can be counted out',
-      );
+      toast.error(t('hotelUi.roomsTab.runFormat'));
       return;
     }
 
@@ -334,12 +348,12 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
     // -- a request can arrive from anywhere -- but a message that appears the
     // moment the field is wrong beats one that appears after a round trip.
     if (isRoom && needsWholeRent(saleMode) && numberOrNull(form.rent) === null) {
-      toast.error('This room is sold whole, so it needs a whole-room rent');
+      toast.error(t('hotelUi.roomsTab.errWholeRent'));
       return;
     }
 
     if (isRoom && needsSeatRent(saleMode) && numberOrNull(form.seat_rent) === null && !form.id) {
-      toast.error('This room is sold by the seat, so its beds need a rent');
+      toast.error(t('hotelUi.roomsTab.errSeatRent'));
       return;
     }
 
@@ -418,7 +432,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
       {
         key: 'display_name',
-        header: 'Room',
+        header: t('uiLabel.Room'),
         render: (row: any) => (
           <div>
             <div className="font-medium text-black dark:text-white">{row.display_name}</div>
@@ -446,7 +460,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                     className="text-[0.65rem] leading-none text-gray-400"
                     title={row.facilities.map((f: any) => f.name).join(', ')}
                   >
-                    +{row.facilities.length - 4} more
+                    {t('hotelUi.roomsTab.moreFacilities', { n: row.facilities.length - 4 })}
                   </span>
                 ) : null}
               </div>
@@ -465,31 +479,31 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       },
       {
         key: 'location',
-        header: 'Where',
+        header: t('uiLabel.Where'),
         render: (row: any) => (
           <div className="text-xs">
             <div>{row.building?.name ?? '—'}</div>
             {/* No floor is a real answer, not a gap: cottages have none. */}
-            <div className="text-gray-500 dark:text-gray-400">{row.floor?.name ?? 'no floor'}</div>
+            <div className="text-gray-500 dark:text-gray-400">{row.floor?.name ?? t('hotelUi.roomsTab.noFloorLower')}</div>
           </div>
         ),
       },
       {
         key: 'sale_mode',
-        header: 'Sold',
+        header: t('uiLabel.Sold'),
         render: (row: any) =>
-          SALE_MODE_OPTIONS.find((o) => o.id === row.sale_mode)?.name ?? row.sale_mode,
+          saleModes.find((o) => o.id === row.sale_mode)?.name ?? row.sale_mode,
       },
       {
         key: 'rent',
-        header: 'Whole room',
+        header: t('hotelUi.roomTypes.wholeRoom'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.rent),
       },
       {
         key: 'seats',
-        header: 'Beds',
+        header: t('hotelUi.roomTypes.beds'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => {
@@ -497,7 +511,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
           const all = row.seats_count ?? 0;
 
           return (
-            <span title={all > active ? `${all - active} switched off, kept for older bookings` : undefined}>
+            <span title={all > active ? t('hotelUi.roomsTab.switchedOffTitle', { n: all - active }) : undefined}>
               {active}
               {all > active ? <span className="text-gray-400"> / {all}</span> : null}
             </span>
@@ -506,19 +520,19 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) =>
           Number(row.status) === 1 ? (
-            <span className="text-success">Active</span>
+            <span className="text-success">{t('uiLabel.Active')}</span>
           ) : (
-            <span className="text-gray-400">Inactive</span>
+            <span className="text-gray-400">{t('uiLabel.Inactive')}</span>
           ),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -535,12 +549,12 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
         ),
       },
     ],
-    [confirmId, form?.id],
+    [confirmId, form?.id, t, saleModes],
   );
 
   return (
     <SetupShell
-      noun="Room"
+      noun={t('uiLabel.Room')}
       // note={`Every room is split into beds, because a bed is what a booking locks. Selling a room whole is booking all of its beds at once — there is no second count to keep in step.${branchName ? ` Setting up: ${branchName}.` : ''}`}
       note=""
       toolbar={
@@ -550,8 +564,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
             <DropdownCommon
               id="room_building_filter"
               name="room_building_filter"
-              label="Building"
-              data={[{ id: '', name: 'All buildings' }, ...buildingChoices]}
+              label={t('uiLabel.Building')}
+              data={[{ id: '', name: t('hotelUi.roomsTab.allBuildings') }, ...buildingChoices]}
               value={buildingFilter}
               onChange={(e: any) => {
                 setBuildingFilter(e.target.value);
@@ -567,7 +581,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       onCancel={closeForm}
       onSave={handleSave}
       saving={saving}
-      saveLabel={bulk && run.length ? `Create ${run.length} rooms` : undefined}
+      saveLabel={bulk && run.length ? t('hotelUi.roomsTab.createRooms', { n: run.length }) : undefined}
       form={
         form && (
           <>
@@ -575,8 +589,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <DropdownCommon
                 id="resource_type_id"
                 name="resource_type_id"
-                label="Kind"
-                data={[{ id: '', name: 'Choose' }, ...kindChoices]}
+                label={t('uiLabel.Kind')}
+                data={[{ id: '', name: t('uiLabel.Choose') }, ...kindChoices]}
                 value={form.resource_type_id ? String(form.resource_type_id) : ''}
                 onChange={(e: any) =>
                   setForm({
@@ -584,13 +598,13 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                     resource_type_id: e.target.value ? Number(e.target.value) : null,
                   })
                 }
-                description="A seat is not on this list — beds are made by splitting a room."
+                description={t('hotelUi.roomsTab.kindHelp')}
               />
               <DropdownCommon
                 id="room_building_id"
                 name="building_id"
-                label="Building"
-                data={[{ id: '', name: 'Choose a building' }, ...buildingChoices]}
+                label={t('uiLabel.Building')}
+                data={[{ id: '', name: t('hotelUi.roomsTab.chooseBuilding') }, ...buildingChoices]}
                 value={form.building_id ? String(form.building_id) : ''}
                 onChange={(e: any) =>
                   setForm({
@@ -606,22 +620,22 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <DropdownCommon
                 id="room_floor_id"
                 name="floor_id"
-                label="Floor"
-                data={[{ id: '', name: 'No floor' }, ...floorChoices]}
+                label={t('uiLabel.Floor')}
+                data={[{ id: '', name: t('hotelUi.roomsTab.noFloor') }, ...floorChoices]}
                 value={form.floor_id ? String(form.floor_id) : ''}
                 onChange={(e: any) =>
                   setForm({ ...form, floor_id: e.target.value ? Number(e.target.value) : null })
                 }
-                description="Optional — cottages have none."
+                description={t('hotelUi.roomsTab.floorHelp')}
               />
               <DropdownCommon
                 id="room_type_id"
                 name="room_type_id"
-                label="Room type"
-                data={[{ id: '', name: 'None' }, ...roomTypeChoices]}
+                label={t('uiLabel.Room type')}
+                data={[{ id: '', name: t('uiLabel.None') }, ...roomTypeChoices]}
                 value={form.room_type_id ? String(form.room_type_id) : ''}
                 onChange={(e: any) => chooseRoomType(e.target.value)}
-                description="Fills the rest in. Everything it fills stays editable."
+                description={t('hotelUi.roomsTab.roomTypeHelp')}
               />
             </div>
 
@@ -632,7 +646,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 <Checkbox
                   id="room_several"
                   name="room_several"
-                  label="Add a run of rooms — a whole floor at once"
+                  label={t('hotelUi.roomsTab.addRun')}
                   checked={several}
                   onChange={() => setSeveral((on) => !on)}
                   labelClassName="cursor-pointer text-sm text-gray-600 dark:text-gray-300"
@@ -644,9 +658,9 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <InputElement
                 id="room_code"
                 name="code"
-                label={bulk ? 'First room number' : 'Room number'}
+                label={bulk ? t('hotelUi.roomsTab.firstRoomNumber') : t('hotelUi.roomsTab.roomNumber')}
                 placeholder={bulk ? '301' : '101'}
-                title="Its own number, not 'ANX-101'. Two buildings both having a 101 is ordinary — the screens build the full name from the building."
+                title={t('hotelUi.roomsTab.codeTitle')}
                 value={form.code}
                 onChange={set('code')}
               />
@@ -658,11 +672,11 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 <InputElement
                   id="room_count"
                   name="count"
-                  label="How many rooms"
+                  label={t('hotelUi.roomsTab.howManyRooms')}
                   type="number"
                   min={1}
                   max={100}
-                  title="Counted on from the first number. Nothing is created if any number in the run is already used in this building."
+                  title={t('hotelUi.roomsTab.countTitle')}
                   value={count}
                   onChange={(e: any) => setCount(e.target.value)}
                 />
@@ -670,8 +684,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 <InputElement
                   id="room_name"
                   name="name"
-                  label="Name"
-                  placeholder="Only if it has one — Rose Hall"
+                  label={t('uiLabel.Name')}
+                  placeholder={t('hotelUi.roomsTab.namePh')}
                   value={form.name ?? ''}
                   onChange={set('name')}
                 />
@@ -679,18 +693,18 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <InputElement
                 id="room_capacity"
                 name="capacity"
-                label="Holds (guests)"
+                label={t('hotelUi.roomTypes.holdsGuests')}
                 type="number"
                 min={1}
-                title="Over capacity warns at the desk; it never blocks."
+                title={t('hotelUi.roomsTab.capacityTitle')}
                 value={String(form.capacity ?? 1)}
                 onChange={set('capacity')}
               />
               <DropdownCommon
                 id="room_status"
                 name="status"
-                label="Status"
-                data={STATUS_OPTIONS}
+                label={t('uiLabel.Status')}
+                data={statuses}
                 value={String(form.status)}
                 onChange={set('status')}
               />
@@ -700,8 +714,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <DropdownCommon
                 id="room_sale_mode"
                 name="sale_mode"
-                label="How it is sold"
-                data={SALE_MODE_OPTIONS}
+                label={t('uiLabel.How it is sold')}
+                data={saleModes}
                 value={saleMode}
                 onChange={set('sale_mode')}
                 className={isRoom ? '' : 'pointer-events-none opacity-60'}
@@ -709,10 +723,10 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <InputElement
                 id="room_rent"
                 name="rent"
-                label={isRoom ? 'Whole room, per night' : 'Rent'}
+                label={isRoom ? t('hotelUi.roomTypes.wholePerNight') : t('hotelUi.roomsTab.rent')}
                 type="number"
                 min={0}
-                placeholder={needsWholeRent(saleMode) || !isRoom ? '3000' : 'Not sold whole'}
+                placeholder={needsWholeRent(saleMode) || !isRoom ? '3000' : t('hotelUi.roomTypes.notSoldWhole')}
                 disabled={isRoom && !needsWholeRent(saleMode)}
                 value={String(form.rent ?? '')}
                 onChange={set('rent')}
@@ -720,23 +734,23 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
               <InputElement
                 id="room_seat_count"
                 name="seat_count"
-                label="Beds in the room"
+                label={t('hotelUi.roomTypes.bedsInRoom')}
                 type="number"
                 min={1}
                 disabled={!isRoom}
-                title="Lowering this switches the spare beds off; it never deletes them. Raising it again brings the same numbered beds back."
+                title={t('hotelUi.roomsTab.bedsTitle')}
                 value={String(form.seat_count ?? 1)}
                 onChange={set('seat_count')}
               />
               <InputElement
                 id="room_seat_rent"
                 name="seat_rent"
-                label="Rent for a new bed"
+                label={t('hotelUi.roomsTab.newBedRent')}
                 type="number"
                 min={0}
-                placeholder={needsSeatRent(saleMode) ? '500' : 'Not sold by the seat'}
+                placeholder={needsSeatRent(saleMode) ? '500' : t('hotelUi.roomTypes.notSoldBySeat')}
                 disabled={!isRoom || !needsSeatRent(saleMode)}
-                title="What a bed added from here starts at. Beds already priced keep their own — set those in the list below."
+                title={t('hotelUi.roomsTab.seatRentTitle')}
                 value={String(form.seat_rent ?? '')}
                 onChange={set('seat_rent')}
               />
@@ -753,10 +767,10 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
             <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-sm font-medium text-black dark:text-white">
-                  What {bulk ? 'these rooms offer' : 'it offers'}
+                  {bulk ? t('hotelUi.roomsTab.offersMany') : t('hotelUi.roomsTab.offersOne')}
                 </span>
                 <span className="text-xs text-gray-500 dark:text-gray-400">
-                  {ticked.length ? `${ticked.length} on` : 'none on'}
+                  {ticked.length ? t('hotelUi.roomsTab.tickedOn', { n: ticked.length }) : t('hotelUi.roomsTab.noneOn')}
                 </span>
               </div>
 
@@ -784,14 +798,13 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 // Facilities tab has nothing to tick, and a blank space here
                 // reads as a screen that failed to load.
                 <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
-                  Nothing on the list yet. The Facilities tab has the usual
-                  twenty-two — AC, Wi-Fi, a projector — in one press.
+                  {t('hotelUi.roomsTab.noFacilities')}
                 </p>
               )}
 
               <div className="mt-3">
                 <label htmlFor="room_description" className={FIELD_LABEL}>
-                  Description
+                  {t('uiLabel.Description')}
                 </label>
                 {/* A textarea rather than InputElement: this is the one field on
                     the form that holds a sentence, and a single-line box would
@@ -800,15 +813,13 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                   id="room_description"
                   name="description"
                   rows={3}
-                  placeholder="Corner room, lake side. Extra bed on request."
+                  placeholder={t('hotelUi.roomsTab.descPh')}
                   className={`${FIELD_TEXTAREA} w-full px-3 py-2`}
                   value={form.description ?? ''}
                   onChange={set('description')}
                 />
                 <p className={FIELD_HELP}>
-                  For the guest — it shows on the layout and the booking screen, and on the bill
-                  where the property’s paper asks for it. Anything for the desk alone is a note,
-                  not this.
+                  {t('hotelUi.roomsTab.descHelp')}
                 </p>
               </div>
 
@@ -816,8 +827,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
                 // Said before the run is made rather than found afterwards: a
                 // description that fits one room is rarely true of twelve.
                 <p className="mt-2 text-xs leading-snug text-warning">
-                  All {run.length} rooms are created with these ticks and this description. Open one
-                  afterwards to change its own.
+                  {t('hotelUi.roomsTab.runTicksWarn', { n: run.length })}
                 </p>
               ) : null}
             </div>
@@ -825,7 +835,9 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
             {isRoom && form.id ? (
               <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
                 <div className="mb-2 text-sm font-medium text-black dark:text-white">
-                  Beds in {form.display_name ?? `room ${form.code}`}
+                  {t('hotelUi.roomsTab.bedsIn', {
+                    name: form.display_name ?? t('hotelUi.roomsTab.roomCode', { code: form.code }),
+                  })}
                 </div>
                 <SeatEditor
                   seats={editingResource?.seats ?? []}
@@ -839,8 +851,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
 
             {isRoom && !form.id ? (
               <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                The beds are written when the {bulk ? 'rooms are' : 'room is'} saved. Reopen a room
-                afterwards to price any of its beds on its own.
+                {bulk ? t('hotelUi.roomsTab.bedsWrittenMany') : t('hotelUi.roomsTab.bedsWrittenOne')}
               </p>
             ) : null}
 
@@ -850,22 +861,27 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
             {bulk ? (
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
                 {run.length ? (
-                  <>
-                    Creates <strong className="text-black dark:text-white">{run.length}</strong>{' '}
-                    {run.length === 1 ? 'room' : 'rooms'} —{' '}
-                    <span className="font-medium text-black dark:text-white">
-                      {/* Short runs are printed out; a long one shows where it
-                          starts and where it ends. The gap is drawn only where
-                          numbers really are missing from the line -- an ellipsis
-                          standing between 306 and 307 would read as a skip. */}
-                      {run.length <= 8
-                        ? run.join(', ')
-                        : `${run.slice(0, 5).join(', ')} … ${run[run.length - 1]}`}
-                    </span>
-                    . If any of those numbers is already in this building, none of them is created.
-                  </>
+                  <Trans
+                    t={t}
+                    i18nKey={run.length === 1 ? 'hotelUi.roomsTab.runPreviewOne' : 'hotelUi.roomsTab.runPreviewMany'}
+                    values={{
+                      n: run.length,
+                      // Short runs are printed out; a long one shows where it
+                      // starts and where it ends. The gap is drawn only where
+                      // numbers really are missing from the line -- an ellipsis
+                      // standing between 306 and 307 would read as a skip.
+                      list:
+                        run.length <= 8
+                          ? run.join(', ')
+                          : `${run.slice(0, 5).join(', ')} … ${run[run.length - 1]}`,
+                    }}
+                    components={{
+                      b: <strong className="text-black dark:text-white" />,
+                      s: <span className="font-medium text-black dark:text-white" />,
+                    }}
+                  />
                 ) : (
-                  <>The first room number has to end in a number — 301, or A-01 — so the rest can be counted out.</>
+                  <>{t('hotelUi.roomsTab.runFormat')}.</>
                 )}
               </p>
             ) : null}
@@ -875,7 +891,7 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       columns={columns}
       rows={resources?.data ?? []}
       loading={loading}
-      emptyMessage="No rooms yet. Add a building and a room type first, then the rooms."
+      emptyMessage={t('hotelUi.roomsTab.emptyMessage')}
       page={page}
       totalPages={Math.ceil((resources?.total ?? 0) / (resources?.per_page || 10))}
       onPageChange={setPage}

@@ -15,8 +15,10 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import ActionButtons from '../../../utils/fields/ActionButton';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 const BuildingUnitsList = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -44,7 +46,7 @@ const BuildingUnitsList = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
 
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: '', name: 'All Branches' }, ...baseData]);
+        setDropdownData([{ id: '', name: t('uiLabel.All Branches') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -96,7 +98,7 @@ const handleUnitEdit = (row: any) => {
 const handleUnitDelete = async (id: number) => {
   try {
     const response = await dispatch(unitDelete(id) as any).unwrap();
-    toast.success(response?.message || 'Unit deleted successfully');
+    toast.success(response?.message || t('moduleUi2.reBUnit.deleted'));
     dispatch(
       buildingUnitList({
         page,
@@ -105,25 +107,25 @@ const handleUnitDelete = async (id: number) => {
       }) as any
     );
   } catch (error: any) {
-    toast.error(error || 'Failed to delete unit');
+    toast.error(error || t('moduleUi2.reBUnit.deleteFailed'));
   }
 };
 
 const handleToggle = (row: any) => {
   if (![0, 1].includes(Number(row.status))) {
     const statusTextMap: Record<number, string> = {
-      2: 'Under Dev',
-      3: 'Completed',
-      4: 'Sold',
+      2: t('reUi.underDev'),
+      3: t('reUi.completed'),
+      4: t('uiLabel.Sold'),
     };
 
-    const statusText = statusTextMap[Number(row.status)] ?? 'This status';
-    toast.warning(`${statusText} item can't be change`);
+    const statusText = statusTextMap[Number(row.status)] ?? t('moduleUi2.reBUnit.thisStatus');
+    toast.warning(t('moduleUi2.reBUnit.cantChange', { status: statusText }));
     return;
   }
 
   const newStatus = row.status === 1 ? 0 : 1;
-  const nextStatusText = newStatus === 1 ? 'Active' : 'Inactive';
+  const nextStatusText = newStatus === 1 ? t('uiLabel.Active') : t('uiLabel.Inactive');
 
   dispatch(
     unitUpdate({
@@ -132,7 +134,7 @@ const handleToggle = (row: any) => {
       status: newStatus,
     }) as any
   ).then(() => {
-    toast.success(`Unit status changed to ${nextStatusText}`);
+    toast.success(t('moduleUi2.reBUnit.statusChanged', { status: nextStatusText }));
     dispatch(
       buildingUnitList({
         page,
@@ -147,18 +149,18 @@ const handleToggle = (row: any) => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center w-20',
       cellClass: 'text-center',
     },
     {
       key: 'unit_no',
-      header: 'Unit No',
+      header: t('reUi.unitNo'),
       render: (row: any) => <div>{row.unit_no}</div>,
     },
     {
       key: "unit_type",
-      header: "Unit Type",
+      header: t('moduleUi2.reBUnit.unitType'),
       render: (row: any) => {
         const type = (row.unit_type ?? "").trim().toLowerCase();
         const label =
@@ -171,41 +173,41 @@ const handleToggle = (row: any) => {
             ? "inline-flex rounded px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
             : "inline-flex rounded px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300";
 
-        return <span className={cls}>{label}</span>;
+        return <span className={cls}>{type === "parking" ? t('uiLabel.Parking') : type === "unit" ? t('uiLabel.Unit') : label}</span>;
       },
     },
     {
       key: 'flat_name',
-      header: 'Flat Name',
+      header: t('uiLabel.Flat Name'),
       render: (row: any) => <div>{row.flat.flat_name}</div>,
     },
     {
       key: 'building_name',
-      header: 'Building Name',
+      header: t('moduleUi2.reBFlat.buildingName'),
       render: (row: any) => <div>{row.flat.building.name}</div>,
     },
     {
       key: 'location',
-      header: 'Location',
+      header: t('tabLabel.Location'),
       render: (row: any) => <div>{row.flat.building.project.area.name}</div>,
     },
     {
       key: 'size_sqft',
-      header: 'Size',
+      header: t('uiLabel.Size'),
       headerClass: 'text-center',
       cellClass: 'text-right',
-      render: (row: any) => <div>{thousandSeparator(row.size_sqft)} Sft</div>,
+      render: (row: any) => <div>{thousandSeparator(row.size_sqft)} {t('moduleUi2.reBUnit.sft')}</div>,
     },
     {
       key: 'sale_price',
-      header: 'Unit Price',
+      header: t('uiLabel.Unit Price'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <div>{thousandSeparator(row.sale_price) ?? '-'}</div>,
     },
     {
       key: 'total_price',
-      header: 'Total Price',
+      header: t('reUi.totalPrice'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -215,16 +217,16 @@ const handleToggle = (row: any) => {
     },
     {
       key: "status",
-      header: "Status",
+      header: t('uiLabel.Status'),
       render: (row: any) => {
         const map: Record<number, { text: string; cls: string }> = {
-          1: { text: "Available", cls: "bg-green-100 text-green-800" },
-          2: { text: "Under Development", cls: "bg-yellow-100 text-yellow-800" },
-          3: { text: "Completed", cls: "bg-blue-100 text-blue-800" },
-          4: { text: "Sold", cls: "bg-red-100 text-red-800" },
-          0: { text: "Inactive", cls: "bg-gray-100 text-gray-700" },
+          1: { text: t('uiLabel.Available'), cls: "bg-green-100 text-green-800" },
+          2: { text: t('moduleUi2.reBUnit.underDevelopment'), cls: "bg-yellow-100 text-yellow-800" },
+          3: { text: t('reUi.completed'), cls: "bg-blue-100 text-blue-800" },
+          4: { text: t('uiLabel.Sold'), cls: "bg-red-100 text-red-800" },
+          0: { text: t('uiLabel.Inactive'), cls: "bg-gray-100 text-gray-700" },
         };
-        const s = map[row.status] ?? { text: "Unknown", cls: "bg-gray-100 text-gray-700" };
+        const s = map[row.status] ?? { text: t('reUi.unknown'), cls: "bg-gray-100 text-gray-700" };
         return (
           <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${s.cls}`}>
             {s.text}
@@ -234,7 +236,7 @@ const handleToggle = (row: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '130px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -260,7 +262,7 @@ const handleToggle = (row: any) => {
 
   return (
     <div>
-      <HelmetTitle title="List of Units" />
+      <HelmetTitle title={t('uiLabel.List of Units')} />
       <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
         <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
           <SelectOption onChange={handleSelectChange} className="mr-2" />
@@ -278,7 +280,7 @@ const handleToggle = (row: any) => {
         <ButtonLoading
           className=""
           onClick={handleCreateUnit}
-          label="New Unit"
+          label={t('uiLabel.New Unit')}
           icon={ <FiPlus className="text-lg" /> }
         />
       </div>

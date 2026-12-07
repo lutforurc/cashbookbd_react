@@ -1,4 +1,5 @@
 import { FiSave } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
@@ -65,6 +66,8 @@ const AssetRegisterForm = ({
   saving,
   categoryOptions,
 }: AssetRegisterFormProps) => {
+  const { t } = useTranslation();
+
   /** One field of the draft, leaving the rest alone. */
   const set = (field: string) => (event: any) =>
     onChange({ ...form, [field]: event.target.value });
@@ -81,7 +84,7 @@ const AssetRegisterForm = ({
   const net = Math.max(Math.round((cost - opening) * 100) / 100, 0);
   const categoryName =
     categoryOptions.find((one) => Number(one.id) === Number(form.category_id))?.name ??
-    'the category';
+    t('stockUi.assetRegister.theCategory');
 
   return (
     <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
@@ -89,18 +92,18 @@ const AssetRegisterForm = ({
         <InputElement
           id="asset_code"
           name="code"
-          label="Code"
+          label={t('uiLabel.Code')}
           placeholder="VEH-001"
           value={form.code}
           onChange={set('code')}
-          description="What goes on the sticker."
+          description={t('stockUi.assetRegister.codeHint')}
         />
         <div className="md:col-span-2">
           <InputElement
             id="asset_name"
             name="name"
-            label="Asset"
-            placeholder="Toyota Hiace, Dhaka Metro Ga 11-2233"
+            label={t('uiLabel.Asset')}
+            placeholder={t('stockUi.assetRegister.namePlaceholder')}
             value={form.name}
             onChange={set('name')}
           />
@@ -108,11 +111,11 @@ const AssetRegisterForm = ({
         <DropdownCommon
           id="asset_category"
           name="category_id"
-          label="Category"
-          data={[{ id: '', name: 'Choose one' }, ...categoryOptions.slice(1)]}
+          label={t('uiLabel.Category')}
+          data={[{ id: '', name: t('stockUi.assetRegister.chooseOne') }, ...categoryOptions.slice(1)]}
           value={form.category_id}
           onChange={set('category_id')}
-          description="The rate comes from here."
+          description={t('stockUi.assetRegister.rateHint')}
         />
       </div>
 
@@ -120,7 +123,7 @@ const AssetRegisterForm = ({
         <InputDatePicker
           id="asset_purchase_date"
           name="purchase_date"
-          label="Bought on"
+          label={t('stockUi.assetRegister.boughtOn')}
           selectedDate={asDate(form.purchase_date)}
           setSelectedDate={setDate('purchase_date')}
           setCurrentDate={() => undefined}
@@ -129,7 +132,7 @@ const AssetRegisterForm = ({
         <InputElement
           id="asset_cost"
           name="cost"
-          label="Cost"
+          label={t('uiLabel.Cost')}
           type="number"
           min={0}
           value={String(form.cost ?? '')}
@@ -137,24 +140,24 @@ const AssetRegisterForm = ({
           disabled={form.locked}
           description={
             form.locked
-              ? 'Frozen — depreciation has been charged against this asset.'
+              ? t('stockUi.assetRegister.costFrozen')
               : form.in_books
-                ? 'Changing this replaces the journal behind it.'
-                : 'What it cost.'
+                ? t('stockUi.assetRegister.costReplacesJournal')
+                : t('stockUi.assetRegister.costHint')
           }
         />
         <InputElement
           id="asset_serial"
           name="serial_no"
-          label="Serial no"
+          label={t('stockUi.assetRegister.serialNo')}
           value={form.serial_no ?? ''}
           onChange={set('serial_no')}
         />
         <InputElement
           id="asset_location"
           name="location"
-          label="Where it is"
-          placeholder="Head office, second floor"
+          label={t('stockUi.assetRegister.whereItIs')}
+          placeholder={t('stockUi.assetRegister.locationPlaceholder')}
           value={form.location ?? ''}
           onChange={set('location')}
         />
@@ -165,45 +168,41 @@ const AssetRegisterForm = ({
           are what this system has to be told so that its own arithmetic
           starts in the right place. */}
       <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3">
-        <div className="mb-2 text-sm font-medium text-black dark:text-white">
-          Brought forward from the old books
+        <div className="mb-2 text-sm font-medium text-[rgb(var(--c-text))]">
+          {t('stockUi.assetRegister.broughtForward')}
         </div>
 
         <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
           <InputElement
             id="asset_opening_dep"
             name="opening_accum_dep"
-            label="Depreciation so far"
+            label={t('stockUi.assetRegister.depSoFar')}
             type="number"
             min={0}
             value={String(form.opening_accum_dep ?? '')}
             onChange={set('opening_accum_dep')}
             disabled={form.locked}
-            description="What has already been charged against it."
+            description={t('stockUi.assetRegister.depSoFarHint')}
           />
           <div>
             <InputDatePicker
               id="asset_opening_as_on"
               name="opening_as_on"
-              label="As on"
+              label={t('uiLabel.As on')}
               selectedDate={asDate(form.opening_as_on)}
               setSelectedDate={setDate('opening_as_on')}
               setCurrentDate={() => undefined}
               className="w-full"
             />
             <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-              The day that figure was true.
+              {t('stockUi.assetRegister.asOnHint')}
             </p>
           </div>
           <div className="md:col-span-2">
             <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
-              Leave both empty for something bought new. For an asset carried over, enter what it{' '}
-              <strong>originally cost</strong> above and what has been charged against it here —
-              not what it is worth now.
+              {t('stockUi.assetRegister.openingHelp1')}
               <br />
-              <strong>Nothing is posted from here unless you ask.</strong> Where the old books&rsquo;
-              opening entries already put these figures in the ledger, leave them be; the tick
-              below is for the case where they were never posted.
+              <strong>{t('stockUi.assetRegister.openingHelp2')}</strong> {t('stockUi.assetRegister.openingHelp3')}
             </p>
           </div>
         </div>
@@ -217,21 +216,18 @@ const AssetRegisterForm = ({
         <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3">
           {form.in_books ? (
             <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
-              <strong className="text-black dark:text-white">This asset is in the books.</strong>{' '}
-              Change any figure above and saving replaces its journal: the old voucher is withdrawn
-              and a new number is issued, keeping the same other side. Type a wrong number and the
-              books follow the corrected one.
+              <strong className="text-[rgb(var(--c-text))]">{t('stockUi.assetRegister.inBooks')}</strong>{' '}
+              {t('stockUi.assetRegister.inBooksHelp')}
             </p>
           ) : (
             <>
               <ToggleSwitch
-                label="Post this to the books"
+                label={t('stockUi.assetRegister.postToBooks')}
                 checked={!!form.post_to_books}
                 onChange={(checked) => onChange({ ...form, post_to_books: checked })}
               />
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Leave it unticked where the figures are already in the ledger from the old
-                books&rsquo; opening entries — posting them again would double both.
+                {t('stockUi.assetRegister.postToBooksHelp')}
               </p>
             </>
           )}
@@ -239,13 +235,13 @@ const AssetRegisterForm = ({
           {!form.in_books && form.post_to_books ? (
             <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-4">
               <div className="md:col-span-2">
-                <label htmlFor="asset_counter" className="mb-1 block text-sm text-black dark:text-white">
-                  Counter account *
+                <label htmlFor="asset_counter" className="mb-1 block text-sm text-[rgb(var(--c-text))]">
+                  {t('stockUi.assetRegister.counterAccount')} *
                 </label>
                 <DdlMultiline
                   id="asset_counter"
                   name="counter_coa4_id"
-                  placeholder="Capital, a loan, a supplier…"
+                  placeholder={t('stockUi.assetRegister.counterPlaceholder')}
                   // ⚠️ Income, expense and manufacturing are never the other
                   // side of an asset arriving. Assets and liabilities are --
                   // capital, a director's loan, the bank that paid, or the
@@ -268,16 +264,16 @@ const AssetRegisterForm = ({
               </div>
               <div className="md:col-span-2">
                 <p className="text-xs leading-snug text-gray-500 dark:text-gray-400">
-                  The voucher will be:{' '}
+                  {t('stockUi.assetRegister.voucherWillBe')}{' '}
                   <strong>Dr {categoryName}</strong> {money(cost)}
                   {opening > 0 ? (
                     <>
-                      {' '}· <strong>Cr Accumulated Depreciation</strong> {money(opening)}
+                      {' '}· <strong>Cr {t('stockUi.assetRegister.accumulatedDep')}</strong> {money(opening)}
                     </>
                   ) : null}
                   {net > 0 ? (
                     <>
-                      {' '}· <strong>Cr {form.counter_label || 'the counter account'}</strong>{' '}
+                      {' '}· <strong>Cr {form.counter_label || t('stockUi.assetRegister.theCounterAccount')}</strong>{' '}
                       {money(net)}
                     </>
                   ) : null}
@@ -293,8 +289,8 @@ const AssetRegisterForm = ({
         <InputElement
           id="asset_notes"
           name="notes"
-          label="Note"
-          placeholder="Optional"
+          label={t('uiLabel.Note')}
+          placeholder={t('uiLabel.Optional')}
           value={form.notes ?? ''}
           onChange={set('notes')}
         />
@@ -305,7 +301,7 @@ const AssetRegisterForm = ({
           onClick={onSave}
           buttonLoading={saving}
           icon={<FiSave className="h-5 w-5" />}
-          label="Save"
+          label={t('uiLabel.Save')}
           variant="primary"
         />
       </div>

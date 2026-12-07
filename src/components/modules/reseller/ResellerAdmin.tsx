@@ -3,6 +3,8 @@ import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiCreditCard, FiEdit2, FiRefreshCw, FiSave, FiUserX, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
@@ -55,6 +57,7 @@ const currency = (value: number | string | null | undefined, code = 'BDT') => {
 };
 
 const ResellerAdmin: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const { overview, resellers, companies, payments, commissionLedgers, commissionLedgerPagination, loading, saving, error, successMessage } = useSelector(
     (state: any) => state.reseller,
@@ -68,7 +71,7 @@ const ResellerAdmin: React.FC = () => {
   const resellerColumns = [
     {
       key: 'name',
-      header: 'Name',
+      header: t('uiLabel.Name'),
       render: (reseller: Reseller) => (
         <>
           <p className="font-medium text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{reseller.name}</p>
@@ -78,7 +81,7 @@ const ResellerAdmin: React.FC = () => {
     },
     {
       key: 'contact',
-      header: 'Contact',
+      header: t('uiLabel.Contact'),
       render: (reseller: Reseller) => (
         <>
           <p>{formatMobile(reseller.phone, mobileFormat) || '-'}</p>
@@ -86,18 +89,18 @@ const ResellerAdmin: React.FC = () => {
         </>
       ),
     },
-    { key: 'company_count', header: 'Companies' },
-    { key: 'approved_commission', header: 'Commission' },
-    { key: 'status_label', header: 'Status' },
+    { key: 'company_count', header: t('uiLabel.Companies') },
+    { key: 'approved_commission', header: t('uiLabel.Commission') },
+    { key: 'status_label', header: t('uiLabel.Status') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (reseller: Reseller) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => editReseller(reseller)} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => editReseller(reseller)} />
         </div>
       ),
     },
@@ -106,7 +109,7 @@ const ResellerAdmin: React.FC = () => {
     ...reseller,
     company_count: reseller.company_count || 0,
     approved_commission: currency(reseller.approved_commission),
-    status_label: Number(reseller.status) === 1 ? 'Active' : 'Inactive',
+    status_label: Number(reseller.status) === 1 ? t('uiLabel.Active') : t('uiLabel.Inactive'),
   }));
   const tableClassNames = {
     className: 'shadow-none',
@@ -114,13 +117,13 @@ const ResellerAdmin: React.FC = () => {
     tbodyClassName: TABLE_BODY,
   };
   const assignedCompanyColumns = [
-    { key: 'company', header: 'Company' },
-    { key: 'reseller', header: 'Reseller' },
-    { key: 'plan', header: 'Plan' },
-    { key: 'status', header: 'Status' },
+    { key: 'company', header: t('uiLabel.Company') },
+    { key: 'reseller', header: t('uiLabel.Reseller') },
+    { key: 'plan', header: t('uiLabel.Plan') },
+    { key: 'status', header: t('uiLabel.Status') },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '110px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -133,7 +136,7 @@ const ResellerAdmin: React.FC = () => {
           className="inline-flex items-center gap-1 rounded-sm px-3 py-1.5 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-60"
         >
           <FiUserX />
-          Cancel
+          {t('uiLabel.Cancel')}
         </Button>
       ),
     },
@@ -146,10 +149,10 @@ const ResellerAdmin: React.FC = () => {
     status: company.subscription_status || '-',
   }));
   const paymentCommissionColumns = [
-    { key: 'company', header: 'Company' },
-    { key: 'payment', header: 'Payment' },
-    { key: 'amount', header: 'Amount' },
-    { key: 'commission', header: 'Commission' },
+    { key: 'company', header: t('uiLabel.Company') },
+    { key: 'payment', header: t('uiLabel.Payment') },
+    { key: 'amount', header: t('uiLabel.Amount') },
+    { key: 'commission', header: t('uiLabel.Commission') },
   ];
   const paymentCommissionTableData = payments.map((payment) => ({
     ...payment,
@@ -159,12 +162,12 @@ const ResellerAdmin: React.FC = () => {
     commission: currency(payment.commission_amount, payment.currency || 'BDT'),
   }));
   const commissionPaymentColumns = [
-    { key: 'date', header: 'Date' },
-    { key: 'reseller', header: 'Reseller' },
-    { key: 'method', header: 'Method' },
-    { key: 'account', header: 'Account' },
-    { key: 'reference', header: 'Reference' },
-    { key: 'amount', header: 'Amount' },
+    { key: 'date', header: t('uiLabel.Date') },
+    { key: 'reseller', header: t('uiLabel.Reseller') },
+    { key: 'method', header: t('uiLabel.Method') },
+    { key: 'account', header: t('uiLabel.Account') },
+    { key: 'reference', header: t('uiLabel.Reference') },
+    { key: 'amount', header: t('uiLabel.Amount') },
   ];
   const commissionPaymentTableData = commissionLedgers.filter((ledger: any) => ledger.ledger_type === 'paid').map((ledger: any) => ({
     ...ledger,
@@ -247,7 +250,7 @@ const ResellerAdmin: React.FC = () => {
 
   const handleSaveReseller = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.name.trim()) return toast.error('Reseller name is required.');
+    if (!form.name.trim()) return toast.error(t('adminUi.reseller.nameRequired'));
 
     try {
       const payload = {
@@ -266,13 +269,13 @@ const ResellerAdmin: React.FC = () => {
       await dispatch(saveResellerAction({ id: form.id ? Number(form.id) : undefined, payload })).unwrap();
       resetForm();
     } catch (error: any) {
-      toast.error(error || 'Failed to save reseller.');
+      toast.error(error || t('adminUi.reseller.saveFailed'));
     }
   };
 
   const assignCompany = async () => {
-    if (!selectedResellerId) return toast.error('Please select a reseller.');
-    if (!selectedCompanyId) return toast.error('Please select a company.');
+    if (!selectedResellerId) return toast.error(t('adminUi.reseller.selectResellerFirst'));
+    if (!selectedCompanyId) return toast.error(t('adminUi.reseller.selectCompanyFirst'));
 
     try {
       await dispatch(assignCompanyToReseller({
@@ -282,12 +285,12 @@ const ResellerAdmin: React.FC = () => {
       })).unwrap();
       setSelectedCompanyId('');
     } catch (error: any) {
-      toast.error(error || 'Failed to assign company.');
+      toast.error(error || t('adminUi.reseller.assignFailed'));
     }
   };
 
   const unassignCompany = async (companyId: number, resellerId: number) => {
-    if (!window.confirm('Cancel this company assignment?')) return;
+    if (!window.confirm(t('adminUi.reseller.cancelAssignConfirm'))) return;
 
     try {
       await dispatch(assignCompanyToReseller({
@@ -296,7 +299,7 @@ const ResellerAdmin: React.FC = () => {
         status: 0,
       })).unwrap();
     } catch (error: any) {
-      toast.error(error || 'Failed to cancel company assignment.');
+      toast.error(error || t('adminUi.reseller.cancelAssignFailed'));
     }
   };
 
@@ -309,8 +312,8 @@ const ResellerAdmin: React.FC = () => {
 
   const handlePayCommission = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!paymentForm.reseller_id) return toast.error('Please select a reseller.');
-    if (Number(paymentForm.amount || 0) <= 0) return toast.error('Payment amount is required.');
+    if (!paymentForm.reseller_id) return toast.error(t('adminUi.reseller.selectResellerFirst'));
+    if (Number(paymentForm.amount || 0) <= 0) return toast.error(t('adminUi.reseller.amountRequired'));
 
     try {
       await dispatch(payResellerCommission({
@@ -324,19 +327,19 @@ const ResellerAdmin: React.FC = () => {
       })).unwrap();
       resetPaymentForm();
     } catch (error: any) {
-      toast.error(error || 'Failed to pay reseller commission.');
+      toast.error(error || t('adminUi.reseller.payFailed'));
     }
   };
 
   return (
     <div className="space-y-4">
-      <HelmetTitle title="Reseller Admin" />
+      <HelmetTitle title={t('adminUi.reseller.adminTitle')} />
 
       <section className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
-            <h1 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reseller Admin</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-bodydark2">Manage reseller accounts, client assignment, and commission tracking.</p>
+            <h1 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.adminTitle')}</h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-bodydark2">{t('adminUi.reseller.adminIntro')}</p>
           </div>
 
           <ButtonLoading
@@ -345,55 +348,55 @@ const ResellerAdmin: React.FC = () => {
             buttonLoading={loading}
             disabled={loading}
             icon={<FiRefreshCw className="" />}
-            label={loading ? 'Refreshing...' : 'Refresh'}
+            label={loading ? t('uiLabel.Refreshing...') : t('uiLabel.Refresh')}
             className="w-34 p-2"
           />
         </div>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Resellers" value={overview?.total_resellers ?? 0} />
-        <StatCard label="Active" value={overview?.active_resellers ?? 0} />
-        <StatCard label="Companies" value={overview?.assigned_companies ?? 0} />
-        <StatCard label="Commission" value={currency(overview?.approved_commission)} />
-        <StatCard label="Paid" value={currency(overview?.paid_commission)} />
-        <StatCard label="Payable" value={currency(overview?.payable_commission)} />
+        <StatCard label={t('adminUi.reseller.resellers')} value={overview?.total_resellers ?? 0} />
+        <StatCard label={t('uiLabel.Active')} value={overview?.active_resellers ?? 0} />
+        <StatCard label={t('uiLabel.Companies')} value={overview?.assigned_companies ?? 0} />
+        <StatCard label={t('uiLabel.Commission')} value={currency(overview?.approved_commission)} />
+        <StatCard label={t('uiLabel.Paid')} value={currency(overview?.paid_commission)} />
+        <StatCard label={t('uiLabel.Payable')} value={currency(overview?.payable_commission)} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[420px_1fr]">
         <section className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
           <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-            {form.id ? 'Edit Reseller' : 'New Reseller'}
+            {form.id ? t('adminUi.reseller.editReseller') : t('adminUi.reseller.newReseller')}
           </h2>
 
           <form onSubmit={handleSaveReseller} className="mt-4 space-y-3">
-            <Field label="Name" name="name" value={form.name} onChange={handleFormChange} required />
-            <Field label="Business Name" name="business_name" value={form.business_name} onChange={handleFormChange} />
+            <Field label={t('uiLabel.Name')} name="name" value={form.name} onChange={handleFormChange} required />
+            <Field label={t('uiLabel.Business Name')} name="business_name" value={form.business_name} onChange={handleFormChange} />
             <div className="grid gap-3 md:grid-cols-2">
-              <Field label="Phone" name="phone" value={form.phone} onChange={handleFormChange} />
-              <Field label="Email" name="email" type="email" value={form.email} onChange={handleFormChange} />
+              <Field label={t('uiLabel.Phone')} name="phone" value={form.phone} onChange={handleFormChange} />
+              <Field label={t('uiLabel.Email')} name="email" type="email" value={form.email} onChange={handleFormChange} />
             </div>
             <Field
-              label="Login Password"
+              label={t('uiLabel.Login Password')}
               name="password"
               type="password"
               value={form.password}
               onChange={handleFormChange}
-              placeholder={form.id ? 'Keep blank to keep current password' : 'Optional reseller login password'}
+              placeholder={form.id ? t('adminUi.reseller.keepPasswordPh') : t('adminUi.reseller.optionalPasswordPh')}
             />
             <div className="grid gap-3 md:grid-cols-2">
               <SelectField
-                label="Commission"
+                label={t('uiLabel.Commission')}
                 name="commission_type"
                 value={form.commission_type}
                 onChange={handleFormChange}
                 options={[
-                  { id: 'percentage', name: 'Percentage' },
-                  { id: 'fixed', name: 'Fixed' },
+                  { id: 'percentage', name: t('uiLabel.Percentage') },
+                  { id: 'fixed', name: t('adminUi.reseller.fixed') },
                 ]}
               />
               <Field
-                label="Value"
+                label={t('uiLabel.Value')}
                 name="commission_value"
                 type="number"
                 value={form.commission_value}
@@ -401,16 +404,16 @@ const ResellerAdmin: React.FC = () => {
               />
             </div>
             <SelectField
-              label="Status"
+              label={t('uiLabel.Status')}
               name="status"
               value={form.status}
               onChange={handleFormChange}
               options={[
-                { id: '1', name: 'Active' },
-                { id: '0', name: 'Inactive' },
+                { id: '1', name: t('uiLabel.Active') },
+                { id: '0', name: t('uiLabel.Inactive') },
               ]}
             />
-            <TextareaField label="Notes" name="notes" value={form.notes} onChange={handleFormChange} />
+            <TextareaField label={t('uiLabel.Notes')} name="notes" value={form.notes} onChange={handleFormChange} />
 
             <div className="flex gap-2">
               <ButtonLoading
@@ -418,7 +421,7 @@ const ResellerAdmin: React.FC = () => {
                 buttonLoading={saving}
                 disabled={saving}
                 icon={<FiSave className="" />}
-                label={saving ? 'Saving...' : 'Save'}
+                label={saving ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                 className="w-28 p-2"
               />
               {form.id && (
@@ -427,7 +430,7 @@ const ResellerAdmin: React.FC = () => {
                   onClick={resetForm}
                   className={buttonClass('outline', 'px-4 text-sm')}
                 >
-                  Cancel
+                  {t('uiLabel.Cancel')}
                 </Button>
               )}
             </div>
@@ -436,35 +439,35 @@ const ResellerAdmin: React.FC = () => {
 
         <section className="overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
           <div className="border-b border-[rgb(var(--c-border))] px-5 py-4">
-            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reseller List</h2>
+            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.resellerList')}</h2>
           </div>
           <Table
             columns={resellerColumns}
             data={resellerTableData || []}
             perPage={10}
-            noDataMessage="No reseller found."
+            noDataMessage={t('adminUi.reseller.noReseller')}
             {...tableClassNames}
           />
         </section>
       </div>
 
       <section className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
-        <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Assign Company</h2>
+        <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.assignCompany')}</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
           <SelectField
-            label="Reseller"
+            label={t('uiLabel.Reseller')}
             name="selectedResellerId"
             value={selectedResellerId}
             onChange={(event) => setSelectedResellerId(event.target.value)}
-            options={[{ id: '', name: 'Select reseller' }, ...resellerOptions]}
+            options={[{ id: '', name: t('uiLabel.Select reseller') }, ...resellerOptions]}
           />
           <SelectField
-            label="Unassigned Company"
+            label={t('uiLabel.Unassigned Company')}
             name="selectedCompanyId"
             value={selectedCompanyId}
             onChange={(event) => setSelectedCompanyId(event.target.value)}
             options={[
-              { id: '', name: 'Select company' },
+              { id: '', name: t('adminUi.reseller.selectCompany') },
               ...unassignedCompanies.map((company) => ({ id: String(company.id), name: company.name })),
             ]}
           />
@@ -475,7 +478,7 @@ const ResellerAdmin: React.FC = () => {
               buttonLoading={saving}
               disabled={saving}
               icon={<FiUsers className="" />}
-              label="Assign"
+              label={t('uiLabel.Assign')}
               className="w-30 p-2"
             />
           </div>
@@ -483,48 +486,48 @@ const ResellerAdmin: React.FC = () => {
       </section>
 
       <section className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
-        <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Pay Reseller Commission</h2>
+        <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.payCommission')}</h2>
         <form onSubmit={handlePayCommission} className="mt-4 grid gap-3 xl:grid-cols-4">
           <SelectField
-            label="Reseller"
+            label={t('uiLabel.Reseller')}
             name="reseller_id"
             value={paymentForm.reseller_id}
             onChange={handlePaymentChange}
-            options={[{ id: '', name: 'Select reseller' }, ...resellerOptions]}
+            options={[{ id: '', name: t('uiLabel.Select reseller') }, ...resellerOptions]}
           />
           <Field
-            label={`Amount${paymentReseller ? ` (Payable ${currency(paymentReseller.payable_commission)})` : ''}`}
+            label={paymentReseller ? t('adminUi.reseller.amountPayable', { amount: currency(paymentReseller.payable_commission) }) : t('uiLabel.Amount')}
             name="amount"
             type="number"
             step="0.01"
             value={paymentForm.amount}
             onChange={handlePaymentChange}
-            placeholder="Enter Amount"
+            placeholder={t('uiLabel.Enter Amount')}
           />
           <SelectField
-            label="Payment Method"
+            label={t('uiLabel.Payment Method')}
             name="payment_method"
             value={paymentForm.payment_method}
             onChange={handlePaymentChange}
             options={[
-              { id: 'bkash', name: 'bKash' },
-              { id: 'nagad', name: 'Nagad' },
-              { id: 'bank', name: 'Bank' },
-              { id: 'cash', name: 'Cash' },
-              { id: 'other', name: 'Other' },
+              { id: 'bkash', name: paymentMethodLabel('bkash') },
+              { id: 'nagad', name: paymentMethodLabel('nagad') },
+              { id: 'bank', name: paymentMethodLabel('bank') },
+              { id: 'cash', name: paymentMethodLabel('cash') },
+              { id: 'other', name: paymentMethodLabel('other') },
             ]}
           />
-          <Field label="Payment Date" name="ledger_date" type="date" value={paymentForm.ledger_date} onChange={handlePaymentChange} />
-          <Field label="Paid To Account" name="paid_to_account" value={paymentForm.paid_to_account} onChange={handlePaymentChange} />
-          <Field label="Reference" name="payment_reference" value={paymentForm.payment_reference} onChange={handlePaymentChange} />
-          <TextareaField label="Notes" name="notes" value={paymentForm.notes} onChange={handlePaymentChange} />
+          <Field label={t('uiLabel.Payment Date')} name="ledger_date" type="date" value={paymentForm.ledger_date} onChange={handlePaymentChange} />
+          <Field label={t('uiLabel.Paid To Account')} name="paid_to_account" value={paymentForm.paid_to_account} onChange={handlePaymentChange} />
+          <Field label={t('uiLabel.Reference')} name="payment_reference" value={paymentForm.payment_reference} onChange={handlePaymentChange} />
+          <TextareaField label={t('uiLabel.Notes')} name="notes" value={paymentForm.notes} onChange={handlePaymentChange} />
           <div className="flex items-end">
             <ButtonLoading
               type="submit"
               buttonLoading={saving}
               disabled={saving}
               icon={<FiCreditCard className="" />}
-              label={saving ? 'Paying...' : 'Pay'}
+              label={saving ? t('uiLabel.Paying...') : t('uiLabel.Pay')}
               className="w-28 p-2"
             />
           </div>
@@ -532,29 +535,29 @@ const ResellerAdmin: React.FC = () => {
       </section>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <TableSection title="Assigned Companies">
+        <TableSection title={t('uiLabel.Assigned Companies')}>
           <Table
             columns={assignedCompanyColumns}
             data={assignedCompanyTableData || []}
             perPage={10}
-            noDataMessage="No company assignment found."
+            noDataMessage={t('adminUi.reseller.noAssignment')}
             {...tableClassNames}
           />
         </TableSection>
-        <TableSection title="Payment Commissions">
+        <TableSection title={t('adminUi.reseller.paymentCommissions')}>
           <Table
             columns={paymentCommissionColumns}
             data={paymentCommissionTableData || []}
             perPage={10}
-            noDataMessage="No payment commission found."
+            noDataMessage={t('adminUi.reseller.noPaymentCommission')}
             {...tableClassNames}
           />
         </TableSection>
-        <TableSection title="Commission Payments">
+        <TableSection title={t('adminUi.reseller.commissionPayments')}>
           <Table
             columns={commissionPaymentColumns}
             data={commissionPaymentTableData || []}
-            noDataMessage="No reseller payment found."
+            noDataMessage={t('adminUi.reseller.noResellerPayment')}
             {...tableClassNames}
           />
           {(commissionLedgerPagination?.last_page || 1) > 1 ? (
@@ -581,11 +584,11 @@ const ResellerAdmin: React.FC = () => {
 
 const paymentMethodLabel = (method?: string | null) => {
   const labels: Record<string, string> = {
-    bkash: 'bKash',
-    nagad: 'Nagad',
-    bank: 'Bank',
-    cash: 'Cash',
-    other: 'Other',
+    bkash: i18n.t('adminUi.reseller.bkash'),
+    nagad: i18n.t('uiLabel.Nagad'),
+    bank: i18n.t('uiLabel.Bank'),
+    cash: i18n.t('uiLabel.Cash'),
+    other: i18n.t('adminUi.reseller.other'),
   };
   return method ? labels[method] || method : '-';
 };

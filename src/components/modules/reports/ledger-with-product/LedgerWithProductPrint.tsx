@@ -23,6 +23,7 @@ import {
   isInvoiceRow,
   parseAmount,
 } from './ledgerWithProductUtils';
+import i18n from '../../../../i18n';
 
 const formatAmount = (value: unknown) => {
   const amount = Number(value || 0);
@@ -262,21 +263,21 @@ const LedgerWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
             <PadPrinting />
             <div className="mb-1">
               <div className="text-center">
-                <h1 className="text-xl font-bold">Ledger Details</h1>
+                <h1 className="text-xl font-bold">{i18n.t('tabLabel.Ledger Details')}</h1>
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <div>
-                    <span className="font-semibold">Name:</span> {printablePartyName}
+                    <span className="font-semibold">{i18n.t('uiLabel.Name')}:</span> {printablePartyName}
                   </div>
                   {printableMobile.length >= 5 && (
                     <div>
-                      <span className="font-semibold">Mobile:</span> {formatMobile(printableMobile, mobileFormat)}
+                      <span className="font-semibold">{i18n.t('uiLabel.Mobile')}:</span> {formatMobile(printableMobile, mobileFormat)}
                     </div>
                   )}
                   <div>
-                    <span className="font-semibold">Address:</span> {printableAddress}
+                    <span className="font-semibold">{i18n.t('uiLabel.Address')}:</span> {printableAddress}
                   </div>
                 </div>
                 <div className="text-right self-end">
@@ -295,19 +296,19 @@ const LedgerWithProductPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full table-fixed border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[4%] text-center">Sl</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[9%] text-center">Vr No & Date</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[14%] text-left">Description</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">Vehicle No</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">Pur. Qty.</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">Sal. Qty.</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[6%] text-center">Rate</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">Pur. Total</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">Sal. Total</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">Inv. Amt</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">Debit</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">Credit</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[6%] text-center">Balance</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[4%] text-center">{i18n.t('uiLabel.Sl')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[9%] text-center">{i18n.t('uiLabel.Vr No & Date')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[14%] text-left">{i18n.t('uiLabel.Description')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">{i18n.t('uiLabel.Vehicle No')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">{i18n.t('uiLabel.Pur. Qty.')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">{i18n.t('uiLabel.Sal. Qty.')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[6%] text-center">{i18n.t('uiLabel.Rate')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">{i18n.t('uiLabel.Pur. Total')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[8%] text-center">{i18n.t('uiLabel.Sal. Total')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">{i18n.t('uiLabel.Inv. Amt')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">{i18n.t('uiLabel.Debit')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[7%] text-center">{i18n.t('uiLabel.Credit')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-[6%] text-center">{i18n.t('uiLabel.Balance')}</th>
                 </tr>
               </thead>
               <tbody>

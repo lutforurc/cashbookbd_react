@@ -1,4 +1,5 @@
-import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -50,7 +51,7 @@ const BusinessSummaryTable = ({
   onGroupClick: (row: BusinessGroupRow) => void;
 }) => (
   <div className="mb-6 overflow-x-auto">
-    <table className="min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300">
+    <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
       <thead>
         <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
@@ -80,8 +81,8 @@ const BusinessSummaryTable = ({
         {lines.map((line, index) => {
           if (line.kind === 'section') {
             return (
-              <tr key={`section-${rl(line.title)}`} className="bg-gray-100 dark:bg-gray-800">
-                <td colSpan={2 + months.length} className="px-3 py-2 font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+              <tr key={`section-${rl(line.title)}`} className={TABLE_FOOT}>
+                <td colSpan={2 + months.length} className="px-3 py-2">
                   {rl(line.title)}
                 </td>
               </tr>
@@ -131,6 +132,7 @@ const BusinessSummaryTable = ({
 );
 
 const BusinessSummary = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -178,7 +180,7 @@ const BusinessSummary = () => {
 
   const runReport = async () => {
     if (!branchId || !startMonth || !endMonth) {
-      toast.error('Branch, start month and end month are required.');
+      toast.error(t('reportUiA.businessSummary.requiredFields'));
       return;
     }
 
@@ -187,11 +189,11 @@ const BusinessSummary = () => {
     const span = to.diff(from, 'month') + 1;
 
     if (span < 1) {
-      toast.error('End month cannot be before start month.');
+      toast.error(t('reportUiA.businessSummary.endBeforeStart'));
       return;
     }
     if (span > 12) {
-      toast.error('Start month to end month can be 12 months at the most.');
+      toast.error(t('reportUiA.businessSummary.maxTwelveMonths'));
       return;
     }
 
@@ -204,7 +206,7 @@ const BusinessSummary = () => {
       });
       const payload = response?.data;
       if (!payload?.success) {
-        throw new Error(payload?.message || 'Unable to load business summary.');
+        throw new Error(payload?.message || t('reportUiA.businessSummary.loadFailed'));
       }
       setData(payload?.data?.data ?? payload?.data ?? null);
       setPeriod(
@@ -213,7 +215,7 @@ const BusinessSummary = () => {
           : `${from.format('MMM-YY')} to ${to.format('MMM-YY')}`,
       );
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Unable to load business summary.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiA.businessSummary.loadFailed'));
       setData(null);
     } finally {
       setLoading(false);
@@ -239,7 +241,7 @@ const BusinessSummary = () => {
 
   return (
     <div ref={digitsRef}>
-      <HelmetTitle title="Business Summary" />
+      <HelmetTitle title={rl("Business Summary")} />
 
       {/* `@container`: the row follows the panel's own width, not the
           screen's -- inside the tab page the panel is far narrower than the
@@ -259,7 +261,7 @@ const BusinessSummary = () => {
                 branchDdl={branches}
                 value={branchId}
                 onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setBranchId(event.target.value)}
-                className="h-10 w-full p-2 text-sm font-medium"
+                className="w-full p-2 text-sm font-medium"
               />
             </div>
 
@@ -294,7 +296,7 @@ const BusinessSummary = () => {
             <ButtonLoading
               onClick={runReport}
               buttonLoading={loading}
-              label="Apply"
+              label={t('uiLabel.Apply')}
               icon={<FiCheckSquare />}
               className="col-span-2 w-full px-6 @md:w-auto"
             />
@@ -318,11 +320,11 @@ const BusinessSummary = () => {
             />
             <Button type="button" onClick={handlePrint} disabled={!hasReport} variant="default"
               className="inline-flex w-full items-center justify-center gap-2 px-5 text-center text-sm font-medium focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 @md:w-auto">
-              <FaPrint /> Print
+              <FaPrint /> {t('uiLabel.Print')}
             </Button>
             <Button type="button" onClick={() => navigate('/dashboard')} variant="default"
               className="inline-flex w-full items-center justify-center gap-2 px-5 text-center text-sm font-medium focus:outline-none @md:w-auto">
-              <FaHouse /> Home
+              <FaHouse /> {t('uiLabel.Home')}
             </Button>
           </div>
           </div>

@@ -3,6 +3,7 @@ import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import React, { useState, useEffect } from 'react';
+import { useTranslation, Trans } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
 import StatusIcon from '../../../utils/utils-functions/StatusIcon';
@@ -64,6 +65,7 @@ interface Payment {
 }
 
 const CustomerDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const customer = useSelector((state: any) => state.customerAuth);
   const mobileFormat = useMobileFormat();
@@ -186,27 +188,27 @@ const allPayments = paymentList.map((pay: any) => ({
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'invoice_no',
-      header: 'Invoice. No',
+      header: t('uiLabel.Invoice No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'installment_no',
-      header: 'Install. No',
+      header: t('uiLabel.Inst. No'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'due_date',
-      header: 'Due Date',
+      header: t('uiLabel.Due Date'),
       width: '100px',
       render: (row: any) => {
         return (
@@ -218,14 +220,14 @@ const allPayments = paymentList.map((pay: any) => ({
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       width: '100px',
       render: (row: any) => <StatusIcon status={row.status} />,
     },
@@ -234,28 +236,28 @@ const allPayments = paymentList.map((pay: any) => ({
   const paymentsColumns = [
     {
       key: 'vr_no',
-      header: 'Vr. No',
+      header: t('uiLabel.Vr. No'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'paid_at',
-      header: 'Vr. date',
+      header: t('stockUi.customerDash.vrDate'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'installment_id',
-      header: 'Inst. No',
+      header: t('uiLabel.Inst. No'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       width: '90px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -294,12 +296,12 @@ const allPayments = paymentList.map((pay: any) => ({
   const money = (n: number) => thousandSeparator(Number(n || 0).toFixed(2));
 
   return (
-    <div className="min-h-screen bg-gray-100 transition-colors dark:bg-boxdark-2">
+    <div className="min-h-screen bg-[rgb(var(--c-page))] transition-colors">
       {/* Widened to the app's own container. The statement and payment tables
           inside the tabs are the real beneficiaries -- at 5xl they scrolled
           sideways on a screen with room to spare. */}
       <div className="mx-auto w-full max-w-(--breakpoint-2xl) space-y-4 px-3 py-4 sm:space-y-5 sm:px-6 sm:py-6">
-        <HelmetTitle title="Customer Dashboard" />
+        <HelmetTitle title={t('menuLabel.Customer Dashboard')} />
         {/* ===== Hero header ===== */}
         <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm sm:p-6">
           {/* Wraps rather than truncates on a phone: the address is the line
@@ -312,7 +314,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 {profile.photoUrl && !photoFailed ? (
                   <img
                     src={profile.photoUrl}
-                    alt={profile.name || 'Customer'}
+                    alt={profile.name || t('uiLabel.Customer')}
                     onError={() => setPhotoFailed(true)}
                     className="h-full w-full object-cover"
                   />
@@ -323,9 +325,9 @@ const allPayments = paymentList.map((pay: any) => ({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))]">Welcome back 👋</p>
+                <p className="text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.welcomeBack')}</p>
                 <h1 className="truncate text-lg font-bold text-gray-800 dark:text-[rgb(var(--c-text))] sm:text-2xl">
-                  {profile.name || 'Customer'}
+                  {profile.name || t('uiLabel.Customer')}
                 </h1>
                 <div className="mt-1 flex flex-col gap-x-4 gap-y-0.5 text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))] sm:flex-row sm:flex-wrap sm:text-sm">
                   {profile.phone && (
@@ -347,8 +349,8 @@ const allPayments = paymentList.map((pay: any) => ({
             <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
               <Button
                 onClick={() => setColorMode(isDark ? 'light' : 'dark')}
-                title="Toggle theme"
-                aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                title={t('uiLabel.Toggle theme')}
+                aria-label={isDark ? t('stockUi.customerDash.switchLight') : t('stockUi.customerDash.switchDark')}
                 className={`${ICON_BUTTON_QUIET} w-9 rounded-full border border-[rgb(var(--c-border))]`}
               >
                 {isDark ? <FaSun /> : <FaMoon />}
@@ -359,7 +361,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
               >
                 <FiLogOut />
-                <span>Logout</span>
+                <span>{t('stockUi.customerDash.logout')}</span>
               </Button>
             </div>
           </div>
@@ -372,7 +374,7 @@ const allPayments = paymentList.map((pay: any) => ({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">Total Received</span>
+              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('uiLabel.Total Received')}</span>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
                 <FiShoppingBag />
               </span>
@@ -382,7 +384,7 @@ const allPayments = paymentList.map((pay: any) => ({
 
           <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">Total Payment</span>
+              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalPayment')}</span>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:bg-primary/20">
                 <FiCreditCard />
               </span>
@@ -399,7 +401,7 @@ const allPayments = paymentList.map((pay: any) => ({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">
-                {balance > 0 ? 'Balance Due' : 'Balance'}
+                {balance > 0 ? t('stockUi.customerDash.balanceDue') : t('uiLabel.Balance')}
               </span>
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
@@ -420,7 +422,7 @@ const allPayments = paymentList.map((pay: any) => ({
             </p>
             {balance > 0 && (
               <p className="mt-1 text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))]">
-                Received less payment. See the Due tab for what falls when.
+                {t('stockUi.customerDash.receivedLessHint')}
               </p>
             )}
           </div>
@@ -432,15 +434,15 @@ const allPayments = paymentList.map((pay: any) => ({
               push the content down. */}
           <nav
             role="tablist"
-            aria-label="Account sections"
+            aria-label={t('stockUi.customerDash.accountSections')}
             className="flex gap-2 overflow-x-auto border-b border-[rgb(var(--c-border))] px-2 py-3 sm:px-3"
           >
             {[
-              { key: 'overview', label: 'Overview', icon: <FiGrid /> },
-              { key: 'statement', label: 'Statement', icon: <FiFileText /> },
-              { key: 'due', label: 'Due', icon: <FiClock /> },
-              { key: 'installments', label: 'Installments', icon: <FiLayers /> },
-              { key: 'payments', label: 'Payments', icon: <FiCreditCard /> },
+              { key: 'overview', label: t('uiLabel.Overview'), icon: <FiGrid /> },
+              { key: 'statement', label: t('menuLabel.Statement'), icon: <FiFileText /> },
+              { key: 'due', label: t('uiLabel.Due'), icon: <FiClock /> },
+              { key: 'installments', label: t('menuLabel.Installments'), icon: <FiLayers /> },
+              { key: 'payments', label: t('stockUi.customerDash.payments'), icon: <FiCreditCard /> },
             ].map((tab) => {
               const active = activeTab === tab.key;
               return (
@@ -471,7 +473,7 @@ const allPayments = paymentList.map((pay: any) => ({
 
                 <div>
                   <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
-                    Installment Summary
+                    {t('uiLabel.Installment Summary')}
                   </h2>
                   {/* The count itself stays in ordinary ink and the coloured
                       chip beside it carries the state, so a number is never
@@ -481,20 +483,20 @@ const allPayments = paymentList.map((pay: any) => ({
                       an icon and the word, never colour by itself. */}
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {[
-                      { label: 'Total', value: summary.totalInstallments, icon: <FiLayers />, tone: 'text-slate-600 dark:text-slate-300', ring: 'bg-slate-100 dark:bg-slate-700', alert: false },
-                      { label: 'Paid', value: summary.paid, icon: <FiCheckCircle />, tone: 'text-emerald-600 dark:text-emerald-400', ring: 'bg-emerald-100 dark:bg-emerald-900/40', alert: false },
-                      { label: 'Due', value: summary.due, icon: <FiClock />, tone: 'text-blue-600 dark:text-blue-400', ring: 'bg-blue-100 dark:bg-blue-900/40', alert: false },
-                      { label: 'Overdue', value: summary.overdue, icon: <FiAlertTriangle />, tone: 'text-rose-600 dark:text-rose-400', ring: 'bg-rose-100 dark:bg-rose-900/40', alert: true },
+                      { id: 'total', label: t('uiLabel.Total'), value: summary.totalInstallments, icon: <FiLayers />, tone: 'text-slate-600 dark:text-slate-300', ring: 'bg-slate-100 dark:bg-slate-700', alert: false },
+                      { id: 'paid', label: t('uiLabel.Paid'), value: summary.paid, icon: <FiCheckCircle />, tone: 'text-emerald-600 dark:text-emerald-400', ring: 'bg-emerald-100 dark:bg-emerald-900/40', alert: false },
+                      { id: 'due', label: t('uiLabel.Due'), value: summary.due, icon: <FiClock />, tone: 'text-blue-600 dark:text-blue-400', ring: 'bg-blue-100 dark:bg-blue-900/40', alert: false },
+                      { id: 'overdue', label: t('uiLabel.Overdue'), value: summary.overdue, icon: <FiAlertTriangle />, tone: 'text-rose-600 dark:text-rose-400', ring: 'bg-rose-100 dark:bg-rose-900/40', alert: true },
                     ].map((s) => {
                       const raised = s.alert && Number(s.value) > 0;
 
                       return (
                         <div
-                          key={s.label}
+                          key={s.id}
                           className={`flex items-center gap-3 rounded-md border p-3 ${
  raised
  ? 'border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-900/10'
- : 'border-[rgb(var(--c-border))] bg-gray-50 dark:bg-gray-700/40'
+ : 'border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]'
  }`}
                         >
                           <span
@@ -522,23 +524,25 @@ const allPayments = paymentList.map((pay: any) => ({
                     painted link-blue that does nothing when tapped is a small
                     lie the page was telling. */}
                 <div className="rounded-md border border-dashed border-[rgb(var(--c-border))] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                  Use the{' '}
-                  <Button
-                    type="button"
-                    onClick={() => setActiveTab('statement')}
-                    className="font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    Statement
-                  </Button>{' '}
-                  and{' '}
-                  <Button
-                    type="button"
-                    onClick={() => setActiveTab('due')}
-                    className="font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    Due
-                  </Button>{' '}
-                  tabs for full details.
+                  <Trans
+                    i18nKey="stockUi.customerDash.overviewHint"
+                    components={{
+                      s: (
+                        <Button
+                          type="button"
+                          onClick={() => setActiveTab('statement')}
+                          className="font-medium text-primary underline-offset-2 hover:underline"
+                        />
+                      ),
+                      d: (
+                        <Button
+                          type="button"
+                          onClick={() => setActiveTab('due')}
+                          className="font-medium text-primary underline-offset-2 hover:underline"
+                        />
+                      ),
+                    }}
+                  />
                 </div>
               </div>
             )}
@@ -562,7 +566,7 @@ const allPayments = paymentList.map((pay: any) => ({
             {activeTab === 'installments' && (
               <div>
                 <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
-                  Installment Information
+                  {t('uiLabel.Installment Information')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
                   <Table columns={columns} data={installments || []} />
@@ -574,7 +578,7 @@ const allPayments = paymentList.map((pay: any) => ({
             {activeTab === 'payments' && (
               <div>
                 <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
-                  Payment History
+                  {t('uiLabel.Payment History')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
                   <Table columns={paymentsColumns} data={allPayments || []} />
@@ -585,7 +589,7 @@ const allPayments = paymentList.map((pay: any) => ({
             {activeTab === 'others' && (
               <div>
                 <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
-                  Payment History
+                  {t('uiLabel.Payment History')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
                   <Table columns={paymentsColumns} data={allPayments || []} />

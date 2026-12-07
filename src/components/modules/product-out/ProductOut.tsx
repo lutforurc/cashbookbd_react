@@ -3,6 +3,7 @@ import { FIELD_FILE_BUTTON, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
@@ -48,6 +49,7 @@ const emptyLine = { productId: '', productName: '', unit: '', quantity: '', note
  * which the server reads itself (owner, 2026-10-16).
  */
 const ProductOut = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const productOut = useSelector((s: any) => s.productOut);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -93,12 +95,12 @@ const ProductOut = () => {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (res?.data?.success) {
-        toast.success(`${photos.length} photo(s) attached`);
+        toast.success(t('stockUi.productOut.photosAttached', { n: photos.length }));
       } else {
-        toast.error(res?.data?.message || 'The photos could not be attached');
+        toast.error(res?.data?.message || t('stockUi.productOut.photosNotAttached'));
       }
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'The photos could not be attached');
+      toast.error(err?.response?.data?.message || t('stockUi.productOut.photosNotAttached'));
     }
   };
 
@@ -115,7 +117,7 @@ const ProductOut = () => {
     dispatch(
       getProductOutDetails(id, (response: any) => {
         if (!response?.success) {
-          toast.error(response?.message || 'Could not open the write-off');
+          toast.error(response?.message || t('stockUi.productOut.couldNotOpen'));
           return;
         }
 
@@ -123,7 +125,7 @@ const ProductOut = () => {
         const details: any[] = Array.isArray(response.data?.details) ? response.data.details : [];
 
         if (master.is_approved) {
-          toast.error(`${master.out_no} is approved. Take the approval off first, then change it.`);
+          toast.error(t('stockUi.inOut.approvedTakeOffFirst', { no: master.out_no }));
           return;
         }
 
@@ -225,11 +227,11 @@ const ProductOut = () => {
 
   const validateLineItem = () => {
     if (!lineItem.productId) {
-      toast.error('Please select product');
+      toast.error(t('stockUi.inOut.pleaseSelectProduct'));
       return false;
     }
     if (!lineItem.quantity || Number(lineItem.quantity) <= 0) {
-      toast.error('Please enter valid quantity');
+      toast.error(t('stockUi.inOut.pleaseEnterValidQuantity'));
       return false;
     }
     return true;
@@ -336,7 +338,7 @@ const ProductOut = () => {
               requested: Number(s.requested),
             })),
             shortages: [],
-            message: response?.message || 'Not enough stock on the book.',
+            message: response?.message || t('stockUi.productOut.notEnoughStock'),
             blocked: false,
           });
           setSaveButtonLoading(false);
@@ -344,7 +346,7 @@ const ProductOut = () => {
         }
 
         if (response?.success) {
-          toast.success(response?.message || (editing ? 'Write-off updated' : 'Write-off saved'));
+          toast.success(response?.message || (editing ? t('stockUi.productOut.updated') : t('stockUi.productOut.saved')));
 
           // The photos go on once the slip has a voucher to hang them on. A
           // failed upload is said but does not undo the write-off -- the slip
@@ -358,7 +360,7 @@ const ProductOut = () => {
           return;
         }
 
-        toast.error(response?.message || 'Failed to save write-off');
+        toast.error(response?.message || t('stockUi.productOut.failedToSave'));
         setSaveButtonLoading(false);
       }),
     );
@@ -366,15 +368,15 @@ const ProductOut = () => {
 
   const handleSave = () => {
     if (!formData.reasonId) {
-      toast.error('Please pick a reason');
+      toast.error(t('stockUi.inOut.pleasePickReason'));
       return;
     }
     if (needsParty && !party) {
-      toast.error('This reason has to say who it went back to');
+      toast.error(t('stockUi.productOut.reasonNeedsParty'));
       return;
     }
     if (!formData.items.length) {
-      toast.error('Please add at least one product');
+      toast.error(t('stockUi.inOut.addAtLeastOneProduct'));
       return;
     }
     submit(false);
@@ -382,23 +384,23 @@ const ProductOut = () => {
 
   return (
     <div>
-      <HelmetTitle title="Product Out" />
+      <HelmetTitle title={t('menuLabel.Product Out')} />
 
       {/* Said out loud, so a change is never mistaken for a new slip. */}
       {editing && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-700/50 dark:bg-amber-500/10 dark:text-amber-300">
           <span>
-            Editing <strong>{editing.outNo}</strong> — Update saves the change and moves the stock with it.
+            {t('stockUi.inOut.editingPrefix')} <strong>{editing.outNo}</strong> {t('stockUi.inOut.editingSuffix')}
           </span>
           <button type="button" onClick={resetForm} className="font-medium underline">
-            Cancel edit
+            {t('uiLabel.Cancel edit')}
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-2 mb-4">
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reason</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Reason')}</label>
           <Select
             id="reasonId"
             name="reasonId"
@@ -408,7 +410,7 @@ const ProductOut = () => {
             }
             className={`${FIELD_SELECT} block w-full p-2 text-sm`}
           >
-            <option value="">Why did it go?</option>
+            <option value="">{t('uiLabel.Why did it go?')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -417,7 +419,7 @@ const ProductOut = () => {
           </Select>
         </div>
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">From Warehouse</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.From Warehouse')}</label>
           <WarehouseDropdown
             id="warehouseId"
             name="warehouseId"
@@ -435,7 +437,7 @@ const ProductOut = () => {
         {needsParty && (
           <div>
             <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Went back to
+              {t('uiLabel.Went back to')}
             </label>
             <DdlMultiline
               id="partyId"
@@ -444,7 +446,7 @@ const ProductOut = () => {
               defaultOptions={false}
               value={party}
               onSelect={(chosen: any) => setParty(chosen)}
-              placeholder="Search a customer by name, mobile or code"
+              placeholder={t('uiLabel.Search a customer by name, mobile or code')}
             />
           </div>
         )}
@@ -452,8 +454,8 @@ const ProductOut = () => {
         <InputElement
           id="note"
           name="note"
-          label="Note"
-          placeholder="Anything worth writing down"
+          label={t('uiLabel.Note')}
+          placeholder={t('uiLabel.Anything worth writing down')}
           value={formData.note}
           onChange={handleFormInput}
           className="w-full "
@@ -465,7 +467,7 @@ const ProductOut = () => {
         {canAttachPhotos && (
         <div>
           <label htmlFor="outPhotos" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-            Photos {editing ? '(added to the ones already on the slip)' : ''}
+            {t('stockUi.productOut.photos')} {editing ? t('stockUi.productOut.photosAddedToExisting') : ''}
           </label>
           <input
             ref={photoInputRef}
@@ -478,7 +480,7 @@ const ProductOut = () => {
           />
           {photos.length > 0 && (
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              {photos.length} file(s) will be attached on {editing ? 'Update' : 'Save'}.
+              {editing ? t('stockUi.productOut.filesAttachOnUpdate', { n: photos.length }) : t('stockUi.productOut.filesAttachOnSave', { n: photos.length })}
             </p>
           )}
         </div>
@@ -487,7 +489,7 @@ const ProductOut = () => {
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-6">
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Product</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
                 id="outProduct"
                 name="outProduct"
@@ -506,7 +508,7 @@ const ProductOut = () => {
                 name="quantity"
                 className=""
                 type="number"
-                label={`Quantity ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+                label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
                 value={lineItem.quantity}
                 placeholder="0"
                 onChange={handleLineItemChange}
@@ -517,9 +519,9 @@ const ProductOut = () => {
                 id="lineNote"
                 name="note"
                 className=""
-                label="Line Note"
+                label={t('uiLabel.Line Note')}
                 value={lineItem.note}
-                placeholder="Optional"
+                placeholder={t('uiLabel.Optional')}
                 onChange={handleLineItemChange}
               />
             </div>
@@ -532,7 +534,7 @@ const ProductOut = () => {
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
-            label="Update Item"
+            label={t('uiLabel.Update Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiEdit2 className="text-lg mr-2" />}
           />
@@ -540,7 +542,7 @@ const ProductOut = () => {
           <ButtonLoading
             onClick={handleAddProduct}
             buttonLoading={false}
-            label="Add Item"
+            label={t('uiLabel.Add Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -548,21 +550,21 @@ const ProductOut = () => {
         <ButtonLoading
           onClick={clearLineForm}
           buttonLoading={false}
-          label="Clear Item"
+          label={t('uiLabel.Clear Item')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={saveButtonLoading}
-          label={saveButtonLoading ? 'Saving...' : editing ? 'Update' : 'Save'}
+          label={saveButtonLoading ? t('uiLabel.Saving...') : editing ? t('uiLabel.Update') : t('uiLabel.Save')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label={editing ? 'Cancel Edit' : 'Reset All'}
+          label={editing ? t('uiLabel.Cancel edit') : t('uiLabel.Reset All')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -572,11 +574,11 @@ const ProductOut = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2">Note</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Note')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -607,7 +609,7 @@ const ProductOut = () => {
             {formData.items.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={5} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No product added
+                  {t('uiLabel.No product added')}
                 </td>
               </tr>
             )}

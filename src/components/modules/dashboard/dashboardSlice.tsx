@@ -1,4 +1,5 @@
 import React from 'react';
+import i18n from '../../../i18n';
 import {
   BRANCH_STORE_ERROR,
   DASHBOARD_DATA_ERROR,
@@ -48,7 +49,7 @@ export const getDashboard =
     .catch((err) => {
       dispatch({
         type: DASHBOARD_DATA_ERROR,
-        payload: 'Dashboard data could not be loaded. Please try again.',
+        payload: i18n.t('stockUi.dash.dataLoadFailed'),
       });
     });
 };
@@ -81,7 +82,7 @@ export const getDashboardSummary = (branchId?: number | string | null) => (dispa
     .catch(() => {
       dispatch({
         type: DASHBOARD_SUMMARY_ERROR,
-        payload: 'Dashboard summary could not be loaded. Please try again.',
+        payload: i18n.t('stockUi.dash.summaryLoadFailed'),
       });
     });
 };
@@ -120,15 +121,15 @@ export const dispatchRemittance = (data: any, callback: any) => async (dispatch:
   } catch (error) {
     dispatch({
       type: RECEIVED_REMITTANCE_DATA_ERROR,
-      payload: 'Something went wrong.',
+      payload: i18n.t('stockUi.dash.somethingWentWrong'),
     });
 
     // Failure: Call the callback with a generic error message and failure status
     if (typeof callback === 'function') {
-      callback('Something went wrong.', false);
+      callback(i18n.t('stockUi.dash.somethingWentWrong'), false);
     }
 
-    return { success: false, message: 'Something went wrong.' };  // Return error info
+    return { success: false, message: i18n.t('stockUi.dash.somethingWentWrong') };  // Return error info
   }
 };
 

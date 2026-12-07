@@ -35,6 +35,9 @@ import { useLanguage } from '../../../../i18n/useLanguage';
 import { localizeReport } from '../../../../i18n/displayName';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
 import { rl } from '../../../../i18n/reportLabel';
+import i18n from '../../../../i18n';
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 type TradingRow = {
   coal3_id?: number | string;
@@ -141,6 +144,7 @@ const sumNatural = (
 };
 
 const ProfitLoss = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -180,6 +184,20 @@ const ProfitLoss = (user: any) => {
     setBranchId(Number(user?.user?.branch_id) || null);
   }, []);
 
+  // The dates the screen opens on: 1 January of the transaction date's year up
+  // to the transaction date. Reset returns to these too.
+  const applyDefaultDates = (trxDate?: string) => {
+    if (!trxDate) return;
+    const [day, month, year] = trxDate
+      .split("/")
+      .map((str: string) => Number(str.trim()));
+
+    if (isNaN(year) || year < 1900 || year > 2100) return;
+
+    setStartDate(new Date(year, 0, 1));
+    setEndDate(new Date(year, month - 1, day));
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
@@ -190,26 +208,7 @@ const ProfitLoss = (user: any) => {
       setDropdownData(ddl);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (isNaN(year) || year < 1900 || year > 2100) {
-          console.warn("Invalid year in transactionDate:", trxDate);
-          return;
-        }
-
-        const startOfYear = new Date(year, 0, 1);
-        setStartDate(startOfYear);
-
-        const endDateValue = new Date(year, month - 1, day);
-        setEndDate(endDateValue);
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates(trxDate);
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -221,8 +220,8 @@ const ProfitLoss = (user: any) => {
   };
 
   const handleActionButtonClick = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(i18n.t('reportUiB.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(i18n.t('reportUiB.selectDates'));
 
     const startD = dayjs(startDate).format("YYYY-MM-DD");
     const endD = dayjs(endDate).format("YYYY-MM-DD");
@@ -240,7 +239,7 @@ const ProfitLoss = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "Profit & loss load failed");
+      toast.error(action?.payload || i18n.t('reportUiB.reportLoadFailed'));
     }
 
     setFilterOpen(false);
@@ -564,8 +563,8 @@ const ProfitLoss = (user: any) => {
 
   // Load closing stock item details before printing.
   const handleItemPrintButtonClick = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(i18n.t('reportUiB.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(i18n.t('reportUiB.selectDates'));
 
     const startD = dayjs(startDate).format("YYYY-MM-DD");
     const endD = dayjs(endDate).format("YYYY-MM-DD");
@@ -585,7 +584,7 @@ const ProfitLoss = (user: any) => {
     setItemPrintLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      return alert(action?.payload || "Closing stock load failed");
+      return void toast.error(action?.payload || i18n.t('reportUiB.closingStockLoadFailed'));
     }
 
     // Wait for the store update/render before printing.
@@ -603,6 +602,10 @@ const ProfitLoss = (user: any) => {
   };
 
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
+    setPerPage(0);
+    setFontSize(12);
     setFilterOpen(false);
   };
 
@@ -621,7 +624,7 @@ const ProfitLoss = (user: any) => {
 
     setSelectedExpenseDetail({
       coal3Id: Number.isFinite(coal3Id) ? coal3Id : null,
-      name: row.name || "Head Details",
+      name: row.name || t('reportLabel.Head Details'),
       debit: toNum(row.debit),
       credit: toNum(row.credit),
       netEffect,
@@ -638,7 +641,7 @@ const ProfitLoss = (user: any) => {
 
     if (!branchId || !startDate || !endDate) {
       setExpenseSummaryError(
-        "Branch and date range are required to load the summary."
+        t('reportUiB.summaryNeedsBranchDates')
       );
       return;
     }
@@ -667,7 +670,7 @@ const ProfitLoss = (user: any) => {
         .map((item: any, index: number) => ({
           key: `${toNum(item?.coa4_id) || index}`,
           coa4Id: toNum(item?.coa4_id),
-          name: String(item?.name || "Unnamed Head"),
+          name: String(item?.name || t('reportLabel.Unnamed Head')),
           movementDebit: toNum(item?.debit),
           movementCredit: toNum(item?.credit),
           netExpense: toNum(item?.net_expense),
@@ -677,13 +680,13 @@ const ProfitLoss = (user: any) => {
       setExpenseSummaryRows(detailRows);
 
       if (detailRows.length === 0) {
-        setExpenseSummaryError("No summary found for this COA Level 3 in the selected period.");
+        setExpenseSummaryError(t('reportUiB.noSummaryForHead'));
       }
     } catch (error: any) {
       setExpenseSummaryError(
         error?.response?.data?.message ||
           error?.message ||
-          "Summary load failed"
+          t('reportUiB.reportLoadFailed')
       );
     } finally {
       setExpenseSummaryLoading(false);
@@ -707,8 +710,8 @@ const ProfitLoss = (user: any) => {
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                title="Open filters"
-                aria-label="Open filters"
+                title={t('uiLabel.Open filters')}
+                aria-label={t('uiLabel.Open filters')}
               >
                 <FiFilter size={16} />
               </Button>
@@ -730,7 +733,7 @@ const ProfitLoss = (user: any) => {
                   }
                 >
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("Select Branch")}</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{rl("Select Branch")}</label>
                     {branchDdlData?.isLoading ? <Loader /> : null}
                     <BranchDropdown
  defaultValue={user?.user?.branch_id}
@@ -742,7 +745,7 @@ const ProfitLoss = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("Start Date")}</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{rl("Start Date")}</label>
                     <InputDatePicker
                       setCurrentDate={(d: any) => setStartDate(d)}
                       className="font-medium text-sm w-full"
@@ -752,7 +755,7 @@ const ProfitLoss = (user: any) => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{rl("End Date")}</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{rl("End Date")}</label>
                     <InputDatePicker
                       setCurrentDate={(d: any) => setEndDate(d)}
                       className="font-medium text-sm w-full"
@@ -771,14 +774,14 @@ const ProfitLoss = (user: any) => {
                     <ButtonLoading
                       onClick={handleActionButtonClick}
                       buttonLoading={buttonLoading}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       icon={<FiCheckSquare />}
                       className="px-6"
                     />
                     <ButtonLoading
                       onClick={handleResetFilters}
                       buttonLoading={false}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       icon={<FiRotateCcw />}
                       className="px-4"
                     />
@@ -793,14 +796,14 @@ const ProfitLoss = (user: any) => {
                         <ButtonLoading
                           onClick={handleActionButtonClick}
                           buttonLoading={buttonLoading}
-                          label="Apply"
+                          label={t('uiLabel.Apply')}
                           icon={<FiCheckSquare />}
                           className="px-6"
                         />
                         <ButtonLoading
                           onClick={handleResetFilters}
                           buttonLoading={false}
-                          label="Reset"
+                          label={t('uiLabel.Reset')}
                           icon={<FiRotateCcw />}
                           className="px-4"
                         />
@@ -829,7 +832,7 @@ const ProfitLoss = (user: any) => {
 
                         <PrintButton
                           onClick={handlePrint}
-                          label="Print"
+                          label={t('uiLabel.Print')}
                           className="px-6"
                           disabled={!hasReportData}
                         />
@@ -855,7 +858,7 @@ const ProfitLoss = (user: any) => {
                 : "hidden"
             }`}
           >
-            Use the filter
+            {t('uiLabel.Use the filter')}
           </div>
 
           {useFilterMenuEnabled ? (
@@ -882,14 +885,14 @@ const ProfitLoss = (user: any) => {
 
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReportData}
               />
 
               <PrintButton
                 onClick={handleItemPrintButtonClick}
-                label="Item Print"
+                label={t('uiLabel.Item Print')}
                 className="px-6"
                 disabled={!hasReportData || itemPrintLoading}
               />
@@ -915,10 +918,10 @@ const ProfitLoss = (user: any) => {
           />
         </>
       ) : (
-        <div className={`rounded border border-dashed border-[rgb(var(--c-border))] ${SURFACE} p-6 text-center text-sm text-gray-500 dark:text-gray-300`}>
+        <div className={`rounded border border-dashed border-[rgb(var(--c-border))] ${SURFACE} p-6 text-center text-sm text-[rgb(var(--c-text-muted))]`}>
           {profitLossState?.loading
             ? rl("Profit/Loss report loading...")
-            : "Click Apply to view the report. Once the data is loaded, the Profit/Loss Report will be displayed here."}
+            : t('reportUiB.profitLossClickApply')}
         </div>
       )}
 
@@ -981,6 +984,7 @@ const ExpenseDetailsModal = ({
   error: string | null;
   onClose: () => void;
 }) => {
+  const { t } = useTranslation();
   if (!open || !detail) return null;
 
   const isIncome = detail.side === "income";
@@ -1030,8 +1034,8 @@ const ExpenseDetailsModal = ({
 
           <div className="shrink-0 border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-5 py-4">
             <div className="grid gap-3 sm:grid-cols-3">
-            <ModalStat label="Debit" value={detail.debit} />
-            <ModalStat label="Credit" value={detail.credit} />
+            <ModalStat label={t('uiLabel.Debit')} value={detail.debit} />
+            <ModalStat label={t('uiLabel.Credit')} value={detail.credit} />
             <ModalStat label={netLabel} value={detail.netEffect} />
           </div>
           </div>
@@ -1125,7 +1129,7 @@ const ModalStat = ({
 }) => {
   return (
     <div className="rounded-xl border border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] px-4 py-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <p className="text-xs font-medium uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
         {label}
       </p>
       <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">

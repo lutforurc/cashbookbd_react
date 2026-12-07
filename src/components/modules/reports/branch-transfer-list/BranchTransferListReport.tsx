@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import TransferList from '../../warehouse-transfer/TransferList';
 
@@ -15,11 +16,14 @@ import TransferList from '../../warehouse-transfer/TransferList';
  * being fixed in one place. Its refreshKey exists for the form that used to
  * host it; nothing here changes the data, so it is left at its default.
  */
-const BranchTransferListReport = () => (
+const BranchTransferListReport = () => {
+  const { t } = useTranslation();
+  return (
   <div>
-    <HelmetTitle title="Transfer List" />
+    <HelmetTitle title={t('tabLabel.Transfer List')} />
     <TransferList />
   </div>
-);
+  );
+};
 
 export default BranchTransferListReport;

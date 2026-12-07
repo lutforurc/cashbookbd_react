@@ -1,6 +1,7 @@
 import React from 'react';
 
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import { API_REPORT_CASHBOOK_URL } from '../../../services/apiRoutes';
 import {
   CASHBOOK_DATA_LIST_ERROR,
@@ -36,7 +37,7 @@ export const getCashBook =({ branchId, startDate, endDate }: cashBookParam) =>(d
       .catch((err) => {
         dispatch({
           type: CASHBOOK_DATA_LIST_ERROR,
-          payload: 'Something went wrongs!',
+          payload: i18n.t('reportUiA.cashbook.somethingWentWrong'),
         });
       });
   };

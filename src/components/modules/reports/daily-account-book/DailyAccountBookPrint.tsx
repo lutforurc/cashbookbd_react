@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
@@ -47,6 +48,7 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
  */
 const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ report, fontSize = 10, rowsPerPage = 0 }, ref) => {
+    const { t } = useTranslation();
     if (!report) return <div ref={ref} />;
 
     const cell = 'border border-black px-1 py-0.5';
@@ -71,7 +73,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
     const from = day(report.from);
     const to = day(report.to);
     const period =
-      from && to && from !== to ? `${from} to ${to}` : to || from || '-';
+      from && to && from !== to ? t('reportUiA.dailyAccountBook.dateRange', { from, to }) : to || from || '-';
 
     const Section = ({ section }: { section: any }) => {
       const rows: any[] = section.rows ?? [];
@@ -103,9 +105,9 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                   </th>
                 </tr>
                 <tr>
-                  <th className={`${cell} w-8 text-center`}>SL</th>
-                  <th className={`${cell} text-left`}>Description</th>
-                  <th className={`${cell} w-20 text-center`}>Amount</th>
+                  <th className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+                  <th className={`${cell} text-left`}>{t('uiLabel.Description')}</th>
+                  <th className={`${cell} w-20 text-center`}>{t('uiLabel.Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -127,7 +129,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                 {blockIndex === blocks.length - 1 ? (
                   <tr className="font-bold">
                     <td colSpan={2} className={`${cell} text-right`}>
-                      Total
+                      {t('uiLabel.Total')}
                     </td>
                     <td className={figure}>{money(section.total)}</td>
                   </tr>
@@ -163,11 +165,11 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
               </th>
             </tr>
             <tr>
-              <th className={`${cell} w-8 text-center`}>SL</th>
-              <th className={`${cell} text-left`}>Account Name</th>
-              <th className={`${cell} text-left`}>Account Number</th>
-              <th className={`${cell} text-left`}>Details</th>
-              <th className={`${cell} w-28 text-center`}>Balance</th>
+              <th className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`${cell} text-left`}>{t('uiLabel.Account Name')}</th>
+              <th className={`${cell} text-left`}>{t('reportUiA.dailyAccountBook.accountNumber')}</th>
+              <th className={`${cell} text-left`}>{t('uiLabel.Details')}</th>
+              <th className={`${cell} w-28 text-center`}>{t('uiLabel.Balance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -182,7 +184,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
             ))}
             <tr className="font-bold">
               <td colSpan={4} className={`${cell} text-right`}>
-                Total
+                {t('uiLabel.Total')}
               </td>
               <td className={figure}>{money(table?.total)}</td>
             </tr>
@@ -255,10 +257,10 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <div className="mb-2">
                     <h1 className="text-center text-2xl font-bold">
-                      Daily Account Book
+                      {t('tabLabel.Daily Account Book')}
                     </h1>
                     <div className="mt-1 text-xs">
-                      <span className="font-semibold">Report Date:</span>{' '}
+                      <span className="font-semibold">{t('reportUiA.dailyAccountBook.reportDateLabel')}</span>{' '}
                       {period}
                     </div>
                   </div>
@@ -268,7 +270,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                     style={{ fontSize: fs }}
                   >
                     <div className="flex justify-between">
-                      <span>Opening Balance</span>
+                      <span>{t('uiLabel.Opening Balance')}</span>
                       <span>{money(report.opening)}</span>
                     </div>
                   </div>
@@ -283,7 +285,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                             className={`${cell} mb-1 text-center font-bold`}
                             style={{ fontSize: fs }}
                           >
-                            RECEIPT
+                            {t('uiLabel.RECEIPT')}
                           </div>
                           {receiptSections.map((section) => (
                             <Section key={section.key} section={section} />
@@ -297,7 +299,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                             className={`${cell} mb-1 text-center font-bold`}
                             style={{ fontSize: fs }}
                           >
-                            PAYMENT
+                            {t('reportUiA.dailyAccountBook.paymentCaps')}
                           </div>
                           {paymentSections.map((section) => (
                             <Section key={section.key} section={section} />
@@ -321,7 +323,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                     <table className="flex-1 border-collapse">
                       <tbody>
                         <tr>
-                          <td className={cell}>Total Receipt Amount</td>
+                          <td className={cell}>{t('reportUiA.dailyAccountBook.totalReceiptAmount')}</td>
                           <td className={`${figure} w-20`}>
                             {money(report.totals?.receipt)}
                           </td>
@@ -331,7 +333,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                     <table className="flex-1 border-collapse">
                       <tbody>
                         <tr>
-                          <td className={cell}>Total Payment Amount</td>
+                          <td className={cell}>{t('reportUiA.dailyAccountBook.totalPaymentAmount')}</td>
                           <td className={`${figure} w-20`}>
                             {money(report.totals?.payment)}
                           </td>
@@ -341,11 +343,11 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                   </div>
 
                   <BalanceTable
-                    title="Closing Bank Balance"
+                    title={t('uiLabel.Closing Bank Balance')}
                     table={report.banks}
                   />
                   <BalanceTable
-                    title="Mobile Bank Balance"
+                    title={t('uiLabel.Mobile Bank Balance')}
                     table={report.mobiles}
                   />
 
@@ -355,17 +357,17 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                   >
                     <tbody>
                       <tr className="font-bold">
-                        <td className={cell}>Closing Receivable Amount</td>
+                        <td className={cell}>{t('reportUiA.dailyAccountBook.closingReceivable')}</td>
                         <td className={`${figure} w-32`}>
                           {money(report.closing_receivable)}
                         </td>
-                        <td className={cell}>Closing Payable Amount</td>
+                        <td className={cell}>{t('reportUiA.dailyAccountBook.closingPayable')}</td>
                         <td className={`${figure} w-32`}>
                           {money(report.closing_payable)}
                         </td>
                       </tr>
                       <tr className="font-bold">
-                        <td className={cell}>Closing Balance</td>
+                        <td className={cell}>{t('uiLabel.Closing Balance')}</td>
                         <td className={`${figure} w-32`}>
                           {money(report.closing)}
                         </td>

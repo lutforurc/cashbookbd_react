@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import React, { Dispatch } from 'react';
 import {
   PRODUCT_GROUP_LIST_DDL_ERROR,
@@ -50,7 +51,7 @@ export const getProductGroup =
       .catch((err) => {
         dispatch({
           type: PRODUCT_GROUP_LIST_ERROR,
-          payload: 'Could not load product groups. Please try again.',
+          payload: i18n.t('adminUi.productGroup.loadFailed'),
         });
       });
   };
@@ -76,7 +77,7 @@ export const getProductGroupDdl = () => async (dispatch: Dispatch<any>) => {
   } catch (err) {
     dispatch({
       type: PRODUCT_GROUP_LIST_DDL_ERROR,
-      payload: 'Something went wrong!',
+      payload: i18n.t('adminUi.productGroup.somethingWentWrong'),
     });
   }
 };
@@ -96,21 +97,21 @@ export const storeProductGroup = (data: any, callback?: (message: string, succes
         });
 
         if (typeof callback === 'function') {
-          callback(_data.message ?? 'Product group created successfully.', true);
+          callback(_data.message ?? i18n.t('adminUi.productGroup.createdOk'), true);
         }
       } else {
         dispatch({
           type: PRODUCT_GROUP_STORE_ERROR,
-          payload: _data.error?.message ?? 'Unexpected error.',
+          payload: _data.error?.message ?? i18n.t('adminUi.productGroup.unexpectedError'),
         });
 
         if (typeof callback === 'function') {
-          callback(_data.message ?? 'Unexpected error.', false);
+          callback(_data.message ?? i18n.t('adminUi.productGroup.unexpectedError'), false);
         }
       }
     })
     .catch((err) => {
-      const errorMessage = err?.response?.data?.message || 'Something went wrong.';
+      const errorMessage = err?.response?.data?.message || i18n.t('adminUi.productGroup.somethingWentWrong');
 
       dispatch({
         type: PRODUCT_GROUP_STORE_ERROR,
@@ -136,20 +137,20 @@ export const deleteProductGroup =
         if (_data.success) {
           dispatch({ type: PRODUCT_GROUP_STORE_SUCCESS, payload: null });
           if (typeof callback === 'function') {
-            callback(_data.message ?? 'Product group deleted successfully.', true);
+            callback(_data.message ?? i18n.t('adminUi.productGroup.deletedOk'), true);
           }
         } else {
           dispatch({
             type: PRODUCT_GROUP_STORE_ERROR,
-            payload: _data.message ?? 'Unable to delete product group.',
+            payload: _data.message ?? i18n.t('adminUi.productGroup.deleteFailed'),
           });
           if (typeof callback === 'function') {
-            callback(_data.message ?? 'Unable to delete product group.', false);
+            callback(_data.message ?? i18n.t('adminUi.productGroup.deleteFailed'), false);
           }
         }
       })
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message || 'Something went wrong.';
+        const errorMessage = err?.response?.data?.message || i18n.t('adminUi.productGroup.somethingWentWrong');
         dispatch({ type: PRODUCT_GROUP_STORE_ERROR, payload: errorMessage });
         if (typeof callback === 'function') {
           callback(errorMessage, false);

@@ -6,7 +6,7 @@
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
-import { toast } from 'react-hot-toast';
+import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { isModuleOn } from '../branch/branchModules';
@@ -220,7 +220,7 @@ export const VoucherPrintRegistry = forwardRef(
 
     const printStockSlip = async (kind: 'in' | 'out', mtmId: any) => {
       if (!isValidMtmId(mtmId)) {
-        toast.error('Invalid voucher data');
+        toast.error(t('trxUi.invalidVoucherData'));
         return;
       }
 
@@ -231,7 +231,7 @@ export const VoucherPrintRegistry = forwardRef(
         const payload = res?.data?.data?.data ?? res?.data?.data ?? null;
 
         if (!payload?.master) {
-          toast.error('Voucher not found');
+          toast.error(t('trxUi.voucherNotFound'));
           return;
         }
 
@@ -242,7 +242,7 @@ export const VoucherPrintRegistry = forwardRef(
         activeRef.current = kind === 'in' ? inSlipRef : outSlipRef;
         setTimeout(printActive, 300);
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || 'Failed to load the voucher');
+        toast.error(error?.response?.data?.message || t('trxUi.voucherLoadFailed'));
       }
     };
 
@@ -342,7 +342,7 @@ export const VoucherPrintRegistry = forwardRef(
       printVoucher(row: any, skipLpg = false) {
         const mtmId = getPrintMtmId(row);
         if (!row?.vr_no) {
-          toast.error('Invalid voucher data');
+          toast.error(t('trxUi.invalidVoucherData'));
           return;
         }
 
@@ -362,7 +362,7 @@ export const VoucherPrintRegistry = forwardRef(
         const printPayload = buildPrintPayload(mtmId, row);
 
         if (!printPayload.mt && !printPayload.voucher_no) {
-          toast.error('Invalid voucher data');
+          toast.error(t('trxUi.invalidVoucherData'));
           return;
         }
 
@@ -566,10 +566,10 @@ export const VoucherPrintRegistry = forwardRef(
                 } else if (kind === 'production') {
                   toast(`${row.vr_no} is a production batch. Open it from Production Register to see its costing.`);
                 } else {
-                  toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`);
+                  toast.error(t('trxUi.unknownVoucherType', { type: rawVoucherType || 'N/A' }));
                 }
               })
-              .catch(() => toast.error(`Unknown voucher type: ${rawVoucherType || 'N/A'}`));
+              .catch(() => toast.error(t('trxUi.unknownVoucherType', { type: rawVoucherType || 'N/A' })));
         }
       },
       };

@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import i18n from '../../../i18n';
 import {
   API_BRANCH_RECEIVED_LIST_URL,
   API_BRANCH_RECEIVED_STORE_URL,
@@ -78,11 +79,11 @@ export const getBranchReceived = createAsyncThunk<BranchReceivedListPayload, any
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to load branch receives',
+        i18n.t('stockUi.whReceive.listLoadFailed'),
     );
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     );
   }
 });
@@ -107,12 +108,12 @@ const storeBranchReceivedThunk = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to save branch receive',
+        i18n.t('stockUi.whReceive.saveFailed'),
     );
   } catch (err: any) {
     const fallback = {
       success: false,
-      message: err?.response?.data?.message || err?.message || 'Something went wrong',
+      message: err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     };
     if (typeof callback === 'function') {
       callback(fallback);
@@ -146,7 +147,7 @@ const branchReceivedSlice = createSlice({
       })
       .addCase(getBranchReceived.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = action.payload || 'Failed to load branch receives';
+        state.errors = action.payload || i18n.t('stockUi.whReceive.listLoadFailed');
       })
       .addCase(storeBranchReceivedThunk.pending, (state) => {
         state.isSaving = true;
@@ -158,7 +159,7 @@ const branchReceivedSlice = createSlice({
       })
       .addCase(storeBranchReceivedThunk.rejected, (state, action) => {
         state.isSaving = false;
-        state.errors = action.payload || 'Failed to save branch receive';
+        state.errors = action.payload || i18n.t('stockUi.whReceive.saveFailed');
       });
   },
 });

@@ -8,6 +8,8 @@ import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 import * as XLSX from "xlsx";
 import { toast } from "react-toastify";
+import { useTranslation } from "react-i18next";
+import { rl } from "../../../../i18n/reportLabel";
 
 import {
   Button,
@@ -30,7 +32,10 @@ import { fetchGeneralLedger } from "./generalLedgerSlice";
 import GeneralLedgerPrint from "./GeneralLedgerPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import httpService from "../../../services/httpService";
-import { API_REPORT_GENERAL_LEDGER_ACCOUNTS_URL } from "../../../services/apiRoutes";
+import {
+  API_REPORT_GENERAL_LEDGER_ACCOUNTS_URL,
+  API_REPORT_GENERAL_LEDGER_URL,
+} from "../../../services/apiRoutes";
 import {
   buildVoucherAutoEditStateForRow,
   getVoucherEditTargetForRow,
@@ -44,7 +49,7 @@ const amount = (value: number) => thousandSeparator(Math.abs(Number(value) || 0)
 
 const balanceText = (value: number, type?: string) => {
   const side = type || (Number(value) >= 0 ? "Dr" : "Cr");
-  return `${amount(value)} ${side}`;
+  return `${amount(value)} ${rl(side)}`;
 };
 
 const fetchAccountOptions = async (inputValue: string): Promise<{ value: string; label: string }[]> => {
@@ -63,6 +68,7 @@ const fetchAccountOptions = async (inputValue: string): Promise<{ value: string;
 };
 
 const GeneralLedger = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -94,30 +100,31 @@ const GeneralLedger = (user: any) => {
     setBranchId(Number(user?.user?.branch_id) || null);
   }, []);
 
+  // The screen opens on 1 January of the working year to the working date;
+  // Reset puts the same dates back.
+  const applyDefaultDates = () => {
+    const trxDate = branchDdlData?.protectedData?.transactionDate;
+    if (!trxDate) return;
+
+    const [day, month, year] = String(trxDate)
+      .split("/")
+      .map((str: string) => Number(str.trim()));
+
+    if (!year || year < 1900 || year > 2100) return;
+
+    setStartDate(new Date(year, 0, 1));
+    setEndDate(new Date(year, month - 1, day));
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
 
-    const { data: ddl, transactionDate: trxDate } = protectedData;
-
-    if (ddl) {
-      setDropdownData(ddl);
+    if (protectedData.data) {
+      setDropdownData(protectedData.data);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (!year || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, 0, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates();
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -137,31 +144,33 @@ const GeneralLedger = (user: any) => {
       (branch: any) => Number(branch.id) === Number(branchId),
     );
 
-    return selected?.name || "Selected Branch";
-  }, [data?.branch?.name, dropdownData, branchId]);
+    return selected?.name || t("reportUiA.generalLedger.selectedBranch");
+  }, [data?.branch?.name, dropdownData, branchId, t]);
 
   const periodText = useMemo(() => {
     if (applied) {
-      return `${formatDayMonthYear(applied.start_date)} to ${formatDayMonthYear(
-        applied.end_date,
-      )}`;
+      return t("reportUiA.generalLedger.periodRange", {
+        start: formatDayMonthYear(applied.start_date),
+        end: formatDayMonthYear(applied.end_date),
+      });
     }
 
     if (data?.period) {
-      return `${formatDayMonthYear(data.period.start_date)} to ${formatDayMonthYear(
-        data.period.end_date,
-      )}`;
+      return t("reportUiA.generalLedger.periodRange", {
+        start: formatDayMonthYear(data.period.start_date),
+        end: formatDayMonthYear(data.period.end_date),
+      });
     }
 
     return "-";
-  }, [applied, data?.period]);
+  }, [applied, data?.period, t]);
 
   const accountsHeadName = useMemo(() => {
     if (data?.accounts_head?.name) return data.accounts_head.name;
-    if (coa4Id) return accountOption?.label || "Selected Accounts Head";
+    if (coa4Id) return accountOption?.label || t("reportUiA.generalLedger.selectedAccountsHead");
 
-    return "All Accounts";
-  }, [data?.accounts_head?.name, coa4Id, accountOption]);
+    return t("uiLabel.All Accounts");
+  }, [data?.accounts_head?.name, coa4Id, accountOption, t]);
 
   const hasLoaded = Boolean(data);
   const hasReportData = accounts.length > 0;
@@ -177,8 +186,14 @@ const GeneralLedger = (user: any) => {
   };
 
   const handleApply = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) {
+      toast.info(t("reportUiA.generalLedger.selectBranchError"));
+      return;
+    }
+    if (!startDate || !endDate) {
+      toast.info(t("reportUiA.generalLedger.selectDatesError"));
+      return;
+    }
 
     const params = {
       branch_id: Number(branchId),
@@ -198,7 +213,11 @@ const GeneralLedger = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "General Ledger load failed");
+      toast.error(
+        typeof action?.payload === "string" && action.payload
+          ? action.payload
+          : t("reportUiA.generalLedger.loadFailed"),
+      );
       return;
     }
 
@@ -219,7 +238,11 @@ const GeneralLedger = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "General Ledger load failed");
+      toast.error(
+        typeof action?.payload === "string" && action.payload
+          ? action.payload
+          : t("reportUiA.generalLedger.loadFailed"),
+      );
       return;
     }
 
@@ -234,7 +257,7 @@ const GeneralLedger = (user: any) => {
     });
 
     if (response.data?.success !== true) {
-      throw new Error(response.data?.message || "Failed to load the General Ledger");
+      throw new Error(response.data?.message || t("reportUiA.generalLedger.loadFailed"));
     }
 
     return response.data.data?.data;
@@ -242,7 +265,7 @@ const GeneralLedger = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "General Ledger",
+    documentTitle: t("tabLabel.General Ledger"),
   });
 
   useEffect(() => {
@@ -258,7 +281,7 @@ const GeneralLedger = (user: any) => {
 
   const handlePrintClick = async () => {
     if (!hasLoaded) {
-      toast.info("Load the report before printing");
+      toast.info(t("reportUiA.generalLedger.loadBeforePrint"));
       return;
     }
 
@@ -268,7 +291,7 @@ const GeneralLedger = (user: any) => {
       const all = await loadEverything();
 
       if (!all || !Array.isArray(all.accounts) || all.accounts.length === 0) {
-        toast.info("No General Ledger rows to print");
+        toast.info(t("reportUiA.generalLedger.noRowsPrint"));
         return;
       }
 
@@ -276,7 +299,7 @@ const GeneralLedger = (user: any) => {
       setPrintTotals(all.totals);
       setPrintRequested(true);
     } catch (error: any) {
-      toast.error(error?.message || "Failed to prepare the General Ledger for printing");
+      toast.error(error?.message || t("reportUiA.generalLedger.printFailed"));
     } finally {
       setPreparing(null);
     }
@@ -284,30 +307,38 @@ const GeneralLedger = (user: any) => {
 
   const exportExcel = (all: any) => {
     const sheetRows: any[][] = [
-      ["General Ledger"],
-      ["Branch", branchName],
-      ["Period", periodText],
-      ["Accounts Head", accountsHeadName],
-      ["Basis", "Posted vouchers, excluding year-closing entries"],
+      [t("tabLabel.General Ledger")],
+      [t("uiLabel.Branch"), branchName],
+      [t("reportUiA.generalLedger.period"), periodText],
+      [t("uiLabel.Accounts Head"), accountsHeadName],
+      [t("uiLabel.Basis"), t("reportUiA.generalLedger.basisShort")],
       [],
     ];
 
     all.accounts.forEach((accountItem: any) => {
-      sheetRows.push([`${accountItem.name} (Code ${accountItem.code})`]);
+      sheetRows.push([t("reportUiA.generalLedger.accountWithCode", { name: accountItem.name, code: accountItem.code })]);
       sheetRows.push([
         accountItem.type_name,
         accountItem.group2_name,
         accountItem.group_name,
       ]);
-      sheetRows.push(["Date", "Voucher", "Narration", "Debit", "Credit", "Balance", "Dr/Cr"]);
+      sheetRows.push([
+        t("uiLabel.Date"),
+        t("uiLabel.Voucher"),
+        t("reportUiA.generalLedger.narration"),
+        t("uiLabel.Debit"),
+        t("uiLabel.Credit"),
+        t("uiLabel.Balance"),
+        t("reportUiA.generalLedger.drCr"),
+      ]);
       sheetRows.push([
         "",
         "",
-        "Opening Balance",
+        t("uiLabel.Opening Balance"),
         accountItem.opening_debit || "",
         accountItem.opening_credit || "",
         Math.abs(Number(accountItem.opening_balance) || 0),
-        Number(accountItem.opening_balance) >= 0 ? "Dr" : "Cr",
+        rl(Number(accountItem.opening_balance) >= 0 ? "Dr" : "Cr"),
       ]);
 
       (accountItem.rows || []).forEach((row: any) => {
@@ -318,14 +349,14 @@ const GeneralLedger = (user: any) => {
           row.debit || "",
           row.credit || "",
           Math.abs(Number(row.balance) || 0),
-          row.balance_type || "",
+          row.balance_type ? rl(row.balance_type) : "",
         ]);
       });
 
       sheetRows.push([
         "",
         "",
-        "Total",
+        t("uiLabel.Total"),
         accountItem.debit || 0,
         accountItem.credit || 0,
         "",
@@ -334,17 +365,17 @@ const GeneralLedger = (user: any) => {
       sheetRows.push([
         "",
         "",
-        "Closing Balance",
+        t("uiLabel.Closing Balance"),
         "",
         "",
         Math.abs(Number(accountItem.closing_balance) || 0),
-        Number(accountItem.closing_balance) >= 0 ? "Dr" : "Cr",
+        rl(Number(accountItem.closing_balance) >= 0 ? "Dr" : "Cr"),
       ]);
       sheetRows.push([]);
     });
 
     sheetRows.push([
-      "Grand Total",
+      t("uiLabel.Grand Total"),
       "",
       "",
       all.totals?.debit || 0,
@@ -365,7 +396,7 @@ const GeneralLedger = (user: any) => {
     ];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, "General Ledger");
+    XLSX.utils.book_append_sheet(workbook, sheet, t("tabLabel.General Ledger"));
     XLSX.writeFile(
       workbook,
       `general-ledger-${dayjs(all.period?.start_date).format("YYYYMMDD")}-${dayjs(
@@ -376,7 +407,7 @@ const GeneralLedger = (user: any) => {
 
   const handleExcelExport = async () => {
     if (!hasLoaded) {
-      toast.info("Load the report before exporting");
+      toast.info(t("reportUiA.generalLedger.loadBeforeExport"));
       return;
     }
 
@@ -386,16 +417,25 @@ const GeneralLedger = (user: any) => {
       const all = await loadEverything();
 
       if (!all || !Array.isArray(all.accounts) || all.accounts.length === 0) {
-        toast.info("No General Ledger rows to export");
+        toast.info(t("reportUiA.generalLedger.noRowsExport"));
         return;
       }
 
       exportExcel(all);
     } catch (error: any) {
-      toast.error(error?.message || "Failed to export the General Ledger");
+      toast.error(error?.message || t("reportUiA.generalLedger.exportFailed"));
     } finally {
       setPreparing(null);
     }
+  };
+
+  const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    setAccountOption(null);
+    setCoa4Id(null);
+    applyDefaultDates();
+    setFontSize(10);
+    setFilterOpen(false);
   };
 
   const openVoucher = (row: any) => {
@@ -411,7 +451,7 @@ const GeneralLedger = (user: any) => {
   const columns = [
     {
       key: "vr_date",
-      header: "Date",
+      header: t("uiLabel.Date"),
       width: "92px",
       render: (row: any) => (
         <div className="whitespace-nowrap">
@@ -421,7 +461,7 @@ const GeneralLedger = (user: any) => {
     },
     {
       key: "vr_no",
-      header: "Voucher",
+      header: t("uiLabel.Voucher"),
       width: "125px",
       render: (row: any) =>
         row.__opening || !row.vr_no ? (
@@ -431,7 +471,7 @@ const GeneralLedger = (user: any) => {
             type="button"
             onClick={() => openVoucher(row)}
             className="text-left text-blue-600 underline-offset-2 hover:underline dark:text-blue-300"
-            title="Open this voucher"
+            title={t("uiLabel.Open this voucher")}
           >
             {row.vr_no}
           </button>
@@ -439,12 +479,12 @@ const GeneralLedger = (user: any) => {
     },
     {
       key: "narration",
-      header: "Narration",
+      header: t("reportUiA.generalLedger.narration"),
       render: (row: any) => <div className="whitespace-normal">{row.narration || "-"}</div>,
     },
     {
       key: "debit",
-      header: "Debit",
+      header: t("uiLabel.Debit"),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "110px",
@@ -456,7 +496,7 @@ const GeneralLedger = (user: any) => {
     },
     {
       key: "credit",
-      header: "Credit",
+      header: t("uiLabel.Credit"),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "110px",
@@ -468,7 +508,7 @@ const GeneralLedger = (user: any) => {
     },
     {
       key: "balance",
-      header: "Balance",
+      header: t("uiLabel.Balance"),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "140px",
@@ -482,7 +522,7 @@ const GeneralLedger = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="General Ledger" />
+      <HelmetTitle title={t("tabLabel.General Ledger")} />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
           <div
@@ -504,8 +544,8 @@ const GeneralLedger = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t("uiLabel.Open filters")}
+                  aria-label={t("uiLabel.Open filters")}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -527,8 +567,8 @@ const GeneralLedger = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Select Branch")}
                       </label>
                       <BranchDropdown
                         branchDdl={dropdownData}
@@ -540,28 +580,28 @@ const GeneralLedger = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Accounts Head
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Accounts Head")}
                       </label>
                       <DdlMultiline
                         onSelect={handleAccountSelect}
                         value={accountOption}
                         fetchOptions={fetchAccountOptions}
                         minChars={0}
-                        actionOptionLabel="All Accounts"
+                        actionOptionLabel={t("uiLabel.All Accounts")}
                         onActionSelect={() => {
                           setAccountOption(null);
                           setCoa4Id(null);
                         }}
                         acType=""
-                        placeholder="All Accounts"
+                        placeholder={t("uiLabel.All Accounts")}
                         className=""
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Start Date")}
                       </label>
                       <InputDatePicker
                         selectedDate={startDate}
@@ -572,8 +612,8 @@ const GeneralLedger = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.End Date")}
                       </label>
                       <InputDatePicker
                         selectedDate={endDate}
@@ -585,19 +625,15 @@ const GeneralLedger = (user: any) => {
 
                     <div className="flex gap-2 pt-1">
                       <ButtonLoading
-                        label="Apply"
+                        label={t("uiLabel.Apply")}
                         onClick={handleApply}
                         buttonLoading={buttonLoading}
                         className="px-6"
                         icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
-                        onClick={() => {
-                          setAccountOption(null);
-                          setCoa4Id(null);
-                          setFilterOpen(false);
-                        }}
+                        label={t("uiLabel.Reset")}
+                        onClick={handleResetFilters}
                         buttonLoading={false}
                         className="px-4"
                         icon={<FiRotateCcw />}
@@ -619,13 +655,13 @@ const GeneralLedger = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label={preparing === "print" ? "Preparing…" : "Print / PDF"}
+                  label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print / PDF")}
                   onClick={handlePrintClick}
                   className="px-6"
                   disabled={!hasLoaded || Boolean(preparing)}
                 />
                 <ButtonLoading
-                  label={preparing === "excel" ? "Preparing…" : "Excel"}
+                  label={preparing === "excel" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Excel")}
                   onClick={handleExcelExport}
                   buttonLoading={preparing === "excel"}
                   disabled={Boolean(preparing)}
@@ -636,19 +672,15 @@ const GeneralLedger = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t("uiLabel.Apply")}
                     onClick={handleApply}
                     buttonLoading={buttonLoading}
                     className="px-6"
                     icon={<FiCheckSquare />}
                   />
                   <ButtonLoading
-                    label="Reset"
-                    onClick={() => {
-                      setAccountOption(null);
-                      setCoa4Id(null);
-                      setFilterOpen(false);
-                    }}
+                    label={t("uiLabel.Reset")}
+                    onClick={handleResetFilters}
                     buttonLoading={false}
                     className="px-4"
                     icon={<FiRotateCcw />}
@@ -664,13 +696,13 @@ const GeneralLedger = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label={preparing === "print" ? "Preparing…" : "Print / PDF"}
+                    label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print / PDF")}
                     onClick={handlePrintClick}
                     className="px-6"
                     disabled={!hasLoaded || Boolean(preparing)}
                   />
                   <ButtonLoading
-                    label={preparing === "excel" ? "Preparing…" : "Excel"}
+                    label={preparing === "excel" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Excel")}
                     onClick={handleExcelExport}
                     buttonLoading={preparing === "excel"}
                     disabled={Boolean(preparing)}
@@ -696,24 +728,22 @@ const GeneralLedger = (user: any) => {
 
         {!glState?.loading && !hasLoaded && !glState?.error && (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No general ledger loaded yet
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {t("reportUiA.generalLedger.emptyTitle")}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a branch, an Accounts Head (or All Accounts) and a date range,
-              then click Apply.
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t("reportUiA.generalLedger.emptyHint")}
             </p>
           </div>
         )}
 
         {!glState?.loading && hasLoaded && !hasReportData && (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No transactions found
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {t("uiLabel.No transactions found")}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              There are no posted entries for {accountsHeadName} in {branchName} for{" "}
-              {periodText}.
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t("reportUiA.generalLedger.noEntries", { head: accountsHeadName, branch: branchName, period: periodText })}
             </p>
           </div>
         )}
@@ -721,10 +751,10 @@ const GeneralLedger = (user: any) => {
         {!glState?.loading && hasReportData && (
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-              <SummaryCard title="Total Debit" value={Number(totals.debit || 0)} />
-              <SummaryCard title="Total Credit" value={Number(totals.credit || 0)} />
-              <SummaryCard title="Closing Debit" value={Number(totals.closing_debit || 0)} />
-              <SummaryCard title="Closing Credit" value={Number(totals.closing_credit || 0)} />
+              <SummaryCard title={t("reportUiA.generalLedger.totalDebit")} value={Number(totals.debit || 0)} />
+              <SummaryCard title={t("reportUiA.generalLedger.totalCredit")} value={Number(totals.credit || 0)} />
+              <SummaryCard title={t("uiLabel.Closing Debit")} value={Number(totals.closing_debit || 0)} />
+              <SummaryCard title={t("uiLabel.Closing Credit")} value={Number(totals.closing_credit || 0)} />
             </div>
 
             {accounts.map((account: any) => {
@@ -733,7 +763,7 @@ const GeneralLedger = (user: any) => {
                 key: `opening-${account.coa4_id}`,
                 vr_date: "",
                 vr_no: "",
-                narration: "Opening Balance",
+                narration: t("uiLabel.Opening Balance"),
                 debit: Number(account.opening_debit || 0),
                 credit: Number(account.opening_credit || 0),
                 balance: Number(account.opening_balance || 0),
@@ -756,17 +786,17 @@ const GeneralLedger = (user: any) => {
                   <div className="border-b border-[rgb(var(--c-border))] px-5 py-4">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                       <div>
-                        <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
+                        <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
                           {account.name}
                         </h3>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">
+                        <p className="text-sm text-[rgb(var(--c-text-muted))]">
                           {account.type_name} / {account.group2_name} / {account.group_name}
                           {" · "}
-                          Code {account.code}
+                          {t("uiLabel.Code")} {account.code}
                         </p>
                       </div>
-                      <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
-                        Closing: {balanceText(Number(account.closing_balance || 0))}
+                      <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("reportUiA.generalLedger.closingLine", { amount: balanceText(Number(account.closing_balance || 0)) })}
                       </div>
                     </div>
                   </div>
@@ -775,10 +805,10 @@ const GeneralLedger = (user: any) => {
                     <Table
                       columns={columns}
                       data={tableRows}
-                      noDataMessage="No transactions in this period"
+                      noDataMessage={t("reportUiA.generalLedger.noTxPeriod")}
                       footerRows={[
                         [
-                          { label: "Total", colSpan: 3, className: "text-right" },
+                          { label: t("uiLabel.Total"), colSpan: 3, className: "text-right" },
                           {
                             label: amount(Number(account.debit || 0)),
                             className: "text-right",
@@ -794,7 +824,7 @@ const GeneralLedger = (user: any) => {
                         ],
                         [
                           {
-                            label: "Closing Balance",
+                            label: t("uiLabel.Closing Balance"),
                             colSpan: 5,
                             className: "text-right",
                           },
@@ -812,9 +842,8 @@ const GeneralLedger = (user: any) => {
 
             {lastPage > 1 && (
               <div className="flex flex-col gap-2 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-3 shadow-default sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {totalAccounts} Accounts Head{totalAccounts === 1 ? "" : "s"} · page{" "}
-                  {page} of {lastPage}
+                <p className="text-sm text-[rgb(var(--c-text-muted))]">
+                  {t("reportUiA.generalLedger.pageInfo", { count: totalAccounts, page, last: lastPage })}
                 </p>
                 <Pagination
                   currentPage={page}
@@ -824,13 +853,9 @@ const GeneralLedger = (user: any) => {
               </div>
             )}
 
-            <div className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            <div className="text-xs leading-relaxed text-[rgb(var(--c-text-muted))]">
               <p>
-                Basis: posted vouchers only, with year-closing entries excluded —
-                the same posted ledger Trial Balance Details prints. Opening is the
-                balance before {formatDayMonthYear(applied?.start_date)}, and the
-                closing balance is the two together. Totals cover the full filtered
-                set, not only this page.
+                {t("reportUiA.generalLedger.basisNote", { date: formatDayMonthYear(applied?.start_date) })}
               </p>
             </div>
           </>
@@ -856,7 +881,7 @@ const GeneralLedger = (user: any) => {
 
 const SummaryCard = ({ title, value }: { title: string; value: number }) => (
   <div className={`rounded ${CARD} px-4 py-4 text-[rgb(var(--c-text))] shadow-sm`}>
-    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
+    <p className="text-xs font-semibold uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
       {title}
     </p>
     <p className="mt-3 text-2xl font-semibold">{amount(value)}</p>

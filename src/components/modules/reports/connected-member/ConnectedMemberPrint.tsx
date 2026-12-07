@@ -1,4 +1,5 @@
 import React, { forwardRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -77,6 +78,7 @@ const chunkGroups = (groups: ConnectedMemberGroup[], size: number) => {
 
 const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
   ({ groups, branchName, startDate, endDate, rowsPerPage, fontSize }, ref) => {
+    const { t } = useTranslation();
     const grandTotal = useMemo(
       () => summarizeRows(groups.flatMap((group) => group.rows)),
       [groups],
@@ -96,10 +98,10 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
               <PadPrinting />
 
               <div className="mb-2">
-                <h1 className="text-2xl font-bold text-center">Total Collection and Salary Generate</h1>
+                <h1 className="text-2xl font-bold text-center">{t('connectedMember.title')}</h1>
                 <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
-                  <div><span className="font-semibold">Project:</span> {branchName || '-'}</div>
-                  <div><span className="font-semibold">Report Date:</span> {startDate || '-'} to {endDate || '-'}</div>
+                  <div><span className="font-semibold">{t('reportUiA.connectedMember.projectLabel')}</span> {branchName || '-'}</div>
+                  <div><span className="font-semibold">{t('reportUiA.connectedMember.reportDateLabel')}</span> {t('reportUiA.connectedMember.dateRange', { start: startDate || '-', end: endDate || '-' })}</div>
                 </div>
               </div>
 
@@ -108,15 +110,15 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                 <thead className="bg-gray-100">
                   <tr>
                     <th style={{ ...styles.centerHeader, width: '1%' }}>#</th>
-                    <th style={styles.leftHeader}>Area</th>
-                    <th style={styles.centerHeader}>Pay Member</th>
-                    <th style={styles.centerHeader}>GT Member</th>
-                    <th style={styles.rightHeader}>Collection</th>
-                    <th style={styles.rightHeader}>DP (Coll)</th>
-                    <th style={styles.rightHeader}>DP + Coll</th>
-                    <th style={styles.rightHeader}>Salary</th>
-                    <th style={styles.rightHeader}>Outstanding</th>
-                    <th style={styles.centerHeader}>Overview</th>
+                    <th style={styles.leftHeader}>{t('uiLabel.Area')}</th>
+                    <th style={styles.centerHeader}>{t('uiLabel.Pay Member')}</th>
+                    <th style={styles.centerHeader}>{t('uiLabel.GT Member')}</th>
+                    <th style={styles.rightHeader}>{t('uiLabel.Collection')}</th>
+                    <th style={styles.rightHeader}>{t('reportUiA.connectedMember.dpColl')}</th>
+                    <th style={styles.rightHeader}>{t('uiLabel.DP + Coll')}</th>
+                    <th style={styles.rightHeader}>{t('uiLabel.Salary')}</th>
+                    <th style={styles.rightHeader}>{t('uiLabel.Outstanding')}</th>
+                    <th style={styles.centerHeader}>{t('uiLabel.Overview')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -142,14 +144,14 @@ const ConnectedMemberPrint = forwardRef<HTMLDivElement, Props>(
                     })
                   ) : (
                     <tr>
-                      <td colSpan={10} style={styles.emptyCell}>No data found</td>
+                      <td colSpan={10} style={styles.emptyCell}>{t('uiLabel.No data found')}</td>
                     </tr>
                   )}
                 </tbody>
                 {isLastPage ? (
                   <tbody>
                     <tr>
-                      <td colSpan={2} style={styles.footerLabel}>Grand Total</td>
+                      <td colSpan={2} style={styles.footerLabel}>{t('uiLabel.Grand Total')}</td>
                       <td style={styles.centerFooter}>{grandTotal.connectedMember}</td>
                       <td style={styles.centerFooter}>{grandTotal.gtMember}</td>
                       <td style={styles.footerAmount}>{thousandSeparator(grandTotal.collection)}</td>

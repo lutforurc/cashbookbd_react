@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiPlus, FiRotateCcw, FiSave, FiX } from 'react-icons/fi';
 
 import ActionButtons from '../../utils/fields/ActionButton';
@@ -44,6 +45,7 @@ const blank = () => ({
 });
 
 const ChargeTypesTab = () => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [heads, setHeads] = useState<any[]>([]);
   const [note, setNote] = useState('');
@@ -62,11 +64,11 @@ const ChargeTypesTab = () => {
       setHeads(data.heads ?? []);
       setNote(data.note ?? '');
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the charge types');
+      toast.error(error?.response?.data?.message || t('hotelUi.chargeTypes.readFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -75,13 +77,13 @@ const ChargeTypesTab = () => {
   const headOptions = [
     // ⚠️ The first option is the fallback, named. A blank first line would read
     // as "not chosen yet" when it is in fact a working answer.
-    { id: '', name: 'Hotel Other Income (the default)' },
+    { id: '', name: t('hotelUi.chargeTypes.defaultHead') },
     ...heads.map((head: any) => ({ id: head.id, name: `${head.name} — ${head.group_name}` })),
   ];
 
   const save = async () => {
     if (!form?.code?.trim() || !form?.name?.trim()) {
-      toast.error('A charge type needs a code and a name.');
+      toast.error(t('hotelUi.chargeTypes.needsCodeName'));
       return;
     }
 
@@ -97,11 +99,11 @@ const ChargeTypesTab = () => {
         sort_order: form.sort_order,
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('uiLabel.Saved'));
       setForm(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('hotelUi.chargeTypes.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -112,10 +114,10 @@ const ChargeTypesTab = () => {
 
     try {
       const res = await httpService.post(`${API_HOTEL_CHARGE_TYPE_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Put back');
+      toast.success(res?.data?.message || t('hotelUi.chargeTypes.putBack'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not put it back');
+      toast.error(error?.response?.data?.message || t('hotelUi.chargeTypes.putBackFailed'));
     } finally {
       setSaving(false);
     }
@@ -124,7 +126,7 @@ const ChargeTypesTab = () => {
   const columns = [
     {
       key: 'name',
-      header: 'Charge',
+      header: t('uiLabel.Charge'),
       render: (row: any) => (
         <div>
           <div className="text-black dark:text-white">{row.name}</div>
@@ -136,19 +138,19 @@ const ChargeTypesTab = () => {
     },
     {
       key: 'head_name',
-      header: 'Earns into',
+      header: t('uiLabel.Earns into'),
       render: (row: any) =>
         row.head_name ? (
           <span className="text-black dark:text-white">{row.head_name}</span>
         ) : (
           // ⚠️ Named, not left blank. A blank here reads as broken; what it
           // actually means is the working default.
-          <span className="text-gray-500 dark:text-gray-400">Hotel Other Income</span>
+          <span className="text-gray-500 dark:text-gray-400">{t('hotelUi.chargeTypes.otherIncome')}</span>
         ),
     },
     {
       key: 'default_rate',
-      header: 'Suggested rate',
+      header: t('uiLabel.Suggested rate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) =>
@@ -156,7 +158,7 @@ const ChargeTypesTab = () => {
     },
     {
       key: 'vat_rate',
-      header: 'VAT',
+      header: t('uiLabel.VAT'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       // ⚠️ Read when the charge is billed and copied onto the line. Food is 5%
@@ -168,7 +170,7 @@ const ChargeTypesTab = () => {
         ) : (
           <span
             className="text-amber-700 dark:text-amber-300"
-            title="Bills with no VAT until a rate is set here."
+            title={t('hotelUi.chargeTypes.noVatHint')}
           >
             0%
           </span>
@@ -176,26 +178,26 @@ const ChargeTypesTab = () => {
     },
     {
       key: 'by_hand',
-      header: 'On the folio',
+      header: t('hotelUi.chargeTypes.colOnFolio'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
         row.by_hand ? (
-          <span className="text-xs text-gray-500 dark:text-gray-400">offered</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.chargeTypes.offered')}</span>
         ) : (
           // Room rent, and only room rent. A hand-typed rent line carries no
           // room and no night, so the same night could be billed twice.
           <span
             className="text-xs text-gray-500 dark:text-gray-400"
-            title="Room rent goes on through “Generate Bill”, never by hand — otherwise a night could be charged twice."
+            title={t('hotelUi.chargeTypes.billedByNightsHint')}
           >
-            billed by the nights
+            {t('hotelUi.chargeTypes.billedByNights')}
           </span>
         ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-28 text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -226,9 +228,9 @@ const ChargeTypesTab = () => {
             <button
               type="button"
               onClick={() => reset(row)}
-              aria-label="Put the shipped version back"
+              aria-label={t('hotelUi.chargeTypes.resetAria')}
               className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
-              title="Remove this company’s own version and go back to the one that ships"
+              title={t('hotelUi.chargeTypes.resetHint')}
             >
               <FiRotateCcw className="text-lg text-red-600" />
             </button>
@@ -251,7 +253,7 @@ const ChargeTypesTab = () => {
       <div className="mb-2">
         <ButtonLoading
           onClick={() => setForm(form ? null : blank())}
-          label={form ? 'Close' : 'Add a charge type'}
+          label={form ? t('uiLabel.Close') : t('hotelUi.chargeTypes.addChargeType')}
           icon={form ? <FiX size={16} /> : <FiPlus size={16} />}
         />
       </div>
@@ -262,7 +264,7 @@ const ChargeTypesTab = () => {
             <InputElement
               id="charge_code"
               name="code"
-              label="Code"
+              label={t('uiLabel.Code')}
               placeholder="spa"
               value={form.code}
               onChange={(e: any) => setForm({ ...form, code: e.target.value })}
@@ -272,15 +274,15 @@ const ChargeTypesTab = () => {
               disabled={form.locked}
               description={
                 form.locked
-                  ? 'The code never changes — bills already name it.'
-                  : 'Lower case, no spaces. It is a key, not a label.'
+                  ? t('hotelUi.chargeTypes.codeLocked')
+                  : t('hotelUi.chargeTypes.codeHint')
               }
             />
             <InputElement
               id="charge_name"
               name="name"
-              label="Name"
-              placeholder="Spa & Massage"
+              label={t('uiLabel.Name')}
+              placeholder={t('hotelUi.chargeTypes.namePlaceholder')}
               value={form.name}
               onChange={(e: any) => setForm({ ...form, name: e.target.value })}
             />
@@ -288,11 +290,11 @@ const ChargeTypesTab = () => {
               <DropdownCommon
                 id="charge_coa4_id"
                 name="coa4_id"
-                label="Earns into"
+                label={t('uiLabel.Earns into')}
                 data={headOptions}
                 value={form.coa4_id}
                 onChange={(e: any) => setForm({ ...form, coa4_id: e.target.value })}
-                description="Income heads only — an expense head would run the books backwards."
+                description={t('hotelUi.chargeTypes.headHint')}
               />
             </div>
           </div>
@@ -301,29 +303,29 @@ const ChargeTypesTab = () => {
             <InputElement
               id="charge_default_rate"
               name="default_rate"
-              label="Suggested rate"
+              label={t('uiLabel.Suggested rate')}
               type="number"
               min={0}
               value={String(form.default_rate ?? '')}
               onChange={(e: any) => setForm({ ...form, default_rate: e.target.value })}
-              description="Fills the box in. Leave it empty where there is no standing price."
+              description={t('hotelUi.chargeTypes.rateHint')}
             />
             <InputElement
               id="charge_vat_rate"
               name="vat_rate"
-              label="VAT %"
+              label={t('uiLabel.VAT %')}
               type="number"
               min={0}
               max={100}
               placeholder="5"
               value={String(form.vat_rate ?? '')}
               onChange={(e: any) => setForm({ ...form, vat_rate: e.target.value })}
-              description="5 on food where a room is 15. Copied onto the bill line when it is billed."
+              description={t('hotelUi.chargeTypes.vatHint')}
             />
             <InputElement
               id="charge_sort_order"
               name="sort_order"
-              label="Order on the list"
+              label={t('uiLabel.Order on the list')}
               type="number"
               min={0}
               value={String(form.sort_order ?? 50)}
@@ -332,8 +334,7 @@ const ChargeTypesTab = () => {
           </div>
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Saving one of the types that ships writes <strong>this company&rsquo;s own version</strong>{' '}
-            of it — nothing changes for any other property, and Reset puts it back.
+            <Trans i18nKey="hotelUi.chargeTypes.overrideNote" components={{ b: <strong /> }} />
           </p>
 
           <div className="mt-3">
@@ -341,7 +342,7 @@ const ChargeTypesTab = () => {
               onClick={save}
               buttonLoading={saving}
               icon={<FiSave className="h-5 w-5" />}
-              label="Save"
+              label={t('uiLabel.Save')}
               variant="primary"
             />
           </div>
@@ -351,15 +352,13 @@ const ChargeTypesTab = () => {
       <Table
         columns={columns}
         data={rows}
-        noDataMessage="No charge types. That should not happen — seven ship with the system."
+        noDataMessage={t('hotelUi.chargeTypes.empty')}
       />
 
       <p className="mt-2 flex items-start gap-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
         <FiRotateCcw size={13} className="mt-0.5 shrink-0" />
         <span>
-          A type already used on a bill keeps earning wherever it earned then — a bill is read
-          back from what it stored, never recomputed. Changing a head here affects what is billed
-          from now on.
+          {t('hotelUi.chargeTypes.historyNote')}
         </span>
       </p>
     </div>

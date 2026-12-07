@@ -1,5 +1,6 @@
 import { CARD } from '../../../../theme/surfaceStyles';
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiSave, FiSearch } from "react-icons/fi";
 import dayjs from "dayjs";
 import { useDispatch, useSelector } from "react-redux";
@@ -60,6 +61,7 @@ const initialForm: FormState = {
 };
 
 export default function UnitSalePaymentEntry() {
+  const { t } = useTranslation();
   const coal3 = useSelector((s: any) => s.coal3);
   const mobileFormat = useMobileFormat();
   const unitSalePayments = useSelector((s: any) => s.unitPayments);
@@ -310,7 +312,7 @@ export default function UnitSalePaymentEntry() {
         }
       }
     } catch (e: any) {
-      toast.error(errMsg(e, "Failed to load unit sale list"));
+      toast.error(errMsg(e, t('reUi.failedLoadSaleList')));
     }
   };
 
@@ -335,7 +337,7 @@ export default function UnitSalePaymentEntry() {
       }
     } catch (e: any) {
       setSaleSummary(null);
-      toast.error(errMsg(e, "Failed to load sale summary"));
+      toast.error(errMsg(e, t('reUi.failedLoadSaleSummary')));
     } finally {
       setSummaryLoading(false);
     }
@@ -423,61 +425,61 @@ export default function UnitSalePaymentEntry() {
 
   const validate = () => {
     if (!form.booking_id) {
-      toast.warning("Select Customer and Unit Sale");
+      toast.warning(t('reUi.selectCustomerAndSale'));
       return false;
     }
 
     if (!form.payment_date) {
-      toast.warning("Payment date is required");
+      toast.warning(t('reUi.paymentDateRequired'));
       return false;
     }
 
     if (!form.payment_mode) {
-      toast.warning("Payment mode is required");
+      toast.warning(t('reUi.paymentModeRequired'));
       return false;
     }
 
     if (!form.payment_type) {
-      toast.warning("Payment type is required");
+      toast.warning(t('reUi.paymentTypeRequired'));
       return false;
     }
 
     if (form.amount === "" || form.amount === null || form.amount === undefined) {
-      toast.warning("Amount is required");
+      toast.warning(t('reUi.amountRequired'));
       return false;
     }
 
     const amountNum = Number(form.amount);
     if (Number.isNaN(amountNum) || amountNum <= 0) {
-      toast.warning("Amount must be greater than 0");
+      toast.warning(t('reUi.amountPositive'));
       return false;
     }
 
     if (needsBankReceivedAccount && !form.coal4_id) {
-      toast.warning("Bank received account is required");
+      toast.warning(t('reUi.bankAccountRequired'));
       return false;
     }
 
     if (isCheque) {
       if (!form.reference_no) {
-        toast.warning("Cheque / Reference no is required for cheque payment");
+        toast.warning(t('reUi.chequeRefRequired'));
         return false;
       }
       if (!form.bank_name) {
-        toast.warning("Bank name is required for cheque payment");
+        toast.warning(t('reUi.bankNameRequired'));
         return false;
       }
       if (!form.cheque_collect_status) {
-        toast.warning("Cheque status is required for cheque payment");
+        toast.warning(t('reUi.chequeStatusRequired'));
         return false;
       }
       if (isChequeBouncedOrCancelled) {
         if (!form.cheque_bounce_date) {
-          toast.warning("Cheque bounce / return date is required");
+          toast.warning(t('reUi.chequeBounceDateRequired'));
           return false;
         }
         if (!form.cheque_return_reason?.trim()) {
-          toast.warning("Cheque return reason is required");
+          toast.warning(t('reUi.chequeReturnReasonRequired'));
           return false;
         }
       }
@@ -486,9 +488,14 @@ export default function UnitSalePaymentEntry() {
     return true;
   };
 
+  // One payment per click: Enter or a second click while the first is still
+  // on the wire would otherwise post the money twice.
+  const submittingRef = useRef(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (submittingRef.current) return;
     if (!validate()) return;
 
     const payload = {
@@ -515,31 +522,33 @@ export default function UnitSalePaymentEntry() {
     };
 
     try {
+      submittingRef.current = true;
       setIsSubmitting(true);
       const res = await dispatch(unitSalePaymentCreate(payload)).unwrap();
-      toast.success(res?.message || "Payment saved successfully");
+      toast.success(res?.message || t('reUi.paymentSaved'));
       resetForm();
       setSaleSummary(null);
       // navigate(LIST_PATH);
     } catch (e: any) {
-      toast.error(errMsg(e, "Failed to save payment"));
+      toast.error(errMsg(e, t('reUi.paymentSaveFailed')));
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
     <>
-      <HelmetTitle title="Received Entry" />
+      <HelmetTitle title={t('reUi.receivedEntry')} />
 
       <form
         onSubmit={handleSubmit}
       >
         <div className="flex flex-wrap gap-2 items-center justify-between mb-3">
           <div>
-            <h2 className="text-lg font-semibold">Received Entry</h2>
+            <h2 className="text-lg font-semibold">{t('reUi.receivedEntry')}</h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Fill payment details and save the entry.
+              {t('reUi.fillPaymentDetails')}
             </p>
           </div>
 
@@ -550,13 +559,13 @@ export default function UnitSalePaymentEntry() {
                 resetForm();
               }}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className=""
             />
             <ButtonLoading
               onClick={() => navigate(LIST_PATH)}
               buttonLoading={false}
-              label="Back"
+              label={t('uiLabel.Back')}
               className="whitespace-nowrap text-center mr-0"
               icon={<FiArrowLeft className="text-lg mr-2" />}
             />
@@ -569,7 +578,7 @@ export default function UnitSalePaymentEntry() {
               <DropdownCommon
                 id="booking_id"
                 name="booking_id"
-                label="Unit Sale ID"
+                label={t('uiLabel.Unit Sale ID')}
                 value={form.booking_id || ""}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                   const id = e.target.value;
@@ -584,8 +593,8 @@ export default function UnitSalePaymentEntry() {
               <InputElement
  id="customer_search"
  name="customer_search"
- label="Customer / Mobile"
- placeholder="Type customer name or mobile"
+ label={t('uiLabel.Customer / Mobile')}
+ placeholder={t('uiLabel.Type customer name or mobile')}
  className=""
  value={customerSearch}
  onChange={(e: any) => setCustomerSearch(e.target.value)}
@@ -598,7 +607,7 @@ export default function UnitSalePaymentEntry() {
                   loadUnitSaleOptions(customerSearch);
                 }}
                 buttonLoading={saleOptionsLoading}
-                label="Load Sale Info"
+                label={t('uiLabel.Load Sale Info')}
                 className="w-full"
                 icon={<FiSearch className="text-lg mr-2" />}
               />
@@ -609,11 +618,11 @@ export default function UnitSalePaymentEntry() {
         <div className={`${CARD} rounded p-3 mb-3`}>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
             <div className="rounded border border-[rgb(var(--c-border))] p-2">
-              <div className="text-xs text-gray-500">Receipt No</div>
+              <div className="text-xs text-gray-500">{t('uiLabel.Receipt No')}</div>
               <div className="font-medium">{form.receipt_no || "-"}</div>
             </div>
             <div className="rounded border border-[rgb(var(--c-border))] p-2">
-              <div className="text-xs text-gray-500">Booking</div>
+              <div className="text-xs text-gray-500">{t('uiLabel.Booking')}</div>
               <div className="font-medium">
                 {summaryLoading ? "Loading..." : saleSummary?.booking?.unit_label || ""}
               </div>
@@ -622,7 +631,7 @@ export default function UnitSalePaymentEntry() {
               </div>
             </div>
             <div className="rounded border border-[rgb(var(--c-border))] p-2">
-              <div className="text-xs text-gray-500">Customer</div>
+              <div className="text-xs text-gray-500">{t('uiLabel.Customer')}</div>
               <div className="font-medium">
                 {summaryLoading ? "Loading..." : saleSummary?.customer?.name || "-"}
               </div>
@@ -631,7 +640,7 @@ export default function UnitSalePaymentEntry() {
               </div>
             </div>
             <div className="rounded border border-[rgb(var(--c-border))] p-2">
-              <div className="text-xs text-gray-500">Issued Amount</div>
+              <div className="text-xs text-gray-500">{t('reUi.issuedAmount')}</div>
               <div className="font-medium">
                 {saleSummary?.amounts?.due_amount !== undefined &&
                   saleSummary?.amounts?.due_amount !== null
@@ -648,7 +657,7 @@ export default function UnitSalePaymentEntry() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 border-b border-[rgb(var(--c-border))] pb-3 mb-3">
             <div className="w-full">
               <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 block mb-1">
-                Payment Date
+                {t('uiLabel.Payment Date')}
               </label>
               <InputDatePicker
  className="font-medium text-sm w-full "
@@ -669,7 +678,7 @@ export default function UnitSalePaymentEntry() {
             <DropdownCommon
               id="payment_mode"
               name="payment_mode"
-              label="Payment Mode"
+              label={t('uiLabel.Payment Mode')}
               value={form.payment_mode}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                 setField("payment_mode", e.target.value)
@@ -681,7 +690,7 @@ export default function UnitSalePaymentEntry() {
             <DropdownCommon
               id="payment_type"
               name="payment_type"
-              label="Payment For"
+              label={t('uiLabel.Payment For')}
               value={form.payment_type}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                 setField("payment_type", e.target.value)
@@ -694,9 +703,9 @@ export default function UnitSalePaymentEntry() {
               <InputElement
  id="amount"
  name="amount"
- label="Amount"
+ label={t('uiLabel.Amount')}
  type="number"
- placeholder="Enter amount"
+ placeholder={t('reUi.enterAmount')}
  className=""
  value={form.amount as any}
  onChange={(e: any) => setField("amount", e.target.value)}
@@ -710,7 +719,7 @@ export default function UnitSalePaymentEntry() {
             <DropdownCommon
               id="status"
               name="status"
-              label="Entry Status"
+              label={t('uiLabel.Entry Status')}
               value={canEditEntryStatus ? form.status : "CONFIRMED"}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                 if (!canEditEntryStatus) return;
@@ -724,8 +733,8 @@ export default function UnitSalePaymentEntry() {
               <InputElement
  id="receipt_no"
  name="receipt_no"
- label="Receipt No"
- placeholder="Receipt No"
+ label={t('uiLabel.Receipt No')}
+ placeholder={t('uiLabel.Receipt No')}
  className=""
  value={form.receipt_no}
  onChange={(e: any) => setField("receipt_no", e.target.value)}
@@ -749,8 +758,8 @@ export default function UnitSalePaymentEntry() {
                   <InputElement
  id="bank_name"
  name="bank_name"
- label="Bank Name"
- placeholder="Enter bank name"
+ label={t('uiLabel.Bank Name')}
+ placeholder={t('reUi.enterBankName')}
  className=""
  value={form.bank_name}
  onChange={(e: any) => setField("bank_name", e.target.value)}
@@ -761,8 +770,8 @@ export default function UnitSalePaymentEntry() {
                   <InputElement
  id="branch_name"
  name="branch_name"
- label="Branch Name"
- placeholder="Enter branch name"
+ label={t('uiLabel.Branch Name')}
+ placeholder={t('reUi.enterBranchName')}
  className=""
  value={form.branch_name}
  onChange={(e: any) => setField("branch_name", e.target.value)}
@@ -777,14 +786,14 @@ export default function UnitSalePaymentEntry() {
           {isCheque ? (
             <div className="mt-4 border-t border-[rgb(var(--c-border))] pt-3">
               <h3 className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 font-semibold mb-2">
-                Cheque Deposit Information
+                {t('uiLabel.Cheque Deposit Information')}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 <DropdownCommon
                   id="cheque_collect_status"
                   name="cheque_collect_status"
-                  label="Cheque Status"
+                  label={t('uiLabel.Cheque Status')}
                   value={form.cheque_collect_status}
                   onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                     setField("cheque_collect_status", e.target.value)
@@ -796,7 +805,7 @@ export default function UnitSalePaymentEntry() {
                   <DropdownCommon
                     id="coal4_id"
                     name="coal4_id"
-                    label="Bank Received Account"
+                    label={t('uiLabel.Bank Received Account')}
                     value={form.coal4_id}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                       setField("coal4_id", e.target.value)
@@ -808,7 +817,7 @@ export default function UnitSalePaymentEntry() {
 
                 <div className="w-full">
                   <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 block mb-1">
-                    Cheque Deposit Due Date
+                    {t('uiLabel.Cheque Deposit Due Date')}
                   </label>
                   <InputDatePicker
  className="font-medium text-sm w-full "
@@ -826,7 +835,7 @@ export default function UnitSalePaymentEntry() {
 
                 <div className="w-full">
                   <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 block mb-1">
-                    Cheque Collect Date
+                    {t('uiLabel.Cheque Collect Date')}
                   </label>
                   <InputDatePicker
  className="font-medium text-sm w-full "
@@ -847,7 +856,7 @@ export default function UnitSalePaymentEntry() {
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-4 gap-3">
                   <div className="w-full col-span-1">
                     <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900 block mb-1">
-                      Cheque Bounce / Return Date
+                      {t('uiLabel.Cheque Bounce / Return Date')}
                     </label>
                     <InputDatePicker
  className="font-medium text-sm w-full "
@@ -867,8 +876,8 @@ export default function UnitSalePaymentEntry() {
                     <InputElement
  id="cheque_return_reason"
  name="cheque_return_reason"
- label="Cheque Return Reason"
- placeholder="Enter return / cancel reason"
+ label={t('uiLabel.Cheque Return Reason')}
+ placeholder={t('reUi.enterReturnReason')}
  className=""
  value={form.cheque_return_reason}
  onChange={(e: any) => setField("cheque_return_reason", e.target.value)}
@@ -884,7 +893,7 @@ export default function UnitSalePaymentEntry() {
               type="submit"
               onClick={() => { }}
               buttonLoading={isSubmitting}
-              label="Save"
+              label={t('uiLabel.Save')}
               className=""
               icon={<FiSave className="text-lg mr-2" />}
             />
@@ -892,7 +901,7 @@ export default function UnitSalePaymentEntry() {
             <ButtonLoading
               onClick={() => navigate(LIST_PATH)}
               buttonLoading={false}
-              label="Cancel"
+              label={t('uiLabel.Cancel')}
               className="whitespace-nowrap text-center mr-0"
               icon={<FiArrowLeft className="text-lg mr-2" />}
             />

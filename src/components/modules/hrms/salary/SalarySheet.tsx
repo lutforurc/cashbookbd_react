@@ -152,7 +152,7 @@ const SalarySheet = ({ user }: any) => {
   const designDocRef = useRef<HTMLDivElement>(null);
   const printDesignDoc = useReactToPrint({
     contentRef: designDocRef,
-    documentTitle: "Salary Sheet Print",
+    documentTitle: rl("Salary Sheet"),
     onAfterPrint: () => setDesignDoc(null),
   });
   useEffect(() => {
@@ -455,7 +455,7 @@ const SalarySheet = ({ user }: any) => {
 
   const handlePrintAction = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Salary Sheet Print",
+    documentTitle: rl("Salary Sheet"),
   });
 
   const handleOnYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -529,7 +529,7 @@ const SalarySheet = ({ user }: any) => {
               id="year_id"
               name="year_id"
               value={yearId}
-              className="h-[2.3rem] bg-transparent min-w-35"
+              className="bg-transparent min-w-35"
               onChange={handleOnYearChange}
             />
           </div>

@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiClipboard, FiLogOut, FiPlus, FiPrinter, FiTrash2 } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 
 import ActionButtons from '../../utils/fields/ActionButton';
 import InputElement from '../../utils/fields/InputElement';
@@ -71,17 +72,18 @@ const onTheDay = (value?: string | null): string => {
   return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : '—';
 };
 
+// Display words are translation keys, read at render time.
 const STATUS_OPTIONS = [
-  { id: '', name: 'All' },
-  { id: 'in_use', name: 'In use' },
-  { id: 'disposed', name: 'Disposed' },
-  { id: 'written_off', name: 'Written off' },
+  { id: '', name: 'uiLabel.All' },
+  { id: 'in_use', name: 'stockUi.assetRegister.statusInUse' },
+  { id: 'disposed', name: 'stockUi.assetRegister.statusDisposed' },
+  { id: 'written_off', name: 'uiLabel.Written off' },
 ];
 
 const STATUS_NAMES: Record<string, string> = {
-  in_use: 'In use',
-  disposed: 'Disposed',
-  written_off: 'Written off',
+  in_use: 'stockUi.assetRegister.statusInUse',
+  disposed: 'stockUi.assetRegister.statusDisposed',
+  written_off: 'uiLabel.Written off',
 };
 
 const today = () => asText(new Date());
@@ -135,6 +137,7 @@ const draftOf = (one: any, locked: boolean) => ({
 const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
+  const { t } = useTranslation();
 
   const [rows, setRows] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
@@ -189,7 +192,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
    */
   const labelsRef = useRef<HTMLDivElement>(null);
 
-  const printLabels = useReactToPrint({ contentRef: labelsRef, documentTitle: 'Asset labels' });
+  const printLabels = useReactToPrint({ contentRef: labelsRef, documentTitle: t('stockUi.assetRegister.assetLabels') });
 
   /**
    * ⚠️ THE FORM IS A PAGE OF ITS OWN, and the address says which.
@@ -308,7 +311,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       setTotalPages(data.rows?.last_page ?? 1);
       setCategories(data.categories ?? []);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the register');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errRead'));
     } finally {
       setLoading(false);
       setFirstRead(false);
@@ -323,25 +326,25 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
   const categoryOptions = useMemo(
     () => [
-      { id: '', name: 'Every category' },
+      { id: '', name: t('stockUi.assetRegister.everyCategory') },
       ...categories.map((one: any) => ({ id: one.id, name: `${one.name} — ${Number(one.rate)}%` })),
     ],
-    [categories],
+    [categories, t],
   );
 
   const save = async () => {
     if (!form?.code?.trim() || !form?.name?.trim()) {
-      toast.error('An asset needs a code and a name.');
+      toast.error(t('stockUi.assetRegister.needCodeName'));
       return;
     }
 
     if (!form?.category_id) {
-      toast.error('Which category is it? The rate comes from there.');
+      toast.error(t('stockUi.assetRegister.needCategory'));
       return;
     }
 
     if (form?.cost === '' || form?.cost === null) {
-      toast.error('What did it cost?');
+      toast.error(t('stockUi.assetRegister.needCost'));
       return;
     }
 
@@ -368,13 +371,13 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
         counter_coa4_id: form.post_to_books ? form.counter_coa4_id || null : null,
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('stockUi.assetRegister.saved'));
       // Back to the list, which is also what clears the draft — the effect
       // above follows the address rather than the other way round.
       closeForm();
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errSave'));
     } finally {
       setSaving(false);
     }
@@ -385,12 +388,12 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
     try {
       const res = await httpService.post(`${API_ASSET_REGISTER_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Removed');
+      toast.success(res?.data?.message || t('stockUi.assetRegister.removed'));
       load();
     } catch (error: any) {
       // Usually the refusal: a year has been charged, so the asset is disposed
       // of rather than deleted. The server's sentence says exactly that.
-      toast.error(error?.response?.data?.message || 'Could not remove it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errRemove'));
     } finally {
       setSaving(false);
     }
@@ -419,14 +422,14 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
       setPlan(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not work the disposal out');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errPlan'));
       setLeaving(null);
     }
   };
 
   const dispose = async () => {
     if (!leaving?.disposed_on) {
-      toast.error('Which day did it go?');
+      toast.error(t('stockUi.assetRegister.needDisposedOn'));
       return;
     }
 
@@ -443,12 +446,12 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
       // Held longer than a toast usually is: it says whether the sale made a
       // gain or a loss, which is the thing somebody wants to write down.
-      toast.success(res?.data?.message || 'Done', { autoClose: 8000 });
+      toast.success(res?.data?.message || t('stockUi.assetRegister.done'), { autoClose: 8000 });
       setLeaving(null);
       setPlan(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not dispose of it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errDispose'));
     } finally {
       setSaving(false);
     }
@@ -462,17 +465,17 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
       setHistory({ asset: row, rows: data.depreciations ?? [], wdv: data.written_down_value });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read its depreciation');
+      toast.error(error?.response?.data?.message || t('stockUi.assetRegister.errHistory'));
     }
   };
 
   const columns = [
     {
       key: 'code',
-      header: 'Asset',
+      header: t('uiLabel.Asset'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.name}</div>
           <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
             {row.code}
             {row.serial_no ? ` · ${row.serial_no}` : ''}
@@ -482,10 +485,10 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
     },
     {
       key: 'category_name',
-      header: 'Category',
+      header: t('uiLabel.Category'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.category_name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.category_name}</div>
           {row.location ? (
             <div className="text-xs text-gray-500 dark:text-gray-400">{row.location}</div>
           ) : null}
@@ -494,21 +497,21 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
     },
     {
       key: 'purchase_date',
-      header: 'Bought',
+      header: t('stockUi.assetRegister.colBought'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => onTheDay(row.purchase_date),
     },
     {
       key: 'cost',
-      header: 'Cost',
+      header: t('uiLabel.Cost'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => money(row.cost),
     },
     {
       key: 'written_down_value',
-      header: 'Worth now',
+      header: t('stockUi.assetRegister.worthNow'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       /**
@@ -522,7 +525,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
         return (
           <div>
-            <div className="font-medium text-black dark:text-white">
+            <div className="font-medium text-[rgb(var(--c-text))]">
               {money(row.written_down_value)}
             </div>
             {brought || here ? (
@@ -533,14 +536,14 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
                 type="button"
                 onClick={() => openHistory(row)}
                 className="text-xs text-gray-500 underline dark:text-gray-400"
-                title="Every year charged against this asset, as it was charged"
+                title={t('stockUi.assetRegister.historyTitle')}
               >
-                {brought ? `${money(brought)} brought forward` : ''}
+                {brought ? t('stockUi.assetRegister.broughtForwardAmount', { amount: money(brought) }) : ''}
                 {brought && here ? ' · ' : ''}
-                {here ? `${money(here)} over ${row.years_charged} year(s)` : ''}
+                {here ? t('stockUi.assetRegister.chargedOverYears', { amount: money(here), n: row.years_charged }) : ''}
               </button>
             ) : (
-              <div className="text-xs text-gray-500 dark:text-gray-400">nothing charged yet</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.assetRegister.nothingChargedYet')}</div>
             )}
           </div>
         );
@@ -548,18 +551,18 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <span className="text-xs text-gray-500 dark:text-gray-400">
-          {STATUS_NAMES[row.status] ?? row.status}
+          {STATUS_NAMES[row.status] ? t(STATUS_NAMES[row.status]) : row.status}
         </span>
       ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-32 text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -576,8 +579,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             <button
               type="button"
               onClick={() => askDisposal(row)}
-              aria-label="Sell or write off"
-              title="Sell it, or write it off"
+              aria-label={t('stockUi.assetRegister.sellOrWriteOff')}
+              title={t('stockUi.assetRegister.sellOrWriteOffTitle')}
               className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiLogOut className="text-lg text-amber-600" />
@@ -590,8 +593,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           <button
             type="button"
             onClick={() => setCaring(row)}
-            aria-label="Custody, counts and upkeep"
-            title="Who has it, whether it was there, what it has cost to keep"
+            aria-label={t('stockUi.assetRegister.custody')}
+            title={t('stockUi.assetRegister.custodyTitle')}
             className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
           >
             <FiClipboard className="text-lg text-primary dark:text-secondary" />
@@ -601,8 +604,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             <button
               type="button"
               onClick={() => remove(row)}
-              aria-label="Remove this asset"
-              title="Remove — nothing has been charged against it yet"
+              aria-label={t('stockUi.assetRegister.removeAsset')}
+              title={t('stockUi.assetRegister.removeTitle')}
               className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiTrash2 className="text-lg text-red-600" />
@@ -627,12 +630,12 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
     return (
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-black dark:text-white">
-            {asked === 'new' ? 'New asset' : `Editing ${form?.name || 'an asset'}`}
+          <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">
+            {asked === 'new' ? t('stockUi.assetRegister.newAsset') : t('stockUi.assetRegister.editing', { name: form?.name || t('stockUi.assetRegister.anAsset') })}
           </h3>
           <ButtonLoading
             onClick={closeForm}
-            label="Back to the list"
+            label={t('stockUi.assetRegister.backToList')}
             icon={<FiArrowLeft size={16} />}
           />
         </div>
@@ -647,7 +650,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           />
         ) : (
           <p className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-            That asset could not be found — it may have been removed. Go back and pick one.
+            {t('stockUi.assetRegister.notFound')}
           </p>
         )}
       </div>
@@ -659,7 +662,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       <div className="mb-2 flex flex-wrap items-end gap-2">
         <SearchInput
           id="asset_search"
-          label="Search"
+          label={t('uiLabel.Search')}
           search={search}
           setSearchValue={(value: string) => {
             setSearch(value);
@@ -671,7 +674,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           <DropdownCommon
             id="asset_category_filter"
             name="asset_category_filter"
-            label="Category"
+            label={t('uiLabel.Category')}
             data={categoryOptions}
             value={categoryFilter}
             onChange={(e: any) => {
@@ -684,8 +687,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
           <DropdownCommon
             id="asset_status_filter"
             name="asset_status_filter"
-            label="Status"
-            data={STATUS_OPTIONS}
+            label={t('uiLabel.Status')}
+            data={STATUS_OPTIONS.map((one) => ({ ...one, name: t(one.name) }))}
             value={statusFilter}
             onChange={(e: any) => {
               setStatusFilter(e.target.value);
@@ -696,7 +699,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
 
         <ButtonLoading
           onClick={() => openForm()}
-          label="Add an asset"
+          label={t('stockUi.assetRegister.addAsset')}
           icon={<FiPlus size={16} />}
         />
 
@@ -704,7 +707,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
         {rows.length ? (
           <ButtonLoading
             onClick={printLabels}
-            label="Print labels"
+            label={t('stockUi.assetRegister.printLabels')}
             icon={<FiPrinter size={16} />}
           />
         ) : null}
@@ -718,8 +721,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       {leaving ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <div className="text-sm font-medium text-black dark:text-white">
-              {leaving.status === 'written_off' ? 'Write off' : 'Sell'} — {leaving.name}{' '}
+            <div className="text-sm font-medium text-[rgb(var(--c-text))]">
+              {leaving.status === 'written_off' ? t('stockUi.assetRegister.writeOff') : t('stockUi.assetRegister.sell')} — {leaving.name}{' '}
               <span className="font-mono text-xs text-gray-500 dark:text-gray-400">
                 {leaving.code}
               </span>
@@ -732,7 +735,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               }}
               className="text-xs text-gray-500 underline dark:text-gray-400"
             >
-              Close
+              {t('uiLabel.Close')}
             </button>
           </div>
 
@@ -740,10 +743,10 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             <DropdownCommon
               id="disposal_status"
               name="status"
-              label="What happened"
+              label={t('stockUi.assetRegister.whatHappened')}
               data={[
-                { id: 'disposed', name: 'Sold' },
-                { id: 'written_off', name: 'Written off / scrapped' },
+                { id: 'disposed', name: t('uiLabel.Sold') },
+                { id: 'written_off', name: t('stockUi.assetRegister.writtenOffScrapped') },
               ]}
               value={leaving.status}
               onChange={(e: any) => askDisposal(leaving, { ...leaving, status: e.target.value })}
@@ -753,7 +756,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               <InputDatePicker
                 id="disposal_on"
                 name="disposed_on"
-                label="On"
+                label={t('uiLabel.On')}
                 selectedDate={asDate(leaving.disposed_on)}
                 setSelectedDate={(date: Date | null) =>
                   askDisposal(leaving, { ...leaving, disposed_on: asText(date) })
@@ -762,14 +765,14 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
                 className="w-full"
               />
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Depreciation is charged to this day.
+                {t('stockUi.assetRegister.chargedToThisDay')}
               </p>
             </div>
 
             <InputElement
               id="disposal_proceeds"
               name="proceeds"
-              label="Money received"
+              label={t('stockUi.assetRegister.moneyReceived')}
               type="number"
               min={0}
               value={String(leaving.proceeds ?? '')}
@@ -778,17 +781,17 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               disabled={leaving.status === 'written_off'}
               description={
                 leaving.status === 'written_off'
-                  ? 'A write-off fetches nothing.'
-                  : 'Leave empty if nothing was received.'
+                  ? t('stockUi.assetRegister.writeOffFetchesNothing')
+                  : t('stockUi.assetRegister.leaveEmptyIfNothing')
               }
             />
 
             <DropdownCommon
               id="disposal_till"
               name="till_coa4_id"
-              label="Into which account"
+              label={t('stockUi.assetRegister.intoWhichAccount')}
               data={[
-                { id: '', name: 'Not chosen' },
+                { id: '', name: t('stockUi.assetRegister.notChosen') },
                 ...(plan?.tills ?? []).map((one: any) => ({
                   id: one.id,
                   name: `${one.name} (${one.group_name})`,
@@ -798,7 +801,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               onChange={(e: any) =>
                 askDisposal(leaving, { ...leaving, till_coa4_id: e.target.value })
               }
-              description="Where the money went."
+              description={t('stockUi.assetRegister.whereMoneyWent')}
             />
           </div>
 
@@ -806,8 +809,8 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             <InputElement
               id="disposal_note"
               name="note"
-              label="Note"
-              placeholder="Sold to Karim Traders, receipt 4471"
+              label={t('uiLabel.Note')}
+              placeholder={t('stockUi.assetRegister.disposalNotePlaceholder')}
               value={leaving.note ?? ''}
               onChange={(e: any) => setLeaving({ ...leaving, note: e.target.value })}
             />
@@ -817,21 +820,21 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
             <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
               <div className="mb-2 flex flex-wrap gap-x-6 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                 <span>
-                  Cost <strong className="text-black dark:text-white">{money(plan.cost)}</strong>
+                  {t('uiLabel.Cost')} <strong className="text-[rgb(var(--c-text))]">{money(plan.cost)}</strong>
                 </span>
                 <span>
-                  Depreciation so far{' '}
-                  <strong className="text-black dark:text-white">{money(plan.accumulated)}</strong>
+                  {t('stockUi.assetRegister.depSoFar')}{' '}
+                  <strong className="text-[rgb(var(--c-text))]">{money(plan.accumulated)}</strong>
                 </span>
                 {Number(plan.catch_up?.amount) ? (
                   <span className="text-primary dark:text-secondary">
-                    plus {plan.catch_up.days} day(s) to the day it went{' '}
+                    {t('stockUi.assetRegister.plusDaysToDay', { n: plan.catch_up.days })}{' '}
                     <strong>{money(plan.catch_up.amount)}</strong>
                   </span>
                 ) : null}
                 <span>
-                  Worth on the day{' '}
-                  <strong className="text-black dark:text-white">
+                  {t('stockUi.assetRegister.worthOnTheDay')}{' '}
+                  <strong className="text-[rgb(var(--c-text))]">
                     {money(plan.written_down_value)}
                   </strong>
                 </span>
@@ -848,7 +851,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
                     {leg.head ?? leg.coa4_id}{' '}
                     <span className="text-gray-400">{leg.note ? `· ${leg.note}` : ''}</span>
                   </span>
-                  <span className="font-medium text-black dark:text-white">
+                  <span className="font-medium text-[rgb(var(--c-text))]">
                     {Number(leg.debit) ? `Dr ${money(leg.debit)}` : `Cr ${money(leg.credit)}`}
                   </span>
                 </div>
@@ -857,19 +860,18 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               <div className="mt-2 text-sm font-semibold">
                 {Number(plan.gain) ? (
                   <span className="text-success dark:text-emerald-400">
-                    Gain {money(plan.gain)}
+                    {t('stockUi.assetRegister.gainAmount', { amount: money(plan.gain) })}
                   </span>
                 ) : Number(plan.loss) ? (
-                  <span className="text-danger dark:text-red-400">Loss {money(plan.loss)}</span>
+                  <span className="text-danger dark:text-red-400">{t('stockUi.assetRegister.lossAmount', { amount: money(plan.loss) })}</span>
                 ) : (
-                  <span className="text-gray-500 dark:text-gray-400">No gain or loss</span>
+                  <span className="text-gray-500 dark:text-gray-400">{t('stockUi.assetRegister.noGainOrLoss')}</span>
                 )}
               </div>
 
               {plan.ready_to_dispose === false ? (
                 <p className="mt-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-                  This category has no gain-or-loss head yet, so the entry cannot be written.
-                  Choose it on the Categories tab.
+                  {t('stockUi.assetRegister.noGainLossHead')}
                 </p>
               ) : null}
             </div>
@@ -880,7 +882,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               onClick={dispose}
               buttonLoading={saving}
               icon={<FiLogOut className="h-5 w-5" />}
-              label={leaving.status === 'written_off' ? 'Write it off' : 'Sell it'}
+              label={leaving.status === 'written_off' ? t('stockUi.assetRegister.writeItOff') : t('stockUi.assetRegister.sellIt')}
               variant="primary"
               disabled={plan?.ready_to_dispose === false}
             />
@@ -893,24 +895,24 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       {history ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <div className="text-sm font-medium text-black dark:text-white">
-              {history.asset.name} — every year charged
+            <div className="text-sm font-medium text-[rgb(var(--c-text))]">
+              {history.asset.name} — {t('stockUi.assetRegister.everyYearCharged')}
             </div>
             <button
               type="button"
               onClick={() => setHistory(null)}
               className="text-xs text-gray-500 underline dark:text-gray-400"
             >
-              Close
+              {t('uiLabel.Close')}
             </button>
           </div>
 
           {Number(history.asset.opening_accum_dep) ? (
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] py-1 text-xs">
               <span className="text-gray-600 dark:text-gray-300">
-                Brought forward from the old books
+                {t('stockUi.assetRegister.broughtForward')}
               </span>
-              <span className="text-black dark:text-white">
+              <span className="text-[rgb(var(--c-text))]">
                 {money(history.asset.opening_accum_dep)}
               </span>
             </div>
@@ -924,20 +926,20 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
               >
                 <span className="text-gray-600 dark:text-gray-300">
                   {onTheDay(String(one.year_ending).slice(0, 10))} · {Number(one.rate)}% ·{' '}
-                  {one.days} day(s) · on {money(one.opening_wdv)}
+                  {t('stockUi.assetRegister.daysOnAmount', { n: one.days, amount: money(one.opening_wdv) })}
                 </span>
-                <span className="text-black dark:text-white">{money(one.amount)}</span>
+                <span className="text-[rgb(var(--c-text))]">{money(one.amount)}</span>
               </div>
             ))
           ) : (
             <p className="py-1 text-xs text-gray-500 dark:text-gray-400">
-              Nothing charged by this system yet.
+              {t('stockUi.assetRegister.nothingChargedBySystem')}
             </p>
           )}
 
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-            <span className="text-black dark:text-white">Worth now</span>
-            <span className="text-black dark:text-white">{money(history.wdv)}</span>
+            <span className="text-[rgb(var(--c-text))]">{t('stockUi.assetRegister.worthNow')}</span>
+            <span className="text-[rgb(var(--c-text))]">{money(history.wdv)}</span>
           </div>
         </div>
       ) : null}
@@ -947,7 +949,7 @@ const AssetRegisterTab = ({ branchId }: { branchId?: number | null }) => {
       <Table
         columns={columns}
         data={rows}
-        noDataMessage="Nothing in the register yet. Add a category first, then the assets that belong to it."
+        noDataMessage={t('stockUi.assetRegister.emptyRegister')}
       />
 
       <AssetLabelsPrint ref={labelsRef} rows={rows} />

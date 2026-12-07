@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   FiAlertTriangle,
   FiBell,
@@ -92,6 +93,7 @@ const writeDismissedNotifications = (
 };
 
 const DropdownNotification = () => {
+  const { t } = useTranslation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -140,8 +142,7 @@ const DropdownNotification = () => {
           notificationKey: item.notification_key,
           dismissed:
             Boolean(item.dismissed) ||
-            Boolean(localDismissed[item.notification_key]) ||
-            Boolean(localDismissed[`type:${item.id}`]),
+            Boolean(localDismissed[item.notification_key]),
           preview: Array.isArray(item.preview) ? item.preview : [],
           icon: iconForNotification(item.id),
         })),
@@ -188,12 +189,14 @@ const DropdownNotification = () => {
   const totalCount = items.reduce((sum, item) => sum + (item.count || 1), 0);
 
   const dismissNotification = async (item: NotificationItem) => {
+    // Only this one notification is hidden. An older build also wrote a
+    // `type:<id>` entry that hid the whole category for good; those are
+    // dropped here and no longer read.
     const localDismissed = readDismissedNotifications(dismissStorageKey);
-    const nextDismissed = {
-      ...localDismissed,
-      [item.notificationKey]: true as const,
-      [`type:${item.id}`]: true as const,
-    };
+    const nextDismissed: Record<string, true> = { [item.notificationKey]: true };
+    Object.keys(localDismissed).forEach((key) => {
+      if (!key.startsWith('type:')) nextDismissed[key] = true;
+    });
 
     writeDismissedNotifications(dismissStorageKey, nextDismissed);
 
@@ -212,7 +215,7 @@ const DropdownNotification = () => {
         branch_id: branchId,
       });
     } catch {
-      // Keep the item hidden locally; it will reappear on a future refresh if the server did not save it.
+      // The local entry above keeps it hidden on this browser even if the server did not save it.
     }
   };
 
@@ -229,7 +232,7 @@ const DropdownNotification = () => {
           type="button"
           onClick={() => setDropdownOpen((current) => !current)}
           className="relative flex w-8.5 items-center justify-center rounded-full border border-[rgb(var(--c-border))] bg-gray text-slate-600 transition hover:border-primary hover:text-primary dark:border-white/20 dark:bg-white/10 dark:text-white dark:hover:border-white/40 dark:hover:bg-white/20 dark:hover:text-white"
-          aria-label="Notification center"
+          aria-label={t('uiLabel.Notification Center')}
         >
           <FiBell className="text-lg" />
           {totalCount > 0 ? (
@@ -244,17 +247,19 @@ const DropdownNotification = () => {
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <div>
                 <h5 className="text-sm font-bold text-[rgb(var(--c-text))]">
-                  Notification Center
+                  {t('uiLabel.Notification Center')}
                 </h5>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {totalCount > 0 ? `${totalCount} item(s) need attention` : 'Everything looks clear'}
+                  {totalCount > 0
+                    ? t('shellUi.notifyNeedAttention', { n: totalCount })
+                    : t('uiLabel.Everything looks clear')}
                 </p>
               </div>
               <Button
                 type="button"
                 onClick={loadNotifications}
                 className="flex w-8 items-center justify-center rounded-sm border border-[rgb(var(--c-border))] text-slate-500 transition hover:border-primary hover:text-primary dark:text-slate-300"
-                aria-label="Refresh notifications"
+                aria-label={t('uiLabel.Refresh notifications')}
               >
                 <FiRefreshCw className={loading ? 'animate-spin' : ''} />
               </Button>
@@ -263,7 +268,7 @@ const DropdownNotification = () => {
             <ul className="max-h-96 overflow-y-auto">
               {loading && items.length === 0 ? (
                 <li className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                  Loading notifications...
+                  {t('shellUi.notifyLoading')}
                 </li>
               ) : items.length > 0 ? (
                 items.map((item) => (
@@ -321,7 +326,7 @@ const DropdownNotification = () => {
                         type="button"
                         onClick={(event) => handleDismissClick(event, item)}
                         className="absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-sm text-slate-400 transition hover:bg-slate-100 hover:text-danger dark:hover:bg-slate-700"
-                        aria-label={`Dismiss ${item.title}`}
+                        aria-label={t('shellUi.notifyDismiss', { title: item.title })}
                       >
                         <FiX />
                       </Button>
@@ -330,7 +335,7 @@ const DropdownNotification = () => {
                 ))
               ) : (
                 <li className="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-                  No important notification right now.
+                  {t('shellUi.notifyNone')}
                 </li>
               )}
             </ul>

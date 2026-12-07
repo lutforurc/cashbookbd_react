@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiPlus, FiEdit2, FiX, FiCheck, FiTrash2 } from 'react-icons/fi';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
@@ -47,6 +48,7 @@ const emptyForm: SettingPayload = {
  * list while its money stayed in the ledger.
  */
 const ProductTrackingSettings = () => {
+  const { t } = useTranslation();
   const {
     settings,
     loading,
@@ -84,14 +86,14 @@ const ProductTrackingSettings = () => {
   // sits at the very top of the list.
   const branchOptions = useMemo(
     () => [
-      { id: '0', name: 'All Branch' },
+      { id: '0', name: t('uiLabel.All Branch') },
       ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
         ...b,
         id: String(b.id),
         name: b.name,
       })),
     ],
-    [branchDdl?.protectedData?.data],
+    [branchDdl?.protectedData?.data, t],
   );
 
   // While editing, the product being edited is itself absent from the list (it
@@ -107,8 +109,8 @@ const ProductTrackingSettings = () => {
       }
     }
 
-    return [{ id: 0, name: '-- Select Product --' }, ...options];
-  }, [availableProducts, editingId, settings]);
+    return [{ id: 0, name: t('stockUi.tracking.selectProductOption') }, ...options];
+  }, [availableProducts, editingId, settings, t]);
 
   const startEdit = (row: TrackingSetting) => {
     setEditingId(row.id);
@@ -133,14 +135,14 @@ const ProductTrackingSettings = () => {
 
   const submit = async () => {
     if (!form.product_id) {
-      toast.error('Select a product.');
+      toast.error(t('stockUi.tracking.selectAProduct'));
       return;
     }
 
     const result = editingId ? await update(editingId, form) : await create(form);
 
     if (result.ok) {
-      toast.success(result.message || 'Saved.');
+      toast.success(result.message || t('stockUi.tracking.saved'));
       cancelEdit();
     } else {
       toast.error(result.message);
@@ -161,7 +163,7 @@ const ProductTrackingSettings = () => {
     setPendingDelete(null);
 
     if (result.ok) {
-      toast.success(result.message || 'Deleted.');
+      toast.success(result.message || t('stockUi.tracking.deleted'));
       // The form still holds the row that no longer exists; saving from it
       // would ask the server to update a setting it has just dropped.
       if (editingId === row.id) cancelEdit();
@@ -175,8 +177,8 @@ const ProductTrackingSettings = () => {
   /** Which party and branch the setting being deleted covers. */
   const scopeOf = (row: TrackingSetting) =>
     [
-      row.coa4_id === 0 ? 'All parties' : row.party_name ?? `Party ${row.coa4_id}`,
-      row.branch_id === 0 ? 'All Branch' : row.branch_name ?? `Branch ${row.branch_id}`,
+      row.coa4_id === 0 ? t('uiLabel.All parties') : row.party_name ?? t('stockUi.tracking.partyN', { id: row.coa4_id }),
+      row.branch_id === 0 ? t('uiLabel.All Branch') : row.branch_name ?? t('stockUi.tracking.branchN', { id: row.branch_id }),
     ].join(' • ');
 
   /**
@@ -193,8 +195,8 @@ const ProductTrackingSettings = () => {
   const flag = (on: boolean) => (
     <span
       className={`inline-flex ${on ? 'text-green-600' : 'text-gray-400'}`}
-      title={on ? 'Yes' : 'No'}
-      aria-label={on ? 'Yes' : 'No'}
+      title={on ? t('uiLabel.Yes') : t('uiLabel.No')}
+      aria-label={on ? t('uiLabel.Yes') : t('uiLabel.No')}
       role="img"
     >
       {on ? <FiCheck size={16} strokeWidth={3} /> : <FiX size={16} strokeWidth={3} />}
@@ -203,33 +205,30 @@ const ProductTrackingSettings = () => {
 
   return (
     <div className="p-2">
-      <HelmetTitle title="Product Tracking" />
+      <HelmetTitle title={t('menuLabel.Product Tracking')} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* ------------------ Add / Edit ------------------ */}
         <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default">
           <h3 className="mb-3 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-            {editingId ? 'Edit Setting' : 'Add New Product'}
+            {editingId ? t('stockUi.tracking.editSetting') : t('stockUi.tracking.addSetting')}
           </h3>
 
           <div className="grid grid-cols-1 gap-3">
-            {/* h-9 to stand level with the Branch select below it. Both are
-                native selects on dark:bg-boxdark, so the height was the only
-                thing setting them apart. */}
             <DropdownCommon
  id="product_id"
  name="product_id"
- label="Product"
+ label={t('uiLabel.Product')}
  className=""
  value={String(form.product_id)}
  data={productOptions}
  onChange={(e) => setForm({ ...form, product_id: Number(e.target.value) })}
-              description="The product you want billing, receipts and payments counted separately for."
+              description={t('stockUi.tracking.productHint')}
             />
 
             <div>
               <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900" htmlFor="coa4_id">
-                Customer / Supplier
+                {t('uiLabel.Customer / Supplier')}
               </label>
               {/* This one is a react-select, and its own styles paint the box a
                   darker grey than the native selects above and below it. The
@@ -240,7 +239,7 @@ const ProductTrackingSettings = () => {
  id="coa4_id"
  name="coa4_id"
  className="bg-[rgb(var(--c-surface))]! ! border-[rgb(var(--c-border))]! !"
- placeholder="For all parties"
+ placeholder={t('uiLabel.For all parties')}
  value={form.coa4_id ? { value: String(form.coa4_id), label: partyName } : null}
  onSelect={(selected) => {
                   setForm({ ...form, coa4_id: selected ? Number(selected.value) : 0 });
@@ -248,14 +247,13 @@ const ProductTrackingSettings = () => {
                 }}
               />
               <p className="mt-0.5 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Which customer or supplier this product is tracked for. Left empty it applies to
-                every party. A setting made for one party wins over this.
+                {t('stockUi.tracking.partyHint')}
               </p>
             </div>
 
             <div>
               <label className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900" htmlFor="branch_id">
-                Branch
+                {t('uiLabel.Branch')}
               </label>
               <BranchDropdown
  id="branch_id"
@@ -266,17 +264,16 @@ const ProductTrackingSettings = () => {
  onChange={(e) => setForm({ ...form, branch_id: Number(e.target.value) })}
               />
               <p className="mt-0.5 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                All Branch applies this to every branch of the company. A setting made for one
-                branch wins over it.
+                {t('stockUi.tracking.branchHint')}
               </p>
             </div>
 
             {[
-              ['track_sales_bill', 'Sales Bill', 'Bills for this product are counted from sales invoices'],
-              ['track_purchase_bill', 'Purchase Bill', 'Bills for this product are counted from purchase invoices'],
-              ['track_cash_received', 'Cash Received', 'This product can be chosen on the Cash Received form'],
-              ['track_cash_payment', 'Cash Payment', 'This product can be chosen on the Cash Payment form'],
-              ['is_active', 'Active', 'Switching this off stops new mappings; figures already recorded stay as they are'],
+              ['track_sales_bill', t('uiLabel.Sales Bill'), t('stockUi.tracking.salesBillHint')],
+              ['track_purchase_bill', t('uiLabel.Purchase Bill'), t('stockUi.tracking.purchaseBillHint')],
+              ['track_cash_received', t('uiLabel.Cash Received'), t('stockUi.tracking.cashReceivedHint')],
+              ['track_cash_payment', t('uiLabel.Cash Payment'), t('stockUi.tracking.cashPaymentHint')],
+              ['is_active', t('uiLabel.Active'), t('stockUi.tracking.activeHint')],
             ].map(([key, label, hint]) => (
               // The same switch the branch setup screen uses for its settings,
               // so a setting reads the same wherever it is met. No bottom margin
@@ -299,14 +296,14 @@ const ProductTrackingSettings = () => {
               <ButtonLoading
                 onClick={submit}
                 buttonLoading={saving}
-                label={editingId ? 'Update' : 'Add'}
+                label={editingId ? t('uiLabel.Update') : t('uiLabel.Add')}
                 icon={editingId ? <FiEdit2 size={15} /> : <FiPlus size={15} />}
               />
               {editingId ? (
                 <ButtonLoading
                   onClick={cancelEdit}
                   buttonLoading={false}
-                  label="Cancel"
+                  label={t('uiLabel.Cancel')}
                   icon={<FiX size={15} />}
                 />
               ) : null}
@@ -320,7 +317,7 @@ const ProductTrackingSettings = () => {
             <h3 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
               {/* The whole count, not this page's. It answers "how many are
                   set up", which does not change as the pages turn. */}
-              Tracked Products ({total})
+              {t('stockUi.tracking.trackedProducts', { n: total })}
             </h3>
             <div className="flex items-center gap-2">
               {/* "All" sends an empty per_page; the endpoint then falls back to
@@ -333,8 +330,8 @@ const ProductTrackingSettings = () => {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search product"
-                className="w-56 rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))]"
+                placeholder={t('uiLabel.Search product')}
+                className="w-56 rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:text-[rgb(var(--c-text))]"
               />
             </div>
           </div>
@@ -349,8 +346,7 @@ const ProductTrackingSettings = () => {
 
           {!loading && !error && settings.length === 0 ? (
             <p className="p-4 text-sm text-gray-500 dark:text-gray-400">
-              No product has been added yet. Add one with the form on the left — until you do, the
-              Product dropdown does not appear on the Cash Received and Cash Payment forms.
+              {t('stockUi.tracking.emptyState')}
             </p>
           ) : null}
 
@@ -359,14 +355,14 @@ const ProductTrackingSettings = () => {
               <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
                 <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                   <tr>
-                    <th className="px-2 py-2">Customer / Supplier</th>
-                    <th className="px-2 py-2">Product</th>
-                    <th className="px-2 py-2 text-center">Sales Bill</th>
-                    <th className="px-2 py-2 text-center">Purchase Bill</th>
-                    <th className="px-2 py-2 text-center">Received</th>
-                    <th className="px-2 py-2 text-center">Payment</th>
-                    <th className="px-2 py-2 text-center">Active</th>
-                    <th className="px-2 py-2 text-center w-28">Action</th>
+                    <th className="px-2 py-2">{t('uiLabel.Customer / Supplier')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+                    <th className="px-2 py-2 text-center">{t('uiLabel.Sales Bill')}</th>
+                    <th className="px-2 py-2 text-center">{t('uiLabel.Purchase Bill')}</th>
+                    <th className="px-2 py-2 text-center">{t('uiLabel.Received')}</th>
+                    <th className="px-2 py-2 text-center">{t('uiLabel.Payment')}</th>
+                    <th className="px-2 py-2 text-center">{t('uiLabel.Active')}</th>
+                    <th className="px-2 py-2 text-center w-28">{t('uiLabel.Action')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -377,7 +373,7 @@ const ProductTrackingSettings = () => {
                     >
                       <td className="px-2 py-2">
                         {row.coa4_id === 0 ? (
-                          <span className="text-gray-400">All parties</span>
+                          <span className="text-gray-400">{t('uiLabel.All parties')}</span>
                         ) : (
                           row.party_name ?? row.coa4_id
                         )}
@@ -394,14 +390,14 @@ const ProductTrackingSettings = () => {
                         <Button
                           onClick={() => startEdit(row)}
                           className="mr-2 text-blue-600"
-                          title="Edit"
+                          title={t('uiLabel.Edit')}
                         >
                           <FiEdit2 />
                         </Button>
                         <Button
                           onClick={() => flip(row)}
                           className={row.is_active ? 'mr-2 text-red-500' : 'mr-2 text-green-600'}
-                          title={row.is_active ? 'Deactivate' : 'Activate'}
+                          title={row.is_active ? t('stockUi.tracking.deactivate') : t('stockUi.tracking.activate')}
                         >
                           {row.is_active ? <FiX /> : <FiCheck />}
                         </Button>
@@ -409,7 +405,7 @@ const ProductTrackingSettings = () => {
                           onClick={() => setPendingDelete(row)}
                           disabled={saving}
                           className="text-red-600 disabled:opacity-40"
-                          title="Delete"
+                          title={t('uiLabel.Delete')}
                         >
                           <FiTrash2 />
                         </Button>
@@ -438,10 +434,10 @@ const ProductTrackingSettings = () => {
       {/* ================= Confirmation Modal ================= */}
       <ConfirmModal
         show={pendingDelete !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete tracking for
+            {t('stockUi.tracking.deleteAsk')}
             <span className="block font-bold mt-1">{pendingDelete?.product_name} ?</span>
             <span className="block text-sm mt-1 text-gray-500 dark:text-gray-400">
               {pendingDelete ? scopeOf(pendingDelete) : ''}

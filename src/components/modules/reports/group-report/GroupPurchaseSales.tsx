@@ -20,7 +20,8 @@ import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import httpService from '../../../services/httpService';
 import { API_REPORT_GROUP_DATA_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
-import GroupReportPrint from './GroupReportPrint';
+import { useTranslation } from 'react-i18next';
+import GroupReportPrint, { sectionLabelKey } from './GroupReportPrint';
 import { Select } from '../../../utils/fields/FormControls';
 
 type ReportEntry = {
@@ -42,9 +43,9 @@ type NormalizedReport = {
 };
 
 const reportGroups = [
-  { id: '0', name: 'All group' },
-  { id: '1', name: 'Operating Cost' },
-  { id: '2', name: 'Purchase Cost' },
+  { id: '0', labelKey: 'reportUiA.groupReport.allGroups' },
+  { id: '1', labelKey: 'reportUiA.groupReport.operatingCost' },
+  { id: '2', labelKey: 'reportUiA.groupReport.purchaseCost' },
 ];
 
 const unwrapResponse = (value: any) => {
@@ -110,10 +111,11 @@ const pairForMonth = (entries: ReportEntry[], month: string, isPurchase: boolean
     );
 
 const GroupReportTable = ({ section, months }: { section: ReportSection; months: string[] }) => {
+  const { t } = useTranslation();
   const rowEntries = Object.entries(section.rows);
   const isPurchase = section.title === 'Purchase Cost';
-  const leftHeader = isPurchase ? 'Qty' : 'Payment';
-  const rightHeader = isPurchase ? 'Amount' : 'Bill';
+  const leftHeader = isPurchase ? t('uiLabel.Qty') : t('uiLabel.Payment');
+  const rightHeader = isPurchase ? t('uiLabel.Amount') : t('uiLabel.Bill');
   const monthTotals = months.reduce<Record<string, { left: number; right: number }>>((totals, month) => {
     totals[month] = { left: 0, right: 0 };
     return totals;
@@ -123,13 +125,13 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
 
   return (
     <div className="mb-6">
-      <h3 className="mb-2 text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">{section.title}</h3>
+      <h3 className="mb-2 text-base font-semibold text-[rgb(var(--c-text))]">{sectionLabelKey[section.title] ? t(sectionLabelKey[section.title]) : section.title}</h3>
       <div className="overflow-x-auto">
-        <table className="min-w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-300">
+        <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
           <thead>
             <tr className={`${TABLE_HEAD} text-xs uppercase`}>
               <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">
-                Description
+                {t('uiLabel.Description')}
               </th>
               {months.map((month) => (
                 <th key={month} colSpan={2} className="px-3 py-3 text-center font-semibold">
@@ -137,7 +139,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
                 </th>
               ))}
               <th colSpan={2} className="px-3 py-3 text-center font-semibold">
-                Line Total
+                {t('uiLabel.Line Total')}
               </th>
             </tr>
             <tr className={`${TABLE_HEAD} text-xs uppercase`}>
@@ -182,7 +184,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
               );
             })}
             <tr className="font-bold transition-colors hover:bg-indigo-50 dark:hover:bg-gray-700">
-              <td className="px-3 py-2 text-right">Grand Total</td>
+              <td className="px-3 py-2 text-right">{t('uiLabel.Grand Total')}</td>
               {months.map((month) => (
                 <React.Fragment key={`${month}-total`}>
                   <td className="px-3 py-2 text-right">{amountText(monthTotals[month].left)}</td>
@@ -200,6 +202,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
 };
 
 const GroupPurchaseSales = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -241,11 +244,11 @@ const GroupPurchaseSales = () => {
 
   const runReport = async () => {
     if (!branchId || !startDate || !endDate) {
-      toast.error('Branch, report group and date range are required.');
+      toast.error(t('reportUiA.groupReport.requiredFields'));
       return;
     }
     if (startDate > endDate) {
-      toast.error('Start date cannot be after end date.');
+      toast.error(t('reportUiA.groupReport.startAfterEnd'));
       return;
     }
 
@@ -264,7 +267,7 @@ const GroupPurchaseSales = () => {
       );
       setReport(mergeReports(responses.map((response, index) => normalizeReport(response.data, groups[index]))));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Unable to load group report.');
+      toast.error(error?.response?.data?.message || t('reportUiA.groupReport.loadFailed'));
       setReport({ months: [], sections: [] });
     } finally {
       setLoading(false);
@@ -273,7 +276,7 @@ const GroupPurchaseSales = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Group Report',
+    documentTitle: t('tabLabel.Group Report'),
   });
 
   const handleActionButtonClick = () => {
@@ -294,39 +297,39 @@ const GroupPurchaseSales = () => {
 
   return (
     <div>
-      <HelmetTitle title="Group Report" />
+      <HelmetTitle title={t('tabLabel.Group Report')} />
 
       <div className="py-3">
       
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-[minmax(240px,1.2fr)_minmax(220px,1fr)_minmax(170px,0.8fr)_minmax(170px,0.8fr)]">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch <span className="text-red-500">*</span>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')} <span className="text-red-500">*</span>
             </label>
             {branchDdlData?.isLoading ? <Loader /> : null}
             <BranchDropdown
               branchDdl={branches}
               value={branchId}
               onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setBranchId(event.target.value)}
-              className="h-10 w-full p-2 text-sm font-medium"
+              className="w-full p-2 text-sm font-medium"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Report Group <span className="text-red-500">*</span>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('reportUiA.groupReport.selectReportGroup')} <span className="text-red-500">*</span>
             </label>
             <Select
               value={reportGroup}
               onChange={(event) => setReportGroup(event.target.value)}
               className={`${FIELD_SELECT} w-full rounded-sm px-3 text-sm`}
             >
-              {reportGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+              {reportGroups.map((group) => <option key={group.id} value={group.id}>{t(group.labelKey)}</option>)}
             </Select>
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date *</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')} *</label>
             <InputDatePicker
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -336,7 +339,7 @@ const GroupPurchaseSales = () => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date *</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')} *</label>
             <InputDatePicker
  selectedDate={endDate}
  setSelectedDate={setEndDate}
@@ -350,7 +353,7 @@ const GroupPurchaseSales = () => {
           <ButtonLoading
             onClick={handleActionButtonClick}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="w-full px-6 sm:w-auto"
           />
@@ -374,11 +377,11 @@ const GroupPurchaseSales = () => {
           />
           <Button type="button" onClick={handlePrint} disabled={!hasReport} variant="default"
  className="inline-flex w-full items-center justify-center gap-2 px-5 text-center text-sm font-medium focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-            <FaPrint /> Print
+            <FaPrint /> {t('uiLabel.Print')}
           </Button>
           <Button type="button" onClick={() => navigate('/dashboard')} variant="default"
  className="col-span-2 inline-flex w-full items-center justify-center gap-2 px-5 text-center text-sm font-medium focus:outline-none sm:col-span-1 sm:w-auto">
-            <FaHouse /> Home
+            <FaHouse /> {t('uiLabel.Home')}
           </Button>
         </div>
       </div>
@@ -395,7 +398,7 @@ const GroupPurchaseSales = () => {
       <div className="hidden">
         <GroupReportPrint
           ref={printRef}
-          title="Group Report"
+          title={t('tabLabel.Group Report')}
           startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
           endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
           sections={report.sections}

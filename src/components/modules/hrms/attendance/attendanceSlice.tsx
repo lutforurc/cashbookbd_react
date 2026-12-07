@@ -34,6 +34,7 @@ import {
   API_ATTENDANCE_WEEKLY_HOLIDAY_STORE_URL,
   API_ATTENDANCE_WEEKLY_HOLIDAY_UPDATE_URL,
 } from '../../../services/apiRoutes';
+import i18n from '../../../../i18n';
 
 const toList = (value: any) => {
   if (Array.isArray(value)) return value;
@@ -54,7 +55,7 @@ export const fetchAttendanceShifts = createAsyncThunk<any, any | undefined, { re
       const response = await httpService.get(API_ATTENDANCE_SHIFT_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch shifts'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch shifts')));
     }
   },
 );
@@ -67,7 +68,7 @@ export const saveAttendanceShift = createAsyncThunk<any, any, { rejectValue: str
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save shift'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save shift')));
     }
   },
 );
@@ -79,7 +80,7 @@ export const fetchAttendancePolicies = createAsyncThunk<any, any | undefined, { 
       const response = await httpService.get(API_ATTENDANCE_POLICY_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch attendance policies'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance policies')));
     }
   },
 );
@@ -92,7 +93,7 @@ export const saveAttendancePolicy = createAsyncThunk<any, any, { rejectValue: st
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save attendance policy'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save attendance policy')));
     }
   },
 );
@@ -107,7 +108,7 @@ export const fetchAttendanceRules = createAsyncThunk<any, any | undefined, { rej
       // foundData() nests it: { data: { data: {...rules}, transaction_date } }.
       return response?.data?.data?.data ?? response?.data?.data ?? {};
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch attendance rules'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance rules')));
     }
   },
 );
@@ -119,7 +120,7 @@ export const saveAttendanceRules = createAsyncThunk<any, any, { rejectValue: str
       const response = await httpService.post(API_ATTENDANCE_RULES_URL, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save attendance rules'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save attendance rules')));
     }
   },
 );
@@ -131,7 +132,7 @@ export const fetchShiftRosters = createAsyncThunk<any, any | undefined, { reject
       const response = await httpService.get(API_ATTENDANCE_SHIFT_ROSTER_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch shift rosters'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch shift rosters')));
     }
   },
 );
@@ -144,7 +145,7 @@ export const saveShiftRoster = createAsyncThunk<any, any, { rejectValue: string 
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save shift roster'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save shift roster')));
     }
   },
 );
@@ -156,7 +157,7 @@ export const fetchWeeklyHolidays = createAsyncThunk<any, any | undefined, { reje
       const response = await httpService.get(API_ATTENDANCE_WEEKLY_HOLIDAY_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch weekly holidays'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch weekly holidays')));
     }
   },
 );
@@ -169,7 +170,7 @@ export const saveWeeklyHoliday = createAsyncThunk<any, any, { rejectValue: strin
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save weekly holiday'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save weekly holiday')));
     }
   },
 );
@@ -181,7 +182,7 @@ export const fetchHolidays = createAsyncThunk<any, any | undefined, { rejectValu
       const response = await httpService.get(API_ATTENDANCE_HOLIDAY_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch holidays'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch holidays')));
     }
   },
 );
@@ -194,7 +195,7 @@ export const saveHoliday = createAsyncThunk<any, any, { rejectValue: string }>(
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save holiday'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save holiday')));
     }
   },
 );
@@ -206,7 +207,7 @@ export const fetchLeaveTypes = createAsyncThunk<any, any | undefined, { rejectVa
       const response = await httpService.get(API_ATTENDANCE_LEAVE_TYPE_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch leave types'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch leave types')));
     }
   },
 );
@@ -219,7 +220,7 @@ export const saveLeaveType = createAsyncThunk<any, any, { rejectValue: string }>
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save leave type'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save leave type')));
     }
   },
 );
@@ -231,7 +232,7 @@ export const fetchAttendanceEntries = createAsyncThunk<any, any | undefined, { r
       const response = await httpService.get(API_ATTENDANCE_ENTRY_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch attendance entries'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance entries')));
     }
   },
 );
@@ -243,7 +244,7 @@ export const fetchAttendanceReport = createAsyncThunk<any, any | undefined, { re
       const response = await httpService.get(API_ATTENDANCE_ENTRY_REPORT_URL, { params });
       return response?.data?.data?.data || response?.data?.data || {};
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch attendance report'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance report')));
     }
   },
 );
@@ -256,7 +257,7 @@ export const fetchAttendanceAuditHistory = createAsyncThunk<any, any | undefined
       const payload = response?.data?.data || response?.data || {};
       return Array.isArray(payload?.data) ? payload : { data: extractData(response) };
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch attendance audit history'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch attendance audit history')));
     }
   },
 );
@@ -268,7 +269,7 @@ export const fetchMonthlyAttendanceSummary = createAsyncThunk<any, any | undefin
       const response = await httpService.get(API_ATTENDANCE_MONTHLY_SUMMARY_URL, { params });
       return response?.data?.data?.data || response?.data?.data || {};
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch monthly attendance summary'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch monthly attendance summary')));
     }
   },
 );
@@ -281,7 +282,7 @@ export const saveAttendanceEntry = createAsyncThunk<any, any, { rejectValue: str
       const response = await httpService.post(url, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save attendance entry'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save attendance entry')));
     }
   },
 );
@@ -293,7 +294,7 @@ export const bulkSaveAttendanceEntries = createAsyncThunk<any, any, { rejectValu
       const response = await httpService.post(API_ATTENDANCE_ENTRY_BULK_STORE_URL, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save bulk attendance'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save bulk attendance')));
     }
   },
 );
@@ -305,7 +306,7 @@ export const bulkClearAttendanceEntries = createAsyncThunk<any, any, { rejectVal
       const response = await httpService.post(API_ATTENDANCE_ENTRY_BULK_CLEAR_URL, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to clear attendance entries'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to clear attendance entries')));
     }
   },
 );
@@ -317,11 +318,11 @@ export const approveAttendanceEntry = createAsyncThunk<any, any, { rejectValue: 
       const response = await httpService.post(`${API_ATTENDANCE_ENTRY_APPROVE_URL}/${id}`, payload);
       // A refusal rides HTTP 200 (e.g. approving your own entry).
       if (response.data?.success === false) {
-        return rejectWithValue(response.data?.message || 'Failed to update attendance approval');
+        return rejectWithValue(response.data?.message || i18n.t('hrmUi.Failed to update attendance approval'));
       }
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to update attendance approval'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to update attendance approval')));
     }
   },
 );
@@ -333,7 +334,7 @@ export const deleteAttendanceEntry = createAsyncThunk<any, any, { rejectValue: s
       const response = await httpService.post(`${API_ATTENDANCE_ENTRY_DELETE_URL}/${id}`);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to delete attendance entry'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to delete attendance entry')));
     }
   },
 );
@@ -345,7 +346,7 @@ export const fetchLeaveApplications = createAsyncThunk<any, any | undefined, { r
       const response = await httpService.get(API_ATTENDANCE_LEAVE_APPLICATION_LIST_URL, { params });
       return extractData(response);
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to fetch leave applications'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to fetch leave applications')));
     }
   },
 );
@@ -357,7 +358,7 @@ export const saveLeaveApplication = createAsyncThunk<any, any, { rejectValue: st
       const response = await httpService.post(API_ATTENDANCE_LEAVE_APPLICATION_STORE_URL, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to save leave application'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to save leave application')));
     }
   },
 );
@@ -369,7 +370,7 @@ export const approveLeaveApplication = createAsyncThunk<any, any, { rejectValue:
       const response = await httpService.post(`${API_ATTENDANCE_LEAVE_APPLICATION_APPROVE_URL}/${id}`, payload);
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(rejectMessage(error, 'Failed to update leave approval'));
+      return rejectWithValue(rejectMessage(error, i18n.t('hrmUi.Failed to update leave approval')));
     }
   },
 );

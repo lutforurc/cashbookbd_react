@@ -68,6 +68,10 @@ const SalaryPaymentSelectionModal = ({
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [paymentValues, setPaymentValues] = useState<Record<number, string>>({});
 
+  // Callers pass a fresh array every render (`data || []`); keying on the content
+  // stops the reset below from looping.
+  const rowsKey = rows.map((row) => `${row.id}:${getDueAmount(row)}`).join(',');
+
   useEffect(() => {
     if (!open) return;
 
@@ -78,7 +82,8 @@ const SalaryPaymentSelectionModal = ({
 
     setSelectedIds([]);
     setPaymentValues(nextValues);
-  }, [open, rows]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, rowsKey]);
 
   const payableRows = useMemo(
     () => rows.filter((row) => getDueAmount(row) > 0),
@@ -212,7 +217,7 @@ const SalaryPaymentSelectionModal = ({
         </div>
 
         {hasInvalidSelection && (
-          <div className="mb-4 border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+          <div className="mb-4 border border-[rgb(var(--c-danger)/0.4)] bg-[rgb(var(--c-danger)/0.12)] px-3 py-2 text-sm text-[rgb(var(--c-danger))]">
             {t('hrmSalaryForm.invalidSelection')}
           </div>
         )}

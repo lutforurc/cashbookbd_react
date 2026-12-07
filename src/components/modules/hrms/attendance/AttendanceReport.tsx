@@ -23,8 +23,9 @@ import OvertimeReportMatrix from './OvertimeReportMatrix';
 import OvertimeReportPrint from './OvertimeReportPrint';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
+import { localDate } from '../localDate';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 const monthNames = [
   'January',
@@ -213,8 +214,8 @@ const AttendanceReport = ({
   const shifts = safeRows(attendance.shifts);
 
   const [filters, setFilters] = useState<any>({
-    date_from: today,
-    date_to: today,
+    date_from: today(),
+    date_to: today(),
     branch_id: userBranchId,
     status: defaultStatus,
     approval_status: '',
@@ -282,8 +283,8 @@ const AttendanceReport = ({
 
   useEffect(() => {
     const nextFilters = {
-      date_from: today,
-      date_to: today,
+      date_from: today(),
+      date_to: today(),
       branch_id: userBranchId,
       status: defaultStatus,
       approval_status: '',

@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import httpService from '../../../services/httpService';
 import {
@@ -69,7 +70,7 @@ export const getAccountOpenings = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      'Accounts could not be loaded'
+      i18n.t('stockUi.coa.accountsLoadFailed')
     );
   }
 });
@@ -88,7 +89,7 @@ export const updateAccountOpening = createAsyncThunk<
       { allowNegativeValues: true }
     );
 
-    const refused = refusal(response, 'Opening balance could not be saved');
+    const refused = refusal(response, i18n.t('stockUi.coa.openingSaveFailed'));
     if (refused) {
       return thunkAPI.rejectWithValue(refused);
     }
@@ -98,7 +99,7 @@ export const updateAccountOpening = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      'Opening balance could not be saved'
+      i18n.t('stockUi.coa.openingSaveFailed')
     );
   }
 });
@@ -111,7 +112,7 @@ export const deleteAccountOpening = createAsyncThunk<any, number, { rejectValue:
     try {
       const response = await httpService.post(`${API_ACCOUNT_OPENING_DELETE_URL}${id}`);
 
-      const refused = refusal(response, 'Opening balance could not be deleted');
+      const refused = refusal(response, i18n.t('stockUi.coa.openingDeleteFailed'));
       if (refused) {
         return thunkAPI.rejectWithValue(refused);
       }
@@ -121,7 +122,7 @@ export const deleteAccountOpening = createAsyncThunk<any, number, { rejectValue:
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        'Opening balance could not be deleted'
+        i18n.t('stockUi.coa.openingDeleteFailed')
       );
     }
   }
@@ -144,7 +145,7 @@ const accountOpeningSlice = createSlice({
       .addCase(getAccountOpenings.rejected, (state, action) => {
         state.loading = false;
         state.accounts = [];
-        state.error = action.payload || 'Something went wrong!';
+        state.error = action.payload || i18n.t('stockUi.coa.somethingWentWrong');
       });
   },
 });

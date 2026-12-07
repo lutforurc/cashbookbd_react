@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 
 import { API_BRAND_LIST_URL, API_BRAND_SAVE_URL, API_BRAND_EDIT_URL, API_BRAND_UPDATE_URL, API_BRAND_DDL_URL, API_BRAND_DELETE_URL } from '../../../services/apiRoutes';
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 
 /* ================= TYPES ================= */
 
@@ -61,13 +62,13 @@ export const fetchBrands = createAsyncThunk<any, { search?: string; page?: numbe
     // arrives as a throw and is caught below; this is the one that has to be
     // read, and reading it is what puts it on the screen.
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'No brand found');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('stockUi.brand.noBrandFound'));
     }
 
     return res.data?.data ?? res.data;
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch brands'
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.brand.fetchListFailed')
     );
   }
 });
@@ -79,11 +80,11 @@ export const saveBrand = createAsyncThunk<any, Partial<Brand>, { rejectValue: st
     // A refusal ("The name has already been taken.") rides HTTP 201 like a
     // success; unread, the form toasted it green and nothing was saved.
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to save brand');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('stockUi.brand.saveFailed'));
     }
     return res.data;
   } catch (err: any) {
-    return thunkAPI.rejectWithValue(err?.response?.data?.message || err?.message || 'Failed to save brand');
+    return thunkAPI.rejectWithValue(err?.response?.data?.message || err?.message || i18n.t('stockUi.brand.saveFailed'));
   }
 }
 );
@@ -94,7 +95,7 @@ export const editBrand = createAsyncThunk<any, string | number, { rejectValue: s
     const res = await httpService.get(`${API_BRAND_EDIT_URL}/${id}`);
     return res.data;
   } catch (err: any) {
-    return thunkAPI.rejectWithValue(err?.message || 'Failed to fetch brand');
+    return thunkAPI.rejectWithValue(err?.message || i18n.t('stockUi.brand.fetchFailed'));
   }
 }
 );
@@ -105,7 +106,7 @@ export const updateBrand = createAsyncThunk<any, Brand, { rejectValue: string }>
     const res = await httpService.post(API_BRAND_UPDATE_URL, payload);
     return res.data;
   } catch (err: any) {
-    return thunkAPI.rejectWithValue(err?.message || 'Failed to update brand');
+    return thunkAPI.rejectWithValue(err?.message || i18n.t('stockUi.brand.updateFailed'));
   }
 }
 );
@@ -117,7 +118,7 @@ export const deleteBrand = createAsyncThunk<any, string | number, { rejectValue:
     return res.data;
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to delete brand'
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.brand.deleteFailed')
     );
   }
 }
@@ -133,7 +134,7 @@ export const fetchBrandDdl = createAsyncThunk<BrandDdlItem[],string | undefined,
       return res.data?.data ?? res.data;
     } catch (err: any) {
       return thunkAPI.rejectWithValue(
-        err?.response?.data?.message || err?.message || 'Failed to fetch brand dropdown'
+        err?.response?.data?.message || err?.message || i18n.t('stockUi.brand.fetchDropdownFailed')
       );
     }
   }
@@ -166,7 +167,7 @@ const brandSlice = createSlice({
       })
       .addCase(fetchBrands.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch brands';
+        state.error = action.payload || i18n.t('stockUi.brand.fetchListFailed');
         // The rows standing under a "No brand found" toast must not be the
         // previous search's. The screen reads `brands.data.data`, so a bare
         // array here is how it is told there is nothing to draw.
@@ -188,7 +189,7 @@ const brandSlice = createSlice({
       })
       .addCase(saveBrand.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save brand';
+        state.error = action.payload || i18n.t('stockUi.brand.saveFailed');
       })
 
       /* ===== Edit Brand ===== */
@@ -210,7 +211,7 @@ const brandSlice = createSlice({
       })
       .addCase(editBrand.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch brand';
+        state.error = action.payload || i18n.t('stockUi.brand.fetchFailed');
       })
 
       /* ===== Update Brand ===== */
@@ -230,7 +231,7 @@ const brandSlice = createSlice({
       })
       .addCase(updateBrand.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to update brand';
+        state.error = action.payload || i18n.t('stockUi.brand.updateFailed');
       })
 
       /* ===== Brand DDL ===== */
@@ -247,7 +248,7 @@ const brandSlice = createSlice({
         // A failed call has still come back -- there is nothing more to wait
         // for, and a box that spun forever would hide the error behind it.
         state.loaded = true;
-        state.error = action.payload || 'Failed to fetch brand dropdown';
+        state.error = action.payload || i18n.t('stockUi.brand.fetchDropdownFailed');
       });
   },
 });

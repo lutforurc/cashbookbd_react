@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { TABLE_FOOT } from '../../../../theme/surfaceStyles';
+import { TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
@@ -35,6 +36,7 @@ const fmt = (value: any) => {
 };
 
 const ProjectSummaryReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const authUser = user?.user ?? user;
@@ -65,7 +67,7 @@ const ProjectSummaryReport = ({ user }: any) => {
 
   const handleLoad = async () => {
     if (!branchId) {
-      setError("Branch select korun");
+      setError(t('reportUiB.selectBranch'));
       return;
     }
 
@@ -84,13 +86,13 @@ const ProjectSummaryReport = ({ user }: any) => {
         const projectArray = Array.isArray(dataWrapper?.data) ? dataWrapper.data : (Array.isArray(dataWrapper) ? dataWrapper : []);
         setProjectData(projectArray);
         if (!projectArray || projectArray.length === 0) {
-          setError("No projects found for selected criteria");
+          setError(t('reportUiB.noProjectsFound'));
         }
       } else {
-        setError(response.data?.message || "Failed to load project summary");
+        setError(response.data?.message || t('reportUiB.reportLoadFailed'));
       }
     } catch (err: any) {
-      setError(err?.response?.data?.message || err?.message || "Project summary load failed");
+      setError(err?.response?.data?.message || err?.message || t('reportUiB.reportLoadFailed'));
       setProjectData([]);
     } finally {
       setLoading(false);
@@ -105,45 +107,46 @@ const ProjectSummaryReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Project Summary - ${dayjs(endDate).format("DD-MM-YYYY")}`,
+    documentTitle: `${t('uiLabel.Project Summary Report')} - ${dayjs(endDate).format("DD-MM-YYYY")}`,
   });
 
   const totals = projectData.reduce(
     (acc, p) => ({
-      expense: acc.expense + (p.total_expense || 0),
-      income: acc.income + (p.total_income || 0),
-      purchase: acc.purchase + (p.total_purchase || 0),
-      labour: acc.labour + (p.total_labour || 0),
-      units: acc.units + (p.total_units || 0),
-      sold: acc.sold + (p.sold_units || 0),
-      received: acc.received + (p.received_amount || 0),
-      outstanding: acc.outstanding + (p.outstanding_amount || 0),
+      // The API sends these as strings; `+` on a string would join them as text.
+      expense: acc.expense + (Number(p.total_expense) || 0),
+      income: acc.income + (Number(p.total_income) || 0),
+      purchase: acc.purchase + (Number(p.total_purchase) || 0),
+      labour: acc.labour + (Number(p.total_labour) || 0),
+      units: acc.units + (Number(p.total_units) || 0),
+      sold: acc.sold + (Number(p.sold_units) || 0),
+      received: acc.received + (Number(p.received_amount) || 0),
+      outstanding: acc.outstanding + (Number(p.outstanding_amount) || 0),
     }),
     { expense: 0, income: 0, purchase: 0, labour: 0, units: 0, sold: 0, received: 0, outstanding: 0 }
   );
 
   return (
     <div>
-      <HelmetTitle title="Project Summary Report" />
+      <HelmetTitle title={t('uiLabel.Project Summary Report')} />
 
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')}
             </label>
             {branchDdlData.isLoading ? <Loader /> : null}
             <BranchDropdown
               onChange={(e: any) => setBranchId(e.target.value)}
               value={branchId == null ? "" : String(branchId)}
-              className="w-full font-medium text-sm p-2 h-10 min-w-[260px]"
+              className="w-full font-medium text-sm p-2 min-w-[260px]"
               branchDdl={dropdownData}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Start Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Start Date')}
             </label>
             <InputDatePicker
  setCurrentDate={setStartDate}
@@ -154,8 +157,8 @@ const ProjectSummaryReport = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              End Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.End Date')}
             </label>
             <InputDatePicker
  setCurrentDate={setEndDate}
@@ -169,18 +172,18 @@ const ProjectSummaryReport = ({ user }: any) => {
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
-              label="Apply"
+              label={t('uiLabel.Apply')}
               icon={<FiCheckSquare />}
               className="px-6"
             />
             <ButtonLoading
               onClick={handleReset}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               icon={<FiRotateCcw />}
               className="px-4"
             />
-            <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!projectData.length} />
+            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!projectData.length} />
           </div>
         </div>
       </div>
@@ -193,25 +196,25 @@ const ProjectSummaryReport = ({ user }: any) => {
 
       <div className="overflow-x-auto">
         {loading ? <Loader /> : null}
-        <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
-          <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
+        <table className="min-w-full table-fixed border-collapse text-left text-sm text-[rgb(var(--c-text))]">
+          <thead className={`${TABLE_HEAD} text-xs uppercase`}>
             <tr>
-              <th className="w-[200px] px-3 py-3 font-semibold">Project</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Expense</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Income</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Purchase</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Labour</th>
-              <th className="w-[100px] px-3 py-3 text-center font-semibold">Units</th>
-              <th className="w-[100px] px-3 py-3 text-center font-semibold">Sold</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Received</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">Outstanding</th>
-              <th className="w-[110px] px-3 py-3 text-right font-semibold">P&L</th>
+              <th className="w-[200px] px-3 py-3 font-semibold">{t('uiLabel.Project')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.Expense')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.Income')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('reportLabel.Purchase')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.Labour')}</th>
+              <th className="w-[100px] px-3 py-3 text-center font-semibold">{t('tabLabel.Units')}</th>
+              <th className="w-[100px] px-3 py-3 text-center font-semibold">{t('uiLabel.Sold')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.Received')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.Outstanding')}</th>
+              <th className="w-[110px] px-3 py-3 text-right font-semibold">{t('uiLabel.P&L')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
             {projectData.length ? (
               projectData.map((project, idx) => {
-                const pl = project.total_income - project.total_expense;
+                const pl = (Number(project.total_income) || 0) - (Number(project.total_expense) || 0);
                 return (
                   <tr key={project.project_id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td className="px-3 py-2 font-medium">{project.project_name}</td>
@@ -231,8 +234,8 @@ const ProjectSummaryReport = ({ user }: any) => {
               })
             ) : (
               <tr>
-                <td colSpan={10} className="py-4 text-center text-gray-500 dark:text-gray-400">
-                  No data to display
+                <td colSpan={10} className="py-4 text-center text-[rgb(var(--c-text-muted))]">
+                  {t('uiLabel.No data to display')}
                 </td>
               </tr>
             )}
@@ -240,7 +243,7 @@ const ProjectSummaryReport = ({ user }: any) => {
           {projectData.length ? (
             <tfoot className={`${TABLE_FOOT} text-sm`}>
               <tr>
-                <td className="px-3 py-3">Total</td>
+                <td className="px-3 py-3">{t('uiLabel.Total')}</td>
                 <td className="px-3 py-3 text-right">{fmt(totals.expense)}</td>
                 <td className="px-3 py-3 text-right">{fmt(totals.income)}</td>
                 <td className="px-3 py-3 text-right">{fmt(totals.purchase)}</td>
@@ -258,29 +261,32 @@ const ProjectSummaryReport = ({ user }: any) => {
         </table>
       </div>
 
-      <div ref={printRef} className="hidden p-6 bg-white">
-        <h2 className="text-lg font-bold mb-4">Project Summary Report</h2>
+      {/* `hidden` on an outer box: react-to-print copies the ref'd node, and a
+          node that is itself display:none prints blank. */}
+      <div className="hidden">
+      <div ref={printRef} className="p-6 bg-white">
+        <h2 className="text-lg font-bold mb-4">{t('uiLabel.Project Summary Report')}</h2>
         <p className="mb-4 text-sm text-gray-600">
-          {startDate && endDate && `Period: ${dayjs(startDate).format(appDayjsFormat())} to ${dayjs(endDate).format(appDayjsFormat())}`}
+          {startDate && endDate && t('reportUiB.periodRange', { from: dayjs(startDate).format(appDayjsFormat()), to: dayjs(endDate).format(appDayjsFormat()) })}
         </p>
         <table className="min-w-full border-collapse text-left text-sm border border-gray-400">
           <thead className="bg-gray-300">
             <tr>
-              <th className="border border-gray-400 px-3 py-2 font-semibold">Project</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Expense</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Income</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Purchase</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Labour</th>
-              <th className="border border-gray-400 px-3 py-2 text-center font-semibold">Units</th>
-              <th className="border border-gray-400 px-3 py-2 text-center font-semibold">Sold</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Received</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">Outstanding</th>
-              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">P&L</th>
+              <th className="border border-gray-400 px-3 py-2 font-semibold">{t('uiLabel.Project')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.Expense')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.Income')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('reportLabel.Purchase')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.Labour')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-center font-semibold">{t('tabLabel.Units')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-center font-semibold">{t('uiLabel.Sold')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.Received')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.Outstanding')}</th>
+              <th className="border border-gray-400 px-3 py-2 text-right font-semibold">{t('uiLabel.P&L')}</th>
             </tr>
           </thead>
           <tbody>
             {projectData.map((project) => {
-              const pl = project.total_income - project.total_expense;
+              const pl = (Number(project.total_income) || 0) - (Number(project.total_expense) || 0);
               return (
                 <tr key={project.project_id}>
                   <td className="border border-gray-400 px-3 py-2">{project.project_name}</td>
@@ -298,6 +304,7 @@ const ProjectSummaryReport = ({ user }: any) => {
             })}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

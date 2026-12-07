@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiArrowLeft, FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import ActionButtons from '../../utils/fields/ActionButton';
@@ -71,6 +72,7 @@ const draftOf = (one: any) => ({
 });
 
 const AssetCategoriesTab = () => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -158,12 +160,12 @@ const AssetCategoriesTab = () => {
       setExpenseHeads(data.expense_heads ?? []);
       setNote(data.note ?? '');
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the categories');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCategory.readFailed'));
     } finally {
       setLoading(false);
       setFirstRead(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // Not while hidden, and again on every return to the front: the tab
@@ -173,12 +175,12 @@ const AssetCategoriesTab = () => {
 
   const save = async () => {
     if (!form?.name?.trim()) {
-      toast.error('The category needs a name.');
+      toast.error(t('stockUi.assetCategory.needsName'));
       return;
     }
 
     if (form?.rate === '' || form?.rate === null) {
-      toast.error('Give the rate. Nought is an answer, but it has to be typed.');
+      toast.error(t('stockUi.assetCategory.needsRate'));
       return;
     }
 
@@ -202,13 +204,13 @@ const AssetCategoriesTab = () => {
       // Shown for longer than the usual toast: where years have already been
       // charged the server says so in a sentence, and that sentence is the
       // answer to the question somebody editing a rate is really asking.
-      toast.success(res?.data?.message || 'Saved', { autoClose: 6000 });
+      toast.success(res?.data?.message || t('uiLabel.Saved'), { autoClose: 6000 });
       // Back to the list, which is also what clears the draft — the effect
       // above follows the address rather than the other way round.
       closeForm();
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCategory.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -219,10 +221,10 @@ const AssetCategoriesTab = () => {
 
     try {
       const res = await httpService.post(`${API_ASSET_CATEGORY_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Removed');
+      toast.success(res?.data?.message || t('stockUi.assetCategory.removed'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not remove it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCategory.removeFailed'));
     } finally {
       setSaving(false);
     }
@@ -231,10 +233,10 @@ const AssetCategoriesTab = () => {
   const columns = [
     {
       key: 'name',
-      header: 'Category',
+      header: t('uiLabel.Category'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.name}</div>
           {row.notes ? (
             <div className="text-xs text-gray-500 dark:text-gray-400">{row.notes}</div>
           ) : null}
@@ -243,37 +245,37 @@ const AssetCategoriesTab = () => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       // Reducing balance: a percentage of what the thing is still worth, said
       // beside the figure so nobody reads it as a share of the cost.
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{percent(row.rate)}</div>
-          <div className="text-xs text-gray-500 dark:text-gray-400">of what it is worth</div>
+          <div className="text-[rgb(var(--c-text))]">{percent(row.rate)}</div>
+          <div className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.assetCategory.ofWorth')}</div>
         </div>
       ),
     },
     {
       key: 'residual_value',
-      header: 'Stops at',
+      header: t('stockUi.assetCategory.colStopsAt'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => Number(row.residual_value ?? 0).toFixed(2),
     },
     {
       key: 'asset_head_name',
-      header: 'Heads',
+      header: t('stockUi.assetCategory.colHeads'),
       render: (row: any) =>
         row.ready_to_post ? (
           <div className="text-xs leading-snug">
-            <div className="text-black dark:text-white">{row.asset_head_name}</div>
+            <div className="text-[rgb(var(--c-text))]">{row.asset_head_name}</div>
             <div className="text-gray-500 dark:text-gray-400">
-              less {row.accum_dep_head_name}
+              {t('stockUi.assetCategory.less', { name: row.accum_dep_head_name })}
             </div>
             <div className="text-gray-500 dark:text-gray-400">
-              charged to {row.expense_head_name}
+              {t('stockUi.assetCategory.chargedTo', { name: row.expense_head_name })}
             </div>
             {/* ⚠️ The fourth head is only needed to SELL, so its absence is
                 said quietly rather than as a fault: a category that cannot be
@@ -281,11 +283,11 @@ const AssetCategoriesTab = () => {
                 the two sends somebody hunting for a problem that is not there. */}
             {row.ready_to_dispose ? (
               <div className="text-gray-500 dark:text-gray-400">
-                sold through {row.disposal_head_name}
+                {t('stockUi.assetCategory.soldThrough', { name: row.disposal_head_name })}
               </div>
             ) : (
               <div className="text-amber-700 dark:text-amber-300">
-                no gain-or-loss head — cannot be sold yet
+                {t('stockUi.assetCategory.noDisposalHead')}
               </div>
             )}
           </div>
@@ -295,22 +297,22 @@ const AssetCategoriesTab = () => {
           // being closed is finding out too late.
           <span
             className="text-xs text-amber-700 dark:text-amber-300"
-            title="Depreciation cannot be run for this category until all three heads are chosen."
+            title={t('stockUi.assetCategory.notSetTip')}
           >
-            not set — cannot be depreciated
+            {t('stockUi.assetCategory.notSet')}
           </span>
         ),
     },
     {
       key: 'asset_count',
-      header: 'Assets',
+      header: t('stockUi.assetCategory.colAssets'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => row.asset_count ?? 0,
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-28 text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -328,8 +330,8 @@ const AssetCategoriesTab = () => {
             <button
               type="button"
               onClick={() => remove(row)}
-              aria-label="Remove this category"
-              title="Remove — nothing is filed under it"
+              aria-label={t('stockUi.assetCategory.removeAria')}
+              title={t('stockUi.assetCategory.removeTip')}
               className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
             >
               <FiTrash2 className="text-lg text-red-600" />
@@ -354,10 +356,10 @@ const AssetCategoriesTab = () => {
     return (
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-black dark:text-white">
-            {asked === 'new' ? 'New category' : `Editing ${form?.name || 'a category'}`}
+          <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">
+            {asked === 'new' ? t('stockUi.assetCategory.newTitle') : t('stockUi.assetCategory.editingTitle', { name: form?.name || t('stockUi.assetCategory.aCategory') })}
           </h3>
-          <ButtonLoading onClick={closeForm} label="Back to the list" icon={<FiArrowLeft size={16} />} />
+          <ButtonLoading onClick={closeForm} label={t('stockUi.assetCategory.backToList')} icon={<FiArrowLeft size={16} />} />
         </div>
 
         {note ? (
@@ -377,7 +379,7 @@ const AssetCategoriesTab = () => {
           />
         ) : (
           <p className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-            That category is not in the list — it may have been removed. Go back and pick one.
+            {t('stockUi.assetCategory.notFound')}
           </p>
         )}
       </div>
@@ -395,7 +397,7 @@ const AssetCategoriesTab = () => {
       <div className="mb-2">
         <ButtonLoading
           onClick={() => openForm()}
-          label="Add a category"
+          label={t('stockUi.assetCategory.addCategory')}
           icon={<FiPlus size={16} />}
         />
       </div>
@@ -403,7 +405,7 @@ const AssetCategoriesTab = () => {
       <Table
         columns={columns}
         data={rows}
-        noDataMessage="No categories yet. Add one — furniture, vehicles, computers — and give it a rate."
+        noDataMessage={t('stockUi.assetCategory.empty')}
       />
     </div>
   );

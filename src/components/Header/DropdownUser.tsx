@@ -18,7 +18,6 @@ import {
   MdDelete,
   MdWorkspacePremium,
   MdExitToApp,
-  MdContacts,
   MdPersonOff,
 } from 'react-icons/md';
 import { Button } from '../../pages/UiElements/CustomButtons';
@@ -122,7 +121,7 @@ const DropdownUser = () => {
           <span className="block text-sm font-medium text-[rgb(var(--c-text))]">
             {me.name}
           </span>
-          <span className="block text-xs text-[rgb(var(--c-text))]">Trx. Dt. {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
+          <span className="block text-xs text-[rgb(var(--c-text))]">{t('shellUi.trxDateShort')} {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}</span>
         </span>
         {/* The count rides on the avatar, not only on the menu row inside.
             My Tasks now lives behind a closed dropdown, and a badge nobody can
@@ -145,7 +144,7 @@ const DropdownUser = () => {
           {newAssignedCount > 0 ? (
             <span
               className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-white bg-danger px-1 text-[10px] font-bold leading-none text-white dark:border-boxdark"
-              title={`${newAssignedCount} new task${newAssignedCount > 1 ? 's' : ''} assigned to you`}
+              title={t('shellUi.newTasksAssigned', { n: newAssignedCount })}
             >
               {newAssignedCount}
             </span>
@@ -174,7 +173,14 @@ const DropdownUser = () => {
         <div
           className={`zone-reset absolute right-0 mt-4 flex max-h-[calc(100vh-5rem)] w-62.5 flex-col overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default`}
         >
-          <ul className="flex flex-col gap-5 border-b border-[rgb(var(--c-border))] px-6 py-7.5">
+          {/* Any link in the menu closes it once chosen; the look switcher is
+              not a link, so it keeps the menu open. */}
+          <ul
+            className="flex flex-col gap-5 border-b border-[rgb(var(--c-border))] px-6 py-7.5"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest('a')) setDropdownOpen(false);
+            }}
+          >
             <li>
               <Link
                 to={routes.dashboard}
@@ -215,7 +221,7 @@ const DropdownUser = () => {
                 {newAssignedCount > 0 ? (
                   <span
                     className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-bold text-white"
-                    title={`${newAssignedCount} new task${newAssignedCount > 1 ? 's' : ''} assigned to you`}
+                    title={t('shellUi.newTasksAssigned', { n: newAssignedCount })}
                   >
                     {newAssignedCount}
                   </span>
@@ -264,15 +270,6 @@ const DropdownUser = () => {
               <div className="flex items-center justify-end rounded-sm bg-gray-50 px-3 py-1.5 dark:bg-meta-4">
                 <DarkModeSwitcher />
               </div>
-            </li>
-            <li>
-              <Link
-                to="#"
-                className="flex items-center gap-3.5 text-sm font-medium duration-300 ease-in-out hover:text-primary dark:hover:text-blue-400 lg:text-base"
-              >
-                <MdContacts size={24} />
-                My Contacts
-              </Link>
             </li>
             {/* Was "Account Settings" pointing at /settings, which no route
                 served -- the page it opened was blank. The one account setting

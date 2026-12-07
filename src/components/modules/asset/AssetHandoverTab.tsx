@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import { FiChevronRight } from 'react-icons/fi';
 
@@ -62,6 +63,7 @@ const onTheDay = (value?: string | null): string => {
 const today = () => asText(new Date());
 
 const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -85,7 +87,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
 
       setData(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the register');
+      toast.error(error?.response?.data?.message || t('stockUi.assetHandover.readFailed'));
     } finally {
       setLoading(false);
     }
@@ -112,7 +114,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
           <InputDatePicker
             id="handover_as_of"
             name="as_of"
-            label="As it stood on"
+            label={t('stockUi.assetHandover.asOf')}
             selectedDate={asDate(asOf)}
             setSelectedDate={(date: Date | null) => setAsOf(asText(date))}
             setCurrentDate={() => undefined}
@@ -124,8 +126,8 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
           <InputElement
             id="handover_search"
             name="search"
-            label="Find"
-            placeholder="An asset, a person, a branch"
+            label={t('stockUi.assetHandover.find')}
+            placeholder={t('stockUi.assetHandover.findPlaceholder')}
             value={search}
             onChange={(e: any) => setSearch(e.target.value)}
           />
@@ -136,23 +138,23 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
       {/* ⚠️ What is out comes first and in words. It is the number the register
           is opened for; how many movements were recorded is background. */}
       <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 rounded border border-[rgb(var(--c-border))] p-2 text-sm">
-        <span className="text-black dark:text-white">
-          <strong>{summary.out}</strong> of {summary.assets} out with somebody
+        <span className="text-[rgb(var(--c-text))]">
+          {t('stockUi.assetHandover.outOf', { out: summary.out, total: summary.assets })}
         </span>
-        <span className="text-success dark:text-emerald-400">In hand {summary.in_hand}</span>
-        <span className="text-gray-500 dark:text-gray-400">{summary.movements} movements recorded</span>
+        <span className="text-success dark:text-emerald-400">{t('stockUi.assetHandover.inHand', { n: summary.in_hand })}</span>
+        <span className="text-gray-500 dark:text-gray-400">{t('stockUi.assetHandover.movementsRecorded', { n: summary.movements })}</span>
       </div>
 
       <div className="overflow-x-auto">
         <table className="w-full table-auto">
           <thead>
             <tr className="bg-[rgb(var(--c-table-head))] text-left">
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Asset</th>
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">With</th>
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">At</th>
-              <th className="px-3 py-2 text-sm font-medium text-black dark:text-white">Since</th>
-              <th className="px-3 py-2 text-right text-sm font-medium text-black dark:text-white">
-                Days out
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Asset')}</th>
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">{t('stockUi.assetHandover.colWith')}</th>
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">{t('stockUi.assetHandover.colAt')}</th>
+              <th className="px-3 py-2 text-sm font-medium text-[rgb(var(--c-text))]">{t('stockUi.assetHandover.colSince')}</th>
+              <th className="px-3 py-2 text-right text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('stockUi.assetHandover.colDaysOut')}
               </th>
               {/* Narrow and unlabelled: the chevron is the affordance, not a
                   column of its own worth a heading. */}
@@ -170,19 +172,19 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
                 <tr
                   key={row.asset_id}
                   onClick={() => setCaring(row)}
-                  title={`Open ${row.name}`}
+                  title={t('stockUi.assetHandover.openName', { name: row.name })}
                   className="cursor-pointer border-b border-[rgb(var(--c-border))] transition-colors hover:bg-gray-2 dark:hover:bg-meta-4"
                 >
                   <td className="px-3 py-2">
-                    <p className="text-black dark:text-white">{row.name}</p>
+                    <p className="text-[rgb(var(--c-text))]">{row.name}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">{row.code}</p>
                   </td>
-                  <td className="px-3 py-2 text-black dark:text-white">{row.with || '—'}</td>
+                  <td className="px-3 py-2 text-[rgb(var(--c-text))]">{row.with || '—'}</td>
                   <td className="px-3 py-2 text-gray-600 dark:text-gray-300">{row.at || '—'}</td>
                   <td className="px-3 py-2 text-gray-600 dark:text-gray-300">{onTheDay(row.since)}</td>
                   {/* Plain, however long it has been. A register that shouted at
                       ninety days would be reporting a rule nobody has set. */}
-                  <td className="px-3 py-2 text-right text-black dark:text-white">{row.days_out}</td>
+                  <td className="px-3 py-2 text-right text-[rgb(var(--c-text))]">{row.days_out}</td>
                   <td className="px-3 py-2 text-right text-gray-400">
                     <FiChevronRight size={16} />
                   </td>
@@ -191,7 +193,7 @@ const AssetHandoverTab = ({ branchId }: { branchId: number | string }) => {
             ) : (
               <tr>
                 <td colSpan={6} className="px-3 py-6 text-center text-gray-500 dark:text-gray-400">
-                  {search.trim() ? 'Nothing out matches that.' : 'Everything is in hand.'}
+                  {search.trim() ? t('stockUi.assetHandover.noMatch') : t('stockUi.assetHandover.allInHand')}
                 </td>
               </tr>
             )}

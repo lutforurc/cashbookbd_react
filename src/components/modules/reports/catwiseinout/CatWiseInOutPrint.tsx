@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
@@ -26,10 +27,10 @@ type Props = {
 /// ──────────────────────────────────
 /// Group rows by Category
 /// ──────────────────────────────────
-const groupByCategory = (rows: RowType[]) => {
+const groupByCategory = (rows: RowType[], unknownLabel: string) => {
     const groups: Record<string, RowType[]> = {};
     rows.forEach((row) => {
-        const key = row.cat_name || "Unknown";
+        const key = row.cat_name || unknownLabel;
         if (!groups[key]) groups[key] = [];
         groups[key].push(row);
     });
@@ -106,14 +107,15 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
             endDate,
             rowsPerPage = 25,
             fontSize = 10,
-            title = "Category Wise In/Out Report",
+            title,
         },
         ref
     ) => {
+        const { t } = useTranslation();
         const fs = fontSize;
 
         // Group rows
-        const grouped = groupByCategory(rows);
+        const grouped = groupByCategory(rows, t('reportUiA.catwiseinout.unknown'));
 
         // break into pages
         const pages = paginateGroupedRows(grouped, rowsPerPage);
@@ -134,9 +136,9 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
 
                         {/* HEADER */}
                         <div className="mb-4">
-                            <h4 className="font-semibold text-center">{title}</h4>
+                            <h4 className="font-semibold text-center">{title ?? t('reportUiA.catwiseinout.printTitle')}</h4>
                             <div className="text-center text-xs mt-1">
-                                <strong>Date:</strong> {startDate || "-"} to {endDate || "-"}
+                                <strong>{t('reportUiA.catwiseinout.dateColon')}</strong> {startDate || "-"} {t("reportLabel.to")} {endDate || "-"}
                             </div>
                         </div>
 
@@ -148,19 +150,19 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
                                         className="border border-gray-900 px-2 py-2 text-center w-10"
                                         style={{ fontSize: fs }}
                                     >
-                                        Sl
+                                        {t("uiLabel.Sl")}
                                     </th>
                                     <th
                                         className="border border-gray-900 px-2 py-2 text-left"
                                         style={{ fontSize: fs }}
                                     >
-                                        Product
+                                        {t("uiLabel.Product")}
                                     </th>
                                     <th
                                         className="border border-gray-900 px-2 py-2 text-right w-30"
                                         style={{ fontSize: fs }}
                                     >
-                                        Quantity
+                                        {t("uiLabel.Quantity")}
                                     </th>
                                 </tr>
                             </thead>
@@ -176,7 +178,7 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
                                                     className="border border-gray-900 px-2 py-1 font-semibold"
                                                     style={{ fontSize: fs }}
                                                 >
-                                                    Category: {item.category}
+                                                    {t('reportUiA.catwiseinout.categoryColon')} {item.category}
                                                 </td>
                                             </tr>
                                         );
@@ -219,7 +221,7 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
                                                     className="border border-gray-900 px-2 py-1 text-right"
                                                     style={{ fontSize: fs }}
                                                 >
-                                                    {item.category} Total:
+                                                    {t("reportUiA.catwiseinout.categoryTotal", { category: item.category })}
                                                 </td>
                                                 <td
                                                     className="border border-gray-900 px-2 py-1 text-right"
@@ -242,7 +244,7 @@ const CatWiseInOutPrint = React.forwardRef<HTMLDivElement, Props>(
                                             className="border border-gray-900 px-2 py-2 text-right"
                                             style={{ fontSize: fs }}
                                         >
-                                            Grand Total:
+                                            {t('reportUiA.catwiseinout.grandTotalColon')}
                                         </td>
                                         <td
                                             className="border border-gray-900 px-2 py-2 text-right"

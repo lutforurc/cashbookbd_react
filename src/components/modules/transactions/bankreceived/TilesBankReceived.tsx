@@ -28,6 +28,7 @@ import Loader from '../../../../common/Loader';
 import { Navigate, useNavigate } from 'react-router-dom';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
+import { useTranslation } from 'react-i18next';
 
 interface TransactionList {
   id: string | number;
@@ -78,6 +79,7 @@ const initialReceivedItem: ReceivedItem = {
 };
 
 const TilesBankReceived = () => {
+  const { t } = useTranslation('common');
   const prevDataRef = useRef(null);
   const dispatch = useDispatch();
   const coal3 = useSelector((s: any) => s.coal3);
@@ -257,7 +259,7 @@ const TilesBankReceived = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (invoiceNo === '') {
-      toast.error('Please enter a search value.');
+      toast.error(t('trxUi.enterSearchValue'));
       return;
     }
 
@@ -273,12 +275,12 @@ const TilesBankReceived = () => {
       setIsUpdating(false);
       setIsUpdateButton(true);
 
-      toast.success(response?.message || 'Search successful.');
+      toast.success(response?.message || t('trxUi.searchSuccessful'));
 
     } catch (error: any) {
       setIsUpdateButton(false);
       setReceivedData(null);
-      toast.error(error?.message || 'Error searching invoice.');
+      toast.error(error?.message || t('trxUi.searchError'));
       console.error('Error searching invoice:', error);
     } finally {
       setIsLoading(false);   // ✅ hide Loader
@@ -330,7 +332,7 @@ const TilesBankReceived = () => {
   const handleAdd = () => {
     const [transaction] = formData.transactionList || [];
     if (!transaction?.account || !transaction?.amount) {
-      toast.warning('Please select account and enter amount');
+      toast.warning(t('trxUi.selectAccountAndAmount'));
       return;
     }
 
@@ -375,10 +377,10 @@ const TilesBankReceived = () => {
         setUpdateTransactionId(id);
         setTimeout(() => document.getElementById('account')?.focus(), 100); // Optional: focus account-এ
         setIsUpdating(true); // Update mode on
-        toast.info('Transaction loaded for editing.'); // Optional: user feedback
+        toast.info(t('trxUi.transactionLoaded')); // Optional: user feedback
       } else {
         setIsUpdating(false); // Update mode off
-        toast.warning('Transaction not found.');
+        toast.warning(t('trxUi.transactionNotFound'));
       }
     },
     [tableData, formData],
@@ -395,7 +397,7 @@ const TilesBankReceived = () => {
 
     const receivedVoucher = formData.transactionList?.[0];
     if (!receivedVoucher) {
-      toast.warning('No transaction data in form.');
+      toast.warning(t('trxUi.noTransactionInForm'));
       return;
     }
 
@@ -444,7 +446,7 @@ const TilesBankReceived = () => {
     }));
 
     setUpdateTransactionId(null);
-    toast.success('Transaction updated successfully!');
+    toast.success(t('trxUi.transactionUpdated'));
   };
 
   const totalAmount = useMemo(
@@ -487,7 +489,7 @@ const TilesBankReceived = () => {
       (item) => item.transactionList || [],
     );
     if (!transactions.length)
-      return toast.warning('Add at least one transaction');
+      return toast.warning(t('trxUi.addAtLeastOne'));
 
     // ⚠️ The same guard the update path has carried from the start. The bank box
     // starts on the placeholder option, whose id is '' -- and an empty string
@@ -495,7 +497,7 @@ const TilesBankReceived = () => {
     // bank contra leg was inserted with coa4_id NULL and died as
     // "1048 Column 'coa4_id' cannot be null" on the desk's screen (2026-09-27).
     if (!formData.bankReceivedAccount) {
-      toast.warning('Please select Receiver Bank Account.');
+      toast.warning(t('trxUi.selectReceiverBank'));
       return;
     }
 
@@ -544,7 +546,7 @@ const TilesBankReceived = () => {
       setPreviousBalance(0);
 
     } catch (error: any) {
-      toastRefusal(typeof error === 'string' ? error : error?.message || 'Something went wrong while saving.');
+      toastRefusal(typeof error === 'string' ? error : error?.message || t('trxUi.saveError'));
     } finally {
       setSaveButtonLoading(false);
       setIsLoading(false);
@@ -568,21 +570,23 @@ const TilesBankReceived = () => {
   // nothing reads it.
 
   const handleBankReceivedUpdate = async () => {
-
+    if (updatingLoading) return;
     setUpdatingLoading(true);
     setIsLoading(true);
 
     // ✅ Validation
     const transactions = tableData.flatMap((item) => item.transactionList || []);
     if (!transactions.length) {
-      toast.warning('No transactions to update.');
+      toast.warning(t('trxUi.noTransactionsToUpdate'));
       setUpdatingLoading(false);
+      setIsLoading(false);
       return;
     }
 
     if (!formData.bankReceivedAccount) {
-      toast.warning('Please select Receiver Bank Account.');
+      toast.warning(t('trxUi.selectReceiverBank'));
       setUpdatingLoading(false);
+      setIsLoading(false);
       return;
     }
 
@@ -646,7 +650,7 @@ const TilesBankReceived = () => {
       // and the sentence in it is meant for the desk -- the discount journal is
       // already signed off, the chart holds no discount head. The same call
       // handleSave's catch makes.
-      toastRefusal(typeof error === 'string' ? error : error?.message || 'Failed to update transaction.');
+      toastRefusal(typeof error === 'string' ? error : error?.message || t('trxUi.updateFailed'));
     } finally {
       setIsLoading(false);
       setUpdatingLoading(false);
@@ -657,7 +661,7 @@ const TilesBankReceived = () => {
   }
   // useCtrlS(handleSave);
   useCtrlS(() => {
-    if (isUpdateButton) return handleBankReceivedUpdate();
+    if (isUpdateButton) return; // Ctrl+U updates; Ctrl+S only ever saves.
     return handleSave();
   });
 
@@ -671,7 +675,7 @@ const TilesBankReceived = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Bank Received" screen="bank-received.tiles" />
+        <HelmetTitle title={t('uiLabel.Bank Received')} screen="bank-received.tiles" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {isLoading && <Loader />}
@@ -689,7 +693,7 @@ const TilesBankReceived = () => {
                   receipt answers to no order, so the payload never names one
                   and the server clears any order_no it finds. */}
               <div className="">
-                <label htmlFor="">Bank Received Account</label>
+                <label htmlFor="">{t('uiLabel.Bank Received Account')}</label>
                 <CategoryDropdown
                   onChange={bankReceivedAccountHandler}
                   className={`w-full font-medium text-sm ${formData.mtmId && 'border! border-red-800!'}`}
@@ -699,12 +703,12 @@ const TilesBankReceived = () => {
               </div>
 
               <div>
-                <label htmlFor="">Select Transaction Account</label>
+                <label htmlFor="">{t('trxUi.selectTransactionAccount')}</label>
                 <DdlMultiline
  id="account"
  name="account"
  className=""
- placeholder="Select Transaction Account"
+ placeholder={t('trxUi.selectTransactionAccount')}
  onSelect={transactionAccountHandler} // ✅ পুরোনো handler বাদ
  value={
  formData.transactionList &&
@@ -730,8 +734,8 @@ const TilesBankReceived = () => {
                 id="remarks"
                 value={formData.transactionList?.[0]?.remarks || ''}
                 name="remarks"
-                placeholder={'Enter Remarks'}
-                label={'Enter Remarks'}
+                placeholder={t('trxUi.enterRemarks')}
+                label={t('trxUi.enterRemarks')}
                 className={''}
                 list="bank-received-remark-suggestions"
                 autoComplete="off"
@@ -766,7 +770,7 @@ const TilesBankReceived = () => {
                   used to swallow the line, which reads as owing nothing. */}
               {previousBalance !== 0 ? (
                 <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-2 py-1 text-sm">
-                  <span>Previous Balance</span>
+                  <span>{t('uiLabel.Previous Balance')}</span>
                   <span className="font-semibold">
                     {thousandSeparator(previousBalance)}
                   </span>
@@ -778,8 +782,8 @@ const TilesBankReceived = () => {
                 value={String(formData.transactionList?.[0]?.amount || '')}
                 name="amount"
                 type="number"
-                placeholder="Enter Amount"
-                label="Amount (Tk.)"
+                placeholder={t('uiLabel.Enter Amount')}
+                label={t('uiLabel.Amount (Tk.)')}
                 onChange={(e) => {
                   const current = formData.transactionList?.[0] || {
                     id: Date.now(),
@@ -803,8 +807,8 @@ const TilesBankReceived = () => {
                   value={formData.discount ?? ''}
                   name="discount"
                   type="number"
-                  placeholder="Enter Discount"
-                  label="Discount (Tk.)"
+                  placeholder={t('trxUi.enterDiscount')}
+                  label={t('uiLabel.Discount (Tk.)')}
                   className=""
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -820,7 +824,7 @@ const TilesBankReceived = () => {
                     this voucher's own numbers. Kept in step with the line above. */}
                 {previousBalance !== 0 ? (
                   <div className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
-                    <div>Current Balance = Previous Balance − Amount (Tk.) − Discount (Tk.)</div>
+                    <div>{t('invoiceUi2.currentBalanceMinus')}</div>
                     <div>
                       {thousandSeparator(previousBalance)} − {thousandSeparator(amountValue)} −{' '}
                       {thousandSeparator(discountValue)} ={' '}
@@ -836,8 +840,8 @@ const TilesBankReceived = () => {
                 id="manual_voucher_no"
                 value={formData.instrumentNo ?? ''}
                 name="manual_voucher_no"
-                placeholder="Enter Cheque / Instrument No"
-                label="Cheque / Instrument No"
+                placeholder={t('trxUi.enterChequeNo')}
+                label={t('uiLabel.Cheque / Instrument No')}
                 className=""
                 onChange={(e) =>
                   setFormData((prev) => ({
@@ -883,7 +887,7 @@ const TilesBankReceived = () => {
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editReceivedVoucher}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -904,7 +908,7 @@ const TilesBankReceived = () => {
                     }
                   }}
                   buttonLoading={buttonLoading}
-                  label={buttonLoading ? 'Loading...' : 'Add New'}
+                  label={buttonLoading ? t('uiLabel.Loading...') : t('uiLabel.Add New')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -917,7 +921,7 @@ const TilesBankReceived = () => {
                 <ButtonLoading
                   onClick={handleBankReceivedUpdate}
                   buttonLoading={updatingLoading}
-                  label={updatingLoading ? 'Updating...' : 'Update'}
+                  label={updatingLoading ? t('trxUi.updating') : t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -929,7 +933,7 @@ const TilesBankReceived = () => {
                   disabled={saveButtonLoading}
                   onClick={handleSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 p-2"
                   icon={
@@ -942,7 +946,7 @@ const TilesBankReceived = () => {
                 disabled={saveButtonLoading}
                 onClick={handleHome}
                 buttonLoading={saveButtonLoading}
-                label={`Home`}
+                label={t('uiLabel.Home')}
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
@@ -963,24 +967,24 @@ const TilesBankReceived = () => {
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Description{' '}
+                  {t('uiLabel.Description')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Remarks{' '}
+                  {t('uiLabel.Remarks')}{' '}
                 </th>
                 {trackedProducts.length > 0 ? (
                   <th scope="col" className={`px-2 py-2 `}>
                     {' '}
-                    Product{' '}
+                    {t('uiLabel.Product')}{' '}
                   </th>
                 ) : null}
                 <th scope="col" className={`px-2 py-2 text-right`}>
                   {' '}
-                  Amount{' '}
+                  {t('uiLabel.Amount')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                  Action
+                  {t('uiLabel.Action')}
                 </th>
               </tr>
             </thead>
@@ -1030,7 +1034,7 @@ const TilesBankReceived = () => {
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={trackedProducts.length > 0 ? 3 : 2}
                 >
-                  Received Total
+                  {t('uiLabel.Received Total')}
                 </td>
                 <td
                   className={`px-2 py-2 font-bold whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right  text-gray-900`}

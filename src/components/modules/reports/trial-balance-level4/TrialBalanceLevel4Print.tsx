@@ -4,6 +4,7 @@ import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import { rl } from '../../../../i18n/reportLabel';
+import { useTranslation } from 'react-i18next';
 
 type TrialBalancePrintRow = {
   key: string;
@@ -53,6 +54,7 @@ const TrialBalanceLevel4Print = React.forwardRef<
   HTMLDivElement,
   TrialBalanceLevel4PrintProps
 >(({ branchName, startDate, endDate, fontSize, rows, rowsPerPage = 20, totals }, ref) => {
+  const { t } = useTranslation();
   const fs = Number.isFinite(fontSize) ? Number(fontSize) : 12;
   const totalFs = Math.max(fs - 1, 8);
   const pages = chunkRows(rows || [], rowsPerPage);
@@ -123,7 +125,7 @@ const TrialBalanceLevel4Print = React.forwardRef<
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-1 py-1 text-center"
                     >
-                      Sl
+                      {t('uiLabel.Sl')}
                     </th>
                     <th
                       rowSpan={2}

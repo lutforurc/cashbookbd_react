@@ -21,6 +21,7 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import SalesReferrerPrint from './SalesReferrerPrint';
 import ReferrerMasterModal from './ReferrerMasterModal';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Who recommended a sale, and what that came to -- one screen with both halves:
@@ -66,6 +67,7 @@ const parseApiDate = (said: any): Date | null => {
 // has to name a row that names nobody.
 
 const SalesReferrer = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -111,7 +113,7 @@ const SalesReferrer = ({ user }: any) => {
 
   const load = async () => {
     if (!branchId) {
-      toast.info('Choose a branch first.');
+      toast.info(t('reportUiB.selectBranch'));
       return;
     }
 
@@ -136,7 +138,7 @@ const SalesReferrer = ({ user }: any) => {
       if (data?.from && !startDate) setStartDate(parseApiDate(data.from));
       if (data?.to && !endDate) setEndDate(parseApiDate(data.to));
     } catch (error: any) {
-      if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not read the referrer report.');
+      if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.reportLoadFailed'));
       setReport(null);
     } finally {
       setLoading(false);
@@ -169,7 +171,7 @@ const SalesReferrer = ({ user }: any) => {
 
       setBills(response?.data?.data?.data?.rows ?? response?.data?.data?.rows ?? []);
     } catch (error: any) {
-      if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not read those bills.');
+      if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.billsLoadFailed'));
       setOpenId(null);
     } finally {
       setLoadingBills(false);
@@ -187,7 +189,7 @@ const SalesReferrer = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Referer',
+    documentTitle: t('tabLabel.Referer'),
   });
 
   const rows: any[] = report?.rows ?? [];
@@ -206,38 +208,38 @@ const SalesReferrer = ({ user }: any) => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl No.',
+      header: t('uiLabel.Sl. No.'),
       cellClass: 'w-20 whitespace-nowrap',
       render: (_row: any, index: number) => index + 1,
     },
     {
       key: 'name',
-      header: 'Referrer',
+      header: t('reportUiB.referrer'),
       render: (row: any) => (
         <span className="cursor-pointer hover:underline">
           {row.name || `#${row.referrer_id}`}
         </span>
       ),
     },
-    { key: 'mobile', header: 'Mobile', cellClass: 'w-36' },
-    right('bills', 'Bills', (row) => count(row.bills), 'w-24'),
+    { key: 'mobile', header: t('uiLabel.Mobile'), cellClass: 'w-36' },
+    right('bills', t('reportUiB.bills'), (row) => count(row.bills), 'w-24'),
     // The bill's value before discount, and the discount apart -- the Sales
     // Ledger's own reading, so the two papers tie out against each other.
-    right('total', 'Bill Value', (row) => money(row.total), 'w-40'),
-    right('discount', 'Discount', (row) => money(row.discount), 'w-36'),
+    right('total', t('reportUiB.billValue'), (row) => money(row.total), 'w-40'),
+    right('discount', t('uiLabel.Discount'), (row) => money(row.discount), 'w-36'),
   ];
 
   const billColumns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       cellClass: 'w-28 whitespace-nowrap',
       render: (row: any) => dayjs(row.vr_date).format(appDayjsFormat()),
     },
-    { key: 'vr_no', header: 'Voucher#', cellClass: 'w-32 whitespace-nowrap' },
-    { key: 'customer', header: 'Customer' },
-    right('total', 'Bill Value', (row: any) => money(row.total), 'w-40'),
-    right('discount', 'Discount', (row: any) => money(row.discount), 'w-36'),
+    { key: 'vr_no', header: t('uiLabel.Voucher#'), cellClass: 'w-32 whitespace-nowrap' },
+    { key: 'customer', header: t('uiLabel.Customer') },
+    right('total', t('reportUiB.billValue'), (row: any) => money(row.total), 'w-40'),
+    right('discount', t('uiLabel.Discount'), (row: any) => money(row.discount), 'w-36'),
   ];
 
   // The grand total is summed from the rows on screen rather than asked of the
@@ -265,7 +267,7 @@ const SalesReferrer = ({ user }: any) => {
   const footerRows = report
     ? [
         [
-          { label: 'Total', className: 'text-right font-semibold', colSpan: 3 },
+          { label: t('uiLabel.Total'), className: 'text-right font-semibold', colSpan: 3 },
           ...columns.slice(3).map((c) => ({
             label: c.render(grand),
             className: 'text-right font-semibold',
@@ -278,13 +280,13 @@ const SalesReferrer = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Referer" />
+      <HelmetTitle title={t('tabLabel.Referer')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')}
             </label>
             <BranchDropdown
               defaultValue={user?.user?.branch_id}
@@ -296,8 +298,8 @@ const SalesReferrer = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Start Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Start Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -308,8 +310,8 @@ const SalesReferrer = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              End Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.End Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -324,14 +326,14 @@ const SalesReferrer = ({ user }: any) => {
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6 min-w-30"
           />
           <ButtonLoading
             onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRotateCcw />}
             className="px-4"
           />
@@ -340,11 +342,11 @@ const SalesReferrer = ({ user }: any) => {
           <ButtonLoading
             onClick={() => setShowMaster(true)}
             buttonLoading={false}
-            label="Referrers"
+            label={t('uiLabel.Referrers')}
             icon={<FiList />}
             className="px-4"
           />
-          <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!report} />
+          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>
 
@@ -359,7 +361,7 @@ const SalesReferrer = ({ user }: any) => {
           getRowKey={(row: any) => row.referrer_id}
           onRowClick={openBills}
           rowClassName={(row: any) => (Number(row.referrer_id) === openId ? 'font-semibold' : '')}
-          noDataMessage="Choose a branch, then press Apply."
+          noDataMessage={t('reportUiB.chooseBranchThenApply')}
           renderRowExpansion={(row: any) =>
             Number(row.referrer_id) === openId ? (
               <div className="px-2 py-2">
@@ -370,7 +372,7 @@ const SalesReferrer = ({ user }: any) => {
                     columns={billColumns}
                     data={bills}
                     getRowKey={(b: any) => b.id}
-                    noDataMessage="No bills under this referrer."
+                    noDataMessage={t('reportUiB.noBillsUnderReferrer')}
                   />
                 )}
               </div>

@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import dayjs from "dayjs";
+import { useTranslation } from "react-i18next";
 import { FiSave, FiRefreshCcw, FiArrowLeft } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -17,6 +19,7 @@ import BuildingFloorDropdown from "../../../utils/utils-functions/BuildingFloorD
 import { set } from "react-datepicker/dist/date_utils";
 
 const AddEditUnit = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id, flatId } = useParams();
@@ -52,7 +55,7 @@ const AddEditUnit = () => {
     // ✅ react-select expects {value,label}
     setSelectedFloor({
       value: u.flat_id,
-      label: u.flat?.flat_name || u.flat?.name || "Basement",
+      label: u.flat?.flat_name || u.flat?.name || t('moduleUi2.reBUnit.basement'),
     });
   }, [unitState?.editUnit]);
 
@@ -94,11 +97,12 @@ const AddEditUnit = () => {
       setter(date);
       setFormData((prev) => ({
         ...prev,
-        [field]: date ? date.toISOString().split("T")[0] : null,
+        [field]: date ? dayjs(date).format("YYYY-MM-DD") : null,
       }));
     };
 
   const handleSave = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
 
     const action = isEdit
@@ -110,7 +114,7 @@ const AddEditUnit = () => {
     if (action.meta.requestStatus === "fulfilled") {
       dispatch(clearUnitState());
 
-      toast.success(isEdit ? "Unit updated successfully" : "Unit created successfully", {
+      toast.success(isEdit ? t('reUi.unitUpdated') : t('reUi.unitCreated'), {
         autoClose: 3000,
       });
 
@@ -124,7 +128,7 @@ const AddEditUnit = () => {
     }
 
     console.log("SAVE FAILED ACTION:", action);
-    toast.error(action.payload || "Failed to save unit");
+    toast.error(action.payload || t('reUi.unitSaveFailed'));
   };
 
   const handleReset = () => {
@@ -149,18 +153,18 @@ const AddEditUnit = () => {
   };
 
   const unitTypes = [
-    { id: "unit", name: "Unit" },
-    { id: "parking", name: "Parking" },
+    { id: "unit", name: t('uiLabel.Unit') },
+    { id: "parking", name: t('uiLabel.Parking') },
   ];
 
   return (
     <>
-      <HelmetTitle title={isEdit ? "Edit Unit" : "Add Unit"} />
+      <HelmetTitle title={isEdit ? t('uiLabel.Edit Unit') : t('reUi.addUnit')} />
 
       {/* BASIC INFO */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div>
-          <label>Select Floor</label>
+          <label>{t('reUi.selectFloor')}</label>
           <BuildingFloorDropdown
             name="flat_id"
             value={selectedFloor}
@@ -170,8 +174,8 @@ const AddEditUnit = () => {
         <InputElement
           id="unit_no"
           name="unit_no"
-          label="Unit No"
-          placeholder="Unit A / 101"
+          label={t('reUi.unitNo')}
+          placeholder={t('moduleUi2.reBUnit.unitNoPh')}
           value={formData.unit_no}
           onChange={handleOnChange}
         />
@@ -179,7 +183,7 @@ const AddEditUnit = () => {
         <InputElement
           id="size_sqft"
           name="size_sqft"
-          label="Size (sqft)"
+          label={t('reUi.sizeSqft')}
           placeholder="1200"
           value={formData.size_sqft}
           onChange={handleOnChange}
@@ -188,7 +192,7 @@ const AddEditUnit = () => {
         <InputElement
           id="allocated_cost"
           name="allocated_cost"
-          label="Allocated Cost"
+          label={t('uiLabel.Allocated Cost')}
           placeholder="0.00"
           value={formData.allocated_cost}
           onChange={handleOnChange}
@@ -197,14 +201,14 @@ const AddEditUnit = () => {
         <InputElement
           id="sale_price"
           name="sale_price"
-          label="Unite Rate"
+          label={t('reUi.unitRate')}
           placeholder="0.00"
           value={formData.sale_price ?? ""}
           onChange={handleOnChange}
         />
 
         <div>
-          <label>Sale Date</label>
+          <label>{t('uiLabel.Sale Date')}</label>
           <InputDatePicker
  selectedDate={saleDate}
  setSelectedDate={setSaleDate}
@@ -221,8 +225,8 @@ const AddEditUnit = () => {
           <InputElement
             id="notes"
             name="notes"
-            label="Notes"
-            placeholder="Optional notes"
+            label={t('uiLabel.Notes')}
+            placeholder={t('uiLabel.Optional notes')}
             value={formData.notes ?? ""}
             onChange={handleOnChange}
           />
@@ -231,7 +235,7 @@ const AddEditUnit = () => {
           <DropdownCommon
  id="unit_type"
  name="unit_type"
- label="Select Unit Type"
+ label={t('uiLabel.Select Unit Type')}
  data={unitTypes}
  className=""
  value={String(formData.unit_type ?? "unit")}   // ✅ controlled
@@ -242,7 +246,7 @@ const AddEditUnit = () => {
           <DropdownCommon
  id="status"
  name="status"
- label="Select Status"
+ label={t('reUi.selectStatus')}
  data={status}
  className=""
  value={formData.status.toString()}
@@ -256,7 +260,7 @@ const AddEditUnit = () => {
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={buttonLoading}
-          label={isEdit ? "Update" : "Save"}
+          label={isEdit ? t('uiLabel.Update') : t('uiLabel.Save')}
           className="p-2"
           icon={<FiSave className="mr-2 text-lg" />}
         />
@@ -264,7 +268,7 @@ const AddEditUnit = () => {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           className="p-2"
           icon={<FiRefreshCcw className="mr-2 text-lg" />}
         />
@@ -272,7 +276,7 @@ const AddEditUnit = () => {
         <ButtonLoading
           onClick={() => navigate(`/real-estate/unit/list`)}
           buttonLoading={false}
-          label="Back"
+          label={t('uiLabel.Back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

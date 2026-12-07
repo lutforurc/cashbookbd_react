@@ -3,6 +3,8 @@ import React, { useEffect } from 'react';
 import { FiCreditCard, FiGrid, FiRefreshCw, FiTrendingUp, FiUsers } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../i18n';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import {
@@ -24,13 +26,14 @@ const statNumber = (value: number | string | null | undefined) => {
 };
 
 const ResellerDashboard: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const { overview, companies, payments, commissionLedgers, loading, error } = useSelector((state: any) => state.reseller);
   const clientColumns = [
-    { key: 'company', header: 'Company' },
-    { key: 'plan', header: 'Plan' },
-    { key: 'subscription', header: 'Subscription' },
-    { key: 'access', header: 'Access' },
+    { key: 'company', header: t('uiLabel.Company') },
+    { key: 'plan', header: t('uiLabel.Plan') },
+    { key: 'subscription', header: t('uiLabel.Subscription') },
+    { key: 'access', header: t('uiLabel.Access') },
   ];
   const clientTableData = companies.map((company: any) => ({
     id: company.id,
@@ -40,10 +43,10 @@ const ResellerDashboard: React.FC = () => {
     access: company.access_status || '-',
   }));
   const commissionColumns = [
-    { key: 'company', header: 'Company' },
-    { key: 'payment', header: 'Payment' },
-    { key: 'amount', header: 'Amount' },
-    { key: 'commission', header: 'Commission' },
+    { key: 'company', header: t('uiLabel.Company') },
+    { key: 'payment', header: t('uiLabel.Payment') },
+    { key: 'amount', header: t('uiLabel.Amount') },
+    { key: 'commission', header: t('uiLabel.Commission') },
   ];
   const commissionTableData = payments.map((payment: any) => ({
     id: payment.id,
@@ -54,12 +57,12 @@ const ResellerDashboard: React.FC = () => {
   }));
   const paymentDetails = commissionLedgers.filter((ledger: any) => ledger.ledger_type === 'paid');
   const paymentColumns = [
-    { key: 'date', header: 'Date' },
-    { key: 'method', header: 'Method' },
-    { key: 'account', header: 'Account' },
-    { key: 'reference', header: 'Reference' },
-    { key: 'amount', header: 'Amount' },
-    { key: 'notes', header: 'Notes' },
+    { key: 'date', header: t('uiLabel.Date') },
+    { key: 'method', header: t('uiLabel.Method') },
+    { key: 'account', header: t('uiLabel.Account') },
+    { key: 'reference', header: t('uiLabel.Reference') },
+    { key: 'amount', header: t('uiLabel.Amount') },
+    { key: 'notes', header: t('uiLabel.Notes') },
   ];
   const paymentTableData = paymentDetails.map((ledger: any) => ({
     id: ledger.id,
@@ -85,7 +88,7 @@ const ResellerDashboard: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <HelmetTitle title="Reseller" />
+      <HelmetTitle title={t('uiLabel.Reseller')} />
 
       <section className="border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -94,8 +97,8 @@ const ResellerDashboard: React.FC = () => {
               <FiGrid className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reseller Dashboard</h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-bodydark2">Your clients, subscription status, and commission position.</p>
+              <h1 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.dashboardTitle')}</h1>
+              <p className="mt-1 text-sm text-slate-500 dark:text-bodydark2">{t('adminUi.reseller.dashboardIntro')}</p>
             </div>
           </div>
 
@@ -105,19 +108,19 @@ const ResellerDashboard: React.FC = () => {
             buttonLoading={loading}
             disabled={loading}
             icon={<FiRefreshCw className="" />}
-            label={loading ? 'Refreshing...' : 'Refresh'}
+            label={loading ? t('uiLabel.Refreshing...') : t('uiLabel.Refresh')}
             className="w-34 p-2"
           />
         </div>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Clients" value={statNumber(overview?.assigned_companies)} />
-        <StatCard label="Approved Payments" value={statNumber(overview?.approved_payments)} />
-        <StatCard label="Approved Amount" value={thousandSeparator(overview?.approved_amount)} />
-        <StatCard label="Commission" value={currency(overview?.approved_commission)} />
-        <StatCard label="Paid" value={currency(overview?.paid_commission)} />
-        <StatCard label="Payable" value={currency(overview?.payable_commission)} />
+        <StatCard tone="Clients" label={t('uiLabel.Clients')} value={statNumber(overview?.assigned_companies)} />
+        <StatCard tone="Approved Payments" label={t('uiLabel.Approved Payments')} value={statNumber(overview?.approved_payments)} />
+        <StatCard tone="Approved Amount" label={t('uiLabel.Approved Amount')} value={thousandSeparator(overview?.approved_amount)} />
+        <StatCard tone="Commission" label={t('uiLabel.Commission')} value={currency(overview?.approved_commission)} />
+        <StatCard tone="Paid" label={t('uiLabel.Paid')} value={currency(overview?.paid_commission)} />
+        <StatCard tone="Payable" label={t('uiLabel.Payable')} value={currency(overview?.payable_commission)} />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -126,13 +129,13 @@ const ResellerDashboard: React.FC = () => {
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-500">
               <FiUsers className="h-4 w-4" />
             </span>
-            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">My Clients</h2>
+            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.reseller.myClients')}</h2>
           </div>
           <Table
             columns={clientColumns}
             data={clientTableData || []}
             perPage={10}
-            noDataMessage="No client assigned yet."
+            noDataMessage={t('adminUi.reseller.noClient')}
             className="shadow-none"
             theadClassName={TABLE_HEAD}
             tbodyClassName={TABLE_BODY}
@@ -144,13 +147,13 @@ const ResellerDashboard: React.FC = () => {
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-violet-500/10 text-violet-500">
               <FiTrendingUp className="h-4 w-4" />
             </span>
-            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Commission History</h2>
+            <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Commission History')}</h2>
           </div>
           <Table
             columns={commissionColumns}
             data={commissionTableData || []}
             perPage={10}
-            noDataMessage="No payment commission found."
+            noDataMessage={t('adminUi.reseller.noPaymentCommission')}
             className="shadow-none"
             theadClassName={TABLE_HEAD}
             tbodyClassName={TABLE_BODY}
@@ -163,13 +166,13 @@ const ResellerDashboard: React.FC = () => {
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-500">
             <FiCreditCard className="h-4 w-4" />
           </span>
-          <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Payment Details</h2>
+          <h2 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Payment Details')}</h2>
         </div>
         <Table
           columns={paymentColumns}
           data={paymentTableData || []}
           perPage={10}
-          noDataMessage="No reseller payment found."
+          noDataMessage={t('adminUi.reseller.noResellerPayment')}
           className="shadow-none"
           theadClassName={TABLE_HEAD}
           tbodyClassName={TABLE_BODY}
@@ -188,8 +191,8 @@ const STAT_TONES: Record<string, { bar: string; value: string }> = {
   Payable: { bar: 'bg-amber-500', value: 'text-amber-600 dark:text-amber-400' },
 };
 
-const StatCard = ({ label, value }: { label: string; value: number | string }) => {
-  const tone = STAT_TONES[label] || { bar: 'bg-slate-400', value: 'text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]' };
+const StatCard = ({ label, value, tone: toneKey }: { label: string; value: number | string; tone: string }) => {
+  const tone = STAT_TONES[toneKey] || { bar: 'bg-slate-400', value: 'text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]' };
   return (
     <div className="relative overflow-hidden border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-5 shadow-default transition hover:shadow-lg">
       <span className={`absolute inset-y-0 left-0 w-1 ${tone.bar}`} />
@@ -201,11 +204,11 @@ const StatCard = ({ label, value }: { label: string; value: number | string }) =
 
 const paymentMethodLabel = (method?: string | null) => {
   const labels: Record<string, string> = {
-    bkash: 'bKash',
-    nagad: 'Nagad',
-    bank: 'Bank',
-    cash: 'Cash',
-    other: 'Other',
+    bkash: i18n.t('adminUi.reseller.bkash'),
+    nagad: i18n.t('uiLabel.Nagad'),
+    bank: i18n.t('uiLabel.Bank'),
+    cash: i18n.t('uiLabel.Cash'),
+    other: i18n.t('adminUi.reseller.other'),
   };
   return method ? labels[method] || method : '-';
 };

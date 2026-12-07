@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
@@ -32,6 +33,7 @@ const chunkRows = (rows: OvertimeEmployeeRow[], perPage: number) => {
 
 const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ title, dates, rows, dayTotals, grandTotal, rowsPerPage = 12, fontSize = 12 }, ref) => {
+    const { t } = useTranslation();
     const pages = chunkRows(rows, rowsPerPage);
     const fs = Math.max(6, fontSize || 12);
     const longestNameLength = rows.reduce((max, row) => Math.max(max, String(row.employee_name || '').length), 4);
@@ -47,13 +49,13 @@ const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
         <thead>
           <tr>
             <th className="serial-cell matrix-header-cell">#</th>
-            <th className="name-cell matrix-header-cell">Name</th>
+            <th className="name-cell matrix-header-cell">{t('uiLabel.Name')}</th>
             {dates.map((date) => (
               <th key={date} className="day-cell matrix-header-cell">
                 {Number(date.slice(8, 10))}
               </th>
             ))}
-            <th className="total-cell matrix-header-cell">Total</th>
+            <th className="total-cell matrix-header-cell">{t('uiLabel.Total')}</th>
           </tr>
         </thead>
         <tbody>
@@ -79,7 +81,7 @@ const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
           {rows.length === 0 && (
             <tr>
               <td colSpan={dates.length + 3} className="empty-cell">
-                No overtime data found.
+                {t('hrmOtMatrix.noData')}
               </td>
             </tr>
           )}
@@ -87,7 +89,7 @@ const OvertimeReportPrint = React.forwardRef<HTMLDivElement, Props>(
         {rows.length > 0 && showFooter && (
           <tfoot>
             <tr>
-              <td colSpan={2} className="total-label-cell">Total</td>
+              <td colSpan={2} className="total-label-cell">{t('uiLabel.Total')}</td>
               {dayTotals.map((dayTotal, index) => (
                 <td key={`${dates[index]}-total`} className="day-cell total-row-cell">
                   {formatValue(dayTotal)}

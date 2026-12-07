@@ -16,8 +16,9 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import { chartDate } from '../../../utils/utils-functions/formatDate';
 import { fetchAttendanceAuditHistory } from './attendanceSlice';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { localDate } from '../localDate';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 const commandButtonClass = buttonClass('default', 'min-w-25 px-5 text-sm');
 
 const actionOptionsOf = (t: (key: string) => string) => [
@@ -91,8 +92,8 @@ const AttendanceAuditHistory = ({ user }: any) => {
 
   const [employeeOption, setEmployeeOption] = useState<any>(null);
   const [filters, setFilters] = useState<any>({
-    date_from: today,
-    date_to: today,
+    date_from: today(),
+    date_to: today(),
     branch_id: userBranchId,
     employee_id: '',
     action: '',
@@ -252,8 +253,8 @@ const AttendanceAuditHistory = ({ user }: any) => {
             onClick={() => {
               setEmployeeOption(null);
               const resetFilters = {
-                date_from: today,
-                date_to: today,
+                date_from: today(),
+                date_to: today(),
                 branch_id: userBranchId,
                 employee_id: '',
                 action: '',

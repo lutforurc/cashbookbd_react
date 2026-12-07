@@ -2,6 +2,7 @@ import { FiAlertCircle, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../utils-functions/thousandSeparator';
 import { useTranslation } from 'react-i18next';
+import useEscapeClose from '../utils-functions/useEscapeClose';
 
 export type StockShortageRow = {
   name: string;
@@ -58,6 +59,11 @@ const StockShortageModal = ({
 }: Props) => {
   const { t } = useTranslation('common');
 
+  // Escape is Cancel / Close -- not while the save is already on its way.
+  useEscapeClose(Boolean(warning), () => {
+    if (!saving) onCancel();
+  });
+
   if (!warning) return null;
 
   const hasRows = warning.rows?.length > 0;
@@ -67,38 +73,59 @@ const StockShortageModal = ({
   // Blocked or merely warned, the figures are shown the same way -- which
   // product, how much is there, how much was asked for. What changes is the
   // sentence under them and whether there is a way forward.
+  // Known verbs get a whole translated sentence; any other verb falls back to
+  // the generic sentence with the verb as passed.
+  const ANYWAY_KEYS: Record<string, string> = {
+    save: 'adminUi.stockShortage.anywaySave',
+    sell: 'adminUi.stockShortage.anywaySell',
+    deliver: 'adminUi.stockShortage.anywayDeliver',
+    'write it off': 'adminUi.stockShortage.anywayWriteOff',
+  };
+  const BLOCKED_KEYS: Record<string, string> = {
+    selling: 'adminUi.stockShortage.blockedSelling',
+    delivering: 'adminUi.stockShortage.blockedDelivering',
+  };
   const closing = blocked
-    ? `This branch does not allow ${blockedAction} below stock.`
-    : `You can ${action} anyway.`;
+    ? BLOCKED_KEYS[blockedAction]
+      ? t(BLOCKED_KEYS[blockedAction])
+      : t('adminUi.stockShortage.blockedGeneric', { action: blockedAction })
+    : ANYWAY_KEYS[action]
+      ? t(ANYWAY_KEYS[action])
+      : t('adminUi.stockShortage.anywayGeneric', { action });
 
   return (
     <div className="fixed inset-0 z-1001 flex items-center justify-center bg-black/50 px-3 py-6">
-      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('uiLabel.Not Enough Stock')}
+        className="max-h-full w-full max-w-lg overflow-y-auto rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl"
+      >
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
           <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
-            Not Enough Stock
+            {t('uiLabel.Not Enough Stock')}
           </h3>
         </div>
 
         <div className="px-4 py-4 text-sm text-[rgb(var(--c-text))]">
           {hasRows ? (
             <>
-              <p>Not enough stock for</p>
+              <p>{t('uiLabel.Not enough stock for')}</p>
               <ol className="mt-1 list-decimal space-y-0.5 pl-6">
                 {warning.rows.map((row, i) => (
                   <li key={i}>
                     <span className="font-medium">{row.name}</span>
                     {' — '}
                     <span className="font-semibold text-danger">
-                      Available {thousandSeparator(Number(row.available))}
+                      {t('shellUi.stockAvailable', { qty: thousandSeparator(Number(row.available)) })}
                     </span>
                     {Number(row.committed) > 0
                       ? ` (${t('stockCommitted.row', { qty: thousandSeparator(Number(row.committed)) })})`
                       : ''}
                     {', '}
                     <span className="font-semibold text-warning">
-                      Requested {thousandSeparator(Number(row.requested))}
+                      {t('shellUi.stockRequested', { qty: thousandSeparator(Number(row.requested)) })}
                     </span>
                     {i === warning.rows.length - 1 ? '.' : ';'}
                   </li>
@@ -108,7 +135,7 @@ const StockShortageModal = ({
             </>
           ) : hasLines ? (
             <>
-              <p>Not enough stock for</p>
+              <p>{t('uiLabel.Not enough stock for')}</p>
               <ol className="mt-1 list-decimal space-y-0.5 pl-6">
                 {warning.shortages.map((line, i) => (
                   <li key={i}>
@@ -131,7 +158,7 @@ const StockShortageModal = ({
             variant="outline"
             className="rounded-sm px-4 text-sm font-medium"
           >
-            {blocked ? 'Close' : 'Cancel'}
+            {blocked ? t('uiLabel.Close') : t('common.cancel')}
           </Button>
           {/* A blocked sale is shown the figures and nothing else. Offering a
               way on that would be refused anyway is worse than offering none:
@@ -141,7 +168,7 @@ const StockShortageModal = ({
               type="button"
               onClick={onContinue}
               buttonLoading={saving}
-              label="Continue Save"
+              label={t('uiLabel.Continue Save')}
               className="whitespace-nowrap px-4 py-2"
               icon={<FiSave className="text-lg mr-2" />}
               disabled={saving}

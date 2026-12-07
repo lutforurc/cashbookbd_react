@@ -53,7 +53,7 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
           group: (group as any).name_en ?? group.name,
         });
         const payload = response?.data;
-        if (!payload?.success) throw new Error(payload?.message || "Details load failed");
+        if (!payload?.success) throw new Error(payload?.message || i18n.t('reportUiA.businessSummary.detailsLoadFailed'));
 
         const body = payload?.data?.data ?? payload?.data ?? {};
         if (cancelled) return;
@@ -63,7 +63,7 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
         if (cancelled) return;
         setItems([]);
         setTotal(EMPTY_TOTAL);
-        setError(err?.response?.data?.message || err?.message || "Details load failed");
+        setError(err?.response?.data?.message || err?.message || i18n.t('reportUiA.businessSummary.detailsLoadFailed'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -84,10 +84,10 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
       <div className={`flex max-h-full w-full max-w-3xl flex-col rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
-            <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+            <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">
               {group.name}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-[rgb(var(--c-text-muted))]">
               {rl("Accounts in this row, month by month. Opening is the previous month's closing.")}
             </p>
           </div>
@@ -117,13 +117,13 @@ const BusinessSummaryDetailModal = ({ branchId, months, group, onClose }: Props)
 
         <div className="overflow-auto p-4">
           {error ? (
-            <div className="mb-3 border border-red-500/60 bg-red-950/40 px-3 py-2 text-sm text-red-100">{error}</div>
+            <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{error}</div>
           ) : null}
 
           <table className="w-full border-collapse text-sm">
             <thead className="sticky top-0 bg-[rgb(var(--c-surface))]">
               <tr>
-                <th className={`${th} w-12 text-center`}>SL</th>
+                <th className={`${th} w-12 text-center`}>{i18n.t('uiLabel.SL')}</th>
                 <th className={`${th} text-left`}>{rl("Account")}</th>
                 <th className={`${th} text-right`}>{rl("Opening")}</th>
                 <th className={`${th} text-right`}>{rl("Movement")}</th>

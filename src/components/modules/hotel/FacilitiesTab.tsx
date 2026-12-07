@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiDownload } from 'react-icons/fi';
 
 import InputElement from '../../utils/fields/InputElement';
@@ -41,6 +42,7 @@ import {
  */
 const FacilitiesTab = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const { facilities, loading, saving } = useSelector((state: any) => state.hotelSetup);
 
   const [page, setPage] = useState(1);
@@ -65,7 +67,7 @@ const FacilitiesTab = () => {
     if (!form) return;
 
     if (!form.name?.trim()) {
-      toast.error('The facility needs a name — it is what the tick box says');
+      toast.error(t('hotelUi.facilities.needsName'));
       return;
     }
 
@@ -122,7 +124,7 @@ const FacilitiesTab = () => {
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
       {
         key: 'name',
-        header: 'Facility',
+        header: t('uiLabel.Facility'),
         render: (row: any) => (
           <div>
             <div className="font-medium text-black dark:text-white">{row.name}</div>
@@ -132,13 +134,13 @@ const FacilitiesTab = () => {
       },
       {
         key: 'applies_to',
-        header: 'Offered on',
+        header: t('uiLabel.Offered on'),
         render: (row: any) =>
           APPLIES_TO_OPTIONS.find((o) => o.id === row.applies_to)?.name ?? row.applies_to,
       },
       {
         key: 'rooms_count',
-        header: 'Rooms',
+        header: t('uiLabel.Rooms'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         // What makes removing one a decision rather than a click.
@@ -146,32 +148,32 @@ const FacilitiesTab = () => {
       },
       {
         key: 'sort_order',
-        header: 'Order',
+        header: t('uiLabel.Order'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => row.sort_order ?? 0,
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) =>
           Number(row.status) === 1 ? (
-            <span className="text-success">Active</span>
+            <span className="text-success">{t('uiLabel.Active')}</span>
           ) : (
             // ⚠️ Inactive does NOT take it off the rooms that have it. It stops
             // being offered on new ones, and a tile that quietly dropped
             // "Balcony" would describe a different room from the one the guest
             // is standing in.
-            <span className="text-gray-400" title="Kept on the rooms that have it; not offered on new ones">
-              Inactive
+            <span className="text-gray-400" title={t('hotelUi.facilities.inactiveHint')}>
+              {t('uiLabel.Inactive')}
             </span>
           ),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -188,12 +190,12 @@ const FacilitiesTab = () => {
         ),
       },
     ],
-    [confirmId],
+    [confirmId, t],
   );
 
   return (
     <SetupShell
-      noun="Facility"
+      noun={t('uiLabel.Facility')}
       // note="What a room offers, as a tick list — so 'AC' is one facility across the property rather than three spellings of it. Editing a row here changes the wording on every room that has it."
       note=""
       toolbar={
@@ -205,7 +207,7 @@ const FacilitiesTab = () => {
           <ButtonLoading
             onClick={addStandard}
             buttonLoading={saving}
-            label="Add the standard list"
+            label={t('uiLabel.Add the standard list')}
             icon={<FiDownload size={16} />}
           />
         </>
@@ -223,9 +225,9 @@ const FacilitiesTab = () => {
               <InputElement
                 id="facility_name"
                 name="name"
-                label="Facility"
-                placeholder="Air conditioning"
-                title="What the tick box says, and what the bill prints where a property asks for it."
+                label={t('uiLabel.Facility')}
+                placeholder={t('hotelUi.facilities.namePlaceholder')}
+                title={t('hotelUi.facilities.nameHint')}
                 value={form.name}
                 onChange={set('name')}
               />
@@ -233,9 +235,9 @@ const FacilitiesTab = () => {
               <InputElement
                 id="facility_code"
                 name="code"
-                label="Short code"
-                placeholder="Made from the name"
-                title="A key, not a label. Left empty it is made from the name — and it is what 'Add the standard list' matches on, so a row you have renamed is not added again."
+                label={t('uiLabel.Short code')}
+                placeholder={t('hotelUi.facilities.codePlaceholder')}
+                title={t('hotelUi.facilities.codeHint')}
                 value={form.code ?? ''}
                 onChange={set('code')}
               />
@@ -246,21 +248,21 @@ const FacilitiesTab = () => {
               <DropdownCommon
                 id="facility_applies_to"
                 name="applies_to"
-                label="Offered on"
+                label={t('uiLabel.Offered on')}
                 data={APPLIES_TO_OPTIONS}
                 value={form.applies_to}
                 onChange={set('applies_to')}
-                description="Which kind of thing it may be ticked on."
+                description={t('hotelUi.facilities.offeredOnHint')}
               />
 
               <DropdownCommon
                 id="facility_status"
                 name="status"
-                label="Status"
+                label={t('uiLabel.Status')}
                 data={STATUS_OPTIONS}
                 value={String(form.status)}
                 onChange={set('status')}
-                description="Inactive keeps it on the rooms that have it."
+                description={t('hotelUi.facilities.statusHint')}
               />
             </div>
 
@@ -268,10 +270,10 @@ const FacilitiesTab = () => {
               <InputElement
                 id="facility_sort_order"
                 name="sort_order"
-                label="Order"
+                label={t('uiLabel.Order')}
                 type="number"
                 min={0}
-                title="Where it sits in the tick list. Tens leave room for one added between two later."
+                title={t('hotelUi.facilities.orderHint')}
                 value={String(form.sort_order ?? 0)}
                 onChange={set('sort_order')}
               />
@@ -279,8 +281,7 @@ const FacilitiesTab = () => {
 
             {form.id && Number(form.rooms_count ?? 0) > 0 ? (
               <p className="mt-2 text-xs leading-snug text-warning">
-                {form.rooms_count} room(s) offer this. Renaming it changes the wording on all of
-                them — and on their bills.
+                {t('hotelUi.facilities.renameWarning', { n: form.rooms_count })}
               </p>
             ) : null}
           </>
@@ -289,7 +290,7 @@ const FacilitiesTab = () => {
       columns={columns}
       rows={facilities?.data ?? []}
       loading={loading}
-      emptyMessage="No facilities yet. Press “Add the standard list” for the usual twenty-two, then edit them to suit the property."
+      emptyMessage={t('hotelUi.facilities.empty')}
       page={page}
       totalPages={Math.ceil((facilities?.total ?? 0) / (facilities?.per_page || 10))}
       onPageChange={setPage}

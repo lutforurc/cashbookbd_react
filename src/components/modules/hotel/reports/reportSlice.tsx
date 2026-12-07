@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import {
   API_HOTEL_AMENITY_VARIANCE_URL,
   API_HOTEL_COLLECTION_URL,
@@ -42,9 +43,9 @@ export const registerRead = createAsyncThunk<any, Record<string, any>, { rejectV
     try {
       const res = await httpService.get(API_HOTEL_REGISTER_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the register');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.registerFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the register'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.registerFailed')));
     }
   },
 );
@@ -56,9 +57,9 @@ export const collectionRead = createAsyncThunk<any, Record<string, any>, { rejec
     try {
       const res = await httpService.get(API_HOTEL_COLLECTION_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the collection');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.collectionFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the collection'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.collectionFailed')));
     }
   },
 );
@@ -77,9 +78,9 @@ export const performanceRead = createAsyncThunk<any, Record<string, any>, { reje
     try {
       const res = await httpService.get(API_HOTEL_PERFORMANCE_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the figures');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.figuresFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the figures'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.figuresFailed')));
     }
   },
 );
@@ -99,9 +100,9 @@ export const amenityRead = createAsyncThunk<any, Record<string, any>, { rejectVa
     try {
       const res = await httpService.get(API_HOTEL_AMENITY_VARIANCE_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the variance');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.varianceFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the variance'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.varianceFailed')));
     }
   },
 );
@@ -116,9 +117,9 @@ export const vatSummaryRead = createAsyncThunk<any, Record<string, any>, { rejec
     try {
       const res = await httpService.get(API_HOTEL_VAT_SUMMARY_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the VAT summary');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.reportSlice.vatFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the VAT summary'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.reportSlice.vatFailed')));
     }
   },
 );
@@ -180,13 +181,13 @@ const reportSlice = createSlice({
         })
         .addCase(thunk.rejected, (state: any, action: any) => {
           state.loading = false;
-          state.error = action.payload || 'Failed';
+          state.error = action.payload || i18n.t('hotelUi.reportSlice.failed');
           // ⚠️ AND UNDER ITS OWN REPORT. One shared `error` showed a failed
           // register's sentence on whichever tab was open; `errors` keeps each
           // report's refusal with that report.
           state.errors = {
             ...(state.errors ?? {}),
-            [slotOf[thunk.typePrefix]]: action.payload || 'Failed',
+            [slotOf[thunk.typePrefix]]: action.payload || i18n.t('hotelUi.reportSlice.failed'),
           };
           // ⚠️ Blanked rather than left standing. A stale register on screen
           // under a date the server refused is a list of names attached to the

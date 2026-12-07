@@ -17,6 +17,7 @@ import ROUTES from '../../../services/appRoutes';
 import BilingualInput from '../../../utils/fields/BilingualInput';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { FIELD_SELECT, fieldClass } from '../../../../theme/fieldStyles';
+import { localDate } from '../localDate';
 
 const EMPTY = { id: '', name: '', name_local: '', description: '', description_local: '', status: 1, structure_id: '' };
 
@@ -29,7 +30,7 @@ const AddGrade = () => {
   const [saving, setSaving] = useState(false);
   const [structures, setStructures] = useState<any[]>([]);
   // The month a grade-wide salary change starts (always the 1st).
-  const [applyMonth, setApplyMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [applyMonth, setApplyMonth] = useState(() => localDate().slice(0, 7));
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {

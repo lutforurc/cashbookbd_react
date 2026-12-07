@@ -160,8 +160,9 @@ for (const file of sourceFiles) {
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
 
-  for (const match of text.matchAll(/(?<![\w$.])t\(\s*['"]([^'"]+)['"]/g)) {
-    references.push({ key: match[1], file: path.relative(root, file) });
+  // The closing quote must match the opening one, so t("uiLabel.Mother's Name") reads whole.
+  for (const match of text.matchAll(/(?<![\w$.])t\(\s*(['"])((?:(?!\1)[^\\\n])+)\1/g)) {
+    references.push({ key: match[2], file: path.relative(root, file) });
   }
 }
 

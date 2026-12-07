@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import React, { Dispatch } from 'react';
 import {
   CATEGORY_EDIT_ERROR,
@@ -55,7 +56,7 @@ export const getCategory =
       .catch((err) => {
         dispatch({
           type: CATEGORY_LIST_ERROR,
-          payload: 'Something went wrongs!',
+          payload: i18n.t('adminUi.category.somethingWentWrong'),
         });
       });
   };
@@ -81,7 +82,7 @@ export const getCategoryDdl = () => async (dispatch: Dispatch<any>) => {
   } catch (err) {
     dispatch({
       type: CATEGORY_LIST_DDL_ERROR,
-      payload: 'Something went wrong!', // Dispatch error if API fails
+      payload: i18n.t('adminUi.category.somethingWentWrong'), // Dispatch error if API fails
     });
   }
 };
@@ -101,21 +102,21 @@ export const storeCategory = (data: any, callback?: (message: string, success?: 
         });
 
         if (typeof callback === 'function') {
-          callback(_data.message ?? 'Category created successfully.', true);
+          callback(_data.message ?? i18n.t('adminUi.category.createdOk'), true);
         }
       } else {
         dispatch({
           type: CATEGORY_STORE_ERROR,
-          payload: _data.error?.message ?? 'Unexpected error.',
+          payload: _data.error?.message ?? i18n.t('adminUi.category.unexpectedError'),
         });
 
         if (typeof callback === 'function') {
-          callback(_data.message ?? 'Unexpected error.', false);
+          callback(_data.message ?? i18n.t('adminUi.category.unexpectedError'), false);
         }
       }
     })
     .catch((err) => {
-      const errorMessage = err?.response?.data?.message || 'Something went wrong.';
+      const errorMessage = err?.response?.data?.message || i18n.t('adminUi.category.somethingWentWrong');
 
       dispatch({
         type: CATEGORY_STORE_ERROR,
@@ -143,20 +144,20 @@ export const deleteCategory =
         if (_data.success) {
           dispatch({ type: CATEGORY_STORE_SUCCESS, payload: null });
           if (typeof callback === 'function') {
-            callback(_data.message ?? 'Category deleted successfully.', true);
+            callback(_data.message ?? i18n.t('adminUi.category.deletedOk'), true);
           }
         } else {
           dispatch({
             type: CATEGORY_STORE_ERROR,
-            payload: _data.message ?? 'Unable to delete category.',
+            payload: _data.message ?? i18n.t('adminUi.category.deleteFailed'),
           });
           if (typeof callback === 'function') {
-            callback(_data.message ?? 'Unable to delete category.', false);
+            callback(_data.message ?? i18n.t('adminUi.category.deleteFailed'), false);
           }
         }
       })
       .catch((err) => {
-        const errorMessage = err?.response?.data?.message || 'Something went wrong.';
+        const errorMessage = err?.response?.data?.message || i18n.t('adminUi.category.somethingWentWrong');
         dispatch({ type: CATEGORY_STORE_ERROR, payload: errorMessage });
         if (typeof callback === 'function') {
           callback(errorMessage, false);

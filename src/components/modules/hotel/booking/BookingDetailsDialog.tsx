@@ -1,6 +1,7 @@
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { FiFileText, FiX } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -39,23 +40,24 @@ type Props = {
   onClose: () => void;
 };
 
+// Translation keys, read at render so a language switch is seen.
 const TYPE_LABEL: Record<string, string> = {
-  individual: 'Individual',
-  group: 'Group',
-  corporate: 'Corporate',
-  walk_in: 'Walk-in (no room)',
+  individual: 'hotelUi.bookingDetails.typeIndividual',
+  group: 'uiLabel.Group',
+  corporate: 'hotelUi.bookingDetails.typeCorporate',
+  walk_in: 'hotelUi.bookingDetails.typeWalkIn',
 };
 
 const STAY_KIND_LABEL: Record<string, string> = {
-  paid: 'Paid',
-  complimentary: 'Complimentary',
-  house_use: 'House use',
+  paid: 'uiLabel.Paid',
+  complimentary: 'hotelUi.bookingDetails.complimentary',
+  house_use: 'hotelUi.bookingDetails.houseUse',
 };
 
 const PURPOSE_LABEL: Record<string, string> = {
-  advance: 'Advance',
-  settlement: 'Settlement',
-  refund: 'Refund',
+  advance: 'uiLabel.Advance',
+  settlement: 'hotelUi.bookingDetails.settlement',
+  refund: 'uiLabel.Refund',
 };
 
 const unwrap = (res: any) => res?.data?.data?.data ?? res?.data?.data ?? null;
@@ -64,6 +66,7 @@ const capitalise = (text?: string | null) =>
   text ? text.charAt(0).toUpperCase() + text.slice(1).replace(/_/g, ' ') : '';
 
 const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Props) => {
+  const { t } = useTranslation();
   const open = Boolean(booking);
   const bookingId = booking?.id ? Number(booking.id) : null;
 
@@ -90,7 +93,7 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
     } else {
       const reason: any = bookingRes.status === 'rejected' ? bookingRes.reason : bookingRes.value;
       setFailed(
-        reason?.response?.data?.message || reason?.data?.message || 'The booking could not be read.',
+        reason?.response?.data?.message || reason?.data?.message || t('hotelUi.bookingDetails.readFailed'),
       );
     }
 
@@ -101,7 +104,7 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
     );
 
     setLoading(false);
-  }, [bookingId]);
+  }, [bookingId, t]);
 
   useEffect(() => {
     if (!open) {
@@ -152,7 +155,7 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Booking ${b.booking_no ?? ''}`}
+        aria-label={t('hotelUi.bookingDetails.bookingAria', { no: b.booking_no ?? '' })}
         className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]"
         onClick={(event) => event.stopPropagation()}
       >
@@ -170,20 +173,22 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
               </span>
               {b.stay_kind && b.stay_kind !== 'paid' ? (
                 <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-                  {STAY_KIND_LABEL[b.stay_kind] ?? b.stay_kind}
+                  {STAY_KIND_LABEL[b.stay_kind] ? t(STAY_KIND_LABEL[b.stay_kind]) : b.stay_kind}
                 </span>
               ) : null}
             </div>
             <div className="text-xs text-gray-500 dark:text-gray-400">
-              {TYPE_LABEL[b.booking_type] ?? capitalise(b.booking_type)}
-              {b.booking_date ? ` · Booked on ${formatDayMonthYear(b.booking_date)}` : ''}
+              {TYPE_LABEL[b.booking_type] ? t(TYPE_LABEL[b.booking_type]) : capitalise(b.booking_type)}
+              {b.booking_date
+                ? t('hotelUi.bookingDetails.bookedOn', { date: formatDayMonthYear(b.booking_date) })
+                : ''}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             className={ICON_BUTTON_QUIET}
-            aria-label="Close"
+            aria-label={t('uiLabel.Close')}
           >
             <FiX size={20} />
           </button>
@@ -198,41 +203,43 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
 
           {/* Guest and stay, side by side: who, and when. */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Section title="Guest">
-              <Row label="Name" value={b.booker_name} />
-              <Row label="Mobile" value={b.booker_mobile} />
-              <Row label="Bill paid by" value={b.billed_to_party_name} />
-              <Row label="Bill in the name of" value={b.bill_name} />
-              <Row label="Payment terms" value={capitalise(b.payment_terms)} />
+            <Section title={t('uiLabel.Guest')}>
+              <Row label={t('uiLabel.Name')} value={b.booker_name} />
+              <Row label={t('uiLabel.Mobile')} value={b.booker_mobile} />
+              <Row label={t('hotelUi.bookingDetails.billPaidBy')} value={b.billed_to_party_name} />
+              <Row label={t('hotelUi.bookingDetails.billInName')} value={b.bill_name} />
+              <Row label={t('uiLabel.Payment terms')} value={capitalise(b.payment_terms)} />
             </Section>
 
-            <Section title={isWalkIn ? 'Sale' : 'Stay'}>
+            <Section title={isWalkIn ? t('hotelUi.bookingDetails.sale') : t('uiLabel.Stay')}>
               {isWalkIn ? (
-                <Row label="Date" value={formatDayMonthYear(b.check_in_date)} />
+                <Row label={t('uiLabel.Date')} value={formatDayMonthYear(b.check_in_date)} />
               ) : (
                 <>
-                  <Row label="Arrival" value={formatDayMonthYear(b.check_in_date)} />
-                  <Row label="Departure" value={formatDayMonthYear(b.check_out_date)} />
+                  <Row label={t('uiLabel.Arrival')} value={formatDayMonthYear(b.check_in_date)} />
+                  <Row label={t('uiLabel.Departure')} value={formatDayMonthYear(b.check_out_date)} />
                   <Row
-                    label="Nights"
+                    label={t('uiLabel.Nights')}
                     value={b.nights !== undefined && b.nights !== null ? String(b.nights) : ''}
                   />
                   <Row
-                    label="Guests (stated)"
-                    value={`${b.stated_adults ?? 0} adult${Number(b.stated_adults) === 1 ? '' : 's'}${
-                      Number(b.stated_children) ? `, ${b.stated_children} children` : ''
+                    label={t('hotelUi.bookingDetails.guestsStated')}
+                    value={`${t('hotelUi.bookingDetails.adults', { count: Number(b.stated_adults ?? 0) })}${
+                      Number(b.stated_children)
+                        ? t('hotelUi.bookingDetails.children', { count: Number(b.stated_children) })
+                        : ''
                     }`}
                   />
                   {Number(b.guests_count) ? (
-                    <Row label="Named at the desk" value={String(b.guests_count)} />
+                    <Row label={t('hotelUi.bookingDetails.namedAtDesk')} value={String(b.guests_count)} />
                   ) : null}
                 </>
               )}
               {b.status === 'hold' && b.hold_until ? (
-                <Row label="Held until" value={formatDayMonthYear(b.hold_until)} />
+                <Row label={t('uiLabel.Held until')} value={formatDayMonthYear(b.hold_until)} />
               ) : null}
               {b.stay_kind && b.stay_kind !== 'paid' && b.stay_kind_reason ? (
-                <Row label="Why not charged" value={b.stay_kind_reason} />
+                <Row label={t('hotelUi.bookingDetails.whyNotCharged')} value={b.stay_kind_reason} />
               ) : null}
             </Section>
           </div>
@@ -245,16 +252,21 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
 
           {/* Rooms and beds: what the stay holds. */}
           {roomRows.length ? (
-            <Section title="Rooms" className="mt-3">
+            <Section title={t('uiLabel.Rooms')} className="mt-3">
               <MiniTable
-                head={['Room', 'Let as', 'Nights', 'Rent']}
+                head={[
+                  t('uiLabel.Room'),
+                  t('hotelUi.bookingDetails.letAs'),
+                  t('uiLabel.Nights'),
+                  t('hotelUi.bookingDetails.rent'),
+                ]}
                 rows={roomRows.map((room) => {
                   const nights: string[] = room.nights ?? [];
                   return [
                     room.display_name ?? `#${room.room_id}`,
                     room.let_as === 'seat'
-                      ? `${room.beds} ${Number(room.beds) === 1 ? 'bed' : 'beds'}`
-                      : 'Whole room',
+                      ? t('hotelUi.bookingDetails.beds', { count: Number(room.beds) })
+                      : t('hotelUi.bookingDetails.wholeRoom'),
                     nights.length
                       ? `${nights.length} (${formatDayMonthYear(nights[0])}${
                           nights.length > 1 ? ` → ${formatDayMonthYear(nights[nights.length - 1])}` : ''
@@ -271,9 +283,14 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
           {/* Halls: one line per sitting, because a wedding is the evening of
               one day and the morning of the next. */}
           {sittings.length ? (
-            <Section title="Halls" className="mt-3">
+            <Section title={t('uiLabel.Halls')} className="mt-3">
               <MiniTable
-                head={['Date', 'Hall', 'Sitting', 'Rent']}
+                head={[
+                  t('uiLabel.Date'),
+                  t('hotelUi.bookingDetails.hall'),
+                  t('hotelUi.bookingDetails.sitting'),
+                  t('hotelUi.bookingDetails.rent'),
+                ]}
                 rows={sittings.map((s) => [
                   formatDayMonthYear(s.date),
                   s.hall ?? '—',
@@ -287,15 +304,15 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
 
           {/* Money: only where the bill could be read. */}
           {folio ? (
-            <Section title="Bill" className="mt-3">
+            <Section title={t('uiLabel.Bill')} className="mt-3">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <Figure label="Billed" value={money(totals?.rounded ?? 0)} />
-                <Figure label="Discount" value={money(totals?.discount ?? 0)} />
-                <Figure label="Paid" value={money(folio?.paid ?? 0)} />
+                <Figure label={t('uiLabel.Billed')} value={money(totals?.rounded ?? 0)} />
+                <Figure label={t('uiLabel.Discount')} value={money(totals?.discount ?? 0)} />
+                <Figure label={t('uiLabel.Paid')} value={money(folio?.paid ?? 0)} />
                 {/* Negative is money in hand -- an advance with nothing billed
                     against it yet -- and must not read as a debt. */}
                 <Figure
-                  label={balance < 0 ? 'In hand' : 'Due'}
+                  label={balance < 0 ? t('uiLabel.In hand') : t('uiLabel.Due')}
                   value={money(Math.abs(balance))}
                   tone={balance > 0 ? 'text-danger dark:text-red-400' : ''}
                 />
@@ -303,19 +320,24 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
 
               {Number(folio?.unbilled_nights) ? (
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
-                  {folio.unbilled_nights} {Number(folio.unbilled_nights) === 1 ? 'night is' : 'nights are'} held
-                  but not billed yet.
+                  {t('hotelUi.bookingDetails.unbilled', { count: Number(folio.unbilled_nights) })}
                 </p>
               ) : null}
 
               {payments.length ? (
                 <div className="mt-3">
                   <MiniTable
-                    head={['Receipt', 'Date', 'What for', 'How', 'Amount']}
+                    head={[
+                      t('hotelUi.bookingDetails.receipt'),
+                      t('uiLabel.Date'),
+                      t('uiLabel.What for'),
+                      t('uiLabel.How'),
+                      t('uiLabel.Amount'),
+                    ]}
                     rows={payments.map((p) => [
                       p.payment_no ?? '—',
                       formatDayMonthYear(p.payment_date),
-                      PURPOSE_LABEL[p.purpose] ?? capitalise(p.purpose),
+                      PURPOSE_LABEL[p.purpose] ? t(PURPOSE_LABEL[p.purpose]) : capitalise(p.purpose),
                       capitalise(p.method),
                       money(p.amount),
                     ])}
@@ -323,13 +345,13 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
                   />
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">No money taken yet.</p>
+                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.bookingDetails.noMoney')}</p>
               )}
             </Section>
           ) : null}
 
           {b.notes ? (
-            <Section title="Notes" className="mt-3">
+            <Section title={t('uiLabel.Notes')} className="mt-3">
               <p className="whitespace-pre-line text-black dark:text-white">{b.notes}</p>
             </Section>
           ) : null}
@@ -342,12 +364,12 @@ const BookingDetailsDialog = ({ booking, statusLook, onOpenBill, onClose }: Prop
                 onClose();
                 onOpenBill(bookingId);
               }}
-              label="Open bill"
+              label={t('uiLabel.Open bill')}
               variant="primary"
               icon={<FiFileText size={16} />}
             />
           ) : null}
-          <ButtonLoading onClick={onClose} label="Close" icon={<FiX size={16} />} />
+          <ButtonLoading onClick={onClose} label={t('uiLabel.Close')} icon={<FiX size={16} />} />
         </div>
       </div>
     </div>

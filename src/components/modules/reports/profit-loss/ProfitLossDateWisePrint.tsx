@@ -4,6 +4,7 @@ import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
+import { useTranslation } from 'react-i18next';
 
 type RowType = {
   sl_no?: number;
@@ -59,6 +60,7 @@ const ProfitLossDateWisePrint = React.forwardRef<HTMLDivElement, Props>(
     { rows, adjustment, totals, startDate, endDate, title = "Profit & Loss (Date Wise)", rowsPerPage = 25, fontSize = 10 },
     ref
   ) => {
+    const { t } = useTranslation();
     const pages = chunkRows(rows, rowsPerPage);
     const fs = fontSize;
 
@@ -77,8 +79,8 @@ const ProfitLossDateWisePrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="text-center mb-4">
                 <h1 className="text-2xl font-bold">{title}</h1>
                 <div className="text-xs">
-                  <strong>From:</strong> {startDate || "-"}
-                  <strong className="ml-4">To:</strong> {endDate || "-"}
+                  <strong>{t('uiLabel.From')}:</strong> {startDate || "-"}
+                  <strong className="ml-4">{t('uiLabel.To')}:</strong> {endDate || "-"}
                 </div>
               </div>
 
@@ -86,11 +88,11 @@ const ProfitLossDateWisePrint = React.forwardRef<HTMLDivElement, Props>(
               <table className="w-full border-collapse table-fixed">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={{ fontSize: fs }} className="border px-2 py-2">Sl</th>
-                    <th style={{ fontSize: fs }} className="border px-2 py-2">Date</th>
-                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Total Purchase</th>
-                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Total Sales</th>
-                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">Profit or Loss</th>
+                    <th style={{ fontSize: fs }} className="border px-2 py-2">{t('uiLabel.Sl')}</th>
+                    <th style={{ fontSize: fs }} className="border px-2 py-2">{t('uiLabel.Date')}</th>
+                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('reportUiB.totalPurchase')}</th>
+                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('reportUiB.totalSales')}</th>
+                    <th style={{ fontSize: fs }} className="border px-2 py-2 text-right">{t('uiLabel.Profit or Loss')}</th>
                   </tr>
                 </thead>
 
@@ -137,7 +139,7 @@ const ProfitLossDateWisePrint = React.forwardRef<HTMLDivElement, Props>(
                     ) : null}
                     <tr className="font-bold">
                       <td style={{ fontSize: fs }} className="border px-2 py-2 text-right" colSpan={2}>
-                        Total
+                        {t('uiLabel.Total')}
                       </td>
                       <td style={{ fontSize: fs }} className="border px-2 py-2 text-right">
                         {thousandSeparator(totals.purchase || 0)}

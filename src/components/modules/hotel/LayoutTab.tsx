@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiLogIn, FiLogOut, FiPrinter } from 'react-icons/fi';
 
 import Loader from '../../../common/Loader';
@@ -31,6 +32,7 @@ import { clockTime } from './setupHelpers';
  */
 const LayoutTab = ({ branchId }: { branchId: number }) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const { layout, layoutLoading, editingResource, times } = useSelector(
     (state: any) => state.hotelSetup,
   );
@@ -149,7 +151,8 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
     });
 
     return [...seen.values()];
-  }, [drawnRooms, mode, typeIndex]);
+    // t: the legend's words follow a language switch.
+  }, [drawnRooms, mode, typeIndex, t]);
 
   // The panel is fed from the grid's own row, so a reload has to hand it the
   // new one. Without this, repricing a bed refreshes the grid underneath while
@@ -197,8 +200,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
     return (
       <div className="rounded border border-[rgb(var(--c-border))] p-8 text-center">
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          Nothing to draw yet. Add a building on the <strong>Buildings</strong> tab, then its
-          floors and rooms.
+          <Trans i18nKey="hotelUi.layout.nothingToDraw" components={{ b: <strong /> }} />
         </p>
       </div>
     );
@@ -216,7 +218,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
               <DropdownCommon
                 id="colour_mode"
                 name="colour_mode"
-                label="Colour by"
+                label={t('uiLabel.Colour by')}
                 data={COLOUR_MODES}
                 value={mode}
                 onChange={(e: any) => setMode(e.target.value as ColourMode)}
@@ -230,7 +232,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
               <Checkbox
                 id="hide_inactive"
                 name="hide_inactive"
-                label="Hide inactive"
+                label={t('uiLabel.Hide inactive')}
                 checked={hideInactive}
                 onChange={() => setHideInactive((on) => !on)}
                 className="pb-2"
@@ -239,7 +241,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
             ) : null}
           </div>
 
-          <ButtonLoading onClick={() => window.print()} label="Print" icon={<FiPrinter size={16} />} />
+          <ButtonLoading onClick={() => window.print()} label={t('uiLabel.Print')} icon={<FiPrinter size={16} />} />
         </div>
 
       {/* ⚠️ The two times, ON the drawing rather than in a settings screen.
@@ -256,12 +258,12 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-[rgb(var(--c-border))] px-3 py-2 text-xs text-gray-500 dark:text-gray-400">
               <span className="flex items-center gap-1.5">
                 <FiLogIn size={13} className="text-emerald-500" />
-                Check in
+                {t('uiLabel.Check in')}
                 <strong className="text-black dark:text-white">{clockTime(times.check_in)}</strong>
               </span>
               <span className="flex items-center gap-1.5">
                 <FiLogOut size={13} className="text-rose-500" />
-                Check out
+                {t('uiLabel.Check out')}
                 <strong className="text-black dark:text-white">{clockTime(times.check_out)}</strong>
               </span>
               {times.branch_ref ? (
@@ -269,7 +271,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
                   to={`/branch/branch-edit/${times.branch_ref}`}
                   className="text-primary hover:underline dark:text-secondary print:hidden"
                 >
-                  Change
+                  {t('uiLabel.Change')}
                 </Link>
               ) : null}
             </div>
@@ -297,7 +299,7 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
                 paper has to say that rooms were left out of it. */}
             {hideInactive && inactiveCount ? (
               <span className="text-xs italic text-gray-400">
-                {inactiveCount} inactive {inactiveCount === 1 ? 'room' : 'rooms'} hidden
+                {t(inactiveCount === 1 ? 'hotelUi.layout.hiddenOne' : 'hotelUi.layout.hiddenMany', { n: inactiveCount })}
               </span>
             ) : null}
           </div>
@@ -318,8 +320,11 @@ const LayoutTab = ({ branchId }: { branchId: number }) => {
           // Reachable only with the switch on: a property whose every room is
           // retired. An empty grid here would read as a hotel with no rooms.
           <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
-            Nothing on this property is in use. Untick <strong>Hide inactive</strong> to see the{' '}
-            {inactiveCount} {inactiveCount === 1 ? 'room' : 'rooms'} that are switched off.
+            <Trans
+              i18nKey={inactiveCount === 1 ? 'hotelUi.layout.allOffOne' : 'hotelUi.layout.allOffMany'}
+              values={{ n: inactiveCount }}
+              components={{ b: <strong /> }}
+            />
           </p>
         )}
       </div>

@@ -6,6 +6,7 @@ import { FIELD_BASE, FIELD_LABEL } from '../../../theme/fieldStyles';
 import { useLanguage } from '../../../i18n/useLanguage';
 import { toLocalDigits } from '../../../i18n/mapper';
 import { datePickerFormat } from '../utils-functions/appDate';
+import { useTranslation } from 'react-i18next';
 
 // The calendar's month names and weekday headings come from a date-fns locale,
 // so Bangla is registered once and drawn when the screen is in Bangla.
@@ -78,6 +79,7 @@ interface DatePickerProps {
 const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedDate, setCurrentDate, className, id, name, onKeyDown, label, placeholder, month = false, year = false, showTime = false, disabled = false, isClearable = false, minDate = null }) => {
   const datePickerRef = React.useRef<ReactDatePicker>(null);
   const { code } = useLanguage();
+  const { t } = useTranslation();
   const safeSelectedDate =
     selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime()) ? selectedDate : null;
 
@@ -146,7 +148,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
 
   return (
     <div className='w-full'>
-      <label className={`${FIELD_LABEL} text-sm`} htmlFor="">{label}</label>
+      <label className={`${FIELD_LABEL} text-sm`} htmlFor={id}>{label}</label>
       <DatePicker
         ref={datePickerRef}
         id={id}
@@ -160,9 +162,9 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         showTimeSelect={showTime}
         timeFormat="HH:mm"
         timeIntervals={15}
-        timeCaption="Time"
+        timeCaption={t('shellUi.time')}
         peekNextMonth
-        placeholderText={placeholder ? placeholder : 'Enter Valid date'}
+        placeholderText={placeholder ? placeholder : t('shellUi.enterValidDate')}
         wrapperClassName="w-full"
         popperClassName={month ? 'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}
         calendarClassName={month ? 'cashbook-month-picker' : year ? 'cashbook-year-picker' : undefined}
@@ -173,7 +175,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         isClearable={isClearable}
         minDate={minDate ?? undefined}
         customInput={<BanglaDateInput />}
-        className={`${FIELD_BASE} pl-3 ${className}`}
+        className={`${FIELD_BASE} pl-3 ${className ?? ''}`}
         showMonthYearPicker={month}
         showYearPicker={year}
         showMonthDropdown={!month && !year}
@@ -308,6 +310,83 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             .dark .react-datepicker__triangle::after {
               border-bottom-color: rgb(var(--c-form-input)) !important;
               border-top-color: rgb(var(--c-boxdark)) !important;
+            }
+
+            /* The Modern (brand) look, light half: the calendar takes the
+               app's surface and ink, its header is the navy top bar, and the
+               chosen day is the navy button. Every colour is a token, so a
+               colour the user saved on the theme form is followed too. The
+               dark half is left to the .dark rules above. */
+            html[data-design='brand']:not(.dark) .react-datepicker {
+              background-color: rgb(var(--c-surface));
+              border-color: rgb(var(--c-border));
+              color: rgb(var(--c-text));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__header {
+              background-color: rgb(var(--c-header));
+              border-bottom-color: rgb(var(--c-header));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__current-month,
+            html[data-design='brand']:not(.dark) .react-datepicker-time__header,
+            html[data-design='brand']:not(.dark) .react-datepicker-year-header,
+            html[data-design='brand']:not(.dark) .react-datepicker__header .react-datepicker__day-name {
+              color: rgb(var(--c-white));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__navigation-icon::before {
+              border-color: rgb(var(--c-white));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__day,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-text,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-text,
+            html[data-design='brand']:not(.dark) .react-datepicker__time-list-item {
+              color: rgb(var(--c-text));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__day--outside-month,
+            html[data-design='brand']:not(.dark) .react-datepicker__day--disabled {
+              color: rgb(var(--c-text-muted));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__day:hover,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-text:hover,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-text:hover {
+              background-color: rgb(var(--c-table-head));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__day--today,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-text--today,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-text--today {
+              font-weight: 700;
+              color: rgb(var(--c-primary));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__day--selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__day--keyboard-selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-text--selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__month-text--keyboard-selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-text--selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__year-text--keyboard-selected,
+            html[data-design='brand']:not(.dark) .react-datepicker__time-list-item--selected {
+              background-color: rgb(var(--c-primary)) !important;
+              color: rgb(var(--c-white));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__time-container,
+            html[data-design='brand']:not(.dark) .react-datepicker__time-container .react-datepicker__time {
+              background-color: rgb(var(--c-surface));
+              border-left-color: rgb(var(--c-border));
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__triangle::before {
+              border-bottom-color: rgb(var(--c-border)) !important;
+            }
+
+            html[data-design='brand']:not(.dark) .react-datepicker__triangle::after {
+              border-bottom-color: rgb(var(--c-header)) !important;
             }
 
             .cashbook-month-picker {

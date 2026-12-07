@@ -17,8 +17,10 @@ import { displayName } from '../../../../i18n/displayName';
 import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const CoaL2 = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { code } = useLanguage();
     const coal2 = useSelector((state) => state.coal2);
@@ -110,23 +112,23 @@ const CoaL2 = () => {
     const columns = [
         {
             key: 'serial',
-            header: 'Sl. No.',            
+            header: t('stockUi.coa.slNo'),
             headerClass: 'text-center',
             cellClass: 'text-center',
         },
         {
             key: 'name',
-            header: 'Chart of Account L2', 
+            header: t('stockUi.coa.chartOfAccountL2'),
             render: (row: any) => displayName(row, 'name', code),
         },
         {
             key: 'l1_name',
-            header: 'Chart of Account L1', 
+            header: t('stockUi.coa.chartOfAccountL1'),
             render: (row: any) => displayName(row, 'l1_name', code),
         },
         {
             key: 'action',
-            header: 'Action',
+            header: t('uiLabel.Action'),
             width: '140px',
             headerClass: 'text-center',
             cellClass: 'text-center',
@@ -142,7 +144,7 @@ const CoaL2 = () => {
 
     return (
         <div>
-            <HelmetTitle title={'Chart of Accounts L2'} />
+            <HelmetTitle title={t('uiLabel.Chart of Accounts L2')} />
             <div className="flex overflow-x-auto justify-between mb-1">
                 <div className="flex">
                     <Select
@@ -151,14 +153,14 @@ const CoaL2 = () => {
                         value={coal1Id}
                         onChange={handleCoal1Change}
                         disabled={coal1?.isLoading === true}
-                        title="Filter by Chart of Accounts L1"
-                        aria-label="Filter by Chart of Accounts L1"
+                        title={t('uiLabel.Filter by Chart of Accounts L1')}
+                        aria-label={t('uiLabel.Filter by Chart of Accounts L1')}
                         className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
                     >
-                        <option value="">All Chart of Accounts L1</option>
+                        <option value="">{t('uiLabel.All Chart of Accounts L1')}</option>
                         {coal1?.isLoading === true ? (
                             <option value="__loading__" disabled>
-                                Loading Chart of Accounts L1...
+                                {t('stockUi.coa.loadingL1')}
                             </option>
                         ) : null}
                         {coal1Rows.map((item: any) => (
@@ -184,7 +186,7 @@ const CoaL2 = () => {
                     <ButtonLoading
                         onClick={handleSearchButton}
                         buttonLoading={buttonLoading}
-                        label="Search"
+                        label={t('uiLabel.Search')}
                         className="whitespace-nowrap"
                          icon={<FiSearch size={15} />}
                     />
@@ -192,7 +194,7 @@ const CoaL2 = () => {
                 <ButtonLoading
                   onClick={() => navigate('/category/create')}
                   buttonLoading={false}
-                  label="New COA L2"
+                  label={t('uiLabel.New COA L2')}
                   className="whitespace-nowrap text-center mr-0 hidden"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />

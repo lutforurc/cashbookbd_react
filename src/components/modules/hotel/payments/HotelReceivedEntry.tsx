@@ -1,6 +1,7 @@
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import {
   FiDollarSign,
   FiList,
@@ -62,6 +63,7 @@ type Row = {
 const makeRow = (id: number): Row => ({ id, account: null, amount: '', remarks: '' });
 
 const HotelReceivedEntry = () => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<string>(CASH);
   const [rows, setRows] = useState<Row[]>([makeRow(1)]);
   const [bankList, setBankList] = useState<{ id: number; name: string }[]>([]);
@@ -123,16 +125,16 @@ const HotelReceivedEntry = () => {
   };
 
   const save = async () => {
-    if (!isCash && !bankAccount) return toast.error('Select the bank account the money is received into.');
+    if (!isCash && !bankAccount) return toast.error(t('hotelUi.received.selectBankInto'));
 
     // Every row before any of them: a head with no amount, or an amount with no
     // head, would otherwise reach the server and be refused as one line.
     for (let index = 0; index < rows.length; index++) {
       if (!rows[index].account) {
-        return toast.error(`Row ${index + 1}: select the account head the money came in against.`);
+        return toast.error(t('hotelUi.received.rowSelectHead', { n: index + 1 }));
       }
       if (!(Number(rows[index].amount) > 0)) {
-        return toast.error(`Row ${index + 1}: enter the received amount.`);
+        return toast.error(t('hotelUi.received.rowEnterAmount', { n: index + 1 }));
       }
     }
 
@@ -155,7 +157,7 @@ const HotelReceivedEntry = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The server refused that.');
+        toast.error(body?.message || t('hotelUi.payment.serverRefused'));
         return;
       }
 
@@ -164,9 +166,9 @@ const HotelReceivedEntry = () => {
       setLastVoucher(savedVrNo ? { vr_no: savedVrNo, main_trx_id: Number(voucher?.main_trx_id) || null } : null);
 
       reset();
-      toast.success(`Voucher ${savedVrNo} saved`);
+      toast.success(t('hotelUi.payment.voucherSaved', { no: savedVrNo }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+      toast.error(error?.response?.data?.message || error?.message || t('hotelUi.payment.couldNotSave'));
     } finally {
       setSaving(false);
     }
@@ -174,18 +176,18 @@ const HotelReceivedEntry = () => {
 
   return (
     <div>
-      <HelmetTitle title="Asset & Inventories" />
+      <HelmetTitle title={t('hotelUi.received.helmetTitle')} />
 
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-black dark:text-white">Received Entry</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Accounts Receipt</p>
+          <h2 className="text-xl font-semibold text-black dark:text-white">{t('hotelUi.received.title')}</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.received.subtitle')}</p>
         </div>
 
         <div className="flex gap-2">
           <ButtonLoading
             onClick={() => setListOpen((open) => !open)}
-            label={listOpen ? 'Hide list' : 'List'}
+            label={listOpen ? t('hotelUi.payment.hideList') : t('uiLabel.List')}
             variant="ghost"
             className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiList size={16} />}
@@ -196,7 +198,7 @@ const HotelReceivedEntry = () => {
                 ? printRegistryRef.current?.printVoucher(lastVoucher)
                 : setListOpen(true)
             }
-            label={lastVoucher ? `Print ${lastVoucher.vr_no}` : 'Print'}
+            label={lastVoucher ? t('hotelUi.payment.printNo', { no: lastVoucher.vr_no }) : t('uiLabel.Print')}
             variant="ghost"
             className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiPrinter size={16} />}
@@ -215,10 +217,10 @@ const HotelReceivedEntry = () => {
       {/* What came in, and how much -- one row per head, all on one voucher. */}
       <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-black dark:text-white">Account Heads</h2>
+          <h2 className="text-base font-semibold text-black dark:text-white">{t('uiLabel.Account Heads')}</h2>
           <ButtonLoading
             onClick={addRow}
-            label="Add Row"
+            label={t('uiLabel.Add Row')}
             variant="ghost"
             size="sm"
             className="border border-[rgb(var(--c-border))]"
@@ -234,12 +236,12 @@ const HotelReceivedEntry = () => {
             >
               <div className="md:col-span-5">
                 <label htmlFor={`account-${row.id}`} className={FIELD_LABEL}>
-                  Account Head *
+                  {t('uiLabel.Account Head')} *
                 </label>
                 <DdlMultiline
                   id={`account-${row.id}`}
                   name="account"
-                  placeholder="Search and select Account Head"
+                  placeholder={t('uiLabel.Search and select Account Head')}
                   value={row.account}
                   onSelect={(option: any) =>
                     updateRow(row.id, {
@@ -258,7 +260,7 @@ const HotelReceivedEntry = () => {
                   type="number"
                   min={0}
                   step="any"
-                  label="Received Amount (Tk.) *"
+                  label={`${t('hotelUi.received.amountTk')} *`}
                   placeholder="0.00"
                   value={row.amount}
                   onChange={(e: any) => updateRow(row.id, { amount: e.target.value })}
@@ -269,8 +271,8 @@ const HotelReceivedEntry = () => {
                 <InputElement
                   id={`remarks-${row.id}`}
                   name="remarks"
-                  label="Received From"
-                  placeholder="Who paid (optional)"
+                  label={t('uiLabel.Received From')}
+                  placeholder={t('hotelUi.received.whoPaid')}
                   value={row.remarks}
                   onChange={(e: any) => updateRow(row.id, { remarks: e.target.value })}
                 />
@@ -279,7 +281,7 @@ const HotelReceivedEntry = () => {
               <div className="flex items-end justify-end pb-1.5 md:col-span-1">
                 <IconButton
                   icon={<FiTrash2 size={16} />}
-                  title="Remove this head"
+                  title={t('hotelUi.payment.removeHead')}
                   tone="danger"
                   disabled={rows.length <= 1}
                   onClick={() => removeRow(row.id)}
@@ -294,17 +296,17 @@ const HotelReceivedEntry = () => {
         {/* Where the money went. */}
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
-            Received Details
+            {t('uiLabel.Received Details')}
           </h2>
 
           <div
             role="radiogroup"
-            aria-label="Received into"
+            aria-label={t('hotelUi.received.receivedInto')}
             className="mb-3 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))]"
           >
             {[
-              { value: CASH, label: 'Cash', icon: <FiDollarSign size={16} /> },
-              { value: BANK, label: 'Bank', icon: <FaUniversity size={15} /> },
+              { value: CASH, label: t('uiLabel.Cash'), icon: <FiDollarSign size={16} /> },
+              { value: BANK, label: t('uiLabel.Bank'), icon: <FaUniversity size={15} /> },
             ].map((item) => (
               <button
                 key={item.value}
@@ -327,8 +329,8 @@ const HotelReceivedEntry = () => {
               <DropdownCommon
                 id="bankAccount"
                 name="bankAccount"
-                label="Bank Account *"
-                data={[{ id: '', name: 'Select a bank account' }, ...bankList]}
+                label={`${t('uiLabel.Bank Account')} *`}
+                data={[{ id: '', name: t('hotelUi.payment.selectBankAccount') }, ...bankList]}
                 value={bankAccount}
                 onChange={(e: any) => setBankAccount(e.target.value)}
               />
@@ -336,7 +338,7 @@ const HotelReceivedEntry = () => {
 
             <div>
               <label htmlFor="notes" className={FIELD_LABEL}>
-                Notes
+                {t('uiLabel.Notes')}
               </label>
               <textarea
                 id="notes"
@@ -344,7 +346,7 @@ const HotelReceivedEntry = () => {
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional note for the receipt"
+                placeholder={t('hotelUi.received.notePlaceholder')}
                 className={`${FIELD_TEXTAREA} w-full px-3 py-2`}
               />
             </div>
@@ -354,25 +356,25 @@ const HotelReceivedEntry = () => {
         {/* What it adds up to. */}
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
-            Received Summary
+            {t('uiLabel.Received Summary')}
           </h2>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Received Method</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.received.receivedMethod')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-              {isCash ? 'Cash' : 'Bank'}
+              {isCash ? t('uiLabel.Cash') : t('uiLabel.Bank')}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Received To</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.received.receivedTo')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-              {isCash ? 'Cash in Hand' : bankName || '—'}
+              {isCash ? t('hotelUi.payment.cashInHand') : bankName || '—'}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Account Heads</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('uiLabel.Account Heads')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {rows.length}
             </span>
@@ -384,21 +386,21 @@ const HotelReceivedEntry = () => {
               construction -- the debit is the sum of the rows -- and the
               Difference is shown so that is visible rather than assumed. */}
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Total Debit (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.payment.totalDebitTk')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {money(total)}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Total Credit (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.payment.totalCreditTk')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {money(total)}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Difference (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.payment.differenceTk')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {money(total - total)}
             </span>
@@ -408,7 +410,7 @@ const HotelReceivedEntry = () => {
 
           <div className="flex items-center justify-between py-1.5">
             <span className="text-base font-semibold text-black dark:text-white">
-              Total Received (Tk.)
+              {t('hotelUi.received.totalReceivedTk')}
             </span>
             <span className="text-lg font-semibold text-primary">{money(total)}</span>
           </div>
@@ -418,7 +420,7 @@ const HotelReceivedEntry = () => {
       <div className="mt-3 flex justify-end gap-2">
         <ButtonLoading
           onClick={reset}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           variant="ghost"
           className="border border-[rgb(var(--c-border))] px-3"
           icon={<FiRefreshCcw size={16} />}
@@ -426,7 +428,7 @@ const HotelReceivedEntry = () => {
         <ButtonLoading
           onClick={save}
           buttonLoading={saving}
-          label={saving ? 'Saving...' : 'Save Received'}
+          label={saving ? t('hotelUi.payment.saving') : t('hotelUi.received.saveReceived')}
           variant="primary"
           disabled={saving}
           className="px-4"

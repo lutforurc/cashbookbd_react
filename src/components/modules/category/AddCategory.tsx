@@ -31,14 +31,14 @@ const AddCategory: React.FC = () => {
   const { t } = useTranslation('common');
 
   const validationSchema = Yup.object({
-    category_name: Yup.string().required('Category name is required'),
+    category_name: Yup.string().required(t('adminUi.category.nameRequired')),
     // "Enable Bangla" on: the Bangla name is required too.
     name_local: localCode
-      ? Yup.string().required(t('data.localRequired', { field: 'Category Name', language: localName }))
+      ? Yup.string().required(t('data.localRequired', { field: t('uiLabel.Category Name'), language: localName }))
       : Yup.string().nullable(),
-    description: Yup.string().required('Description is required'),
+    description: Yup.string().required(t('adminUi.category.descriptionRequired')),
     description_local: localCode
-      ? Yup.string().required(t('data.localRequired', { field: 'Category Description', language: localName }))
+      ? Yup.string().required(t('data.localRequired', { field: t('uiLabel.Category Description'), language: localName }))
       : Yup.string().nullable(),
   });
 
@@ -69,7 +69,7 @@ const AddCategory: React.FC = () => {
           setSaveButtonLoading(false);
         }, 1000); // Simulate a delay for the loading state
       } catch (error) {
-        toast.error('Something went wrong');
+        toast.error(t('adminUi.category.somethingWentWrong'));
       }
     },
   });
@@ -79,7 +79,7 @@ const AddCategory: React.FC = () => {
 
   return (
     <>
-      <HelmetTitle title="Add Category" />
+      <HelmetTitle title={t('uiLabel.Add Category')} />
 
       <form
         onSubmit={handleSubmit}
@@ -90,8 +90,8 @@ const AddCategory: React.FC = () => {
           kind="name"
           value={values.category_name}
           localValue={values.name_local}
-          placeholder="Category Name"
-          label="Enter Category Name"
+          placeholder={t('uiLabel.Category Name')}
+          label={t('adminUi.category.enterName')}
           onChange={handleChange}
           onLocalChange={(value) => formik.setFieldValue('name_local', value)}
         />
@@ -107,8 +107,8 @@ const AddCategory: React.FC = () => {
           kind="description"
           value={values.description}
           localValue={values.description_local}
-          placeholder="Enter Category Description"
-          label="Category Description"
+          placeholder={t('adminUi.category.enterDescription')}
+          label={t('uiLabel.Category Description')}
           onChange={handleChange}
           onLocalChange={(value) => formik.setFieldValue('description_local', value)}
         />
@@ -124,7 +124,7 @@ const AddCategory: React.FC = () => {
             type="submit"
             buttonLoading={saveButtonLoading}
             disabled={saveButtonLoading}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap text-center mr-0"
             icon={<FiSave className="text-lg mr-2" />}
           />
@@ -132,7 +132,8 @@ const AddCategory: React.FC = () => {
           <ButtonLoading
             onClick={() => navigate('/category/category-list')}
             buttonLoading={false}
-            label="Back"
+            label={t('uiLabel.Back')}
+
             className="whitespace-nowrap text-center mr-0"
             icon={<FiHome className="text-lg mr-2" />}
           />

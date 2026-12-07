@@ -1,6 +1,7 @@
 import React from 'react';
 
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import { API_REPORT_BANKBOOK_URL } from '../../../services/apiRoutes';
 import {
   BANKBOOK_DATA_LIST_ERROR,
@@ -35,7 +36,7 @@ export const getBankBook =({ branchId, startDate, endDate }: bankBookParam) =>(d
       .catch((err) => {
         dispatch({
           type: BANKBOOK_DATA_LIST_ERROR,
-          payload: 'Something went wrongs!',
+          payload: i18n.t('reportUiA.bankbook.somethingWentWrong'),
         });
       });
   };

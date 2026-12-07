@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import i18n from '../../../i18n';
 import {
   HotelBuilding,
   HotelFacility,
@@ -19,8 +20,9 @@ import {
 
 /** Status, as DropdownCommon wants it. Nothing here is ever deleted outright. */
 export const STATUS_OPTIONS = [
-  { id: 1, name: 'Active' },
-  { id: 0, name: 'Inactive' },
+  // Getters, so the label is read in the language of the moment it is drawn.
+  { id: 1, get name() { return i18n.t('uiLabel.Active'); } },
+  { id: 0, get name() { return i18n.t('uiLabel.Inactive'); } },
 ];
 
 /**
@@ -32,9 +34,9 @@ export const STATUS_OPTIONS = [
  * January, and "Either" is what that room is.
  */
 export const SALE_MODE_OPTIONS = [
-  { id: 'whole', name: 'Room' },
-  { id: 'seat', name: 'Dorm or Seat' },
-  { id: 'both', name: 'Room or seat' },
+  { id: 'whole', get name() { return i18n.t('uiLabel.Room'); } },
+  { id: 'seat', get name() { return i18n.t('hotelUi.setupHelpers.dormOrSeat'); } },
+  { id: 'both', get name() { return i18n.t('hotelUi.setupHelpers.roomOrSeat'); } },
 ];
 
 /** Which rent a way of selling actually needs. */
@@ -93,9 +95,9 @@ export const blankRoomType = (): HotelRoomType => ({
  * the top of a list somebody picks from twenty times in a sitting.
  */
 export const APPLIES_TO_OPTIONS = [
-  { id: 'both', name: 'Either — a room or a hall' },
-  { id: 'room', name: 'Rooms only' },
-  { id: 'hall', name: 'Halls only' },
+  { id: 'both', get name() { return i18n.t('hotelUi.setupHelpers.eitherRoomOrHall'); } },
+  { id: 'room', get name() { return i18n.t('hotelUi.setupHelpers.roomsOnly'); } },
+  { id: 'hall', get name() { return i18n.t('hotelUi.setupHelpers.hallsOnly'); } },
 ];
 
 export const blankFacility = (): HotelFacility => ({
@@ -230,8 +232,8 @@ export const clockTime = (value?: string | null): string => {
 
   if (Number.isNaN(h) || Number.isNaN(m)) return value;
 
-  if (h === 12 && m === 0) return '12:00 noon';
-  if (h === 0 && m === 0) return 'midnight';
+  if (h === 12 && m === 0) return i18n.t('hotelUi.setupHelpers.noon');
+  if (h === 0 && m === 0) return i18n.t('hotelUi.setupHelpers.midnight');
 
   const hour = h % 12 === 0 ? 12 : h % 12;
 

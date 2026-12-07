@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ApexChart from "react-apexcharts";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { getHeadOfficeReceivedChart } from "./chartSlice";
 import useLocalStorage from "../../../hooks/useLocalStorage";
 import Loader from "../../../common/Loader";
@@ -20,6 +21,7 @@ interface HeadOfficeReceivedChartProps {
 const HeadOfficeReceivedChart: React.FC<HeadOfficeReceivedChartProps> = ({ month, branch }) => {
   const charts = useSelector((state) => state.charts);
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const [colorMode] = useLocalStorage("color-theme", "light");
   const [titleColor] = useState(readToken('chart-text'));
 
@@ -57,7 +59,7 @@ const HeadOfficeReceivedChart: React.FC<HeadOfficeReceivedChartProps> = ({ month
     stroke: { curve: "smooth", show: true, width: 3 },
     colors: chartSeries(7),
     xaxis: { categories: chartData.labels },
-    title: { text: "Received from Branch and Head Office", align: "center", style: { color: titleColor } },
+    title: { text: t('stockUi.dash.receivedFromBranchHo'), align: "center", style: { color: titleColor } },
     tooltip: {
       enabled: true,
       theme: "dark",

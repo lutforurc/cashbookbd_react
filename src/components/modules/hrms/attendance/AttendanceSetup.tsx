@@ -1,4 +1,3 @@
-import { CARD } from '../../../../theme/surfaceStyles';
 import { buttonClass, ICON_BUTTON } from '../../../../theme/buttonStyles';
 import React, { useEffect, useState } from 'react';
 import { FiClock, FiCreditCard, FiEdit2, FiFileText, FiRefreshCcw, FiRepeat, FiSave, FiSun, FiUmbrella, FiUsers } from 'react-icons/fi';
@@ -34,6 +33,7 @@ import {
   saveWeeklyHoliday,
 } from './attendanceSlice';
 import { chartDate, formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
+import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 
 // Option lists take t so their words follow the screen's language.
 type T = (key: string, options?: any) => string;
@@ -368,7 +368,7 @@ const AttendanceSetup = ({ user }: any) => {
             loadRules(nextValue);
           }
         }}
-        className="h-9 w-full font-medium text-sm p-1.5"
+        className="w-full font-medium text-sm p-1.5"
         branchDdl={branchDropdownData}
       />
     </div>
@@ -531,27 +531,23 @@ const AttendanceSetup = ({ user }: any) => {
       <HelmetTitle title={t('hrmSetup.title')} />
       {attendance.loading && <Loader />}
 
-      <div className="flex flex-col md:flex-row md:gap-4">
-        <div className={`flex flex-row flex-wrap gap-1 self-start rounded ${CARD} p-2 shadow-sm md:w-56 md:shrink-0 md:flex-col md:flex-nowrap`}>
+      <div className="flex flex-col">
+        <div className={TAB_BAR}>
           {tabs.map((tab) => {
             const Icon = tab.icon;
-            const active = activeTab === tab.key;
             return (
-              <Button
+              <button
                 key={tab.key}
+                type="button"
                 onClick={() => {
                   setActiveTab(tab.key);
                   fetchTabData(tab.key);
                 }}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-none border-r-4 px-4 text-sm font-medium transition md:w-full md:justify-start ${
-                  active
-                    ? 'border-blue-600 bg-blue-200 text-blue-800 dark:border-cyan-400 dark:bg-slate-700 dark:text-blue-300'
-                    : 'border-transparent text-slate-500 hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:hover:bg-slate-700/40 dark:hover:text-blue-400'
-                }`}
+                className={tabPill(activeTab === tab.key)}
               >
                 <Icon className="text-base" />
-                {tab.label}
-              </Button>
+                <TabLabel>{tab.label}</TabLabel>
+              </button>
             );
           })}
         </div>

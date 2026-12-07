@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaArrowDown, FaArrowUp, FaMinus } from 'react-icons/fa';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import Sparkline from './Sparkline';
@@ -62,22 +63,22 @@ export const DEFAULT_TILES: KpiTileSpec[] = [
   // them would be the same number twice on one screen.
   {
     key: 'sales',
-    label: 'Today Sales',
+    label: 'stockUi.dash.w.todaySales',
     colour: 'rgb(var(--c-teal-500))',
     money: true,
   },
   {
     key: 'purchase',
-    label: 'Today Purchase',
+    label: 'stockUi.dash.w.todayPurchase',
     colour: 'rgb(var(--c-amber-500))',
     money: true,
   },
   {
     key: 'newCustomers',
-    label: 'New Customers',
+    label: 'stockUi.dash.w.newCustomers',
     colour: 'rgb(var(--c-cyan-500))',
   },
-  { key: 'vouchers', label: 'Today Vouchers', colour: 'rgb(var(--c-body))' },
+  { key: 'vouchers', label: 'stockUi.dash.w.todayVouchers', colour: 'rgb(var(--c-body))' },
 ];
 
 /**
@@ -93,11 +94,11 @@ export const DEFAULT_TILES: KpiTileSpec[] = [
 export const CONSTRUCTION_TILES: KpiTileSpec[] = [
   {
     key: 'purchase',
-    label: 'Today Purchase',
+    label: 'stockUi.dash.w.todayPurchase',
     colour: 'rgb(var(--c-amber-500))',
     money: true,
   },
-  { key: 'vouchers', label: 'Today Vouchers', colour: 'rgb(var(--c-body))' },
+  { key: 'vouchers', label: 'stockUi.dash.w.todayVouchers', colour: 'rgb(var(--c-body))' },
 ];
 
 /**
@@ -118,25 +119,25 @@ export const CONSTRUCTION_TILES: KpiTileSpec[] = [
 export const TRADING_TILES: KpiTileSpec[] = [
   {
     key: 'sales',
-    label: 'Today Sales',
+    label: 'stockUi.dash.w.todaySales',
     colour: 'rgb(var(--c-teal-500))',
     money: true,
   },
   {
     key: 'purchase',
-    label: 'Today Purchase',
+    label: 'stockUi.dash.w.todayPurchase',
     colour: 'rgb(var(--c-amber-500))',
     money: true,
   },
   {
     key: 'received',
-    label: 'Today Received',
+    label: 'stockUi.dash.w.todayReceived',
     colour: 'rgb(var(--c-emerald-500))',
     money: true,
   },
   {
     key: 'payment',
-    label: 'Today Payment',
+    label: 'stockUi.dash.w.todayPayment',
     colour: 'rgb(var(--c-rose-500))',
     money: true,
   },
@@ -170,7 +171,10 @@ const KpiTile: React.FC<{
   colour: string;
   money?: boolean;
   kpi?: KpiValue;
-}> = ({ label, colour, money, kpi }) => {
+}> = ({ label: labelKey, colour, money, kpi }) => {
+  // The label is a translation key (a plain string comes back unchanged).
+  const { t } = useTranslation();
+  const label = t(labelKey);
   const value = kpi?.value ?? 0;
   const change = changePercent(value, kpi?.previous ?? 0);
   const spark = kpi?.spark ?? [];
@@ -198,7 +202,7 @@ const KpiTile: React.FC<{
               not an alarm, so it must not read as one. */}
           <span
             className="flex shrink-0 items-center gap-1 text-[10px] font-semibold tabular-nums text-slate-400 dark:text-slate-400"
-            title="Compared with the previous day"
+            title={t('stockUi.dash.comparedWithPreviousDay')}
           >
             <Arrow className="text-[8px]" />
             {change === null ? '—' : `${Math.abs(change).toFixed(0)}%`}
@@ -210,7 +214,7 @@ const KpiTile: React.FC<{
         values={spark}
         stroke={colour}
         className="mt-1 h-7 w-full"
-        ariaLabel={`${label} over the last ${spark.length} days`}
+        ariaLabel={t('stockUi.dash.labelOverLastDays', { label, n: spark.length })}
       />
     </div>
   );
@@ -227,7 +231,7 @@ const KpiRow: React.FC<KpiRowProps> = ({
   if (embedded) {
     if (isLoading && !kpis)
       return (
-        <div className="h-[86px] animate-pulse bg-slate-100 dark:bg-gray-800" />
+        <div className="h-[86px] animate-pulse bg-[rgb(var(--c-border))]" />
       );
     if (!kpis) return null;
     return (
@@ -251,7 +255,7 @@ const KpiRow: React.FC<KpiRowProps> = ({
         {tiles.map((tile) => (
           <div
             key={tile.key}
-            className="h-[86px] animate-pulse bg-slate-100 dark:bg-gray-800"
+            className="h-[86px] animate-pulse bg-[rgb(var(--c-border))]"
           />
         ))}
       </div>

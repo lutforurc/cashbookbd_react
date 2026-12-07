@@ -3,6 +3,7 @@ import { FIELD_HEIGHT_REM, FIELD_SELECT, withFieldHeight } from '../../../../the
 import Select from 'react-select';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FaHouse, FaTrash } from 'react-icons/fa6';
 import { FiCheckSquare } from 'react-icons/fi';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -25,11 +26,12 @@ type SelectOption = {
 };
 
 const reportGroups = [
-  { id: '1', name: 'Operating Cost' },
-  { id: '2', name: 'Purchase Cost' },
+  { id: '1', labelKey: 'reportUiA.groupReport.operatingCost' },
+  { id: '2', labelKey: 'reportUiA.groupReport.purchaseCost' },
 ];
 
 const GroupReportSetup = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [groupId, setGroupId] = useState('');
   const [itemId, setItemId] = useState('');
@@ -55,7 +57,7 @@ const GroupReportSetup = () => {
       setSelectedItems(Array.isArray(data.selected) ? data.selected : []);
       setItemId('');
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Unable to load group information.');
+      toast.error(error?.response?.data?.message || t('reportUiA.groupReport.groupLoadFailed'));
       setOptions([]);
       setSelectedItems([]);
     } finally {
@@ -69,11 +71,11 @@ const GroupReportSetup = () => {
 
   const handleAdd = async () => {
     if (!groupId) {
-      toast.info('Please select group.');
+      toast.info(t('reportUiA.groupReport.selectGroupMsg'));
       return;
     }
     if (!itemId) {
-      toast.info('Please select group item.');
+      toast.info(t('reportUiA.groupReport.selectItemMsg'));
       return;
     }
 
@@ -85,13 +87,13 @@ const GroupReportSetup = () => {
       });
       const data = response?.data ?? {};
       if (data.success === false) {
-        toast.info(data.message || 'Unable to add group item.');
+        toast.info(data.message || t('reportUiA.groupReport.addFailed'));
         return;
       }
-      toast.success(data.message || 'Group item added successfully.');
+      toast.success(data.message || t('reportUiA.groupReport.added'));
       await loadSetup(groupId);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Unable to add group item.');
+      toast.error(error?.response?.data?.message || t('reportUiA.groupReport.addFailed'));
     } finally {
       setSaving(false);
     }
@@ -105,10 +107,10 @@ const GroupReportSetup = () => {
         report_type: Number(groupId),
         delete_id: deleteId,
       });
-      toast.success(response?.data?.message || 'Group item removed successfully.');
+      toast.success(response?.data?.message || t('reportUiA.groupReport.removed'));
       await loadSetup(groupId);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Unable to remove group item.');
+      toast.error(error?.response?.data?.message || t('reportUiA.groupReport.removeFailed'));
     } finally {
       setDeletingId(null);
     }
@@ -129,23 +131,23 @@ const GroupReportSetup = () => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'w-24 text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Group Item',
+      header: t('uiLabel.Group Item'),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (item: GroupItem) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FaTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={`Remove ${item.name}`} disabled={deletingId === item.id} onClick={() => handleDelete(item.id)} />
+          <IconButton icon={<FaTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('reportUiA.groupReport.removeItem', { name: item.name })} disabled={deletingId === item.id} onClick={() => handleDelete(item.id)} />
         </div>
       ),
     },
@@ -153,27 +155,27 @@ const GroupReportSetup = () => {
 
   return (
     <div className="">
-      <HelmetTitle title="Add Group Report" />
+      <HelmetTitle title={t('tabLabel.Add Group Report')} />
       <div className="py-3">
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[240px] flex-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Group
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Group')}
             </label>
             <FormSelect
               value={groupId}
               onChange={(event) => setGroupId(event.target.value)}
               className={`${FIELD_SELECT} w-full px-3 text-sm font-medium`}
             >
-              <option value="">Select your group</option>
-              {reportGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+              <option value="">{t('uiLabel.Select your group')}</option>
+              {reportGroups.map((group) => <option key={group.id} value={group.id}>{t(group.labelKey)}</option>)}
             </FormSelect>
           </div>
 
           <div className="min-w-[280px] flex-[1.4]">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Group Item
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('reportUiA.groupReport.selectGroupItem')}
             </label>
             <Select<SelectOption>
               value={selectedOption}
@@ -182,8 +184,8 @@ const GroupReportSetup = () => {
               isClearable
               isSearchable
               isDisabled={!groupId || loading}
-              placeholder={loading ? 'Loading items...' : 'Select group item'}
-              noOptionsMessage={() => (groupId ? 'No group item found' : 'Select a group first')}
+              placeholder={loading ? t('reportUiA.groupReport.loadingItems') : t('reportUiA.groupReport.selectGroupItemPlaceholder')}
+              noOptionsMessage={() => (groupId ? t('reportUiA.groupReport.noGroupItem') : t('reportUiA.groupReport.selectGroupFirst'))}
               className="cash-react-select-container w-full"
               classNamePrefix="cash-react-select"
               styles={withFieldHeight({
@@ -199,14 +201,18 @@ const GroupReportSetup = () => {
                     state.isFocused ? 'border-blue-500! dark:border-blue-400!' : ''
                   }`,
                 valueContainer: () => 'px-3! py-0!',
-                input: () => 'text-slate-900! dark:text-[rgb(var(--c-text))]!',
-                singleValue: () => 'text-slate-900! dark:text-[rgb(var(--c-text))]!',
-                placeholder: () => 'text-slate-500! dark:text-slate-300!',
-                menu: () => 'z-50! rounded-none! border! border-stroke! bg-white! dark:border-strokedark! dark:bg-boxdark!',
+                input: () => 'text-[rgb(var(--c-text))]!',
+                singleValue: () => 'text-[rgb(var(--c-text))]!',
+                placeholder: () => 'text-[rgb(var(--c-text-muted))]!',
+                menu: () => 'z-50! rounded-none! border! border-[rgb(var(--c-border))]! bg-[rgb(var(--c-surface))]!',
                 option: (state) =>
                   `cursor-pointer! text-sm! ${
-                    state.isFocused ? 'bg-slate-100! dark:bg-slate-700!' : 'bg-white! dark:bg-boxdark!'
-                  } ${state.isSelected ? 'bg-slate-200! dark:bg-slate-600!' : ''} text-slate-900! dark:text-[rgb(var(--c-text))]!`,
+                    state.isSelected
+                      ? 'bg-[rgb(var(--c-table-head))]!'
+                      : state.isFocused
+                        ? 'bg-[rgb(var(--c-page))]!'
+                        : 'bg-[rgb(var(--c-surface))]!'
+                  } text-[rgb(var(--c-text))]!`,
               }}
             />
           </div>
@@ -216,14 +222,14 @@ const GroupReportSetup = () => {
               onClick={handleAdd}
               disabled={saving || loading}
               buttonLoading={saving}
-              label="Add"
+              label={t('uiLabel.Add')}
               icon={<FiCheckSquare />}
               className="px-6"
             />
             <ButtonLoading
               onClick={() => navigate('/dashboard')}
               buttonLoading={false}
-              label="Home"
+              label={t('uiLabel.Home')}
               icon={<FaHouse />}
               className="px-5"
             />
@@ -236,7 +242,7 @@ const GroupReportSetup = () => {
         <Table
           columns={columns}
           data={tableData || []}
-          noDataMessage={groupId ? 'No group items added yet.' : 'Select a group to view added items.'}
+          noDataMessage={groupId ? t('reportUiA.groupReport.noItemsYet') : t('reportUiA.groupReport.selectGroupToView')}
         />
       </div>
     </div>

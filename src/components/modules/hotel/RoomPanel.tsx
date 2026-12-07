@@ -2,6 +2,7 @@ import { SURFACE } from '../../../theme/surfaceStyles';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiX } from 'react-icons/fi';
 
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -44,6 +45,7 @@ interface RoomPanelProps {
 
 const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChanged }) => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const showing = detail?.id === summary.id ? detail : null;
 
@@ -58,7 +60,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
   const isHall = summary.kind === 'hall' || summary.kind === 'community_centre';
 
   const saleLabel = isHall
-    ? 'Let by the shift'
+    ? t('hotelUi.roomPanel.letByShift')
     : SALE_MODE_OPTIONS.find((o) => o.id === summary.sale_mode)?.name ?? summary.sale_mode;
 
   const switchedOff = Math.max(0, (summary.beds ?? 0) - (summary.active_beds ?? 0));
@@ -72,30 +74,39 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
    * wrong the day a fact is added.
    */
   const facts: { label: string; value: React.ReactNode }[] = [
-    { label: 'Sold', value: saleLabel },
+    { label: t('uiLabel.Sold'), value: saleLabel },
     {
-      label: isHall ? 'Per shift' : 'Whole room',
+      label: isHall ? t('hotelUi.roomPanel.perShift') : t('hotelUi.roomPanel.wholeRoom'),
       // A dash, not 0.00. A room sold only by the bed has no whole-room price,
       // and a zero would read as free. The same for a hall with no rate.
       value:
         summary.rent === null
           ? '—'
-          : `${money(summary.rent)} / ${isHall ? 'shift' : 'night'}`,
+          : isHall
+            ? t('hotelUi.roomPanel.perShiftAmount', { amount: money(summary.rent) })
+            : t('hotelUi.roomPanel.perNightAmount', { amount: money(summary.rent) }),
     },
     ...(summary.seat_rent_min !== null
       ? [
           {
-            label: 'Per bed',
+            label: t('hotelUi.roomPanel.perBed'),
             value:
               summary.seat_rent_min === summary.seat_rent_max
-                ? `${money(summary.seat_rent_min)} / night`
-                : `${money(summary.seat_rent_min)} – ${money(summary.seat_rent_max)} / night`,
+                ? t('hotelUi.roomPanel.perNightAmount', { amount: money(summary.seat_rent_min) })
+                : t('hotelUi.roomPanel.perNightAmount', {
+                    amount: `${money(summary.seat_rent_min)} – ${money(summary.seat_rent_max)}`,
+                  }),
           },
         ]
       : []),
     {
-      label: isHall ? 'Seats' : 'Holds',
-      value: `${summary.capacity} ${isHall ? 'chair' : 'guest'}${summary.capacity === 1 ? '' : 's'}`,
+      label: isHall ? t('hotelUi.roomPanel.seats') : t('hotelUi.roomPanel.holds'),
+      value: t(
+        isHall
+          ? summary.capacity === 1 ? 'hotelUi.roomPanel.chairOne' : 'hotelUi.roomPanel.chairMany'
+          : summary.capacity === 1 ? 'hotelUi.roomPanel.guestOne' : 'hotelUi.roomPanel.guestMany',
+        { n: summary.capacity },
+      ),
     },
     // ⚠️ No bed row on a hall. "Beds 0" is the answer to a question about
     // a room, and printed here it reads as a setup somebody left half done.
@@ -103,19 +114,19 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
       ? []
       : [
           {
-            label: 'Beds',
+            label: t('hotelUi.roomPanel.beds'),
             value: switchedOff
-              ? `${summary.active_beds} in use, ${switchedOff} switched off`
+              ? t('hotelUi.roomPanel.bedsInUse', { n: summary.active_beds, off: switchedOff })
               : `${summary.active_beds}`,
           },
         ]),
     {
-      label: 'Status',
+      label: t('uiLabel.Status'),
       value:
         Number(summary.status) === 1 ? (
-          <span className="text-success">Active</span>
+          <span className="text-success">{t('uiLabel.Active')}</span>
         ) : (
-          <span className="text-gray-400">Inactive</span>
+          <span className="text-gray-400">{t('uiLabel.Inactive')}</span>
         ),
     },
   ];
@@ -157,12 +168,13 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
               {summary.display_name}
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {summary.room_type ?? 'No room type'}
+              {summary.room_type ?? t('uiLabel.No room type')}
             </p>
           </div>
           <Button
             type="button"
             onClick={onClose}
+            aria-label={t('uiLabel.Close')}
             className={`${ICON_BUTTON_QUIET} rounded-sm`}
           >
             <FiX className="text-lg" />
@@ -211,13 +223,13 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
               on the Sittings tab. */}
           <div className={isHall ? 'hidden' : ''}>
             <div className="mb-1.5 text-xs font-medium text-black dark:text-white">
-              Beds, priced one at a time
+              {t('hotelUi.roomPanel.bedsPriced')}
             </div>
 
             {showing ? (
               <SeatEditor seats={showing.seats ?? []} onSaved={onChanged} />
             ) : (
-              <p className="text-xs text-gray-400">Loading the beds…</p>
+              <p className="text-xs text-gray-400">{t('hotelUi.roomPanel.loadingBeds')}</p>
             )}
           </div>
         </div>
@@ -228,7 +240,7 @@ const RoomPanel: React.FC<RoomPanelProps> = ({ summary, detail, onClose, onChang
               validation rules to keep in step with the first. */}
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_setup}?tab=rooms&room=${summary.id}`)}
-            label="Edit this room"
+            label={t('uiLabel.Edit this room')}
             variant="primary"
             size="sm"
             icon={<FiEdit2 size={14} />}

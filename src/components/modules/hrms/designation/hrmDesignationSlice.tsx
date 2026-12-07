@@ -9,6 +9,7 @@ import {
   API_HRMS_DESIGNATION_STORE_URL,
   API_HRMS_DESIGNATION_UPDATE_URL,
 } from '../../../services/apiRoutes';
+import i18n from '../../../../i18n';
 
 const unwrapApiData = (payload: any) => payload?.data?.data ?? payload?.data ?? payload;
 
@@ -49,7 +50,7 @@ export const fetchHrmDesignations = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch designations',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch designations'),
     );
   }
 });
@@ -66,7 +67,7 @@ export const fetchHrmDesignationDdl = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch designation dropdown',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch designation dropdown'),
     );
   }
 });
@@ -83,7 +84,7 @@ export const fetchDesignationLevelOptions = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch designation level options',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch designation level options'),
     );
   }
 });
@@ -98,7 +99,7 @@ export const editHrmDesignation = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch designation',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch designation'),
     );
   }
 });
@@ -113,7 +114,7 @@ export const saveHrmDesignation = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to save designation',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to save designation'),
     );
   }
 });
@@ -128,7 +129,7 @@ export const updateHrmDesignation = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to update designation',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to update designation'),
     );
   }
 });
@@ -142,13 +143,13 @@ export const deleteHrmDesignation = createAsyncThunk<
     const res = await httpService.post(`${API_HRMS_DESIGNATION_DELETE_URL}/${id}`);
     if (res.data?.success === false) {
       return thunkAPI.rejectWithValue(
-        res.data?.message || 'Failed to delete designation',
+        res.data?.message || i18n.t('hrmUi.Failed to delete designation'),
       );
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to delete designation',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to delete designation'),
     );
   }
 });
@@ -176,7 +177,7 @@ const hrmDesignationSlice = createSlice({
       })
       .addCase(fetchHrmDesignations.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch designations';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch designations');
       })
       .addCase(fetchHrmDesignationDdl.fulfilled, (state, action: PayloadAction<any>) => {
         state.ddl = action.payload;
@@ -194,7 +195,7 @@ const hrmDesignationSlice = createSlice({
       })
       .addCase(editHrmDesignation.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch designation';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch designation');
       })
       .addCase(saveHrmDesignation.pending, (state) => {
         state.isLoading = true;
@@ -205,7 +206,7 @@ const hrmDesignationSlice = createSlice({
       })
       .addCase(saveHrmDesignation.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save designation';
+        state.error = action.payload || i18n.t('hrmUi.Failed to save designation');
       })
       .addCase(updateHrmDesignation.pending, (state) => {
         state.isLoading = true;
@@ -217,7 +218,7 @@ const hrmDesignationSlice = createSlice({
       })
       .addCase(updateHrmDesignation.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to update designation';
+        state.error = action.payload || i18n.t('hrmUi.Failed to update designation');
       })
       .addCase(deleteHrmDesignation.pending, (state) => {
         state.isLoading = true;
@@ -228,7 +229,7 @@ const hrmDesignationSlice = createSlice({
       })
       .addCase(deleteHrmDesignation.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to delete designation';
+        state.error = action.payload || i18n.t('hrmUi.Failed to delete designation');
       });
   },
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
@@ -52,6 +53,7 @@ const toIsoDate = (value: any): string => {
  * paid for. Deleted receipts are not shown.
  */
 const CompanySchemeReceipts = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -73,7 +75,7 @@ const CompanySchemeReceipts = () => {
   // Print settings, as the Cash Book has them. Rows 0 = everything on one sheet.
   const [perPage, setPerPage] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(10);
-  const printBespoke = useReactToPrint({ contentRef: printRef, documentTitle: 'Company Scheme Receipts' });
+  const printBespoke = useReactToPrint({ contentRef: printRef, documentTitle: t('uiLabel.Company Scheme Receipts') });
   // One receipt voucher on its own paper, from its number in the table.
   const voucherRegistryRef = useRef<any>(null);
   const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
@@ -83,7 +85,7 @@ const CompanySchemeReceipts = () => {
   const designDocRef = useRef<HTMLDivElement>(null);
   const printDesignDoc = useReactToPrint({
     contentRef: designDocRef,
-    documentTitle: 'Company Scheme Receipts',
+    documentTitle: t('uiLabel.Company Scheme Receipts'),
     onAfterPrint: () => setDesignDoc(null),
   });
   useEffect(() => {
@@ -100,21 +102,21 @@ const CompanySchemeReceipts = () => {
 
   const branchOptions = useMemo(
     () => [
-      { id: '0', name: 'All Branch' },
+      { id: '0', name: t('uiLabel.All Branch') },
       ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
         ...b,
         id: String(b.id),
         name: b.name,
       })),
     ],
-    [branchDdl?.protectedData?.data],
+    [branchDdl?.protectedData?.data, t],
   );
 
   const load = () => {
     const from = toIsoDate(startDate);
     const to = toIsoDate(endDate);
-    if (!from || !to) return toast.error('Give a date range.');
-    if (from > to) return toast.error('The start date cannot be after the end date.');
+    if (!from || !to) return toast.error(t('stockUi.scheme.giveDateRange'));
+    if (from > to) return toast.error(t('stockUi.scheme.startAfterEnd'));
 
     setLoading(true);
     httpService
@@ -126,7 +128,7 @@ const CompanySchemeReceipts = () => {
       })
       .then((res) => {
         if (res?.data?.success === false) {
-          toast.error(res.data.message || 'The list could not be loaded.');
+          toast.error(res.data.message || t('stockUi.scheme.listLoadFailed'));
           setRows(null);
           return;
         }
@@ -135,7 +137,7 @@ const CompanySchemeReceipts = () => {
       })
       .catch(() => {
         setRows(null);
-        toast.error('The list could not be loaded.');
+        toast.error(t('stockUi.scheme.listLoadFailed'));
       })
       .finally(() => setLoading(false));
   };
@@ -209,21 +211,21 @@ const CompanySchemeReceipts = () => {
   const columns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'text-center',
       cellClass: 'text-center whitespace-nowrap',
       render: (row: any) => (row.first ? formatDayMonthYear(row.vr_date) : ''),
     },
     {
       key: 'vr_no',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       cellClass: 'whitespace-nowrap',
       render: (row: any) =>
         row.first ? (
           <>
             <div
               className="cursor-pointer hover:underline print:no-underline"
-              title="Print this voucher"
+              title={t('uiLabel.Print this voucher')}
               onClick={() => handleVoucherPrint({ mtm_id: row.voucher_id, vr_no: row.vr_no })}
             >
               {row.vr_no}
@@ -236,15 +238,15 @@ const CompanySchemeReceipts = () => {
     },
     {
       key: 'party_name',
-      header: 'Company',
+      header: t('uiLabel.Company'),
       render: (row: any) => (row.first ? row.party_name : ''),
     },
-    { key: 'imei', header: 'IMEI', cellClass: 'whitespace-nowrap font-medium' },
-    { key: 'product_name', header: 'Product' },
-    { key: 'invoice_no', header: 'Invoice', cellClass: 'whitespace-nowrap' },
+    { key: 'imei', header: t('stockUi.scheme.imei'), cellClass: 'whitespace-nowrap font-medium' },
+    { key: 'product_name', header: t('uiLabel.Product') },
+    { key: 'invoice_no', header: t('uiLabel.Invoice'), cellClass: 'whitespace-nowrap' },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: any) => thousandSeparator(row.amount),
@@ -253,7 +255,7 @@ const CompanySchemeReceipts = () => {
 
   const footerRows =
     lines.length > 0
-      ? [[{ label: 'Total', colSpan: columns.length - 1 }, { label: thousandSeparator(total), className: 'text-right tabular-nums' }]]
+      ? [[{ label: t('uiLabel.Total'), colSpan: columns.length - 1 }, { label: thousandSeparator(total), className: 'text-right tabular-nums' }]]
       : undefined;
 
   // A cleared box is "All" -- the word the Rows box shows when empty.
@@ -283,11 +285,11 @@ const CompanySchemeReceipts = () => {
 
   const buttons = (
     <>
-      <ButtonLoading onClick={load} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
-      <ButtonLoading onClick={reset} buttonLoading={false} label="Reset" icon={<FiRotateCcw />} className="px-4" />
+      <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
+      <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
       {printBox(
         'perPage',
-        'Rows',
+        t('uiLabel.Rows'),
         <PrintRowsInput
           id="perPage"
           name="perPage"
@@ -300,7 +302,7 @@ const CompanySchemeReceipts = () => {
       )}
       {printBox(
         'fontSize',
-        'Font',
+        t('uiLabel.Font'),
         <PrintFontInput
           id="fontSize"
           name="fontSize"
@@ -311,13 +313,13 @@ const CompanySchemeReceipts = () => {
           className={`font-medium text-sm ${boxWidth} text-center`}
         />,
       )}
-      <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={lines.length === 0} />
+      <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={lines.length === 0} />
     </>
   );
 
   return (
     <div className="">
-      <HelmetTitle title="Company Scheme Receipts" />
+      <HelmetTitle title={t('uiLabel.Company Scheme Receipts')} />
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
           <FilterMenuShell
@@ -329,13 +331,13 @@ const CompanySchemeReceipts = () => {
           >
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Company (scheme account)
+                {t('uiLabel.Company (scheme account)')}
               </label>
               <DdlMultiline
                 id="party_coa4_id"
                 name="party_coa4_id"
                 className=""
-                placeholder="All companies"
+                placeholder={t('uiLabel.All companies')}
                 acType={'3'}
                 value={partyId ? { value: String(partyId), label: partyName } : null}
                 onSelect={(selected: any) => {
@@ -346,7 +348,7 @@ const CompanySchemeReceipts = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
               <BranchDropdown
                 id="branch_id"
                 name="branch_id"
@@ -358,7 +360,7 @@ const CompanySchemeReceipts = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
               <InputDatePicker
                 setCurrentDate={setStartDate}
                 className="font-medium text-sm w-full "
@@ -368,7 +370,7 @@ const CompanySchemeReceipts = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
               <InputDatePicker
                 setCurrentDate={setEndDate}
                 className="font-medium text-sm w-full "
@@ -378,8 +380,8 @@ const CompanySchemeReceipts = () => {
             </div>
 
             <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? 'justify-end md:col-span-2 xl:col-span-4' : 'hidden'}`}>
-              <ButtonLoading onClick={load} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
-              <ButtonLoading onClick={reset} buttonLoading={false} label="Reset" icon={<FiRotateCcw />} className="px-4" />
+              <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
+              <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
             </div>
           </FilterMenuShell>
 
@@ -407,7 +409,7 @@ const CompanySchemeReceipts = () => {
           data={lines}
           footerRows={footerRows}
           getRowKey={(row: any) => row.key}
-          noDataMessage={rows ? 'No receipt in this range.' : 'Choose a date range, then press Apply.'}
+          noDataMessage={rows ? t('stockUi.scheme.noReceiptInRange') : t('stockUi.scheme.chooseRangeApply')}
         />
 
         {/* === Hidden Print Component === */}

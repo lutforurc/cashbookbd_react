@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { useCallback, useState } from 'react';
 import httpService from '../../services/httpService';
 import { API_PRODUCT_FINANCIAL_STATEMENT_URL } from '../../services/apiRoutes';
@@ -77,8 +78,8 @@ export function useProductStatement() {
       setData(null);
       setError(
         e?.response?.status === 403
-          ? 'You are not allowed to view this report (product.tracking.report.view).'
-          : e?.response?.data?.message ?? 'The report could not be loaded.',
+          ? i18n.t('stockUi.tracking.noReportPermission')
+          : e?.response?.data?.message ?? i18n.t('stockUi.tracking.reportLoadFailed'),
       );
     } finally {
       setLoading(false);

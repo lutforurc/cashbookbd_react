@@ -1,4 +1,5 @@
 import {ACTIVE_WAREHOUSE_DDL_ERROR,ACTIVE_WAREHOUSE_DDL_PENDING,ACTIVE_WAREHOUSE_DDL_SUCCESS,} from '../../constant/constant/constant';
+import i18n from '../../../i18n';
 import {ACTIVE_WAREHOUSE_DDL_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
 
@@ -23,7 +24,7 @@ export const getDdlWarehouse = () => (dispatch: any) => {
     .catch((err) => {
       dispatch({
         type: ACTIVE_WAREHOUSE_DDL_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.warehouse.somethingWrong'),
       });
     });
 };

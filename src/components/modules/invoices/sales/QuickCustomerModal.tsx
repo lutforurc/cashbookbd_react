@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -63,6 +64,9 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
   initialMobile = '',
   initialAddress = '',
 }) => {
+  const { t } = useTranslation('common');
+  // Callers pass the English word (Customer / Supplier); shown in the user's language.
+  const entity = t(`uiLabel.${entityLabel}`, { defaultValue: entityLabel });
   const dispatch = useDispatch<any>();
   const area = useSelector((s: any) => s.area);
   const settings = useSelector((s: any) => s.settings);
@@ -162,16 +166,16 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
     const nextErrors: Partial<QuickCustomerFormData> = {};
 
     if (!formData.name.trim()) {
-      nextErrors.name = 'Customer name is required';
+      nextErrors.name = t('invoiceUi.customerNameRequired');
     }
     if (!formData.mobile.trim()) {
-      nextErrors.mobile = 'Mobile number is required';
+      nextErrors.mobile = t('invoiceUi.mobileRequired');
     }
     if (!formData.manual_address.trim()) {
-      nextErrors.manual_address = 'Address is required';
+      nextErrors.manual_address = t('invoiceUi.addressRequired');
     }
     if (!formData.type_id) {
-      nextErrors.type_id = 'Customer type is required';
+      nextErrors.type_id = t('invoiceUi.customerTypeRequired');
     }
 
     setErrors(nextErrors);
@@ -185,8 +189,9 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
   };
 
   const handleSave = async () => {
+    if (buttonLoading) return;
     if (!validateForm()) {
-      toast.info('Please fill the required customer information');
+      toast.info(t('invoiceUi.fillCustomerInfo'));
       return;
     }
 
@@ -234,7 +239,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
       }
 
       if (!customerId) {
-        throw new Error('Customer saved but could not be selected automatically');
+        throw new Error(t('invoiceUi.customerSavedNotSelected'));
       }
 
       onCustomerSaved({
@@ -242,10 +247,10 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
         name: customerName,
       });
 
-      toast.success(res?.message || 'Customer saved successfully');
+      toast.success(res?.message || t('invoiceUi.customerSaved'));
       handleClose();
     } catch (error: any) {
-      toast.error(error?.message || 'Failed to save customer');
+      toast.error(error?.message || t('invoiceUi.customerSaveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -261,10 +266,10 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-              Add New {entityLabel}
+              {t('invoiceUi.addNewEntity', { entity })}
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Save {entityLabel.toLowerCase()} and select it instantly for this invoice.
+              {t('invoiceUi.saveEntityHint', { entity: entity.toLowerCase() })}
             </p>
           </div>
           <Button
@@ -278,7 +283,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
         <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
-              Customer Type
+              {t('uiLabel.Customer Type')}
             </label>
             <DropdownCommon
  id="type_id"
@@ -298,7 +303,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
           {showHandleByEmployee && (
             <div className="md:col-span-2">
               <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
-                Handle By Employee
+                {t('uiLabel.Handle By Employee')}
               </label>
               <DropdownCommon
                 id="handle_by_employee_id"
@@ -314,8 +319,8 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
             <InputElement
               id="quick_customer_name"
               name="name"
-              label={`${entityLabel} Name`}
-              placeholder={`Enter ${entityLabel.toLowerCase()} name`}
+              label={t('invoiceUi.entityName', { entity })}
+              placeholder={t('invoiceUi.enterEntityName', { entity: entity.toLowerCase() })}
               value={formData.name}
               onChange={handleInputChange}
             />
@@ -325,8 +330,8 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
             <InputElement
               id="quick_customer_mobile"
               name="mobile"
-              label="Mobile Number"
-              placeholder="Enter mobile number"
+              label={t('uiLabel.Mobile Number')}
+              placeholder={t('invoiceUi.enterMobileNumber')}
               value={formData.mobile}
               onChange={handleInputChange}
             />
@@ -334,7 +339,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
           </div>
           <div className="md:col-span-2">
             <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200">
-              Select Area
+              {t('invoiceUi.selectArea')}
             </label>
             <DdlDynamicMultiline
               onSelect={handleAreaSelect}
@@ -356,7 +361,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
               htmlFor="quick_customer_address"
               className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200"
             >
-              Address
+              {t('uiLabel.Address')}
             </label>
             <Textarea
               id="quick_customer_address"
@@ -364,7 +369,7 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
               rows={3}
               value={formData.manual_address}
               onChange={handleInputChange}
-              placeholder="Enter customer address"
+              placeholder={t('uiLabel.Enter customer address')}
               className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
             />
             {errors.manual_address && (
@@ -379,12 +384,12 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
             variant="outline"
             className="rounded-sm px-4 py-2 text-sm font-medium"
           >
-            Cancel
+            {t('uiLabel.Cancel')}
           </Button>
           <ButtonLoading
               onClick={handleSave}
             buttonLoading={buttonLoading}
-            label={buttonLoading ? 'Saving...' : `Save ${entityLabel}`}
+            label={buttonLoading ? t('uiLabel.Saving...') : t('invoiceUi.saveEntity', { entity })}
             className="whitespace-nowrap text-center"
             icon={<FiSave className="text-lg mr-2" />}
             disabled={buttonLoading}

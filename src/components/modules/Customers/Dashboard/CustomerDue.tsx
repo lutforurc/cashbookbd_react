@@ -1,6 +1,7 @@
 import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_DUES_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
@@ -33,6 +34,7 @@ const statusClasses: Record<string, string> = {
 };
 
 const CustomerDue: React.FC = () => {
+  const { t } = useTranslation();
   const [dues, setDues] = useState<DueRow[]>([]);
   const [summary, setSummary] = useState<DueSummary | null>(null);
   const [loading, setLoading] = useState(false);
@@ -49,7 +51,7 @@ const CustomerDue: React.FC = () => {
         setSummary(data?.summary || null);
       })
       .catch((err) => {
-        setError(err?.response?.data?.message || 'Failed to load dues');
+        setError(err?.response?.data?.message || t('stockUi.customerDash.loadDuesFailed'));
         setDues([]);
         setSummary(null);
       })
@@ -62,9 +64,9 @@ const CustomerDue: React.FC = () => {
   return (
     <div className={`${CARD} shadow rounded p-4 transition-colors`}>
       <div className="flex justify-between items-center mb-3">
-        <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">Outstanding Dues</h2>
+        <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">{t('stockUi.customerDash.outstandingDues')}</h2>
         <div className="text-right">
-          <p className="text-xs text-gray-600 dark:text-gray-300">Total Due</p>
+          <p className="text-xs text-gray-600 dark:text-gray-300">{t('stockUi.customerDash.totalDue')}</p>
           <p className="text-lg font-bold text-red-600 dark:text-red-400">Tk. {money(totalDue)}</p>
         </div>
       </div>
@@ -78,20 +80,20 @@ const CustomerDue: React.FC = () => {
       {/* Summary counts */}
       {summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-center">
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-gray-600 dark:text-gray-300">Total</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-gray-600 dark:text-gray-300">{t('uiLabel.Total')}</p>
             <p className="text-lg font-bold text-gray-800 dark:text-gray-100">{summary.total_installments}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-green-600 dark:text-green-400">Paid</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-green-600 dark:text-green-400">{t('uiLabel.Paid')}</p>
             <p className="text-lg font-bold text-green-600 dark:text-green-400">{summary.paid_installments}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-blue-600 dark:text-blue-400">Due</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-blue-600 dark:text-blue-400">{t('uiLabel.Due')}</p>
             <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{summary.due_installments}</p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-strokedark rounded">
-            <p className="text-xs text-red-600 dark:text-red-400">Overdue</p>
+          <div className="p-3 bg-[rgb(var(--c-page))] rounded">
+            <p className="text-xs text-red-600 dark:text-red-400">{t('uiLabel.Overdue')}</p>
             <p className="text-lg font-bold text-red-600 dark:text-red-400">{summary.overdue_installments}</p>
           </div>
         </div>
@@ -104,13 +106,13 @@ const CustomerDue: React.FC = () => {
         <table className="w-full text-sm border-collapse">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className="p-2 text-left">Invoice</th>
-              <th className="p-2 text-center">Inst. No</th>
-              <th className="p-2 text-left">Due Date</th>
-              <th className="p-2 text-right">Amount</th>
-              <th className="p-2 text-right">Paid</th>
-              <th className="p-2 text-right">Due</th>
-              <th className="p-2 text-center">Status</th>
+              <th className="p-2 text-left">{t('uiLabel.Invoice')}</th>
+              <th className="p-2 text-center">{t('uiLabel.Inst. No')}</th>
+              <th className="p-2 text-left">{t('uiLabel.Due Date')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Paid')}</th>
+              <th className="p-2 text-right">{t('uiLabel.Due')}</th>
+              <th className="p-2 text-center">{t('uiLabel.Status')}</th>
             </tr>
           </thead>
           <tbody>
@@ -124,7 +126,7 @@ const CustomerDue: React.FC = () => {
                 <td className="p-2 text-right font-medium">{money(d.due_amount)}</td>
                 <td className="p-2 text-center">
                   <span className={`inline-block px-2 py-0.5 rounded text-xs capitalize ${statusClasses[d.status] || 'bg-gray-100 text-gray-700'}`}>
-                    {d.status}
+                    {t(`stockUi.customerDash.status.${d.status}`, { defaultValue: d.status })}
                   </span>
                 </td>
               </tr>
@@ -132,7 +134,7 @@ const CustomerDue: React.FC = () => {
             {!loading && dues.length === 0 && (
               <tr>
                 <td className="p-4 text-center text-gray-500" colSpan={7}>
-                  {error ? '—' : 'No outstanding dues. 🎉'}
+                  {error ? '—' : t('stockUi.customerDash.noDues')}
                 </td>
               </tr>
             )}

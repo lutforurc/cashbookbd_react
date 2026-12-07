@@ -1,4 +1,6 @@
 import { CARD } from '../../../theme/surfaceStyles';
+import { FIELD_LABEL } from '../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 import { ICON_BUTTON_QUIET, buttonClass } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -187,6 +189,7 @@ const OrderWithProduct = ({
   title = 'Order With Transaction',
   className = '',
 }: OrderWithProductProps) => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const auth = useSelector((state: any) => state.auth);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -647,7 +650,7 @@ const OrderWithProduct = ({
 
   const handleRun = () => {
     if (!selectedOrder?.value) {
-      toast.info('Please select an order.');
+      toast.info(t('trxUi.selectAnOrder'));
       return;
     }
 
@@ -786,7 +789,7 @@ const OrderWithProduct = ({
                 >
                   {useFilterMenuEnabled && (
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">Filter Menu</span>
+                      <span className="text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">{t('trxUi.filterMenu')}</span>
                       <Button
                         type="button"
                         onClick={() => setIsFilterMenuOpen(false)}
@@ -806,14 +809,14 @@ const OrderWithProduct = ({
                     }
                   >
                     <div>
-                      <label htmlFor="branch_id" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                        Select Branch
+                      <label htmlFor="branch_id" className={`mb-1.5 block text-sm font-medium ${FIELD_LABEL}`}>
+                        {t('uiLabel.Select Branch')}
                       </label>
                       {branchDdlData?.isLoading ? <Loader /> : null}
                       <BranchDropdown
                         id="branch_id"
                         onChange={(e: any) => setBranchId(e?.target?.value ?? '')}
-                        className="h-10 w-full border-[rgb(var(--c-border))] bg-white font-medium text-sm dark:bg-boxdark-2"
+                        className="w-full font-medium text-sm"
                         branchDdl={dropdownData}
                         defaultValue={String(branchId || '')}
                         value={String(branchId || '')}
@@ -821,8 +824,8 @@ const OrderWithProduct = ({
                     </div>
 
                     <div>
-                      <label htmlFor="order_with_transaction" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                        Select Order
+                      <label htmlFor="order_with_transaction" className={`mb-1.5 block text-sm font-medium ${FIELD_LABEL}`}>
+                        {t('uiLabel.Select Order')}
                       </label>
                       {showSelector ? (
                         <OrderDropdown
@@ -862,9 +865,9 @@ const OrderWithProduct = ({
                           name="order_with_transaction_text"
                           value={payload?.order_number || ''}
                           onChange={() => {}}
-                          placeholder="Select Order"
+                          placeholder={t('uiLabel.Select Order')}
                           label=""
-                          className="border-[rgb(var(--c-border))] bg-white dark:bg-boxdark-2"
+                          className=""
                           disabled
                         />
                       )}
@@ -880,7 +883,7 @@ const OrderWithProduct = ({
                       <ButtonLoading
                         onClick={handleApplyFilters}
                         buttonLoading={buttonLoading}
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         className="min-w-[92px] px-4"
                         icon={<FiCheckSquare className="text-base ml-0 mr-0" />}
                       />
@@ -901,8 +904,8 @@ const OrderWithProduct = ({
               
               <div className="grid grid-cols-2 gap-2">
                 <div className="w-28">
-                  <label htmlFor="rows" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                    Rows
+                  <label htmlFor="rows" className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                    {t('uiLabel.Rows')}
                   </label>
                   <PrintRowsInput
                     id="rows"
@@ -910,15 +913,15 @@ const OrderWithProduct = ({
                     type="number"
                     value={String(perPage)}
                     onChange={(e) => setPerPage(Number(e.target.value) || 0)}
-                    placeholder="Rows"
+                    placeholder={t('uiLabel.Rows')}
                     label=""
                     className="w-full! border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-center"
                   />
                 </div>
 
                 <div className="w-28">
-                  <label htmlFor="font_size" className="mb-1 block text-sm font-medium text-slate-700 dark:text-bodydark1">
-                    Font
+                  <label htmlFor="font_size" className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                    {t('uiLabel.Font')}
                   </label>
                   <PrintFontInput
                     id="font_size"
@@ -926,7 +929,7 @@ const OrderWithProduct = ({
                     type="number"
                     value={String(fontSize)}
                     onChange={(e) => setFontSize(Number(e.target.value) || 12)}
-                    placeholder="Font"
+                    placeholder={t('uiLabel.Font')}
                     label=""
                     className="w-full! border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-center"
                   />

@@ -13,9 +13,11 @@ import { useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import ActionButtons from '../../../utils/fields/ActionButton';
+import { useTranslation } from 'react-i18next';
 
 
 const BuildingList = ({ user }: any) => {
+  const { t } = useTranslation();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const historyState = useSelector((state) => state.history);
   const realEstateProjects = useSelector((state) => state.realEstateProjects);
@@ -39,7 +41,7 @@ const BuildingList = ({ user }: any) => {
   const handleBuildingDelete = async (id: number) => {
     try {
       const response = await dispatch(buildingDelete(id)).unwrap();
-      toast.success(response?.message || 'Building deleted successfully');
+      toast.success(response?.message || t('moduleUi2.reBBuilding.deleted'));
       dispatch(
         buildingList({
           page,
@@ -48,7 +50,7 @@ const BuildingList = ({ user }: any) => {
         })
       );
     } catch (error: any) {
-      toast.error(error || 'Failed to delete building');
+      toast.error(error || t('moduleUi2.reBBuilding.deleteFailed'));
     }
   };
 
@@ -68,7 +70,7 @@ const BuildingList = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
       if (settings?.data?.branch?.branch_types_id === 1) {
         setDropdownData([
-          { id: "", name: 'All Projects' },
+          { id: "", name: t('uiLabel.All Projects') },
           ...baseData,
         ]);
       } else {
@@ -121,13 +123,13 @@ const BuildingList = ({ user }: any) => {
     () => [
       {
         key: 'serial_no',
-        header: 'Sl. No.',
+        header: t('uiLabel.Sl. No.'),
         headerClass: 'text-center w-20',
         cellClass: 'text-center',
       },
       {
         key: "name",
-        header: "Name of Building",
+        header: t('moduleUi2.reBBuilding.nameOfBuilding'),
         render: (row: any) => {
           const flats = row?.flats ?? [];
           const buildingId = row?.id;
@@ -150,17 +152,17 @@ const BuildingList = ({ user }: any) => {
               {/* Details (hidden by default) */}
               {isExpanded && (
                 <div style={{ marginTop: 8, marginLeft: 30, fontSize: 12 }}>
-                  <div style={{ fontWeight: 600, marginBottom: 4 }}>Flats:</div>
+                  <div style={{ fontWeight: 600, marginBottom: 4 }}>{t('moduleUi2.reBBuilding.flats')}:</div>
 
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
                     {flats.map((f: any) => (
                       <li key={f.id}>
                         {f.flat_name || "N/A"}
                         {f.floor_no !== undefined && f.floor_no !== null
-                          ? ` (Floor ${f.floor_no})`
+                          ? ` (${t('reUi.floorNo', { no: f.floor_no })})`
                           : ""}
                         {f.total_units !== undefined && f.total_units !== null
-                          ? ` • Units: ${f.total_units}`
+                          ? t('moduleUi2.reBBuilding.unitsCount', { count: f.total_units })
                           : ""}
                       </li>
                     ))}
@@ -171,13 +173,13 @@ const BuildingList = ({ user }: any) => {
               {/* flats আছে কিন্তু collapsed থাকলে optional hint */}
               {!isExpanded && flats.length > 0 && (
                 <div >
-                  {flats.length} flat(s)
+                  {t('moduleUi2.reBBuilding.flatCount', { count: flats.length })}
                 </div>
               )}
 
               {flats.length === 0 && (
                 <div >
-                  No flats
+                  {t('uiLabel.No flats')}
                 </div>
               )}
             </div>
@@ -186,7 +188,7 @@ const BuildingList = ({ user }: any) => {
       },
       {
         key: 'projects',
-        header: 'Project Name',
+        header: t('moduleUi2.reBBuilding.projectName'),
         render: (row: any) => (
           <div>
             {row.project.name || ''}
@@ -196,7 +198,7 @@ const BuildingList = ({ user }: any) => {
 
       {
         key: 'location',
-        header: 'Location',
+        header: t('tabLabel.Location'),
         render: (row: any) => (
           <div>
             {row.project.area.name || ''}
@@ -205,7 +207,7 @@ const BuildingList = ({ user }: any) => {
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -224,7 +226,7 @@ const BuildingList = ({ user }: any) => {
         ),
       },
     ],
-    [expandedBuildingIds, showConfirmId]
+    [expandedBuildingIds, showConfirmId, t]
   );
 
 
@@ -232,7 +234,7 @@ const BuildingList = ({ user }: any) => {
 
   return (
     <div className=''>
-      <HelmetTitle title={'Real Estate Building List'} />
+      <HelmetTitle title={t('uiLabel.Real Estate Building List')} />
       <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
         <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
           <SelectOption onChange={handleSelectChange} className='mr-2' />
@@ -251,7 +253,7 @@ const BuildingList = ({ user }: any) => {
           // className='mt-9.5'
           onClick={handleSearchButton}
           // buttonLoading={buttonLoading}
-          label="New Project"
+          label={t('uiLabel.New Project')}
           icon={<FiPlus size={18} />}
         />
       </div>

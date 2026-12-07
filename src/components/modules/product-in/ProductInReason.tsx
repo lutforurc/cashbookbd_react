@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
@@ -27,6 +28,7 @@ const emptyForm = { id: null as number | null, name: '', needs_party: false, sor
  * make the customer box appear on that reason and no other.
  */
 const ProductInReason = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const reasons: any[] = Array.isArray(productIn?.reasons) ? productIn.reasons : [];
@@ -42,7 +44,7 @@ const ProductInReason = () => {
 
   const handleSave = () => {
     if (!form.name.trim()) {
-      toast.error('Give the reason a name');
+      toast.error(t('stockUi.inOut.giveReasonName'));
       return;
     }
 
@@ -58,11 +60,11 @@ const ProductInReason = () => {
         },
         (response: any) => {
           if (response?.success) {
-            toast.success(response?.message || 'Saved');
+            toast.success(response?.message || t('uiLabel.Saved'));
             clearForm();
             dispatch(getProductInReasons());
           } else {
-            toast.error(response?.message || 'Save failed');
+            toast.error(response?.message || t('stockUi.inOut.saveFailed'));
           }
           setSaving(false);
         },
@@ -87,10 +89,10 @@ const ProductInReason = () => {
     dispatch(
       destroyReason(removeRow.id, (response: any) => {
         if (response?.success) {
-          toast.success(response?.message || 'Removed');
+          toast.success(response?.message || t('stockUi.inOut.removed'));
           dispatch(getProductInReasons());
         } else {
-          toast.error(response?.message || 'Remove failed');
+          toast.error(response?.message || t('stockUi.inOut.removeFailed'));
         }
         setRemoving(false);
         setRemoveRow(null);
@@ -101,42 +103,42 @@ const ProductInReason = () => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center w-16',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'name',
-      header: 'Reason',
+      header: t('uiLabel.Reason'),
       render: (row: any) => <span>{row?.name || '-'}</span>,
     },
     {
       key: 'needs_party',
-      header: 'Asks for a name',
+      header: t('stockUi.inOut.asksForName'),
       headerClass: 'text-center w-40',
       cellClass: 'text-center w-40',
-      render: (row: any) => <span>{Number(row?.needs_party) === 1 ? 'Yes' : 'No'}</span>,
+      render: (row: any) => <span>{Number(row?.needs_party) === 1 ? t('uiLabel.Yes') : t('uiLabel.No')}</span>,
     },
     {
       key: 'sort',
-      header: 'Order',
+      header: t('uiLabel.Order'),
       headerClass: 'text-right w-24',
       cellClass: 'text-right w-24',
       render: (row: any) => <span>{thousandSeparator(Number(row?.sort || 0))}</span>,
     },
     {
       key: 'is_active',
-      header: 'Offered',
+      header: t('uiLabel.Offered'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center w-28',
       // A retired reason still explains the slips that used it, so it stays in
       // the list and stops being offered on the form.
-      render: (row: any) => <span>{Number(row?.is_active) === 1 ? 'Yes' : 'Retired'}</span>,
+      render: (row: any) => <span>{Number(row?.is_active) === 1 ? t('uiLabel.Yes') : t('stockUi.inOut.retired')}</span>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center w-28',
       render: (row: any) => (
@@ -151,7 +153,7 @@ const ProductInReason = () => {
                 sort: String(row.sort ?? ''),
               })
             }
-            title="Edit"
+            title={t('uiLabel.Edit')}
             className="text-green-600 hover:text-green-800"
           >
             <FiEdit2 className="cursor-pointer text-lg" />
@@ -159,7 +161,7 @@ const ProductInReason = () => {
           <Button
             type="button"
             onClick={() => handleDelete(row)}
-            title="Remove"
+            title={t('uiLabel.Remove')}
             className="text-red-500 hover:text-red-700"
           >
             <FiTrash2 className="cursor-pointer text-lg" />
@@ -171,13 +173,13 @@ const ProductInReason = () => {
 
   return (
     <div>
-      <HelmetTitle title="Product In Reasons" />
+      <HelmetTitle title={t('uiLabel.Product In Reasons')} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end mb-4">
         <InputElement
           id="name"
           name="name"
-          label="Reason"
+          label={t('uiLabel.Reason')}
           placeholder="e.g. গুদামে হিসাব করে পাওয়া গেছে"
           value={form.name}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -189,7 +191,7 @@ const ProductInReason = () => {
           id="sort"
           name="sort"
           type="number"
-          label="Order"
+          label={t('uiLabel.Order')}
           placeholder="99"
           value={form.sort}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
@@ -200,7 +202,7 @@ const ProductInReason = () => {
         <Checkbox
           id="needs_party"
           name="needs_party"
-          label="This one asks who it came from"
+          label={t('uiLabel.This one asks who it came from')}
           checked={form.needs_party}
           onChange={() => setForm((prev) => ({ ...prev, needs_party: !prev.needs_party }))}
           labelClassName="cursor-pointer text-sm"
@@ -212,34 +214,34 @@ const ProductInReason = () => {
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={saving}
-          label={form.id ? 'Update' : 'Add'}
+          label={form.id ? t('uiLabel.Update') : t('uiLabel.Add')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={form.id ? <FiEdit2 className="text-lg mr-2" /> : <FiPlus className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={clearForm}
           buttonLoading={false}
-          label="Clear"
+          label={t('uiLabel.Clear')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
       </div>
 
-      <Table columns={columns} data={reasons} className="" noDataMessage="No reason yet" />
+      <Table columns={columns} data={reasons} className="" noDataMessage={t('stockUi.inOut.noReasonYet')} />
 
       <ConfirmModal
         show={removeRow !== null}
-        title="Remove Reason"
+        title={t('uiLabel.Remove Reason')}
         message={
           <>
-            Are you sure you want to remove the reason
+            {t('stockUi.inOut.removeReasonAsk')}
             <span className="block font-bold mt-1">"{removeRow?.name}" ?</span>
             <span className="mt-2 block text-sm text-gray-500 dark:text-gray-400">
-              A reason already used on a slip is retired rather than deleted.
+              {t('stockUi.inOut.reasonRetiredNotDeleted')}
             </span>
           </>
         }
-        confirmLabel="Remove"
+        confirmLabel={t('uiLabel.Remove')}
         loading={removing}
         onCancel={() => setRemoveRow(null)}
         onConfirm={handleRemoveConfirmed}

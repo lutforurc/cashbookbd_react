@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { LayoutRoom } from './types';
 
 /**
@@ -16,6 +17,8 @@ import { LayoutRoom } from './types';
  * "Availability" joins it as a fourth mode and the grid that draws it does not
  * change -- which is the whole reason the colour lives here rather than inside
  * the component.
+ *
+ * Labels are getters, so each is read in the language of the moment it is drawn.
  */
 
 export type ColourMode = 'room_type' | 'sale_mode' | 'status' | 'booking_state';
@@ -51,18 +54,18 @@ const NEUTRAL =
   'bg-gray-100 border-gray-300 text-gray-700 dark:bg-gray-500/20 dark:border-gray-500/50 dark:text-gray-200';
 
 const SALE_LOOKS: Record<string, { className: string; badge: string; label: string }> = {
-  whole: { className: NEUTRAL, badge: 'R', label: 'Whole Room' },
+  whole: { className: NEUTRAL, badge: 'R', get label() { return i18n.t('hotelUi.palette.wholeRoom'); } },
   seat: {
     className:
       'bg-violet-100 border-violet-300 text-violet-900 dark:bg-violet-500/20 dark:border-violet-500/50 dark:text-violet-100',
     badge: 'S',
-    label: 'By the seat only',
+    get label() { return i18n.t('hotelUi.palette.bySeatOnly'); },
   },
   both: {
     className:
       'bg-amber-100 border-amber-300 text-amber-900 dark:bg-amber-500/20 dark:border-amber-500/50 dark:text-amber-100',
     badge: 'B',
-    label: 'Shared Bed',
+    get label() { return i18n.t('hotelUi.palette.sharedBed'); },
   },
 };
 
@@ -85,25 +88,25 @@ const BOOKING_LOOKS: Record<string, TileLook> = {
     className:
       'bg-teal-100 border-teal-400 text-teal-900 dark:bg-teal-500/25 dark:border-teal-400/60 dark:text-teal-50',
     badge: 'FREE',
-    label: 'Free',
+    get label() { return i18n.t('hotelUi.palette.free'); },
   },
   held: {
     className:
       'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/60 dark:text-amber-50',
     badge: 'HELD',
-    label: 'Tentative hold',
+    get label() { return i18n.t('hotelUi.palette.tentativeHold'); },
   },
   booked: {
     className:
       'bg-rose-100 border-rose-400 text-rose-900 dark:bg-rose-500/25 dark:border-rose-400/60 dark:text-rose-50',
     badge: 'BKD',
-    label: 'Booked',
+    get label() { return i18n.t('hotelUi.palette.booked'); },
   },
   checked_in: {
     className:
       'bg-violet-100 border-violet-400 text-violet-900 dark:bg-violet-500/25 dark:border-violet-400/60 dark:text-violet-50',
     badge: 'IN',
-    label: 'Guests in the room',
+    get label() { return i18n.t('hotelUi.palette.guestsIn'); },
   },
   part: {
     // Its own colour, because it is its own answer: some beds sold, so the
@@ -111,7 +114,7 @@ const BOOKING_LOOKS: Record<string, TileLook> = {
     className:
       'bg-orange-100 border-orange-400 text-orange-900 dark:bg-orange-500/25 dark:border-orange-400/60 dark:text-orange-50',
     badge: 'PART',
-    label: 'Partially Book',
+    get label() { return i18n.t('hotelUi.palette.partiallyBooked'); },
   },
   closed: {
     // Not a fault and not a booking. A dormitory that cannot be sold whole,
@@ -119,7 +122,7 @@ const BOOKING_LOOKS: Record<string, TileLook> = {
     className:
       'bg-gray-100 border-gray-300 text-gray-400 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-500',
     badge: '—',
-    label: 'Not lettable from this screen',
+    get label() { return i18n.t('hotelUi.palette.notLettable'); },
   },
 };
 
@@ -128,7 +131,7 @@ const STATUS_LOOKS = {
     className:
       'bg-emerald-100 border-emerald-300 text-emerald-900 dark:bg-emerald-500/20 dark:border-emerald-500/50 dark:text-emerald-100',
     badge: 'A',
-    label: 'Active',
+    get label() { return i18n.t('uiLabel.Active'); },
   },
   inactive: {
     // Not red. An inactive room is not a fault -- it is a room kept so that
@@ -137,7 +140,7 @@ const STATUS_LOOKS = {
     className:
       'bg-gray-100 border-gray-300 text-gray-400 dark:bg-gray-700/40 dark:border-gray-600 dark:text-gray-500',
     badge: 'I',
-    label: 'Inactive — kept for older bookings',
+    get label() { return i18n.t('hotelUi.palette.inactiveKept'); },
   },
 };
 
@@ -181,7 +184,7 @@ export const lookOf = (
     // than "free" -- claiming a room is free on the strength of a missing
     // field is the one mistake this mode must not make.
     if (!room.state) {
-      return { className: NEUTRAL, badge: '?', label: 'Not checked' };
+      return { className: NEUTRAL, badge: '?', label: i18n.t('hotelUi.palette.notChecked') };
     }
 
     return BOOKING_LOOKS[room.state] ?? BOOKING_LOOKS.closed;
@@ -198,14 +201,14 @@ export const lookOf = (
     // The room type's own short code -- STD, DLX -- rather than an invented
     // letter, because "Standard" and "Suite" both begin with S.
     badge: room.room_type_code || (room.room_type_id ? '·' : '—'),
-    label: room.room_type || 'No room type',
+    label: room.room_type || i18n.t('uiLabel.No room type'),
   };
 };
 
 export const COLOUR_MODES: { id: ColourMode; name: string }[] = [
-  { id: 'room_type', name: 'Room type' },
-  { id: 'sale_mode', name: 'How it is sold' },
-  { id: 'status', name: 'Status' },
+  { id: 'room_type', get name() { return i18n.t('uiLabel.Room type'); } },
+  { id: 'sale_mode', get name() { return i18n.t('uiLabel.How it is sold'); } },
+  { id: 'status', get name() { return i18n.t('uiLabel.Status'); } },
 ];
 
 /**
@@ -216,9 +219,9 @@ export const COLOUR_MODES: { id: ColourMode; name: string }[] = [
  * every room the same green and answer nothing.
  */
 export const BOOKING_COLOUR_MODES: { id: ColourMode; name: string }[] = [
-  { id: 'booking_state', name: 'Free' },
-  { id: 'room_type', name: 'Room type' },
-  { id: 'sale_mode', name: 'Unit Type' },
+  { id: 'booking_state', get name() { return i18n.t('hotelUi.palette.free'); } },
+  { id: 'room_type', get name() { return i18n.t('uiLabel.Room type'); } },
+  { id: 'sale_mode', get name() { return i18n.t('hotelUi.palette.unitType'); } },
 ];
 
 export { SALE_LOOKS, STATUS_LOOKS, BOOKING_LOOKS, PALETTE, NEUTRAL };

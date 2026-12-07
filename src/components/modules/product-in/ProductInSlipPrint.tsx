@@ -1,4 +1,5 @@
 import React, { forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { chartDate } from '../../utils/utils-functions/formatDate';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -7,7 +8,7 @@ import PrintStyles from '../../utils/utils-functions/PrintStyles';
 
 // A receipt is counter-signed: the person who handled the goods, the store, and
 // the owner who approved it.
-const SIGNATORIES = ['Prepared By', 'Store In-charge', 'Authorized By'];
+const SIGNATORIES = ['stockUi.inOut.preparedBy', 'stockUi.inOut.storeInCharge', 'stockUi.inOut.authorizedBy'];
 
 type Props = {
   /** What `product-in/details` answers with: `{ master, details }`. */
@@ -31,6 +32,7 @@ type Props = {
  * ৳0 lines, which raise the quantity and not the value.
  */
 const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 13 }, ref) => {
+  const { t } = useTranslation();
   const master = data?.master ?? null;
   const details: any[] = Array.isArray(data?.details) ? data.details : [];
 
@@ -50,45 +52,45 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
       <PrintStyles />
       <PadPrinting />
 
-      <h2 className="my-4 text-center text-lg font-bold uppercase">Stock In Slip</h2>
+      <h2 className="my-4 text-center text-lg font-bold uppercase">{t('stockUi.productIn.slipTitle')}</h2>
 
       <div className="mb-3 grid grid-cols-2 gap-x-8 gap-y-1">
         <div>
-          <b>In No:</b> {master.in_no || '-'}
+          <b>{t('stockUi.productIn.inNo')}:</b> {master.in_no || '-'}
         </div>
         <div className="text-right">
-          <b>Date:</b> {chartDate(master.in_date) || '-'}
+          <b>{t('uiLabel.Date')}:</b> {chartDate(master.in_date) || '-'}
         </div>
         <div>
-          <b>Reason:</b> {master.reason_name || '-'}
+          <b>{t('uiLabel.Reason')}:</b> {master.reason_name || '-'}
         </div>
         <div className="text-right">
-          <b>To Warehouse:</b> {master.warehouse_name || 'Not Applicable'}
+          <b>{t('uiLabel.To Warehouse')}:</b> {master.warehouse_name || t('uiLabel.Not Applicable')}
         </div>
         <div>
-          <b>Came From:</b> {master.party_name || '-'}
+          <b>{t('uiLabel.Came from')}:</b> {master.party_name || '-'}
         </div>
         <div className="text-right">
-          <b>Voucher No:</b> {master.vr_no || '-'}
+          <b>{t('uiLabel.Voucher No')}:</b> {master.vr_no || '-'}
         </div>
       </div>
 
       {/* A pending slip says so on the paper. */}
       {!approved && (
         <div className="mb-3 border border-black px-2 py-1 text-center font-semibold uppercase">
-          Pending approval
+          {t('uiLabel.Pending approval')}
         </div>
       )}
 
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-10 border border-black px-2 py-1 text-center">SL</th>
-            <th className="border border-black px-2 py-1 text-left">Product</th>
-            <th className="w-24 border border-black px-2 py-1 text-right">Quantity</th>
-            <th className="w-24 border border-black px-2 py-1 text-right">Rate</th>
-            <th className="w-28 border border-black px-2 py-1 text-right">Value</th>
-            <th className="border border-black px-2 py-1 text-left">Note</th>
+            <th className="w-10 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
+            <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
+            <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Rate')}</th>
+            <th className="w-28 border border-black px-2 py-1 text-right">{t('uiLabel.Value')}</th>
+            <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Note')}</th>
           </tr>
         </thead>
         <tbody>
@@ -111,13 +113,13 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
           {details.length === 0 && (
             <tr>
               <td colSpan={6} className="border border-black px-2 py-3 text-center">
-                No items
+                {t('uiLabel.No items')}
               </td>
             </tr>
           )}
           <tr>
             <td colSpan={2} className="border border-black px-2 py-1 text-right font-semibold">
-              Total
+              {t('uiLabel.Total')}
             </td>
             <td className="border border-black px-2 py-1 text-right font-semibold">
               {thousandSeparator(totalQty)}
@@ -133,14 +135,14 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
 
       {master.note && (
         <div className="mt-3">
-          <b>Note:</b> {master.note}
+          <b>{t('uiLabel.Note')}:</b> {master.note}
         </div>
       )}
 
       <div className="mt-16 grid grid-cols-3 gap-x-8 gap-y-16 text-xs">
         {SIGNATORIES.map((label) => (
           <div key={label} className="text-center">
-            <div className="mx-auto w-40 border-t border-black pt-1">{label}</div>
+            <div className="mx-auto w-40 border-t border-black pt-1">{t(label)}</div>
           </div>
         ))}
       </div>

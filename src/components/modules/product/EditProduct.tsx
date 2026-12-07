@@ -12,6 +12,7 @@ import { warrantyType } from '../../utils/fields/DataConstant';
 import { editProduct, updateProduct } from './productSlice';
 import { isBranchSettingOn } from '../../utils/userFeatureSettings';
 import { FiArrowLeft } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 const parseWarrantyDetails = (warrantyDays: unknown, fallbackType?: unknown) => {
   if (warrantyDays && typeof warrantyDays === 'object' && !Array.isArray(warrantyDays)) {
@@ -37,6 +38,7 @@ const parseWarrantyDetails = (warrantyDays: unknown, fallbackType?: unknown) => 
 };
 
 const EditProduct = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams(); // product ID from URL
@@ -59,9 +61,6 @@ const EditProduct = () => {
     id: String(item.id),
   }));
 
-  console.log('====================================');
-  console.log("product", product);
-  console.log('====================================');
 
 
   const [formData, setFormData] = useState({
@@ -92,8 +91,6 @@ const EditProduct = () => {
     const edit = product?.editData;
     if (!edit) return;
     const parsedWarranty = parseWarrantyDetails(edit?.warranty_days, edit?.warranty_type);
-    console.log('edit product payload', edit);
-    console.log('parsed warranty details', parsedWarranty);
 
     setFormData(prev => ({
       ...prev,
@@ -133,8 +130,6 @@ const EditProduct = () => {
     });
   }, [productTypeOptions, unitOptions]);
 
-  console.log('render formData.warranty_type', formData.warranty_type);
-  console.log('render warrantyTypeOptions', warrantyTypeOptions);
 
   const handleOnChange = (e) => {
     const { value, type, name } = e.target;
@@ -179,19 +174,19 @@ const EditProduct = () => {
     if (savingRef.current) return;
 
     if (!(formData.category_id || '').trim()) {
-      toast.error('Please enter category.');
+      toast.error(t('stockUi.product.categoryRequired'));
       return;
     } else if (!(formData.product_type || '').trim()) {
-      toast.error('Please enter product type.');
+      toast.error(t('stockUi.product.productTypeRequired'));
       return;
     } else if (!(formData.name || '').trim()) {
-      toast.error('Please enter valid name.');
+      toast.error(t('stockUi.product.nameRequired'));
       return;
     } else if (!(formData.description || '').trim()) {
-      toast.error('Please enter description.');
+      toast.error(t('stockUi.product.descriptionRequired'));
       return;
     } else if (!(formData.unit_id || '').trim()) {
-      toast.error('Please select unit.');
+      toast.error(t('stockUi.product.unitRequired'));
       return;
     }
 
@@ -203,7 +198,7 @@ const EditProduct = () => {
         savingRef.current = false;
         setButtonLoading(false);
         if (res?.success) {
-          toast.success('Product updated successfully!');
+          toast.success(t('stockUi.product.updatedOk'));
           // Back to the list the clerk came from -- its search word, filters and
           // page included, so the filtered results are still on screen when it
           // returns (and a product that no longer matches "demo" is gone).
@@ -211,7 +206,7 @@ const EditProduct = () => {
           return;
         }
 
-        toast.error(res?.error?.message || res?.message || 'Failed to update product.');
+        toast.error(res?.error?.message || res?.message || t('stockUi.product.updateFailed'));
       }),
     );
   };
@@ -249,18 +244,14 @@ const EditProduct = () => {
 
   return (
     <div>
-      <HelmetTitle title={'Edit Product'} />
+      <HelmetTitle title={t('uiLabel.Edit Product')} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {category.isLoading && <Loader />}
-        <div className="md:col-span-2 rounded border border-yellow-500/40 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-200">
-          debug: warranty_type=`{String(formData.warranty_type)}` warranty_days=`
-          {String(formData.warranty_days)}`
-        </div>
 
         <DropdownCommon
  id="category_id"
  name="category_id"
- label="Select Category"
+ label={t('uiLabel.Select Category')}
  onChange={handleOnChange}
  className=""
  data={category?.data?.category}
@@ -269,7 +260,7 @@ const EditProduct = () => {
         <DropdownCommon
  id="product_type"
  name="product_type"
- label="Select Product Type"
+ label={t('stockUi.product.selectProductType')}
  onChange={handleOnChange}
  className=""
  data={category?.data?.product_type}
@@ -279,28 +270,28 @@ const EditProduct = () => {
         <InputElement
           id="name"
           name="name"
-          label="Product Name"
+          label={t('uiLabel.Product Name')}
           value={formData.name}
           onChange={handleOnChange}
         />
         <InputElement
           id="description"
           name="description"
-          label="Product Description"
+          label={t('uiLabel.Product Description')}
           value={formData.description}
           onChange={handleOnChange}
         />
         <InputElement
           id="purchase_price"
           name="purchase_price"
-          label="Purchase Price"
+          label={t('uiLabel.Purchase Price')}
           value={formData.purchase_price}
           onChange={handleOnChange}
         />
         <InputElement
           id="sales_price"
           name="sales_price"
-          label="Sales Price"
+          label={t('uiLabel.Sales Price')}
           value={formData.sales_price}
           onChange={handleOnChange}
         />
@@ -312,7 +303,7 @@ const EditProduct = () => {
           <>
             <DropdownCommon
  id="warranty_type"
- label="Select Waranty/Guaranty Type"
+ label={t('uiLabel.Select Waranty/Guaranty Type')}
  name="warranty_type"
  className="mt-1"
  data={warrantyTypeOptions}
@@ -323,8 +314,8 @@ const EditProduct = () => {
               id="warranty_days"
               name="warranty_days"
               value={formData.warranty_days}
-              placeholder="Enter warranty days"
-              label="Warranty Days"
+              placeholder={t('stockUi.product.warrantyDaysPlaceholder')}
+              label={t('uiLabel.Warranty Days')}
               onChange={handleOnChange}
               onKeyDown={handleKeyDown}
               disabled={formData.warranty_type === '0'}
@@ -343,7 +334,7 @@ const EditProduct = () => {
         <DropdownCommon
  id="unit_id"
  name="unit_id"
- label="Select Unit"
+ label={t('uiLabel.Select Unit')}
  className="mt-1"
  data={category?.data?.unit}
  value={formData.unit_id}
@@ -352,7 +343,7 @@ const EditProduct = () => {
         <InputElement
           id="order_level"
           name="order_level"
-          label="Order Level"
+          label={t('uiLabel.Order Level')}
           value={formData.order_level}
           onChange={handleOnChange}
         />
@@ -363,13 +354,13 @@ const EditProduct = () => {
           onClick={handleUpdate}
           buttonLoading={buttonLoading}
           disabled={buttonLoading}
-          label="Update (Ctrl + U)"
+          label={t('stockUi.product.updateCtrlU')}
           className="whitespace-nowrap mr-2 py-1.5"
         />
         <ButtonLoading
           onClick={() => navigate(backTo)}
           buttonLoading={false}
-          label="Go to back"
+          label={t('uiLabel.Go to back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiClock, FiRefreshCw } from 'react-icons/fi';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -35,34 +36,35 @@ import { API_HOTEL_HOUSEKEEPING_URL } from '../../../services/apiRoutes';
  * with an armful of sheets is not going to confirm forty dialogs.
  */
 
+// name and hint are translation keys, read at render.
 const STATES: { id: string; name: string; className: string; hint: string }[] = [
   {
     id: 'dirty',
-    name: 'Dirty',
+    name: 'hotelUi.housekeeping.dirty',
     className:
       'bg-rose-100 border-rose-400 text-rose-900 dark:bg-rose-500/25 dark:border-rose-400/60 dark:text-rose-50',
-    hint: 'Somebody has left it',
+    hint: 'hotelUi.housekeeping.dirtyHint',
   },
   {
     id: 'cleaning',
-    name: 'Being cleaned',
+    name: 'hotelUi.housekeeping.cleaning',
     className:
       'bg-amber-100 border-amber-400 text-amber-900 dark:bg-amber-500/25 dark:border-amber-400/60 dark:text-amber-50',
-    hint: 'Somebody is in there now',
+    hint: 'hotelUi.housekeeping.cleaningHint',
   },
   {
     id: 'clean',
-    name: 'Ready',
+    name: 'hotelUi.housekeeping.clean',
     className:
       'bg-teal-100 border-teal-400 text-teal-900 dark:bg-teal-500/25 dark:border-teal-400/60 dark:text-teal-50',
-    hint: 'Made up, ready for a guest',
+    hint: 'hotelUi.housekeeping.cleanHint',
   },
   {
     id: 'out_of_order',
-    name: 'Out of order',
+    name: 'hotelUi.housekeeping.outOfOrder',
     className:
       'bg-gray-200 border-gray-400 text-gray-700 dark:bg-gray-700/50 dark:border-gray-500 dark:text-gray-200',
-    hint: 'Not for sale until somebody clears it',
+    hint: 'hotelUi.housekeeping.outOfOrderHint',
   },
 ];
 
@@ -70,6 +72,7 @@ const look = (status: string) => STATES.find((s) => s.id === status) ?? STATES[2
 
 const HousekeepingBoard = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings?.data);
 
@@ -105,12 +108,12 @@ const HousekeepingBoard = () => {
 
       setBoard(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the board');
+      toast.error(error?.response?.data?.message || t('hotelUi.housekeeping.readFailed'));
       setBoard(null);
     } finally {
       setLoading(false);
     }
-  }, [branchId]);
+  }, [branchId, t]);
 
   useEffect(() => {
     load();
@@ -125,12 +128,12 @@ const HousekeepingBoard = () => {
         notes: notes ?? null,
       });
 
-      toast.success(res?.data?.message || 'Moved');
+      toast.success(res?.data?.message || t('hotelUi.housekeeping.moved'));
       setBlocking(null);
       setReason('');
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not move it');
+      toast.error(error?.response?.data?.message || t('hotelUi.housekeeping.moveFailed'));
     } finally {
       setSaving(false);
     }
@@ -141,7 +144,7 @@ const HousekeepingBoard = () => {
       const res = await httpService.get(`${API_HOTEL_HOUSEKEEPING_URL}/history/${room.id}`);
       setHistory(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read its history');
+      toast.error(error?.response?.data?.message || t('hotelUi.housekeeping.historyFailed'));
     }
   };
 
@@ -172,7 +175,7 @@ const HousekeepingBoard = () => {
       block = {
         id: blockId,
         // A room in no block still has to go somewhere it can be found.
-        name: room.building_name || room.building || 'Elsewhere on the property',
+        name: room.building_name || room.building || t('hotelUi.housekeeping.elsewhere'),
         code: room.building_name && room.building !== room.building_name ? room.building : '',
         count: 0,
         floors: [],
@@ -194,7 +197,7 @@ const HousekeepingBoard = () => {
           ? '—'
           : shortFloor({ floor_no: room.floor_no } as any),
         title: room.floor_name
-          || 'Rooms with no floor. A resort’s cottages have none, and none is invented for them.',
+          || t('hotelUi.housekeeping.noFloor'),
         rooms: [],
       };
       block.floors.push(floor);
@@ -219,16 +222,23 @@ const HousekeepingBoard = () => {
     }
   });
 
+  // The status code stays as stored; only the word shown is translated.
+  const stateWord = (status: any) => {
+    const known = STATES.find((s) => s.id === status);
+
+    return known ? t(known.name) : String(status).replace('_', ' ');
+  };
+
   if (loading && !board) return <Loader />;
 
   return (
     <div>
-      <HelmetTitle title="Housekeeping" />
+      <HelmetTitle title={t('menuLabel.Housekeeping')} />
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Property
+            {t('uiLabel.Property')}
           </span>
           <BranchDropdown
             id="housekeeping_branch"
@@ -250,13 +260,13 @@ const HousekeepingBoard = () => {
               key={state.id}
               type="button"
               onClick={() => setFilter(filter === state.id ? '' : state.id)}
-              title={state.hint}
+              title={t(state.hint)}
               className={`rounded border px-3 py-1.5 text-left text-xs transition ${state.className} ${
                 filter === state.id ? 'ring-2 ring-primary dark:ring-secondary' : ''
               }`}
             >
               <span className="text-base font-semibold">{board.counts[state.id] ?? 0}</span>{' '}
-              {state.name}
+              {t(state.name)}
             </button>
           ))}
 
@@ -264,7 +274,7 @@ const HousekeepingBoard = () => {
             type="button"
             onClick={load}
             className="rounded border border-[rgb(var(--c-border))] px-3"
-            title="Read the board again"
+            title={t('hotelUi.housekeeping.refresh')}
           >
             <FiRefreshCw size={14} />
           </Button>
@@ -286,7 +296,7 @@ const HousekeepingBoard = () => {
               {block.code ? <span className="text-xs text-gray-400">{block.code}</span> : null}
             </div>
             <div className="text-xs text-gray-700 dark:text-gray-200">
-              {block.count} {block.count === 1 ? 'room' : 'rooms'}
+              {t('hotelUi.housekeeping.rooms', { count: block.count })}
             </div>
           </div>
 
@@ -318,7 +328,7 @@ const HousekeepingBoard = () => {
                           <button
                             type="button"
                             onClick={() => openHistory(room)}
-                            title="What has happened to this room"
+                            title={t('hotelUi.housekeeping.historyTitle')}
                             className="opacity-70 hover:opacity-100"
                           >
                             <FiClock size={13} />
@@ -329,7 +339,7 @@ const HousekeepingBoard = () => {
                             room somebody is still asleep in is a different job from a
                             dirty room that is empty. */}
                         <div className="mt-0.5 text-[0.65rem] leading-tight opacity-80">
-                          {room.occupied ? <div>{room.guest}</div> : <div>empty</div>}
+                          {room.occupied ? <div>{room.guest}</div> : <div>{t('hotelUi.housekeeping.empty')}</div>}
                           {room.notes ? <div className="italic">{room.notes}</div> : null}
                         </div>
 
@@ -355,7 +365,7 @@ const HousekeepingBoard = () => {
                               }}
                               className="rounded border border-current/30 bg-white/50 px-1.5 py-0.5 text-[0.6rem] font-medium hover:bg-white/80 disabled:opacity-50 dark:bg-black/20 dark:hover:bg-black/40"
                             >
-                              {state.name}
+                              {t(state.name)}
                             </button>
                           ))}
                         </div>
@@ -372,22 +382,20 @@ const HousekeepingBoard = () => {
       {!rooms.length ? (
         <p className="rounded border border-[rgb(var(--c-border))] p-6 text-center text-sm text-gray-500 dark:text-gray-400">
           {filter
-            ? 'No rooms in that state.'
-            : 'No rooms on this property yet. Set them up on the Hotel Setup screen first.'}
+            ? t('hotelUi.housekeeping.noRoomsState')
+            : t('hotelUi.housekeeping.noRoomsSetup')}
         </p>
       ) : null}
 
       <p className="mt-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        A room is marked <strong>dirty automatically</strong> when its guests check out — nobody
-        has to remember. <strong>Out of order</strong> takes it off the booking screen entirely
-        until somebody clears it.
+        <Trans t={t} i18nKey="hotelUi.housekeeping.footnote" components={{ b: <strong /> }} />
       </p>
 
       <ConfirmModal
         show={Boolean(blocking)}
-        title="Take this room out of order"
-        confirmLabel="Take it out of service"
-        cancelLabel="Never mind"
+        title={t('hotelUi.housekeeping.blockTitle')}
+        confirmLabel={t('hotelUi.housekeeping.blockConfirm')}
+        cancelLabel={t('hotelUi.housekeeping.neverMind')}
         className="bg-danger hover:bg-danger/90"
         loading={saving}
         disabled={!reason.trim()}
@@ -400,20 +408,19 @@ const HousekeepingBoard = () => {
             </span>
 
             <span className="mt-2 block text-sm">
-              It will not be offered on the booking screen at all — not even for dates it is free
-              on — until somebody puts it back.
+              {t('hotelUi.housekeeping.blockExplain')}
             </span>
 
             <span className="mt-3 block text-left">
               <span className="mb-1 block text-sm font-medium text-slate-600 dark:text-slate-300">
-                What is wrong with it
+                {t('hotelUi.housekeeping.whatWrong')}
               </span>
               <Textarea
                 value={reason}
                 onChange={(event: any) => setReason(event.target.value)}
                 rows={2}
                 maxLength={255}
-                placeholder="Air conditioner broken, being painted…"
+                placeholder={t('hotelUi.housekeeping.whatWrongPlaceholder')}
                 className="block w-full rounded-xs border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-2 text-sm text-gray-900 outline-none dark:text-[rgb(var(--c-text))]"
               />
               {/* Required, and the button stays dead until it is given. A room
@@ -426,8 +433,8 @@ const HousekeepingBoard = () => {
 
       <ConfirmModal
         show={Boolean(history)}
-        title={`${history?.room ?? 'Room'} — what has happened to it`}
-        confirmLabel="Close"
+        title={t('hotelUi.housekeeping.historyOf', { room: history?.room ?? t('uiLabel.Room') })}
+        confirmLabel={t('uiLabel.Close')}
         showCancelButton={false}
         className="bg-button hover:bg-button-hover"
         onCancel={() => setHistory(null)}
@@ -439,12 +446,12 @@ const HousekeepingBoard = () => {
                 <span key={index} className="block border-b border-[rgb(var(--c-border))] py-1">
                   <span className="text-gray-500 dark:text-gray-400">{row.at}</span>{' '}
                   <strong className="text-black dark:text-white">
-                    {String(row.to).replace('_', ' ')}
+                    {stateWord(row.to)}
                   </strong>
                   {row.from ? (
                     <span className="text-gray-500 dark:text-gray-400">
                       {' '}
-                      (was {String(row.from).replace('_', ' ')})
+                      {t('hotelUi.housekeeping.was', { state: stateWord(row.from) })}
                     </span>
                   ) : null}
                   <span className="text-gray-500 dark:text-gray-400"> · {row.by}</span>
@@ -453,7 +460,7 @@ const HousekeepingBoard = () => {
               ))
             ) : (
               <span className="block py-2 text-gray-500 dark:text-gray-400">
-                Nothing has happened to it yet.
+                {t('hotelUi.housekeeping.nothingYet')}
               </span>
             )}
           </span>

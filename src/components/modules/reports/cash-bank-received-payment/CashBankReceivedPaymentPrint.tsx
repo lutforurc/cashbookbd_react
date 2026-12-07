@@ -1,4 +1,6 @@
 import { forwardRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
@@ -41,6 +43,7 @@ const CashBankReceivedPaymentPrint = forwardRef<HTMLDivElement, Props>(
     // Zero is "All": it reaches chunkRows untouched and comes back as one page.
     // Clamping to 1..12 before the call turned a continuous print into one row
     // per sheet, which is what the guard inside chunkRows exists to prevent.
+    const { t } = useTranslation();
     const askedRows = Number(rowsPerPage) || 0;
     const pageSize = askedRows > 0 ? Math.min(askedRows, 12) : 0;
     const pages = chunkRows(rows, pageSize);
@@ -61,10 +64,10 @@ const CashBankReceivedPaymentPrint = forwardRef<HTMLDivElement, Props>(
         const offset = pageIndex * pageSize;
         return <div key={pageIndex} className={`print-page cash-bank-print-page ${(pageIndex + 1) < totalPages ? 'break-after' : ''}`}>
           <PadPrinting branch={branch} />
-          <div className="mb-2" style={{ fontSize: fs }}><h1 className="text-center text-xl font-bold">Cash &amp; Bank (Received &amp; Payment)</h1><div className="flex justify-between"><span><b>Branch:</b> {projectName || '-'}</span><span><b>Period:</b> {startDate} to {endDate}</span></div></div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><th rowSpan={2} style={{ ...cell, textAlign: 'center' }}>Sl. No.</th><th rowSpan={2} style={{ ...cell, textAlign: 'left' }}>Account Name</th><th colSpan={2} style={{ ...cell, textAlign: 'center' }}>Cash Details</th><th colSpan={2} style={{ ...cell, textAlign: 'center' }}>Bank Details</th></tr><tr>{['Received (Tk.)', 'Payment (Tk.)', 'Received (Tk.)', 'Payment (Tk.)'].map((title, index) => <th key={index} style={{ ...cell, textAlign: 'center' }}>{title}</th>)}</tr></thead>
+          <div className="mb-2" style={{ fontSize: fs }}><h1 className="text-center text-xl font-bold">{t('reportUiA.cashBankReceivedPayment.title')}</h1><div className="flex justify-between"><span><b>{t('reportUiA.cashBankReceivedPayment.branchColon')}</b> {projectName || '-'}</span><span><b>{rl('Period:')}</b> {startDate} {t('reportLabel.to')} {endDate}</span></div></div>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr><th rowSpan={2} style={{ ...cell, textAlign: 'center' }}>{t('uiLabel.Sl. No.')}</th><th rowSpan={2} style={{ ...cell, textAlign: 'left' }}>{t('uiLabel.Account Name')}</th><th colSpan={2} style={{ ...cell, textAlign: 'center' }}>{t('uiLabel.Cash Details')}</th><th colSpan={2} style={{ ...cell, textAlign: 'center' }}>{t('uiLabel.Bank Details')}</th></tr><tr>{[t('reportUiA.cashBankReceivedPayment.receivedTk'), t('reportUiA.cashBankReceivedPayment.paymentTk'), t('reportUiA.cashBankReceivedPayment.receivedTk'), t('reportUiA.cashBankReceivedPayment.paymentTk')].map((title, index) => <th key={index} style={{ ...cell, textAlign: 'center' }}>{title}</th>)}</tr></thead>
             <tbody>{pageRows.map((row, index) => <tr key={`${row.name}-${index}`}><td style={{ ...cell, textAlign: 'center' }}>{offset + index + 1}</td><td style={{ ...cell, textAlign: 'left' }}>{row.name}</td>{[row.cash_debit, row.cash_credit, row.bank_debit, row.bank_credit].map((value, i) => <td key={i} style={cell}>{num(value) ? thousandSeparator(num(value)) : '-'}</td>)}</tr>)}</tbody>
-            {lastPage && <tfoot>{[['Total', totals], ['Balance', balances]].map(([label, values]: any) => <tr key={label}><td colSpan={2} style={{ ...cell, fontWeight: 700 }}>{label}</td>{values.map((value: number, index: number) => <td key={index} style={{ ...cell, fontWeight: 700 }}>{value ? thousandSeparator(value) : '-'}</td>)}</tr>)}</tfoot>}
+            {lastPage && <tfoot>{[[t('uiLabel.Total'), totals], [t('uiLabel.Balance'), balances]].map(([label, values]: any, rowIndex: number) => <tr key={rowIndex}><td colSpan={2} style={{ ...cell, fontWeight: 700 }}>{label}</td>{values.map((value: number, index: number) => <td key={index} style={{ ...cell, fontWeight: 700 }}>{value ? thousandSeparator(value) : '-'}</td>)}</tr>)}</tfoot>}
           </table>
           <PrintFooter page={pageIndex + 1} total={totalPages} fontSize={fs} />
         </div>;
@@ -74,8 +77,8 @@ const CashBankReceivedPaymentPrint = forwardRef<HTMLDivElement, Props>(
         const offset = bankPageIndex * pageSize;
         return <div key={`bank-${bankPageIndex}`} className={`print-page cash-bank-print-page ${pageNumber < totalPages ? 'break-after' : ''}`}>
           <PadPrinting branch={branch} />
-          <div className="mb-2" style={{ fontSize: fs }}><h1 className="text-center text-xl font-bold">Bank-wise Details</h1><div className="flex justify-between"><span><b>Branch:</b> {projectName || '-'}</span><span><b>Period:</b> {startDate} to {endDate}</span></div></div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Sl. No.', 'Bank Account', 'Received (Tk.)', 'Payment (Tk.)', 'Balance (Tk.)'].map((title, index) => <th key={title} style={{ ...cell, textAlign: index === 1 ? 'left' : index === 0 ? 'center' : 'right' }}>{title}</th>)}</tr></thead><tbody>{pageBanks.map((bank, index) => { const received = num(bank.received); const payment = num(bank.payment); return <tr key={`${bank.bank_account_id ?? bank.bank_name}-${index}`}><td style={{ ...cell, textAlign: 'center' }}>{offset + index + 1}</td><td style={{ ...cell, textAlign: 'left' }}>{bank.bank_name}</td><td style={cell}>{received ? thousandSeparator(received) : '-'}</td><td style={cell}>{payment ? thousandSeparator(payment) : '-'}</td><td style={cell}>{thousandSeparator(received - payment)}</td></tr>; })}</tbody></table>
+          <div className="mb-2" style={{ fontSize: fs }}><h1 className="text-center text-xl font-bold">{t('uiLabel.Bank-wise Details')}</h1><div className="flex justify-between"><span><b>{t('reportUiA.cashBankReceivedPayment.branchColon')}</b> {projectName || '-'}</span><span><b>{rl('Period:')}</b> {startDate} {t('reportLabel.to')} {endDate}</span></div></div>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{[t('uiLabel.Sl. No.'), t('uiLabel.Bank Account'), t('reportUiA.cashBankReceivedPayment.receivedTk'), t('reportUiA.cashBankReceivedPayment.paymentTk'), t('reportUiA.cashBankReceivedPayment.balanceTk')].map((title, index) => <th key={index} style={{ ...cell, textAlign: index === 1 ? 'left' : index === 0 ? 'center' : 'right' }}>{title}</th>)}</tr></thead><tbody>{pageBanks.map((bank, index) => { const received = num(bank.received); const payment = num(bank.payment); return <tr key={`${bank.bank_account_id ?? bank.bank_name}-${index}`}><td style={{ ...cell, textAlign: 'center' }}>{offset + index + 1}</td><td style={{ ...cell, textAlign: 'left' }}>{bank.bank_name}</td><td style={cell}>{received ? thousandSeparator(received) : '-'}</td><td style={cell}>{payment ? thousandSeparator(payment) : '-'}</td><td style={cell}>{thousandSeparator(received - payment)}</td></tr>; })}</tbody></table>
           <PrintFooter page={pageNumber} total={totalPages} fontSize={fs} />
         </div>;
       })}

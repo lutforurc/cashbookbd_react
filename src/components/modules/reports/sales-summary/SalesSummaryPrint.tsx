@@ -7,6 +7,7 @@ import { formatMobile, useMobileFormat } from "../../../utils/utils-functions/mo
 import { money } from "../../real-estate/sales/soldUnitReport";
 import { SalesSummaryCustomer } from "./salesSummarySlice";
 import { placeOf, unitOf } from "./salesSummaryLines";
+import { useTranslation } from 'react-i18next';
 
 type Totals = {
   total: number;
@@ -60,6 +61,7 @@ const chunk = <T,>(data: T[], size: number): T[][] => {
  */
 const SalesSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ customers, totals, customerCount, filterLine, fontSize = 10, customersPerPage = 14 }, ref) => {
+    const { t } = useTranslation();
     const rows = Array.isArray(customers) ? customers : [];
     const mobileFormat = useMobileFormat();
     const fs = fontSize;
@@ -83,18 +85,18 @@ const SalesSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
               <PadPrinting />
 
               <div className="mb-4 text-center">
-                <h1 className="text-xl font-bold">Sales Summary Report</h1>
+                <h1 className="text-xl font-bold">{t('uiLabel.Sales Summary Report')}</h1>
                 {filterLine ? <div className="mt-1 text-xs">{filterLine}</div> : null}
               </div>
 
               <table className="w-full border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={{ fontSize: fs }} className={`${cell} w-10 text-center`}>Sl</th>
-                    <th style={{ fontSize: fs }} className={cell}>Customer Name</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>Sales Amount</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>Received Amt</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>Due Amt</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-10 text-center`}>{t('uiLabel.Sl')}</th>
+                    <th style={{ fontSize: fs }} className={cell}>{t('uiLabel.Customer Name')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>{t('uiLabel.Sales Amount')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>{t('uiLabel.Received Amt')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-28 text-right`}>{t('uiLabel.Due Amt')}</th>
                   </tr>
                 </thead>
 
@@ -149,7 +151,7 @@ const SalesSummaryPrint = React.forwardRef<HTMLDivElement, Props>(
                         colSpan={5}
                         className={`${cell} py-6 text-center text-gray-500`}
                       >
-                        No sales summary found
+                        {t('uiLabel.No sales summary found')}
                       </td>
                     </tr>
                   )}

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 import {API_EMPLOYEES_INSTALLMENT_LIST_URL,API_FILTER_INSTALLMENT_LIST_URL,API_INSTALLMENT_DETAILS_BY_ID_URL,API_INSTALLMENT_EARLY_PAYMENT_APPLY_URL,API_INSTALLMENT_LIST_URL,API_INSTALLMENT_RECEIVED_URL,} from '../../services/apiRoutes';
 import { set } from 'react-datepicker/dist/date_utils';
 
@@ -108,7 +109,7 @@ export const getInstallment = createAsyncThunk<Installment[],InstallmentRequestP
     return data;
   } catch (error) {
     return rejectWithValue({
-      message: 'Failed to fetch installments',
+      message: i18n.t('stockUi.installment.fetchFailed'),
     });
   }
 });
@@ -119,7 +120,7 @@ export const getFilterInstallment = createAsyncThunk<FilterDetails[],FilterReque
     return data;
   } catch (error) {
     return rejectWithValue({
-      message: 'Failed to fetch installments',
+      message: i18n.t('stockUi.installment.fetchFailed'),
     });
   }
 });
@@ -131,7 +132,7 @@ export const getEmployeeWiseInstallment = createAsyncThunk<FilterDetails[], Empl
     return data;
   } catch (error) {
     return rejectWithValue({
-      message: 'Failed to fetch installments',
+      message: i18n.t('stockUi.installment.fetchFailed'),
     });
   }
 });
@@ -146,7 +147,7 @@ export const getInstallmentDetails = createAsyncThunk<InstallmentDetails[],Insta
     return response.data;
   } catch (err: any) {
     return rejectWithValue({
-      message: err.response?.data?.message || 'Failed to fetch installments',
+      message: err.response?.data?.message || i18n.t('stockUi.installment.fetchFailed'),
     });
   }
 });
@@ -158,7 +159,7 @@ export const installmentReceived = createAsyncThunk<any,InstallmentReceivePayloa
   } catch (error: any) {
     return rejectWithValue({
       message:
-        error?.response?.data?.message || 'Failed to receive installment',
+        error?.response?.data?.message || i18n.t('stockUi.installment.receiveFailed'),
     });
   }
 });
@@ -170,7 +171,7 @@ export const installmentEarlyPaymentApply = createAsyncThunk<any,InstallmentEarl
   } catch (error: any) {
     return rejectWithValue({
       message:
-        error?.response?.data?.message || 'Failed to apply early payment',
+        error?.response?.data?.message || i18n.t('stockUi.installment.earlyPayFailed'),
     });
   }
 });
@@ -200,7 +201,7 @@ const installmentSlice = createSlice({
       })
       .addCase(getInstallment.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
       .addCase(getFilterInstallment.pending, (state) => {
@@ -213,7 +214,7 @@ const installmentSlice = createSlice({
       })
       .addCase(getFilterInstallment.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
       .addCase(getEmployeeWiseInstallment.pending, (state) => {
@@ -226,7 +227,7 @@ const installmentSlice = createSlice({
       })
       .addCase(getEmployeeWiseInstallment.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
 
@@ -247,7 +248,7 @@ const installmentSlice = createSlice({
       })
       .addCase(installmentReceived.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
       .addCase(installmentEarlyPaymentApply.pending, (state) => {
@@ -264,7 +265,7 @@ const installmentSlice = createSlice({
       })
       .addCase(installmentEarlyPaymentApply.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
       .addCase(getInstallmentDetails.pending, (state) => {
@@ -277,7 +278,7 @@ const installmentSlice = createSlice({
       })
       .addCase(getInstallmentDetails.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       });
   },
 });

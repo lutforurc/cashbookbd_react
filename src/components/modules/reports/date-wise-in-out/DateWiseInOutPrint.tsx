@@ -1,4 +1,6 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import type { DateWiseInOutRow, InOutDetailRow } from './DateWiseInOut';
@@ -83,7 +85,7 @@ const getProductKey = (row: InOutDetailRow, fallbackProductName = '') => {
 };
 
 const getProductName = (row: InOutDetailRow, fallbackProductName = '') =>
-  String(row?.product_name || fallbackProductName || 'Unknown Product').trim();
+  String(row?.product_name || fallbackProductName || i18n.t('reportUiA.dateWiseInOut.unknownProduct')).trim();
 
 const getDetailTotals = (purchase: InOutDetailRow[], sales: InOutDetailRow[]) => {
   const totalOutQty = sales.reduce((sum, row) => sum + Number(row?.out_qty || 0), 0);
@@ -108,6 +110,7 @@ const parsePrintQuantity = (value: any) => {
 
 export const DateWiseInOutPrint = React.forwardRef<HTMLDivElement, DateWiseInOutPrintProps>(
   ({ rows, showProductColumn = false, rowsPerPage, fontSize }, ref) => {
+    const { t } = useTranslation();
     const printPages = useMemo(() => chunkRows(rows, rowsPerPage), [rows, rowsPerPage]);
 
     const totals = useMemo(
@@ -128,14 +131,14 @@ export const DateWiseInOutPrint = React.forwardRef<HTMLDivElement, DateWiseInOut
 
     const leadingColSpan = showProductColumn ? 3 : 2;
     const headers = [
-      'Sl. No.',
-      'Date',
-      ...(showProductColumn ? ['Product'] : []),
-      'In Qty',
-      'Out Qty',
-      'Damage',
-      'Over',
-      'Balance',
+      t('uiLabel.Sl. No.'),
+      t('uiLabel.Date'),
+      ...(showProductColumn ? [t('uiLabel.Product')] : []),
+      t('reportUiA.dateWiseInOut.inQty'),
+      t('reportUiA.dateWiseInOut.outQty'),
+      t('reportUiA.dateWiseInOut.damage'),
+      t('reportUiA.dateWiseInOut.over'),
+      t('uiLabel.Balance'),
     ];
 
     return (
@@ -149,7 +152,7 @@ export const DateWiseInOutPrint = React.forwardRef<HTMLDivElement, DateWiseInOut
           >
             <PadPrinting />
 
-            <h1 className="mb-3 text-center text-xl font-bold">Date Wise In Out</h1>
+            <h1 className="mb-3 text-center text-xl font-bold">{t('uiLabel.Date Wise In Out')}</h1>
 
             <table className="w-full border-collapse" style={{ fontSize }}>
               <thead>
@@ -158,7 +161,7 @@ export const DateWiseInOutPrint = React.forwardRef<HTMLDivElement, DateWiseInOut
                     <th
                       key={label}
                       className={`border border-black px-2 py-1 font-semibold ${
-                        label === 'Product' ? 'text-left' : headerIndex > (showProductColumn ? 2 : 1) ? 'text-right' : 'text-center'
+                        showProductColumn && headerIndex === 2 ? 'text-left' : headerIndex > (showProductColumn ? 2 : 1) ? 'text-right' : 'text-center'
                       }`}
                     >
                       {label}
@@ -195,14 +198,14 @@ export const DateWiseInOutPrint = React.forwardRef<HTMLDivElement, DateWiseInOut
                 ) : (
                   <tr>
                     <td className="border border-black px-2 py-3 text-center" colSpan={headers.length}>
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
                 {pageRows.length > 0 && index === printPages.length - 1 ? (
                   <tr className="font-bold">
                     <td className="border border-black px-2 py-1 text-right" colSpan={leadingColSpan}>
-                      Total
+                      {t('uiLabel.Total')}
                     </td>
                     <td className="border border-black px-2 py-1 text-right">{formatNumber(totals.inQty)}</td>
                     <td className="border border-black px-2 py-1 text-right">{formatNumber(totals.outQty)}</td>
@@ -231,16 +234,17 @@ DateWiseInOutPrint.displayName = 'DateWiseInOutPrint';
 
 export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWiseInOutDetailPrintProps>(
   ({ detailDate, detailRows, productName, showProductColumn = false, rowsPerPage, fontSize }, ref) => {
+    const { t } = useTranslation();
     const productPages = useMemo(() => {
       // Zero is "All" — one page per product, however long it runs. `|| 12`
       // read it as "nothing said" and broke the sheet into twelves instead.
       const perPage = Math.max(Number(rowsPerPage) || 0, 0);
       const groups = new Map<string, { productName: string; purchase: InOutDetailRow[]; sales: InOutDetailRow[] }>();
-      const fallbackProductName = productName && productName !== 'All Products' ? productName : '';
+      const fallbackProductName = productName || '';
 
       const addRow = (row: InOutDetailRow, type: 'purchase' | 'sales') => {
         const key = showProductColumn ? getProductKey(row, fallbackProductName) : 'selected-product';
-        const resolvedProductName = showProductColumn ? getProductName(row, fallbackProductName) : productName || fallbackProductName || 'Selected Product';
+        const resolvedProductName = showProductColumn ? getProductName(row, fallbackProductName) : productName || fallbackProductName || t('reportUiA.dateWiseInOut.selectedProduct');
         const group = groups.get(key) || { productName: resolvedProductName, purchase: [], sales: [] };
         group[type].push(row);
         groups.set(key, group);
@@ -251,7 +255,7 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
 
       if (groups.size === 0) {
         groups.set('empty', {
-          productName: productName || 'All Products',
+          productName: productName || t('uiLabel.All Products'),
           purchase: [],
           sales: [],
         });
@@ -280,9 +284,18 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
           };
         });
       });
-    }, [detailRows.purchase, detailRows.sales, productName, rowsPerPage, showProductColumn]);
+    }, [detailRows.purchase, detailRows.sales, productName, rowsPerPage, showProductColumn, t]);
 
-    const headers = ['Sl. No.', 'Inv No', 'Inv Dt', 'Vehicle No', 'Weight', 'Variance', 'Total', 'Rate'];
+    const headers = [
+      t('uiLabel.Sl. No.'),
+      t('reportUiA.dateWiseInOut.invNo'),
+      t('reportUiA.dateWiseInOut.invDt'),
+      t('uiLabel.Vehicle No'),
+      t('reportUiA.dateWiseInOut.weight'),
+      t('uiLabel.Variance'),
+      t('uiLabel.Total'),
+      t('uiLabel.Rate'),
+    ];
 
     return (
       <div ref={ref} className="p-5 text-[rgb(var(--c-text))]" style={{ fontSize }}>
@@ -298,17 +311,17 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
             }}
           >
             <PadPrinting />
-            <h1 className="text-center text-xl font-bold">Date Wise In Out</h1>
+            <h1 className="text-center text-xl font-bold">{t('uiLabel.Date Wise In Out')}</h1>
             <div className="flex justify-center gap-6">
-              <span><strong>Date:</strong> {detailDate || '-'}</span>
-              {showProductColumn ? <span><strong>Product Group:</strong> All Products</span> : <span><strong>Product:</strong> {productName || '-'}</span>}
+              <span><strong>{t('reportUiA.dateWiseInOut.dateLabel')}</strong> {detailDate || '-'}</span>
+              {showProductColumn ? <span><strong>{t('reportUiA.dateWiseInOut.productGroupLabel')}</strong> {t('uiLabel.All Products')}</span> : <span><strong>{t('reportUiA.dateWiseInOut.productLabel')}</strong> {productName || '-'}</span>}
             </div>
 
             <h2 className="my-1 border-y border-black py-0.5 text-center text-sm font-bold">{page.productName || '-'}</h2>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <h2 className="mb-1 text-center text-sm font-semibold">Purchase</h2>
+                <h2 className="mb-1 text-center text-sm font-semibold">{t('reportLabel.Purchase')}</h2>
                 <table className="w-full border-collapse" style={{ fontSize }}>
                   <thead>
                     <tr>
@@ -335,12 +348,12 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
                       ))
                     ) : (
                       <tr>
-                        <td className="border border-black px-1 py-2 text-center" colSpan={headers.length}>No purchase data</td>
+                        <td className="border border-black px-1 py-2 text-center" colSpan={headers.length}>{t('reportUiA.dateWiseInOut.noPurchaseData')}</td>
                       </tr>
                     )}
                     {page.isLastProductPage ? (
                       <tr>
-                        <td className="border border-black px-1 py-1 text-right font-semibold" colSpan={4}>Total</td>
+                        <td className="border border-black px-1 py-1 text-right font-semibold" colSpan={4}>{t('uiLabel.Total')}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalInQty)}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalOver)}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalPurchase)}</td>
@@ -352,7 +365,7 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
               </div>
 
               <div>
-                <h2 className="mb-1 text-center text-sm font-semibold">Sales</h2>
+                <h2 className="mb-1 text-center text-sm font-semibold">{t('reportLabel.Sales')}</h2>
                 <table className="w-full border-collapse" style={{ fontSize }}>
                   <thead>
                     <tr>
@@ -379,12 +392,12 @@ export const DateWiseInOutDetailPrint = React.forwardRef<HTMLDivElement, DateWis
                       ))
                     ) : (
                       <tr>
-                        <td className="border border-black px-1 py-2 text-center" colSpan={headers.length}>No sales data</td>
+                        <td className="border border-black px-1 py-2 text-center" colSpan={headers.length}>{t('reportUiA.dateWiseInOut.noSalesData')}</td>
                       </tr>
                     )}
                     {page.isLastProductPage ? (
                       <tr>
-                        <td className="border border-black px-1 py-1 text-right font-semibold" colSpan={4}>Total</td>
+                        <td className="border border-black px-1 py-1 text-right font-semibold" colSpan={4}>{t('uiLabel.Total')}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalOutQty)}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalDamage)}</td>
                         <td className="border border-black px-1 py-1 text-right font-semibold">{formatNumber(page.totals.totalSales)}</td>

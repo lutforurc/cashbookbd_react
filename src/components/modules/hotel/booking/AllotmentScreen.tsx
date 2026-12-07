@@ -63,11 +63,12 @@ import GuestProfileDrawer, { GuestKey } from './GuestProfileDrawer';
  * which destroys the very figure the count was kept for.
  */
 
+// `name` holds the translation key; translated where it is drawn.
 const GENDER_OPTIONS = [
-  { id: '', name: 'Not said' },
-  { id: 'male', name: 'Male' },
-  { id: 'female', name: 'Female' },
-  { id: 'other', name: 'Other' },
+  { id: '', name: 'hotelUi.allotment.genderNotSaid' },
+  { id: 'male', name: 'uiLabel.Male' },
+  { id: 'female', name: 'uiLabel.Female' },
+  { id: 'other', name: 'hotelUi.allotment.genderOther' },
 ];
 
 const blankGuest = (): Guest => ({
@@ -120,7 +121,7 @@ const AllotmentScreen = () => {
 
   const sendCardsToPrinter = useReactToPrint({
     contentRef: cardsRef,
-    documentTitle: `Registration ${allotment?.booking?.booking_no ?? ''}`,
+    documentTitle: t('hotelUi.allotment.printDocTitle', { no: allotment?.booking?.booking_no ?? '' }),
     onAfterPrint: () => setCards(null),
   });
 
@@ -145,13 +146,13 @@ const AllotmentScreen = () => {
       const payload = res?.data?.data?.data ?? res?.data?.data ?? null;
 
       if (res?.data?.success !== true || !payload) {
-        toast.error(res?.data?.message || 'The cards could not be prepared.');
+        toast.error(res?.data?.message || t('hotelUi.allotment.cardsFailed'));
         return;
       }
 
       setCards(payload);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'The cards could not be prepared.');
+      toast.error(error?.response?.data?.message || t('hotelUi.allotment.cardsFailed'));
     } finally {
       setFetchingCards(false);
     }
@@ -167,7 +168,7 @@ const AllotmentScreen = () => {
     setFailed(null);
     dispatch(allotmentRead(bookingId))
       .unwrap()
-      .catch((error: any) => setFailed(String(error || 'Could not open this booking')));
+      .catch((error: any) => setFailed(String(error || t('hotelUi.allotment.couldNotOpen'))));
 
     return () => {
       dispatch(clearAllotment());
@@ -382,7 +383,7 @@ const AllotmentScreen = () => {
     const filled = draft.filter((guest) => guest.name?.trim());
 
     if (!filled.length) {
-      toast.error('Give at least one name');
+      toast.error(t('hotelUi.allotment.needOneName'));
       return;
     }
 
@@ -391,12 +392,12 @@ const AllotmentScreen = () => {
     // appears after a round trip -- and this one is about a person standing at
     // the desk with their ID card out.
     if (!filled.some((guest) => guest.national_id?.trim())) {
-      toast.error('One guest in this room needs an NID or passport — the rest do not');
+      toast.error(t('hotelUi.allotment.needOneNid'));
       return;
     }
 
     if (!filled.some((guest) => guest.mobile?.trim())) {
-      toast.error('One mobile number for the room, please — any of the guests will do');
+      toast.error(t('hotelUi.allotment.needOneMobile'));
       return;
     }
 
@@ -436,11 +437,11 @@ const AllotmentScreen = () => {
   if (!allotment && failed) {
     return (
       <div className="min-h-60">
-        <HelmetTitle title="Check in" />
+        <HelmetTitle title={t('uiLabel.Check in')} />
         <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
           {failed}
         </p>
-        <ButtonLoading onClick={back} label="Back" icon={<FiArrowLeft size={16} />} />
+        <ButtonLoading onClick={back} label={t('uiLabel.Back')} icon={<FiArrowLeft size={16} />} />
       </div>
     );
   }
@@ -448,7 +449,7 @@ const AllotmentScreen = () => {
   if (!allotment) {
     return (
       <div className="relative min-h-60">
-        <HelmetTitle title="Check in" />
+        <HelmetTitle title={t('uiLabel.Check in')} />
         <Loader />
       </div>
     );
@@ -458,7 +459,7 @@ const AllotmentScreen = () => {
 
   return (
     <div>
-      <HelmetTitle title={`Check in ${booking?.booking_no ?? ''}`} />
+      <HelmetTitle title={`${t('uiLabel.Check in')} ${booking?.booking_no ?? ''}`} />
 
       {/* The way back, first and plainly. A page reached from a list needs the
           door it came through drawn on it -- the browser's own Back is not a
@@ -468,19 +469,21 @@ const AllotmentScreen = () => {
         onClick={back}
         className="mb-3 flex items-center gap-1.5 text-base text-primary hover:underline dark:text-secondary"
       >
-        <FiArrowLeft size={15} /> All bookings
+        <FiArrowLeft size={15} /> {t('hotelUi.allotment.allBookings')}
       </button>
 
       <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold text-black dark:text-white">
-              Checking in {booking?.booking_no}
+              {t('hotelUi.allotment.checkingIn', { no: booking?.booking_no ?? '' })}
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {formatDayMonthYear(booking?.check_in_date)} → {formatDayMonthYear(booking?.check_out_date)}
-              {booking?.nights ? ` · ${booking.nights} night${booking.nights === 1 ? '' : 's'}` : ''}
-              {booking?.booker_name ? ` · booked by ${booking.booker_name}` : ''}
+              {booking?.nights
+                ? ` · ${booking.nights === 1 ? t('hotelUi.allotment.oneNight', { n: booking.nights }) : t('hotelUi.allotment.nNights', { n: booking.nights })}`
+                : ''}
+              {booking?.booker_name ? ` · ${t('hotelUi.allotment.bookedBy', { name: booking.booker_name })}` : ''}
               {booking?.booker_mobile ? ` · ${booking.booker_mobile}` : ''}
             </p>
           </div>
@@ -496,7 +499,7 @@ const AllotmentScreen = () => {
               <ButtonLoading
                 onClick={printCards}
                 buttonLoading={fetchingCards}
-                label="Print registration cards"
+                label={t('hotelUi.allotment.printCards')}
                 icon={<FiPrinter size={16} />}
               />
             ) : null}
@@ -513,23 +516,25 @@ const AllotmentScreen = () => {
             {booking?.status === 'checked_in' ? (
               <ButtonLoading
                 onClick={() => navigate(`${routes.hotel_booking_check_out}/${bookingId}`)}
-                label="Check out"
+                label={t('uiLabel.Check out')}
                 icon={<FiLogOut size={16} />}
               />
             ) : null}
             <span className="text-gray-500 dark:text-gray-400">
-              Booked for <strong className="text-black dark:text-white">{allotment.stated}</strong>
+              {t('hotelUi.allotment.bookedFor')} <strong className="text-black dark:text-white">{allotment.stated}</strong>
             </span>
             <span className="text-gray-500 dark:text-gray-400">
-              Recorded <strong className="text-black dark:text-white">{allotment.arrived}</strong>
+              {t('hotelUi.allotment.recorded')} <strong className="text-black dark:text-white">{allotment.arrived}</strong>
             </span>
             {outstanding ? (
               <span className="rounded border border-amber-400 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/25 dark:text-amber-50">
-                {outstanding} {outstanding === 1 ? 'room' : 'rooms'} still to check in
+                {outstanding === 1
+                  ? t('hotelUi.allotment.roomStillToCheckIn', { n: outstanding })
+                  : t('hotelUi.allotment.roomsStillToCheckIn', { n: outstanding })}
               </span>
             ) : (
               <span className="rounded border border-teal-400 bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-900 dark:bg-teal-500/25 dark:text-teal-50">
-                every room has somebody
+                {t('hotelUi.allotment.everyRoomHasSomebody')}
               </span>
             )}
           </div>
@@ -537,7 +542,7 @@ const AllotmentScreen = () => {
 
         {allotment.arrived !== allotment.stated && allotment.arrived > 0 ? (
           <p className="mt-2 text-xs italic text-gray-400">
-            The two need not agree — what arrived is what counts for food and towels.
+            {t('hotelUi.allotment.countsNeedNotAgree')}
           </p>
         ) : null}
       </div>
@@ -551,8 +556,8 @@ const AllotmentScreen = () => {
                   {room.display_name}
                 </span>
                 <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">
-                  holds {room.capacity}
-                  {room.guests.length ? ` · ${room.guests.length} recorded` : ''}
+                  {t('hotelUi.allotment.holds', { n: room.capacity })}
+                  {room.guests.length ? ` · ${t('hotelUi.allotment.nRecorded', { n: room.guests.length })}` : ''}
                 </span>
               </div>
 
@@ -560,11 +565,11 @@ const AllotmentScreen = () => {
                 {/* The reason, not a red dot. "No ID yet" and "no mobile" are
                     asked of different people. */}
                 {room.needs_identified ? (
-                  <span className="text-xs text-warning">nobody checked in yet</span>
+                  <span className="text-xs text-warning">{t('hotelUi.allotment.nobodyCheckedIn')}</span>
                 ) : room.needs_mobile ? (
-                  <span className="text-xs text-warning">no mobile for this room</span>
+                  <span className="text-xs text-warning">{t('hotelUi.allotment.noMobileForRoom')}</span>
                 ) : (
-                  <span className="text-xs text-success">done</span>
+                  <span className="text-xs text-success">{t('hotelUi.allotment.done')}</span>
                 )}
 
                 {booking?.status === 'checked_out' ? (
@@ -576,10 +581,10 @@ const AllotmentScreen = () => {
                   className="text-sm text-primary hover:underline dark:text-secondary"
                 >
                   {openRoom === room.room_id
-                    ? 'Close'
+                    ? t('uiLabel.Close')
                     : room.guests.length
-                      ? 'Edit guests'
-                      : 'Check in'}
+                      ? t('hotelUi.allotment.editGuests')
+                      : t('uiLabel.Check in')}
                 </button>
                 )}
               </div>
@@ -596,8 +601,8 @@ const AllotmentScreen = () => {
                       <InputElement
                         id={`guest_name_${index}`}
                         name="name"
-                        label={index === 0 ? 'Name' : ''}
-                        placeholder="As on the ID"
+                        label={index === 0 ? t('uiLabel.Name') : ''}
+                        placeholder={t('hotelUi.allotment.asOnId')}
                         value={guest.name ?? ''}
                         onChange={set(index, 'name')}
                       />
@@ -606,8 +611,8 @@ const AllotmentScreen = () => {
                       <InputElement
                         id={`guest_mobile_${index}`}
                         name="mobile"
-                        label={index === 0 ? 'Mobile' : ''}
-                        placeholder="One per room"
+                        label={index === 0 ? t('uiLabel.Mobile') : ''}
+                        placeholder={t('hotelUi.allotment.onePerRoom')}
                         value={guest.mobile ?? ''}
                         onChange={set(index, 'mobile')}
                         onBlur={lookUpGuest}
@@ -617,9 +622,9 @@ const AllotmentScreen = () => {
                       <InputElement
                         id={`guest_nid_${index}`}
                         name="national_id"
-                        label={index === 0 ? 'NID / passport' : ''}
-                        placeholder="One guest per room"
-                        title="The police register is built from this. It is required of one guest in the room and optional for the rest."
+                        label={index === 0 ? t('hotelUi.allotment.nidPassport') : ''}
+                        placeholder={t('hotelUi.allotment.oneGuestPerRoom')}
+                        title={t('hotelUi.allotment.nidTitle')}
                         value={guest.national_id ?? ''}
                         onChange={set(index, 'national_id')}
                       />
@@ -628,8 +633,8 @@ const AllotmentScreen = () => {
                       <InputElement
                         id={`guest_address_${index}`}
                         name="address"
-                        label={index === 0 ? 'Address' : ''}
-                        placeholder="Optional"
+                        label={index === 0 ? t('uiLabel.Address') : ''}
+                        placeholder={t('uiLabel.Optional')}
                         value={guest.address ?? ''}
                         onChange={set(index, 'address')}
                       />
@@ -638,8 +643,8 @@ const AllotmentScreen = () => {
                       <DropdownCommon
                         id={`guest_gender_${index}`}
                         name="gender"
-                        label={index === 0 ? 'Gender' : ''}
-                        data={GENDER_OPTIONS}
+                        label={index === 0 ? t('uiLabel.Gender') : ''}
+                        data={GENDER_OPTIONS.map((o) => ({ ...o, name: t(o.name) }))}
                         value={guest.gender ?? ''}
                         onChange={set(index, 'gender')}
                       />
@@ -648,11 +653,11 @@ const AllotmentScreen = () => {
                       <InputElement
                         id={`guest_age_${index}`}
                         name="age"
-                        label={index === 0 ? 'Age' : ''}
+                        label={index === 0 ? t('uiLabel.Age') : ''}
                         type="number"
                         min={0}
                         max={120}
-                        title="Worth taking for a child. What counts as a child is a setting the client has not answered, so the age is the durable fact."
+                        title={t('hotelUi.allotment.ageTitle')}
                         value={guest.age === null || guest.age === undefined ? '' : String(guest.age)}
                         onChange={set(index, 'age')}
                       />
@@ -661,7 +666,7 @@ const AllotmentScreen = () => {
                       <Checkbox
                         id={`guest_child_${index}`}
                         name="is_child"
-                        label="Child"
+                        label={t('uiLabel.Child')}
                         checked={!!guest.is_child}
                         onChange={() =>
                           setDraft((prev) =>
@@ -675,7 +680,8 @@ const AllotmentScreen = () => {
                           type="button"
                           onClick={() => setDraft((prev) => prev.filter((_, i) => i !== index))}
                           className={ICON_BUTTON_QUIET}
-                          title="Remove this line"
+                          title={t('hotelUi.allotment.removeLine')}
+                          aria-label={t('hotelUi.allotment.removeLine')}
                         >
                           <FiTrash2 size={14} />
                         </button>
@@ -690,15 +696,14 @@ const AllotmentScreen = () => {
                     onClick={() => setDraft((prev) => [...prev, blankGuest()])}
                     className="flex items-center gap-1 text-sm text-primary hover:underline dark:text-secondary"
                   >
-                    <FiPlus size={15} /> Another guest
+                    <FiPlus size={15} /> {t('hotelUi.allotment.anotherGuest')}
                   </button>
 
                   {/* Over capacity warns; it never blocks. The desk knows about
                       the infant and the extra mattress. */}
                   {draft.length > room.capacity ? (
                     <span className="text-xs text-warning">
-                      {draft.length} in a room that holds {room.capacity} — allowed, just worth a
-                      glance
+                      {t('hotelUi.allotment.overCapacity', { n: draft.length, capacity: room.capacity })}
                     </span>
                   ) : null}
 
@@ -707,11 +712,11 @@ const AllotmentScreen = () => {
                         to itself the button draws an arrow, so Cancel and Save
                         arrived wearing the same one -- two buttons that do
                         opposite things and look alike at a glance. */}
-                    <ButtonLoading onClick={close} label="Cancel" icon={<FiX size={16} />} />
+                    <ButtonLoading onClick={close} label={t('uiLabel.Cancel')} icon={<FiX size={16} />} />
                     <ButtonLoading
                       onClick={() => save(room)}
                       buttonLoading={saving}
-                      label="Save this room"
+                      label={t('hotelUi.allotment.saveThisRoom')}
                       variant="primary"
                       icon={<FiSave size={16} />}
                     />
@@ -736,7 +741,7 @@ const AllotmentScreen = () => {
                           })
                         }
                         className="hover:text-primary hover:underline dark:hover:text-secondary"
-                        title="Every stay this guest has had here"
+                        title={t('hotelUi.bookings.guestHistoryTitle')}
                       >
                         {guest.name}
                       </button>
@@ -746,13 +751,13 @@ const AllotmentScreen = () => {
                     {guest.is_primary ? (
                       <span
                         className="ml-1 text-[0.6rem] text-gray-400"
-                        title="The guest whose ID was taken"
+                        title={t('hotelUi.allotment.idTakenTitle')}
                       >
-                        ID
+                        {t('hotelUi.allotment.idBadge')}
                       </span>
                     ) : null}
                     {guest.is_child ? (
-                      <span className="ml-1 text-[0.6rem] text-gray-400">child</span>
+                      <span className="ml-1 text-[0.6rem] text-gray-400">{t('hotelUi.allotment.childBadge')}</span>
                     ) : null}
                   </span>
                 ))}
@@ -763,8 +768,8 @@ const AllotmentScreen = () => {
       </div>
 
       <p className="mt-4 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        A room can be checked in at any time — three now, two this evening. Guests recorded here are{' '}
-        <strong>not</strong> customer accounts: the party master is for whoever the bill goes to.
+        {t('hotelUi.allotment.footerA')} <strong>{t('hotelUi.allotment.footerNot')}</strong>{' '}
+        {t('hotelUi.allotment.footerB')}
       </p>
 
       <GuestProfileDrawer

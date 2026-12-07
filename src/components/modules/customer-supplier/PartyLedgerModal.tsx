@@ -2,6 +2,7 @@ import { CARD } from '../../../theme/surfaceStyles';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
@@ -46,6 +47,7 @@ type Props = {
  * filters empty branch ids, but "null" survives the filter and becomes 0.)
  */
 const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
+  const { t } = useTranslation();
   const settings = useSelector((state: any) => state.settings);
   const navigate = useNavigate();
 
@@ -104,7 +106,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
       .catch(() => {
         if (cancelled) return;
         setRows([]);
-        setError('Could not load the transactions.');
+        setError(t('stockUi.partyLedger.loadFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -140,7 +142,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -148,19 +150,19 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
     {
       key: 'vr_date',
-      header: 'Vr Date',
+      header: t('stockUi.partyLedger.vrDate'),
       width: '95px',
       render: (row: any) => (row.vr_date ? formatDate(row.vr_date) : ''),
     },
     {
       key: 'vr_no',
-      header: 'Vr No',
+      header: t('uiLabel.Vr No'),
       width: '95px',
       render: (row: any) => row.vr_no || '',
     },
     {
       key: 'name',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: any) => (
         <>
           {/* Opening, Range Total, Total and Balance carry no voucher number;
@@ -176,7 +178,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
     {
       key: 'debit',
-      header: 'Debit',
+      header: t('uiLabel.Debit'),
       width: '120px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -185,7 +187,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
     {
       key: 'credit',
-      header: 'Credit',
+      header: t('uiLabel.Credit'),
       width: '120px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -194,7 +196,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
     },
     {
       key: 'running_balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       width: '130px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -219,15 +221,15 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
         <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold uppercase">
-              {party?.name || 'Transactions'}
+              {party?.name || t('stockUi.partyLedger.transactions')}
             </h3>
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-              {range} · last {days} days
+              {range} · {t('stockUi.partyLedger.lastDays', { n: days })}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Button
-              title="Print"
+              title={t('uiLabel.Print')}
               onClick={handlePrint}
               disabled={loading || !!error || rows.length === 0}
               className="flex items-center gap-1.5 text-gray-600 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-50 dark:text-gray-300 dark:hover:text-white"
@@ -235,14 +237,14 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
               <FiPrinter size={15} />
             </Button>
             <Button
-              title="Open the full ledger"
+              title={t('uiLabel.Open the full ledger')}
               onClick={openFullLedger}
               className="flex items-center gap-1.5 text-teal-600 hover:text-teal-800"
             >
               <FiExternalLink size={15} />
             </Button>
             <Button
-              title="Close"
+              title={t('uiLabel.Close')}
               onClick={onClose}
               className={ICON_BUTTON_QUIET}
             >
@@ -254,14 +256,14 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
         <div className="grid grid-cols-2 gap-3 border-b border-[rgb(var(--c-border))] px-4 py-2 sm:grid-cols-4">
           <InputDatePicker
             id="party_ledger_start"
-            label="From"
+            label={t('uiLabel.From')}
             selectedDate={startDate}
             setSelectedDate={setStartDate}
             setCurrentDate={setStartDate}
           />
           <InputDatePicker
             id="party_ledger_end"
-            label="To"
+            label={t('uiLabel.To')}
             selectedDate={endDate}
             setSelectedDate={setEndDate}
             setCurrentDate={setEndDate}
@@ -270,7 +272,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
 
         <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
           {loading && (
-            <p className="py-8 text-center text-gray-500">Loading…</p>
+            <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading…')}</p>
           )}
           {!loading && error && (
             <p className="py-8 text-center text-red-600">{error}</p>
@@ -284,9 +286,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
 
         <div className="border-t border-[rgb(var(--c-border))] px-4 py-2">
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            The closing Balance is the state at the To date. Pull the To date
-            back and it will differ from the Balance on the list, which counts
-            every voucher up to the branch's transaction date.
+            {t('stockUi.partyLedger.closingNote')}
           </p>
         </div>
 
@@ -299,7 +299,7 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
             rows={rows}
             startDate={dayjs(startDate).format(appDayjsFormat())}
             endDate={dayjs(endDate).format(appDayjsFormat())}
-            title="Ledger"
+            title={t('uiLabel.Ledger')}
             coal4={party}
           />
         </div>

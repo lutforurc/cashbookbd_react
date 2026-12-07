@@ -1,6 +1,7 @@
 import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { toast } from 'react-toastify';
 import { FiEdit2, FiRefreshCcw, FiSave, FiSearch, FiX } from 'react-icons/fi';
@@ -27,6 +28,7 @@ import {
   API_UNIT_SALE_SUMMARY_URL,
 } from '../../../services/apiRoutes';
 import { Input } from '../../../utils/fields/FormControls';
+import { fieldClass } from '../../../../theme/fieldStyles';
 
 dayjs.extend(customParseFormat);
 
@@ -157,6 +159,7 @@ const sortInstallmentRows = (rows: InstallmentRow[]) =>
   });
 
 export default function RealEstateInstallmentCreate() {
+  const { t } = useTranslation();
   const [saleOptions, setSaleOptions] = useState<SaleOption[]>(initialOptions);
   const [selectedSaleId, setSelectedSaleId] = useState('');
   const [customerSearch, setCustomerSearch] = useState('');
@@ -263,7 +266,7 @@ export default function RealEstateInstallmentCreate() {
    */
   const startPrintStatement = async () => {
     if (!hasSavedInstallments) {
-      toast.info('Load a saved installment plan first');
+      toast.info(t('reUi.loadSavedPlanFirst'));
       return;
     }
 
@@ -347,7 +350,7 @@ export default function RealEstateInstallmentCreate() {
         loadSaleInfo(filteredOptions[0].id, false);
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to load unit sale list');
+      toast.error(error?.response?.data?.message || t('reUi.failedLoadSaleList'));
     } finally {
       setLoadingSales(false);
     }
@@ -453,7 +456,7 @@ export default function RealEstateInstallmentCreate() {
     } catch (error: any) {
       setSavedInstallments([]);
       setSavedInstallmentsLoaded(true);
-      toast.error(error?.response?.data?.message || 'Failed to load installment schedule');
+      toast.error(error?.response?.data?.message || t('reUi.failedLoadSchedule'));
       return [];
     } finally {
       setInstallmentsLoading(false);
@@ -476,7 +479,7 @@ export default function RealEstateInstallmentCreate() {
       return saleSummary;
     } catch (error: any) {
       setSummary(null);
-      toast.error(error?.response?.data?.message || 'Failed to load sale summary');
+      toast.error(error?.response?.data?.message || t('reUi.failedLoadSaleSummary'));
       return null;
     } finally {
       setSummaryLoading(false);
@@ -485,14 +488,14 @@ export default function RealEstateInstallmentCreate() {
 
   const loadSaleInfo = async (saleId: string, showEmptyMessage = true) => {
     if (!saleId) {
-      toast.warning('Select unit sale first');
+      toast.warning(t('reUi.selectSaleFirst'));
       return;
     }
 
     const saleSummary = await loadSaleSummary(saleId);
     const rows = await loadSavedInstallments(saleId, saleSummary);
     if (showEmptyMessage && rows.length === 0) {
-      toast.info('No saved installment schedule found for this sale');
+      toast.info(t('reUi.noSavedSchedule'));
     }
   };
 
@@ -519,35 +522,35 @@ export default function RealEstateInstallmentCreate() {
 
   const validate = () => {
     if (hasSavedInstallments) {
-      toast.info('Installment schedule already exists. Edit the list below instead.');
+      toast.info(t('reUi.scheduleExists'));
       return false;
     }
     if (!selectedSaleId) {
-      toast.warning('Select unit sale first');
+      toast.warning(t('reUi.selectSaleFirst'));
       return false;
     }
     if (!summary) {
-      toast.warning('Load sale summary first');
+      toast.warning(t('reUi.loadSummaryFirst'));
       return false;
     }
     if (scheduleBaseAmount <= 0) {
-      toast.warning('No installment amount remains after booking and down payment');
+      toast.warning(t('reUi.noInstallmentRemains'));
       return false;
     }
     if (toNumber(installmentAmount) <= 0) {
-      toast.warning('Installment amount must be greater than 0');
+      toast.warning(t('reUi.installmentAmountPositive'));
       return false;
     }
     if (toNumber(numberOfInstallments) <= 0) {
-      toast.warning('Installments no. must be greater than 0');
+      toast.warning(t('reUi.installmentsNoPositive'));
       return false;
     }
     if (!startDate) {
-      toast.warning('Installment start date is required');
+      toast.warning(t('reUi.startDateRequired'));
       return false;
     }
     if (earlyPayment && toNumber(earlyDiscount) > 0 && !earlyPaymentDate) {
-      toast.warning('Early payment date is required');
+      toast.warning(t('reUi.earlyPaymentDateRequired'));
       return false;
     }
     return true;
@@ -618,15 +621,15 @@ export default function RealEstateInstallmentCreate() {
 
     const installmentId = editingRow.installment_id ?? editingRow.id;
     if (!installmentId) {
-      toast.error('Installment id not found');
+      toast.error(t('reUi.installmentIdNotFound'));
       return;
     }
     if (!editingRow.dueDateValue) {
-      toast.warning('Due date is required');
+      toast.warning(t('reUi.dueDateRequired'));
       return;
     }
     if (toNumber(editingRow.amountValue) <= 0) {
-      toast.warning('Amount must be greater than 0');
+      toast.warning(t('reUi.amountPositive'));
       return;
     }
 
@@ -634,12 +637,12 @@ export default function RealEstateInstallmentCreate() {
     const editedAmount = toNumber(editingRow.amountValue);
     const editedIndex = savedInstallments.findIndex((row) => getInstallmentKey(row) === editKey);
     if (editedIndex < 0) {
-      toast.error('Installment row not found');
+      toast.error(t('reUi.installmentRowNotFound'));
       return;
     }
     const isFirstInstallment = editedIndex === 0;
     if (isFirstInstallment && toNumber(editingRow.earlyDiscountValue) > 0 && !editingRow.earlyPaymentDateValue) {
-      toast.warning('Early payment date is required');
+      toast.warning(t('reUi.earlyPaymentDateRequired'));
       return;
     }
 
@@ -668,21 +671,21 @@ export default function RealEstateInstallmentCreate() {
 
     if (shouldBalance && nextRow) {
       if (!(nextRow.installment_id ?? nextRow.id)) {
-        toast.error('Next installment id not found');
+        toast.error(t('reUi.nextInstallmentIdNotFound'));
         return;
       }
       if (!nextRowDate) {
-        toast.warning('Next installment due date is invalid');
+        toast.warning(t('reUi.nextDueDateInvalid'));
         return;
       }
       if (nextAdjustedAmount <= 0) {
-        toast.warning('Next installment amount must remain greater than 0');
+        toast.warning(t('reUi.nextAmountPositive'));
         return;
       }
     }
 
     if (shouldBalance && !nextRow && balanceAmount < 0) {
-      toast.warning('Installment total cannot be greater than Installment Base');
+      toast.warning(t('reUi.totalExceedsBase'));
       return;
     }
 
@@ -702,21 +705,25 @@ export default function RealEstateInstallmentCreate() {
         await createBalancingInstallment(balanceAmount, rowsWithEditedAmount[editedIndex]);
       }
 
-      toast.success(response?.data?.message || 'Installment updated successfully');
+      toast.success(response?.data?.message || t('reUi.installmentUpdated'));
       cancelEditInstallment();
       loadSaleInfo(selectedSaleId, false);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to update installment');
+      toast.error(error?.response?.data?.message || error?.message || t('reUi.installmentUpdateFailed'));
     } finally {
       setUpdatingInstallmentId(null);
     }
   };
 
+  const savingRef = useRef(false);
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (savingRef.current) return;
     if (!validate()) return;
 
     try {
+      savingRef.current = true;
       setSaving(true);
       const payload = {
         booking_id: Number(selectedSaleId),
@@ -728,7 +735,7 @@ export default function RealEstateInstallmentCreate() {
         early_payment_date: earlyPayment && earlyPaymentDate ? dayjs(earlyPaymentDate).format('YYYY-MM-DD') : null,
       };
       const response: any = await httpService.post(API_UNIT_SALE_INSTALLMENT_CREATE_URL, payload);
-      toast.success(response?.data?.message || 'Installment schedule created successfully');
+      toast.success(response?.data?.message || t('reUi.scheduleCreated'));
       setInstallmentAmount('');
       setNumberOfInstallments('');
       setEarlyPayment(false);
@@ -736,29 +743,30 @@ export default function RealEstateInstallmentCreate() {
       setEarlyPaymentDate(null);
       loadSaleInfo(selectedSaleId, false);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to create installment schedule');
+      toast.error(error?.response?.data?.message || t('reUi.scheduleCreateFailed'));
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   return (
     <>
-      <HelmetTitle title="Real Estate Installment Create" />
+      <HelmetTitle title={t('uiLabel.Real Estate Installment Create')} />
 
       <form onSubmit={handleSubmit}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold">Real Estate Installment Create</h2>
+            <h2 className="text-lg font-semibold">{t('uiLabel.Real Estate Installment Create')}</h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Create schedule after excluding booking money and down payment.
+              {t('reUi.createScheduleHint')}
             </p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
             <PrintFontInput
               id="statement_font_size"
               name="statement_font_size"
-              label="Font"
+              label={t('uiLabel.Font')}
               value={String(printFontSize)}
               onChange={handlePrintFontSizeChange}
               onKeyDown={(e: React.KeyboardEvent) => {
@@ -769,14 +777,14 @@ export default function RealEstateInstallmentCreate() {
             />
             <PrintButton
               onClick={startPrintStatement}
-              label="Print Installment Statement"
+              label={t('uiLabel.Print Installment Statement')}
               disabled={
                 !hasSavedInstallments || installmentsLoading || summaryLoading || statementLoading
               }
               title={
                 hasSavedInstallments
-                  ? 'Print this customer’s saved installment statement'
-                  : 'Load a saved installment plan first'
+                  ? t('reUi.printStatementHint')
+                  : t('reUi.loadSavedPlanFirst')
               }
             />
             <ButtonLoading
@@ -784,7 +792,7 @@ export default function RealEstateInstallmentCreate() {
                 e?.preventDefault?.();
                 resetForm();
               }}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className=""
               icon={<FiRefreshCcw className="text-lg mr-2" />}
             />
@@ -797,7 +805,7 @@ export default function RealEstateInstallmentCreate() {
               <DropdownCommon
                 id="booking_id"
                 name="booking_id"
-                label="Unit Sale"
+                label={t('uiLabel.Unit Sale')}
                 value={selectedSaleId}
                 onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
                   const saleId = e.target.value;
@@ -807,7 +815,7 @@ export default function RealEstateInstallmentCreate() {
                   setStatementPlan(null);
                   loadSaleSummary(saleId);
                 }}
-                className="h-[2.1rem] bg-transparent"
+                className="bg-transparent"
                 data={saleOptions}
               />
             </div>
@@ -815,8 +823,8 @@ export default function RealEstateInstallmentCreate() {
               <InputElement
  id="customer_search"
  name="customer_search"
- label="Customer / Mobile / Unit"
- placeholder="Type customer, mobile or unit"
+ label={t('uiLabel.Customer / Mobile / Unit')}
+ placeholder={t('uiLabel.Type customer, mobile or unit')}
  className=""
  value={customerSearch}
  onChange={(e: any) => setCustomerSearch(e.target.value)}
@@ -833,7 +841,7 @@ export default function RealEstateInstallmentCreate() {
                   }
                 }}
                 buttonLoading={loadingSales || summaryLoading || installmentsLoading}
-                label="Load"
+                label={t('uiLabel.Load')}
                 className="w-full"
                 icon={<FiSearch className="text-lg mr-2" />}
               />
@@ -843,32 +851,32 @@ export default function RealEstateInstallmentCreate() {
 
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className={`rounded ${CARD} p-3 lg:col-span-5`}>
-            <h3 className="mb-2 text-sm font-semibold">Sale Summary</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('reUi.saleSummary')}</h3>
             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
               <div className="rounded border border-[rgb(var(--c-border))] p-2">
-                <div className="text-xs text-gray-500">Customer</div>
-                <div className="font-medium">{summaryLoading ? 'Loading...' : summary?.customer?.name || '-'}</div>
+                <div className="text-xs text-gray-500">{t('uiLabel.Customer')}</div>
+                <div className="font-medium">{summaryLoading ? t('reUi.loading') : summary?.customer?.name || '-'}</div>
                 <div className="text-xs text-gray-500">{summary?.customer?.mobile || '-'}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] p-2">
-                <div className="text-xs text-gray-500">Unit</div>
+                <div className="text-xs text-gray-500">{t('uiLabel.Unit')}</div>
                 <div className="font-medium">{summary?.booking?.unit_label || '-'}</div>
                 <div className="text-xs text-gray-500">{summary?.booking?.parking_label || '-'}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] p-2 text-right">
-                <div className="text-xs text-gray-500">Total Sale</div>
+                <div className="text-xs text-gray-500">{t('reUi.totalSale')}</div>
                 <div className="font-semibold">{formatAmount(totalAmount)}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] p-2 text-right">
-                <div className="text-xs text-gray-500">Booking Money</div>
+                <div className="text-xs text-gray-500">{t('reUi.bookingMoney')}</div>
                 <div className="font-semibold">{formatAmount(bookingAmount)}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] p-2 text-right">
-                <div className="text-xs text-gray-500">Down Payment</div>
+                <div className="text-xs text-gray-500">{t('uiLabel.Down Payment')}</div>
                 <div className="font-semibold">{formatAmount(downPaymentAmount)}</div>
               </div>
               <div className="rounded border border-[rgb(var(--c-border))] p-2 text-right">
-                <div className="text-xs text-gray-500">Installment Base</div>
+                <div className="text-xs text-gray-500">{t('reUi.installmentBase')}</div>
                 <div className="font-semibold">{formatAmount(scheduleBaseAmount)}</div>
               </div>
             </div>
@@ -876,10 +884,10 @@ export default function RealEstateInstallmentCreate() {
 
           <div className={`rounded ${CARD} p-3 lg:col-span-7 ${scheduleLocked ? 'opacity-70' : ''}`}>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold">Schedule</h3>
+              <h3 className="text-sm font-semibold">{t('reUi.schedule')}</h3>
               {scheduleLocked ? (
                 <span className="rounded border border-amber-500/40 px-2 py-0.5 text-xs font-medium text-amber-500">
-                  Already Created
+                  {t('uiLabel.Already Created')}
                 </span>
               ) : null}
             </div>
@@ -887,7 +895,7 @@ export default function RealEstateInstallmentCreate() {
               <InputElement
  id="installment_amount"
  name="installment_amount"
- label="Installment Amount"
+ label={t('uiLabel.Installment Amount')}
  type="number"
  className=""
  disabled={scheduleLocked}
@@ -897,7 +905,7 @@ export default function RealEstateInstallmentCreate() {
               <InputElement
  id="number_of_installments"
  name="number_of_installments"
- label="Installments No."
+ label={t('reUi.installmentsNo')}
  type="number"
  className=""
  disabled={scheduleLocked}
@@ -905,7 +913,7 @@ export default function RealEstateInstallmentCreate() {
  onChange={(e: any) => setNumberOfInstallments(e.target.value)}
               />
               <div>
-                <label className="mb-1 block text-sm text-gray-900 dark:text-[rgb(var(--c-text))]">Start Date</label>
+                <label className="mb-1 block text-sm text-gray-900 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                 <InputDatePicker
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -922,7 +930,7 @@ export default function RealEstateInstallmentCreate() {
                   is what a switch says and a tick box does not. */}
               <div className="flex items-center pt-6">
                 <ToggleSwitch
-                  label="Early Payment Discount?"
+                  label={t('uiLabel.Early Payment Discount?')}
                   checked={earlyPayment}
                   disabled={scheduleLocked}
                   onChange={setEarlyPayment}
@@ -940,7 +948,7 @@ export default function RealEstateInstallmentCreate() {
                 <InputElement
  id="early_discount"
  name="early_discount"
- label="Early Discount"
+ label={t('uiLabel.Early Discount')}
  type="number"
  className=""
  disabled={scheduleLocked}
@@ -949,7 +957,7 @@ export default function RealEstateInstallmentCreate() {
                 />
               </div>
               <div className={earlyPayment ? '' : 'invisible'} aria-hidden={!earlyPayment}>
-                <label className="mb-1 block text-sm text-gray-900 dark:text-[rgb(var(--c-text))]">Early Payment Date</label>
+                <label className="mb-1 block text-sm text-gray-900 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Early Payment Date')}</label>
                 <InputDatePicker
  selectedDate={earlyPaymentDate}
  setSelectedDate={setEarlyPaymentDate}
@@ -966,7 +974,7 @@ export default function RealEstateInstallmentCreate() {
                 onClick={() => {}}
                 disabled={scheduleLocked}
                 buttonLoading={saving}
-                label="Create Installments"
+                label={t('uiLabel.Create Installments')}
                 className=""
                 icon={<FiSave className="text-lg mr-2" />}
               />
@@ -978,19 +986,19 @@ export default function RealEstateInstallmentCreate() {
           <table className="w-full text-sm">
             <thead className={TABLE_HEAD}>
               <tr>
-                <th className="p-2 text-center">Inst No</th>
-                <th className="p-2 text-left">Due Date</th>
-                <th className="p-2 text-right">Amount</th>
-                <th className="p-2 text-left">Early Pay Date</th>
-                <th className="p-2 text-right">Early Discount</th>
-                <th className="p-2 text-center">Action</th>
+                <th className="p-2 text-center">{t('uiLabel.Inst No')}</th>
+                <th className="p-2 text-left">{t('uiLabel.Due Date')}</th>
+                <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
+                <th className="p-2 text-left">{t('uiLabel.Early Pay Date')}</th>
+                <th className="p-2 text-right">{t('uiLabel.Early Discount')}</th>
+                <th className="p-2 text-center">{t('uiLabel.Action')}</th>
               </tr>
             </thead>
             <tbody>
               {installmentsLoading ? (
                 <tr>
                   <td colSpan={6} className="p-3 text-center text-gray-500">
-                    Loading installment schedule...
+                    {t('reUi.loadingSchedule')}
                   </td>
                 </tr>
               ) : previewRows.length > 0 ? (
@@ -1041,7 +1049,7 @@ export default function RealEstateInstallmentCreate() {
                                 prev ? { ...prev, amountValue: e.target.value } : prev,
                               )
                             }
-                            className="w-32 rounded-xs border bg-white px-3 py-1 text-right text-gray-600 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-transparent dark:text-[rgb(var(--c-text))]"
+                            className={fieldClass(undefined, 'w-32 text-right')}
                           />
                         ) : (
                           formatAmount(row.amount)
@@ -1075,7 +1083,7 @@ export default function RealEstateInstallmentCreate() {
                                 prev ? { ...prev, earlyDiscountValue: e.target.value } : prev,
                               )
                             }
-                            className="w-32 rounded-xs border bg-white px-3 py-1 text-right text-gray-600 outline-none focus:border-blue-500 dark:border-gray-600 dark:bg-transparent dark:text-[rgb(var(--c-text))]"
+                            className={fieldClass(undefined, 'w-32 text-right')}
                           />
                         ) : isFirstRow && row.early_payment_discount ? (
                           formatAmount(row.early_payment_discount)
@@ -1094,7 +1102,7 @@ export default function RealEstateInstallmentCreate() {
                               className="inline-flex items-center gap-1 px-3 text-xs font-semibold disabled:opacity-60"
                             >
                               <FiSave />
-                              {isUpdating ? 'Saving' : 'Save'}
+                              {isUpdating ? t('reUi.saving') : t('uiLabel.Save')}
                             </Button>
                             <Button
                               type="button"
@@ -1104,7 +1112,7 @@ export default function RealEstateInstallmentCreate() {
                               className="inline-flex items-center gap-1 px-3 text-xs font-semibold disabled:opacity-60"
                             >
                               <FiX />
-                              Cancel
+                              {t('uiLabel.Cancel')}
                             </Button>
                           </div>
                         ) : (
@@ -1115,7 +1123,7 @@ export default function RealEstateInstallmentCreate() {
                             className="inline-flex items-center gap-1 px-3 text-xs font-semibold"
                           >
                             <FiEdit2 />
-                            Edit
+                            {t('uiLabel.Edit')}
                           </Button>
                         )}
                       </td>
@@ -1126,8 +1134,8 @@ export default function RealEstateInstallmentCreate() {
                 <tr>
                   <td colSpan={6} className="p-3 text-center text-gray-500">
                     {savedInstallmentsLoaded
-                      ? 'No saved installment schedule found for this sale.'
-                      : 'Select sale and enter schedule details.'}
+                      ? t('reUi.noSavedScheduleDot')
+                      : t('reUi.selectSaleEnterSchedule')}
                   </td>
                 </tr>
               )}

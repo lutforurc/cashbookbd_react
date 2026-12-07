@@ -52,7 +52,7 @@
     "video": "",
     "intro": "কোন পণ্য আলাদা বিল ও নগদ লেনদেনে দেখা যাবে তা ঠিক করা হয়।",
     "sections": [
-      { "heading": "সেটিং যোগ", "menu": "Settings → Product Tracking", "steps": ["Product, Customer / Supplier (For all parties) ও Branch (All Branch) নির্বাচন করুন।", "Sales Bill, Purchase Bill, Cash Received, Cash Payment ও Active চালু করুন।", "Add চাপুন; তালিকায় Customer / Supplier, Product ও প্রতিটি সুইচ দেখা যায়।"] },
+      { "heading": "সেটিং যোগ", "menu": "Settings → Product Tracking", "steps": ["Add Setting অংশে Product, Customer / Supplier (For all parties) ও Branch (All Branch) নির্বাচন করুন।", "Sales Bill, Purchase Bill, Cash Received, Cash Payment ও Active চালু করুন।", "Add চাপুন; তালিকায় Customer / Supplier, Product ও প্রতিটি সুইচ দেখা যায়।"] },
       { "heading": "সতর্কতা", "warning": "এই সেটিং না থাকলে Cash Received ও Cash Payment ফর্মে Product ড্রপডাউন আসবে না। Delete করলে পুরনো ভাউচার মোছে না।" }
     ]
   },

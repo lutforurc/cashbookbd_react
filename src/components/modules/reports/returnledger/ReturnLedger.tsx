@@ -46,6 +46,8 @@ import {
   returnRowTotal,
   type ReturnLedgerConfig,
 } from './returnLedgerTotals';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 
 /**
  * Purchase Return / Sales Return.
@@ -87,8 +89,12 @@ const CONFIG: Record<ReturnMode, ReturnLedgerConfig & {
   editPermissions: string[];
 }> = {
   purchase: {
-    title: 'Purchase Return',
-    cashLabel: 'Paid Back',
+    get title() {
+      return i18n.t('uiLabel.Purchase Return');
+    },
+    get cashLabel() {
+      return i18n.t('reportUiB.paidBack');
+    },
     url: API_REPORT_PURCHASE_RETURN_LEDGER_URL,
     storageKey: 'purchase-return-ledger-filter-state',
     partyRelation: 'purchase_return_master',
@@ -99,8 +105,12 @@ const CONFIG: Record<ReturnMode, ReturnLedgerConfig & {
     editPermissions: ['purchase.create', 'purchase.return.view'],
   },
   sales: {
-    title: 'Sales Return',
-    cashLabel: 'Refunded',
+    get title() {
+      return i18n.t('uiLabel.Sales Return');
+    },
+    get cashLabel() {
+      return i18n.t('reportUiB.refunded');
+    },
     url: API_REPORT_SALES_RETURN_LEDGER_URL,
     storageKey: 'sales-return-ledger-filter-state',
     partyRelation: 'sales_return_master',
@@ -139,6 +149,7 @@ const parseStoredDate = (value?: string | null) => {
 };
 
 const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
+  const { t } = useTranslation();
   const cfg = CONFIG[mode];
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -269,7 +280,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
       // Saying it out loud matters because a report with no data is a fact the
       // reader came to establish, not a failure to tell them about.
       setRows([]);
-      toast.info(`${cfg.title}: এই সময়ের মধ্যে কোনো রিটার্ন নেই`);
+      toast.info(t('reportUiB.noReturnsInRange', { title: cfg.title }));
     } finally {
       setLoading(false);
     }
@@ -323,7 +334,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     const editState = buildVoucherAutoEditState(voucherNo);
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiB.editRouteNotFound'));
       return;
     }
 
@@ -350,14 +361,14 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       width: '90px',
     },
     {
       key: 'challan_no',
-      header: 'Chal. No. & Date',
+      header: t('uiLabel.Chal. No. & Date'),
       width: '140px',
       render: (row: any) => (
         <div>
@@ -372,7 +383,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'product_name',
-      header: 'Product & Details',
+      header: t('uiLabel.Product & Details'),
       cellClass: 'align-center',
       render: (row: any) => {
         const coaName = getRelevantCoaName(row);
@@ -398,7 +409,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'vehicle_no',
-      header: 'Vehicle',
+      header: t('uiLabel.Vehicle'),
       width: '120px',
       render: (row: any) => (
         <div className="text-left">
@@ -410,7 +421,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'quantity',
-      header: 'Quantity',
+      header: t('uiLabel.Quantity'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '120px',
@@ -431,7 +442,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '120px',
@@ -450,7 +461,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'total',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '130px',
@@ -476,7 +487,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'discount',
-      header: 'Discount',
+      header: t('uiLabel.Discount'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '110px',
@@ -496,7 +507,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '120px',
@@ -506,7 +517,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '70px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -523,7 +534,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             canShowEditAction={canEditVoucher && !isApproved}
             canEditVoucher={canEditVoucher}
             stopPropagation
-            editTitle="Edit Return"
+            editTitle={t('reportUiB.editReturn')}
             onEdit={handleEditVoucher}
           />
         );
@@ -544,8 +555,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
       <div className="mb-3 w-full min-w-0">
         <div className="grid grid-cols-1 items-end gap-3 min-[1180px]:grid-cols-4">
           <div className="order-1 min-w-0 min-[1180px]:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')}
             </label>
             {branchDdlData?.isLoading ? <Loader /> : null}
             <BranchDropdown
@@ -557,8 +568,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           </div>
 
           <div className="order-2 min-w-0 min-[1180px]:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Account
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('reportUiB.selectAccount')}
             </label>
             <DdlMultiline
               acType={''}
@@ -569,8 +580,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           </div>
 
           <div className="order-3 min-w-0 min-[1180px]:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Product
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Product')}
             </label>
             <ProductDropdown
               onSelect={selectedProductOptionHandler}
@@ -580,8 +591,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           </div>
 
           <div className="order-4 min-w-0 min-[1180px]:col-span-1">
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Search
+            <label className="block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Search')}
             </label>
             <SearchInput
               search={search}
@@ -593,8 +604,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
 
           <div className="order-5 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-2">
             <div className="min-w-0">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Start Date
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.Start Date')}
               </label>
               <InputDatePicker
                 setCurrentDate={setStartDate}
@@ -605,8 +616,8 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             </div>
 
             <div className="min-w-0">
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                End Date
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.End Date')}
               </label>
               <InputDatePicker
                 setCurrentDate={setEndDate}
@@ -621,14 +632,14 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}
-              label="Apply"
+              label={t('uiLabel.Apply')}
               icon={<FiCheckSquare />}
               className="px-6"
             />
             <ButtonLoading
               onClick={handleResetFilters}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="px-4"
               icon={<FiRotateCcw />}
             />
@@ -652,7 +663,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             />
             <PrintButton
               onClick={printSheet}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="px-6"
               disabled={rows.length === 0}
             />
@@ -677,7 +688,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
                       colSpan: columns.length,
                       label: (
                         <div className="flex items-center justify-end space-x-8 whitespace-nowrap font-bold">
-                          <div>Grand Total</div>
+                          <div>{t('uiLabel.Grand Total')}</div>
                           <div className="flex space-x-8">
                             <div>Quantity: {thousandSeparator(totals.quantity)}</div>
                             <div>Total: {thousandSeparator(totals.total)}</div>
@@ -694,7 +705,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
                 ]
               : undefined
           }
-          noDataMessage="এই সময়ের মধ্যে কোনো রিটার্ন পাওয়া যায়নি।"
+          noDataMessage={t('reportUiB.noReturnsFound')}
         />
       </div>
 

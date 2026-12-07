@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaBoxOpen, FaExclamationTriangle } from 'react-icons/fa';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 
@@ -26,8 +27,9 @@ interface LowStockCardProps {
  * "nothing to worry about" when the truth is "nobody set a threshold".
  */
 const LowStockCard: React.FC<LowStockCardProps> = ({ lowStock, isLoading }) => {
+  const { t } = useTranslation();
   if (isLoading && !lowStock) {
-    return <div className="h-56 animate-pulse bg-slate-100 dark:bg-gray-800" />;
+    return <div className="h-56 animate-pulse bg-[rgb(var(--c-border))]" />;
   }
 
   if (!lowStock) return null;
@@ -39,14 +41,14 @@ const LowStockCard: React.FC<LowStockCardProps> = ({ lowStock, isLoading }) => {
     <div className="flex flex-col overflow-hidden bg-[rgb(var(--c-surface))] shadow-sm ring-1 ring-[rgb(var(--c-border))]">
       <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
         <span className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
-          {byThreshold ? 'Reorder Now' : 'Lowest Stock'}
+          {byThreshold ? t('stockUi.dash.reorderNow') : t('stockUi.dash.lowestStock')}
         </span>
         <FaBoxOpen className="shrink-0 text-slate-400" />
       </div>
 
       {items.length === 0 ? (
         <p className="px-4 py-6 text-center text-xs italic text-slate-400">
-          Nothing below its reorder level
+          {t('stockUi.dash.nothingBelowReorder')}
         </p>
       ) : (
         <ul className="divide-y divide-slate-100 dark:divide-gray-700">
@@ -68,8 +70,8 @@ const LowStockCard: React.FC<LowStockCardProps> = ({ lowStock, isLoading }) => {
                 {oversold && (
                   <FaExclamationTriangle
                     className="shrink-0 text-[10px] text-rose-500"
-                    title="Issued more than received — check entries"
-                    aria-label="Issued more than received"
+                    title={t('stockUi.dash.issuedMoreCheck')}
+                    aria-label={t('stockUi.dash.issuedMore')}
                   />
                 )}
 
@@ -95,8 +97,8 @@ const LowStockCard: React.FC<LowStockCardProps> = ({ lowStock, isLoading }) => {
       )}
 
       {!byThreshold && items.length > 0 && (
-        <div className="mt-auto bg-slate-50 px-4 py-2 text-[10px] text-slate-400 dark:bg-gray-700/50">
-          No reorder levels set — showing lowest stock instead
+        <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[10px] text-slate-400">
+          {t('stockUi.dash.noReorderLevels')}
         </div>
       )}
     </div>

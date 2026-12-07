@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import { COAL1_LIST_ERROR, COAL1_LIST_PENDING, COAL1_LIST_SUCCESS } from '../../../constant/constant/constant';
 import { API_CHART_OF_ACCOUNTS_L1_URL } from '../../../services/apiRoutes';
 import httpService from '../../../services/httpService';
@@ -30,7 +31,7 @@ export const getCoal1 = ({ page, perPage, search = '', missingLocal = false }: c
     .catch((err) => {
       dispatch({
         type: COAL1_LIST_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.coa.somethingWentWrong'),
       });
     });
 };

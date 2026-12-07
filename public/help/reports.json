@@ -21,7 +21,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — রেওয়ামিলের কাগজ বের করে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। মোট ডেবিট ও ক্রেডিট না মিললে কোথাও ভুল এন্ট্রি আছে — সেটি আগে ঠিক করুন।"
@@ -59,7 +59,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — উদ্বৃত্তপত্রের কাগজ বের করে।"
         ],
         "warning": "শেষ তারিখের স্টক ও লাভ এই রিপোর্টে বড় ভূমিকা রাখে। তারিখ ভুল দিলে সম্পদ ও দায়ের মিল দেখাবে না।"
@@ -91,7 +91,7 @@
           "Item — কোনো খরচের লাইনের ভিতরের হিসাব দেখায় (Debit ও Credit সহ)।",
           "Print — পুরো হিসাবের কাগজ বের করে।",
           "Item Print — খোলা থাকা খরচের বিস্তারিত কাগজ বের করে।",
-          "Reset — বাছাই মুছে দেয়।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।", "কোনো খরচ গ্রুপে খরচের চেয়ে ক্রেডিট বেশি হলে (যেমন Real Estate-এ Construction Cost to WIP) সেটা খরচের দিকে নয়, আয়ের দিকে (+) এক লাইনে দেখায়, তাই Net Profit ঠিক থাকে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। বিক্রি বা খরচের কোনো এন্ট্রি ভুল তারিখে থাকলে লাভ-ক্ষতি ভুল মাসে দেখাবে।"
       }
@@ -120,7 +120,7 @@
       {
         "heading": "বাটন ও দেখার ধরন",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Ageing — বাকি কত দিন পুরনো তার ভাগ দেখায়।",
           "Rows ও Font — কাগজে কত সারি ও লেখার আকার ঠিক করে।",
           "Print — তালিকার কাগজ বের করে।"
@@ -152,7 +152,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — লেজারের কাগজ বের করে।"
         ],
         "warning": "খাত না বাছলে রিপোর্ট খালি থাকবে। শাখা ভুল হলে অন্য শাখার লেনদেন দেখাবে।"
@@ -181,7 +181,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — রিপোর্টের কাগজ বের করে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। গ্রাহক বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
@@ -221,7 +221,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — রিপোর্টের কাগজ বের করে।"
         ],
         "warning": "তারিখের ঘর খালি থাকলে রিপোর্ট আসবে না। সরবরাহকারী বা পণ্য বাছলে রিপোর্ট ছোট ও পরিষ্কার হয়।"
@@ -251,7 +251,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print — রিপোর্টের কাগজ বের করে।"
         ],
         "warning": "কোন ফেরতের লেজার খুলেছেন তা মেনু থেকে নিশ্চিত হোন — বিক্রির ফেরত আর ক্রয়ের ফেরত আলাদা খাত।"
@@ -307,7 +307,7 @@
         "steps": [
           "Bank Balance-এ Balance ও Overdraft, Bank Loan-এ Advance ও Outstanding কলাম থাকে।",
           "Opening, Movement (Received/Payment) ও Closing পাশাপাশি দেখা যায়।",
-          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
+          "Rows ও Font ঠিক করে Print চাপুন; Reset ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় ফিরিয়ে দেয়।"
         ],
         "warning": "Report Type ভুল বাছলে অন্য হিসাব দেখাবে — Balance আর Loan এক নয়।"
       }
@@ -368,7 +368,7 @@
         "steps": [
           "Product Name, Unit, Stock Qty, Rate (Tk.) ও Total (Tk.) দেখা যায়।",
           "গ্রুপ ও ক্যাটাগরির শেষে Total Tk. সারি থাকে।",
-          "Rows ও Font ঠিক করে Print চাপুন; Reset বাছাই মুছে দেয়।"
+          "Rows ও Font ঠিক করে Print চাপুন; Reset ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় ফিরিয়ে দেয়।"
         ],
         "warning": "তারিখ ভুল হলে স্টক ও মূল্য ভুল হবে। মাস শেষের স্টক দেখতে মাসের শেষ তারিখ দিন।"
       }
@@ -423,8 +423,8 @@
         "heading": "ফল পড়া",
         "steps": [
           "Particulars, Total Vouchers, Total Purchase Qty, Total Sales Qty, Total Received, Total Payment, Total Amount ও (cancelled) দেখা যায়।",
-          "যে মাসে চাপ দিলে ওই মাসের ভাউচারগুলো Date, Voucher#, Received, Payment ও Amount সহ খোলে।",
-          "Print চাপলে রেজিস্টার ছাপা হয়; Reset বাছাই মুছে দেয়।"
+          "যে মাসে চাপ দিলে ওই মাসের ভাউচারগুলো Date, Voucher#, Received, Payment ও Amount সহ খোলে — শেষবার Apply করার সময়ের শাখা, Voucher Type আর তারিখের সীমার ভেতরেরগুলোই আসে, পরে ফিল্টার বদলালেও।",
+          "Print চাপলে রেজিস্টার ছাপা হয়; Reset ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় ফিরিয়ে দেয়।"
         ],
         "warning": "বাতিল ভাউচার (cancelled) আলাদা গোনা হয় — মোট ভাউচারের সঙ্গে মিলিয়ে দেখুন।"
       }
@@ -450,7 +450,7 @@
       {
         "heading": "বাটনগুলো",
         "steps": [
-          "Reset — বাছাই মুছে দেয়।",
+          "Reset — ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় (নিজের শাখা, শুরুর তারিখ, Rows ও Font) ফিরিয়ে দেয়; রিপোর্ট আবার দেখতে আবার চালান।",
           "Print / PDF — কাগজ বা PDF বের করে; পাশের ঘরে লেখার আকার বদলানো যায়।",
           "Excel — রিপোর্টটি Excel ফাইলে নামায়।"
         ],
@@ -536,7 +536,7 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ cash.bank.summery permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Cash & Bank → Cash & Bank Summary", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Account Name, Cash Details (Received/Payment) ও Bank Details (Received/Payment) দেখা যায়।", "নিচে Total ও Balance সারি।", "Bank-wise Details-এ প্রতিটি ব্যাংকের Received, Payment ও Balance থাকে।", "Print কাগজ বের করে; Reset বাছাই মুছে দেয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Account Name, Cash Details (Received/Payment) ও Bank Details (Received/Payment) দেখা যায়।", "নিচে Total ও Balance সারি।", "Bank-wise Details-এ প্রতিটি ব্যাংকের Received, Payment ও Balance থাকে।", "Print কাগজ বের করে; Reset ফিল্টারগুলো স্ক্রিন খোলার সময়ের অবস্থায় ফিরিয়ে দেয়।"] },
       { "heading": "সতর্কতা", "warning": "শুরুর তারিখ শেষের তারিখের পরে দিলে রিপোর্ট আসবে না।" }
     ]
   },
@@ -632,8 +632,8 @@
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["Due Installments মেনু দেখা যায় শুধু Roles-এ installment.due.view permission থাকলে।", "Employee Installments মেনু দেখা যায় শুধু Roles-এ installment.employee.view permission থাকলে।"] },
       { "heading": "তালিকা দেখা", "menu": "Reports → Installment & Somity → Due Installments / Employee Installments", "steps": ["Select Branch, Start Date ও End Date দিন।", "Select Status ও Soon (Days) দিয়ে ছোট করুন।", "Employee Wise-এ Select Field Officer নির্বাচন করুন।", "Show All চালু করলে সব কিস্তি দেখাবে।"] },
-      { "heading": "ফল পড়া", "steps": ["Customer Name, Inst No, Due Date, Inst. Amount / Due Amount, Rcv Amount, Status ও Action দেখা যায়।", "Action-এর Receive দিয়ে আদায়ের স্ক্রিনে যাওয়া যায়।", "নিচে Total due amount।"] },
-      { "heading": "সতর্কতা", "warning": "Soon (Days) বাড়ালে আরও কিস্তি তালিকায় আসবে; Status ভুল বাছলে বাকি কিস্তি বাদ পড়তে পারে।" }
+      { "heading": "ফল পড়া", "steps": ["Customer Name, Inst No, Due Date, Inst. Amount / Due Amount, Rcv Amount, Status ও Action দেখা যায়।", "Action-এর Receive দিয়ে আদায়ের জানালা খোলে; অঙ্ক ০-এর বেশি দিতে হয়, আর সার্ভার গ্রহণ না করা পর্যন্ত জানালাটি খোলা থাকে।", "নিচে Total due amount।"] },
+      { "heading": "সতর্কতা", "warning": "Soon (Days) বাড়ালে আরও কিস্তি তালিকায় আসবে; Status ভুল নির্বাচন করলে বাকি কিস্তি বাদ পড়তে পারে।" }
     ]
   },
   "expense-report": {
@@ -911,12 +911,12 @@
     "updated": "11/11/2026",
     "businessTypes": ["all"],
     "video": "",
-    "intro": "নির্বাচিত সরবরাহকারীর এক মাসের টাইলস ক্রয়ের শিট — মাপ, কমিশন ও প্রতি sft/pcs দামসহ।",
+    "intro": "টাইলস ক্রয়ের মাসিক শিট — এই রিপোর্ট এখনো চালু হয়নি; সার্ভারে এর হিসাব তৈরি হলে এখানে দেখা যাবে।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.purchase.report permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Supplier ও Month নির্বাচন করুন।", "Apply চাপুন।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Month নির্বাচন করুন (শুরুতে চলতি মাস থাকে)।", "Apply চাপুন।"] },
       { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "Print কাগজ বের করে।"] },
-      { "heading": "সতর্কতা", "warning": "এই স্ক্রিনে উপরে ডেমো ডেটার কথা লেখা থাকে — আসল হিসাবের জন্য ক্লায়েন্টের তথ্য দিয়ে যাচাই করুন।" }
+      { "heading": "সতর্কতা", "warning": "রিপোর্টটি এখনো চালু হয়নি — স্ক্রিনে জানানো হয় যে এটি এখনো পাওয়া যাচ্ছে না, কোনো অঙ্ক দেখায় না। আগে যে নমুনা (ডেমো) তথ্য দেখাত, তা সরানো হয়েছে।" }
     ]
   }
 }

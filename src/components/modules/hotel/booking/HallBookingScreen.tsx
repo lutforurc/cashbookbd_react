@@ -3,6 +3,7 @@ import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiCheck, FiX } from 'react-icons/fi';
 
@@ -71,6 +72,7 @@ interface Picked {
 const HallBookingScreen = ({ user }: { user?: any }) => {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const halls = useSelector((state: any) => state.hotelBooking.halls);
   const branchDdl = useSelector((state: any) => state.branchDdl);
@@ -204,7 +206,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
 
   return (
     <div className="@container">
-      <HelmetTitle title="Hall Booking" />
+      <HelmetTitle title={t('uiLabel.Hall Booking')} />
 
       <button
         type="button"
@@ -212,12 +214,12 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
         className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
         <FiArrowLeft size={18} />
-        Back to bookings
+        {t('uiLabel.Back to bookings')}
       </button>
 
       <div className={`mb-4 flex flex-wrap items-end gap-3 rounded-sm ${CARD} shadow-default p-4`}>
         <div className="w-60 max-w-full">
-          <label className="text-sm text-black dark:text-white">Property</label>
+          <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
           <BranchDropdown
             id="hall_branch"
             name="branch_id"
@@ -237,7 +239,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
           <InputDatePicker
             id="hall_date"
             name="date"
-            label="Date"
+            label={t('uiLabel.Date')}
             selectedDate={localDate(date)}
             setSelectedDate={(d: Date | null) => setDate(asText(d) || today())}
             setCurrentDate={(d: Date | null) => setDate(asText(d) || today())}
@@ -255,7 +257,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
           {!loading && !halls ? (
             <p className="rounded border border-dashed border-[rgb(var(--c-border))] p-10 text-center text-sm text-gray-500 dark:text-gray-400">
               {error
-                || 'Nothing to show. Set a hall up on Hotel Setup, and the sittings it is let for.'}
+                || t('hotelUi.hallBooking.emptyNoHall')}
             </p>
           ) : null}
 
@@ -263,10 +265,10 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
             <>
               <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
                 <span className="text-lg font-semibold text-black dark:text-white">
-                  Halls and function spaces
+                  {t('hotelUi.hallBooking.hallsHeading')}
                 </span>
                 <span className="text-sm text-gray-700 dark:text-gray-100">
-                  sold by the sitting, not by the night
+                  {t('hotelUi.hallBooking.hallsSub')}
                 </span>
               </div>
 
@@ -281,7 +283,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
 
         <aside className={`min-w-0 rounded-sm ${CARD} shadow-default @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col`}>
           <div className="flex items-baseline justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-3">
-            <h3 className="text-base font-semibold text-black dark:text-white">Booking summary</h3>
+            <h3 className="text-base font-semibold text-black dark:text-white">{t('hotelUi.hallBooking.summary')}</h3>
 
             {picked.length ? (
               <button
@@ -289,7 +291,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                 onClick={() => setPicked([])}
                 className="text-xs font-medium text-primary hover:underline dark:text-secondary"
               >
-                Clear
+                {t('uiLabel.Clear')}
               </button>
             ) : null}
           </div>
@@ -318,7 +320,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                         {money(one.rent)}
                         <button
                           type="button"
-                          aria-label={`Remove ${one.hall}, ${one.sitting}`}
+                          aria-label={t('hotelUi.hallBooking.removeAria', { hall: one.hall, sitting: one.sitting })}
                           onClick={() =>
                             setPicked((prev) =>
                               prev.filter(
@@ -341,8 +343,8 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                   <InputElement
                     id="hall_booker"
                     name="booker_name"
-                    label="Booked by"
-                    placeholder="Who is taking it"
+                    label={t('uiLabel.Booked by')}
+                    placeholder={t('hotelUi.hallBooking.bookerPlaceholder')}
                     value={booker}
                     onChange={(e: any) => setBooker(e.target.value)}
                   />
@@ -350,7 +352,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                   <InputElement
                     id="hall_mobile"
                     name="booker_mobile"
-                    label="Mobile"
+                    label={t('uiLabel.Mobile')}
                     placeholder="01…"
                     value={mobile}
                     onChange={(e: any) => setMobile(e.target.value)}
@@ -359,8 +361,8 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                   <InputElement
                     id="hall_notes"
                     name="notes"
-                    label="Note (optional)"
-                    placeholder="Wedding — 300 guests"
+                    label={t('uiLabel.Note (optional)')}
+                    placeholder={t('hotelUi.hallBooking.notesPlaceholder')}
                     value={notes}
                     onChange={(e: any) => setNotes(e.target.value)}
                   />
@@ -368,7 +370,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
               </>
             ) : (
               <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                Sittings you pick appear here.
+                {t('hotelUi.hallBooking.emptyPicked')}
               </p>
             )}
           </div>
@@ -376,17 +378,17 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
           {picked.length ? (
             <div className="border-t border-[rgb(var(--c-border))] px-4 py-3">
               <div className="mb-3 flex items-baseline justify-between gap-3">
-                <span className="text-sm text-gray-600 dark:text-gray-300">Total</span>
+                <span className="text-sm text-gray-600 dark:text-gray-300">{t('uiLabel.Total')}</span>
                 <span className="text-xl font-semibold text-black dark:text-white">{money(total)}</span>
               </div>
               <p className="-mt-2 mb-3 text-right text-xs text-gray-500 dark:text-gray-400">
-                {inclusive ? 'including service charge and VAT' : 'before service charge and VAT'}
+                {inclusive ? t('hotelUi.hallBooking.inclusiveNote') : t('hotelUi.hallBooking.exclusiveNote')}
               </p>
 
               <ButtonLoading
                 onClick={() => setAsking(true)}
                 buttonLoading={saving}
-                label="Book these sittings"
+                label={t('hotelUi.hallBooking.bookButton')}
                 variant="primary"
                 icon={<FiCheck size={16} />}
                 disabled={!booker.trim()}
@@ -395,7 +397,7 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
 
               {!booker.trim() ? (
                 <p className="mt-2 text-center text-xs text-gray-500 dark:text-gray-400">
-                  Say who is taking it first.
+                  {t('hotelUi.hallBooking.needBooker')}
                 </p>
               ) : null}
             </div>
@@ -405,9 +407,9 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
 
       <ConfirmModal
         show={asking}
-        title="Take these sittings"
-        confirmLabel="Book"
-        cancelLabel="Not yet"
+        title={t('hotelUi.hallBooking.confirmTitle')}
+        confirmLabel={t('uiLabel.Book')}
+        cancelLabel={t('hotelUi.hallBooking.notYet')}
         className="bg-primary hover:bg-primary/90"
         loading={saving}
         onCancel={() => setAsking(false)}
@@ -415,8 +417,8 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
         message={
           <>
             <span className="block">
-              <strong className="text-black dark:text-white">{booker.trim()}</strong> takes{' '}
-              {picked.length} {picked.length === 1 ? 'sitting' : 'sittings'}.
+              <strong className="text-black dark:text-white">{booker.trim()}</strong>{' '}
+              {t('hotelUi.hallBooking.takesSittings', { count: picked.length })}
             </span>
 
             <span className="mt-2 block">
@@ -427,8 +429,9 @@ const HallBookingScreen = ({ user }: { user?: any }) => {
                 they were confirmed at, and billed on the folio. Said so the
                 figure above is not read as an invoice. */}
             <span className="mt-2 block">
-              {money(total)} {inclusive ? 'including' : 'before'} service charge and VAT. Nothing
-              is billed yet — that happens on the folio.
+              {t(inclusive ? 'hotelUi.hallBooking.moneyInclusive' : 'hotelUi.hallBooking.moneyExclusive', {
+                amount: money(total),
+              })}
             </span>
           </>
         }

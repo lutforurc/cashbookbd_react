@@ -29,26 +29,32 @@ import {
 } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import ProjectCostReportPrint from './ProjectCostReportPrint';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 
 type Section = 'summary' | 'building' | 'untagged';
 
 const SECTIONS: { key: Section; title: string; blurb: string }[] = [
   {
     key: 'summary',
-    title: 'Project Summary',
-    blurb: 'What each project has cost, and what that is per square foot.',
+    get title() {
+      return i18n.t('tabLabel.Project Summary');
+    },
+    get blurb() { return i18n.t('reportUiB.costSummaryBlurb'); },
   },
   {
     key: 'building',
-    title: 'Building Detail',
-    blurb:
-      'Each building by expense head. Direct is what was spent on that building; allocated is its share of costs the whole project carries.',
+    get title() {
+      return i18n.t('reportUiB.buildingDetail');
+    },
+    get blurb() { return i18n.t('reportUiB.costBuildingBlurb'); },
   },
   {
     key: 'untagged',
-    title: 'Expenses Without a Project',
-    blurb:
-      'Expense lines nobody tagged. They are right in the trial balance and absent from every project figure above.',
+    get title() {
+      return i18n.t('reportUiB.expensesWithoutProject');
+    },
+    get blurb() { return i18n.t('reportUiB.costUntaggedBlurb'); },
   },
 ];
 
@@ -72,6 +78,7 @@ const amount = (value: any) => (Number(value) === 0 ? '0.00' : thousandSeparator
  * and the third tab is the count of what was not.
  */
 const ProjectCostReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
@@ -135,7 +142,7 @@ const ProjectCostReport = ({ user }: any) => {
 
   const load = async (which: Section) => {
     if (!branchId) {
-      toast.error('Select a branch first.');
+      toast.error(t('reportUiB.selectBranch'));
       return;
     }
 
@@ -145,7 +152,7 @@ const ProjectCostReport = ({ user }: any) => {
       const response = await httpService.get(URL_FOR[which], { params: params() });
 
       if (!response?.data?.success) {
-        toast.error(response?.data?.message || 'Could not load the report.');
+        toast.error(response?.data?.message || t('reportUiB.reportLoadFailed'));
         return;
       }
 
@@ -161,7 +168,7 @@ const ProjectCostReport = ({ user }: any) => {
       }
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not load the report.');
+        toast.error(error?.response?.data?.message || t('reportUiB.reportLoadFailed'));
       }
     } finally {
       setLoading(false);
@@ -190,7 +197,7 @@ const ProjectCostReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Project Cost Report',
+    documentTitle: t('reportUiB.projectCostReport'),
   });
 
   const current = rows[section];
@@ -223,13 +230,13 @@ const ProjectCostReport = ({ user }: any) => {
   const summaryColumns = [
     {
       key: 'project_name',
-      header: 'Project',
+      header: t('uiLabel.Project'),
       cellClass: 'w-64',
       render: (row: any) => <div className="whitespace-normal">{row.project_name}</div>,
     },
     {
       key: 'total_sqft',
-      header: 'Area (sqft)',
+      header: t('reportUiB.areaSqft'),
       headerClass: 'text-right',
       cellClass: 'text-right w-32',
       render: (row: any) => (
@@ -238,28 +245,28 @@ const ProjectCostReport = ({ user }: any) => {
     },
     {
       key: 'direct_cost',
-      header: 'Direct',
+      header: t('reportUiB.direct'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.direct_cost)}</div>,
     },
     {
       key: 'common_cost',
-      header: 'Project-wide',
+      header: t('reportUiB.projectWide'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.common_cost)}</div>,
     },
     {
       key: 'total_cost',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36 font-semibold',
       render: (row: any) => <div>{amount(row.total_cost)}</div>,
     },
     {
       key: 'cost_per_sqft',
-      header: 'Per sqft',
+      header: t('reportUiB.perSqft'),
       headerClass: 'text-right',
       cellClass: 'text-right w-28',
       // Zero cost and no area recorded are different answers, and
@@ -273,19 +280,19 @@ const ProjectCostReport = ({ user }: any) => {
   const buildingColumns = [
     {
       key: 'project_name',
-      header: 'Project',
+      header: t('uiLabel.Project'),
       cellClass: 'w-44',
       render: (row: any) => <div className="whitespace-normal">{row.project_name}</div>,
     },
     {
       key: 'building_name',
-      header: 'Building',
+      header: t('uiLabel.Building'),
       cellClass: 'w-52',
       render: (row: any) => (
         <div className="whitespace-normal">
           {row.building_name}
           {Number(row.building_sqft) > 0 ? (
-            <span className="block text-xs text-gray-500 dark:text-gray-400">
+            <span className="block text-xs text-[rgb(var(--c-text-muted))]">
               {amount(row.building_sqft)} sqft · {row.sqft_pct}%
             </span>
           ) : null}
@@ -294,27 +301,27 @@ const ProjectCostReport = ({ user }: any) => {
     },
     {
       key: 'head',
-      header: 'Head',
+      header: t('uiLabel.Head'),
       cellClass: 'w-64',
       render: (row: any) => <div className="whitespace-normal">{row.head}</div>,
     },
     {
       key: 'direct_cost',
-      header: 'Direct',
+      header: t('reportUiB.direct'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.direct_cost)}</div>,
     },
     {
       key: 'allocated_cost',
-      header: 'Allocated',
+      header: t('uiLabel.Allocated'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.allocated_cost)}</div>,
     },
     {
       key: 'total_cost',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36 font-semibold',
       render: (row: any) => <div>{amount(row.total_cost)}</div>,
@@ -324,38 +331,38 @@ const ProjectCostReport = ({ user }: any) => {
   const untaggedColumns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       cellClass: 'w-32',
       render: (row: any) => <div>{row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''}</div>,
     },
     {
       key: 'vr_no',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       cellClass: 'w-36',
       render: (row: any) => <div>{row.vr_no}</div>,
     },
     {
       key: 'head',
-      header: 'Head',
+      header: t('uiLabel.Head'),
       cellClass: 'w-64',
       render: (row: any) => <div className="whitespace-normal">{row.head}</div>,
     },
     {
       key: 'remarks',
-      header: 'Remarks',
+      header: t('uiLabel.Remarks'),
       cellClass: 'w-80',
       render: (row: any) => <div className="whitespace-normal">{row.remarks}</div>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right w-36',
       render: (row: any) => <div>{amount(row.amount)}</div>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center w-20',
       // The point of this report is to empty it, so the row carries the way to
@@ -365,17 +372,17 @@ const ProjectCostReport = ({ user }: any) => {
       render: (row: any) =>
         Number(row.is_approved) === 1 ? (
           <span
-            title="Approved vouchers cannot be edited. Remove the approval first, then tag it."
+            title={t('reportUiB.approvedVoucherCannotTag')}
             className="cursor-help text-amber-600 dark:text-amber-400"
           >
             <FiLock className="mx-auto" />
-            <span className="sr-only">Approved — locked for editing</span>
+            <span className="sr-only">{t('uiLabel.Approved — locked for editing')}</span>
           </span>
         ) : (
           <Button
             type="button"
             aria-label={`Tag voucher ${row.vr_no}`}
-            title="Open this voucher and give it a project"
+            title={t('uiLabel.Open this voucher and give it a project')}
             onClick={() =>
               navigate(
                 `${routes.real_estate_project_expense}?vr_no=${encodeURIComponent(row.vr_no)}`,
@@ -396,7 +403,7 @@ const ProjectCostReport = ({ user }: any) => {
     hasData && section !== 'untagged'
       ? [
           [
-            { label: 'Total', colSpan: section === 'summary' ? 2 : 3, className: 'text-left font-semibold' },
+            { label: t('uiLabel.Total'), colSpan: section === 'summary' ? 2 : 3, className: 'text-left font-semibold' },
             { label: amount(totals.direct), className: 'text-right font-semibold' },
             { label: amount(totals.allocated), className: 'text-right font-semibold' },
             { label: amount(totals.total), className: 'text-right font-semibold' },
@@ -406,7 +413,7 @@ const ProjectCostReport = ({ user }: any) => {
       : hasData
         ? [
             [
-              { label: 'Total', colSpan: 4, className: 'text-left font-semibold' },
+              { label: t('uiLabel.Total'), colSpan: 4, className: 'text-left font-semibold' },
               { label: amount(totals.total), className: 'text-right font-semibold' },
               // The action column takes no total, but the row still has to
               // reach the end of the table.
@@ -419,7 +426,7 @@ const ProjectCostReport = ({ user }: any) => {
 
   return (
     <>
-      <HelmetTitle title="Project Cost" />
+      <HelmetTitle title={t('tabLabel.Project Cost')} />
 
       <div className="mx-auto space-y-2">
         <div className="py-3 pl-0 pr-1">
@@ -431,20 +438,20 @@ const ProjectCostReport = ({ user }: any) => {
               menuWidthClassName="w-[min(92vw,340px)]"
             >
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Select Branch
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Select Branch')}
                 </label>
                 <BranchDropdown
                   branchDdl={dropdownData}
                   onChange={(e) => setBranchId(Number(e.target.value) || null)}
                   defaultValue={String(branchId ?? '')}
                   value={String(branchId ?? '')}
-                  className="h-10 w-full p-2 text-sm font-medium"
+                  className="w-full p-2 text-sm font-medium"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Start Date
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.Start Date')}
                 </label>
                 <InputDatePicker
  selectedDate={startDate}
@@ -454,8 +461,8 @@ const ProjectCostReport = ({ user }: any) => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  End Date
+                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                  {t('uiLabel.End Date')}
                 </label>
                 <InputDatePicker
  selectedDate={endDate}
@@ -468,14 +475,14 @@ const ProjectCostReport = ({ user }: any) => {
 
             <div className="grid max-w-full max-md:overflow-x-auto md:min-w-max grid-cols-[auto_auto_auto_auto_auto] items-end gap-2 max-md:w-full xl:ml-auto">
               <ButtonLoading
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 onClick={handleApply}
                 buttonLoading={buttonLoading}
                 className="px-6"
                 icon={<FiCheckSquare />}
               />
               <ButtonLoading
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 onClick={handleReset}
                 buttonLoading={false}
                 className="px-4"
@@ -484,7 +491,7 @@ const ProjectCostReport = ({ user }: any) => {
               <PrintRowsInput
    type="number"
    label=""
-   placeholder="Rows"
+   placeholder={t('uiLabel.Rows')}
    className="w-20! text-center"
    value={perPage}
    onChange={(e) => setPerPage(Number(e.target.value) || 0)}
@@ -492,12 +499,12 @@ const ProjectCostReport = ({ user }: any) => {
               <PrintFontInput
    type="number"
    label=""
-   placeholder="Font"
+   placeholder={t('uiLabel.Font')}
    className="w-20! text-center"
    value={fontSize}
    onChange={(e) => setFontSize(Number(e.target.value) || 12)}
               />
-              <PrintButton label="Print" onClick={handlePrint} className="px-6" disabled={!hasData} />
+              <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={!hasData} />
             </div>
           </div>
         </div>
@@ -523,7 +530,7 @@ const ProjectCostReport = ({ user }: any) => {
           ))}
         </div>
 
-        <p className="px-1 text-sm text-slate-500 dark:text-slate-400">{active.blurb}</p>
+        <p className="px-1 text-sm text-[rgb(var(--c-text-muted))]">{active.blurb}</p>
 
         {integrity.length > 0 ? (
           <div className="mx-1 rounded-sm border border-amber-400 bg-amber-50 p-4 dark:border-amber-600 dark:bg-amber-950">
@@ -554,15 +561,15 @@ const ProjectCostReport = ({ user }: any) => {
 
         {!loading && !hasData ? (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              {loaded[section] ? 'Nothing to show' : 'No report loaded yet'}
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {loaded[section] ? t('reportUiB.nothingToShow') : t('reportUiB.noReportLoaded')}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
               {loaded[section]
                 ? section === 'untagged'
-                  ? 'Every expense in this range carries a project. That is the answer you want here.'
-                  : 'No cost has been tagged to a project in this range yet.'
-                : 'Select a branch and date range, then click Apply.'}
+                  ? t('reportUiB.costAllTagged')
+                  : t('reportUiB.costNoneTagged')
+                : t('reportUiB.selectBranchDatesApply')}
             </p>
           </div>
         ) : null}
@@ -574,7 +581,7 @@ const ProjectCostReport = ({ user }: any) => {
               data={current}
               perPage={perPage}
               footerRows={footerRows}
-              noDataMessage="No data found"
+              noDataMessage={t('uiLabel.No data found')}
             />
           </div>
         ) : null}

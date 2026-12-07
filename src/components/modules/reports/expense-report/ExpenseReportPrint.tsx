@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { rl } from "../../../../i18n/reportLabel";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
@@ -101,7 +103,7 @@ const ExpenseReportPrint = React.forwardRef<
     {
       startDate,
       endDate,
-      title = "Expense Report",
+      title,
       rowsPerPage = 20,
       fontSize,
       rows,
@@ -111,6 +113,7 @@ const ExpenseReportPrint = React.forwardRef<
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? Number(fontSize) : 9;
     const totalFs = Math.max(fs - 1, 8);
 
@@ -151,11 +154,11 @@ const ExpenseReportPrint = React.forwardRef<
 
               {/* Per-page header (prints on every page) */}
               <div className="mb-2">
-                <h1 className="text-2xl font-bold text-center">{title}</h1>
+                <h1 className="text-2xl font-bold text-center">{title || t("tabLabel.Expense Report")}</h1>
                 <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                   <div>
-                    <span className="font-semibold">Report Date:</span>{" "}
-                    {startDate || "-"} to {endDate || "-"}
+                    <span className="font-semibold">{rl("Report Date:")}</span>{" "}
+                    {startDate || "-"} {t("reportLabel.to")} {endDate || "-"}
                   </div>
                 </div>
               </div>
@@ -180,35 +183,35 @@ const ExpenseReportPrint = React.forwardRef<
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-1 py-2 text-center font-semibold"
                       >
-                        Serial
+                        {t("uiLabel.Serial")}
                       </th>
                       <th
                         rowSpan={2}
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 text-left font-semibold whitespace-nowrap"
                       >
-                        Description
+                        {t("uiLabel.Description")}
                       </th>
                       <th
                         colSpan={2}
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 text-center font-semibold"
                       >
-                        Opening
+                        {t("uiLabel.Opening")}
                       </th>
                       <th
                         colSpan={2}
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 text-center font-semibold"
                       >
-                        Movement
+                        {t("uiLabel.Movement")}
                       </th>
                       <th
                         colSpan={2}
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 text-center font-semibold"
                       >
-                        Closing
+                        {t("uiLabel.Closing")}
                       </th>
                     </tr>
                     <tr>
@@ -219,7 +222,7 @@ const ExpenseReportPrint = React.forwardRef<
                             style={{ fontSize: fs }}
                             className="border border-gray-900 px-1 py-1 text-center font-semibold"
                           >
-                            {label}
+                            {t(`reportLabel.${label}`)}
                           </th>
                         ),
                       )}
@@ -285,7 +288,7 @@ const ExpenseReportPrint = React.forwardRef<
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t("uiLabel.No data found")}
                         </td>
                       </tr>
                     )}
@@ -302,7 +305,7 @@ const ExpenseReportPrint = React.forwardRef<
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-1 text-right"
                         >
-                          Grand Total
+                          {t("uiLabel.Grand Total")}
                         </td>
                         <td style={{ fontSize: totalFs }} className={cell}>
                           {thousandSeparator(totals.openingDebit)}

@@ -59,6 +59,7 @@ import routes from '../../services/appRoutes';
 import { interBranchDashboardVisible } from '../../utils/userFeatureSettings';
 import { CardTitle, DASHBOARD_FADE } from './dashboardKit';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../../pages/UiElements/CustomButtons';
 
 /*
@@ -71,21 +72,23 @@ import { Button } from '../../../pages/UiElements/CustomButtons';
  */
 const CONSTRUCTION_DASHBOARD_WIDGETS: DashboardWidget[] = [
   // Head office only -- filtered out for everyone else below.
-  { id: 'all-branches', title: 'All Branches' },
-  { id: 'kpi-purchase', title: 'Today Purchase' },
-  { id: 'kpi-vouchers', title: 'Today Vouchers' },
-  { id: 'summary', title: 'Balance Summary' },
-  { id: 'summary-range', title: 'Cash Book (Range)' },
-  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
-  { id: 'top-purchase', title: 'Top Purchase' },
-  { id: 'receive-details', title: 'Receive Details' },
-  { id: 'charts', title: 'Charts' },
+  // Titles are translation keys; the Customize panel translates them.
+  { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
+  { id: 'kpi-purchase', title: 'stockUi.dash.w.todayPurchase' },
+  { id: 'kpi-vouchers', title: 'stockUi.dash.w.todayVouchers' },
+  { id: 'summary', title: 'stockUi.dash.w.balanceSummary' },
+  { id: 'summary-range', title: 'stockUi.dash.w.cashBookRange' },
+  { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
+  { id: 'top-purchase', title: 'stockUi.constructionDash.topPurchase' },
+  { id: 'receive-details', title: 'stockUi.constructionDash.w.receiveDetails' },
+  { id: 'charts', title: 'stockUi.constructionDash.w.charts' },
 ];
 
 const DASHBOARD_COLUMNS =
   'grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))]';
 
 const ConstructionDashboard = () => {
+  const { t } = useTranslation();
   const dashboard = useSelector((state) => state.dashboard);
   const dispatch = useDispatch();
   const settings = useSelector((s: any) => s.settings);
@@ -328,13 +331,13 @@ const ConstructionDashboard = () => {
  
   return (
     <>
-      <HelmetTitle title="Construction Dashboard" />
+      <HelmetTitle title={t('stockUi.constructionDash.title')} />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
         {/* The trade, then the dates it was read over -- the shape the trade
             dashboard has had all along. */}
         <div>
           <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            {businessTypeName(view.viewBranch, 'Construction')}
+            {businessTypeName(view.viewBranch, t('stockUi.constructionDash.construction'))}
           </h1>
           <p className="text-xs text-slate-400">{rangeCaption(range.from, range.to, refreshedAt)}</p>
         </div>
@@ -390,12 +393,12 @@ const ConstructionDashboard = () => {
                   <FaExclamationTriangle />
                 </span>
                 <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">
-                  Unable to load dashboard data
+                  {t('stockUi.constructionDash.unableToLoad')}
                 </h2>
                 <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">
                   {typeof dashboard.errors === 'string'
                     ? dashboard.errors
-                    : 'Please try again.'}
+                    : t('stockUi.constructionDash.pleaseTryAgain')}
                 </p>
                 <Button
                   variant="default"
@@ -404,7 +407,7 @@ const ConstructionDashboard = () => {
                   type="button"
                 >
                   <FaRedoAlt className="text-xs" />
-                  Try again
+                  {t('stockUi.constructionDash.tryAgain')}
                 </Button>
               </div>
             ) : null}
@@ -424,12 +427,12 @@ const ConstructionDashboard = () => {
 
               <div className="divide-y divide-slate-100 dark:divide-gray-700">
                 <div className={`flex items-center gap-3 ${summaryRowClass}`}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-gray-700 dark:text-slate-300">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--c-page))] text-slate-500 dark:text-slate-300">
                     <FaRegCalendarAlt className="text-sm" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                      Trx Date
+                      {t('uiLabel.Trx Date')}
                     </p>
                     <p className="truncate text-sm font-bold text-slate-700 dark:text-slate-100">
                       {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
@@ -443,7 +446,7 @@ const ConstructionDashboard = () => {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                      Today Received
+                      {t('uiLabel.Today Received')}
                     </p>
                     <p className="truncate text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {dashboard?.data?.todayReceived?.debit > 0
@@ -458,7 +461,7 @@ const ConstructionDashboard = () => {
                     values={summaryData?.kpis?.received?.spark ?? []}
                     stroke={token('emerald-500')}
                     className="h-12 min-w-0 flex-1"
-                    ariaLabel="Received over the last 14 days"
+                    ariaLabel={t('stockUi.dash.receivedOverLast14')}
                   />
                 </div>
 
@@ -468,7 +471,7 @@ const ConstructionDashboard = () => {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                      Today Payment
+                      {t('uiLabel.Today Payment')}
                     </p>
                     <p className="truncate text-base font-bold text-rose-600 dark:text-rose-400">
                       {dashboard?.data?.todayReceived?.credit > 0
@@ -480,7 +483,7 @@ const ConstructionDashboard = () => {
                     values={summaryData?.kpis?.payment?.spark ?? []}
                     stroke={token('rose-500')}
                     className="h-12 min-w-0 flex-1"
-                    ariaLabel="Payment over the last 14 days"
+                    ariaLabel={t('stockUi.dash.paymentOverLast14')}
                   />
                 </div>
 
@@ -490,7 +493,7 @@ const ConstructionDashboard = () => {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                      Balance
+                      {t('stockUi.hotelDash.balance')}
                     </p>
                     <p className="truncate text-base font-bold text-indigo-600 dark:text-indigo-300">
                       {dashboard?.data &&
@@ -506,15 +509,15 @@ const ConstructionDashboard = () => {
                     values={summaryData?.kpis?.balance?.spark ?? []}
                     stroke={token('indigo-500')}
                     className="h-12 min-w-0 flex-1"
-                    ariaLabel="Balance over the last 14 days"
+                    ariaLabel={t('stockUi.dash.balanceOverLast14')}
                   />
                 </div>
               </div>
 
-              <div className="mt-auto flex items-center gap-1.5 bg-slate-50 px-4 py-2 text-xs text-slate-400 dark:bg-gray-700/50 dark:text-slate-400">
+              <div className="mt-auto flex items-center gap-1.5 bg-[rgb(var(--c-page))] px-4 py-2 text-xs text-slate-400 dark:text-slate-400">
                 <FaRegClock className="text-[11px]" />
                 <span className="min-w-0 truncate">
-                  Last updated: {dashboard?.data?.last_update}
+                  {t('stockUi.dash.lastUpdated', { time: dashboard?.data?.last_update })}
                 </span>
               </div>
             </div>
@@ -538,7 +541,7 @@ const ConstructionDashboard = () => {
                 {/* Header */}
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3.5">
                   <span className="min-w-0 text-base font-bold tracking-wide text-slate-700 dark:text-slate-100">
-                    <CardTitle href={links.purchaseLedger}>Top Purchase</CardTitle>
+                    <CardTitle href={links.purchaseLedger}>{t('stockUi.constructionDash.topPurchase')}</CardTitle>
                   </span>
                   {/* ⚠️ THE PAYLOAD'S WINDOW, NOT THE BRANCH SETTING. The
                       setting falls back to 7 in the client while the server
@@ -549,8 +552,8 @@ const ConstructionDashboard = () => {
                       list. The server now sends what it actually windowed. */}
                   <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-100 px-3 py-1 text-[10px] font-bold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
                     {Number(dashboard?.data?.topPurchaseDays) === 1
-                      ? 'Today'
-                      : `Last ${dashboard?.data?.topPurchaseDays || 1} Days`}
+                      ? t('stockUi.computerDash.today')
+                      : t('stockUi.constructionDash.lastNDays', { n: dashboard?.data?.topPurchaseDays || 1 })}
                   </span>
                 </div>
                 {/* Body */}
@@ -575,7 +578,7 @@ const ConstructionDashboard = () => {
                             </span>
                             <Link
                               to={links.productLedger(item.product_id, item.name)}
-                              title="Open this product's ledger"
+                              title={t('stockUi.dash.openProductLedger')}
                               className={`min-w-0 flex-1 truncate font-bold text-slate-700 hover:underline dark:text-slate-100 ${fontClass}`}
                             >
                               {item.name}
@@ -605,7 +608,7 @@ const ConstructionDashboard = () => {
                   {!dashboard.isLoading && dashboard?.data?.transactionText}
                 </span>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-sky-100 px-3 py-0.5 text-sm font-semibold text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
-                  {totalDebit ? `Tk. ${thousandSeparator(totalDebit)}` : '-'}
+                  {totalDebit ? t('stockUi.constructionDash.tk', { amount: thousandSeparator(totalDebit) }) : '-'}
                 </span>
               </div>
               <div className="hover-scrollbar min-h-0 flex-1 overflow-y-auto">
@@ -622,7 +625,7 @@ const ConstructionDashboard = () => {
                     isHeadOfficeBranch ? expandedBranchKey === branchKey : true;
                   const branchName =
                     branchNameMap[branchKey] ||
-                    `Branch ${branchKey}`;
+                    t('stockUi.constructionDash.branchN', { id: branchKey });
 
                   return (
                     <div
@@ -632,7 +635,7 @@ const ConstructionDashboard = () => {
                       <Button
                         type="button"
                         onClick={() => toggleBranchDetails(branchKey)}
-                        className={`w-full bg-slate-50 px-4 py-2.5 text-left transition hover:bg-slate-100 dark:bg-gray-700/40 dark:hover:bg-gray-700 ${
+                        className={`w-full bg-[rgb(var(--c-page))] px-4 py-2.5 text-left transition hover:bg-[rgb(var(--c-table-head))] ${
                           isHeadOfficeBranch ? 'cursor-pointer' : 'cursor-default'
                         }`}
                       >
@@ -730,17 +733,17 @@ const ConstructionDashboard = () => {
                 style={{ order: widgetOrder('receive-details') }}
               >
                 <div className="border-b border-[rgb(var(--c-border))] px-4 py-3 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100">
-                  Received Details
+                  {t('stockUi.constructionDash.receivedDetails')}
                 </div>
                 <div className="flex flex-1 flex-col items-center justify-center px-6 text-center text-slate-400">
-                  <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-xl dark:bg-gray-700 dark:text-slate-400">
+                  <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[rgb(var(--c-page))] text-xl dark:text-slate-400">
                     <FaInbox />
                   </span>
                   <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-                    No received details found
+                    {t('stockUi.constructionDash.noReceivedDetails')}
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
-                    New transactions will appear here.
+                    {t('stockUi.constructionDash.newTransactionsAppear')}
                   </p>
                 </div>
               </div>
@@ -769,7 +772,7 @@ const ConstructionDashboard = () => {
           </>
         ) : (
           <div
-            aria-label="Dashboard loading"
+            aria-label={t('stockUi.constructionDash.dashboardLoading')}
             className="contents"
             role="status"
           >
@@ -779,8 +782,8 @@ const ConstructionDashboard = () => {
                 key={cardIndex}
               >
                 <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3.5">
-                  <div className="h-4 w-32 rounded bg-slate-200 dark:bg-gray-700" />
-                  <div className="h-7 w-20 rounded-full bg-slate-100 dark:bg-gray-700" />
+                  <div className="h-4 w-32 rounded bg-[rgb(var(--c-border))]" />
+                  <div className="h-7 w-20 rounded-full bg-[rgb(var(--c-border))]" />
                 </div>
 
                 <div className="divide-y divide-slate-100 dark:divide-gray-700">
@@ -789,33 +792,33 @@ const ConstructionDashboard = () => {
                       className={`flex items-center gap-3 ${summaryRowClass}`}
                       key={rowIndex}
                     >
-                      <div className="h-9 w-9 shrink-0 rounded-lg bg-slate-100 dark:bg-gray-700" />
+                      <div className="h-9 w-9 shrink-0 rounded-lg bg-[rgb(var(--c-border))]" />
                       <div className="min-w-0 flex-1 space-y-2">
                         <div
-                          className={`h-2.5 rounded bg-slate-200 dark:bg-gray-700 ${
+                          className={`h-2.5 rounded bg-[rgb(var(--c-border))] ${
                             rowIndex % 2 === 0 ? 'w-24' : 'w-20'
                           }`}
                         />
                         <div
-                          className={`h-4 rounded bg-slate-200 dark:bg-gray-700 ${
+                          className={`h-4 rounded bg-[rgb(var(--c-border))] ${
                             rowIndex % 2 === 0 ? 'w-32' : 'w-28'
                           }`}
                         />
                       </div>
                       {cardIndex > 0 ? (
-                        <div className="h-4 w-16 rounded bg-slate-200 dark:bg-gray-700" />
+                        <div className="h-4 w-16 rounded bg-[rgb(var(--c-border))]" />
                       ) : null}
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2 bg-slate-50 px-4 py-2.5 dark:bg-gray-700/50">
-                  <div className="h-3 w-3 rounded-full bg-slate-200 dark:bg-gray-600" />
-                  <div className="h-2.5 w-28 rounded bg-slate-200 dark:bg-gray-600" />
+                <div className="flex items-center gap-2 bg-[rgb(var(--c-page))] px-4 py-2.5">
+                  <div className="h-3 w-3 rounded-full bg-[rgb(var(--c-border))]" />
+                  <div className="h-2.5 w-28 rounded bg-[rgb(var(--c-border))]" />
                 </div>
               </div>
             ))}
-            <span className="sr-only">Dashboard data is loading...</span>
+            <span className="sr-only">{t('stockUi.constructionDash.dashboardDataLoading')}</span>
           </div>
         )}
       </div>

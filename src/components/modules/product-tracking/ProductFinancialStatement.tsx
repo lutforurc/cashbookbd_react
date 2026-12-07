@@ -3,6 +3,7 @@ import { formatAppDate } from '../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Loader from '../../../common/Loader';
@@ -16,17 +17,18 @@ import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { useTrackedProducts } from './useTrackedProducts';
 import { StatementRow, useProductStatement } from './productStatementSlice';
 
+// Translation keys, read through t() at render.
 const LINE_LABELS: Record<string, string> = {
-  sales_bill: 'Sales Bill',
-  sales_return: 'Sales Return',
-  purchase_bill: 'Purchase Bill',
-  purchase_return: 'Purchase Return',
-  cash_received: 'Cash Received',
-  cash_payment: 'Cash Payment',
-  bank_received: 'Bank Received',
-  bank_payment: 'Bank Payment',
-  journal_received: 'Journal (Received)',
-  journal_payment: 'Journal (Payment)',
+  sales_bill: 'uiLabel.Sales Bill',
+  sales_return: 'uiLabel.Sales Return',
+  purchase_bill: 'uiLabel.Purchase Bill',
+  purchase_return: 'uiLabel.Purchase Return',
+  cash_received: 'uiLabel.Cash Received',
+  cash_payment: 'uiLabel.Cash Payment',
+  bank_received: 'uiLabel.Bank Received',
+  bank_payment: 'uiLabel.Bank Payment',
+  journal_received: 'stockUi.tracking.journalReceived',
+  journal_payment: 'stockUi.tracking.journalPayment',
 };
 
 const money = (value: number) => (value ? thousandSeparator(Number(value)) : '-');
@@ -60,6 +62,7 @@ const toIsoDate = (value: any): string => {
  *   gap is reported separately rather than quietly left out.
  */
 const ProductFinancialStatement = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const { data, loading, error, load } = useProductStatement();
@@ -77,7 +80,7 @@ const ProductFinancialStatement = () => {
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Product Financial Statement',
+    documentTitle: t('uiLabel.Product Financial Statement'),
   });
 
   useEffect(() => {
@@ -86,31 +89,31 @@ const ProductFinancialStatement = () => {
 
   const branchOptions = useMemo(
     () => [
-      { id: '0', name: 'All Branch' },
+      { id: '0', name: t('uiLabel.All Branch') },
       ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
         ...b,
         id: String(b.id),
         name: b.name,
       })),
     ],
-    [branchDdl?.protectedData?.data],
+    [branchDdl?.protectedData?.data, t],
   );
 
   const productOptions = useMemo(
     () => [
-      { id: 0, name: '-- Select Product --' },
-      ...products.map((p) => ({ id: p.id, name: p.is_active ? p.name : `${p.name} (inactive)` })),
+      { id: 0, name: t('stockUi.tracking.selectProductOption') },
+      ...products.map((p) => ({ id: p.id, name: p.is_active ? p.name : t('stockUi.tracking.nameInactive', { name: p.name }) })),
     ],
-    [products],
+    [products, t],
   );
 
   const apply = () => {
     const start = toIsoDate(startDate);
     const end = toIsoDate(endDate);
 
-    if (!productId) return toast.error('Select a product.');
-    if (!start || !end) return toast.error('Give a date range.');
-    if (start > end) return toast.error('The start date cannot be after the end date.');
+    if (!productId) return toast.error(t('stockUi.tracking.selectAProduct'));
+    if (!start || !end) return toast.error(t('stockUi.tracking.giveDateRange'));
+    if (start > end) return toast.error(t('stockUi.tracking.startAfterEnd'));
 
     load({ product_id: productId, branch_id: branchId, coa4_id: coa4Id, start_date: start, end_date: end });
   };
@@ -128,12 +131,12 @@ const ProductFinancialStatement = () => {
 
   return (
     <div className="p-2">
-      <HelmetTitle title="Product Financial Statement" />
+      <HelmetTitle title={t('uiLabel.Product Financial Statement')} />
 
       {/* ------------------ filters ------------------ */}
       <div className="mb-4 grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-6">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch')}</label>
           <BranchDropdown
  id="branch_id"
  name="branch_id"
@@ -146,13 +149,13 @@ const ProductFinancialStatement = () => {
 
         <div className="xl:col-span-2">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Customer / Supplier
+            {t('uiLabel.Customer / Supplier')}
           </label>
           <DdlMultiline
  id="coa4_id"
  name="coa4_id"
  className=""
- placeholder="All parties"
+ placeholder={t('uiLabel.All parties')}
  value={coa4Id ? { value: String(coa4Id), label: partyName } : null}
  onSelect={(selected) => {
               setCoa4Id(selected ? Number(selected.value) : 0);
@@ -162,7 +165,7 @@ const ProductFinancialStatement = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Product</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Product')}</label>
           <DropdownCommon
  id="product_id"
  name="product_id"
@@ -174,7 +177,7 @@ const ProductFinancialStatement = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
           <InputDatePicker
  setCurrentDate={setStartDate}
  className="font-medium text-sm w-full "
@@ -184,7 +187,7 @@ const ProductFinancialStatement = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
           <InputDatePicker
  setCurrentDate={setEndDate}
  className="font-medium text-sm w-full "
@@ -199,7 +202,7 @@ const ProductFinancialStatement = () => {
           <ButtonLoading
             onClick={apply}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             className="whitespace-nowrap"
             icon={<FiSearch className="text-lg mr-2" />}
           />
@@ -207,7 +210,7 @@ const ProductFinancialStatement = () => {
             <ButtonLoading
               onClick={handlePrint}
               buttonLoading={false}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="whitespace-nowrap"
               icon={<FiPrinter className="text-lg mr-2" />}
             />
@@ -225,7 +228,7 @@ const ProductFinancialStatement = () => {
 
       {!loading && !data && !error ? (
         <p className="p-4 text-sm text-gray-500 dark:text-gray-400">
-          Choose a product and a date range, then press <b>Apply</b>.
+          <Trans i18nKey="stockUi.tracking.chooseThenApply" components={{ b: <b /> }} />
         </p>
       ) : null}
 
@@ -233,7 +236,7 @@ const ProductFinancialStatement = () => {
       {data ? (
         <div ref={printRef} className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4">
           <div className="mb-3 text-center">
-            <h2 className="text-lg font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Product Financial Statement</h2>
+            <h2 className="text-lg font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Product Financial Statement')}</h2>
             <p className="text-sm">
               {data.product.name}
               {data.product.barcode ? ` (${data.product.barcode})` : ''}
@@ -250,32 +253,39 @@ const ProductFinancialStatement = () => {
             {data.notice}
             {data.unmapped.rows_count > 0 ? (
               <>
-                {' '}This range holds <b>{data.unmapped.rows_count}</b> entries with no product --
-                Received {thousandSeparator(data.unmapped.received)} and Payment{' '}
-                {thousandSeparator(data.unmapped.payment)} -- none of which is counted below.
+                {' '}
+                <Trans
+                  i18nKey="stockUi.tracking.unmappedNotice"
+                  values={{
+                    n: data.unmapped.rows_count,
+                    received: thousandSeparator(data.unmapped.received),
+                    payment: thousandSeparator(data.unmapped.payment),
+                  }}
+                  components={{ b: <b /> }}
+                />
               </>
             ) : null}
           </p>
 
           <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-sm border border-[rgb(var(--c-border))] p-3 text-sm">
-              <h3 className="mb-2 font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Receivable (Sales)</h3>
-              {cell('Opening Receivable', s!.opening_receivable)}
-              {cell('Sales Bill', s!.sales_bill)}
-              {cell('Sales Return', -s!.sales_return)}
-              {cell('Cash Received', -s!.cash_received)}
+              <h3 className="mb-2 font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.tracking.receivableSales')}</h3>
+              {cell(t('stockUi.tracking.openingReceivable'), s!.opening_receivable)}
+              {cell(t('uiLabel.Sales Bill'), s!.sales_bill)}
+              {cell(t('uiLabel.Sales Return'), -s!.sales_return)}
+              {cell(t('uiLabel.Cash Received'), -s!.cash_received)}
               <hr className="my-1 border-[rgb(var(--c-border))]" />
-              {cell('Closing Receivable', s!.closing_receivable, true)}
+              {cell(t('stockUi.tracking.closingReceivable'), s!.closing_receivable, true)}
             </div>
 
             <div className="rounded-sm border border-[rgb(var(--c-border))] p-3 text-sm">
-              <h3 className="mb-2 font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Payable (Purchase)</h3>
-              {cell('Opening Payable', s!.opening_payable)}
-              {cell('Purchase Bill', s!.purchase_bill)}
-              {cell('Purchase Return', -s!.purchase_return)}
-              {cell('Cash Payment', -s!.cash_payment)}
+              <h3 className="mb-2 font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('stockUi.tracking.payablePurchase')}</h3>
+              {cell(t('stockUi.tracking.openingPayable'), s!.opening_payable)}
+              {cell(t('uiLabel.Purchase Bill'), s!.purchase_bill)}
+              {cell(t('uiLabel.Purchase Return'), -s!.purchase_return)}
+              {cell(t('uiLabel.Cash Payment'), -s!.cash_payment)}
               <hr className="my-1 border-[rgb(var(--c-border))]" />
-              {cell('Closing Payable', s!.closing_payable, true)}
+              {cell(t('stockUi.tracking.closingPayable'), s!.closing_payable, true)}
             </div>
           </div>
 
@@ -283,25 +293,25 @@ const ProductFinancialStatement = () => {
             <table className="w-full text-left text-xs text-gray-600 dark:text-gray-300">
               <thead className="bg-[rgb(var(--c-table-head))] uppercase text-gray-700 dark:text-gray-200">
                 <tr>
-                  <th className="px-2 py-2">Date</th>
-                  <th className="px-2 py-2">Voucher</th>
-                  <th className="px-2 py-2">Type</th>
-                  <th className="px-2 py-2">Party</th>
-                  <th className="px-2 py-2 text-right">Qty</th>
-                  <th className="px-2 py-2 text-right">Rate</th>
-                  <th className="px-2 py-2 text-right">Sales Bill</th>
-                  <th className="px-2 py-2 text-right">Purchase Bill</th>
-                  <th className="px-2 py-2 text-right">Received</th>
-                  <th className="px-2 py-2 text-right">Payment</th>
-                  <th className="px-2 py-2 text-right">Receivable</th>
-                  <th className="px-2 py-2 text-right">Payable</th>
+                  <th className="px-2 py-2">{t('uiLabel.Date')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Voucher')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Type')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Party')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Sales Bill')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Purchase Bill')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Received')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Payment')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Receivable')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Payable')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.rows.length === 0 ? (
                   <tr>
                     <td colSpan={12} className="px-2 py-4 text-center text-gray-500">
-                      No transactions in this range.
+                      {t('uiLabel.No transactions in this range.')}
                     </td>
                   </tr>
                 ) : null}
@@ -314,7 +324,7 @@ const ProductFinancialStatement = () => {
                     <td className="whitespace-nowrap px-2 py-1">{formatAppDate(row.vr_date) || row.vr_date}</td>
                     <td className="whitespace-nowrap px-2 py-1">{row.vr_no}</td>
                     <td className="whitespace-nowrap px-2 py-1">
-                      {LINE_LABELS[row.line_type] ?? row.line_type}
+                      {LINE_LABELS[row.line_type] ? t(LINE_LABELS[row.line_type]) : row.line_type}
                     </td>
                     <td className="px-2 py-1">{row.party_name}</td>
                     <td className="px-2 py-1 text-right tabular-nums">

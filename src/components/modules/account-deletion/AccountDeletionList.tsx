@@ -2,6 +2,7 @@ import { buttonClass, rowActionClass } from '../../../theme/buttonStyles';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import httpService from '../../services/httpService';
 import { API_ACCOUNT_DELETION_ADMIN_LIST_URL } from '../../services/apiRoutes';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -37,7 +38,20 @@ const statusTone: Record<string, string> = {
   failed: 'bg-danger/15 text-danger',
 };
 
+// Status codes stay as sent by the API; only the shown label is translated.
+export const STATUS_LABEL_KEY: Record<string, string> = {
+  submitted: 'adminUi.accountDeletion.stSubmitted',
+  verification_pending: 'adminUi.accountDeletion.stVerificationPending',
+  under_review: 'adminUi.accountDeletion.stUnderReview',
+  awaiting_final_confirmation: 'adminUi.accountDeletion.stAwaitingFinal',
+  processing: 'adminUi.accountDeletion.stProcessing',
+  completed: 'adminUi.accountDeletion.stCompleted',
+  declined: 'adminUi.accountDeletion.stDeclined',
+  failed: 'adminUi.accountDeletion.stFailed',
+};
+
 const AccountDeletionList: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [items, setItems] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
@@ -59,7 +73,7 @@ const AccountDeletionList: React.FC = () => {
       setTotal(d?.total ?? 0);
       setLastPage(d?.last_page ?? 1);
     } catch {
-      toast.error('Could not load deletion requests.');
+      toast.error(t('adminUi.accountDeletion.loadListFailed'));
     } finally {
       setLoading(false);
     }
@@ -71,7 +85,7 @@ const AccountDeletionList: React.FC = () => {
 
   return (
     <div>
-      <HelmetTitle title="Account Deletion Requests" />
+      <HelmetTitle title={t('adminUi.accountDeletion.listTitle')} />
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-default">
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <select
@@ -82,10 +96,10 @@ const AccountDeletionList: React.FC = () => {
             setStatus(e.target.value);
           }}
         >
-          <option value="">All statuses</option>
+          <option value="">{t('adminUi.accountDeletion.allStatuses')}</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s.replace(/_/g, ' ')}
+              {t(STATUS_LABEL_KEY[s])}
             </option>
           ))}
         </select>
@@ -97,13 +111,13 @@ const AccountDeletionList: React.FC = () => {
             setType(e.target.value);
           }}
         >
-          <option value="">All types</option>
-          <option value="personal">Personal</option>
-          <option value="company">Company</option>
+          <option value="">{t('adminUi.accountDeletion.allTypes')}</option>
+          <option value="personal">{t('uiLabel.Personal')}</option>
+          <option value="company">{t('uiLabel.Company')}</option>
         </select>
         <input
           className={fieldClass(undefined, 'text-sm')}
-          placeholder="Reference, name, email…"
+          placeholder={t('adminUi.accountDeletion.searchPh')}
           value={search}
           onChange={(e) => {
             setPage(1);
@@ -116,12 +130,12 @@ const AccountDeletionList: React.FC = () => {
         <table className="w-full table-auto text-left text-sm">
           <thead>
             <tr className="border-b border-[rgb(var(--c-border))] text-xs uppercase text-[rgb(var(--c-text-muted))]">
-              <th className="px-3 py-2">Reference</th>
-              <th className="px-3 py-2">Type</th>
-              <th className="px-3 py-2">Requester</th>
-              <th className="px-3 py-2">Company</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Submitted</th>
+              <th className="px-3 py-2">{t('uiLabel.Reference')}</th>
+              <th className="px-3 py-2">{t('uiLabel.Type')}</th>
+              <th className="px-3 py-2">{t('uiLabel.Requester')}</th>
+              <th className="px-3 py-2">{t('uiLabel.Company')}</th>
+              <th className="px-3 py-2">{t('uiLabel.Status')}</th>
+              <th className="px-3 py-2">{t('uiLabel.Submitted')}</th>
               <th className="px-3 py-2"></th>
             </tr>
           </thead>
@@ -129,7 +143,7 @@ const AccountDeletionList: React.FC = () => {
             {items.map((r) => (
               <tr key={r.id} className="border-b border-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
                 <td className="px-3 py-2 font-mono text-xs">{r.reference_no}</td>
-                <td className="px-3 py-2 capitalize">{r.request_type}</td>
+                <td className="px-3 py-2 capitalize">{r.request_type === 'company' ? t('uiLabel.Company') : r.request_type === 'personal' ? t('uiLabel.Personal') : r.request_type}</td>
                 <td className="px-3 py-2">
                   <div>{r.full_name}</div>
                   <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.email || r.mobile}</div>
@@ -137,7 +151,7 @@ const AccountDeletionList: React.FC = () => {
                 <td className="px-3 py-2">{r.company_name || (r.company_id ? `#${r.company_id}` : '—')}</td>
                 <td className="px-3 py-2">
                   <span className={`rounded-full px-2 py-1 text-xs font-medium ${statusTone[r.status] ?? ''}`}>
-                    {String(r.status).replace(/_/g, ' ')}
+                    {STATUS_LABEL_KEY[r.status] ? t(STATUS_LABEL_KEY[r.status]) : String(r.status).replace(/_/g, ' ')}
                   </span>
                 </td>
                 <td className="px-3 py-2 text-xs">{r.created_at}</td>
@@ -146,7 +160,7 @@ const AccountDeletionList: React.FC = () => {
                     className={rowActionClass('outline')}
                     onClick={() => navigate(`/admin/account-deletions/${r.id}`)}
                   >
-                    Review
+                    {t('uiLabel.Review')}
                   </button>
                 </td>
               </tr>
@@ -154,7 +168,7 @@ const AccountDeletionList: React.FC = () => {
             {!loading && items.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">
-                  No requests.
+                  {t('adminUi.accountDeletion.noRequests')}
                 </td>
               </tr>
             ) : null}
@@ -163,14 +177,14 @@ const AccountDeletionList: React.FC = () => {
       </div>
 
       <div className="mt-4 flex items-center justify-between text-sm text-[rgb(var(--c-text))]">
-        <span>{total} request(s)</span>
+        <span>{t('adminUi.accountDeletion.requestCount', { count: total })}</span>
         <div className="flex items-center gap-2">
           <button
             className={buttonClass('outline', 'px-3')}
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
-            Prev
+            {t('uiLabel.Prev')}
           </button>
           <span>
             {page} / {lastPage}
@@ -180,7 +194,7 @@ const AccountDeletionList: React.FC = () => {
             disabled={page >= lastPage}
             onClick={() => setPage((p) => p + 1)}
           >
-            Next
+            {t('uiLabel.Next')}
           </button>
         </div>
       </div>

@@ -25,7 +25,7 @@ interface formData {
   products: Product[];
 }
 
-export const electronicsPurchaseStore = (data: formData, callback?: (message: string) => void) => (dispatch: any) => {
+export const electronicsPurchaseStore = (data: formData, callback?: (message: string, success?: boolean) => void) => (dispatch: any) => {
   dispatch({ type: PURCHASE_ELECTRONICS_STORE_PENDING });
   httpService.post(API_ELECTRONICS_PURCHASE_STORE_URL, data)
     .then((res) => {
@@ -36,7 +36,7 @@ export const electronicsPurchaseStore = (data: formData, callback?: (message: st
           payload: _data.data.data,
         });
         if ('function' == typeof callback) {
-          callback(_data.message);
+          callback(_data.message, true);
         }
       } else {
         dispatch({
@@ -44,7 +44,7 @@ export const electronicsPurchaseStore = (data: formData, callback?: (message: st
           payload: _data.message,
         });
         if ('function' == typeof callback) {
-          callback(_data.message);
+          callback(_data.message, false);
         }
       }
     })
@@ -54,7 +54,7 @@ export const electronicsPurchaseStore = (data: formData, callback?: (message: st
         payload: (err?.response?.data?.message || err.message),
       });
       if ('function' == typeof callback) {
-        callback((err?.response?.data?.message || err.message));
+        callback((err?.response?.data?.message || err.message), false);
       }
     });
 };

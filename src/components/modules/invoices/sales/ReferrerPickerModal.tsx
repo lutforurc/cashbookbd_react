@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useState } from 'react';
@@ -44,6 +45,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
   onPick,
   selectedId,
 }) => {
+  const { t } = useTranslation('common');
   const [darkMode] = useLocalStorage('color-theme', 'light');
   const isDark = darkMode === 'dark';
   const [rows, setRows] = useState<{ id: number | string; name: string }[]>([]);
@@ -73,7 +75,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
         );
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error('Could not read the referrer list.');
+        if (!error?.toastReported) toast.error(t('invoiceUi.referrerListFailed'));
       })
       .finally(() => setLoading(false));
   };
@@ -90,8 +92,9 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
   // A name given here is added to the list and picked at once: the bill being
   // written is the reason it was typed.
   const add = () => {
+    if (saving) return;
     if (!draft.name.trim()) {
-      toast.info('A name is required.');
+      toast.info(t('invoiceUi.nameRequired'));
       return;
     }
 
@@ -106,14 +109,14 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
       .then((response: any) => {
         const id = response?.data?.data?.data?.id;
 
-        toast.success(response?.data?.message || 'Referrer added.');
+        toast.success(response?.data?.message || t('invoiceUi.referrerAdded'));
         setDraft({ ...BLANK });
         setAdding(false);
         if (id) setPicked(String(id));
         load();
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not add the referrer.');
+        if (!error?.toastReported) toast.error(error?.response?.data?.message || t('invoiceUi.referrerAddFailed'));
       })
       .finally(() => setSaving(false));
   };
@@ -187,7 +190,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
       <div className={`w-full max-w-md rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-            Reference
+            {t('uiLabel.Reference')}
           </h3>
           <Button
             type="button"
@@ -203,7 +206,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             htmlFor="referrer_id"
             className="text-left text-sm text-black dark:text-white"
           >
-            Select Reference
+            {t('invoiceUi.selectReference')}
           </label>
           <Select<Option, false>
             inputId="referrer_id"
@@ -213,7 +216,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             options={options}
             filterOption={wordFilterOption}
             value={options.find((option) => option.value === picked) ?? null}
-            placeholder="Type a name or mobile"
+            placeholder={t('uiLabel.Type a name or mobile')}
             styles={withFieldHeight(styles)}
             menuPortalTarget={document.body}
             // The popup exists to pick a name, so the box starts ready to type
@@ -221,10 +224,10 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             autoFocus
             onChange={(option) => setPicked(option ? option.value : '')}
           />
-          {loading ? <p className="mt-2 text-xs text-gray-500">Loading…</p> : null}
+          {loading ? <p className="mt-2 text-xs text-gray-500">{t('uiLabel.Loading…')}</p> : null}
           {!loading && !rows.length ? (
             <p className="mt-2 text-xs text-gray-500">
-              Nobody on the list yet.
+              {t('uiLabel.Nobody on the list yet.')}
             </p>
           ) : null}
 
@@ -244,8 +247,8 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
                 <InputElement
                   id="new_referrer_name"
                   name="name"
-                  label="Name"
-                  placeholder="Name"
+                  label={t('uiLabel.Name')}
+                  placeholder={t('uiLabel.Name')}
                   value={draft.name}
                   onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
                   onKeyDown={(event) => event.key === 'Enter' && add()}
@@ -253,8 +256,8 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
                 <InputElement
                   id="new_referrer_mobile"
                   name="mobile"
-                  label="Mobile"
-                  placeholder="Mobile"
+                  label={t('uiLabel.Mobile')}
+                  placeholder={t('uiLabel.Mobile')}
                   value={draft.mobile}
                   onChange={(event) => setDraft((prev) => ({ ...prev, mobile: event.target.value }))}
                 />
@@ -264,8 +267,8 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
                 <InputElement
                   id="new_referrer_address"
                   name="address"
-                  label="Address"
-                  placeholder="Address"
+                  label={t('uiLabel.Address')}
+                  placeholder={t('uiLabel.Address')}
                   value={draft.address}
                   onChange={(event) => setDraft((prev) => ({ ...prev, address: event.target.value }))}
                 />
@@ -275,7 +278,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
                 <ButtonLoading
                   onClick={add}
                   buttonLoading={saving}
-                  label="Add"
+                  label={t('uiLabel.Add')}
                   className="whitespace-nowrap text-center"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />
@@ -294,7 +297,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
             variant="outline"
             className="rounded-sm px-4 py-2 text-sm font-medium"
           >
-            Remove
+            {t('uiLabel.Remove')}
           </Button>
           <ButtonLoading
             onClick={() => {
@@ -302,7 +305,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
               onClose();
             }}
             buttonLoading={false}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap text-center"
             icon={<FiSave className="text-lg mr-2" />}
           />

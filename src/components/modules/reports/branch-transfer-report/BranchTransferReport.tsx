@@ -5,6 +5,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiHome } from 'react-icons/fi';
 import Loader from '../../../../common/Loader';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -32,6 +33,7 @@ type ReportRow = {
 };
 
 const BranchTransferReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -75,11 +77,11 @@ const BranchTransferReport = ({ user }: any) => {
 
   const runReport = async () => {
     if (!branchId) {
-      setError('Please select a branch.');
+      setError(t('reportUiA.branchReceiveReport.selectBranch'));
       return;
     }
     if (!startDate || !endDate) {
-      setError('Please select start date and end date.');
+      setError(t('reportUiA.branchReceiveReport.selectDates'));
       return;
     }
 
@@ -100,11 +102,11 @@ const BranchTransferReport = ({ user }: any) => {
       const list = Array.isArray(data) ? data : [];
       setRows(list);
       if (list.length === 0) {
-        setError('No branch transfer found for this branch and date range.');
+        setError(t('reportUiA.branchTransferReport.noTransferFound'));
       }
     } catch (err: any) {
       setRows([]);
-      setError(err?.response?.data?.message || err?.message || 'Branch issue report load failed.');
+      setError(err?.response?.data?.message || err?.message || t('reportUiA.branchTransferReport.loadFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -112,12 +114,12 @@ const BranchTransferReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Issue Report',
+    documentTitle: t('tabLabel.Issue Report'),
   });
 
   const onPrint = () => {
     if (!rows.length) {
-      setError('Please run the report before printing.');
+      setError(t('reportUiA.branchReceiveReport.runBeforePrint'));
       return;
     }
     handlePrint();
@@ -139,19 +141,19 @@ const BranchTransferReport = ({ user }: any) => {
 
   const columns = useMemo(
     () => [
-      { key: 'sl_number', header: 'Sl', headerClass: 'text-center', cellClass: 'text-center' },
-      { key: 'product_name', header: 'Product' },
-      { key: 'unit', header: 'Unit', headerClass: 'text-center', cellClass: 'text-center' },
+      { key: 'sl_number', header: t('uiLabel.Sl'), headerClass: 'text-center', cellClass: 'text-center' },
+      { key: 'product_name', header: t('uiLabel.Product') },
+      { key: 'unit', header: t('uiLabel.Unit'), headerClass: 'text-center', cellClass: 'text-center' },
       {
         key: 'opening',
-        header: 'Opening',
+        header: t('uiLabel.Opening'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => thousandSeparator(Number(r.opening)),
       },
       {
         key: 'issued',
-        header: 'Issued',
+        header: t('uiLabel.Issued'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => (
@@ -160,7 +162,7 @@ const BranchTransferReport = ({ user }: any) => {
       },
       {
         key: 'balance',
-        header: 'Available',
+        header: t('uiLabel.Available'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => (
@@ -170,20 +172,20 @@ const BranchTransferReport = ({ user }: any) => {
         ),
       },
     ],
-    [],
+    [t],
   );
 
   const footerRows = useMemo(() => {
     if (!rows.length) return undefined;
     return [
       [
-        { label: 'Total', colSpan: 3, className: 'text-right' },
+        { label: t('uiLabel.Total'), colSpan: 3, className: 'text-right' },
         { label: thousandSeparator(totals.opening), className: 'text-right' },
         { label: thousandSeparator(totals.issued), className: 'text-right' },
         { label: thousandSeparator(totals.balance), className: 'text-right' },
       ],
     ];
-  }, [rows.length, totals]);
+  }, [rows.length, totals, t]);
 
   const rangeLabel =
     startDate && endDate
@@ -192,13 +194,13 @@ const BranchTransferReport = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Issue Report" />
+      <HelmetTitle title={t('tabLabel.Issue Report')} />
 
       <div className="px-0 py-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
           <div>
             <label className="mb-1 block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              Select Branch <span className="text-red-600">*</span>
+              {t('uiLabel.Select Branch')} <span className="text-red-600">*</span>
             </label>
             {branchDdlData?.isLoading ? <Loader /> : null}
             <Select
@@ -206,7 +208,7 @@ const BranchTransferReport = ({ user }: any) => {
               onChange={(event) => setBranchId(event.target.value)}
               className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
             >
-              <option value="">Select branch</option>
+              <option value="">{t('uiLabel.Select Branch')}</option>
               {dropdownData.map((item: any) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
@@ -216,7 +218,7 @@ const BranchTransferReport = ({ user }: any) => {
           </div>
 
           <InputDatePicker
- label="Start Date"
+ label={t('uiLabel.Start Date')}
  selectedDate={startDate}
  setSelectedDate={setStartDate}
  setCurrentDate={setStartDate}
@@ -224,7 +226,7 @@ const BranchTransferReport = ({ user }: any) => {
           />
 
           <InputDatePicker
- label="End Date"
+ label={t('uiLabel.End Date')}
  selectedDate={endDate}
  setSelectedDate={setEndDate}
  setCurrentDate={setEndDate}
@@ -234,8 +236,8 @@ const BranchTransferReport = ({ user }: any) => {
           <InputElement
             id="branchTransferReportSearch"
             name="search"
-            label="Product"
-            placeholder="Filter by product"
+            label={t('uiLabel.Product')}
+            placeholder={t('uiLabel.Filter by product')}
             value={search}
             onChange={(event: any) => setSearch(event.target.value)}
             className="text-sm font-medium"
@@ -245,15 +247,15 @@ const BranchTransferReport = ({ user }: any) => {
             <ButtonLoading
               onClick={runReport}
               buttonLoading={buttonLoading}
-              label="OK"
+              label={t('uiLabel.OK')}
               icon={<FiCheckSquare />}
               className="px-6"
             />
-            <PrintButton onClick={onPrint} label="Print" className="px-5" />
+            <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-5" />
             <ButtonLoading
               onClick={() => navigate('/')}
               buttonLoading={false}
-              label="Home"
+              label={t('uiLabel.Home')}
               icon={<FiHome />}
               className="px-5"
             />
@@ -273,7 +275,7 @@ const BranchTransferReport = ({ user }: any) => {
             className="rounded-none"
             tableClassName="table-auto text-sm"
             footerRows={footerRows as any}
-            noDataMessage="No data found"
+            noDataMessage={t('uiLabel.No data found')}
           />
         </div>
       </div>
@@ -284,20 +286,20 @@ const BranchTransferReport = ({ user }: any) => {
           <PrintStyles />
           <style>{`@media print {.print-root { padding: 0 !important; } }`}</style>
           <PadPrinting />
-          <h1 className="mt-3 text-center text-xl font-bold uppercase">Branch Issue Report</h1>
+          <h1 className="mt-3 text-center text-xl font-bold uppercase">{t('reportUiA.branchTransferReport.branchIssueReport')}</h1>
           <div className="mb-3 mt-1 text-center text-sm">
-            {branchName ? <span>Branch: <b>{branchName}</b></span> : null}
+            {branchName ? <span>{t('uiLabel.Branch')}: <b>{branchName}</b></span> : null}
             {rangeLabel ? <span> &nbsp;|&nbsp; {rangeLabel}</span> : null}
           </div>
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr>
-                <th className="border border-black px-2 py-1 text-center w-10">Sl</th>
-                <th className="border border-black px-2 py-1 text-left">Product</th>
-                <th className="border border-black px-2 py-1 text-center w-20">Unit</th>
-                <th className="border border-black px-2 py-1 text-right w-28">Opening</th>
-                <th className="border border-black px-2 py-1 text-right w-28">Issued</th>
-                <th className="border border-black px-2 py-1 text-right w-28">Available</th>
+                <th className="border border-black px-2 py-1 text-center w-10">{t('uiLabel.Sl')}</th>
+                <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
+                <th className="border border-black px-2 py-1 text-center w-20">{t('uiLabel.Unit')}</th>
+                <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Opening')}</th>
+                <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Issued')}</th>
+                <th className="border border-black px-2 py-1 text-right w-28">{t('uiLabel.Available')}</th>
               </tr>
             </thead>
             <tbody>
@@ -314,7 +316,7 @@ const BranchTransferReport = ({ user }: any) => {
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td className="border border-black px-2 py-1 text-right" colSpan={3}>Total</td>
+                <td className="border border-black px-2 py-1 text-right" colSpan={3}>{t('uiLabel.Total')}</td>
                 <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totals.opening)}</td>
                 <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totals.issued)}</td>
                 <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totals.balance)}</td>

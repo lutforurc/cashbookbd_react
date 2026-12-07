@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { FiCheck, FiX } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputElement from '../../../utils/fields/InputElement';
+import { useTranslation } from 'react-i18next';
 
 interface SeparateNotesModalProps {
   isOpen: boolean;
@@ -36,6 +37,7 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
   onSave,
   onCancel,
 }) => {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState({ purchase: purchaseNotes, sales: salesNotes });
   const [suggestions, setSuggestions] = useState<{ purchase: string[]; sales: string[] }>({
     purchase: [],
@@ -90,10 +92,10 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-              Separate Notes
+              {t('uiLabel.Separate Notes')}
             </h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              One note on the Purchase voucher, another on the Sales voucher.
+              {t('invoiceUi.separateNotesHint')}
             </p>
           </div>
           <Button
@@ -109,8 +111,8 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
           <InputElement
             id="separate_purchase_notes"
             name="separate_purchase_notes"
-            label="Purchase Note"
-            placeholder="Note on the Purchase voucher"
+            label={t('uiLabel.Purchase Note')}
+            placeholder={t('uiLabel.Note on the Purchase voucher')}
             value={draft.purchase}
             list="separate-purchase-notes-suggestions"
             autoComplete="off"
@@ -131,8 +133,8 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
           <InputElement
             id="separate_sales_notes"
             name="separate_sales_notes"
-            label="Sales Note"
-            placeholder="Note on the Sales voucher"
+            label={t('uiLabel.Sales Note')}
+            placeholder={t('uiLabel.Note on the Sales voucher')}
             value={draft.sales}
             list="separate-sales-notes-suggestions"
             autoComplete="off"
@@ -155,14 +157,14 @@ const SeparateNotesModal: React.FC<SeparateNotesModalProps> = ({
           <ButtonLoading
             type="button"
             onClick={onCancel}
-            label="Cancel"
+            label={t('uiLabel.Cancel')}
             variant="ghost"
             icon={<FiX className="h-5 w-5" />}
           />
           <ButtonLoading
             type="button"
             onClick={save}
-            label="OK"
+            label={t('uiLabel.OK')}
             icon={<FiCheck className="h-5 w-5" />}
           />
         </div>

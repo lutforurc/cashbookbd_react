@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
+import { rl } from "../../../../i18n/reportLabel";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
@@ -56,7 +58,7 @@ const number = (value: number) => thousandSeparator(Math.abs(Number(value) || 0)
 const balanceText = (value: number, type?: string) => {
   if (!Number(value)) return "0.00";
   const side = type || (Number(value) >= 0 ? "Dr" : "Cr");
-  return `${number(value)} ${side}`;
+  return `${number(value)} ${rl(side)}`;
 };
 
 const dateText = (value?: string) => {
@@ -67,6 +69,7 @@ const dateText = (value?: string) => {
 
 const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintProps>(
   ({ branchName, startDate, endDate, accountsHeadName, fontSize, accounts, totals }, ref) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? Number(fontSize) : 12;
     const totalFs = Math.max(fs - 1, 8);
 
@@ -91,29 +94,29 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
 
           <div className="mb-4" style={{ fontSize: `${fs}px` }}>
             <h1 className="mt-3 text-center font-bold" style={{ fontSize: `${fs + 10}px` }}>
-              General Ledger
+              {t("tabLabel.General Ledger")}
             </h1>
             <div className="mt-2 grid grid-cols-2 gap-1 text-xs">
               <div className="text-left">
-                <span className="font-semibold">Branch:</span> {branchName || "-"}
+                <span className="font-semibold">{t("reportUiA.generalLedger.branchColon")}</span> {branchName || "-"}
               </div>
               <div className="text-right">
-                <span className="font-semibold">Period:</span> {startDate} - {endDate}
+                <span className="font-semibold">{rl("Period:")}</span> {startDate} - {endDate}
               </div>
               <div className="text-left">
-                <span className="font-semibold">Accounts Head:</span>{" "}
-                {accountsHeadName || "All Accounts"}
+                <span className="font-semibold">{t("reportUiA.generalLedger.accountsHeadColon")}</span>{" "}
+                {accountsHeadName || t("uiLabel.All Accounts")}
               </div>
               <div className="text-right">
-                <span className="font-semibold">Basis:</span> Posted vouchers, excluding
-                year-closing entries
+                <span className="font-semibold">{t("reportUiA.generalLedger.basisColon")}</span>{" "}
+                {t("reportUiA.generalLedger.basisShort")}
               </div>
             </div>
           </div>
 
           {accounts.length === 0 ? (
             <div className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-              No data found
+              {t("uiLabel.No data found")}
             </div>
           ) : (
             accounts.map((account) => (
@@ -125,7 +128,7 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                       {account.type_name} / {account.group2_name} / {account.group_name}
                     </span>
                   </div>
-                  <div className="text-xs text-gray-600">Code: {account.code}</div>
+                  <div className="text-xs text-gray-600">{t("reportUiA.generalLedger.codeLine", { code: account.code })}</div>
                 </div>
 
                 <table className="w-full border-collapse leading-tight">
@@ -139,10 +142,17 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                   </colgroup>
                   <thead className="bg-gray-100">
                     <tr>
-                      {["Date", "Voucher", "Narration", "Debit", "Credit", "Balance"].map(
+                      {[
+                        t("uiLabel.Date"),
+                        t("uiLabel.Voucher"),
+                        t("reportUiA.generalLedger.narration"),
+                        t("uiLabel.Debit"),
+                        t("uiLabel.Credit"),
+                        t("uiLabel.Balance"),
+                      ].map(
                         (label, index) => (
                           <th
-                            key={label}
+                            key={index}
                             style={{ fontSize: fs }}
                             className={`border border-gray-900 px-2 py-1 ${
                               index >= 3 ? "text-right" : "text-left"
@@ -172,7 +182,7 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-0.5"
                       >
-                        Opening Balance
+                        {t("uiLabel.Opening Balance")}
                       </td>
                       <td
                         style={{ fontSize: fs }}
@@ -242,7 +252,7 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-0.5 text-right"
                       >
-                        Total
+                        {t("uiLabel.Total")}
                       </td>
                       <td
                         style={{ fontSize: totalFs }}
@@ -269,7 +279,7 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-0.5 text-right"
                       >
-                        Closing Balance
+                        {t("uiLabel.Closing Balance")}
                       </td>
                       <td
                         style={{ fontSize: totalFs }}
@@ -299,16 +309,16 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                 <thead className="bg-gray-100">
                   <tr>
                     {[
-                      "Grand Total",
-                      "Opening Dr",
-                      "Opening Cr",
-                      "Debit",
-                      "Credit",
-                      "Closing Dr",
-                      "Closing Cr",
+                      t("uiLabel.Grand Total"),
+                      t("uiLabel.Opening Dr"),
+                      t("uiLabel.Opening Cr"),
+                      t("uiLabel.Debit"),
+                      t("uiLabel.Credit"),
+                      t("uiLabel.Closing Dr"),
+                      t("uiLabel.Closing Cr"),
                     ].map((label, index) => (
                       <th
-                        key={label}
+                        key={index}
                         style={{ fontSize: totalFs }}
                         className={`border border-gray-900 px-2 py-1 ${
                           index === 0 ? "text-left" : "text-right"
@@ -322,7 +332,7 @@ const GeneralLedgerPrint = React.forwardRef<HTMLDivElement, GeneralLedgerPrintPr
                 <tbody>
                   <tr className="font-semibold">
                     <td style={{ fontSize: totalFs }} className="border border-gray-900 px-2 py-0.5">
-                      {accounts.length === 1 ? "Account Total" : "All Accounts"}
+                      {accounts.length === 1 ? t("reportUiA.generalLedger.accountTotal") : t("uiLabel.All Accounts")}
                     </td>
                     <td
                       style={{ fontSize: totalFs }}

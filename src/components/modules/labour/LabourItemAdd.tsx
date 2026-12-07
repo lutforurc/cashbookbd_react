@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiHome, FiSave } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -31,6 +32,7 @@ const emptyForm = {
  * product does.
  */
 const LabourItemAdd = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -76,7 +78,7 @@ const LabourItemAdd = () => {
       if (row) {
         fill(row);
       } else {
-        toast.info('That labour item no longer exists');
+        toast.info(t('stockUi.labour.itemGone'));
         navigate(routes.labour_item);
       }
 
@@ -85,37 +87,37 @@ const LabourItemAdd = () => {
   }, [editingId]);
 
   const categoryOptions = useMemo(
-    () => [{ id: '', name: 'Select Category' }, ...(Array.isArray(categoryDdl) ? categoryDdl : [])],
-    [categoryDdl],
+    () => [{ id: '', name: t('uiLabel.Select Category') }, ...(Array.isArray(categoryDdl) ? categoryDdl : [])],
+    [categoryDdl, t],
   );
 
   const unitOptions = useMemo(
     () => [
-      { id: '', name: 'Select Unit' },
+      { id: '', name: t('uiLabel.Select Unit') },
       ...(Array.isArray(unitDdl) ? unitDdl.map((u: any) => ({ id: u.id ?? u.value, name: u.name ?? u.label })) : []),
     ],
-    [unitDdl],
+    [unitDdl, t],
   );
 
   const handleSave = async () => {
-    if (!form.name.trim()) return toast.info('Please enter an item name');
-    if (!form.lab_cat_id) return toast.info('Please select a category');
-    if (!form.unit_id) return toast.info('Please select a unit');
+    if (!form.name.trim()) return toast.info(t('stockUi.labour.enterItemName'));
+    if (!form.lab_cat_id) return toast.info(t('stockUi.labour.selectCategory'));
+    if (!form.unit_id) return toast.info(t('stockUi.labour.selectUnit'));
 
     const result = await dispatch(labourItemSave({ id: editingId, ...form }));
 
     if (labourItemSave.rejected.match(result)) {
-      toast.info(String(result.payload ?? 'Could not save the labour item'));
+      toast.info(String(result.payload ?? t('stockUi.labour.saveItemFailed')));
       return;
     }
 
-    toast.success(editingId ? 'Labour item updated' : 'Labour item saved');
+    toast.success(editingId ? t('stockUi.labour.itemUpdated') : t('stockUi.labour.itemSaved'));
     navigate(routes.labour_item);
   };
 
   return (
     <div>
-      <HelmetTitle title={editingId ? 'Edit Labour Item' : 'New Labour Item'} />
+      <HelmetTitle title={editingId ? t('stockUi.labour.editItem') : t('stockUi.labour.newItem')} />
 
       {loadingRow ? <Loader /> : null}
 
@@ -127,7 +129,7 @@ const LabourItemAdd = () => {
         <DropdownCommon
           id="lab_cat_id"
           name="lab_cat_id"
-          label="Select Category"
+          label={t('uiLabel.Select Category')}
           value={form.lab_cat_id?.toString()}
           data={categoryOptions}
           onChange={(e: any) => setForm((prev) => ({ ...prev, lab_cat_id: e.target.value }))}
@@ -137,8 +139,8 @@ const LabourItemAdd = () => {
         <InputElement
  id="itemName"
  name="name"
- label="Enter Item Name"
- placeholder="Item Name"
+ label={t('stockUi.labour.enterItemNameLabel')}
+ placeholder={t('uiLabel.Item Name')}
  value={form.name}
  className="mb-0 "
  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
@@ -147,8 +149,8 @@ const LabourItemAdd = () => {
         <InputElement
  id="itemDescription"
  name="description"
- label="Item Description"
- placeholder="Enter Item Description"
+ label={t('uiLabel.Item Description')}
+ placeholder={t('uiLabel.Enter Item Description')}
  value={form.description}
  className="mb-0 "
  onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
@@ -158,7 +160,7 @@ const LabourItemAdd = () => {
           <DropdownCommon
             id="unit_id"
             name="unit_id"
-            label="Select Unit"
+            label={t('uiLabel.Select Unit')}
             value={form.unit_id?.toString()}
             data={unitOptions}
             onChange={(e: any) => setForm((prev) => ({ ...prev, unit_id: e.target.value }))}
@@ -167,9 +169,9 @@ const LabourItemAdd = () => {
           <InputElement
  id="purchase_price"
  name="purchase_price"
- label="Rate"
+ label={t('uiLabel.Rate')}
  type="number"
- placeholder="Enter Rate"
+ placeholder={t('stockUi.labour.enterRate')}
  value={form.purchase_price}
  className="mb-0 text-right"
  onChange={(e) => setForm((prev) => ({ ...prev, purchase_price: e.target.value }))}
@@ -178,7 +180,7 @@ const LabourItemAdd = () => {
 
         <div className="mt-1">
           <ToggleSwitch
-            label="Active"
+            label={t('uiLabel.Active')}
             checked={form.status}
             onChange={(checked) => setForm((prev) => ({ ...prev, status: checked }))}
           />
@@ -188,13 +190,13 @@ const LabourItemAdd = () => {
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={saving}
-            label={editingId ? 'Update' : 'Save'}
+            label={editingId ? t('uiLabel.Update') : t('uiLabel.Save')}
             className="mr-0 whitespace-nowrap text-center"
             icon={<FiSave className="mr-2 text-lg" />}
           />
           <ButtonLoading
             onClick={() => navigate(routes.labour_item)}
-            label="Back"
+            label={t('uiLabel.Back')}
             className="mr-0 whitespace-nowrap text-center"
             icon={<FiHome className="mr-2 text-lg" />}
           />

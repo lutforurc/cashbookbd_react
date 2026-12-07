@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FiSave, FiRefreshCcw, FiHome, FiPlus, FiEdit2 } from 'react-icons/fi';
@@ -14,6 +15,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { toast } from 'react-toastify';
 
 const AreaAdd = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const navigate = useNavigate();
@@ -56,7 +58,7 @@ const AreaAdd = (user: any) => {
           }));
         }
       } catch (error: any) {
-        toast.error(error?.message || 'Failed to load area');
+        toast.error(error?.message || t('moduleUi2.reBArea.failedLoad'));
       }
     })();
   }, [id]);
@@ -77,6 +79,7 @@ const AreaAdd = (user: any) => {
 
 
   const handleAreaSave = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
     try {
       // Call API to save area
@@ -90,7 +93,7 @@ const AreaAdd = (user: any) => {
         
       }
     } catch (error) {
-      toast.info(error?.message || 'Something went wrong while saving.', { toastId: `bank-payment-error-${error?.message}` });
+      toast.info(error?.message || t('trxUi.saveError'), { toastId: `bank-payment-error-${error?.message}` });
     }
     finally {
       handleReset();
@@ -99,13 +102,14 @@ const AreaAdd = (user: any) => {
   };
 
   const handleAreaUpdate = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
     try {
       await dispatch(updateArea({ ...formData, id } as any)).unwrap();
-      toast.success('Area updated successfully');
+      toast.success(t('moduleUi2.reBArea.updated'));
       navigate('/real-estate/area-list');
     } catch (error: any) {
-      toast.info(error?.message || 'Something went wrong while updating.');
+      toast.info(error?.message || t('moduleUi2.reBArea.updateError'));
     } finally {
       setButtonLoading(false);
     }
@@ -132,15 +136,15 @@ const AreaAdd = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title={isEdit ? 'Edit Area' : 'Add New Area'} />
+      <HelmetTitle title={isEdit ? t('moduleUi2.reBArea.editTitle') : t('moduleUi2.reBArea.addTitle')} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         {branchDdlData.isLoading == true ? <Loader /> : ''}
         <InputElement
           id="name"
           value={formData.name || ''}
           name="name"
-          placeholder="Enter Area Name"
-          label="Enter Area Name"
+          placeholder={t('moduleUi2.reBArea.enterName')}
+          label={t('moduleUi2.reBArea.enterName')}
           className=""
           onChange={handleOnChange}
         />
@@ -149,8 +153,8 @@ const AreaAdd = (user: any) => {
           id="latitude"
           value={formData.latitude || ''}
           name="latitude"
-          placeholder="Enter Latitude"
-          label="Enter Latitude"
+          placeholder={t('moduleUi2.reBArea.enterLatitude')}
+          label={t('moduleUi2.reBArea.enterLatitude')}
           className=""
           onChange={handleOnChange}
         />
@@ -158,8 +162,8 @@ const AreaAdd = (user: any) => {
           id="longitude"
           value={formData.longitude || ''}
           name="longitude"
-          placeholder="Enter Longitude"
-          label="Enter Longitude"
+          placeholder={t('moduleUi2.reBArea.enterLongitude')}
+          label={t('moduleUi2.reBArea.enterLongitude')}
           className=""
           onChange={handleOnChange}
         />
@@ -169,8 +173,8 @@ const AreaAdd = (user: any) => {
           id="description"
           value={formData.description || ''}
           name="description"
-          placeholder="Enter Description"
-          label="Enter Description"
+          placeholder={t('stockUi.unit.enterDescription')}
+          label={t('stockUi.unit.enterDescription')}
           className=""
           onChange={handleOnChange}
         />
@@ -178,15 +182,15 @@ const AreaAdd = (user: any) => {
           id="notes"
           value={formData.notes || ''}
           name="notes"
-          placeholder="Enter Notes"
-          label="Enter Notes"
+          placeholder={t('moduleUi2.reBArea.enterNotes')}
+          label={t('moduleUi2.reBArea.enterNotes')}
           className=""
           onChange={handleOnChange}
         />
         <DropdownCommon
  id="status"
  name="status"
- label="Select Status"
+ label={t('reUi.selectStatus')}
  onChange={handleOnSelectChange}
  value={formData.status || ''}
  className="bg-transparent mt-1"
@@ -199,7 +203,7 @@ const AreaAdd = (user: any) => {
           <ButtonLoading
             onClick={handleAreaUpdate}
             buttonLoading={buttonLoading}
-            label="Update"
+            label={t('uiLabel.Update')}
             className="whitespace-nowrap text-center mr-0"
             icon={<FiSave className="text-lg mr-2" />}
           />
@@ -207,7 +211,7 @@ const AreaAdd = (user: any) => {
           <ButtonLoading
             onClick={handleAreaSave}
             buttonLoading={buttonLoading}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap text-center mr-0"
             icon={<FiSave className="text-lg mr-2" />}
           />
@@ -215,14 +219,14 @@ const AreaAdd = (user: any) => {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           className="whitespace-nowrap text-center mr-0 p-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={handleBack}
           buttonLoading={false}
-          label="Back"
+          label={t('uiLabel.Back')}
           className="whitespace-nowrap text-center mr-0 p-2"
           icon={<FaArrowLeft className="text-lg mr-2" />}
         />

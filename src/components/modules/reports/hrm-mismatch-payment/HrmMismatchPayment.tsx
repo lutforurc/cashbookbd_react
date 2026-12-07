@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import { FiSearch } from 'react-icons/fi';
 
@@ -19,6 +20,7 @@ import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import { getHrmMismatchPayment } from './hrmMismatchPaymentSlice';
 
 const HrmMismatchPayment = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const hrmMismatchPayment = useSelector((state: any) => state.hrmMismatchPayment);
@@ -83,14 +85,14 @@ const HrmMismatchPayment = (user: any) => {
         emp_id: row.emp_id,
         remarks: row.remarks,
       });
-      toast.success(res?.data?.message || 'Duplicate deductions removed.');
+      toast.success(res?.data?.message || t('reportUiB.duplicateDeductionsRemoved'));
       setPendingRow(null);
       runReport();
     } catch (error: any) {
       toast.error(
         error?.response?.data?.error?.message ||
           error?.response?.data?.message ||
-          'Unable to remove duplicate deductions.',
+          t('reportUiB.duplicateDeductionsFailed'),
       );
     } finally {
       setDeletingKey(null);
@@ -100,7 +102,7 @@ const HrmMismatchPayment = (user: any) => {
   const columns = [
     {
       key: 'serial_number',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       width: '40px',
@@ -108,31 +110,31 @@ const HrmMismatchPayment = (user: any) => {
     },
     {
       key: 'vr_no',
-      header: 'Vr No.',
+      header: t('uiLabel.Vr. No.'),
       width: '110px',
       render: (row: any) => <div>{row.vr_no}</div>,
     },
     {
       key: 'vr_date',
-      header: 'Vr Date',
+      header: t('uiLabel.VR Date'),
       width: '100px',
       render: (row: any) => <div className="text-left">{formatDate(row.vr_date)}</div>,
     },
     {
       key: 'employee_name',
-      header: 'Employee',
+      header: t('uiLabel.Employee'),
       render: (row: any) => <div>{row.employee_name ?? `#${row.emp_id}`}</div>,
     },
     {
       key: 'remarks',
-      header: 'Month',
+      header: t('uiLabel.Month'),
       render: (row: any) => (
         <div>{String(row.remarks || '').replace('Loan deduction for the month of ', '')}</div>
       ),
     },
     {
       key: 'dup_count',
-      header: 'Times',
+      header: t('reportUiB.times'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       width: '70px',
@@ -142,12 +144,12 @@ const HrmMismatchPayment = (user: any) => {
     },
     {
       key: 'amounts',
-      header: 'Amounts',
+      header: t('reportUiB.amounts'),
       render: (row: any) => <div>{row.amounts}</div>,
     },
     {
       key: 'total_deducted',
-      header: 'Total Deducted (Tk)',
+      header: t('reportUiB.totalDeductedTk'),
       is_number: true,
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -158,7 +160,7 @@ const HrmMismatchPayment = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       width: '110px',
@@ -173,9 +175,9 @@ const HrmMismatchPayment = (user: any) => {
               disabled={isDeleting || deletingKey !== null}
               variant="danger"
               className="rounded px-3 py-1 text-xs font-medium disabled:opacity-50"
-              title="Keep one, remove duplicate deductions"
+              title={t('uiLabel.Keep one, remove duplicate deductions')}
             >
-              {isDeleting ? 'Clearing...' : 'Clear'}
+              {isDeleting ? t('reportUiB.clearing') : t('uiLabel.Clear')}
             </Button>
           </div>
         );
@@ -185,22 +187,23 @@ const HrmMismatchPayment = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title={'Salary Mismatch Report'} />
+      <HelmetTitle title={t('uiLabel.Salary Mismatch Report')} />
 
       <div className="mb-2">
         <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-5 md:gap-x-4">
           <div>
-            <label className="mb-1 block text-sm font-medium">Select Branch</label>
+            <label className="mb-1 block text-sm font-medium">{t('uiLabel.Select Branch')}</label>
             {branchDdlData?.isLoading ? <Loader /> : ''}
             <BranchDropdown
               onChange={handleBranchChange}
+              value={branchId == null ? '' : String(branchId)}
               className="w-full font-medium text-sm p-2"
               branchDdl={dropdownData}
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">Start Date</label>
+            <label className="mb-1 block text-sm font-medium">{t('uiLabel.Start Date')}</label>
             <InputDatePicker
  setCurrentDate={setStartDate}
  className="font-medium text-sm w-full "
@@ -210,7 +213,7 @@ const HrmMismatchPayment = (user: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium">End Date</label>
+            <label className="mb-1 block text-sm font-medium">{t('uiLabel.End Date')}</label>
             <InputDatePicker
  setCurrentDate={setEndDate}
  className="font-medium text-sm w-full "
@@ -223,7 +226,7 @@ const HrmMismatchPayment = (user: any) => {
             <ButtonLoading
               onClick={handleRun}
               buttonLoading={hrmMismatchPayment?.isLoading}
-              label="Search"
+              label={t('uiLabel.Search')}
               className="mt-0 md:mt-6 whitespace-nowrap"
               icon={<FiSearch size={15} />}
             />
@@ -238,25 +241,24 @@ const HrmMismatchPayment = (user: any) => {
 
       <ConfirmModal
         show={!!pendingRow}
-        title="Confirm Deletion"
-        confirmLabel="Confirm"
-        cancelLabel="Cancel"
+        title={t('uiLabel.Confirm Deletion')}
+        confirmLabel={t('uiLabel.Confirm')}
+        cancelLabel={t('uiLabel.Cancel')}
         loading={deletingKey !== null}
         message={
           pendingRow ? (
             <div className="text-sm">
               <p>
-                Voucher <span className="font-semibold">{pendingRow.vr_no}</span> —{' '}
+                {t('uiLabel.Voucher')} <span className="font-semibold">{pendingRow.vr_no}</span> —{' '}
                 <span className="font-semibold">
                   {pendingRow.employee_name ?? `#${pendingRow.emp_id}`}
                 </span>{' '}
                 ({pendingRow.remarks})
               </p>
               <p className="mt-2">
-                <span className="font-semibold text-red-600">{pendingRow.dup_count}</span> deductions
-                found. One will be kept and the rest removed.
+                {t('reportUiB.duplicateDeductionsFound', { count: pendingRow.dup_count })}
               </p>
-              <p className="mt-2">Are you sure?</p>
+              <p className="mt-2">{t('uiLabel.Are you sure?')}</p>
             </div>
           ) : null
         }

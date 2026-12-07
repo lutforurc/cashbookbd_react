@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiPlus, FiRefreshCcw, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -40,10 +41,11 @@ import routes from '../../../services/appRoutes';
  * They stay where they were, as history, on the Material Issue screens.
  */
 
+/** Translation keys -- translated where drawn, so a language switch reaches them. */
 const KIND_LABEL: Record<string, string> = {
-  issue: 'Issue',
-  opening: 'Opening',
-  adjust: 'Count adjustment',
+  issue: 'uiLabel.Issue',
+  opening: 'uiLabel.Opening',
+  adjust: 'hotelUi.amenityIssue.countAdjustment',
 };
 
 const KIND_CLASS: Record<string, string> = {
@@ -58,12 +60,13 @@ const qty = (value: any) => Number(Number(value ?? 0).toFixed(3));
 const showDate = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
 
 const AmenityIssue = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [tab, setTab] = useState<'entries' | 'balance'>('entries');
 
   return (
     <div>
-      <HelmetTitle title="Amenity Issue" />
+      <HelmetTitle title={t('uiLabel.Amenity Issue')} />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className={TAB_BAR.replace('mb-3 ', '')}>
@@ -74,7 +77,7 @@ const AmenityIssue = () => {
               onClick={() => setTab(key)}
               className={tabPill(tab === key)}
             >
-              <TabLabel>{key === 'entries' ? 'Entries' : 'Stock Balance'}</TabLabel>
+              <TabLabel>{key === 'entries' ? t('uiLabel.Entries') : t('hotelUi.amenityIssue.stockBalance')}</TabLabel>
             </button>
           ))}
         </div>
@@ -82,18 +85,18 @@ const AmenityIssue = () => {
         <div className="flex flex-wrap gap-2">
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_amenity_issue_new}?kind=issue`)}
-            label="Issue"
+            label={t('uiLabel.Issue')}
             variant="primary"
             icon={<FiPlus size={16} />}
           />
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_amenity_issue_new}?kind=opening`)}
-            label="Opening"
+            label={t('uiLabel.Opening')}
             icon={<FiPlus size={16} />}
           />
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_amenity_issue_new}?kind=adjust`)}
-            label="Count Adjustment"
+            label={t('uiLabel.Count Adjustment')}
             icon={<FiPlus size={16} />}
           />
         </div>
@@ -107,6 +110,7 @@ const AmenityIssue = () => {
 /* ------------------------------------------------------------------ */
 
 const Entries = () => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -142,7 +146,7 @@ const Entries = () => {
       if (ticket !== latest.current) return;
 
       setRows([]);
-      toast.error(error?.response?.data?.message || 'Could not read the entries');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssue.errReadEntries'));
     } finally {
       if (ticket === latest.current) setLoading(false);
     }
@@ -168,7 +172,7 @@ const Entries = () => {
       const move = res?.data?.data?.data ?? {};
       setOpen((prev) => ({ ...prev, [id]: move.lines ?? [] }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the entry');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssue.errReadEntry'));
     }
   };
 
@@ -177,14 +181,14 @@ const Entries = () => {
       const res = await httpService.post(`${API_HOTEL_ITEM_STOCK_URL}/delete/${id}`, {});
 
       if (!res?.data?.success) {
-        toast.error(res?.data?.message || 'Could not delete it');
+        toast.error(res?.data?.message || t('hotelUi.amenityIssue.errDelete'));
         return;
       }
 
-      toast.success(res.data.message || 'Deleted');
+      toast.success(res.data.message || t('hotelUi.amenityIssue.deleted'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not delete it');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssue.errDelete'));
     }
   };
 
@@ -192,54 +196,54 @@ const Entries = () => {
     () => [
       {
         key: 'move_no',
-        header: 'No',
+        header: t('uiLabel.No'),
         render: (row: any) => (
           <button
             type="button"
             className="text-left text-primary hover:underline"
-            title="Show the items"
+            title={t('hotelUi.amenityIssue.showItems')}
             onClick={() => toggle(row.id)}
           >
             {row.move_no}
           </button>
         ),
       },
-      { key: 'move_date', header: 'Date', render: (row: any) => showDate(row.move_date) },
+      { key: 'move_date', header: t('uiLabel.Date'), render: (row: any) => showDate(row.move_date) },
       {
         key: 'kind',
-        header: 'Type',
+        header: t('uiLabel.Type'),
         render: (row: any) => (
           <span className={`rounded px-1.5 py-0.5 text-xs ${KIND_CLASS[row.kind] ?? ''}`}>
-            {KIND_LABEL[row.kind] ?? row.kind}
+            {KIND_LABEL[row.kind] ? t(KIND_LABEL[row.kind]) : row.kind}
           </span>
         ),
       },
       {
         key: 'building_name',
-        header: 'Building',
+        header: t('uiLabel.Building'),
         render: (row: any) => row.building_name || <span className="text-gray-400">—</span>,
       },
       {
         key: 'booking_no',
-        header: 'Event',
+        header: t('hotelUi.amenityIssue.event'),
         render: (row: any) => row.booking_no || <span className="text-gray-400">—</span>,
       },
       {
         key: 'received_by',
-        header: 'Received by',
+        header: t('hotelUi.amenityIssueForm.receivedBy'),
         render: (row: any) => row.received_by || <span className="text-gray-400">—</span>,
       },
-      { key: 'item_count', header: 'Items', headerClass: 'text-center', cellClass: 'text-center' },
+      { key: 'item_count', header: t('uiLabel.Items'), headerClass: 'text-center', cellClass: 'text-center' },
       {
         key: 'total_qty',
-        header: 'Total qty',
+        header: t('hotelUi.amenityIssue.totalQty'),
         headerClass: 'text-right',
         cellClass: 'text-right tabular-nums',
         render: (row: any) => qty(row.total_qty),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '70px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -255,7 +259,7 @@ const Entries = () => {
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [confirmId, open, load],
+    [confirmId, open, load, t],
   );
 
   return (
@@ -264,8 +268,8 @@ const Entries = () => {
         <div className="lg:col-span-3">
           <SearchInput
             id="moveSearch"
-            label="Search"
-            placeholder="No, receiver or event"
+            label={t('uiLabel.Search')}
+            placeholder={t('hotelUi.amenityIssue.searchPh')}
             search={search}
             setSearchValue={setSearch}
             className="w-full"
@@ -275,12 +279,12 @@ const Entries = () => {
           <DropdownCommon
             id="moveKind"
             name="moveKind"
-            label="Type"
+            label={t('uiLabel.Type')}
             data={[
-              { id: '', name: 'All types' },
-              { id: 'issue', name: 'Issue' },
-              { id: 'opening', name: 'Opening' },
-              { id: 'adjust', name: 'Count adjustment' },
+              { id: '', name: t('uiLabel.All types') },
+              { id: 'issue', name: t('uiLabel.Issue') },
+              { id: 'opening', name: t('uiLabel.Opening') },
+              { id: 'adjust', name: t('hotelUi.amenityIssue.countAdjustment') },
             ]}
             value={kind}
             onChange={(e: any) => setKind(e.target.value)}
@@ -291,7 +295,7 @@ const Entries = () => {
           <InputDatePicker
             id="moveFrom"
             name="moveFrom"
-            label="From"
+            label={t('uiLabel.From')}
             selectedDate={asDate(from)}
             setSelectedDate={(date: Date | null) => setFrom(asText(date))}
             setCurrentDate={(date: Date | null) => setFrom(asText(date))}
@@ -302,7 +306,7 @@ const Entries = () => {
           <InputDatePicker
             id="moveTo"
             name="moveTo"
-            label="To"
+            label={t('uiLabel.To')}
             selectedDate={asDate(to)}
             setSelectedDate={(date: Date | null) => setTo(asText(date))}
             setCurrentDate={(date: Date | null) => setTo(asText(date))}
@@ -310,7 +314,7 @@ const Entries = () => {
           />
         </div>
         <div className="lg:col-span-2">
-          <ButtonLoading onClick={load} label="Refresh" icon={<FiRefreshCcw size={16} />} />
+          <ButtonLoading onClick={load} label={t('uiLabel.Refresh')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>
 
@@ -330,7 +334,7 @@ const Entries = () => {
                       <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{line.head_name}</span>
                     </span>
                     <span className="tabular-nums">
-                      {row.kind === 'adjust' ? `counted ${qty(line.counted)}, ` : ''}
+                      {row.kind === 'adjust' ? t('hotelUi.amenityIssue.countedPrefix', { n: qty(line.counted) }) : ''}
                       {row.kind === 'issue' ? qty(-line.quantity) : `${line.quantity > 0 ? '+' : ''}${qty(line.quantity)}`}{' '}
                       {line.unit_name ?? ''}
                     </span>
@@ -339,7 +343,7 @@ const Entries = () => {
               </div>
             ) : null
           }
-          noDataMessage="Nothing in this range. Press Issue, Opening or Count Adjustment to make one."
+          noDataMessage={t('hotelUi.amenityIssue.noDataEntries')}
         />
       </div>
 
@@ -355,6 +359,7 @@ const Entries = () => {
 /* ------------------------------------------------------------------ */
 
 const StockBalance = () => {
+  const { t } = useTranslation();
   const [from, setFrom] = useState(dayjs().startOf('month').format('YYYY-MM-DD'));
   const [to, setTo] = useState(dayjs().format('YYYY-MM-DD'));
   const [headId, setHeadId] = useState('');
@@ -372,13 +377,13 @@ const StockBalance = () => {
       });
 
       if (res?.data?.success === false) {
-        toast.error(res.data.message || 'Could not read the stock');
+        toast.error(res.data.message || t('hotelUi.amenityIssue.errReadStock'));
         return;
       }
 
       setData(res?.data?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the stock');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssue.errReadStock'));
     } finally {
       setLoading(false);
     }
@@ -395,7 +400,7 @@ const StockBalance = () => {
       });
       setLedger(res?.data?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the ledger');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityIssue.errReadLedger'));
     }
   };
 
@@ -418,12 +423,12 @@ const StockBalance = () => {
   const columns = [
     {
       key: 'item_name',
-      header: 'Item',
+      header: t('uiLabel.Item'),
       render: (row: any) => (
         <button
           type="button"
           className="text-left text-primary hover:underline"
-          title="Open this item's ledger"
+          title={t('hotelUi.amenityIssue.openLedger')}
           onClick={() => openLedger(row)}
         >
           {row.item_name}
@@ -431,14 +436,14 @@ const StockBalance = () => {
         </button>
       ),
     },
-    { key: 'head_name', header: 'Head' },
-    number('opening', 'Opening'),
-    number('bought', 'Bought (+)'),
-    number('adjusted', 'Opening / Count (±)', true),
-    number('issued', 'Issued (−)'),
+    { key: 'head_name', header: t('uiLabel.Head') },
+    number('opening', t('uiLabel.Opening')),
+    number('bought', t('hotelUi.amenityIssue.bought')),
+    number('adjusted', t('hotelUi.amenityIssue.adjusted'), true),
+    number('issued', t('hotelUi.amenityIssue.issued')),
     {
       key: 'closing',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums font-semibold',
       render: (row: any) => (
@@ -447,7 +452,7 @@ const StockBalance = () => {
     },
     {
       key: 'value',
-      header: 'Approx. value',
+      header: t('hotelUi.amenityIssue.approxValue'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: any) => (Number(row.value) ? thousandSeparator(Number(row.value)) : '—'),
@@ -460,8 +465,8 @@ const StockBalance = () => {
         <div className="lg:col-span-3">
           <SearchInput
             id="balanceSearch"
-            label="Search"
-            placeholder="Item name"
+            label={t('uiLabel.Search')}
+            placeholder={t('hotelUi.amenityIssue.itemNamePh')}
             search={search}
             setSearchValue={setSearch}
             className="w-full"
@@ -471,9 +476,9 @@ const StockBalance = () => {
           <DropdownCommon
             id="balanceHead"
             name="balanceHead"
-            label="Head"
+            label={t('uiLabel.Head')}
             data={[
-              { id: '', name: 'All heads' },
+              { id: '', name: t('hotelUi.amenityIssue.allHeads') },
               ...(Array.isArray(data?.heads) ? data.heads : []).map((h: any) => ({ id: String(h.id), name: h.name })),
             ]}
             value={headId}
@@ -485,7 +490,7 @@ const StockBalance = () => {
           <InputDatePicker
             id="balanceFrom"
             name="balanceFrom"
-            label="From"
+            label={t('uiLabel.From')}
             selectedDate={asDate(from)}
             setSelectedDate={(date: Date | null) => setFrom(asText(date))}
             setCurrentDate={(date: Date | null) => setFrom(asText(date))}
@@ -496,7 +501,7 @@ const StockBalance = () => {
           <InputDatePicker
             id="balanceTo"
             name="balanceTo"
-            label="To"
+            label={t('uiLabel.To')}
             selectedDate={asDate(to)}
             setSelectedDate={(date: Date | null) => setTo(asText(date))}
             setCurrentDate={(date: Date | null) => setTo(asText(date))}
@@ -504,7 +509,7 @@ const StockBalance = () => {
           />
         </div>
         <div className="lg:col-span-2">
-          <ButtonLoading onClick={load} buttonLoading={loading} label="Run" icon={<FiRefreshCcw size={16} />} />
+          <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Run')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>
 
@@ -523,13 +528,13 @@ const StockBalance = () => {
             rows.length
               ? [
                   [
-                    { label: 'Total approximate value', colSpan: 7, className: 'text-right' },
+                    { label: t('hotelUi.amenityIssue.totalApproxValue'), colSpan: 7, className: 'text-right' },
                     { label: thousandSeparator(Number(data?.total_value ?? 0)), className: 'text-right' },
                   ],
                 ]
               : undefined
           }
-          noDataMessage="No expense items yet. They are set up under Fixed Assets → Items with Kind = Expense."
+          noDataMessage={t('hotelUi.amenityIssue.noDataBalance')}
         />
       </div>
 
@@ -538,16 +543,22 @@ const StockBalance = () => {
           <div className="mb-2 flex items-start justify-between gap-2">
             <div>
               <h3 className="text-base font-semibold text-black dark:text-white">
-                {ledger.item?.name} — ledger
+                {t('hotelUi.amenityIssue.ledgerTitle', { name: ledger.item?.name ?? '' })}
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                {ledger.item?.head_name} · {showDate(ledger.from)} to {showDate(ledger.to)} · opening{' '}
-                {qty(ledger.opening)} {ledger.item?.unit_name ?? ''}, closing {qty(ledger.closing)}
+                {t('hotelUi.amenityIssue.ledgerSub', {
+                  head: ledger.item?.head_name ?? '',
+                  from: showDate(ledger.from),
+                  to: showDate(ledger.to),
+                  opening: qty(ledger.opening),
+                  unit: ledger.item?.unit_name ?? '',
+                  closing: qty(ledger.closing),
+                })}
               </p>
             </div>
             <button
               type="button"
-              aria-label="Close the ledger"
+              aria-label={t('hotelUi.amenityIssue.closeLedger')}
               onClick={() => setLedger(null)}
               className={ICON_BUTTON_QUIET}
             >
@@ -558,38 +569,43 @@ const StockBalance = () => {
           <Table
             bordered
             columns={[
-              { key: 'date', header: 'Date', render: (r: any) => showDate(r.date) },
-              { key: 'ref', header: 'Reference' },
+              { key: 'date', header: t('uiLabel.Date'), render: (r: any) => showDate(r.date) },
+              { key: 'ref', header: t('uiLabel.Reference') },
               {
                 key: 'kind',
-                header: 'Type',
-                render: (r: any) => (r.kind === 'purchase' ? 'Purchase' : KIND_LABEL[r.kind] ?? r.kind),
+                header: t('uiLabel.Type'),
+                render: (r: any) =>
+                  r.kind === 'purchase'
+                    ? t('hotelUi.amenityIssue.purchase')
+                    : KIND_LABEL[r.kind]
+                      ? t(KIND_LABEL[r.kind])
+                      : r.kind,
               },
-              { key: 'note', header: 'Note', render: (r: any) => r.note || '' },
+              { key: 'note', header: t('uiLabel.Note'), render: (r: any) => r.note || '' },
               {
                 key: 'in',
-                header: 'In',
+                header: t('uiLabel.In'),
                 headerClass: 'text-right',
                 cellClass: 'text-right tabular-nums',
                 render: (r: any) => (r.in ? qty(r.in) : ''),
               },
               {
                 key: 'out',
-                header: 'Out',
+                header: t('uiLabel.Out'),
                 headerClass: 'text-right',
                 cellClass: 'text-right tabular-nums',
                 render: (r: any) => (r.out ? qty(r.out) : ''),
               },
               {
                 key: 'balance',
-                header: 'Balance',
+                header: t('uiLabel.Balance'),
                 headerClass: 'text-right',
                 cellClass: 'text-right tabular-nums font-semibold',
                 render: (r: any) => qty(r.balance),
               },
             ]}
             data={ledger.rows ?? []}
-            noDataMessage="No movement of this item in the range."
+            noDataMessage={t('hotelUi.amenityIssue.noMovement')}
           />
         </div>
       ) : null}

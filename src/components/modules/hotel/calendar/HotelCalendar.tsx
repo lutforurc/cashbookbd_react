@@ -2,6 +2,7 @@ import { SURFACE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { Trans, useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
@@ -38,17 +39,15 @@ import { clearCalendar, monthRead, timelineRead } from './calendarSlice';
  * reported as a good one.
  */
 
+// Names are translation keys, read at render.
 const VIEWS = [
-  { id: 'month', name: 'The month' },
-  { id: 'tape', name: 'Room by room' },
+  { id: 'month', name: 'hotelUi.calendar.viewMonth' },
+  { id: 'tape', name: 'hotelUi.calendar.viewTape' },
 ];
 
-const SPANS = [
-  { id: '7', name: '7 nights' },
-  { id: '14', name: '14 nights' },
-  { id: '21', name: '21 nights' },
-  { id: '31', name: '31 nights' },
-];
+const SPANS = ['7', '14', '21', '31'];
+
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 const asText = (date: Date | null) => {
   if (!date) return '';
@@ -114,19 +113,25 @@ const heat = (occupancy: number): string =>
  * A sequential scale needs its legend: five squares in a row say "these are one
  * colour getting stronger" in a way that a month of scattered cells cannot.
  */
-const HeatLegend = () => (
-  <div className="flex items-center gap-1.5 text-[0.65rem] text-gray-500 dark:text-gray-400">
-    <span>empty</span>
-    {HEAT.map((step) => (
-      <span
-        key={step.upTo}
-        className={`h-3 w-5 rounded-sm border border-black/5 dark:border-white/10 ${step.look}`}
-        title={step.upTo === 0 ? 'Nothing sold' : `up to ${step.upTo}% full`}
-      />
-    ))}
-    <span>full</span>
-  </div>
-);
+const HeatLegend = () => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex items-center gap-1.5 text-[0.65rem] text-gray-500 dark:text-gray-400">
+      <span>{t('hotelUi.calendar.empty')}</span>
+      {HEAT.map((step) => (
+        <span
+          key={step.upTo}
+          className={`h-3 w-5 rounded-sm border border-black/5 dark:border-white/10 ${step.look}`}
+          title={
+            step.upTo === 0 ? t('hotelUi.calendar.nothingSold') : t('hotelUi.calendar.upToFull', { n: step.upTo })
+          }
+        />
+      ))}
+      <span>{t('hotelUi.calendar.full')}</span>
+    </div>
+  );
+};
 
 /**
  * One cell of the tape chart.
@@ -157,8 +162,9 @@ const Figure = ({ label, value, hint }: { label: string; value: string; hint?: s
 
 const HotelCalendar = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
-  const month = useSelector((state: any) => state.hotelCalendar.month);
+  const month =useSelector((state: any) => state.hotelCalendar.month);
   const timeline = useSelector((state: any) => state.hotelCalendar.timeline);
   const monthLoading = useSelector((state: any) => state.hotelCalendar.monthLoading);
   const timelineLoading = useSelector((state: any) => state.hotelCalendar.timelineLoading);
@@ -254,7 +260,7 @@ const HotelCalendar = () => {
 
   return (
     <div>
-      <HelmetTitle title="Hotel Calendar" />
+      <HelmetTitle title={t('uiLabel.Hotel Calendar')} />
 
       <div className={TAB_BAR}>
         {VIEWS.map((item) => (
@@ -264,7 +270,7 @@ const HotelCalendar = () => {
             onClick={() => setView(item.id as 'month' | 'tape')}
             className={tabPill(view === item.id)}
           >
-            <TabLabel>{item.name}</TabLabel>
+            <TabLabel>{t(item.name)}</TabLabel>
           </button>
         ))}
       </div>
@@ -272,7 +278,7 @@ const HotelCalendar = () => {
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-            Property
+            {t('uiLabel.Property')}
           </span>
           <BranchDropdown
             id="hotel_calendar_branch"
@@ -286,14 +292,14 @@ const HotelCalendar = () => {
         {view === 'month' ? (
           <div className="md:col-span-2">
             <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Month
+              {t('uiLabel.Month')}
             </span>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 className="rounded border border-[rgb(var(--c-border))] p-2"
-                title="The month before"
+                title={t('hotelUi.calendar.monthBefore')}
               >
                 <FiChevronLeft />
               </Button>
@@ -304,7 +310,7 @@ const HotelCalendar = () => {
                 type="button"
                 onClick={() => shiftMonth(1)}
                 className="rounded border border-[rgb(var(--c-border))] p-2"
-                title="The month after"
+                title={t('hotelUi.calendar.monthAfter')}
               >
                 <FiChevronRight />
               </Button>
@@ -315,7 +321,7 @@ const HotelCalendar = () => {
             <InputDatePicker
               id="tape_from"
               name="from"
-              label="From"
+              label={t('uiLabel.From')}
               selectedDate={localDate(from)}
               setSelectedDate={(d: Date | null) => setFrom(asText(d))}
               setCurrentDate={(d: Date | null) => setFrom(asText(d))}
@@ -324,8 +330,8 @@ const HotelCalendar = () => {
             <DropdownCommon
               id="tape_span"
               name="days"
-              label="How far"
-              data={SPANS}
+              label={t('uiLabel.How far')}
+              data={SPANS.map((id) => ({ id, name: t('hotelUi.calendar.nightsSpan', { count: Number(id) }) }))}
               value={span}
               onChange={(event: any) => setSpan(event.target.value)}
             />
@@ -348,31 +354,30 @@ const HotelCalendar = () => {
             <>
               <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 <Figure
-                  label="Occupancy"
+                  label={t('uiLabel.Occupancy')}
                   value={`${totals.occupancy}%`}
-                  hint="Seat-nights taken — sold and held together — against every bed the property has, every night of the month."
+                  hint={t('hotelUi.calendar.occupancyHint')}
                 />
-                <Figure label="Seat-nights sold" value={String(totals.sold)} />
+                <Figure label={t('uiLabel.Seat-nights sold')} value={String(totals.sold)} />
                 <Figure
-                  label="Held, not sold"
+                  label={t('hotelUi.calendar.heldNotSold')}
                   value={String(totals.held)}
-                  hint="Tentative holds. They occupy the bed and earn nothing until somebody confirms them."
+                  hint={t('hotelUi.calendar.heldHint')}
                 />
                 <Figure
-                  label="ADR"
+                  label={t('uiLabel.ADR')}
                   value={money(totals.adr)}
-                  hint="Average Daily Rate — room revenue divided by the beds that were SOLD."
+                  hint={t('hotelUi.calendar.adrHint')}
                 />
                 <Figure
-                  label="RevPAR"
+                  label={t('uiLabel.RevPAR')}
                   value={money(totals.revpar)}
-                  hint="Revenue Per Available Room — the same revenue divided by every bed the property HAS, sold or not. Always the smaller of the two, and the one that shows an empty month for what it is."
+                  hint={t('hotelUi.calendar.revparHint')}
                 />
               </div>
 
               <p className="mb-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Room revenue is the rent held against each night — before service charge and VAT,
-                which is what ADR means. {month?.capacity_note}
+                {t('hotelUi.calendar.revenueNote')} {month?.capacity_note}
               </p>
             </>
           ) : null}
@@ -382,12 +387,12 @@ const HotelCalendar = () => {
               <table className="w-full min-w-[42rem] table-fixed border-collapse">
                 <thead>
                   <tr>
-                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((name) => (
+                    {WEEKDAYS.map((name) => (
                       <th
                         key={name}
                         className="border border-[rgb(var(--c-border))] p-1 text-xs font-semibold text-gray-500 dark:text-gray-400"
                       >
-                        {name}
+                        {t(`hotelUi.calendar.${name}`)}
                       </th>
                     ))}
                   </tr>
@@ -425,11 +430,11 @@ const HotelCalendar = () => {
                               <div className="mt-auto text-[0.65rem] leading-tight">
                                 {day.sold || day.held ? (
                                   <div>
-                                    {day.sold} sold
-                                    {day.held ? ` · ${day.held} held` : ''}
+                                    {t('hotelUi.calendar.sold', { n: day.sold })}
+                                    {day.held ? t('hotelUi.calendar.held', { n: day.held }) : ''}
                                   </div>
                                 ) : (
-                                  <div className="opacity-60">empty</div>
+                                  <div className="opacity-60">{t('hotelUi.calendar.empty')}</div>
                                 )}
 
                                 {day.revenue ? <div>{money(day.revenue)}</div> : null}
@@ -460,8 +465,7 @@ const HotelCalendar = () => {
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  ↓ arrivals · ↑ departures. A departure is counted on the morning after the last
-                  night slept, not on the date the booking was written to.
+                  {t('hotelUi.calendar.arrowsNote')}
                 </p>
 
                 <HeatLegend />
@@ -477,7 +481,7 @@ const HotelCalendar = () => {
                 <thead>
                   <tr>
                     <th className={`sticky left-0 z-10 border border-[rgb(var(--c-border))] ${SURFACE} p-1 text-left`}>
-                      Room
+                      {t('uiLabel.Room')}
                     </th>
                     {timeline.dates.map((day: any) => (
                       <th
@@ -500,7 +504,7 @@ const HotelCalendar = () => {
                       <th className={`sticky left-0 z-10 whitespace-nowrap border border-[rgb(var(--c-border))] ${SURFACE} p-1 text-left font-medium text-black dark:text-white`}>
                         {room.name}
                         <span className="ml-1 text-[0.65rem] font-normal text-gray-500 dark:text-gray-400">
-                          {room.capacity} bed{room.capacity === 1 ? '' : 's'}
+                          {t('hotelUi.calendar.beds', { count: room.capacity })}
                         </span>
                       </th>
 
@@ -512,12 +516,15 @@ const HotelCalendar = () => {
                           }`}
                           title={
                             cell.taken
-                              ? `${cell.date}: ${cell.taken} of ${cell.capacity} taken — ${
-                                  cell.booking_no
-                                }${cell.guest ? `, ${cell.guest}` : ''}${
-                                  cell.shared ? ' and others' : ''
-                                }${cell.free_stay ? ' · complimentary / house use, not charged' : ''}`
-                              : `${cell.date}: free`
+                              ? `${t('hotelUi.calendar.cellTaken', {
+                                  date: cell.date,
+                                  taken: cell.taken,
+                                  capacity: cell.capacity,
+                                  booking: cell.booking_no,
+                                })}${cell.guest ? `, ${cell.guest}` : ''}${
+                                  cell.shared ? t('hotelUi.calendar.andOthers') : ''
+                                }${cell.free_stay ? t('hotelUi.calendar.freeStay') : ''}`
+                              : t('hotelUi.calendar.cellFree', { date: cell.date })
                           }
                         >
                           {/* ⚠️ The count, not just the colour. A dormitory with
@@ -543,11 +550,7 @@ const HotelCalendar = () => {
               </table>
 
               <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Each cell says how many of that room&rsquo;s beds are taken that night — amber is
-                part of a room, red is all of it, and a ringed number is a complimentary or
-                house-use stay. <strong>Nothing here books anything:</strong> a
-                room is taken on the Bookings screen, and this is what was held when the page was
-                read.
+                <Trans t={t} i18nKey="hotelUi.calendar.tapeNote" components={{ b: <strong /> }} />
               </p>
             </div>
           ) : null}

@@ -9,6 +9,7 @@ import InputElement from '../../../utils/fields/InputElement';
 import { Input } from '../../../utils/fields/FormControls';
 import httpService from '../../../services/httpService';
 import { API_REFERRERS_URL } from '../../../services/apiRoutes';
+import { useTranslation } from 'react-i18next';
 
 interface ReferrerMasterModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ const BLANK = { name: '', mobile: '', address: '' };
  * retired referrer drops off the invoice popup and stays on the report.
  */
 const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClose, onChanged }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [draft, setDraft] = useState({ ...BLANK });
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -46,7 +48,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
         setRows(Array.isArray(list) ? list : []);
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not read the referrers.');
+        if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.referrersLoadFailed'));
       })
       .finally(() => setLoading(false));
   };
@@ -57,7 +59,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
 
   const add = () => {
     if (!draft.name.trim()) {
-      toast.info('A name is required.');
+      toast.info(t('reportUiB.nameRequired'));
       return;
     }
 
@@ -70,20 +72,20 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
         address: draft.address.trim(),
       })
       .then((response: any) => {
-        toast.success(response?.data?.message || 'Referrer added.');
+        toast.success(response?.data?.message || t('reportUiB.referrerAdded'));
         setDraft({ ...BLANK });
         load();
         onChanged();
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not add the referrer.');
+        if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.referrerAddFailed'));
       })
       .finally(() => setSaving(false));
   };
 
   const saveEdit = (id: number) => {
     if (!editDraft.name.trim()) {
-      toast.info('A name is required.');
+      toast.info(t('reportUiB.nameRequired'));
       return;
     }
 
@@ -96,13 +98,13 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
         address: editDraft.address.trim(),
       })
       .then((response: any) => {
-        toast.success(response?.data?.message || 'Referrer updated.');
+        toast.success(response?.data?.message || t('reportUiB.referrerUpdated'));
         setEditingId(null);
         load();
         onChanged();
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not update the referrer.');
+        if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.referrerUpdateFailed'));
       })
       .finally(() => setSaving(false));
   };
@@ -113,12 +115,12 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
     httpService
       .patch(`${API_REFERRERS_URL}/${row.id}/status`, { status: Number(row.status) === 1 ? 0 : 1 })
       .then((response: any) => {
-        toast.success(response?.data?.message || 'Referrer updated.');
+        toast.success(response?.data?.message || t('reportUiB.referrerUpdated'));
         load();
         onChanged();
       })
       .catch((error: any) => {
-        if (!error?.toastReported) toast.error(error?.response?.data?.message || 'Could not change the referrer.');
+        if (!error?.toastReported) toast.error(error?.response?.data?.message || t('reportUiB.referrerChangeFailed'));
       })
       .finally(() => setSaving(false));
   };
@@ -141,10 +143,10 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <div>
             <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-              Sales Referrers
+              {t('uiLabel.Sales Referrers')}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              The list the invoice popup picks from. A retired referrer keeps the bills they already brought.
+            <p className="text-xs text-[rgb(var(--c-text-muted))]">
+              {t('reportUiB.referrerListHint')}
             </p>
           </div>
           <Button
@@ -161,8 +163,8 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
             <InputElement
               id="referrer_name"
               name="name"
-              label="Name"
-              placeholder="Name"
+              label={t('uiLabel.Name')}
+              placeholder={t('uiLabel.Name')}
               value={draft.name}
               onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))}
               onKeyDown={(event) => event.key === 'Enter' && add()}
@@ -170,23 +172,23 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
             <InputElement
               id="referrer_mobile"
               name="mobile"
-              label="Mobile"
-              placeholder="Mobile"
+              label={t('uiLabel.Mobile')}
+              placeholder={t('uiLabel.Mobile')}
               value={draft.mobile}
               onChange={(event) => setDraft((prev) => ({ ...prev, mobile: event.target.value }))}
             />
             <InputElement
               id="referrer_address"
               name="address"
-              label="Address"
-              placeholder="Address"
+              label={t('uiLabel.Address')}
+              placeholder={t('uiLabel.Address')}
               value={draft.address}
               onChange={(event) => setDraft((prev) => ({ ...prev, address: event.target.value }))}
             />
             <ButtonLoading
               onClick={add}
               buttonLoading={saving}
-              label="Add"
+              label={t('uiLabel.Add')}
               className="whitespace-nowrap text-center"
               icon={<FiPlus className="text-lg mr-2" />}
             />
@@ -194,13 +196,13 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
         </div>
 
         <div className="overflow-y-auto p-4">
-          <table className="min-w-full text-left text-sm text-gray-700 dark:text-gray-300">
+          <table className="min-w-full text-left text-sm text-[rgb(var(--c-text))]">
             <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase">
               <tr>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Mobile</th>
-                <th className="px-3 py-2">Address</th>
-                <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">{t('uiLabel.Name')}</th>
+                <th className="px-3 py-2">{t('uiLabel.Mobile')}</th>
+                <th className="px-3 py-2">{t('uiLabel.Address')}</th>
+                <th className="px-3 py-2">{t('uiLabel.Status')}</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
@@ -218,7 +220,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
                           type="button"
                           onClick={() => saveEdit(row.id)}
                           className={iconButtonQuiet('success', 'mr-2 rounded-sm')}
-                          title="Save"
+                          title={t('uiLabel.Save')}
                         >
                           <FiSave />
                         </Button>
@@ -226,7 +228,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
                           type="button"
                           onClick={() => setEditingId(null)}
                           className={`${ICON_BUTTON_QUIET} rounded-sm`}
-                          title="Cancel"
+                          title={t('uiLabel.Cancel')}
                         >
                           <FiX />
                         </Button>
@@ -241,7 +243,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
                         {Number(row.status) === 1 ? (
                           'Active'
                         ) : (
-                          <span className="text-red-500">Retired</span>
+                          <span className="text-red-500">{t('reportUiB.retired')}</span>
                         )}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2">
@@ -256,7 +258,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
                             });
                           }}
                           className={iconButtonQuiet('edit', 'mr-2 rounded-sm')}
-                          title="Edit"
+                          title={t('uiLabel.Edit')}
                         >
                           <FiEdit2 />
                         </Button>
@@ -265,7 +267,7 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
                           onClick={() => toggleStatus(row)}
                           className={rowActionClass('ghost')}
                         >
-                          {Number(row.status) === 1 ? 'Retire' : 'Reactivate'}
+                          {Number(row.status) === 1 ? t('uiLabel.Retire') : t('reportUiB.reactivate')}
                         </button>
                       </td>
                     </>
@@ -275,8 +277,8 @@ const ReferrerMasterModal: React.FC<ReferrerMasterModalProps> = ({ isOpen, onClo
 
               {!rows.length ? (
                 <tr>
-                  <td colSpan={5} className="py-4 text-center text-gray-500 dark:text-gray-400">
-                    {loading ? 'Loading…' : 'No referrers yet.'}
+                  <td colSpan={5} className="py-4 text-center text-[rgb(var(--c-text-muted))]">
+                    {loading ? t('uiLabel.Loading...') : t('reportUiB.noReferrersYet')}
                   </td>
                 </tr>
               ) : null}

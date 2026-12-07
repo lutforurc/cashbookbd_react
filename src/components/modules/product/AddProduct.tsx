@@ -10,7 +10,12 @@ import { getPackSizeDdl } from '../packsize/packSizeSlice';
 import Loader from '../../../common/Loader';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { editProduct, storeProduct, updateProduct } from './productSlice';
+import {
+  clearProductEditData,
+  editProduct,
+  storeProduct,
+  updateProduct,
+} from './productSlice';
 import { useLocation, useParams } from 'react-router-dom';
 import { warrantyType } from '../../utils/fields/DataConstant';
 import { FiArrowLeft, FiRefreshCcw, FiSave } from 'react-icons/fi';
@@ -154,7 +159,7 @@ const AddProduct = () => {
   // the Unit field uses -- no second endpoint, and never a unit the branch
   // cannot reach. A leading blank lets a pair be left empty.
   const measurementUnitOptions = [
-    { id: '', name: 'Not applicable' },
+    { id: '', name: t('stockUi.productList.notApplicable') },
     ...(Array.isArray(unitOptions) ? unitOptions : []),
   ];
 
@@ -187,15 +192,15 @@ const AddProduct = () => {
     }
   }, [product?.editData]);
 
-
-  console.log('====================================');
-  console.log("product", product);
-  console.log('====================================');
-
   useEffect(() => {
     if (id) {
       dispatch(editProduct(id));
+      return;
     }
+    // Same component serves Add and Edit: a fresh Add must not show the
+    // product last opened for editing.
+    dispatch(clearProductEditData());
+    setFormData(initialProduct);
   }, [id, dispatch]);
 
 
@@ -233,13 +238,13 @@ const AddProduct = () => {
       updateProduct(payload, (d: any) => {
         savingRef.current = false;
         if (d?.success) {
-          toast.success(d?.message || 'Product updated successfully');
+          toast.success(d?.message || t('stockUi.product.updatedOk'));
           setTimeout(() => {
             setFormData(initialProduct);
             navigate(backTo);
           }, 1000);
         } else {
-          toast.error(d?.message || 'Product could not be updated.');
+          toast.error(d?.message || t('stockUi.product.updateFailed'));
         }
       }),
     );
@@ -298,31 +303,31 @@ const AddProduct = () => {
       value: any,
       label: string,
       pattern: RegExp,
-      maxDecimals: string,
+      maxDecimals: number,
     ): string | null => {
       const text = String(value ?? '').trim();
       if (text === '') return null;
       if (!pattern.test(text)) {
-        return `${label} must be a number with at most ${maxDecimals} decimals.`;
+        return t('stockUi.productList.decimalError', { label, n: maxDecimals });
       }
       return null;
     };
 
     const valueError =
-      decimal(formData.measurement, 'Measurement', measurementPattern, 'three') ||
-      decimal(formData.package_size, 'Package size', packageSizePattern, 'two');
+      decimal(formData.measurement, t('uiLabel.Measurement'), measurementPattern, 3) ||
+      decimal(formData.package_size, t('uiLabel.Package Size'), packageSizePattern, 2);
     if (valueError) return valueError;
 
     const hasMeasurement = String(formData.measurement ?? '').trim() !== '';
     const hasMeasurementUnit = String(formData.measurement_unit_id ?? '').trim() !== '';
     if (hasMeasurement !== hasMeasurementUnit) {
-      return 'Measurement and measurement unit must be given together.';
+      return t('stockUi.productList.measurementPairError');
     }
 
     const hasPackageSize = String(formData.package_size ?? '').trim() !== '';
     const hasPackageUnit = String(formData.package_unit_id ?? '').trim() !== '';
     if (hasPackageSize !== hasPackageUnit) {
-      return 'Package size and package type must be given together.';
+      return t('stockUi.productList.packagePairError');
     }
 
     return null;
@@ -332,26 +337,26 @@ const AddProduct = () => {
     e.preventDefault();
 
     if (!formData.category_id) {
-      toast.info('Please select category.');
+      toast.info(t('stockUi.product.categorySelectRequired'));
       return;
     } else if (!(formData.product_type || '').trim()) {
-      toast.info('Please enter product type.');
+      toast.info(t('stockUi.product.productTypeRequired'));
       return;
     } else if (!(formData.name || '').trim()) {
-      toast.info('Please enter valid name.');
+      toast.info(t('stockUi.product.nameRequired'));
       return;
     } else if (localCode && !(formData.name_local || '').trim()) {
       // "Enable Bangla" on: a required English field needs its Bangla too.
-      toast.info(t('data.localRequired', { field: 'Product Name', language: localName }));
+      toast.info(t('data.localRequired', { field: t('uiLabel.Product Name'), language: localName }));
       return;
     } else if (!(formData.description || '').trim()) {
-      toast.info('Please enter description.');
+      toast.info(t('stockUi.product.descriptionRequired'));
       return;
     } else if (localCode && !(formData.description_local || '').trim()) {
-      toast.info(t('data.localRequired', { field: 'Product Description', language: localName }));
+      toast.info(t('data.localRequired', { field: t('uiLabel.Product Description'), language: localName }));
       return;
     } else if (!(formData.unit_id || '').trim()) {
-      toast.info('Please select unit.');
+      toast.info(t('stockUi.product.unitRequired'));
       return;
     }
 
@@ -364,7 +369,7 @@ const AddProduct = () => {
     // A negative opening is taken only on the customer screens and Account
     // Opening Balance; the server refuses it here too.
     if (Number(formData.opening_qty || 0) < 0 || Number(formData.opening_rate || 0) < 0) {
-      toast.info('Opening quantity and rate cannot be negative.');
+      toast.info(t('stockUi.product.openingNegative'));
       return;
     }
 
@@ -403,7 +408,7 @@ const AddProduct = () => {
             sales_price: '',
           }));
         } else {
-          toast.error(d?.message || 'Failed');
+          toast.error(d?.message || t('stockUi.product.saveFailed'));
         }
       }),
     );
@@ -500,12 +505,12 @@ const AddProduct = () => {
   };
 
   const brandOptions = [
-    { id: '', name: 'Not applicable' },
+    { id: '', name: t('stockUi.productList.notApplicable') },
     ...withLocalNames(brand?.brandDdl?.data, languageCode),
   ];
 
   const optionsWithAll = [
-    { id: '', name: 'Select Category' },
+    { id: '', name: t('uiLabel.Select Category') },
     ...withLocalNames(ddlCategory, languageCode),
   ];
 
@@ -513,7 +518,7 @@ const AddProduct = () => {
   // pick -- CategoryDropdown auto-selects its first option when nothing is
   // chosen yet.
   const productGroupOptions = [
-    { id: '', name: 'Not applicable' },
+    { id: '', name: t('stockUi.productList.notApplicable') },
     ...withLocalNames(ddlProductGroup, languageCode),
   ];
 
@@ -532,7 +537,7 @@ const AddProduct = () => {
 
   // Same shape as the group: optional, so it opens on "Not applicable".
   const packSizeOptions = [
-    { id: '', name: 'Not applicable' },
+    { id: '', name: t('stockUi.productList.notApplicable') },
     ...(Array.isArray(ddlPackSize) ? ddlPackSize : []),
   ];
 
@@ -578,19 +583,15 @@ const AddProduct = () => {
     }));
   };
 
-  console.log('====================================');
-  console.log("category control", settings?.data?.branch?.warranty_controll);
-  console.log('====================================');
-
 
   return (
     <div>
-      <HelmetTitle title={formData?.id ? 'Edit Product' : 'Add New Product'} />
+      <HelmetTitle title={formData?.id ? t('uiLabel.Edit Product') : t('stockUi.product.addTitle')} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {category.isLoading == true ? <Loader /> : ''}
 
         <div>
-          <label htmlFor="" className='text-sm'>Select Brand</label>
+          <label htmlFor="" className='text-sm'>{t('uiLabel.Select Brand')}</label>
           <CategoryDropdown
             onChange={handleBrandChange}
             className="w-full text-sm !"
@@ -600,25 +601,25 @@ const AddProduct = () => {
         </div>
         {needProductGroup && (
           <div>
-            <label htmlFor="" className='text-sm'>Select Product Group</label>
+            <label htmlFor="" className='text-sm'>{t('stockUi.product.selectProductGroup')}</label>
             <CategoryDropdown
               onChange={handleGroupChange}
               className="w-full text-sm !"
               categoryDdl={productGroupOptions}
               value={formData.group_id}
-              placeholder="Not Applicable..."
+              placeholder={t('stockUi.product.notApplicablePlaceholder')}
             />
           </div>
         )}
         {needPackage && (
           <div>
-            <label htmlFor="" className='text-sm'>Select Package</label>
+            <label htmlFor="" className='text-sm'>{t('stockUi.product.selectPackage')}</label>
             <CategoryDropdown
               onChange={handlePackSizeChange}
               className="w-full text-sm !"
               categoryDdl={packSizeOptions}
               value={formData.pack_size_id}
-              placeholder="Not Applicable..."
+              placeholder={t('stockUi.product.notApplicablePlaceholder')}
             />
           </div>
         )}
@@ -626,7 +627,7 @@ const AddProduct = () => {
           <Loader />
         ) : (
           <div>
-            <label htmlFor="" className='text-sm'>Select Category</label>
+            <label htmlFor="" className='text-sm'>{t('uiLabel.Select Category')}</label>
             <CategoryDropdown
               onChange={handleCategoryChange}
               className="w-full text-sm !"
@@ -649,8 +650,8 @@ const AddProduct = () => {
             id="code"
             value={formData.code ?? ''}
             name="code"
-            placeholder={'Enter Product Code'}
-            label={'Product Code'}
+            placeholder={t('uiLabel.Enter Product Code')}
+            label={t('uiLabel.Product Code')}
             className={''}
             onChange={handleOnChange}
           />
@@ -662,8 +663,8 @@ const AddProduct = () => {
           kind="name"
           value={formData.name ?? ''}
           localValue={formData.name_local ?? ''}
-          placeholder={'Enter Product Name'}
-          label={'Product Name'}
+          placeholder={t('stockUi.product.enterName')}
+          label={t('uiLabel.Product Name')}
           onChange={handleOnChange}
           onLocalChange={(value) => setFormData({ ...formData, name_local: value })}
         />
@@ -672,8 +673,8 @@ const AddProduct = () => {
           kind="description"
           value={formData.description ?? ''}
           localValue={formData.description_local ?? ''}
-          placeholder={'Enter Product Description'}
-          label={'Product Description'}
+          placeholder={t('stockUi.product.enterDescription')}
+          label={t('uiLabel.Product Description')}
           onChange={handleOnChange}
           onLocalChange={(value) => setFormData({ ...formData, description_local: value })}
         />
@@ -686,8 +687,8 @@ const AddProduct = () => {
               formData.purchase_price ? formData.purchase_price.toString() : ''
             }
             name="purchase_price"
-            placeholder={'Enter Purchase Price'}
-            label={'Purchase Price'}
+            placeholder={t('stockUi.product.enterPurchasePrice')}
+            label={t('uiLabel.Purchase Price')}
             className={''}
             onChange={handleOnChange}
           />
@@ -695,8 +696,8 @@ const AddProduct = () => {
             id="sales_price"
             value={formData.sales_price ? formData.sales_price.toString() : ''}
             name="sales_price"
-            placeholder={'Enter Sales Price'}
-            label={'Sales Price'}
+            placeholder={t('stockUi.product.enterSalesPrice')}
+            label={t('uiLabel.Sales Price')}
             className={''}
             onChange={handleOnChange}
           />
@@ -707,7 +708,7 @@ const AddProduct = () => {
           <>
             <DropdownCommon
               id="warranty_type"
-              label="Select Waranty/Guaranty Type"
+              label={t('uiLabel.Select Waranty/Guaranty Type')}
               onChange={handleOnChange}
               name="warranty_type"
               className=""
@@ -718,8 +719,8 @@ const AddProduct = () => {
               id="warranty_days"
               value={formData.warranty_days || ''}
               name="warranty_days"
-              placeholder="Enter warranty days"
-              label="Warranty Days"
+              placeholder={t('stockUi.product.warrantyDaysPlaceholder')}
+              label={t('uiLabel.Warranty Days')}
               onChange={handleOnChange}
               onKeyDown={handleKeyDown}
               disabled={formData.warranty_type === '0'}
@@ -742,7 +743,7 @@ const AddProduct = () => {
           <div className="w-full">
             <DropdownCommon
               id="product_type"
-              label="Select Product Type"
+              label={t('stockUi.product.selectProductType')}
               onChange={handleOnChange}
               name="product_type"
               className="w-full"
@@ -754,7 +755,7 @@ const AddProduct = () => {
           <div className="w-full">
             <DropdownCommon
               id="unit_id"
-              label="Select Unit"
+              label={t('uiLabel.Select Unit')}
               onChange={handleOnChange}
               name="unit_id"
               className="w-full"
@@ -776,15 +777,15 @@ const AddProduct = () => {
             name="measurement"
             inputMode="decimal"
             step="0.001"
-            placeholder={'e.g. 0.667'}
-            label={'Measurement'}
-            description={'A number with up to three decimals, e.g. 0.667.'}
+            placeholder={t('stockUi.productList.egValue', { v: '0.667' })}
+            label={t('uiLabel.Measurement')}
+            description={t('stockUi.product.measurementHelp')}
             className={''}
             onChange={handleOnChange}
           />
           <DropdownCommon
             id="measurement_unit_id"
-            label="Measurement Unit"
+            label={t('uiLabel.Measurement Unit')}
             onChange={handleOnChange}
             name="measurement_unit_id"
             className="w-full"
@@ -799,15 +800,15 @@ const AddProduct = () => {
             name="package_size"
             inputMode="decimal"
             step="0.01"
-            placeholder={'e.g. 10'}
-            label={'Package Size'}
-            description={'A number with up to two decimals.'}
+            placeholder={t('stockUi.productList.egValue', { v: '10' })}
+            label={t('uiLabel.Package Size')}
+            description={t('stockUi.product.packageSizeHelp')}
             className={''}
             onChange={handleOnChange}
           />
           <DropdownCommon
             id="package_unit_id"
-            label="Package Type"
+            label={t('uiLabel.Package Type')}
             onChange={handleOnChange}
             name="package_unit_id"
             className="w-full"
@@ -820,8 +821,8 @@ const AddProduct = () => {
           // value={formData.order_level.toString()}
           value={formData.order_level ? formData.order_level.toString() : ''}
           name="order_level"
-          placeholder={'Enter Order Level'}
-          label={'Order Level'}
+          placeholder={t('stockUi.product.enterOrderLevel')}
+          label={t('uiLabel.Order Level')}
           className={''}
           onChange={handleOnChange}
         />
@@ -832,12 +833,10 @@ const AddProduct = () => {
       {isOpeningEnabled && !id && (
         <div className="mt-4 rounded border border-[rgb(var(--c-border))] p-3">
           <h4 className="mb-1 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Opening Stock
+            {t('uiLabel.Opening Stock')}
           </h4>
           <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-            Optional. Left empty the product is created with no stock. Given, it
-            is received exactly as the product list receives one — stock, and
-            the purchase entry behind it.
+            {t('stockUi.product.openingHelp')}
           </p>
 
           <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
@@ -849,7 +848,7 @@ const AddProduct = () => {
                 htmlFor="opening_serial_no"
                 className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
               >
-                IMEI / Serial
+                {t('uiLabel.IMEI / Serial')}
               </label>
               <Textarea
                 id="opening_serial_no"
@@ -857,11 +856,11 @@ const AddProduct = () => {
                 rows={3}
                 value={formData.opening_serial_no ?? ''}
                 onChange={handleOnChange}
-                placeholder={'One IMEI / serial per line'}
+                placeholder={t('stockUi.product.serialPlaceholder')}
                 className={`${FIELD_TEXTAREA} block w-full resize-y p-2 text-sm`}
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                One per line. The quantity below counts them as you type.
+                {t('stockUi.product.serialHelp')}
               </p>
             </div>
 
@@ -873,8 +872,8 @@ const AddProduct = () => {
                 step="0.01"
                 min={0}
                 value={formData.opening_qty ? formData.opening_qty.toString() : ''}
-                placeholder={'Enter Quantity'}
-                label={'Quantity'}
+                placeholder={t('uiLabel.Enter Quantity')}
+                label={t('uiLabel.Quantity')}
                 className={''}
                 onChange={handleOnChange}
                 // Counted from the serials while there are any. Left editable it
@@ -884,7 +883,7 @@ const AddProduct = () => {
               />
               {hasOpeningSerials && (
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  Counted from the serials above.
+                  {t('stockUi.product.serialCounted')}
                 </p>
               )}
             </div>
@@ -895,8 +894,8 @@ const AddProduct = () => {
               step="0.01"
               min={0}
               value={formData.opening_rate ? formData.opening_rate.toString() : ''}
-              placeholder={'Defaults to the purchase price'}
-              label={'Rate'}
+              placeholder={t('stockUi.product.ratePlaceholder')}
+              label={t('uiLabel.Rate')}
               className={''}
               onChange={handleOnChange}
             />
@@ -909,7 +908,7 @@ const AddProduct = () => {
           <ButtonLoading
             onClick={handleBranchUpdate}
             buttonLoading={buttonLoading}
-            label="Update (Ctrl + U)"
+            label={t('stockUi.product.updateCtrlU')}
             className="whitespace-nowrap mr-2 py-1.5"
             icon={<FiRefreshCcw className="text-lg mr-2" />}
           />
@@ -917,14 +916,14 @@ const AddProduct = () => {
           <ButtonLoading
             onClick={handleButtonClick}
             buttonLoading={buttonLoading}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap mr-2 py-1.5"
             icon={<FiSave className="text-lg mr-2" />}
           />
         )}
         <ButtonLoading
           onClick={() => navigate(backTo)}
-          label="Go to back"
+          label={t('uiLabel.Go to back')}
           className="whitespace-nowrap mr-2 py-1.5"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

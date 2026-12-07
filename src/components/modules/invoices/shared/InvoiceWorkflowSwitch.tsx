@@ -1,9 +1,9 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
 import { TabButton } from '../../../../pages/UiElements/CustomButtons';
 import {
   INVOICE_WORKFLOW_ORDER,
   INVOICE_WORKFLOW_TILES,
-  invoiceWorkflowLabel,
   invoiceWorkflowVariantLabel,
   type InvoiceWorkflow,
 } from './invoiceWorkflow';
@@ -31,13 +31,15 @@ const WORKFLOWS: InvoiceWorkflow[] = [
  * Not shown at all unless the branch chose Both: with a single workflow the
  * screen opens that form directly, exactly as it did before Both existed.
  */
-const InvoiceWorkflowSwitch = ({ value, onChange }: InvoiceWorkflowSwitchProps) => (
+const InvoiceWorkflowSwitch = ({ value, onChange }: InvoiceWorkflowSwitchProps) => {
+  const { t } = useTranslation();
+  return (
   <div className={`mb-3 flex flex-wrap items-center gap-3 rounded-sm ${CARD} px-4 py-3`}>
     <span className="text-xs font-semibold uppercase tracking-wide text-bodydark2">
-      Invoice Form
+      {t('uiLabel.Invoice Form')}
     </span>
 
-    <div role="group" aria-label="Invoice workflow" className="inline-flex gap-1">
+    <div role="group" aria-label={t('uiLabel.Invoice workflow')} className="inline-flex gap-1">
       {WORKFLOWS.map((workflow) => (
         <TabButton
           key={workflow}
@@ -47,9 +49,9 @@ const InvoiceWorkflowSwitch = ({ value, onChange }: InvoiceWorkflowSwitchProps) 
           }}
           label={
             <span className="flex flex-col items-start leading-tight">
-              <span>{invoiceWorkflowLabel(workflow)}</span>
+              <span>{t(workflow === INVOICE_WORKFLOW_TILES ? 'invoiceUi.workflowTiles' : 'invoiceUi.workflowOrder')}</span>
               <span className="text-[0.65rem] font-normal opacity-80">
-                {invoiceWorkflowVariantLabel(workflow)}
+                {t(`uiLabel.${invoiceWorkflowVariantLabel(workflow)}`)}
               </span>
             </span>
           }
@@ -58,9 +60,10 @@ const InvoiceWorkflowSwitch = ({ value, onChange }: InvoiceWorkflowSwitchProps) 
     </div>
 
     <span className="text-xs text-bodydark2">
-      Switching starts a new invoice. Edit an existing one from its report.
+      {t('invoiceUi.workflowSwitchHint')}
     </span>
   </div>
-);
+  );
+};
 
 export default InvoiceWorkflowSwitch;

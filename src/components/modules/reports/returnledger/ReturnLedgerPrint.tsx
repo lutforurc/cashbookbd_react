@@ -18,6 +18,9 @@ import {
   returnRowTotal,
   type ReturnLedgerConfig,
 } from './returnLedgerTotals';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
+import { rl } from '../../../../i18n/reportLabel';
 
 /**
  * The printed Purchase Return / Sales Return sheet.
@@ -59,16 +62,16 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
 
 /** The ten headings, in order. The ninth is the cash column's own label. */
 const headingsFor = (cashLabel: string) => [
-  { key: 'sl', label: 'Sl', className: 'w-10 text-center' },
-  { key: 'challan', label: 'Chal. & Date', className: 'w-22 text-center' },
-  { key: 'description', label: 'Description', className: 'text-left' },
-  { key: 'vehicle', label: 'Vehicle', className: 'w-18 text-center' },
-  { key: 'qty', label: 'Qty', className: 'w-16 text-center' },
-  { key: 'rate', label: 'Rate', className: 'w-16 text-center' },
-  { key: 'total', label: 'Total', className: 'w-20 text-center' },
-  { key: 'discount', label: 'Discount', className: 'w-16 text-center' },
+  { key: 'sl', label: i18n.t('uiLabel.Sl'), className: 'w-10 text-center' },
+  { key: 'challan', label: i18n.t('uiLabel.Chal. & Date'), className: 'w-22 text-center' },
+  { key: 'description', label: i18n.t('uiLabel.Description'), className: 'text-left' },
+  { key: 'vehicle', label: i18n.t('uiLabel.Vehicle'), className: 'w-18 text-center' },
+  { key: 'qty', label: i18n.t('uiLabel.Qty'), className: 'w-16 text-center' },
+  { key: 'rate', label: i18n.t('uiLabel.Rate'), className: 'w-16 text-center' },
+  { key: 'total', label: i18n.t('uiLabel.Total'), className: 'w-20 text-center' },
+  { key: 'discount', label: i18n.t('uiLabel.Discount'), className: 'w-16 text-center' },
   { key: 'cash', label: cashLabel, className: 'w-18 text-center' },
-  { key: 'balance', label: 'Balance', className: 'w-18 text-center' },
+  { key: 'balance', label: i18n.t('uiLabel.Balance'), className: 'w-18 text-center' },
 ];
 
 const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
@@ -85,6 +88,7 @@ const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const settings = useSelector((state: any) => state.settings);
     const stockReportType = settings?.data?.branch?.stock_report_type;
     const showProductDetails =
@@ -123,7 +127,7 @@ const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
 
               <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                 <div>
-                  <span className="font-semibold">Report Date:</span> {startDate || '-'}{' '}
+                  <span className="font-semibold">{rl('Report Date:')}</span> {startDate || '-'}{' '}
                   {endDate ? `to ${endDate}` : ''}
                 </div>
               </div>
@@ -281,7 +285,7 @@ const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
                         colSpan={headings.length}
                         className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                       >
-                        No data found
+                        {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}
@@ -296,7 +300,7 @@ const ReturnLedgerPrint = forwardRef<HTMLDivElement, Props>(
                           className="flex items-center justify-end gap-3 whitespace-nowrap font-bold"
                           style={{ fontSize: lineFont }}
                         >
-                          <div>Grand Total</div>
+                          <div>{t('uiLabel.Grand Total')}</div>
                           <div className="flex gap-3">
                             <div>Quantity: {thousandSeparator(totals.quantity)}</div>
                             <div>Total: {thousandSeparator(totals.total)}</div>

@@ -12,6 +12,8 @@ import { moduleOffFor } from '../modules/branch/branchModules';
 import globalSearchItems, { GlobalSearchCondition, GlobalSearchItem } from './globalSearchItems';
 import { Button } from '../../pages/UiElements/CustomButtons';
 import { Input } from '../utils/fields/FormControls';
+import { useTranslation } from 'react-i18next';
+import { useMenuLabel } from '../../i18n/menuLabel';
 
 const RESULT_LIMIT = 10;
 const VOUCHER_NO_PATTERN = /^\d+-[\w-]+$/;
@@ -51,6 +53,9 @@ const canShowItem = (
 
 const GlobalSearch = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  // A page's title in the screen's language, from the sidebar's own glossary.
+  const ml = useMenuLabel();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const voucherRegistryRef = useRef<any>(null);
@@ -109,10 +114,19 @@ const GlobalSearch = () => {
     const searchText = query.trim();
     if (!searchText) return quickActions.slice(0, RESULT_LIMIT);
 
+    // The translated title and group are searched as well, so a page can be
+    // found by the words the menu shows in Bangla, not only by its English.
     return matchSorter(availableItems, searchText, {
-      keys: ['title', 'group', 'path', 'keywords'],
+      keys: [
+        'title',
+        (item: GlobalSearchItem) => ml(item.title),
+        'group',
+        (item: GlobalSearchItem) => ml(item.group),
+        'path',
+        'keywords',
+      ],
     }).slice(0, RESULT_LIMIT);
-  }, [availableItems, query, quickActions]);
+  }, [availableItems, query, quickActions, ml]);
 
   const voucherTarget = useMemo(() => {
     const searchText = query.trim();
@@ -252,7 +266,7 @@ const GlobalSearch = () => {
           <Button
             type="submit"
             className="absolute left-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-primary dark:text-white/85 dark:hover:text-white"
-            aria-label="Search"
+            aria-label={t('uiLabel.Search')}
           >
             <FiSearch size={20} />
           </Button>
@@ -261,7 +275,7 @@ const GlobalSearch = () => {
             ref={inputRef}
             type="text"
             value={query}
-            placeholder="Search or quick action..."
+            placeholder={t('shellUi.searchOrQuickAction')}
             // Deliberately not FIELD_BASE. This is not a form field on a form
             // -- it floats in the header with the magnifier and the Ctrl K chip
             // positioned against its own edges, so a border and a solid fill
@@ -275,7 +289,7 @@ const GlobalSearch = () => {
             onFocus={() => setOpen(true)}
             onKeyDown={handleKeyDown}
             autoComplete="off"
-            aria-label="Global search"
+            aria-label={t('uiLabel.Global search')}
           />
 
           {query ? (
@@ -283,7 +297,7 @@ const GlobalSearch = () => {
               type="button"
               className="absolute right-0 top-1/2 -translate-y-1/2 text-[rgb(var(--c-text-muted))] hover:text-danger dark:text-[rgb(var(--c-text-muted))]"
               onClick={resetSearch}
-              aria-label="Clear search"
+              aria-label={t('uiLabel.Clear search')}
             >
               <FiX size={18} />
             </Button>
@@ -293,7 +307,7 @@ const GlobalSearch = () => {
               type="button"
               className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-[rgb(var(--c-text-muted))] sm:hidden"
               onClick={resetSearch}
-              aria-label="Close search"
+              aria-label={t('shellUi.closeSearch')}
             >
               <FiX size={20} />
             </Button>
@@ -311,7 +325,7 @@ const GlobalSearch = () => {
             <ul className="max-h-96 overflow-y-auto py-2">
               {!query.trim() && results.length > 0 ? (
                 <li className="px-4 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-                  Quick Actions
+                  {t('uiLabel.Quick Actions')}
                 </li>
               ) : null}
               {voucherTarget ? (
@@ -324,11 +338,11 @@ const GlobalSearch = () => {
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-medium text-[rgb(var(--c-text))]">
-                        Print Preview {voucherTarget.label}
+                        {t('shellUi.printPreviewOf', { label: voucherTarget.label })}
                       </span>
                       <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{query.trim()}</span>
                     </span>
-                    <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">Voucher Print</span>
+                    <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{t('shellUi.voucherPrint')}</span>
                   </Button>
                 </li>
               ) : null}
@@ -341,10 +355,10 @@ const GlobalSearch = () => {
                     onClick={goToCustomerSearch}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">Search Customer</span>
+                      <span className="block truncate font-medium text-[rgb(var(--c-text))]">{t('shellUi.searchCustomer')}</span>
                       <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{query.trim()}</span>
                     </span>
-                    <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">List Customers</span>
+                    <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{t('uiLabel.List Customers')}</span>
                   </Button>
                 </li>
               ) : null}
@@ -361,9 +375,9 @@ const GlobalSearch = () => {
                   >
                       <span className="min-w-0">
                       <span className="block truncate font-medium text-[rgb(var(--c-text))]">
-                        {!query.trim() ? QUICK_ACTION_LABELS[item.title] ?? item.title : item.title}
+                        {!query.trim() ? ml(QUICK_ACTION_LABELS[item.title] ?? item.title) : ml(item.title)}
                       </span>
-                      <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{item.group}</span>
+                      <span className="block truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{ml(item.group)}</span>
                     </span>
                     <span className="shrink-0 truncate text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{item.path}</span>
                   </Button>
@@ -371,7 +385,7 @@ const GlobalSearch = () => {
               ))}
             </ul>
           ) : (
-            <div className="px-4 py-3 text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">No matching pages found.</div>
+            <div className="px-4 py-3 text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">{t('shellUi.noMatchingPages')}</div>
           )}
         </div>
       ) : null}
@@ -383,7 +397,7 @@ const GlobalSearch = () => {
         type="button"
         className="ml-auto mr-2 p-1.5 text-[rgb(var(--c-text))] sm:hidden"
         onClick={() => setMobileOpen(true)}
-        aria-label="Open search"
+        aria-label={t('shellUi.openSearch')}
       >
         <FiSearch size={22} />
       </Button>

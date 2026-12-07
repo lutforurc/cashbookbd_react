@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
 import { defaultTemplate, normalizeTemplate } from '../../../utils/print-designer/printTemplate';
@@ -28,8 +29,9 @@ type Props = {
  */
 const ElectronicsSalesInvoicePrint = React.forwardRef<HTMLDivElement, Props>(
   ({ data }, ref) => {
+    const { t } = useTranslation('common');
     if (!data?.sales_master) {
-      return <div ref={ref}>No invoice data</div>;
+      return <div ref={ref}>{t('invoiceUi.noInvoiceData')}</div>;
     }
 
     const documentData = toSalesInvoiceDocumentData(data);

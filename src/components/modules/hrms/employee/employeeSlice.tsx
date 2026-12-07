@@ -14,6 +14,7 @@ import {
   API_FULL_SALARY_PAYMENT_URL,
   API_SALARY_SHEET_URL,
 } from "../../../services/apiRoutes";
+import i18n from '../../../../i18n';
 
 /* ================= TYPES ================= */
 
@@ -149,7 +150,7 @@ export const updateEmployee = createAsyncThunk<{ message: string }, { id: number
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to update employee"
+        i18n.t('hrmUi.Failed to update employee')
       );
     }
   }
@@ -168,7 +169,7 @@ export const updateEmployeeFromUI = createAsyncThunk<{ message: string }, { id: 
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to update employee"
+        i18n.t('hrmUi.Failed to update employee')
       );
     }
   }
@@ -195,7 +196,7 @@ export const fetchEmployees = createAsyncThunk<EmployeeListResponse, EmployeeLis
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      "Failed to fetch employees"
+      i18n.t('hrmUi.Failed to fetch employees')
     );
   }
 }
@@ -225,7 +226,7 @@ export const fetchSalarySheet = createAsyncThunk<
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to fetch salary sheet"
+        i18n.t('hrmUi.Failed to fetch salary sheet')
       );
     }
   }
@@ -253,7 +254,7 @@ export const employeeSalaryPaymentFull = createAsyncThunk<{ message: string }, {
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to update employee"
+        i18n.t('hrmUi.Failed to update employee')
       );
     }
   }
@@ -272,7 +273,7 @@ export const employeeStatus = createAsyncThunk<EmployeeStatusResponse, EmployeeS
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      "Failed to update employee status"
+      i18n.t('hrmUi.Failed to update employee status')
     );
   }
 }
@@ -286,7 +287,7 @@ export const fetchEmployeeSettings = createAsyncThunk<EmployeeSettingsResponse, 
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      "Failed to fetch employee settings"
+      i18n.t('hrmUi.Failed to fetch employee settings')
     );
   }
 });
@@ -299,7 +300,7 @@ export const getEmployeesDDL = createAsyncThunk<EmployeeDDL[], EmployeeDDLReques
     return data;
   } catch {
     return rejectWithValue({
-      message: "Failed to fetch employees",
+      message: i18n.t('hrmUi.Failed to fetch employees'),
     });
   }
 });
@@ -317,7 +318,7 @@ export const storeEmployee = createAsyncThunk<{ message: string }, any, { reject
     return thunkAPI.rejectWithValue(
       error.response?.data?.message ||
       error.message ||
-      "Failed to save employee"
+      i18n.t('hrmUi.Failed to save employee')
     );
   }
 }
@@ -341,14 +342,14 @@ export const fetchEmployeeById = createAsyncThunk<
         return response.data.data.data;
       } else {
         return thunkAPI.rejectWithValue(
-          response.data?.error?.message || 'Failed to fetch employee'
+          response.data?.error?.message || i18n.t('hrmUi.Failed to fetch employee')
         );
       }
     } catch (error: any) {
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        'Failed to fetch employee'
+        i18n.t('hrmUi.Failed to fetch employee')
       );
     }
   }
@@ -394,7 +395,7 @@ const employeeSlice = createSlice({
       )
       .addCase(fetchEmployees.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to fetch employees";
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch employees');
       })
 
       .addCase(employeeStatus.pending, (state) => {
@@ -426,7 +427,7 @@ const employeeSlice = createSlice({
         state.loading = false;
         state.salary = action.payload.data.data; // ✅ THIS IS THE KEY FIX
       })
-      .addCase(fetchSalarySheet.rejected, (state, action) => { state.loading = false; state.error = action.payload || "Failed to fetch employee"; })
+      .addCase(fetchSalarySheet.rejected, (state, action) => { state.loading = false; state.error = action.payload || i18n.t('hrmUi.Failed to fetch employee'); })
 
 
       /* ===== Update Employee ===== */
@@ -437,11 +438,11 @@ const employeeSlice = createSlice({
       })
       .addCase(updateEmployee.fulfilled, (state, action) => {
         state.loading = false;
-        state.message = action.payload.message || "Employee updated successfully";
+        state.message = action.payload.message || i18n.t('hrmUi.Employee updated successfully');
       })
       .addCase(updateEmployee.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to update employee";
+        state.error = action.payload || i18n.t('hrmUi.Failed to update employee');
       })
 
 
@@ -458,7 +459,7 @@ const employeeSlice = createSlice({
       )
       .addCase(fetchEmployeeById.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to fetch employees";
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch employees');
       })
 
       /* ===== Employee Settings ===== */
@@ -476,7 +477,7 @@ const employeeSlice = createSlice({
       .addCase(fetchEmployeeSettings.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload || "Failed to fetch employee settings";
+          action.payload || i18n.t('hrmUi.Failed to fetch employee settings');
       })
 
       /* ===== Employee Dropdown ===== */
@@ -494,7 +495,7 @@ const employeeSlice = createSlice({
       .addCase(getEmployeesDDL.rejected, (state, action) => {
         state.loading = false;
         state.error =
-          action.payload?.message || "Failed to fetch employees";
+          action.payload?.message || i18n.t('hrmUi.Failed to fetch employees');
       })
 
       /* ===== Store Employee ===== */
@@ -505,11 +506,11 @@ const employeeSlice = createSlice({
       })
       .addCase(storeEmployee.fulfilled, (state, action) => {
         state.loading = false;
-        state.message = action.payload.message || "Employee saved successfully";
+        state.message = action.payload.message || i18n.t('hrmUi.Employee saved successfully');
       })
       .addCase(storeEmployee.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to save employee";
+        state.error = action.payload || i18n.t('hrmUi.Failed to save employee');
       });
   },
 });

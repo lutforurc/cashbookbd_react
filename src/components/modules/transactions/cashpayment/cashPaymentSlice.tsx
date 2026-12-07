@@ -101,7 +101,7 @@ export const editCashPayment = (data: editTransaction, callback?: (message: stri
 
 export const updateCashPayment = (data: any, callback?: (message: string) => void) => (dispatch: any) => {
   dispatch({ type: CASH_PAYMENT_UPDATE_PENDING });
-  httpService.post(API_CASH_PAYMENT_UPDATE_URL, data)
+  return httpService.post(API_CASH_PAYMENT_UPDATE_URL, data)
     .then((res) => {
       const _data = res.data;
       if (_data.success) {
@@ -206,7 +206,7 @@ export const editHeadOfficeCashPayment = (data: editTransaction, callback?: (mes
 
 export const updateHeadOfficeCashPayment = (data: any, callback?: (message: string) => void) => (dispatch: any) => {
   dispatch({ type: CASH_PAYMENT_UPDATE_PENDING });
-  httpService.post(API_HEAD_OFFICE_CASH_PAYMENT_UPDATE_URL, data)
+  return httpService.post(API_HEAD_OFFICE_CASH_PAYMENT_UPDATE_URL, data)
     .then((res) => {
       const _data = res.data;
       if (_data.success) {

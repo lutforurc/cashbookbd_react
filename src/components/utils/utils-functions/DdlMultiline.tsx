@@ -112,9 +112,6 @@ const DdlMultiline: React.FC<DropdownProps> = ({
   const [internalSelectedOption, setInternalSelectedOption] = React.useState<OptionType | null>(
     value ?? defaultValue ?? null,
   );
-  const [darkMode, setDarkMode] = React.useState(() =>
-    document.documentElement.classList.contains('dark')
-  );
   const dispatch = useDispatch();
   const { code, localCode } = useLanguage();
   /**
@@ -226,18 +223,6 @@ const DdlMultiline: React.FC<DropdownProps> = ({
     setInternalSelectedOption(value ?? defaultValue ?? null);
   }, [value, defaultValue]);
 
-  React.useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setDarkMode(document.documentElement.classList.contains('dark'));
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    return () => observer.disconnect();
-  }, []);
 
   const minimumChars = minChars ?? (fetchOptions ? 0 : 3);
 
@@ -313,15 +298,13 @@ const DdlMultiline: React.FC<DropdownProps> = ({
       minHeight: controlHeight,
       height: controlHeight,
       borderRadius: '0.0rem',
+      // Theme tokens throughout: each already holds the Light, Dark or Modern
+      // value, so a look switch repaints this without watching <html>.
       borderColor: state.isFocused || isControlFocused
         ? 'rgb(var(--c-blue-500))'
-        : darkMode
-          ? 'rgb(var(--c-strokedark))'
-          : 'rgb(var(--c-gray-300))',
-      backgroundColor: isDisabled
-        ? (darkMode ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-gray-200))')
-        : (darkMode ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))'),
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        : 'rgb(var(--c-border-strong))',
+      backgroundColor: isDisabled ? 'rgb(var(--c-page))' : 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       boxShadow: state.isFocused || isControlFocused ? '0 0 0 1px rgb(var(--c-blue-500))' : '',
       fontSize: '0.9rem',
       // The cursor is what tells a mouse user the box is not theirs to change
@@ -330,37 +313,29 @@ const DdlMultiline: React.FC<DropdownProps> = ({
       '&:hover': {
         borderColor: state.isFocused || isControlFocused
           ? 'rgb(var(--c-blue-500))'
-          : darkMode
-            ? 'rgb(var(--c-strokedark))'
-            : 'rgb(var(--c-gray-300))',
+          : 'rgb(var(--c-border-strong))',
       },
     }),
     option: (base, { isFocused, isSelected }) => ({
       ...base,
       whiteSpace: 'normal',
       backgroundColor: isFocused
-        ? darkMode
-          ? 'rgb(var(--c-graydark))'
-          : 'rgb(var(--c-gray-200))'
+        ? 'rgb(var(--c-page))'
         : isSelected
-          ? darkMode
-            ? 'rgb(var(--c-gray-600))'
-            : 'rgb(var(--c-gray-300))'
-          : darkMode
-            ? 'rgb(var(--c-form-input))'
-            : 'rgb(var(--c-white))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+          ? 'rgb(var(--c-table-head))'
+          : 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       fontSize: '0.8rem',
       '&:hover': {
-        backgroundColor: darkMode ? 'rgb(var(--c-gray-600))' : 'rgb(var(--c-gray-300))',
-        color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        backgroundColor: 'rgb(var(--c-table-head))',
+        color: 'rgb(var(--c-text))',
       },
     }),
     menu: (base) => ({
       ...base,
       zIndex: 1000,
-      backgroundColor: darkMode ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-white))',
-      borderColor: darkMode ? 'rgb(var(--c-bodydark2))' : 'rgb(var(--c-black-2))',
+      backgroundColor: 'rgb(var(--c-surface))',
+      borderColor: 'rgb(var(--c-border-strong))',
     }),
     menuPortal: (base) => ({
       ...base,
@@ -368,21 +343,21 @@ const DdlMultiline: React.FC<DropdownProps> = ({
     }),
     placeholder: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-gray-400))' : 'rgb(var(--c-gray-400))',
+      color: 'rgb(var(--c-text-muted))',
       marginTop: 0,
       marginBottom: 0,
       lineHeight: controlHeight,
     }),
     singleValue: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
       marginTop: 0,
       marginBottom: 0,
       lineHeight: controlHeight,
     }),
     input: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
       marginTop: 0,
       marginBottom: 0,
       paddingTop: 0,

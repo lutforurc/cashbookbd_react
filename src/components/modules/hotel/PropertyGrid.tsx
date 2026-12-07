@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import RoomTile from './RoomTile';
 import { LayoutBuilding, LayoutFloor, LayoutRoom } from './types';
@@ -113,6 +114,8 @@ const BuildingCard = ({
   summary: string | null;
   fullWidth?: boolean;
 }) => {
+  const { t } = useTranslation();
+
   // Top floor first. The API sends them ground-first because that is their
   // natural order; standing them up is the drawing's business.
   //
@@ -133,8 +136,10 @@ const BuildingCard = ({
     building.seat_rent_min === null
       ? null
       : building.seat_rent_min === building.seat_rent_max
-        ? `${money(building.seat_rent_min)}/bed`
-        : `${money(building.seat_rent_min)} – ${money(building.seat_rent_max)}/bed`;
+        ? t('hotelUi.propertyGrid.perBed', { amount: money(building.seat_rent_min) })
+        : t('hotelUi.propertyGrid.perBed', {
+            amount: `${money(building.seat_rent_min)} – ${money(building.seat_rent_max)}`,
+          });
 
   return (
     <div
@@ -147,20 +152,20 @@ const BuildingCard = ({
           <span className="font-semibold text-black dark:text-white">{building.name}</span>
           {building.code ? <span className="text-xs text-gray-400">{building.code}</span> : null}
           {Number(building.status) !== 1 ? (
-            <span className="text-xs text-gray-400">· inactive</span>
+            <span className="text-xs text-gray-400">· {t('hotelUi.propertyGrid.inactive')}</span>
           ) : null}
         </div>
 
         {/* Read at a glance, this line is what shows the same Deluxe costing
             more in one block than another -- the rent lives on the room. */}
         <div className="text-xs text-gray-700 dark:text-gray-200">
-          {building.rooms_count} rooms · {building.beds_count} beds
+          {t('hotelUi.propertyGrid.roomsBeds', { rooms: building.rooms_count, beds: building.beds_count })}
           {/* ⚠️ Halls counted apart from rooms, and their SEATS apart from
               beds. Folded in, a block with two function spaces read "22 rooms ·
               40 beds" -- two of which had no beds and looked unfinished. */}
           {building.halls_count
-            ? ` · ${building.halls_count} ${building.halls_count === 1 ? 'hall' : 'halls'}`
-              + (building.seats_count ? ` (${building.seats_count} seats)` : '')
+            ? ` · ${t(building.halls_count === 1 ? 'hotelUi.propertyGrid.hallOne' : 'hotelUi.propertyGrid.hallMany', { n: building.halls_count })}`
+              + (building.seats_count ? ` (${t('hotelUi.propertyGrid.seatsCount', { n: building.seats_count })})` : '')
             : ''}
           {rent ? ` · ${rent}` : ''}
           {seatRent ? ` · ${seatRent}` : ''}
@@ -195,7 +200,7 @@ const BuildingCard = ({
         {unfloored.length ? (
           <FloorRow
             label="—"
-            title="Rooms with no floor. A resort's cottages have none, and none is invented for them."
+            title={t('hotelUi.propertyGrid.noFloorHint')}
             rooms={unfloored}
             mode={mode}
             typeIndex={typeIndex}
@@ -208,7 +213,7 @@ const BuildingCard = ({
         ) : null}
 
         {!stacked.length && !unfloored.length ? (
-          <p className="px-2 py-4 text-xs text-gray-400">No rooms in this building yet.</p>
+          <p className="px-2 py-4 text-xs text-gray-400">{t('hotelUi.propertyGrid.noRoomsInBuilding')}</p>
         ) : null}
       </div>
     </div>
@@ -246,7 +251,10 @@ const FloorRow = ({
   dimmed?: boolean;
   ownIds?: number[];
   fullWidth?: boolean;
-}) => (
+}) => {
+  const { t } = useTranslation();
+
+  return (
   // A band, because a floor of twenty rooms folds onto several lines and the band
   // is what holds those lines together as one floor.
   //
@@ -263,8 +271,12 @@ const FloorRow = ({
       <span className="text-base font-bold leading-tight text-primary dark:text-secondary">{label}</span>
       {rooms.length ? (
         <span className="text-[0.65rem] leading-tight text-gray-500 dark:text-gray-400">
-          {rooms.length} {isHallFloor(rooms) ? 'hall' : 'room'}
-          {rooms.length === 1 ? '' : 's'}
+          {t(
+            isHallFloor(rooms)
+              ? rooms.length === 1 ? 'hotelUi.propertyGrid.hallOne' : 'hotelUi.propertyGrid.hallMany'
+              : rooms.length === 1 ? 'hotelUi.propertyGrid.roomOne' : 'hotelUi.propertyGrid.roomMany',
+            { n: rooms.length },
+          )}
         </span>
       ) : null}
     </span>
@@ -316,11 +328,12 @@ const FloorRow = ({
           />
         ))
       ) : (
-        <span className="py-2 text-[0.65rem] text-gray-400">no rooms</span>
+        <span className="py-2 text-[0.65rem] text-gray-400">{t('hotelUi.propertyGrid.noRooms')}</span>
       )}
     </div>
   </div>
-);
+  );
+};
 
 /** "5th Floor" is too wide for the gutter; "5F" is not. */
 export const shortFloor = (floor: LayoutFloor): string => {

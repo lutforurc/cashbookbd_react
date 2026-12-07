@@ -260,7 +260,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         })),
       );
     } catch (err: any) {
-      toast.error(err || 'Failed to load the structure');
+      toast.error(err || t('hrmUi.rev_loadStructureFailed'));
     }
   };
 
@@ -288,7 +288,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
     setStructureId(revision.structure_id ? String(revision.structure_id) : '');
     setEffectiveFrom(String(revision.effective_from).slice(0, 7) + '-01');
     setNote(revision.note || '');
-    toast.info(`Editing the ${formatMonth(revision.effective_from)} salary. Save Revision to keep the change.`);
+    toast.info(t('hrmUi.rev_editing', { month: formatMonth(revision.effective_from) }));
   };
 
   /** Remove a duplicate or mistaken revision that has not been paid. */
@@ -298,12 +298,12 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       const response = await dispatch(
         deleteSalaryRevision({ employeeId: employeeId as any, revisionId: revision.id }),
       ).unwrap();
-      toast.success(response?.message || 'Salary revision cancelled');
+      toast.success(response?.message || t('hrmUi.rev_cancelled'));
       setDrafts([]);
       await dispatch(fetchSalaryRevisions(employeeId as any)).unwrap();
       onSaved?.();
     } catch (err: any) {
-      toast.error(err || 'Failed to cancel the salary revision');
+      toast.error(err || t('hrmUi.rev_cancelFailed'));
     } finally {
       setCancelling(false);
       setCancelTarget(null);
@@ -373,17 +373,17 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
     e.preventDefault();
 
     if (!employeeId) {
-      toast.error('Save the employee first, then set the salary.');
+      toast.error(t('hrmUi.rev_saveEmployeeFirst'));
       return;
     }
 
     if (drafts.length === 0) {
-      toast.error('Add at least one pay head.');
+      toast.error(t('hrmUi.rev_needPayHead'));
       return;
     }
 
     if (!/^\d{4}-\d{2}-01$/.test(effectiveFrom)) {
-      toast.error('The effective date must be the first day of a month.');
+      toast.error(t('hrmUi.rev_firstOfMonth'));
       return;
     }
 
@@ -408,13 +408,13 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         }),
       ).unwrap();
 
-      toast.success(response?.message || 'Salary revision saved');
+      toast.success(response?.message || t('hrmUi.rev_saved'));
       setNote('');
       setDrafts([]);
       await dispatch(fetchSalaryRevisions(employeeId)).unwrap();
       onSaved?.();
     } catch (err: any) {
-      toast.error(err || 'Failed to save the salary revision');
+      toast.error(err || t('hrmUi.rev_saveFailed'));
     } finally {
       setLoading(false);
     }
@@ -434,7 +434,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       />
       {!employeeId ? (
         <p className="text-sm text-[rgb(var(--c-text-muted))]">
-          Save the employee first. The salary revision is dated against an existing employee.
+          {t('hrmUi.rev_noEmployee')}
         </p>
       ) : null}
 
@@ -442,9 +442,9 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         <DropdownCommon
           id="salary_structure_id"
           name="salary_structure_id"
-          label="Structure"
+          label={t('hrmSalaryStruct.structure')}
           value={structureId}
-          data={[{ id: '', name: 'Select Structure' }, ...(structureState?.ddl || []).map((s: any) => ({ id: s.id, name: s.name }))]}
+          data={[{ id: '', name: t('hrmUi.rev_selectStructure') }, ...(structureState?.ddl || []).map((s: any) => ({ id: s.id, name: s.name }))]}
           onChange={(event) => void loadStructure(event.target.value)}
           className="bg-transparent"
         />
@@ -452,19 +452,19 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         <InputElement
           id="salary_effective_from"
           name="salary_effective_from"
-          label="Effective From"
+          label={t('uiLabel.Effective From')}
           type="month"
           value={effectiveFrom.slice(0, 7)}
-          description="Always starts on the 1st of the month."
+          description={t('hrmUi.rev_effectiveHint')}
           onChange={(event) => setEffectiveFrom(`${event.target.value}-01`)}
         />
 
         <InputElement
           id="salary_revision_note"
           name="salary_revision_note"
-          label="Note"
+          label={t('uiLabel.Note')}
           value={note}
-          placeholder="e.g. annual increment"
+          placeholder={t('hrmUi.rev_notePh')}
           onChange={(event) => setNote(event.target.value)}
         />
 
@@ -494,12 +494,12 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
 
         <div className="flex flex-col justify-end">
           <span className="text-xs uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
-            Monthly Gross
+            {t('uiLabel.Monthly Gross')}
           </span>
           <span className="text-lg font-semibold">{thousandSeparator(gross)}</span>
           {perDayRate > 0 ? (
             <span className="text-[11px] leading-tight text-[rgb(var(--c-text-muted))]">
-              + {thousandSeparator(perDayRate)}/day for per-day heads, paid by attendance
+              {t('hrmUi.rev_perDayExtra', { amount: thousandSeparator(perDayRate) })}
             </span>
           ) : null}
         </div>
@@ -507,11 +507,11 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <div className="mb-1 text-sm font-semibold">Available pay heads</div>
+          <div className="mb-1 text-sm font-semibold">{t('hrmUi.ss_available')}</div>
           <div className="hover-scrollbar max-h-80 overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             {available.length === 0 ? (
               <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
-                Every active pay head is already here.
+                {t('hrmUi.rev_allHere')}
               </p>
             ) : (
               <ul>
@@ -529,7 +529,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     <button
                       type="button"
                       onClick={() => addComponent(component)}
-                      title={`Add ${component.name}`}
+                      title={t('hrmUi.ss_addHead', { name: component.name })}
                       className={iconButtonQuiet('edit', 'rounded-sm')}
                     >
                       <FiPlus />
@@ -542,18 +542,18 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
         </div>
 
         <div className="lg:col-span-8">
-          <div className="mb-1 text-sm font-semibold">This salary</div>
+          <div className="mb-1 text-sm font-semibold">{t('hrmUi.rev_thisSalary')}</div>
           <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
             {drafts.length === 0 ? (
               <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
-                Pick a structure, or add pay heads from the left.
+                {t('hrmUi.rev_pickHint')}
               </p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                    <th className="px-2 py-2">Pay Head</th>
-                    <th className="px-2 py-2 text-right">Monthly Amount</th>
+                    <th className="px-2 py-2">{t('uiLabel.Pay Head')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Monthly Amount')}</th>
                     <th className="px-2 py-2" />
                   </tr>
                 </thead>
@@ -567,7 +567,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         <div className="font-medium">{draft.name}</div>
                         <div className="text-xs text-[rgb(var(--c-text-muted))]">
                           {draft.code}
-                          {draft.component_type === 'deduction' ? ' · deduction' : ''}
+                          {draft.component_type === 'deduction' ? ` · ${t('hrmSalaryComp.typeDeduction')}` : ''}
                         </div>
                       </td>
                       <td className="w-36 px-2 py-2">
@@ -600,7 +600,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         )}
                         {draft.calculation_type === 'per_day' ? (
                           <div className="mt-0.5 text-[11px] leading-tight text-[rgb(var(--c-text-muted))]">
-                            Rate per day × days present
+                            {t('hrmUi.rev_perDayHint')}
                           </div>
                         ) : null}
                       </td>
@@ -608,10 +608,10 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                         <button
                           type="button"
                           onClick={() => removeComponent(draft.component_id)}
-                          title={`Remove ${draft.name}`}
+                          title={t('hrmUi.ss_removeHead', { name: draft.name })}
                           className="rounded-sm px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-500/20"
                         >
-                          Remove
+                          {t('uiLabel.Remove')}
                         </button>
                       </td>
                     </tr>
@@ -626,7 +626,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
               type="button"
               onClick={handleSave}
               buttonLoading={loading}
-              label={loading ? 'Saving...' : 'Save Revision'}
+              label={loading ? t('uiLabel.Saving...') : t('hrmUi.rev_saveRevision')}
               icon={<FiSave className="mr-2" />}
               disabled={!employeeId}
             />
@@ -635,23 +635,23 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
       </div>
 
       <div className="mt-4">
-        <div className="mb-1 text-sm font-semibold">Salary history</div>
+        <div className="mb-1 text-sm font-semibold">{t('hrmUi.rev_history')}</div>
         <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
           {allRevisions.length === 0 ? (
             <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
-              No revision yet. Saving one above starts the history.
+              {t('hrmUi.rev_noHistory')}
             </p>
           ) : (
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                  <th className="px-2 py-2">From</th>
-                  <th className="px-2 py-2">To</th>
-                  <th className="px-2 py-2">Structure</th>
-                  <th className="px-2 py-2 text-right">Gross</th>
-                  <th className="px-2 py-2">Status</th>
-                  <th className="px-2 py-2">Note</th>
-                  <th className="px-2 py-2 text-center">Action</th>
+                  <th className="px-2 py-2">{t('uiLabel.From')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.To')}</th>
+                  <th className="px-2 py-2">{t('hrmSalaryStruct.structure')}</th>
+                  <th className="px-2 py-2 text-right">{t('uiLabel.Gross')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Status')}</th>
+                  <th className="px-2 py-2">{t('uiLabel.Note')}</th>
+                  <th className="px-2 py-2 text-center">{t('uiLabel.Action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -662,13 +662,13 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                   >
                     <td className="px-2 py-2">{formatMonth(revision.effective_from)}</td>
                     <td className="px-2 py-2">
-                      {revision.effective_to ? formatMonth(revision.effective_to) : 'Open'}
+                      {revision.effective_to ? formatMonth(revision.effective_to) : t('uiLabel.Open')}
                     </td>
                     <td className="px-2 py-2">{(i18n.language !== 'en' && revision.structure_name_local) || revision.structure_name || '—'}</td>
                     <td className="px-2 py-2 text-right">
                       {thousandSeparator(Number(revision.gross_salary) || 0)}
                     </td>
-                    <td className="px-2 py-2 capitalize">{revision.status}</td>
+                    <td className="px-2 py-2 capitalize">{t(`hrmUi.rev_status_${revision.status}`, { defaultValue: revision.status })}</td>
                     <td className="px-2 py-2">{revision.note || '—'}</td>
                     <td className="px-2 py-2 text-center">
                       {/* Until a salary sheet is made from it, nobody has been
@@ -680,7 +680,7 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                             onClick={() => editRevision(revision)}
                             className="text-sm text-blue-600 hover:underline dark:text-blue-300"
                           >
-                            Edit
+                            {t('uiLabel.Edit')}
                           </button>
                           {revisions.length > 1 && (
                             <button
@@ -688,12 +688,12 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                               onClick={() => setCancelTarget(revision)}
                               className="text-sm text-red-600 hover:underline dark:text-red-400"
                             >
-                              Cancel
+                              {t('uiLabel.Cancel')}
                             </button>
                           )}
                         </span>
                       ) : (
-                        <span className="text-xs text-[rgb(var(--c-text-muted))]">Paid</span>
+                        <span className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Paid')}</span>
                       )}
                     </td>
                   </tr>
@@ -711,9 +711,9 @@ const SalaryTab: React.FC<SalaryTabProps> = ({ employeeId, onSaved }) => {
                     <td className="px-2 py-2 text-right">
                       {thousandSeparator(Number(revision.gross_salary) || 0)}
                     </td>
-                    <td className="px-2 py-2 no-underline" style={{ textDecoration: 'none' }}>Cancelled</td>
+                    <td className="px-2 py-2 no-underline" style={{ textDecoration: 'none' }}>{t('uiLabel.Cancelled')}</td>
                     <td className="px-2 py-2" style={{ textDecoration: 'none' }}>
-                      {revision.updated_by_name ? `by ${revision.updated_by_name}` : ''}
+                      {revision.updated_by_name ? t('hrmUi.rev_by', { name: revision.updated_by_name }) : ''}
                       {revision.updated_at ? ` · ${String(revision.updated_at).slice(0, 10)}` : ''}
                     </td>
                     <td className="px-2 py-2" />

@@ -2,6 +2,7 @@ import { CARD } from '../../../theme/surfaceStyles';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
 import { FiChevronDown, FiChevronRight, FiPrinter, FiSearch, FiX } from 'react-icons/fi';
 
@@ -48,11 +49,12 @@ const isoFromDate = (date: Date | null): string =>
 export const balanceText = (value: number) =>
   Number(value) === 0 ? '-' : `${money(Math.abs(Number(value)))}${Number(value) < 0 ? ' Cr' : ' Dr'}`;
 
+// Translation keys, translated where the row is drawn.
 export const KIND_LABEL: Record<LedgerRow['kind'], string> = {
-  advance: 'Advance given',
-  bill: 'Goods bought',
-  refund: 'Returned by him',
-  topup: 'Paid over the advance',
+  advance: 'stockUi.purchaseAdvance.kindAdvance',
+  bill: 'stockUi.purchaseAdvance.kindBill',
+  refund: 'stockUi.purchaseAdvance.kindRefund',
+  topup: 'stockUi.purchaseAdvance.kindTopup',
 };
 
 type Props = {
@@ -65,6 +67,7 @@ type Props = {
 };
 
 const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) => {
+  const { t } = useTranslation();
   const [to, setTo] = useState(() => (today ? String(today).slice(0, 10) : isoFromDate(new Date())));
   const [from, setFrom] = useState(() => `${to.slice(0, 7)}-01`);
   const [loading, setLoading] = useState(false);
@@ -86,7 +89,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'Could not read the ledger.');
+        toast.error(body?.message || t('stockUi.purchaseAdvance.ledgerReadFailed'));
         return;
       }
 
@@ -100,7 +103,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
         balance: Number(data.balance) || 0,
       });
     } catch (error: any) {
-      if (!error?.toastReported) toast.error('Could not read the ledger.');
+      if (!error?.toastReported) toast.error(t('stockUi.purchaseAdvance.ledgerReadFailed'));
     } finally {
       setLoading(false);
     }
@@ -117,7 +120,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
 
   const print = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Purchase Advance Ledger ${employee.name} ${from} to ${to}`,
+    documentTitle: t('stockUi.purchaseAdvance.ledgerDocTitle', { name: employee.name, from, to }),
   });
 
   const toggleBill = (id: number) =>
@@ -142,18 +145,18 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`Ledger of ${employee.name}`}
+      aria-label={t('stockUi.purchaseAdvance.ledgerOf', { name: employee.name })}
     >
     <div
       className={`my-6 w-full max-w-5xl rounded ${CARD} p-4 shadow-lg`}
       onClick={(event) => event.stopPropagation()}
     >
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-black dark:text-white">
-          Ledger — {employee.name}
+        <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">
+          {t('uiLabel.Ledger')} — {employee.name}
           {employee.designation ? <span className="ml-1 text-sm font-normal text-gray-500">({employee.designation})</span> : null}
         </h3>
-        <button type="button" onClick={onClose} aria-label="Close the ledger" className={ICON_BUTTON_QUIET}>
+        <button type="button" onClick={onClose} aria-label={t('uiLabel.Close the ledger')} className={ICON_BUTTON_QUIET}>
           <FiX size={18} />
         </button>
       </div>
@@ -163,7 +166,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
           <InputDatePicker
             id="ledgerFrom"
             name="ledgerFrom"
-            label="From"
+            label={t('uiLabel.From')}
             selectedDate={dateFromIso(from)}
             setSelectedDate={(date) => setFrom(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -174,7 +177,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
           <InputDatePicker
             id="ledgerTo"
             name="ledgerTo"
-            label="To"
+            label={t('uiLabel.To')}
             selectedDate={dateFromIso(to)}
             setSelectedDate={(date) => setTo(isoFromDate(date))}
             setCurrentDate={() => undefined}
@@ -184,14 +187,14 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
         <ButtonLoading
           onClick={read}
           buttonLoading={loading}
-          label="Show"
+          label={t('uiLabel.Show')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSearch className="text-lg" />}
         />
         <ButtonLoading
           onClick={() => print()}
           disabled={!ledger}
-          label="Print"
+          label={t('uiLabel.Print')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiPrinter className="text-lg" />}
         />
@@ -200,7 +203,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
           name="ledgerWithItems"
           checked={withItems}
           onChange={(e) => setWithItems(e.target.checked)}
-          label="Print the goods under each bill"
+          label={t('stockUi.purchaseAdvance.printGoodsUnderBill')}
           labelClassName={FIELD_LABEL}
           className="mb-2"
         />
@@ -210,12 +213,12 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
         <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2">Date</th>
-              <th className="px-2 py-2">Vr. No.</th>
-              <th className="px-2 py-2">Particulars</th>
-              <th className="px-2 py-2 text-right align-middle">Debit</th>
-              <th className="px-2 py-2 text-right align-middle">Credit</th>
-              <th className="px-2 py-2 text-right align-middle">Balance</th>
+              <th className="px-2 py-2">{t('uiLabel.Date')}</th>
+              <th className="px-2 py-2">{t('stockUi.purchaseAdvance.vrNo')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Particulars')}</th>
+              <th className="px-2 py-2 text-right align-middle">{t('uiLabel.Debit')}</th>
+              <th className="px-2 py-2 text-right align-middle">{t('uiLabel.Credit')}</th>
+              <th className="px-2 py-2 text-right align-middle">{t('uiLabel.Balance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -223,7 +226,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
               <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))] font-semibold">
                 <td className={cell}>{day(from)}</td>
                 <td className={cell} />
-                <td className={cell}>Opening Balance</td>
+                <td className={cell}>{t('uiLabel.Opening Balance')}</td>
                 <td className={cell} />
                 <td className={cell} />
                 <td className={`${cell} text-right align-middle`}>{balanceText(ledger.opening)}</td>
@@ -246,7 +249,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
                           type="button"
                           onClick={() => setBillOpen({ id: Number(row.main_trx_id), vrNo: row.vr_no })}
                           className="hover:underline"
-                          title="Open the purchase"
+                          title={t('uiLabel.Open the purchase')}
                         >
                           {row.vr_no}
                         </button>
@@ -263,13 +266,13 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
                           className="inline-flex items-center gap-1 text-left hover:underline"
                         >
                           {open ? <FiChevronDown size={15} /> : <FiChevronRight size={15} />}
-                          {KIND_LABEL[row.kind] ?? row.kind}
-                          <span className="text-xs">({items.length} item{items.length > 1 ? 's' : ''})</span>
+                          {KIND_LABEL[row.kind] ? t(KIND_LABEL[row.kind]) : row.kind}
+                          <span className="text-xs">({t(items.length > 1 ? 'stockUi.purchaseAdvance.nItems' : 'stockUi.purchaseAdvance.oneItem', { n: items.length })})</span>
                         </button>
                       ) : (
-                        KIND_LABEL[row.kind] ?? row.kind
+                        KIND_LABEL[row.kind] ? t(KIND_LABEL[row.kind]) : row.kind
                       )}
-                      {row.bought_from ? <span className="ml-1 text-xs text-gray-500">from {row.bought_from}</span> : null}
+                      {row.bought_from ? <span className="ml-1 text-xs text-gray-500">{t('stockUi.purchaseAdvance.fromSupplier', { name: row.bought_from })}</span> : null}
                       {row.note ? <span className="ml-1 text-xs text-gray-500">— {row.note}</span> : null}
                     </td>
                     <td className={`${cell} text-right align-middle`}>{Number(row.given) ? money(Number(row.given)) : ''}</td>
@@ -284,10 +287,10 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
                         <table className="ml-6 w-[calc(100%-1.5rem)] text-left text-xs text-gray-700 dark:text-gray-300">
                           <thead>
                             <tr className="text-gray-500 dark:text-gray-400">
-                              <th className="px-2 py-1">Item</th>
-                              <th className="px-2 py-1 text-right">Quantity</th>
-                              <th className="px-2 py-1 text-right">Rate</th>
-                              <th className="px-2 py-1 text-right">Amount</th>
+                              <th className="px-2 py-1">{t('uiLabel.Item')}</th>
+                              <th className="px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
+                              <th className="px-2 py-1 text-right">{t('uiLabel.Rate')}</th>
+                              <th className="px-2 py-1 text-right">{t('uiLabel.Amount')}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -295,7 +298,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
                               <tr key={index}>
                                 <td className="px-2 py-1">
                                   {item.name || '-'}
-                                  {item.kind === 'asset' ? <span className="ml-1 text-gray-500">(asset)</span> : null}
+                                  {item.kind === 'asset' ? <span className="ml-1 text-gray-500">({t('stockUi.purchaseAdvance.asset')})</span> : null}
                                 </td>
                                 <td className="px-2 py-1 text-right">
                                   {Number(item.quantity)} {item.unit || ''}
@@ -316,7 +319,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
             {ledger && !rows.length ? (
               <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  Nothing was entered for him between these dates.
+                  {t('stockUi.purchaseAdvance.nothingBetweenDates')}
                 </td>
               </tr>
             ) : null}
@@ -324,7 +327,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
             {ledger ? (
               <tr className="bg-[rgb(var(--c-table-head))] font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                 <td className="px-2 py-2 text-right" colSpan={3}>
-                  Total / Closing Balance
+                  {t('stockUi.purchaseAdvance.totalClosing')}
                 </td>
                 <td className="px-2 py-2 text-right align-middle">{money(ledger.debit)}</td>
                 <td className="px-2 py-2 text-right align-middle">{money(ledger.credit)}</td>
@@ -335,7 +338,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
             {!ledger ? (
               <tr className="border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
                 <td colSpan={6} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  {loading ? 'Loading...' : 'Choose the dates and press Show.'}
+                  {loading ? t('stockUi.purchaseAdvance.loading') : t('stockUi.purchaseAdvance.chooseDatesShow')}
                 </td>
               </tr>
             ) : null}
@@ -344,8 +347,7 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
       </div>
 
       <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-        Debit: কর্মচারীর হাতে দেওয়া টাকা। Credit: তাঁর কেনা পণ্য বা ফেরত দেওয়া টাকা। Balance-এর পাশে Dr মানে তাঁর হাতে টাকা আছে,
-        Cr মানে প্রতিষ্ঠান তাঁর কাছে দেনা।
+        {t('stockUi.purchaseAdvance.ledgerFootNote')}
       </p>
 
       {billOpen ? (

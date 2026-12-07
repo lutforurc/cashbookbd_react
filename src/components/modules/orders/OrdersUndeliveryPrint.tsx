@@ -126,11 +126,11 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="mb-2">
                 <h1 className="text-2xl font-bold text-center">{title}</h1>
                 <div className="mt-1 text-xs">
-                  <span className="font-semibold">Report Date:</span>{' '}
+                  <span className="font-semibold">{t('invoiceUi2.reportDate')}:</span>{' '}
                   {startDate || endDate
                     ? `${formatDate(startDate) || '-'} to ${formatDate(endDate) || '-'}`
                     : 'All dates'}
-                  {searchText ? <span className="ml-3">Search: {searchText}</span> : null}
+                  {searchText ? <span className="ml-3">{t('uiLabel.Search')}: {searchText}</span> : null}
                   <span className="ml-3">
                     {onlyUndelivered ? 'Pending only' : 'All lines'}
                   </span>
@@ -153,18 +153,18 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} text-center`}>SL. NO.</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-center`}>{t('uiLabel.SL. NO.')}</th>
                       <th style={{ fontSize: fs }} className={th}>
-                        <span className="block">ORDER NO.</span>
-                        <span className="block">ORDER DATE</span>
+                        <span className="block">{t('invoiceUi2.orderNoDot').toUpperCase()}</span>
+                        <span className="block">{t('uiLabel.Order Date').toUpperCase()}</span>
                       </th>
-                      <th style={{ fontSize: fs }} className={`${th} text-left`}>ORDER FOR</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-left`}>PRODUCT</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>ORDER QTY</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>DELIVERED QTY</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>REMAINING QTY</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>RATE</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>REMAINING AMOUNT</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-left`}>{t('uiLabel.Order For').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-left`}>{t('uiLabel.Product').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.Order Qty').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('trxUi.deliveredQty').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.Remaining Qty').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.RATE')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.Remaining Amount').toUpperCase()}</th>
                     </tr>
                   </thead>
 
@@ -232,7 +232,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                           {hasTotalRow ? (
                             <tr className="font-semibold">
                               <td style={{ fontSize: fs }} className={`${td} text-right`}>
-                                Total:
+                               {t('uiLabel.Total')}:
                               </td>
                               <td style={{ fontSize: fs }} className={`${td} text-right`}>
                                 {formatQty(group.order_qty)}
@@ -260,7 +260,7 @@ const OrdersUndeliveryPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No order line matched these filters.
+                         {t('uiLabel.No order line matched these filters.')}
                         </td>
                       </tr>
                     </tbody>

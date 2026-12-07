@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -35,6 +36,7 @@ import {
  * exactly the thing it will not do.
  */
 const RoomTypesTab = ({ branchId }: { branchId: number }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const { roomTypes, loading, saving } = useSelector((state: any) => state.hotelSetup);
 
@@ -59,11 +61,25 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
 
   const saleMode: SaleMode = (form?.default_sale_mode ?? 'whole') as SaleMode;
 
+  // The option lists live in setupHelpers in English; their names are drawn here.
+  const saleModes = useMemo(
+    () =>
+      SALE_MODE_OPTIONS.map((o) => ({
+        ...o,
+        name: t(`hotelUi.roomTypes.saleMode.${o.id}`, { defaultValue: o.name }),
+      })),
+    [t],
+  );
+  const statuses = useMemo(
+    () => STATUS_OPTIONS.map((o) => ({ ...o, name: t(`uiLabel.${o.name}`, { defaultValue: o.name }) })),
+    [t],
+  );
+
   const handleSave = async () => {
     if (!form) return;
 
     if (!form.name?.trim()) {
-      toast.error('The room type needs a name');
+      toast.error(t('hotelUi.roomTypes.needsName'));
       return;
     }
 
@@ -105,43 +121,46 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
   const columns = useMemo(
     () => [
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
-      { key: 'name', header: 'Room type' },
+      { key: 'name', header: t('uiLabel.Room type') },
       {
         key: 'capacity',
-        header: 'Holds',
+        header: t('hotelUi.roomTypes.holds'),
         headerClass: 'text-center',
         cellClass: 'text-center',
-        render: (row: any) => `${row.capacity} guest${Number(row.capacity) === 1 ? '' : 's'}`,
+        render: (row: any) =>
+          Number(row.capacity) === 1
+            ? t('hotelUi.roomTypes.guestOne', { n: row.capacity })
+            : t('hotelUi.roomTypes.guestMany', { n: row.capacity }),
       },
       {
         key: 'default_sale_mode',
-        header: 'Sold',
+        header: t('uiLabel.Sold'),
         render: (row: any) =>
-          SALE_MODE_OPTIONS.find((o) => o.id === row.default_sale_mode)?.name ?? row.default_sale_mode,
+          saleModes.find((o) => o.id === row.default_sale_mode)?.name ?? row.default_sale_mode,
       },
       {
         key: 'default_seat_count',
-        header: 'Beds',
+        header: t('hotelUi.roomTypes.beds'),
         headerClass: 'text-center',
         cellClass: 'text-center',
       },
       {
         key: 'default_whole_rent',
-        header: 'Whole room',
+        header: t('hotelUi.roomTypes.wholeRoom'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.default_whole_rent),
       },
       {
         key: 'default_seat_rent',
-        header: 'Per seat',
+        header: t('hotelUi.roomTypes.perSeat'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => money(row.default_seat_rent),
       },
       {
         key: 'vat_rate',
-        header: 'VAT',
+        header: t('uiLabel.VAT'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         /**
@@ -157,21 +176,21 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
           Number(row.vat_rate) ? (
             <span className="text-black dark:text-white">{Number(row.vat_rate)}%</span>
           ) : (
-            <span className="text-amber-700 dark:text-amber-300" title="Bills with no VAT until a rate is set here.">
+            <span className="text-amber-700 dark:text-amber-300" title={t('hotelUi.roomTypes.noVatTitle')}>
               0%
             </span>
           ),
       },
       {
         key: 'rooms_count',
-        header: 'Rooms',
+        header: t('uiLabel.Rooms'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => row.rooms_count ?? 0,
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -188,12 +207,12 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
         ),
       },
     ],
-    [confirmId],
+    [confirmId, t, saleModes],
   );
 
   return (
     <SetupShell
-      noun="Room Type"
+      noun={t('hotelUi.roomTypes.noun')}
       // note="These rents fill the room form in. They are not prices — each room keeps its own, so editing a type here never repriced a room that already exists."
       note=""
       formOpen={form !== null}
@@ -209,15 +228,15 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
               <InputElement
                 id="type_name"
                 name="name"
-                label="Room type"
-                placeholder="Deluxe"
+                label={t('uiLabel.Room type')}
+                placeholder={t('hotelUi.roomTypes.namePh')}
                 value={form.name}
                 onChange={set('name')}
               />
               <InputElement
                 id="type_code"
                 name="code"
-                label="Short code"
+                label={t('uiLabel.Short code')}
                 placeholder="DLX"
                 value={form.code ?? ''}
                 onChange={set('code')}
@@ -225,18 +244,18 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
               <InputElement
                 id="capacity"
                 name="capacity"
-                label="Holds (guests)"
+                label={t('hotelUi.roomTypes.holdsGuests')}
                 type="number"
                 min={1}
-                title="Going over this warns at the desk; it never blocks a booking. A clerk who cannot record the extra mattress records a smaller number instead, which destroys the very figure this is kept for."
+                title={t('hotelUi.roomTypes.capacityTitle')}
                 value={String(form.capacity ?? 1)}
                 onChange={set('capacity')}
               />
               <DropdownCommon
                 id="type_status"
                 name="status"
-                label="Status"
-                data={STATUS_OPTIONS}
+                label={t('uiLabel.Status')}
+                data={statuses}
                 value={String(form.status)}
                 onChange={set('status')}
               />
@@ -246,28 +265,28 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
               <DropdownCommon
                 id="default_sale_mode"
                 name="default_sale_mode"
-                label="How it is sold"
-                data={SALE_MODE_OPTIONS}
+                label={t('uiLabel.How it is sold')}
+                data={saleModes}
                 value={saleMode}
                 onChange={set('default_sale_mode')}
               />
               <InputElement
                 id="default_seat_count"
                 name="default_seat_count"
-                label="Beds in the room"
+                label={t('hotelUi.roomTypes.bedsInRoom')}
                 type="number"
                 min={1}
-                title="How many seat rows a new room of this type is split into. The seat is what a booking actually locks, so a four-bed room is four of them."
+                title={t('hotelUi.roomTypes.seatCountTitle')}
                 value={String(form.default_seat_count ?? 1)}
                 onChange={set('default_seat_count')}
               />
               <InputElement
                 id="default_whole_rent"
                 name="default_whole_rent"
-                label="Whole room, per night"
+                label={t('hotelUi.roomTypes.wholePerNight')}
                 type="number"
                 min={0}
-                placeholder={needsWholeRent(saleMode) ? '3000' : 'Not sold whole'}
+                placeholder={needsWholeRent(saleMode) ? '3000' : t('hotelUi.roomTypes.notSoldWhole')}
                 disabled={!needsWholeRent(saleMode)}
                 value={String(form.default_whole_rent ?? '')}
                 onChange={set('default_whole_rent')}
@@ -275,27 +294,27 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
               <InputElement
                 id="default_seat_rent"
                 name="default_seat_rent"
-                label="One seat, per night"
+                label={t('hotelUi.roomTypes.seatPerNight')}
                 type="number"
                 min={0}
-                placeholder={needsSeatRent(saleMode) ? '500' : 'Not sold by the seat'}
+                placeholder={needsSeatRent(saleMode) ? '500' : t('hotelUi.roomTypes.notSoldBySeat')}
                 disabled={!needsSeatRent(saleMode)}
-                title="Not the room rent divided by the beds. What one bed sells for is a commercial decision of its own."
+                title={t('hotelUi.roomTypes.seatRentTitle')}
                 value={String(form.default_seat_rent ?? '')}
                 onChange={set('default_seat_rent')}
               />
               <InputElement
                 id="vat_rate"
                 name="vat_rate"
-                label="VAT %"
+                label={t('uiLabel.VAT %')}
                 type="number"
                 min={0}
                 max={100}
                 placeholder="15"
-                title="15 where the room is air conditioned, 7.5 where it is not — this property's own figures, from its VAT consultant."
+                title={t('hotelUi.roomTypes.vatTitle')}
                 value={String(form.vat_rate ?? '')}
                 onChange={set('vat_rate')}
-                description="Read when a night is billed and copied onto the bill line."
+                description={t('hotelUi.roomTypes.vatHelp')}
               />
             </div>
 
@@ -305,16 +324,15 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
                 changing it changes what the NEXT bill is made at; bills already
                 made keep the rate they were made at. */}
             <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-              The VAT is not a form filler like the rents. It is read when a night is billed, so a
-              change here reaches the next bill — never one already made.
+              {t('hotelUi.roomTypes.vatNote')}
             </p>
 
             <div className="mt-2">
               <InputElement
                 id="type_description"
                 name="description"
-                label="Description"
-                placeholder="Optional"
+                label={t('uiLabel.Description')}
+                placeholder={t('uiLabel.Optional')}
                 value={form.description ?? ''}
                 onChange={set('description')}
               />
@@ -322,8 +340,7 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
 
             {form.id && Number(form.rooms_count ?? 0) > 0 ? (
               <p className="mt-2 text-xs leading-snug text-warning">
-                {form.rooms_count} room(s) are already this type. They keep their own rent and
-                capacity — change those on the Rooms tab.
+                {t('hotelUi.roomTypes.roomsAlready', { n: form.rooms_count })}
               </p>
             ) : null}
           </>
@@ -332,7 +349,7 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
       columns={columns}
       rows={roomTypes?.data ?? []}
       loading={loading}
-      emptyMessage="No room types yet. Add the kinds of room this property has — Standard, Deluxe, Dormitory."
+      emptyMessage={t('hotelUi.roomTypes.emptyMessage')}
       page={page}
       totalPages={Math.ceil((roomTypes?.total ?? 0) / (roomTypes?.per_page || 10))}
       onPageChange={setPage}

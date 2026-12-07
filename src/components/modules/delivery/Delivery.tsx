@@ -664,7 +664,7 @@ const Delivery = () => {
           )}
 
           {lines.length > 0 && deductsOnInvoice !== 1 && nothingPending && (
-            <div className="mb-2 rounded border border-slate-300 bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/40 dark:text-slate-200">
+            <div className="mb-2 rounded border border-slate-300 bg-[rgb(var(--c-page))] p-3 text-sm text-slate-700 dark:text-slate-200">
               {t('delivery.nothingPending')}
             </div>
           )}

@@ -13,6 +13,7 @@ import BilingualInput from '../../../utils/fields/BilingualInput';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import i18n from '../../../../i18n';
+import { useTranslation } from 'react-i18next';
 import {
   clearSalaryStructureEditData,
   editSalaryStructure,
@@ -45,8 +46,8 @@ const initialFormData: StructureForm = {
 };
 
 const yesNo = [
-  { id: '1', name: 'Yes' },
-  { id: '0', name: 'No' },
+  { id: '1', name: 'uiLabel.Yes' },
+  { id: '0', name: 'uiLabel.No' },
 ];
 
 /** One pay head on the structure, as the builder holds it. */
@@ -78,6 +79,7 @@ const SalaryStructureForm = () => {
   const [formData, setFormData] = useState<StructureForm>(initialFormData);
   const [lines, setLines] = useState<LineDraft[]>([]);
   const [buttonLoading, setButtonLoading] = useState(false);
+  const { t } = useTranslation('common');
 
   useEffect(() => {
     dispatch(fetchComponents({}));
@@ -203,24 +205,24 @@ const SalaryStructureForm = () => {
 
   const validate = () => {
     if (!formData.name.trim()) {
-      toast.error('Please enter the structure name.');
+      toast.error(t('hrmUi.ss_nameRequired'));
       return false;
     }
 
     if (!formData.id) {
       if (!formData.code.trim()) {
-        toast.error('Please enter a code.');
+        toast.error(t('hrmSalaryComp.codeRequired'));
         return false;
       }
 
       if (!/^[a-z0-9_]+$/.test(formData.code.trim())) {
-        toast.error('The code may hold lowercase letters, digits and underscores only.');
+        toast.error(t('hrmSalaryComp.codeInvalid'));
         return false;
       }
     }
 
     if (lines.length === 0) {
-      toast.error('Add at least one pay head to the structure.');
+      toast.error(t('hrmUi.ss_needPayHead'));
       return false;
     }
 
@@ -249,10 +251,10 @@ const SalaryStructureForm = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(saveSalaryStructure(payload())).unwrap();
-      toast.success(response?.message || 'Salary structure saved successfully');
+      toast.success(response?.message || t('hrmUi.ss_saved'));
       setTimeout(() => navigate(ROUTES.hrms_salary_structure_list), 400);
     } catch (err: any) {
-      toast.error(err || 'Failed to save salary structure');
+      toast.error(err || t('hrmUi.ss_saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -265,10 +267,10 @@ const SalaryStructureForm = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(updateSalaryStructure(payload() as any)).unwrap();
-      toast.success(response?.message || 'Salary structure updated successfully');
+      toast.success(response?.message || t('hrmUi.ss_updated'));
       setTimeout(() => navigate(ROUTES.hrms_salary_structure_list), 400);
     } catch (err: any) {
-      toast.error(err || 'Failed to update salary structure');
+      toast.error(err || t('hrmUi.ss_updateFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -278,7 +280,7 @@ const SalaryStructureForm = () => {
 
   return (
     <>
-      <HelmetTitle title={formData?.id ? 'Edit Salary Structure' : 'Add Salary Structure'} />
+      <HelmetTitle title={formData?.id ? t('hrmUi.ss_editTitle') : t('hrmUi.ss_addTitle')} />
 
       {/* `@container`: the layout follows the form's own width, not the
           window's -- inside a tab page the form is far narrower, and the
@@ -290,8 +292,8 @@ const SalaryStructureForm = () => {
           <BilingualInput
             name="name"
             kind="name"
-            label="Structure Name"
-            placeholder="e.g. Staff Structure"
+            label={t('uiLabel.Structure Name')}
+            placeholder={t('hrmUi.ss_namePh')}
             value={formData.name}
             localValue={formData.name_local}
             onChange={handleOnChange}
@@ -301,19 +303,19 @@ const SalaryStructureForm = () => {
             id="code"
             name="code"
             value={formData.code}
-            label="Code"
-            placeholder="e.g. staff"
+            label={t('uiLabel.Code')}
+            placeholder={t('hrmUi.ss_codePh')}
             disabled={codeLocked || Boolean(formData.id)}
             description={
-              codeLocked || formData.id ? 'The code never changes once saved.' : 'Lowercase letters, digits, underscores.'
+              codeLocked || formData.id ? t('hrmSalaryComp.codeFixedHint') : t('hrmSalaryComp.codeHint')
             }
             onChange={handleOnChange}
           />
           <BilingualInput
             name="description"
             kind="description"
-            label="Description"
-            placeholder="Optional"
+            label={t('uiLabel.Description')}
+            placeholder={t('uiLabel.Optional')}
             value={formData.description}
             localValue={formData.description_local}
             onChange={handleOnChange}
@@ -323,20 +325,20 @@ const SalaryStructureForm = () => {
             <DropdownCommon
               id="is_default"
               name="is_default"
-              label="Default"
+              label={t('uiLabel.Default')}
               value={formData.is_default}
-              data={yesNo}
+              data={yesNo.map((o) => ({ ...o, name: t(o.name) }))}
               onChange={handleSelectChange}
               className="bg-transparent"
             />
             <DropdownCommon
               id="status"
               name="status"
-              label="Status"
+              label={t('uiLabel.Status')}
               value={formData.status}
               data={[
-                { id: '1', name: 'Active' },
-                { id: '0', name: 'Inactive' },
+                { id: '1', name: t('uiLabel.Active') },
+                { id: '0', name: t('uiLabel.Inactive') },
               ]}
               onChange={handleSelectChange}
               className="bg-transparent"
@@ -347,11 +349,11 @@ const SalaryStructureForm = () => {
         <div className="mt-4 grid grid-cols-1 gap-3 @4xl:grid-cols-12">
           {/* Available pay heads */}
           <div className="min-w-0 @4xl:col-span-4">
-            <div className="mb-1 text-sm font-semibold">Available pay heads</div>
+            <div className="mb-1 text-sm font-semibold">{t('hrmUi.ss_available')}</div>
             <div className="max-h-120 overflow-y-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
               {availableComponents.length === 0 ? (
                 <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
-                  Every active pay head is already on this structure.
+                  {t('hrmUi.ss_allOnStructure')}
                 </p>
               ) : (
                 <ul>
@@ -369,7 +371,7 @@ const SalaryStructureForm = () => {
                       <button
                         type="button"
                         onClick={() => addLine(component)}
-                        title={`Add ${component.name}`}
+                        title={t('hrmUi.ss_addHead', { name: component.name })}
                         className={iconButtonQuiet('edit', 'rounded-sm')}
                       >
                         <FiPlus />
@@ -383,21 +385,21 @@ const SalaryStructureForm = () => {
 
           {/* Selected pay heads */}
           <div className="min-w-0 @4xl:col-span-8">
-            <div className="mb-1 text-sm font-semibold">On this structure</div>
+            <div className="mb-1 text-sm font-semibold">{t('hrmUi.ss_onStructure')}</div>
             <div className="overflow-x-auto border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
               {lines.length === 0 ? (
                 <p className="p-3 text-sm text-[rgb(var(--c-text-muted))]">
-                  Pick pay heads from the left. A structure needs at least one.
+                  {t('hrmUi.ss_pickHint')}
                 </p>
               ) : (
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                      <th className="px-2 py-2">Pay Head</th>
-                      <th className="px-2 py-2 text-right">Amount / %</th>
-                      <th className="w-20 px-2 py-2 text-center">Prorate</th>
-                      <th className="w-20 px-2 py-2 text-center">Required</th>
-                      <th className="w-20 px-2 py-2 text-center">Order</th>
+                      <th className="px-2 py-2">{t('uiLabel.Pay Head')}</th>
+                      <th className="px-2 py-2 text-right">{t('uiLabel.Amount / %')}</th>
+                      <th className="w-20 px-2 py-2 text-center">{t('uiLabel.Prorate')}</th>
+                      <th className="w-20 px-2 py-2 text-center">{t('uiLabel.Required')}</th>
+                      <th className="w-20 px-2 py-2 text-center">{t('uiLabel.Order')}</th>
                       <th className="w-8 px-1 py-2" />
                     </tr>
                   </thead>
@@ -408,7 +410,7 @@ const SalaryStructureForm = () => {
                           <div className="font-medium">{line.name}</div>
                           <div className="text-xs text-[rgb(var(--c-text-muted))]">
                             {line.code}
-                            {line.component_type === 'deduction' ? ' · deduction' : ''}
+                            {line.component_type === 'deduction' ? ` · ${t('hrmSalaryComp.typeDeduction')}` : ''}
                             {line.code === 'overtime' ? ` · ${i18n.t('uiLabel.OT rate per hour')}` : ''}
                           </div>
                         </td>
@@ -451,7 +453,7 @@ const SalaryStructureForm = () => {
                               type="button"
                               onClick={() => moveLine(index, -1)}
                               disabled={index === 0}
-                              title="Move up"
+                              title={t('uiLabel.Move up')}
                               className={`${ICON_BUTTON_QUIET} rounded-sm`}
                             >
                               <FiArrowUp />
@@ -460,7 +462,7 @@ const SalaryStructureForm = () => {
                               type="button"
                               onClick={() => moveLine(index, 1)}
                               disabled={index === lines.length - 1}
-                              title="Move down"
+                              title={t('uiLabel.Move down')}
                               className={`${ICON_BUTTON_QUIET} rounded-sm`}
                             >
                               <FiArrowDown />
@@ -471,7 +473,7 @@ const SalaryStructureForm = () => {
                           <button
                             type="button"
                             onClick={() => removeLine(line.component_id)}
-                            title={`Remove ${line.name}`}
+                            title={t('hrmUi.ss_removeHead', { name: line.name })}
                             className={iconButtonQuiet('danger', 'rounded-sm')}
                           >
                             <FiX />
@@ -484,8 +486,7 @@ const SalaryStructureForm = () => {
               )}
             </div>
             <p className="mt-1 text-xs text-[rgb(var(--c-text-muted))]">
-              Amount is what a new employee on this structure starts with. Changing a structure does not
-              change anybody&apos;s existing salary.
+              {t('hrmUi.ss_amountHint')}
             </p>
           </div>
         </div>
@@ -498,7 +499,7 @@ const SalaryStructureForm = () => {
             <ButtonLoading
               onClick={handleUpdate}
               buttonLoading={buttonLoading}
-              label={buttonLoading ? 'Updating...' : 'Update'}
+              label={buttonLoading ? t('hrmSalaryComp.updating') : t('uiLabel.Update')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiSave className="mr-2 text-lg" />}
             />
@@ -506,7 +507,7 @@ const SalaryStructureForm = () => {
             <ButtonLoading
               onClick={handleSave}
               buttonLoading={buttonLoading}
-              label={buttonLoading ? 'Saving...' : 'Save'}
+              label={buttonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiSave className="mr-2 text-lg" />}
             />
@@ -515,7 +516,7 @@ const SalaryStructureForm = () => {
           <ButtonLoading
             onClick={() => navigate(ROUTES.hrms_salary_structure_list)}
             buttonLoading={false}
-            label="Back"
+            label={t('uiLabel.Back')}
             className="whitespace-nowrap text-center mr-0"
             icon={<FiHome className="text-lg mr-2" />}
           />

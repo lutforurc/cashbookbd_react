@@ -32,6 +32,8 @@ import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { VoucherPrintRegistry } from "../../vouchers/VoucherPrintRegistry";
 import { useVoucherPrint } from "../../vouchers";
 import InvoiceWiseProfitPrint from "./InvoiceWiseProfitPrint";
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 type InvoiceWiseProfitRow = {
   sl?: number;
@@ -77,6 +79,7 @@ const toNumber = (value: unknown) => {
 };
 
 const InvoiceWiseProfit = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -213,7 +216,7 @@ const InvoiceWiseProfit = (user: any) => {
     const payload = response?.data;
 
     if (!payload?.success) {
-      throw new Error(payload?.message || "Invoice wise profit load failed");
+      throw new Error(payload?.message || t('reportUiB.reportLoadFailed'));
     }
 
     const reportData = payload?.data?.data ?? payload?.data ?? {};
@@ -246,17 +249,17 @@ const InvoiceWiseProfit = (user: any) => {
 
   const handleRunReport = async () => {
     if (!branchId) {
-      alert("Please select branch");
+      toast.info(t('reportUiB.selectBranch'));
       return;
     }
 
     if (!startDate || !endDate) {
-      alert("Please select start and end date");
+      toast.info(t('reportUiB.selectDates'));
       return;
     }
 
     if (dayjs(endDate).startOf("day").isBefore(dayjs(startDate).startOf("day"))) {
-      alert("End Date, Start Date-এর আগে হতে পারবে না");
+      toast.info(t('reportUiB.endBeforeStart'));
       return;
     }
 
@@ -289,7 +292,7 @@ const InvoiceWiseProfit = (user: any) => {
       setError(
         err?.response?.data?.message ||
           err?.message ||
-          "Invoice wise profit load failed"
+          t('reportUiB.reportLoadFailed')
       );
     } finally {
       setButtonLoading(false);
@@ -318,7 +321,7 @@ const InvoiceWiseProfit = (user: any) => {
       setError(
         err?.response?.data?.message ||
           err?.message ||
-          "Invoice wise profit load failed"
+          t('reportUiB.reportLoadFailed')
       );
     } finally {
       setTableLoading(false);
@@ -358,7 +361,7 @@ const InvoiceWiseProfit = (user: any) => {
 
   const printDocument = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Invoice Wise Profit",
+    documentTitle: t('tabLabel.Invoice Wise Profit'),
     onAfterPrint: () => {
       setPrintRequested(false);
       setPrintRows(null);
@@ -392,7 +395,7 @@ const InvoiceWiseProfit = (user: any) => {
         if (!cancelled) {
           setPrintRequested(false);
           setError(
-            err?.response?.data?.message || err?.message || "Print failed"
+            err?.response?.data?.message || err?.message || t('reportUiB.printFailed')
           );
         }
       }
@@ -439,7 +442,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "vr_no",
-      header: "Inv. No.",
+      header: t('uiLabel.Inv. No.'),
       width: "100px",
       render: (row: InvoiceWiseProfitRow) => (
         <div className="font-medium">{row?.vr_no || "-"}</div>
@@ -447,7 +450,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "vr_date",
-      header: "Date",
+      header: t('uiLabel.Date'),
       width: "100px",
       render: (row: InvoiceWiseProfitRow) => (
         <div className="whitespace-nowrap">{formatDayMonthYear(row?.vr_date)}</div>
@@ -455,7 +458,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "customer_name",
-      header: "Customer",
+      header: t('uiLabel.Customer'),
       // width: "",
       render: (row: InvoiceWiseProfitRow) => (
         <div className="whitespace-normal">{row?.customer_name || "-"}</div>
@@ -463,7 +466,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "invoice_amount",
-      header: "Inv. Amount",
+      header: t('uiLabel.Inv. Amount'),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "130px",
@@ -475,7 +478,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "received_amount",
-      header: "Received Amt",
+      header: t('uiLabel.Received Amt'),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "130px",
@@ -487,7 +490,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "discount",
-      header: "Discount",
+      header: t('uiLabel.Discount'),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "130px",
@@ -499,7 +502,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "profit",
-      header: "Profit",
+      header: t('uiLabel.Profit'),
       headerClass: "text-right",
       cellClass: "text-right",
       width: "100px",
@@ -519,7 +522,7 @@ const InvoiceWiseProfit = (user: any) => {
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
       headerClass: "text-center",
       cellClass: "text-center",
       width: "90px",
@@ -531,7 +534,7 @@ const InvoiceWiseProfit = (user: any) => {
             {canEditVoucherRow(userPermissions, row) ? (
               <IconButton
                 icon={<FiEdit />}
-                title="Edit invoice"
+                title={t('uiLabel.Edit invoice')}
                 tone="primary"
                 onClick={() => openInvoice(row)}
               />
@@ -539,7 +542,7 @@ const InvoiceWiseProfit = (user: any) => {
 
             <IconButton
               icon={<FiPrinter />}
-              title="Print invoice"
+              title={t('uiLabel.Print invoice')}
               tone="primary"
               onClick={() =>
                 handleVoucherPrint({ vr_no: row.vr_no, mtm_id: row.mid })
@@ -557,7 +560,7 @@ const InvoiceWiseProfit = (user: any) => {
     ? [
         [
           {
-            label: "Total",
+            label: t('uiLabel.Total'),
             colSpan: 4,
             className: "text-left font-semibold",
           },
@@ -584,7 +587,7 @@ const InvoiceWiseProfit = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Invoice Wise Profit" />
+      <HelmetTitle title={t('tabLabel.Invoice Wise Profit')} />
 
       <div className="space-y-3">
         <div className="pl-0 pr-1 py-3">
@@ -595,8 +598,8 @@ const InvoiceWiseProfit = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -618,8 +621,8 @@ const InvoiceWiseProfit = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Select Branch')}
                       </label>
                       <BranchDropdown
                         branchDdl={dropdownData}
@@ -630,8 +633,8 @@ const InvoiceWiseProfit = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Search Invoice
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('reportUiB.searchInvoice')}
                       </label>
                       <InputElement
                         id="searchInvoice"
@@ -639,14 +642,14 @@ const InvoiceWiseProfit = (user: any) => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         onKeyDown={handleSearchKeyDown}
-                        placeholder="Invoice No."
+                        placeholder={t('uiLabel.Invoice No.')}
                         className="w-full"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Start Date')}
                       </label>
                       <InputDatePicker
                         selectedDate={startDate}
@@ -657,8 +660,8 @@ const InvoiceWiseProfit = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.End Date')}
                       </label>
                       <InputDatePicker
                         selectedDate={endDate}
@@ -674,14 +677,14 @@ const InvoiceWiseProfit = (user: any) => {
                       }`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         onClick={handleRunReport}
                         buttonLoading={buttonLoading}
                         className="px-6"
                         icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         onClick={handleResetFilters}
                         buttonLoading={false}
                         icon={<FiRotateCcw />}
@@ -700,7 +703,7 @@ const InvoiceWiseProfit = (user: any) => {
                   : "hidden"
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -727,7 +730,7 @@ const InvoiceWiseProfit = (user: any) => {
 
                 <PrintButton
                   onClick={handlePrint}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   className="px-6"
                   disabled={!appliedFilters || tableLoading || printRequested}
                 />
@@ -736,14 +739,14 @@ const InvoiceWiseProfit = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     onClick={handleRunReport}
                     buttonLoading={buttonLoading}
                     icon={<FiCheckSquare />}
                     className="px-6"
                   />
                   <ButtonLoading
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     onClick={handleResetFilters}
                     buttonLoading={false}
                     icon={<FiRotateCcw />}
@@ -774,7 +777,7 @@ const InvoiceWiseProfit = (user: any) => {
 
                   <PrintButton
                     onClick={handlePrint}
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     className="px-6"
                     disabled={!appliedFilters || tableLoading || printRequested}
                   />
@@ -797,7 +800,7 @@ const InvoiceWiseProfit = (user: any) => {
             columns={columns}
             data={reportRows}
             footerRows={footerRows}
-            noDataMessage="No report data found. Select branch and date range, then click Apply."
+            noDataMessage={t('reportUiB.noDataApply')}
           />
 
           {pagination.total > 0 ? (

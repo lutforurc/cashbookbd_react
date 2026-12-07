@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -60,6 +61,7 @@ const newIdempotencyKey = () =>
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
 const MaterialIssue = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -117,7 +119,7 @@ const MaterialIssue = () => {
     dispatch(
       getMaterialIssueDetails(editIssueId, (response: any) => {
         if (!response?.success) {
-          toast.error(response?.message || 'Could not load this issue.');
+          toast.error(response?.message || t('stockUi.materialIssue.loadFailed'));
           setLoadingVoucher(false);
           return;
         }
@@ -220,11 +222,11 @@ const MaterialIssue = () => {
 
   const validateLineItem = () => {
     if (!lineItem.productId) {
-      toast.error('Please select product');
+      toast.error(t('stockUi.branchTransfer.selectProduct'));
       return false;
     }
     if (!lineItem.quantity || Number(lineItem.quantity) <= 0) {
-      toast.error('Please enter valid quantity');
+      toast.error(t('stockUi.branchTransfer.enterValidQty'));
       return false;
     }
     return true;
@@ -297,11 +299,11 @@ const MaterialIssue = () => {
   const handleSave = () => {
     if (savingRef.current) return;
     if (!formData.projectId) {
-      toast.error('Please select a project');
+      toast.error(t('stockUi.materialIssue.selectProject'));
       return;
     }
     if (!formData.items.length) {
-      toast.error('Please add at least one product');
+      toast.error(t('stockUi.branchTransfer.addOneProduct'));
       return;
     }
 
@@ -332,7 +334,7 @@ const MaterialIssue = () => {
           if (response?.success) {
             toast.success(
               response?.message ||
-                (editingId ? 'Material issue updated' : 'Material issue saved'),
+                (editingId ? t('stockUi.materialIssue.updated') : t('stockUi.materialIssue.saved')),
             );
             if (editingId) {
               // Back to the list, which reloads: the corrected row is the proof
@@ -344,7 +346,7 @@ const MaterialIssue = () => {
           } else {
             toast.error(
               response?.message ||
-                (editingId ? 'Failed to update material issue' : 'Failed to save material issue'),
+                (editingId ? t('stockUi.materialIssue.updateFailed') : t('stockUi.materialIssue.saveFailed')),
             );
           }
           savingRef.current = false;
@@ -357,7 +359,7 @@ const MaterialIssue = () => {
 
   return (
     <div>
-      <HelmetTitle title={editingId ? 'Edit Material Issue' : 'Material Issue'} />
+      <HelmetTitle title={editingId ? t('stockUi.materialIssue.editTitle') : t('stockUi.materialIssue.title')} />
 
       {/* Says which challan is on the screen, and offers the way out of it. A
           form that looks exactly like a blank one but saves over an existing
@@ -365,8 +367,8 @@ const MaterialIssue = () => {
       {editingId ? (
         <div className="mb-3 flex items-center justify-between gap-3 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-900/20">
           <span className="text-sm font-medium text-amber-800 dark:text-amber-100">
-            Editing issue {editingIssueNo || `#${editingId}`}
-            {loadingVoucher ? ' — loading…' : ''}
+            {t('stockUi.branchTransfer.editingIssue', { no: editingIssueNo || `#${editingId}` })}
+            {loadingVoucher ? ` — ${t('stockUi.branchTransfer.loading')}` : ''}
           </span>
           <Button
             type="button"
@@ -374,7 +376,7 @@ const MaterialIssue = () => {
             className="inline-flex items-center gap-1 rounded-sm border border-amber-400 px-2 py-1 text-xs font-medium text-amber-800 transition hover:bg-amber-100 dark:text-amber-100 dark:hover:bg-amber-900/40"
           >
             <FiX className="h-3.5 w-3.5" />
-            Cancel
+            {t('uiLabel.Cancel')}
           </Button>
         </div>
       ) : null}
@@ -383,14 +385,14 @@ const MaterialIssue = () => {
         <InputDatePicker
  id="issueDate"
  name="issueDate"
- label="Issue Date"
+ label={t('uiLabel.Issue Date')}
  selectedDate={issueDate}
  setSelectedDate={setIssueDate}
  setCurrentDate={handleIssueDateChange}
  className="w-full "
         />
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">From Warehouse</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.From Warehouse')}</label>
           <WarehouseDropdown
             id="warehouseId"
             name="warehouseId"
@@ -401,7 +403,7 @@ const MaterialIssue = () => {
           />
         </div>
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Project / Site</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Project / Site')}</label>
           <Select
             id="projectId"
             name="projectId"
@@ -409,7 +411,7 @@ const MaterialIssue = () => {
             onChange={handleProjectChange}
             className={`${FIELD_SELECT} block w-full p-2 text-sm`}
           >
-            <option value="">Select a project</option>
+            <option value="">{t('uiLabel.Select a project')}</option>
             {projectOptions.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
@@ -420,8 +422,8 @@ const MaterialIssue = () => {
         <InputElement
  id="receivedBy"
  name="receivedBy"
- label="Received By"
- placeholder="Site engineer / receiver"
+ label={t('uiLabel.Received By')}
+ placeholder={t('uiLabel.Site engineer / receiver')}
  value={formData.receivedBy}
  onChange={handleFormInput}
  className="w-full "
@@ -429,8 +431,8 @@ const MaterialIssue = () => {
         <InputElement
  id="note"
  name="note"
- label="Note"
- placeholder="Issue note"
+ label={t('uiLabel.Note')}
+ placeholder={t('uiLabel.Issue note')}
  value={formData.note}
  onChange={handleFormInput}
  className="w-full "
@@ -439,7 +441,7 @@ const MaterialIssue = () => {
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-4">
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Product</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
                 id="issueProduct"
                 name="issueProduct"
@@ -462,7 +464,7 @@ const MaterialIssue = () => {
  name="quantity"
  className=""
  type="number"
- label={`Quantity ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+ label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
  value={lineItem.quantity}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -473,9 +475,9 @@ const MaterialIssue = () => {
  id="building"
  name="building"
  className=""
- label="Building / Floor"
+ label={t('uiLabel.Building / Floor')}
  value={lineItem.building}
- placeholder="e.g. Building A, 3rd floor"
+ placeholder={t('stockUi.materialIssue.phBuilding')}
  onChange={handleLineItemChange}
               />
             </div>
@@ -484,9 +486,9 @@ const MaterialIssue = () => {
  id="workItem"
  name="workItem"
  className=""
- label="Work Item"
+ label={t('uiLabel.Work Item')}
  value={lineItem.workItem}
- placeholder="e.g. Plaster, Casting"
+ placeholder={t('stockUi.materialIssue.phWorkItem')}
  onChange={handleLineItemChange}
               />
             </div>
@@ -495,9 +497,9 @@ const MaterialIssue = () => {
  id="lineNote"
  name="note"
  className=""
- label="Line Note"
+ label={t('uiLabel.Line Note')}
  value={lineItem.note}
- placeholder="Optional"
+ placeholder={t('uiLabel.Optional')}
  onChange={handleLineItemChange}
               />
             </div>
@@ -510,7 +512,7 @@ const MaterialIssue = () => {
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
-            label="Update Item"
+            label={t('uiLabel.Update Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiEdit2 className="text-lg mr-2" />}
           />
@@ -518,7 +520,7 @@ const MaterialIssue = () => {
           <ButtonLoading
             onClick={handleAddProduct}
             buttonLoading={false}
-            label="Add Item"
+            label={t('uiLabel.Add Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -526,7 +528,7 @@ const MaterialIssue = () => {
         <ButtonLoading
           onClick={clearLineForm}
           buttonLoading={false}
-          label="Clear Item"
+          label={t('uiLabel.Clear Item')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -535,7 +537,7 @@ const MaterialIssue = () => {
           buttonLoading={saveButtonLoading}
           disabled={saveButtonLoading}
           label={
-            saveButtonLoading ? 'Saving...' : editingId ? 'Update' : 'Save'
+            saveButtonLoading ? t('uiLabel.Saving...') : editingId ? t('uiLabel.Update') : t('uiLabel.Save')
           }
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg mr-2" />}
@@ -543,7 +545,7 @@ const MaterialIssue = () => {
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label="Reset All"
+          label={t('uiLabel.Reset All')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -553,13 +555,13 @@ const MaterialIssue = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2">Building / Floor</th>
-              <th className="px-2 py-2">Work Item</th>
-              <th className="px-2 py-2">Note</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Building / Floor')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Work Item')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Note')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -592,7 +594,7 @@ const MaterialIssue = () => {
             {formData.items.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={7} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No product added
+                  {t('uiLabel.No product added')}
                 </td>
               </tr>
             )}

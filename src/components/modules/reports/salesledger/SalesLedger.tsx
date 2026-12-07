@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
@@ -228,7 +229,7 @@ const SalesLedger = (user: any) => {
   // handlePrint below.
   const printBespoke = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Sales Ledger',
+    documentTitle: t('tabLabel.Sales Ledger'),
   });
 
   // The report about to be printed through a saved layout, held with its data
@@ -242,14 +243,14 @@ const SalesLedger = (user: any) => {
   const ledgerPrintRef = useRef<HTMLDivElement>(null);
   const printLedgerDoc = useReactToPrint({
     contentRef: ledgerPrintRef,
-    documentTitle: 'Sales Ledger',
+    documentTitle: t('tabLabel.Sales Ledger'),
     onAfterPrint: () => setLedgerDoc(null),
   });
 
   const challanPrintRef = useRef<HTMLDivElement>(null);
   const printChallanDoc = useReactToPrint({
     contentRef: challanPrintRef,
-    documentTitle: 'Delivery Challan',
+    documentTitle: t('uiLabel.Delivery Challan'),
     onAfterPrint: () => setChallanDoc(null),
   });
 
@@ -530,7 +531,7 @@ const SalesLedger = (user: any) => {
       const combinedOpenState = getCombinedVoucherOpenState(row);
       if (combinedOpenState.hasApprovedVoucher) {
         if (!combinedOpenState.editableVoucherNo) {
-          toast.error('Approved voucher cannot be opened.');
+          toast.error(t('reportUiB.approvedVoucherCannotOpen'));
           return;
         }
 
@@ -538,7 +539,7 @@ const SalesLedger = (user: any) => {
         const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
         if (!editTarget || !editState) {
-          toast.error('Edit route not found for this voucher.');
+          toast.error(t('reportUiB.editRouteNotFound'));
           return;
         }
 
@@ -560,7 +561,7 @@ const SalesLedger = (user: any) => {
     const editState = buildVoucherAutoEditStateForRow(row);
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiB.editRouteNotFound'));
       return;
     }
 
@@ -593,7 +594,7 @@ const SalesLedger = (user: any) => {
     );
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiB.approvalIdNotFound'));
       return;
     }
 
@@ -603,7 +604,7 @@ const SalesLedger = (user: any) => {
       const result = response?.data;
 
       if (result === '1' || result?.success) {
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiB.voucherApproved'));
         setShowApproveConfirm(false);
         setSelectedApprovalRow(null);
         handleActionButtonClick();
@@ -611,13 +612,13 @@ const SalesLedger = (user: any) => {
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiB.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiB.voucherApprovalFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Voucher approval failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiB.voucherApprovalFailed'));
     } finally {
       setApprovingId(null);
     }
@@ -649,7 +650,7 @@ const SalesLedger = (user: any) => {
     const printableRow = buildVoucherActionRow(row);
 
     if (!printableRow?.vr_no || !printableRow?.mtm_id) {
-      toast.error('Voucher print data not found.');
+      toast.error(t('reportUiB.voucherPrintDataNotFound'));
       return;
     }
 
@@ -694,7 +695,7 @@ const SalesLedger = (user: any) => {
     const mainTrxId = Number(row?.mtmid ?? row?.smtm_id ?? row?.id ?? 0);
 
     if (!mainTrxId) {
-      toast.error('Voucher not found for this row.');
+      toast.error(t('reportUiB.voucherNotFoundForRow'));
       return;
     }
 
@@ -726,7 +727,7 @@ const SalesLedger = (user: any) => {
       const payload = response?.data?.data?.data;
 
       if (!payload?.basic) {
-        toast.error('Challan data not found for this voucher.');
+        toast.error(t('reportUiB.challanDataNotFound'));
         return;
       }
 
@@ -744,7 +745,7 @@ const SalesLedger = (user: any) => {
       toast.error(
         error?.response?.data?.message ||
         error?.message ||
-        'The challan could not be printed.',
+        t('reportUiB.challanPrintFailed'),
       );
     } finally {
       setSavingChallan(false);
@@ -782,14 +783,14 @@ const SalesLedger = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'challan_no',
-      header: 'Chal. No. & Date',
+      header: t('uiLabel.Chal. No. & Date'),
       width: '120px',
       headerClass: 'text-left',
       cellClass: 'text-left',
@@ -817,7 +818,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'product_name',
-      header: 'Product & Details',
+      header: t('uiLabel.Product & Details'),
       cellClass: 'align-center',
       render: (row: any) => {
         const coaName = getRelevantCoaName(row);
@@ -861,7 +862,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'vhicle',
-      header: 'Vehicle & Order',
+      header: t('reportUiB.vehicleAndOrder'),
       headerClass: 'text-left',
       cellClass: 'text-left align-top',
       width: '120px',
@@ -876,7 +877,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'quantity',
-      header: 'Quantity',
+      header: t('uiLabel.Quantity'),
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
       width: '120px',
@@ -905,7 +906,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       width: '120px',
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
@@ -940,7 +941,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'total',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       width: '130px',
       headerClass: 'text-right',
       cellClass: 'text-right align-center',
@@ -978,7 +979,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'discount',
-      header: 'Discount',
+      header: t('uiLabel.Discount'),
       headerClass: 'text-right',
       cellClass: 'text-right align-middle',
       width: '120px',
@@ -1014,7 +1015,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'received',
-      header: 'Received',
+      header: t('uiLabel.Received'),
       headerClass: 'text-right',
       cellClass: 'text-right align-middle',
       width: '120px',
@@ -1050,7 +1051,7 @@ const SalesLedger = (user: any) => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right align-middle',
       width: '120px',
@@ -1093,7 +1094,7 @@ const SalesLedger = (user: any) => {
       ? [
         {
           key: 'voucher_image',
-          header: 'Voucher',
+          header: t('uiLabel.Voucher'),
           width: '120px',
           headerClass: 'text-center',
           cellClass: 'flex justify-center',
@@ -1111,7 +1112,7 @@ const SalesLedger = (user: any) => {
       : []),
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '150px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -1194,8 +1195,8 @@ const SalesLedger = (user: any) => {
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                title="Open filters"
-                aria-label="Open filters"
+                title={t('uiLabel.Open filters')}
+                aria-label={t('uiLabel.Open filters')}
               >
                 <FiFilter size={16} />
               </Button>
@@ -1217,7 +1218,7 @@ const SalesLedger = (user: any) => {
                   }
                 >
                   <div className={useFilterMenuEnabled ? '' : 'order-1 min-w-0 min-[1180px]:col-span-1'}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
                     {branchDdlData.isLoading == true ? <Loader /> : ''}
                     <BranchDropdown
                       onChange={handleBranchChange}
@@ -1228,7 +1229,7 @@ const SalesLedger = (user: any) => {
                   </div>
 
                   <div className={useFilterMenuEnabled ? '' : 'order-2 min-w-0 min-[1180px]:col-span-1'}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Account</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('reportUiB.selectAccount')}</label>
                     <DdlMultiline
                       acType={''}
                       onSelect={selectedLedgerOptionHandler}
@@ -1238,11 +1239,11 @@ const SalesLedger = (user: any) => {
                   </div>
 
                   <div className={`relative ${useFilterMenuEnabled ? '' : 'order-4 min-w-0 min-[1180px]:col-span-1'}`}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Product</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
                     <div
                       onClick={() => selectedProduct(null)}
                       className="absolute right-2 top-9 z-10 cursor-pointer"
-                      title="Clear selected product"
+                      title={t('uiLabel.Clear selected product')}
                     >
                       {/* <FaRotateRight size={16} className="dark:text-[rgb(var(--c-text))]" /> */}
                     </div>
@@ -1255,7 +1256,7 @@ const SalesLedger = (user: any) => {
 
                   <div className={useFilterMenuEnabled ? 'space-y-3' : 'order-6 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-2'}>
                     <div className="min-w-0">
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                       <InputDatePicker
                         setCurrentDate={handleStartDate}
                         className="w-full font-medium text-sm "
@@ -1265,7 +1266,7 @@ const SalesLedger = (user: any) => {
                     </div>
 
                     <div className="min-w-0">
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                       <InputDatePicker
                         setCurrentDate={handleEndDate}
                         className="w-full font-medium text-sm "
@@ -1275,8 +1276,8 @@ const SalesLedger = (user: any) => {
                     </div>
                   </div>
                   <div className={useFilterMenuEnabled ? '' : 'order-5 min-w-0 min-[1180px]:col-span-1'}>
-                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Search
+                    <label className="block text-sm font-medium text-[rgb(var(--c-text))]">
+                      {t('uiLabel.Search')}
                     </label>
                     <SearchInput
                       search={search}
@@ -1287,7 +1288,7 @@ const SalesLedger = (user: any) => {
                   {!useFilterMenuEnabled && (
                     <div className="hidden">
                       <div className="min-w-0 flex-[1.1]">
-                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                         <InputDatePicker
                           setCurrentDate={handleEndDate}
                           className="w-full font-medium text-sm "
@@ -1300,14 +1301,14 @@ const SalesLedger = (user: any) => {
                         <ButtonLoading
                           onClick={handleActionButtonClick}
                           buttonLoading={buttonLoading}
-                          label="Apply"
+                          label={t('uiLabel.Apply')}
                           icon={<FiCheckSquare />}
                           className="px-6"
                         />
                         <ButtonLoading
                           onClick={handleResetFilters}
                           buttonLoading={false}
-                          label="Reset"
+                          label={t('uiLabel.Reset')}
                           icon={<FiRotateCcw />}
                           className="px-4"
                         />
@@ -1331,7 +1332,7 @@ const SalesLedger = (user: any) => {
                         />
                         <PrintButton
                           onClick={handlePrint}
-                          label="Print"
+                          label={t('uiLabel.Print')}
                           className="px-6"
                           disabled={!Array.isArray(tableData) || tableData.length === 0}
                         />
@@ -1349,14 +1350,14 @@ const SalesLedger = (user: any) => {
                     <ButtonLoading
                       onClick={handleActionButtonClick}
                       buttonLoading={buttonLoading}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       icon={<FiCheckSquare />}
                       className="px-2"
                     />
                     <ButtonLoading
                       onClick={handleResetFilters}
                       buttonLoading={false}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       icon={<FiRotateCcw />}
                       className="px-2"
                     />
@@ -1385,7 +1386,7 @@ const SalesLedger = (user: any) => {
                         <PrintButton
                           onClick={handlePrint}
                           label=""
-                          title="Print"
+                          title={t('uiLabel.Print')}
                           disabled={!Array.isArray(tableData) || tableData.length === 0}
                         />
                       </>
@@ -1395,7 +1396,7 @@ const SalesLedger = (user: any) => {
                   {!useFilterMenuEnabled && (
                     <div className="hidden">
                       <div className="min-w-0 flex-[1.15]">
-                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                         <InputDatePicker
                           setCurrentDate={handleStartDate}
                           className="w-full font-medium text-sm "
@@ -1405,7 +1406,7 @@ const SalesLedger = (user: any) => {
                       </div>
 
                       <div className="min-w-0 flex-[1.15]">
-                        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                         <InputDatePicker
                           setCurrentDate={handleEndDate}
                           className="w-full font-medium text-sm "
@@ -1418,14 +1419,14 @@ const SalesLedger = (user: any) => {
                         <ButtonLoading
                           onClick={handleActionButtonClick}
                           buttonLoading={buttonLoading}
-                          label="Apply"
+                          label={t('uiLabel.Apply')}
                           icon={<FiCheckSquare />}
                           className="px-6"
                         />
                         <ButtonLoading
                           onClick={handleResetFilters}
                           buttonLoading={false}
-                          label="Reset"
+                          label={t('uiLabel.Reset')}
                           icon={<FiRotateCcw />}
                           className="px-4"
                         />
@@ -1454,7 +1455,7 @@ const SalesLedger = (user: any) => {
 
                         <PrintButton
                           onClick={handlePrint}
-                          label="Print"
+                          label={t('uiLabel.Print')}
                           className="px-6"
                           disabled={!Array.isArray(tableData) || tableData.length === 0}
                         />
@@ -1467,18 +1468,18 @@ const SalesLedger = (user: any) => {
           </div>
 
           <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300' : 'hidden'}`}>
-            Use the filter
+            {t('uiLabel.Use the filter')}
           </div>
 
           {useFilterMenuEnabled && (
             <div className="ml-auto flex w-full flex-wrap items-end justify-end gap-2 md:ml-auto md:w-auto">
               {selectedLedgerOption?.label ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedLedgerOption.label}>{selectedLedgerOption.label}</span>
                 </div>
               ) : null}
               {selectedProductOption?.label ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedProductOption.label}>{selectedProductOption.label}</span>
                 </div>
               ) : null}
@@ -1531,7 +1532,7 @@ const SalesLedger = (user: any) => {
                     colSpan: columns.length,
                     label: (
                       <div className="flex items-center justify-end space-x-8 whitespace-nowrap font-bold">
-                        <div>Grand Total</div>
+                        <div>{t('uiLabel.Grand Total')}</div>
                         <div className="flex space-x-8">
                           <div>
                             Quantity: {thousandSeparator(totalQuantity)}
@@ -1557,7 +1558,7 @@ const SalesLedger = (user: any) => {
         <SalesLedgerPrint
           ref={printRef}
           rows={tableData || []}
-          title="Sales Ledger"
+          title={t('tabLabel.Sales Ledger')}
           rowsPerPage={rowsPerPage}
           fontSize={fontSize}
           startDate={startDate ? dayjs(startDate).format('YYYY-MM-DD') : ''}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiDownload, FiPrinter, FiRotateCcw } from 'react-icons/fi';
 import { FIELD_CHECKBOX } from '../../../theme/fieldStyles';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -84,16 +85,17 @@ const toIsoDate = (value: any): string => {
 const money = (value: number) => (Number(value) ? thousandSeparator(Number(value)) : '-');
 const BANK_COA3 = 2;
 
+// name = translation key, translated where the list is drawn.
 const STATUSES = [
-  { id: 'open', name: 'Open (not fully paid)' },
-  { id: 'overdue', name: 'Overdue' },
-  { id: 'paid', name: 'Paid' },
-  { id: 'all', name: 'All' },
+  { id: 'open', name: 'stockUi.scheme.statusOpen' },
+  { id: 'overdue', name: 'uiLabel.Overdue' },
+  { id: 'paid', name: 'uiLabel.Paid' },
+  { id: 'all', name: 'uiLabel.All' },
 ];
 
 const METHODS = [
-  { id: 'cash', name: 'Cash' },
-  { id: 'bank', name: 'Bank' },
+  { id: 'cash', name: 'uiLabel.Cash' },
+  { id: 'bank', name: 'uiLabel.Bank' },
 ];
 
 /**
@@ -104,6 +106,7 @@ const METHODS = [
  * ordinary Ledger of its scheme account.
  */
 const CompanySchemeReceivable = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdl = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -148,14 +151,14 @@ const CompanySchemeReceivable = () => {
   // Print settings, as the Cash Book has them. Rows 0 = everything on one sheet.
   const [perPage, setPerPage] = useState<number>(0);
   const [fontSize, setFontSize] = useState<number>(10);
-  const printBespoke = useReactToPrint({ contentRef: printRef, documentTitle: 'Company Scheme Receivable' });
+  const printBespoke = useReactToPrint({ contentRef: printRef, documentTitle: t('uiLabel.Company Scheme Receivable') });
   // The branch's own layout from the Print Designer, when one is saved. Set at
   // the click, printed once it is on the page, cleared after -- DueList's shape.
   const [designDoc, setDesignDoc] = useState<{ template: PrintTemplate; data: DocumentData } | null>(null);
   const designDocRef = useRef<HTMLDivElement>(null);
   const printDesignDoc = useReactToPrint({
     contentRef: designDocRef,
-    documentTitle: 'Company Scheme Receivable',
+    documentTitle: t('uiLabel.Company Scheme Receivable'),
     onAfterPrint: () => setDesignDoc(null),
   });
   useEffect(() => {
@@ -181,14 +184,14 @@ const CompanySchemeReceivable = () => {
 
   const branchOptions = useMemo(
     () => [
-      { id: '0', name: 'All Branch' },
+      { id: '0', name: t('uiLabel.All Branch') },
       ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
         ...b,
         id: String(b.id),
         name: b.name,
       })),
     ],
-    [branchDdl?.protectedData?.data],
+    [branchDdl?.protectedData?.data, t],
   );
 
   const load = () => {
@@ -204,7 +207,7 @@ const CompanySchemeReceivable = () => {
       })
       .then((res) => {
         if (res?.data?.success === false) {
-          toast.error(res.data.message || 'The list could not be loaded.');
+          toast.error(res.data.message || t('stockUi.scheme.listLoadFailed'));
           setRows(null);
           return;
         }
@@ -213,7 +216,7 @@ const CompanySchemeReceivable = () => {
       })
       .catch(() => {
         setRows(null);
-        toast.error('The list could not be loaded.');
+        toast.error(t('stockUi.scheme.listLoadFailed'));
       })
       .finally(() => setLoading(false));
 
@@ -250,7 +253,7 @@ const CompanySchemeReceivable = () => {
    */
   const fill = () => {
     let left = Math.round((Number(fillAmount) || 0) * 100) / 100;
-    if (left <= 0) return toast.info('Enter the amount the brand paid.');
+    if (left <= 0) return toast.info(t('stockUi.scheme.enterBrandPaid'));
     const next: Record<number, string> = {};
     for (const row of rows ?? []) {
       if (left <= 0) break;
@@ -260,28 +263,28 @@ const CompanySchemeReceivable = () => {
       left = Math.round((left - take) * 100) / 100;
     }
     setPicked(next);
-    if (left > 0) toast.info(`${thousandSeparator(left)} is more than what is open here.`);
+    if (left > 0) toast.info(t('stockUi.scheme.moreThanOpen', { amount: thousandSeparator(left) }));
   };
 
   /** Change the due date on the ticked rows. No posting moves. */
   const mark = () => {
     const ids = Object.keys(picked).map(Number);
-    if (!ids.length) return toast.info('Tick at least one IMEI.');
+    if (!ids.length) return toast.info(t('stockUi.scheme.tickOneImei'));
     const date = toIsoDate(markDate);
-    if (!date) return toast.info('Pick a date.');
+    if (!date) return toast.info(t('stockUi.scheme.pickDate'));
 
     setMarking(true);
     httpService
       .post(API_COMPANY_SCHEME_MARK_URL, { receivable_ids: ids, due_date: date })
       .then((res) => {
         if (res?.data?.success) {
-          toast.success(res.data.message || 'Updated.');
+          toast.success(res.data.message || t('stockUi.scheme.updated'));
           load();
         } else {
-          toast.info(res?.data?.message || res?.data?.error?.message || 'Not updated.');
+          toast.info(res?.data?.message || res?.data?.error?.message || t('stockUi.scheme.notUpdated'));
         }
       })
-      .catch((e) => toast.error(e?.response?.data?.message ?? 'Not updated.'))
+      .catch((e) => toast.error(e?.response?.data?.message ?? t('stockUi.scheme.notUpdated')))
       .finally(() => setMarking(false));
   };
 
@@ -289,15 +292,15 @@ const CompanySchemeReceivable = () => {
   const pickedCount = Object.keys(picked).length;
 
   const receive = () => {
-    if (!partyId) return toast.info("Select the brand's scheme account first.");
-    if (!pickedCount) return toast.info('Tick at least one IMEI.');
-    if (method === 'bank' && !bankId) return toast.info('Select the bank account.');
+    if (!partyId) return toast.info(t('stockUi.scheme.selectBrandFirst'));
+    if (!pickedCount) return toast.info(t('stockUi.scheme.tickOneImei'));
+    if (method === 'bank' && !bankId) return toast.info(t('stockUi.scheme.selectBank'));
 
     const allocations = Object.entries(picked).map(([id, amount]) => ({
       receivable_id: Number(id),
       amount: Number(amount) || 0,
     }));
-    if (allocations.some((a) => a.amount <= 0)) return toast.info('Every ticked IMEI needs an amount above 0.');
+    if (allocations.some((a) => a.amount <= 0)) return toast.info(t('stockUi.scheme.everyTickedNeedsAmount'));
 
     setReceiving(true);
     httpService
@@ -310,23 +313,24 @@ const CompanySchemeReceivable = () => {
       })
       .then((res) => {
         if (res?.data?.success) {
-          toast.success(res.data.message || 'Received.');
+          toast.success(res.data.message || t('stockUi.scheme.received'));
           const saved = res?.data?.data?.data;
           if (saved?.id && saved?.vr_no) setLastReceipt({ id: Number(saved.id), vr_no: String(saved.vr_no) });
           setRemarks('');
           setFillAmount('');
           load();
         } else {
-          toast.info(res?.data?.message || res?.data?.error?.message || 'Not received.');
+          toast.info(res?.data?.message || res?.data?.error?.message || t('stockUi.scheme.notReceived'));
         }
       })
-      .catch((e) => toast.error(e?.response?.data?.message ?? 'Not received.'))
+      .catch((e) => toast.error(e?.response?.data?.message ?? t('stockUi.scheme.notReceived')))
       .finally(() => setReceiving(false));
   };
 
   const showPick = canReceive && Boolean(partyId) && status !== 'paid';
 
-  const statusLabel = STATUSES.find((st) => st.id === status)?.name ?? status;
+  const statusKey = STATUSES.find((st) => st.id === status)?.name;
+  const statusLabel = statusKey ? t(statusKey) : status;
   const todayDdMmYyyy = formatDayMonthYear(
     `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`,
   );
@@ -408,14 +412,14 @@ const CompanySchemeReceivable = () => {
       : []),
     {
       key: 'invoice_no',
-      header: 'Invoice',
+      header: t('uiLabel.Invoice'),
       cellClass: 'whitespace-nowrap',
       render: (row: Row) => (
         <>
           <button
             type="button"
             className="cursor-pointer text-left hover:underline focus-visible:underline"
-            title="View invoice"
+            title={t('uiLabel.View invoice')}
             onClick={() =>
               handleVoucherPrint({ mtm_id: row.main_trx_id, vr_no: row.invoice_no })
             }
@@ -428,7 +432,7 @@ const CompanySchemeReceivable = () => {
     },
     {
       key: 'buyer_name',
-      header: 'Product / IMEI',
+      header: t('stockUi.scheme.productImei'),
       cellClass: 'whitespace-nowrap',
       render: (row: Row) => (
         <>
@@ -441,7 +445,7 @@ const CompanySchemeReceivable = () => {
     // { key: 'product_name', header: 'Product' },
     {
       key: 'buyer_name',
-      header: 'Buyer',
+      header: t('stockUi.scheme.buyer'),
       render: (row: Row) => (
         <>
           <div>{row.buyer_name}</div>
@@ -449,55 +453,55 @@ const CompanySchemeReceivable = () => {
         </>
       ),
     },
-    ...(!partyId ? [{ key: 'party_name', header: 'Company' }] : []),
+    ...(!partyId ? [{ key: 'party_name', header: t('uiLabel.Company') }] : []),
     {
       key: 'sale_price',
-      header: 'Sale Price',
+      header: t('uiLabel.Sale Price'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: Row) => (row.sale_price === null ? '-' : money(row.sale_price)),
     },
     {
       key: 'amount',
-      header: 'Receivable',
+      header: t('uiLabel.Receivable'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: Row) => money(row.amount),
     },
     {
       key: 'paid',
-      header: 'Received',
+      header: t('uiLabel.Received'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: Row) => money(row.paid),
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums font-semibold',
       render: (row: Row) => money(row.balance),
     },
     {
       key: 'due_date',
-      header: 'Due Date',
+      header: t('uiLabel.Due Date'),
       headerClass: 'text-center',
       cellClass: 'text-center whitespace-nowrap',
       render: (row: Row) => formatDayMonthYear(row.due_date),
     },
     {
       key: 'days_overdue',
-      header: 'Overdue',
+      header: t('uiLabel.Overdue'),
       headerClass: 'text-right',
       cellClass: 'text-right tabular-nums',
       render: (row: Row) =>
-        row.days_overdue ? <span className="text-red-600">{row.days_overdue} d</span> : '-',
+        row.days_overdue ? <span className="text-red-600">{t('stockUi.scheme.nDaysShort', { n: row.days_overdue })}</span> : '-',
     },
     ...(showPick
       ? [
           {
             key: 'action_receive',
-            header: 'Receive Now',
+            header: t('stockUi.scheme.receiveNow'),
             headerClass: 'text-right print:hidden',
             cellClass: 'text-right print:hidden',
             render: (row: Row) =>
@@ -523,7 +527,7 @@ const CompanySchemeReceivable = () => {
     totals && rows && rows.length > 0
       ? [
           [
-            { label: `Total (${totals.count})`, colSpan: amountAt },
+            { label: t('stockUi.scheme.totalCount', { n: totals.count }), colSpan: amountAt },
             { label: money(totals.amount), className: 'text-right tabular-nums' },
             { label: money(totals.paid), className: 'text-right tabular-nums' },
             { label: money(totals.balance), className: 'text-right tabular-nums' },
@@ -566,11 +570,11 @@ const CompanySchemeReceivable = () => {
 
   const buttons = (
     <>
-      <ButtonLoading onClick={load} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
-      <ButtonLoading onClick={reset} buttonLoading={false} label="Reset" icon={<FiRotateCcw />} className="px-4" />
+      <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
+      <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
       {printBox(
         'perPage',
-        'Rows',
+        t('uiLabel.Rows'),
         <PrintRowsInput
           id="perPage"
           name="perPage"
@@ -583,7 +587,7 @@ const CompanySchemeReceivable = () => {
       )}
       {printBox(
         'fontSize',
-        'Font',
+        t('uiLabel.Font'),
         <PrintFontInput
           id="fontSize"
           name="fontSize"
@@ -594,13 +598,13 @@ const CompanySchemeReceivable = () => {
           className={`font-medium text-sm ${boxWidth} text-center`}
         />,
       )}
-      <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!rows || rows.length === 0} />
+      <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!rows || rows.length === 0} />
     </>
   );
 
   return (
     <div className="">
-      <HelmetTitle title="Company Scheme Receivable" />
+      <HelmetTitle title={t('uiLabel.Company Scheme Receivable')} />
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
           <FilterMenuShell
@@ -612,13 +616,13 @@ const CompanySchemeReceivable = () => {
           >
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                Company (scheme account)
+                {t('uiLabel.Company (scheme account)')}
               </label>
               <DdlMultiline
                 id="party_coa4_id"
                 name="party_coa4_id"
                 className=""
-                placeholder="All companies"
+                placeholder={t('uiLabel.All companies')}
                 acType={'3'}
                 value={partyId ? { value: String(partyId), label: partyName } : null}
                 onSelect={(selected: any) => {
@@ -629,7 +633,7 @@ const CompanySchemeReceivable = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
               <BranchDropdown
                 id="branch_id"
                 name="branch_id"
@@ -643,25 +647,25 @@ const CompanySchemeReceivable = () => {
             <DropdownCommon
               id="status"
               name="status"
-              label="Status"
+              label={t('uiLabel.Status')}
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              data={STATUSES}
+              data={STATUSES.map((s) => ({ ...s, name: t(s.name) }))}
             />
 
             {/* w-full! -- SearchInput carries its own w-50, and the two would
                 otherwise fight over the width of this grid cell. */}
             <SearchInput
               id="scheme_search"
-              label="IMEI / Mobile / Invoice"
+              label={t('uiLabel.IMEI / Mobile / Invoice')}
               search={search}
               setSearchValue={setSearch}
               className="w-full!"
             />
 
             <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? 'justify-end md:col-span-2 xl:col-span-4' : 'hidden'}`}>
-              <ButtonLoading onClick={load} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
-              <ButtonLoading onClick={reset} buttonLoading={false} label="Reset" icon={<FiRotateCcw />} className="px-4" />
+              <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
+              <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
             </div>
           </FilterMenuShell>
 
@@ -682,12 +686,12 @@ const CompanySchemeReceivable = () => {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                <th className="py-1 pr-2">Company</th>
-                <th className="py-1 pr-2 text-right">IMEIs</th>
-                <th className="py-1 pr-2 text-right">Open</th>
-                <th className="py-1 pr-2 text-right">Overdue</th>
-                <th className="py-1 pr-2 text-right">Ledger</th>
-                <th className="py-1 text-right">Difference</th>
+                <th className="py-1 pr-2">{t('uiLabel.Company')}</th>
+                <th className="py-1 pr-2 text-right">{t('uiLabel.IMEIs')}</th>
+                <th className="py-1 pr-2 text-right">{t('uiLabel.Open')}</th>
+                <th className="py-1 pr-2 text-right">{t('uiLabel.Overdue')}</th>
+                <th className="py-1 pr-2 text-right">{t('uiLabel.Ledger')}</th>
+                <th className="py-1 text-right">{t('uiLabel.Difference')}</th>
               </tr>
             </thead>
             <tbody>
@@ -695,7 +699,7 @@ const CompanySchemeReceivable = () => {
                 <tr
                   key={s.party_coa4_id}
                   className="cursor-pointer border-b border-[rgb(var(--c-border))] hover:bg-gray-50 dark:hover:bg-meta-4"
-                  title="Open this company"
+                  title={t('uiLabel.Open this company')}
                   onClick={() => {
                     setPartyId(s.party_coa4_id);
                     setPartyName(s.party_name ?? '');
@@ -714,8 +718,10 @@ const CompanySchemeReceivable = () => {
             </tbody>
           </table>
           <p className="mt-1 text-xs text-gray-500">
-            {branchId ? `${branchOptions.find((b) => b.id === String(branchId))?.name ?? 'This branch'} only` : 'All branches'}. Click a
-            company to open it, then press Apply.
+            {branchId
+              ? t('stockUi.scheme.branchOnly', { branch: branchOptions.find((b) => b.id === String(branchId))?.name ?? t('stockUi.scheme.thisBranch') })
+              : t('stockUi.scheme.allBranches')}
+            . {t('stockUi.scheme.clickCompanyHint')}
           </p>
         </div>
       ) : null}
@@ -728,11 +734,11 @@ const CompanySchemeReceivable = () => {
               : 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200'
           }`}
         >
-          Ledger balance <b>{thousandSeparator(reconcile.ledger_balance)}</b> · Open IMEIs{' '}
-          <b>{thousandSeparator(reconcile.open_total)}</b> · Difference{' '}
+          {t('stockUi.scheme.ledgerBalance')} <b>{thousandSeparator(reconcile.ledger_balance)}</b> · {t('stockUi.scheme.openImeis')}{' '}
+          <b>{thousandSeparator(reconcile.open_total)}</b> · {t('uiLabel.Difference')}{' '}
           <b>{thousandSeparator(reconcile.difference)}</b>
           {Math.abs(reconcile.difference) >= 0.01
-            ? ' -- something reached this account outside Company Scheme (an ordinary voucher, a scheme invoice edited from Electronics Sales, or a paid scheme sale deleted).'
+            ? ` -- ${t('stockUi.scheme.outsideSchemeNote')}`
             : ''}
         </p>
       ) : null}
@@ -744,7 +750,7 @@ const CompanySchemeReceivable = () => {
           data={rows || []}
           footerRows={footerRows}
           getRowKey={(row: Row) => row.id}
-          noDataMessage={rows ? 'Nothing here.' : 'Choose a company, then press Apply.'}
+          noDataMessage={rows ? t('stockUi.scheme.nothingHere') : t('stockUi.scheme.chooseCompanyApply')}
         />
 
         {/* === Hidden Print Component === */}
@@ -774,31 +780,31 @@ const CompanySchemeReceivable = () => {
               min={0}
               step="0.01"
               value={fillAmount}
-              label="Amount the brand paid"
-              placeholder="Total, to spread oldest due first"
+              label={t('uiLabel.Amount the brand paid')}
+              placeholder={t('uiLabel.Total, to spread oldest due first')}
               className="w-full"
               onChange={(e: any) => setFillAmount(e.target.value)}
             />
-            <ButtonLoading onClick={fill} buttonLoading={false} label="Fill oldest first" className="whitespace-nowrap" />
+            <ButtonLoading onClick={fill} buttonLoading={false} label={t('uiLabel.Fill oldest first')} className="whitespace-nowrap" />
           </div>
 
           <div className="mt-3 grid grid-cols-1 items-end gap-3 md:grid-cols-5">
             <DropdownCommon
               id="method"
               name="method"
-              label="Received In"
+              label={t('uiLabel.Received In')}
               value={method}
               onChange={(e) => setMethod(e.target.value)}
-              data={METHODS}
+              data={METHODS.map((m) => ({ ...m, name: t(m.name) }))}
             />
             {method === 'bank' ? (
               <DropdownCommon
                 id="bank"
                 name="bank"
-                label="Bank Account"
+                label={t('uiLabel.Bank Account')}
                 value={bankId}
                 onChange={(e) => setBankId(e.target.value)}
-                data={[{ id: '', name: 'Select Bank Account' }, ...banks]}
+                data={[{ id: '', name: t('uiLabel.Select Bank Account') }, ...banks]}
               />
             ) : (
               <div />
@@ -808,8 +814,8 @@ const CompanySchemeReceivable = () => {
                 id="remarks"
                 name="remarks"
                 value={remarks}
-                label="Remarks"
-                placeholder="Cheque no, reference..."
+                label={t('uiLabel.Remarks')}
+                placeholder={t('stockUi.scheme.chequeRefPlaceholder')}
                 className="w-full"
                 onChange={(e: any) => setRemarks(e.target.value)}
               />
@@ -818,7 +824,7 @@ const CompanySchemeReceivable = () => {
               <ButtonLoading
                 onClick={receive}
                 buttonLoading={receiving}
-                label={`Receive ${pickedCount ? thousandSeparator(pickedTotal) : ''}`}
+                label={`${t('uiLabel.Receive')} ${pickedCount ? thousandSeparator(pickedTotal) : ''}`}
                 className="whitespace-nowrap"
                 icon={<FiDownload className="text-lg mr-2" />}
               />
@@ -826,7 +832,7 @@ const CompanySchemeReceivable = () => {
                 <ButtonLoading
                   onClick={() => handleVoucherPrint({ mtm_id: lastReceipt.id, vr_no: lastReceipt.vr_no })}
                   buttonLoading={false}
-                  label={`Print ${lastReceipt.vr_no}`}
+                  label={`${t('uiLabel.Print')} ${lastReceipt.vr_no}`}
                   className="whitespace-nowrap"
                   icon={<FiPrinter className="text-lg mr-2" />}
                 />
@@ -838,7 +844,7 @@ const CompanySchemeReceivable = () => {
           {canMark ? (
           <div className="mt-3 grid grid-cols-1 items-end gap-3 md:grid-cols-5">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Date for ticked IMEIs</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Date for ticked IMEIs')}</label>
               <InputDatePicker
                 setCurrentDate={setMarkDate}
                 className="font-medium text-sm w-full "
@@ -847,7 +853,7 @@ const CompanySchemeReceivable = () => {
               />
             </div>
             <div className="flex flex-wrap gap-2 md:col-span-4">
-              <ButtonLoading onClick={mark} buttonLoading={marking} label="Set Due Date" className="whitespace-nowrap" />
+              <ButtonLoading onClick={mark} buttonLoading={marking} label={t('uiLabel.Set Due Date')} className="whitespace-nowrap" />
             </div>
           </div>
           ) : null}

@@ -3,6 +3,7 @@ import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
+import { useTranslation } from 'react-i18next';
 
 type ProductRow = {
   serial?: number | string;
@@ -61,7 +62,7 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
       rows,
       startDate,
       endDate,
-      title = 'Product List',
+      title,
       rowsPerPage = 12,
       fontSize,
       showPrice = true,
@@ -70,6 +71,7 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 9;
 
     const printableRows: PrintRow[] = useMemo(() => {
@@ -134,11 +136,11 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
 
             {/* Header */}
             <div className="mb-4">
-              <h1 className="text-2xl font-bold text-center">{title}</h1>
+              <h1 className="text-2xl font-bold text-center">{title ?? t('stockUi.productList.title')}</h1>
               {(startDate || endDate) && (
                 <div className="mt-1 text-xs">
-                  <span className="font-semibold">Report Date:</span>{' '}
-                  {startDate || '-'} to {endDate || '-'}
+                  <span className="font-semibold">{t('stockUi.productList.reportDate')}:</span>{' '}
+                  {t('stockUi.productList.dateRange', { from: startDate || '-', to: endDate || '-' })}
                 </div>
               )}
             </div>
@@ -152,22 +154,22 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-2 w-10 text-center"
                     >
-                      SL
+                      {t('uiLabel.SL')}
                     </th>
                     <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2">
-                      Product
+                      {t('uiLabel.Product')}
                     </th>
                     <th
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-2 w-40"
                     >
-                      Stock
+                      {t('stockUi.productList.colStock')}
                     </th>
                     <th
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-2 w-20"
                     >
-                      Unit
+                      {t('uiLabel.Unit')}
                     </th>
 
                     {showQtyRate && (
@@ -176,13 +178,13 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-2 w-20 text-right"
                         >
-                          Qty
+                          {t('uiLabel.Qty')}
                         </th>
                         <th
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-2 w-24 text-right"
                         >
-                          Rate
+                          {t('uiLabel.Rate')}
                         </th>
                       </>
                     )}
@@ -192,7 +194,7 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-24 text-right"
                       >
-                        Opening
+                        {t('uiLabel.Opening')}
                       </th>
                     )}
 
@@ -202,13 +204,13 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-2 w-24 text-right"
                         >
-                          P. Price
+                          {t('uiLabel.P. Price')}
                         </th>
                         <th
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-2 py-2 w-24 text-right"
                         >
-                          S. Price
+                          {t('uiLabel.S. Price')}
                         </th>
                       </>
                     )}
@@ -226,7 +228,7 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                               style={{ fontSize: fs }}
                               className="border border-gray-900 px-2 py-2 font-semibold bg-gray-50"
                             >
-                              Category: {row.category}
+                              {t('uiLabel.Category')}: {row.category}
                             </td>
                           </tr>
                         );
@@ -312,7 +314,7 @@ const ProductPrint = React.forwardRef<HTMLDivElement, Props>(
                         colSpan={colCount}
                         className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                       >
-                        No data found
+                        {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}

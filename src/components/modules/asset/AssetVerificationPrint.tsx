@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -35,13 +36,16 @@ type Props = {
 };
 
 const FOUND_NAMES: Record<string, string> = {
-  found: 'There',
-  missing: 'NOT THERE',
-  damaged: 'Damaged',
+  found: 'stockUi.assetVerify.there',
+  missing: 'stockUi.assetVerify.notThereCaps',
+  damaged: 'uiLabel.Damaged',
 };
 
 const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ branchName, countedOn, rows, summary }, ref) => (
+  ({ branchName, countedOn, rows, summary }, ref) => {
+    const { t } = useTranslation();
+
+    return (
     <div ref={ref} className="print-container hidden print:block">
       <PrintStyles />
 
@@ -49,22 +53,27 @@ const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
         <PadPrinting />
 
         <div className="mb-3 text-xs">
-          <h1 className="mt-3 text-center text-lg font-bold">Physical Verification of Assets</h1>
+          <h1 className="mt-3 text-center text-lg font-bold">{t('stockUi.assetVerify.printTitle')}</h1>
           <div className="mt-1 text-center">
-            The count of {countedOn}
+            {t('stockUi.assetVerify.countOfDate', { date: countedOn })}
             {branchName ? ` · ${branchName}` : ''}
           </div>
 
           <div className="mt-1 text-center">
-            {summary.total} asset(s) · there {summary.found} · damaged {summary.damaged} · not
-            there {summary.missing} · not looked at {summary.not_looked}
+            {t('stockUi.assetVerify.printSummary', {
+              total: summary.total,
+              found: summary.found,
+              damaged: summary.damaged,
+              missing: summary.missing,
+              notLooked: summary.not_looked,
+            })}
           </div>
 
           {/* ⚠️ Said on the paper: a sheet showing eleven missing chairs is not
               a sheet that has written eleven chairs off. */}
           {summary.missing ? (
             <div className="mt-1 text-center font-semibold">
-              Nothing on this sheet is written off. The missing items are for whoever decides that.
+              {t('stockUi.assetVerify.printNoWriteOff')}
             </div>
           ) : null}
         </div>
@@ -72,11 +81,11 @@ const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
         <table className="w-full border-collapse text-[10px]">
           <thead>
             <tr>
-              <th className="border border-black px-1 py-1 text-left">Code</th>
-              <th className="border border-black px-1 py-1 text-left">Asset</th>
-              <th className="border border-black px-1 py-1 text-left">Register says</th>
-              <th className="border border-black px-1 py-1 text-left">Actually at</th>
-              <th className="border border-black px-1 py-1 text-center">Found</th>
+              <th className="border border-black px-1 py-1 text-left">{t('uiLabel.Code')}</th>
+              <th className="border border-black px-1 py-1 text-left">{t('uiLabel.Asset')}</th>
+              <th className="border border-black px-1 py-1 text-left">{t('stockUi.assetVerify.colRegisterSays')}</th>
+              <th className="border border-black px-1 py-1 text-left">{t('stockUi.assetVerify.colActuallyAt')}</th>
+              <th className="border border-black px-1 py-1 text-center">{t('uiLabel.Found')}</th>
             </tr>
           </thead>
           <tbody>
@@ -89,7 +98,7 @@ const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
                     can be carried round and written on. */}
                 <td className="border border-black px-1 py-1">{row.seen_at ?? ''}</td>
                 <td className="border border-black px-1 py-1 text-center font-semibold">
-                  {row.found ? FOUND_NAMES[row.found] ?? row.found : ''}
+                  {row.found ? (FOUND_NAMES[row.found] ? t(FOUND_NAMES[row.found]) : row.found) : ''}
                 </td>
               </tr>
             ))}
@@ -97,9 +106,9 @@ const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
         </table>
 
         <div className="mt-10 flex justify-between text-[10px]">
-          <div className="border-t border-black px-6 pt-1">Counted by</div>
-          <div className="border-t border-black px-6 pt-1">Checked by</div>
-          <div className="border-t border-black px-6 pt-1">Approved by</div>
+          <div className="border-t border-black px-6 pt-1">{t('stockUi.assetVerify.countedBy')}</div>
+          <div className="border-t border-black px-6 pt-1">{t('stockUi.assetVerify.checkedBy')}</div>
+          <div className="border-t border-black px-6 pt-1">{t('stockUi.assetVerify.approvedBy')}</div>
         </div>
 
         {/* Pinned to every sheet: the page breaks here are the browser's, so a
@@ -107,7 +116,8 @@ const AssetVerificationPrint = React.forwardRef<HTMLDivElement, Props>(
         <PrintFooter fixed />
       </div>
     </div>
-  ),
+    );
+  },
 );
 
 AssetVerificationPrint.displayName = 'AssetVerificationPrint';

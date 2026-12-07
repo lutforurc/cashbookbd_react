@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiPlus, FiX } from 'react-icons/fi';
 
 import Table from '../../utils/others/Table';
@@ -67,6 +68,7 @@ const draftOf = (row: any) => ({
 });
 
 const AssetItemsTab = () => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -77,12 +79,12 @@ const AssetItemsTab = () => {
 
   const unitOptions = useMemo(
     () => [
-      { id: '', name: 'Select a unit' },
+      { id: '', name: t('stockUi.assetItems.selectUnit') },
       ...(Array.isArray(unitDdl)
         ? unitDdl.map((u: any) => ({ id: u.id ?? u.value, name: u.name ?? u.label }))
         : []),
     ],
-    [unitDdl],
+    [unitDdl, t],
   );
 
   const [rows, setRows] = useState<any[]>([]);
@@ -109,7 +111,7 @@ const AssetItemsTab = () => {
   // Only the heads some item of the chosen kind actually lands on.
   const headOptions = useMemo(
     () => [
-      { id: '', name: 'All heads' },
+      { id: '', name: t('stockUi.assetItems.allHeads') },
       ...Array.from(
         new Set(
           rows
@@ -121,7 +123,7 @@ const AssetItemsTab = () => {
         .sort()
         .map((name) => ({ id: name, name })),
     ],
-    [rows, kindFilter],
+    [rows, kindFilter, t],
   );
 
   const filteredRows = useMemo(() => {
@@ -147,12 +149,12 @@ const AssetItemsTab = () => {
       setCategories(data.categories ?? []);
       setExpenseHeads(data.expense_heads ?? []);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the items');
+      toast.error(error?.response?.data?.message || t('stockUi.assetItems.loadFailed'));
     } finally {
       setLoading(false);
       setFirstRead(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     // Not while hidden, and again on every return to the front: the tab
@@ -166,19 +168,19 @@ const AssetItemsTab = () => {
 
   const save = async () => {
     if (!form?.name?.trim()) {
-      toast.error('What is the item called?');
+      toast.error(t('stockUi.assetItems.nameRequired'));
       return;
     }
 
     const isExpense = form.kind === 'expense';
 
     if (!isExpense && !form?.category_id) {
-      toast.error('Choose the category — it decides where the cost lands.');
+      toast.error(t('stockUi.assetItems.categoryRequired'));
       return;
     }
 
     if (isExpense && !form?.expense_coa4_id) {
-      toast.error('Choose the expense head — it is where the cost lands.');
+      toast.error(t('stockUi.assetItems.expenseHeadRequired'));
       return;
     }
 
@@ -197,11 +199,11 @@ const AssetItemsTab = () => {
         status: Number(form.status),
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('uiLabel.Saved'));
       setForm(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetItems.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -212,10 +214,10 @@ const AssetItemsTab = () => {
 
     try {
       const res = await httpService.post(`${API_ASSET_ITEM_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Switched off');
+      toast.success(res?.data?.message || t('stockUi.assetItems.switchedOff'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not switch it off');
+      toast.error(error?.response?.data?.message || t('stockUi.assetItems.switchOffFailed'));
     } finally {
       setSaving(false);
     }
@@ -224,10 +226,10 @@ const AssetItemsTab = () => {
   const columns = [
     {
       key: 'name',
-      header: 'Item',
+      header: t('uiLabel.Item'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.name}</div>
           {row.code ? (
             <div className="text-xs text-gray-500 dark:text-gray-400">{row.code}</div>
           ) : null}
@@ -236,29 +238,29 @@ const AssetItemsTab = () => {
     },
     {
       key: 'category_name',
-      header: 'Category',
+      header: t('uiLabel.Category'),
       // ⚠️ The head is not decoration: it is the account a purchase of this
       // item will debit, and seeing it here is how a mis-filed category gets
       // noticed before the voucher is written.
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">
-            {row.kind === 'expense' ? 'Expense' : (row.category_name ?? '—')}
+          <div className="text-[rgb(var(--c-text))]">
+            {row.kind === 'expense' ? t('uiLabel.Expense') : (row.category_name ?? '—')}
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            {row.head_name ?? 'no head nominated'}
+            {row.head_name ?? t('stockUi.assetItems.noHeadNominated')}
           </div>
         </div>
       ),
     },
     {
       key: 'unit',
-      header: 'Unit',
+      header: t('uiLabel.Unit'),
       render: (row: any) => row.unit || '—',
     },
     {
       key: 'last_rate',
-      header: 'Last Rate',
+      header: t('stockUi.assetItems.lastRate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) =>
@@ -266,27 +268,31 @@ const AssetItemsTab = () => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
         Number(row.status) === 1 ? (
-          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">In use</span>
+          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            {t('stockUi.assetItems.inUse')}
+          </span>
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">Switched off</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">
+            {t('stockUi.assetItems.switchedOff')}
+          </span>
         ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-28 text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <div className="flex items-center justify-center gap-3">
           <button
             type="button"
-            aria-label="Edit item"
-            title="Change this item"
+            aria-label={t('stockUi.assetItems.editItem')}
+            title={t('stockUi.assetItems.changeThisItem')}
             onClick={() => setForm(draftOf(row))}
             className="text-blue-600 hover:text-blue-700 dark:text-blue-400"
           >
@@ -296,8 +302,8 @@ const AssetItemsTab = () => {
           {Number(row.status) === 1 ? (
             <button
               type="button"
-              aria-label="Switch this item off"
-              title="Switch off — it stops being offered, nothing is deleted"
+              aria-label={t('stockUi.assetItems.switchItemOff')}
+              title={t('stockUi.assetItems.switchOffHint')}
               onClick={() => switchOff(row)}
               className="text-rose-600 hover:text-rose-700 dark:text-rose-400"
             >
@@ -315,8 +321,10 @@ const AssetItemsTab = () => {
     <div>
       {form ? (
         <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
-          <h3 className="mb-2 text-base font-semibold text-black dark:text-white">
-            {form.id ? `Editing ${form.name || 'an item'}` : 'New item'}
+          <h3 className="mb-2 text-base font-semibold text-[rgb(var(--c-text))]">
+            {form.id
+              ? t('stockUi.assetItems.editingName', { name: form.name || t('stockUi.assetItems.anItem') })
+              : t('stockUi.assetItems.newItem')}
           </h3>
 
           <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-12">
@@ -324,8 +332,8 @@ const AssetItemsTab = () => {
               <InputElement
                 id="itemName"
                 name="itemName"
-                label="Item Name *"
-                placeholder="Office chair, executive"
+                label={`${t('uiLabel.Item Name')} *`}
+                placeholder={t('stockUi.assetItems.itemNamePh')}
                 value={form.name}
                 onChange={(e: any) => setForm({ ...form, name: e.target.value })}
               />
@@ -335,10 +343,10 @@ const AssetItemsTab = () => {
               <DropdownCommon
                 id="itemKind"
                 name="itemKind"
-                label="Kind *"
+                label={`${t('uiLabel.Kind')} *`}
                 data={[
-                  { id: 'asset', name: 'Asset' },
-                  { id: 'expense', name: 'Expense' },
+                  { id: 'asset', name: t('uiLabel.Asset') },
+                  { id: 'expense', name: t('uiLabel.Expense') },
                 ]}
                 value={form.kind}
                 onChange={(e: any) => setForm({ ...form, kind: e.target.value })}
@@ -351,9 +359,9 @@ const AssetItemsTab = () => {
                 <DropdownCommon
                   id="itemExpenseHead"
                   name="itemExpenseHead"
-                  label="Expense Head *"
+                  label={`${t('stockUi.assetItems.expenseHead')} *`}
                   data={[
-                    { id: '', name: 'Select an expense head' },
+                    { id: '', name: t('stockUi.assetItems.selectExpenseHead') },
                     ...expenseHeads.map((one: any) => ({ id: one.id, name: one.name })),
                   ]}
                   value={form.expense_coa4_id}
@@ -364,9 +372,9 @@ const AssetItemsTab = () => {
                 <DropdownCommon
                   id="itemCategory"
                   name="itemCategory"
-                  label="Category *"
+                  label={`${t('uiLabel.Category')} *`}
                   data={[
-                    { id: '', name: 'Select a category' },
+                    { id: '', name: t('stockUi.assetItems.selectCategory') },
                     ...categories.map((one: any) => ({ id: one.id, name: one.name })),
                   ]}
                   value={form.category_id}
@@ -380,7 +388,7 @@ const AssetItemsTab = () => {
               <InputElement
                 id="itemCode"
                 name="itemCode"
-                label="Code"
+                label={t('uiLabel.Code')}
                 placeholder="CHR-01"
                 value={form.code}
                 onChange={(e: any) => setForm({ ...form, code: e.target.value })}
@@ -391,7 +399,7 @@ const AssetItemsTab = () => {
               <DropdownCommon
                 id="itemUnit"
                 name="itemUnit"
-                label="Unit"
+                label={t('uiLabel.Unit')}
                 data={unitOptions}
                 value={form.unit_id}
                 onChange={(e: any) => setForm({ ...form, unit_id: e.target.value })}
@@ -405,7 +413,7 @@ const AssetItemsTab = () => {
                 name="itemLastRate"
                 type="number"
                 min={0}
-                label="Last Rate (Tk.)"
+                label={t('stockUi.assetItems.lastRateTk')}
                 placeholder="0.00"
                 value={form.last_rate}
                 onChange={(e: any) => setForm({ ...form, last_rate: e.target.value })}
@@ -418,10 +426,10 @@ const AssetItemsTab = () => {
               <DropdownCommon
                 id="itemStatus"
                 name="itemStatus"
-                label="Status"
+                label={t('uiLabel.Status')}
                 data={[
-                  { id: '1', name: 'In use' },
-                  { id: '0', name: 'Switched off' },
+                  { id: '1', name: t('stockUi.assetItems.inUse') },
+                  { id: '0', name: t('stockUi.assetItems.switchedOff') },
                 ]}
                 value={form.status}
                 onChange={(e: any) => setForm({ ...form, status: e.target.value })}
@@ -431,12 +439,12 @@ const AssetItemsTab = () => {
             <ButtonLoading
               onClick={save}
               buttonLoading={saving}
-              label={form.id ? 'Save item' : 'Add item'}
+              label={form.id ? t('stockUi.assetItems.saveItem') : t('stockUi.assetItems.addItem')}
               icon={<FiPlus size={16} />}
             />
             <ButtonLoading
               onClick={() => setForm(null)}
-              label="Cancel"
+              label={t('uiLabel.Cancel')}
               variant="ghost"
               className="border border-[rgb(var(--c-border))] px-3"
               icon={<FiX size={16} />}
@@ -447,7 +455,7 @@ const AssetItemsTab = () => {
         <div className="mb-2">
           <ButtonLoading
             onClick={() => setForm(blank())}
-            label="Add an item"
+            label={t('stockUi.assetItems.addAnItem')}
             icon={<FiPlus size={16} />}
           />
         </div>
@@ -457,8 +465,8 @@ const AssetItemsTab = () => {
         <div className="lg:col-span-4">
           <SearchInput
             id="itemSearch"
-            label="Search"
-            placeholder="Item name or code"
+            label={t('uiLabel.Search')}
+            placeholder={t('stockUi.assetItems.searchPh')}
             search={search}
             setSearchValue={setSearch}
             className="w-full"
@@ -469,11 +477,11 @@ const AssetItemsTab = () => {
           <DropdownCommon
             id="itemKindFilter"
             name="itemKindFilter"
-            label="Kind"
+            label={t('uiLabel.Kind')}
             data={[
-              { id: '', name: 'All kinds' },
-              { id: 'asset', name: 'Asset' },
-              { id: 'expense', name: 'Expense' },
+              { id: '', name: t('stockUi.assetItems.allKinds') },
+              { id: 'asset', name: t('uiLabel.Asset') },
+              { id: 'expense', name: t('uiLabel.Expense') },
             ]}
             value={kindFilter}
             onChange={(e: any) => {
@@ -490,7 +498,7 @@ const AssetItemsTab = () => {
           <DropdownCommon
             id="itemHeadFilter"
             name="itemHeadFilter"
-            label="Head"
+            label={t('uiLabel.Head')}
             data={headOptions}
             value={headFilter}
             onChange={(e: any) => setHeadFilter(e.target.value)}
@@ -502,11 +510,11 @@ const AssetItemsTab = () => {
           <DropdownCommon
             id="itemStatusFilter"
             name="itemStatusFilter"
-            label="Status"
+            label={t('uiLabel.Status')}
             data={[
-              { id: '', name: 'All' },
-              { id: '1', name: 'In use' },
-              { id: '0', name: 'Switched off' },
+              { id: '', name: t('uiLabel.All') },
+              { id: '1', name: t('stockUi.assetItems.inUse') },
+              { id: '0', name: t('stockUi.assetItems.switchedOff') },
             ]}
             value={statusFilter}
             onChange={(e: any) => setStatusFilter(e.target.value)}
@@ -525,8 +533,8 @@ const AssetItemsTab = () => {
         perPage={10}
         noDataMessage={
           filtering
-            ? 'No item matches these filters.'
-            : 'No items yet. Add one under a category — that category is what decides where its cost lands.'
+            ? t('stockUi.assetItems.noMatch')
+            : t('stockUi.assetItems.noItemsYet')
         }
       />
     </div>

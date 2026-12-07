@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The few pieces every vertical dashboard draws its own way of.
@@ -62,11 +63,12 @@ export const CARD =
  * one it is plain text, so a card with nothing to open looks like nothing
  * to open.
  */
-export const CardTitle = ({ children, href }: { children: React.ReactNode; href?: string }) =>
-  href ? (
+export const CardTitle = ({ children, href }: { children: React.ReactNode; href?: string }) => {
+  const { t } = useTranslation();
+  return href ? (
     <Link
       to={href}
-      title="Open the report"
+      title={t('stockUi.dash.openReport')}
       className="group/title inline-flex min-w-0 items-center gap-1.5 hover:underline"
     >
       <span className="truncate">{children}</span>
@@ -75,6 +77,7 @@ export const CardTitle = ({ children, href }: { children: React.ReactNode; href?
   ) : (
     <span className="truncate">{children}</span>
   );
+};
 
 export const CARD_HEAD =
   'flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100';

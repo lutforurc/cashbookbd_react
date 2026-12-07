@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs from 'dayjs';
@@ -121,7 +122,7 @@ const ProductStatement = (user: any) => {
 
   const run = async (branch: number | null, product: number | null, start: Date | null, end: Date | null) => {
     if (!branch || !start || !end) {
-      setError('Please select branch and date range.');
+      setError(t('reportUiB.selectBranchDates'));
       return;
     }
 
@@ -140,7 +141,7 @@ const ProductStatement = (user: any) => {
 
       const payload = response?.data;
       if (payload?.success === false) {
-        throw new Error(payload?.message || payload?.error?.message || 'Product statement load failed');
+        throw new Error(payload?.message || payload?.error?.message || t('reportUiB.reportLoadFailed'));
       }
 
       const rawData = payload?.data?.data ?? payload?.data ?? payload;
@@ -150,7 +151,7 @@ const ProductStatement = (user: any) => {
     } catch (err: any) {
       setTableData([]);
       setTotals(null);
-      setError(err?.response?.data?.message || err?.message || 'Product statement load failed');
+      setError(err?.response?.data?.message || err?.message || t('reportUiB.reportLoadFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -160,36 +161,48 @@ const ProductStatement = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Product Statement',
+    documentTitle: t('tabLabel.Product Statement'),
   });
 
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    setProductId(null);
+    setSelectedProductOption(null);
+    const trxDate = branchDdlData?.protectedData?.transactionDate;
+    if (trxDate) {
+      const [day, month, year] = trxDate.split('/');
+      setStartDate(new Date(Number(year), Number(month) - 1, 1));
+      setEndDate(new Date(Number(year), Number(month) - 1, Number(day)));
+    }
+    setError('');
+    setRowsPerPage(0);
+    setFontSize(12);
     setFilterOpen(false);
   };
 
   const columns = [
     {
       key: 'sl',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => <div>{row?.sl || '-'}</div>,
     },
     {
       key: 'product_name',
-      header: 'Name',
+      header: t('uiLabel.Name'),
       render: (row: any) => <div>{row?.product_name || '-'}</div>,
     },
     {
       key: 'type',
-      header: 'Type',
+      header: t('uiLabel.Type'),
       headerClass: 'text-left',
       cellClass: 'text-left',
       render: (row: any) => <div>{row?.type || '-'}</div>,
     },
     {
       key: 'invoice_no',
-      header: 'Inv. No.',
+      header: t('uiLabel.Inv. No.'),
       headerClass: 'text-left',
       cellClass: 'text-left',
       render: (row: any) => (
@@ -210,21 +223,21 @@ const ProductStatement = (user: any) => {
         >
           {row?.is_opening ? 'Opening' : row?.invoice_no || '-'}
           {row?.invoice_ref ? (
-            <div className="text-xs text-slate-500 dark:text-slate-400">{t('deliveryInvoiceRef', { no: row?.invoice_ref })}</div>
+            <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('deliveryInvoiceRef', { no: row?.invoice_ref })}</div>
           ) : null}
         </div>
       ),
     },
     {
       key: 'invoice_date',
-      header: 'Inv. Date',
+      header: t('uiLabel.Inv. Date'),
       headerClass: 'text-left',
       cellClass: 'text-left',
       render: (row: any) => <div>{formatDisplayDate(row?.invoice_date)}</div>,
     },
     {
       key: 'qty',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -235,28 +248,28 @@ const ProductStatement = (user: any) => {
     },
     {
       key: 'purchase_price',
-      header: 'Purchase Price',
+      header: t('uiLabel.Purchase Price'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <div>{thousandSeparator( Number(row?.purchase_price) )}</div>,
     },
     {
       key: 'sales_price',
-      header: 'Sales Price',
+      header: t('uiLabel.Sales Price'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <div>{thousandSeparator( Number(row?.sales_price) )}</div>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <div>{thousandSeparator( Number(row?.amount) )}</div>,
     },
     {
       key: 'stock',
-      header: 'Stock',
+      header: t('menuLabel.Stock'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <div>{thousandSeparator( Number(row?.stock) )}</div>,
@@ -275,7 +288,7 @@ const ProductStatement = (user: any) => {
   const footerRows = tableData.length
     ? [
         [
-          { label: 'Total', colSpan: 5, className: 'text-right' },
+          { label: t('uiLabel.Total'), colSpan: 5, className: 'text-right' },
           { label: thousandSeparator(netQty), className: 'text-right' },
           { label: '-', className: 'text-right' },
           { label: '-', className: 'text-right' },
@@ -287,7 +300,7 @@ const ProductStatement = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Product Statement" />
+      <HelmetTitle title={t('tabLabel.Product Statement')} />
 
       <div className="">
         <div className="py-3">
@@ -298,8 +311,8 @@ const ProductStatement = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -321,7 +334,7 @@ const ProductStatement = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
                       {branchDdlData?.isLoading ? <Loader /> : ''}
                       <BranchDropdown
                         onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
@@ -329,12 +342,12 @@ const ProductStatement = (user: any) => {
                         }
                         branchDdl={dropdownData}
                         value={branchId ? String(branchId) : undefined}
-                        className="w-full font-medium text-sm h-10 p-2"
+                        className="w-full font-medium text-sm p-2"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Product</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
                       <ProductDropdown
  onSelect={selectedProduct}
  className="appearance-none "
@@ -343,7 +356,7 @@ const ProductStatement = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                       <InputDatePicker
  label=""
  selectedDate={startDate}
@@ -354,7 +367,7 @@ const ProductStatement = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                       <InputDatePicker
  label=""
  selectedDate={endDate}
@@ -374,14 +387,14 @@ const ProductStatement = (user: any) => {
                       <ButtonLoading
                         onClick={runReport}
                         buttonLoading={buttonLoading}
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         icon={<FiCheckSquare />}
                         className="px-6"
                       />
                       <ButtonLoading
                         onClick={handleResetFilters}
                         buttonLoading={false}
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         icon={<FiRotateCcw />}
                         className="px-4"
                       />
@@ -398,13 +411,13 @@ const ProductStatement = (user: any) => {
                   : 'hidden'
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
               <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 {selectedProductOption?.label ? (
-                  <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                  <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                     <span className="truncate" title={selectedProductOption.label}>{selectedProductOption.label}</span>
                   </div>
                 ) : null}
@@ -430,7 +443,7 @@ const ProductStatement = (user: any) => {
 
                 <PrintButton
                   onClick={handlePrint}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   className="px-6"
                   disabled={!Array.isArray(tableData) || tableData.length === 0}
                 />
@@ -441,14 +454,14 @@ const ProductStatement = (user: any) => {
                   <ButtonLoading
                     onClick={runReport}
                     buttonLoading={buttonLoading}
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     icon={<FiCheckSquare />}
                     className="px-6"
                   />
                   <ButtonLoading
                     onClick={handleResetFilters}
                     buttonLoading={false}
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     icon={<FiRotateCcw />}
                     className="px-4"
                   />
@@ -477,7 +490,7 @@ const ProductStatement = (user: any) => {
 
                   <PrintButton
                     onClick={handlePrint}
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     className="px-6"
                     disabled={!Array.isArray(tableData) || tableData.length === 0}
                   />
@@ -499,7 +512,7 @@ const ProductStatement = (user: any) => {
             columns={columns}
             data={tableData || []}
             footerRows={footerRows}
-            noDataMessage="No data found"
+            noDataMessage={t('uiLabel.No data found')}
             className=""
           />
         </div>

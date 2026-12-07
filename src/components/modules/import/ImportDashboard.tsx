@@ -94,7 +94,7 @@ const ImportDashboard = () => {
                   title={t('importFile.openList')}
                 >
                   <span className={`truncate rounded px-2 py-0.5 text-xs font-medium ${IMPORT_STATUS_CHIP[s.status] || ''}`}>{t(`importFile.status.${s.status}`)}</span>
-                  <span className="h-3 overflow-hidden rounded bg-slate-100 dark:bg-gray-700" aria-hidden>
+                  <span className="h-3 overflow-hidden rounded bg-[rgb(var(--c-border))]" aria-hidden>
                     <span className="block h-full rounded bg-primary dark:bg-secondary" style={{ width: `${((Number(s.count) || 0) / maxCount) * 100}%` }} />
                   </span>
                   <span className="whitespace-nowrap text-right tabular-nums">

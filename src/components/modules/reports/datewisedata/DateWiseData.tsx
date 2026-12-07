@@ -23,8 +23,10 @@ import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
 import DateWisePrint from "./DateWisePrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
+import { useTranslation } from "react-i18next";
 
 const DateWiseData = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const dateWiseTotal = useSelector((state: any) => state.dateWiseTotal);
@@ -55,21 +57,25 @@ const DateWiseData = (user: any) => {
   // -----------------------------------------------------
   // Set Default Start/End Date From backend
   // -----------------------------------------------------
+  // The start dates: the 1st of the transaction month to the transaction date.
+  // Reset puts them back with the same function.
+  const applyDefaultDates = () => {
+    const transactionDate = branchDdlData?.protectedData?.transactionDate;
+    if (!transactionDate) return;
+
+    const [day, month, year] = transactionDate.split("/");
+
+    setStartDate(new Date(Number(year), Number(month) - 1, 1));
+    setEndDate(new Date(Number(year), Number(month) - 1, Number(day)));
+  };
+
   useEffect(() => {
     if (
       branchDdlData?.protectedData?.data &&
       branchDdlData?.protectedData?.transactionDate
     ) {
       setDropdownData(branchDdlData.protectedData.data);
-
-      const [day, month, year] =
-        branchDdlData.protectedData.transactionDate.split("/");
-
-      const sDate = new Date(Number(year), Number(month) - 1, 1);
-      const eDate = new Date(Number(year), Number(month) - 1, Number(day));
-
-      setStartDate(sDate);
-      setEndDate(eDate);
+      applyDefaultDates();
     }
   }, [branchDdlData?.protectedData?.data]);
 
@@ -87,6 +93,11 @@ const DateWiseData = (user: any) => {
   };
 
   const handleResetFilters = () => {
+    setBranchId(user.user.branch_id);
+    applyDefaultDates();
+    setPerPage(0);
+    setFontSize(12);
+    setTableData([]);
     setFilterOpen(false);
   };
 
@@ -198,20 +209,20 @@ const DateWiseData = (user: any) => {
   const columns = [
     {
       key: "sl_number",
-      header: "Sl No",
+      header: t('uiLabel.Sl'),
       headerClass: "text-center",
       cellClass: "text-center",
     },
     {
       key: "vr_date",
-      header: "Vr Date",
+      header: t('reportUiA.datewisedata.vrDate'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => formatAppDate(row.vr_date) || row.vr_date,
     },
     {
       key: "debit",
-      header: "Debit",
+      header: t('uiLabel.Debit'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) =>
@@ -219,7 +230,7 @@ const DateWiseData = (user: any) => {
     },
     {
       key: "credit",
-      header: "Credit",
+      header: t('uiLabel.Credit'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) =>
@@ -227,7 +238,7 @@ const DateWiseData = (user: any) => {
     },
     {
       key: "cumulative_debit",
-      header: "Cum. Debit",
+      header: t('uiLabel.Cum. Debit'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) =>
@@ -237,7 +248,7 @@ const DateWiseData = (user: any) => {
     },
     {
       key: "cumulative_credit",
-      header: "Cum. Credit",
+      header: t('uiLabel.Cum. Credit'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) =>
@@ -247,7 +258,7 @@ const DateWiseData = (user: any) => {
     },
     {
       key: "balance",
-      header: "Balance",
+      header: t('uiLabel.Balance'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => thousandSeparator(row.balance),
@@ -259,14 +270,14 @@ const DateWiseData = (user: any) => {
   // -----------------------------------------------------
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Datewise Total",
+    documentTitle: t('uiLabel.Datewise Total'),
   });
 
   // The three filter fields, drawn inline or inside the filter menu.
   const filterFields = (
     <>
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
         {branchDdlData.isLoading ? <Loader /> : ""}
         <BranchDropdown
           onChange={(e) => setBranchId(e.target.value)}
@@ -277,7 +288,7 @@ const DateWiseData = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
         <InputDatePicker
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -287,7 +298,7 @@ const DateWiseData = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
         <InputDatePicker
  selectedDate={endDate}
  setSelectedDate={setEndDate}
@@ -300,7 +311,7 @@ const DateWiseData = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title={"Datewise Total"} />
+      <HelmetTitle title={t('uiLabel.Datewise Total')} />
 
       <div className="px-0 py-3">
         {/* One wrapping row (owner, 2026-09-23): the fields stretch to fill
@@ -321,14 +332,14 @@ const DateWiseData = (user: any) => {
                 <ButtonLoading
                   onClick={handleRun}
                   buttonLoading={dateWiseTotal.isLoading}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   icon={<FiCheckSquare />}
                   className="px-6"
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   icon={<FiRotateCcw />}
                   className="px-4"
                 />
@@ -343,7 +354,7 @@ const DateWiseData = (user: any) => {
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -352,7 +363,7 @@ const DateWiseData = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -360,7 +371,7 @@ const DateWiseData = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -370,21 +381,21 @@ const DateWiseData = (user: any) => {
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={dateWiseTotal.isLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -393,7 +404,7 @@ const DateWiseData = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -401,7 +412,7 @@ const DateWiseData = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -416,7 +427,7 @@ const DateWiseData = (user: any) => {
         <Table
           columns={columns}
           data={tableData}
-          rowClassName={(row: any) => (isRangeTotalRow(row) ? "font-bold text-slate-900 dark:text-[rgb(var(--c-text))]" : "")}
+          rowClassName={(row: any) => (isRangeTotalRow(row) ? "font-bold text-[rgb(var(--c-text))]" : "")}
         />
       </div>
 
@@ -429,7 +440,7 @@ const DateWiseData = (user: any) => {
           endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
-          title="Datewise Total"
+          title={t('uiLabel.Datewise Total')}
         />
       </div>
     </div>

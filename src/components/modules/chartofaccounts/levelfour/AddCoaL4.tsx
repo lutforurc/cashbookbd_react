@@ -79,7 +79,7 @@ const AddCoaL4 = () => {
         const data = res?.data?.data?.data || res?.data?.data;
 
         if (!res?.data?.success || !data) {
-          toast.error(res?.data?.message || 'COA L4 data not found.');
+          toast.error(res?.data?.message || t('stockUi.coa.l4NotFound'));
           navigate(routes.coal4_list);
           return;
         }
@@ -88,7 +88,7 @@ const AddCoaL4 = () => {
         // still typeable; the save would be refused server-side anyway, so say
         // why here rather than after a filled-in form.
         if (data?.is_global || !data?.company_id) {
-          toast.info('This is a shared account and cannot be edited.');
+          toast.info(t('stockUi.coa.sharedCannotEdit'));
           navigate(routes.coal4_list);
           return;
         }
@@ -105,7 +105,7 @@ const AddCoaL4 = () => {
           name_local: data?.name_local || '',
         });
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || error?.message || 'Unable to load COA L4.');
+        toast.error(error?.response?.data?.message || error?.message || t('stockUi.coa.l4LoadFailed'));
         navigate(routes.coal4_list);
       } finally {
         setIsEditLoading(false);
@@ -181,22 +181,22 @@ const AddCoaL4 = () => {
     e.preventDefault();
 
     if (!formData.coal3_id) {
-      toast.error('Group Head is required.');
+      toast.error(t('stockUi.coa.groupHeadRequired'));
       return;
     }
 
     if (!formData.reporting_to) {
-      toast.error('Reporting To is required.');
+      toast.error(t('stockUi.coa.reportingToRequired'));
       return;
     }
 
     if (!formData.name.trim()) {
-      toast.error('Accounts Head is required.');
+      toast.error(t('stockUi.coa.accountsHeadRequired'));
       return;
     }
     // "Enable Bangla" on: the Bangla name is required too.
     if (localCode && !formData.name_local.trim()) {
-      toast.error(t('data.localRequired', { field: 'Accounts Head Name', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Accounts Head Name'), language: localName }));
       return;
     }
 
@@ -220,14 +220,14 @@ const AddCoaL4 = () => {
       const data = res?.data;
 
       if (data?.success) {
-        toast.success(data?.message || `COA L4 ${isEditMode ? 'updated' : 'created'} successfully.`);
+        toast.success(data?.message || t(isEditMode ? 'stockUi.coa.l4Updated' : 'stockUi.coa.l4Created'));
         navigate(routes.coal4_list);
         return;
       }
 
-      toast.info(data?.message || data?.error?.message || 'Unable to save COA L4.');
+      toast.info(data?.message || data?.error?.message || t('stockUi.coa.l4SaveFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Save failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('stockUi.coa.saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -235,11 +235,11 @@ const AddCoaL4 = () => {
 
   return (
     <div>
-      <HelmetTitle title={isEditMode ? 'Edit Accounts Head' : 'New Accounts Head'} />
+      <HelmetTitle title={isEditMode ? t('stockUi.coa.editAccountsHead') : t('stockUi.coa.newAccountsHead')} />
 
       <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <h1 className="mb-4 text-sm font-medium text-gray-700 dark:text-gray-100">
-          {isEditMode ? 'Edit Accounts Head' : 'New Accounts Head'}
+          {isEditMode ? t('stockUi.coa.editAccountsHead') : t('stockUi.coa.newAccountsHead')}
         </h1>
 
         {isEditLoading ? <Loader /> : null}
@@ -247,14 +247,14 @@ const AddCoaL4 = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className={fieldLabelClass}>
-              Accounts Group Head
+              {t('uiLabel.Accounts Group Head')}
               <span className="text-red-500">*</span>
             </label>
             <ChartOfAccountsL3
               id="coal3_id"
               name="coal3_id"
               acType="L3"
-              placeholder="Search for a Reference"
+              placeholder={t('uiLabel.Search for a Reference')}
               value={
                 formData.coal3_id
                   ? {
@@ -272,7 +272,7 @@ const AddCoaL4 = () => {
             <DropdownCommon
  id="reporting_to"
  name={'reporting_to'}
- label="Reporting To"
+ label={t('uiLabel.Reporting To')}
  onChange={handleOnSelectChange}
  value={formData?.reporting_to || ''}
  className="bg-transparent"
@@ -284,27 +284,27 @@ const AddCoaL4 = () => {
             kind="name"
             label={
               <span className={fieldLabelClass}>
-                Accounts Head Name <span className="text-red-500">*</span>
+                {t('uiLabel.Accounts Head Name')} <span className="text-red-500">*</span>
               </span>
             }
             value={formData.name}
             localValue={formData.name_local}
             onChange={handleInputChange('name')}
             onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
-            placeholder="Accounts Head"
+            placeholder={t('uiLabel.Accounts Head')}
           />
 
           <div className="flex items-center gap-1 pt-2">
             <ButtonLoading
               type="submit"
-              label={isEditMode ? 'UPDATE' : 'SAVE'}
+              label={isEditMode ? t('uiLabel.Update') : t('uiLabel.Save')}
               buttonLoading={buttonLoading}
               className="px-4 min-w-30"
               icon={<FiCheckSquare />}
             />
             <ButtonLoading
               type="button"
-              label={"Back"}
+              label={t('uiLabel.Back')}
               onClick={() => navigate(-1)}
               className="px-4 min-w-30"
               icon={<FiArrowLeft className="text-sm" />}

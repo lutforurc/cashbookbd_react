@@ -4,6 +4,7 @@ import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { rl } from '../../../../i18n/reportLabel';
 
 export type ProductStatementPrintRow = {
   sl?: number | string;
@@ -96,13 +97,13 @@ const ProductStatementPrint = React.forwardRef<HTMLDivElement, Props>(
             <div className="mb-4">
               <h1 className="text-center text-2xl font-bold">{title}</h1>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Branch:</span> {branchName || '-'}
+                <span className="font-semibold">{t('uiLabel.Branch')}:</span> {branchName || '-'}
               </div>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Product:</span> {productName || 'All Products'}
+                <span className="font-semibold">{t('uiLabel.Product')}:</span> {productName || t('uiLabel.All Products')}
               </div>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Report Date:</span> {startDate || '-'} - {endDate || '-'}
+                <span className="font-semibold">{rl('Report Date:')}</span> {startDate || '-'} - {endDate || '-'}
               </div>
             </div>
 
@@ -167,7 +168,7 @@ const ProductStatementPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td colSpan={10} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
@@ -181,7 +182,7 @@ const ProductStatementPrint = React.forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-2 text-right font-bold"
                     >
-                      Total
+                      {t('uiLabel.Total')}
                     </td>
                     <td
                       style={{ fontSize: fs }}

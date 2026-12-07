@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { fieldClass } from '../../../../theme/fieldStyles';
 import {
   FiCheckCircle,
@@ -117,6 +118,7 @@ const freeLayoutName = (taken: SavedLayout[], base = 'Layout') => {
   return base;
 };
 
+// uiLabel keys (their English text), translated where the name is drawn.
 const BAND_NAMES: Record<string, string> = {
   header: 'Letterhead',
   title: 'Document Title',
@@ -135,8 +137,8 @@ const BAND_NAMES: Record<string, string> = {
  * arranging them would leave nobody able to say which gap they were dragging.
  * The suffix comes off the id, which is where uniqueness already lives.
  */
-const bandName = (band: Band) => {
-  const name = BAND_NAMES[band.type] ?? band.type;
+const bandName = (band: Band, t: (key: string) => string) => {
+  const name = BAND_NAMES[band.type] ? t(`uiLabel.${BAND_NAMES[band.type]}`) : band.type;
   const suffix = band.id.startsWith(`${band.type}-`)
     ? band.id.slice(band.type.length + 1)
     : '';
@@ -197,6 +199,7 @@ const ROUTE_OF: Partial<Record<DocType, string>> = {
 const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const settings = useSelector((state: any) => state.settings?.data);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const sessionBranchId = settings?.branch?.id;
@@ -345,7 +348,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
   const printSample = useReactToPrint({
     contentRef: previewRef,
-    documentTitle: 'Print Layout Sample',
+    documentTitle: t('adminUi.printDesigner.sampleDocTitle'),
   });
 
   useEffect(() => {
@@ -481,7 +484,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     if (!preset) return;
     setTemplate(preset.build());
     setSelectedBandId('table');
-    toast.info(`${preset.name} loaded. Nothing is saved until you press Save.`);
+    toast.info(t('adminUi.printDesigner.presetLoaded', { name: preset.name }));
   };
 
   /**
@@ -494,14 +497,14 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
    */
   const save = async (printing = false) => {
     if (!branchId) {
-      toast.error('Choose a branch first.');
+      toast.error(t('adminUi.printDesigner.chooseBranchFirst'));
       return;
     }
 
     const name = layoutName.trim();
 
     if (!name) {
-      toast.error('Give this layout a name first.');
+      toast.error(t('adminUi.printDesigner.nameFirst'));
       return;
     }
 
@@ -513,7 +516,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     );
 
     if (clash) {
-      toast.error(`This branch already keeps a layout called “${name}”. Give this one another name.`);
+      toast.error(t('adminUi.printDesigner.nameTaken', { name }));
       return;
     }
 
@@ -546,12 +549,12 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
       toast.success(
         stored?.is_default
-          ? 'Saved. This is the layout this branch prints.'
-          : 'Saved. It is kept, but the branch still prints the one marked below.',
+          ? t('adminUi.printDesigner.savedPrints')
+          : t('adminUi.printDesigner.savedKept'),
       );
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'The layout could not be saved.',
+        error?.response?.data?.message || error?.message || t('adminUi.printDesigner.saveFailed'),
       );
     } finally {
       setSaving(false);
@@ -586,7 +589,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     setLayoutId(null);
     setLayoutName(freeLayoutName(layouts));
     setSaved('');
-    toast.info('A new layout, started from what is on screen. Name it, then Save.');
+    toast.info(t('adminUi.printDesigner.newLayoutStarted'));
   };
 
   /** Throws one saved layout away. The server hands the printer to another. */
@@ -594,7 +597,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     if (!layoutId) return;
 
     // eslint-disable-next-line no-alert
-    if (!window.confirm(`Delete the layout “${layoutName}”? This cannot be undone.`)) return;
+    if (!window.confirm(t('adminUi.printDesigner.confirmDelete', { name: layoutName }))) return;
 
     setDeleting(true);
     try {
@@ -613,12 +616,12 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       openLayout(list.find((one) => one.is_default) ?? list[0] ?? null);
       toast.success(
         list.length
-          ? 'Layout deleted.'
-          : 'Layout deleted. This branch is back on the built-in default.',
+          ? t('adminUi.printDesigner.deleted')
+          : t('adminUi.printDesigner.deletedBackToDefault'),
       );
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'The layout could not be deleted.',
+        error?.response?.data?.message || error?.message || t('adminUi.printDesigner.deleteFailed'),
       );
     } finally {
       setDeleting(false);
@@ -636,7 +639,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     if (!selected) {
       return (
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Pick a part of the paper on the left to change it.
+          {t('adminUi.printDesigner.pickPart')}
         </p>
       );
     }
@@ -645,10 +648,8 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       case 'header':
         return (
           <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            The letterhead comes from <b>Branch → Print Setup</b>, not from here — the
-            branch's own heading, the company's, an uploaded image, or blank space for
-            paper that comes from the press with the letterhead already printed on it.
-            One setting there heads every report, so it is not repeated per template.
+            {t('uiLabel.The letterhead comes from')} <b>{t('uiLabel.Branch → Print Setup')}</b>
+            {t("uiLabel., not from here — the branch's own heading, the company's, an uploaded image, or blank space for paper that comes from the press with the letterhead already printed on it. One setting there heads every report, so it is not repeated per template.")}
           </p>
         );
       case 'title':
@@ -688,7 +689,9 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
         {/* Named, so the browser tab says which paper is being laid out. */}
         <HelmetTitle
-          title={`${DOC_TYPES.find((one) => one.id === docType)?.name ?? 'Print'} Layout`}
+          title={t('adminUi.printDesigner.pageTitle', {
+            name: DOC_TYPES.find((one) => one.id === docType)?.name ?? t('uiLabel.Print'),
+          })}
           screen="print-template-designer"
         />
       </div>
@@ -719,7 +722,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       <div className={`${PANEL} mb-3`}>
         <div className="grid grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-3">
-            <span className={SUB_LABEL}>Branch</span>
+            <span className={SUB_LABEL}>{t('uiLabel.Branch')}</span>
             <BranchDropdown
               id="print_template_branch"
               name="branch_id"
@@ -744,7 +747,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               carried over to a hotel bill they would draw a paper of blanks
               that looked designed. */}
           <div className="lg:col-span-3">
-            <span className={SUB_LABEL}>Paper</span>
+            <span className={SUB_LABEL}>{t('uiLabel.Paper')}</span>
             <Select
               id="print_template_doc_type"
               name="doc_type"
@@ -790,7 +793,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           {/* Six of the twelve: its options are a name AND a sentence, and it
               is the one control here that is read rather than glanced at. */}
           <div className="sm:col-span-2 lg:col-span-6">
-            <span className={SUB_LABEL}>Start from</span>
+            <span className={SUB_LABEL}>{t('uiLabel.Start from')}</span>
             <Select
               value=""
               onChange={(event) => {
@@ -798,7 +801,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               }}
               className={fieldClass(undefined, 'w-full text-sm')}
             >
-              <option value="">Choose a ready layout…</option>
+              <option value="">{t('uiLabel.Choose a ready layout…')}</option>
               {presetsFor(docType).map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.name} — {preset.hint}
@@ -813,7 +816,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             <div className="flex flex-wrap gap-2 lg:justify-end">
               <ButtonLoading
                 onClick={startNewLayout}
-                label="New layout"
+                label={t('uiLabel.New layout')}
                 size="sm"
                 disabled={saving || deleting}
                 className="min-w-36 justify-center whitespace-nowrap"
@@ -826,7 +829,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               {layoutId && printingId !== layoutId ? (
                 <ButtonLoading
                   onClick={() => save(true)}
-                  label="Print this one"
+                  label={t('uiLabel.Print this one')}
                   size="sm"
                   buttonLoading={saving}
                   disabled={saving || deleting}
@@ -838,7 +841,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
               <ButtonLoading
                 onClick={removeLayout}
-                label="Delete"
+                label={t('uiLabel.Delete')}
                 size="sm"
                 buttonLoading={deleting}
                 disabled={!layoutId || saving || deleting}
@@ -848,14 +851,14 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
               <ButtonLoading
                 onClick={() => printSample()}
-                label="Test Print"
+                label={t('uiLabel.Test Print')}
                 size="sm"
                 className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiPrinter className="mr-1" />}
               />
               <ButtonLoading
                 onClick={resetToDefault}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 size="sm"
                 className="min-w-36 justify-center whitespace-nowrap"
                 icon={<FiRotateCcw className="mr-1" />}
@@ -866,7 +869,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   which layout the branch prints. */}
               <ButtonLoading
                 onClick={() => save()}
-                label={dirty ? 'Save' : 'Saved'}
+                label={dirty ? t('uiLabel.Save') : t('uiLabel.Saved')}
                 size="sm"
                 buttonLoading={saving}
                 disabled={saving || !dirty}
@@ -888,7 +891,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             under. */}
         <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[rgb(var(--c-border))] pt-2 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-3">
-            <span className={SUB_LABEL}>Saved layouts</span>
+            <span className={SUB_LABEL}>{t('uiLabel.Saved layouts')}</span>
             <Select
               value={layoutId === null ? 'new' : String(layoutId)}
               onChange={(event) => {
@@ -900,7 +903,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 if (
                   dirty &&
                   // eslint-disable-next-line no-alert
-                  !window.confirm('Leave this layout? What you changed here is not saved.')
+                  !window.confirm(t('adminUi.printDesigner.confirmLeave'))
                 ) {
                   return;
                 }
@@ -911,33 +914,33 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               {/* Only while there is one. An option for something that does not
                   exist is a way of choosing it, and there is nothing to choose. */}
               {layoutId === null ? (
-                <option value="new">{layoutName} — not saved yet</option>
+                <option value="new">{layoutName} {t('uiLabel.— not saved yet')}</option>
               ) : null}
               {layouts.map((one) => (
                 <option key={one.id} value={one.id}>
                   {one.name}
-                  {one.is_default ? ' — prints' : ''}
+                  {one.is_default ? ` ${t('uiLabel.— prints')}` : ''}
                 </option>
               ))}
             </Select>
             <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
               {layouts.length
-                ? 'Only the one marked “prints” comes out of the printer.'
-                : 'Nothing saved for this branch yet — it prints the built-in layout.'}
+                ? t('uiLabel.Only the one marked “prints” comes out of the printer.')
+                : t('uiLabel.Nothing saved for this branch yet — it prints the built-in layout.')}
             </p>
           </div>
 
           <div className="lg:col-span-3">
-            <span className={SUB_LABEL}>Name of this layout</span>
+            <span className={SUB_LABEL}>{t('uiLabel.Name of this layout')}</span>
             <Input
               value={layoutName}
               maxLength={64}
-              placeholder="Default"
+              placeholder={t('uiLabel.Default')}
               onChange={(event) => setLayoutName(event.target.value)}
               className={fieldClass(undefined, 'w-full text-sm')}
             />
             <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-              What the branch calls it. “Order”, “Order — no prices”.
+              {t('uiLabel.What the branch calls it. “Order”, “Order — no prices”.')}
             </p>
           </div>
           {/* Two digits apiece, and the second wants the room its label needs:
@@ -945,7 +948,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               which made its cell taller than the rest of the row. */}
           <div className="lg:col-span-2">
             <NumberBox
-              label="Text size"
+              label={t('uiLabel.Text size')}
               value={template.fontSize}
               min={7}
               max={24}
@@ -955,11 +958,11 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
           <div className="lg:col-span-2">
             <NumberBox
-              label="Rows per page"
+              label={t('uiLabel.Rows per page')}
               value={template.rowsPerPage}
               min={0}
               max={200}
-              hint="0 = all on one page"
+              hint={t('uiLabel.0 = all on one page')}
               onChange={(rowsPerPage) => patch({ rowsPerPage })}
             />
           </div>
@@ -969,7 +972,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               exactly as before. */}
           {localCode ? (
             <div className="lg:col-span-2">
-              <span className={SUB_LABEL}>Print language</span>
+              <span className={SUB_LABEL}>{t('uiLabel.Print language')}</span>
               <Select
                 id="print_template_language"
                 name="language"
@@ -979,11 +982,11 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 }
                 className={fieldClass(undefined, 'w-full text-sm')}
               >
-                <option value="en">English</option>
+                <option value="en">{t('language.english')}</option>
                 <option value="local">{localInfo?.native_name || localName || 'বাংলা'}</option>
               </Select>
               <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-                Takes the party and product names from their local names.
+                {t('uiLabel.Takes the party and product names from their local names.')}
               </p>
             </div>
           ) : null}
@@ -993,7 +996,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
         <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-2 md:grid-cols-2 lg:grid-cols-[12rem_12rem_minmax(0,1fr)]">
           <NumberBox
-            label="Left margin (mm)"
+            label={t('uiLabel.Left margin (mm)')}
             value={template.marginLeft}
             min={0}
             max={60}
@@ -1001,7 +1004,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             onChange={(marginLeft) => patch({ marginLeft })}
           />
           <NumberBox
-            label="Right margin (mm)"
+            label={t('uiLabel.Right margin (mm)')}
             value={template.marginRight}
             min={0}
             max={60}
@@ -1015,8 +1018,8 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               <CheckRow
                 checked={template.showFooter}
                 onChange={(showFooter) => patch({ showFooter })}
-                label="Print the page foot"
-                hint="Software name, and page 1 of 2."
+                label={t('uiLabel.Print the page foot')}
+                hint={t('uiLabel.Software name, and page 1 of 2.')}
               />
             </div>
             <div>
@@ -1025,7 +1028,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 onChange={(landscape) =>
                   patch({ orientation: landscape ? 'landscape' : 'portrait' })
                 }
-                label="Print sideways (landscape)"
+                label={t('uiLabel.Print sideways (landscape)')}
               />
             </div>
             <div>
@@ -1045,18 +1048,16 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                     marginRight: half ? 5 : MARGIN_RIGHT,
                   })
                 }
-                label="Half page (210 x 148.5mm)"
-                hint="For a small receipt printer instead of a full A4 sheet."
+                label={t('uiLabel.Half page (210 x 148.5mm)')}
+                hint={t('uiLabel.For a small receipt printer instead of a full A4 sheet.')}
               />
             </div>
           </div>
         </div>
 
         <p className="mt-2 text-xs leading-snug text-slate-500 dark:text-slate-400">
-          Top and bottom are set for every report in the app together, so they are
-          not here — the page foot sits a fixed distance above the paper edge on
-          all of them. For room at the top of this challan, add a{' '}
-          <b>Blank Space</b> part instead.
+          {t('uiLabel.Top and bottom are set for every report in the app together, so they are not here — the page foot sits a fixed distance above the paper edge on all of them. For room at the top of this challan, add a')}{' '}
+          <b>{t('uiLabel.Blank Space')}</b> {t('adminUi.printDesigner.partInstead')}
         </p>
       </div>
 
@@ -1075,7 +1076,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           <div className={`${PANEL} relative`}>
             {/* Drag to make the parts list wider or narrower. */}
             <div
-              title="Drag to resize"
+              title={t('uiLabel.Drag to resize')}
               onPointerDown={(event) => startResize(event, 'parts')}
               onDoubleClick={() => setPartsWidth(240)}
               className="absolute right-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
@@ -1083,7 +1084,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               <span className="absolute left-1/2 top-24 h-10 w-1 -translate-x-1/2 rounded-full bg-slate-400" />
             </div>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              <FiLayout /> Parts of the paper
+              <FiLayout /> {t('uiLabel.Parts of the paper')}
             </h3>
 
             <ul className="flex flex-col gap-1.5">
@@ -1109,7 +1110,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 >
                   <FiMenu className="shrink-0 text-slate-400" />
                   <span className="min-w-0 flex-1 truncate text-[rgb(var(--c-text))]">
-                    {bandName(band)}
+                    {bandName(band, t)}
                   </span>
 
                   {/* A gap's whole nature is its size, and reading it off the
@@ -1123,7 +1124,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   <Button
                     type="button"
                     draggable={false}
-                    title={band.show ? 'On the paper' : 'Left off'}
+                    title={band.show ? t('uiLabel.On the paper') : t('uiLabel.Left off')}
                     onClick={(event) => {
                       event.stopPropagation();
                       toggleBand(band.id);
@@ -1141,7 +1142,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                     <Button
                       type="button"
                       draggable={false}
-                      title="Remove from the paper"
+                      title={t('uiLabel.Remove from the paper')}
                       onClick={(event) => {
                         event.stopPropagation();
                         removeBand(band.id);
@@ -1167,7 +1168,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 }}
                 className={fieldClass(undefined, 'w-full text-sm')}
               >
-                <option value="">+ Add a part…</option>
+                <option value="">{t('uiLabel.+ Add a part…')}</option>
                 {ADDABLE_BANDS.map((addable) => (
                   <option key={addable.type} value={addable.type}>
                     {addable.name} — {addable.hint}
@@ -1177,10 +1178,9 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </div>
 
             <p className="mt-3 border-t border-[rgb(var(--c-border))] pt-3 text-xs leading-snug text-slate-500 dark:text-slate-400">
-              Drag a part where you want it on the paper. Everything above the product
-              table repeats on every page; everything below it prints once, at the end.
-              Anything you never use, switch off with the eye. Add a <b>Blank Space</b>
-              {' '}and drag it above or below a part to push it up or down the page.
+              {t('uiLabel.Drag a part where you want it on the paper. Everything above the product table repeats on every page; everything below it prints once, at the end. Anything you never use, switch off with the eye. Add a')}{' '}
+              <b>{t('uiLabel.Blank Space')}</b>
+              {' '}{t('uiLabel.and drag it above or below a part to push it up or down the page.')}
             </p>
           </div>
 
@@ -1188,7 +1188,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           <div className={`${PANEL} min-w-0`}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                {selected ? bandName(selected) : 'Nothing chosen'}
+                {selected ? bandName(selected, t) : t('adminUi.printDesigner.nothingChosen')}
               </h3>
               {showPreview ? null : (
                 <Button
@@ -1196,7 +1196,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   onClick={() => setShowPreview(true)}
                   className="flex items-center gap-1 rounded px-2 py-1 text-xs text-primary hover:bg-gray-100 dark:hover:bg-meta-4"
                 >
-                  <FiEye /> Show preview
+                  <FiEye /> {t('uiLabel.Show preview')}
                 </Button>
               )}
             </div>
@@ -1208,7 +1208,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           <div className={`${PANEL} relative xl:sticky xl:top-20 xl:self-start`}>
             {/* Drag to make the preview wider or narrower. */}
             <div
-              title="Drag to resize"
+              title={t('uiLabel.Drag to resize')}
               onPointerDown={startResize}
               onDoubleClick={() => setPreviewWidth(340)}
               className="absolute left-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
@@ -1217,12 +1217,12 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </div>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                What it will look like
+                {t('uiLabel.What it will look like')}
               </h3>
               <div className="flex items-center gap-1">
                 <Button
                   type="button"
-                  title="Larger view"
+                  title={t('uiLabel.Larger view')}
                   onClick={() => setBigPreview(true)}
                   className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
                 >
@@ -1230,7 +1230,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 </Button>
                 <Button
                   type="button"
-                  title="Hide preview"
+                  title={t('uiLabel.Hide preview')}
                   onClick={() => setShowPreview(false)}
                   className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
                 >
@@ -1278,8 +1278,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </div>
 
             <p className="mt-2 text-xs leading-snug text-slate-500 dark:text-slate-400">
-              Sample figures — no real voucher is shown. This is the same component that
-              prints the real challan, so what is here is what comes out of the printer.
+              {t('uiLabel.Sample figures — no real voucher is shown. This is the same component that prints the real challan, so what is here is what comes out of the printer.')}
             </p>
           </div>
           ) : null}
@@ -1292,7 +1291,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               <div className="relative h-max" onClick={(event) => event.stopPropagation()}>
                 <Button
                   type="button"
-                  title="Close"
+                  title={t('uiLabel.Close')}
                   onClick={() => setBigPreview(false)}
                   className="absolute -right-3 -top-3 z-10 rounded-full bg-white p-1.5 text-slate-700 shadow"
                 >

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
 import { FiArrowLeft, FiRefreshCcw, FiSave } from "react-icons/fi";
 import { useNavigate, useParams } from "react-router-dom";
@@ -63,6 +64,7 @@ const initialState: ChequeUpdateForm = {
 /* ================= COMPONENT ================= */
 
 const ChequeUpdate = () => {
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const { id } = useParams();
 
@@ -182,7 +184,7 @@ const ChequeUpdate = () => {
     /* ================= SUBMIT ================= */
 
     const submitUpdate = async () => {
-        if (!id) return;
+        if (!id || buttonLoading) return;
 
         // ✅ basic validation aligned with your rules
         if (!formData.cheque_collect_status) {
@@ -419,7 +421,7 @@ const ChequeUpdate = () => {
                     <ButtonLoading
                         onClick={submitUpdate}
                         buttonLoading={buttonLoading}
-                        label="Update"
+                        label={t('uiLabel.Update')}
                         className="whitespace-nowrap text-center mr-0 p-2"
                         icon={<FiSave className="text-lg mr-2" />}
                     />
@@ -427,7 +429,7 @@ const ChequeUpdate = () => {
                     <ButtonLoading
                         onClick={resetForm}
                         buttonLoading={false}
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         className="whitespace-nowrap text-center mr-0 p-2"
                         icon={<FiRefreshCcw className="text-lg mr-2" />}
                     />
@@ -435,7 +437,7 @@ const ChequeUpdate = () => {
                     <ButtonLoading
                       onClick={() => navigate('/real-estate/cheque-register')}
                       buttonLoading={false}
-                      label="Back"
+                      label={t('uiLabel.Back')}
                       className="whitespace-nowrap text-center mr-0"
                       icon={<FiArrowLeft className="text-lg mr-2" />}
                     />

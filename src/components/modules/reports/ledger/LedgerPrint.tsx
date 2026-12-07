@@ -7,6 +7,8 @@ import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import formatDate, { formatDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 export type LedgerRow = {
   sl_number?: string | number;
@@ -91,6 +93,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     // Safety: normalize rows
 
     const rowsArr: LedgerRow[] = Array.isArray(rows) ? rows : [];
@@ -190,7 +193,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   {/* ডান পাশ */}
                   <div className="text-right">
-                    <span className="font-semibold">Report Date:</span>{' '}
+                    <span className="font-semibold">{rl('Report Date:')}</span>{' '}
                     {startDate || '-'} to {endDate || '-'}
                   </div>
                 </div>
@@ -210,31 +213,31 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-26 text-left"
                       >
-                        Vr No
+                        {t('uiLabel.Vr No')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2"
                       >
-                        Description
+                        {t('uiLabel.Description')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-28 text-right"
                       >
-                        Debit
+                        {t('uiLabel.Debit')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-28 text-right"
                       >
-                        Credit
+                        {t('uiLabel.Credit')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-28 text-right"
                       >
-                        Balance
+                        {t('uiLabel.Balance')}
                       </th>
                     </tr>
                   </thead>
@@ -313,7 +316,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                           colSpan={6}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}
@@ -389,7 +392,7 @@ const LedgerPrint = React.forwardRef<HTMLDivElement, Props>(
             <tbody>
               <tr className="bg-gray-100 font-semibold">
                 <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right" colSpan={3}>
-                  Grand Total
+                  {t('uiLabel.Grand Total')}
                 </td>
                 <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right w-28">
                   {thousandSeparator(grandDebit)}

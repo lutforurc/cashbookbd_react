@@ -1,5 +1,6 @@
 import React from 'react';
 import Select, { StylesConfig } from 'react-select';
+import { useTranslation } from 'react-i18next';
 import useLocalStorage from '../../../hooks/useLocalStorage';
 import { TrackedProduct } from './useTrackedProducts';
 import { Select as FormSelect } from '../../utils/fields/FormControls';
@@ -53,10 +54,11 @@ const TrackedProductField: React.FC<Props> = ({
   products,
   onChange,
   onKeyDown,
-  label = 'Select Product (Optional)',
-  helpText = 'Which product this money is against. Left empty, the figures stay as they were.',
+  label,
+  helpText,
   alwaysShow = false,
 }) => {
+  const { t } = useTranslation();
   const [darkMode] = useLocalStorage('color-theme', 'light');
   const isDark = darkMode === 'dark';
 
@@ -66,7 +68,7 @@ const TrackedProductField: React.FC<Props> = ({
 
   const options: Option[] = products.map((product) => ({
     value: String(product.id),
-    label: product.is_active ? product.name : `${product.name} (inactive)`,
+    label: product.is_active ? product.name : t('stockUi.tracking.nameInactive', { name: product.name }),
   }));
 
   const selected = options.find((option) => option.value === String(value ?? '')) ?? null;
@@ -124,7 +126,7 @@ const TrackedProductField: React.FC<Props> = ({
   return (
     <div>
       <label htmlFor={id} className="dark:text-[rgb(var(--c-text))] text-left text-sm text-gray-900">
-        {label}
+        {label ?? t('stockUi.tracking.selectProductOptional')}
       </label>
       {/* The container class and the prefix are what put this box on the same
           react-select skin as Select Order and Select Account beside it -- the
@@ -140,14 +142,14 @@ const TrackedProductField: React.FC<Props> = ({
         filterOption={wordFilterOption}
         value={selected}
         isClearable
-        placeholder="-- No Product --"
+        placeholder={t('stockUi.tracking.noProductOption')}
         styles={withFieldHeight(styles)}
         menuPortalTarget={typeof document !== 'undefined' ? document.body : undefined}
         onKeyDown={onKeyDown}
         onChange={(option) => onChange(option ? Number(option.value) : null)}
       />
       <p className="mt-0.5 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        {helpText}
+        {helpText ?? t('stockUi.tracking.moneyAgainstHint')}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@ import { TABLE_FOOT, TABLE_HEAD } from '../../../theme/surfaceStyles';
 import React from 'react';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { useTranslation } from 'react-i18next';
 
 /**
  * What was sent against what arrived, for one challan.
@@ -31,6 +32,7 @@ const ComparisonPanel = ({
   comparison: any;
   onClose: () => void;
 }) => {
+  const { t } = useTranslation();
   const rows: any[] = Array.isArray(comparison?.rows) ? comparison.rows : [];
   const totals = comparison?.totals ?? {};
 
@@ -57,13 +59,13 @@ const ComparisonPanel = ({
   const columnCount = hasCost ? 8 : 6;
 
   return (
-    <div className="border-y border-blue-500/30 bg-gray-2 px-3 py-3 dark:bg-meta-4">
+    <div className="border-y border-blue-500/30 bg-[rgb(var(--c-table-body))] px-3 py-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-          Issued vs Received
+          {t('stockUi.transferList.issuedVsReceived')}
           {!comparison?.is_received && (
             <span className="ml-2 text-xs font-normal text-danger">
-              nothing received against this challan yet
+              {t('stockUi.transferList.nothingReceivedYet')}
             </span>
           )}
         </h3>
@@ -72,7 +74,7 @@ const ComparisonPanel = ({
           onClick={onClose}
           className="text-xs text-blue-500 underline-offset-2 hover:underline"
         >
-          Close
+          {t('uiLabel.Close')}
         </Button>
       </div>
 
@@ -80,14 +82,14 @@ const ComparisonPanel = ({
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead>
             <tr className={`${TABLE_HEAD} text-left`}>
-              <th className={cell}>Product</th>
-              <th className={`${cell} w-28 text-right`}>Issued</th>
-              <th className={`${cell} w-28 text-right`}>Received</th>
-              <th className={`${cell} w-24 text-right`}>Damaged</th>
-              <th className={`${cell} w-24 text-right`}>Short</th>
-              <th className={`${cell} w-28 text-right`}>Difference</th>
-              {hasCost && <th className={`${cell} w-28 text-right`}>Rate</th>}
-              {hasCost && <th className={`${cell} w-32 text-right`}>Amount</th>}
+              <th className={cell}>{t('uiLabel.Product')}</th>
+              <th className={`${cell} w-28 text-right`}>{t('uiLabel.Issued')}</th>
+              <th className={`${cell} w-28 text-right`}>{t('uiLabel.Received')}</th>
+              <th className={`${cell} w-24 text-right`}>{t('uiLabel.Damaged')}</th>
+              <th className={`${cell} w-24 text-right`}>{t('uiLabel.Short')}</th>
+              <th className={`${cell} w-28 text-right`}>{t('uiLabel.Difference')}</th>
+              {hasCost && <th className={`${cell} w-28 text-right`}>{t('uiLabel.Rate')}</th>}
+              {hasCost && <th className={`${cell} w-32 text-right`}>{t('uiLabel.Amount')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -97,7 +99,7 @@ const ComparisonPanel = ({
                   colSpan={columnCount}
                   className={`${cell} py-4 text-center text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]`}
                 >
-                  No product on this challan
+                  {t('stockUi.transferList.noProductOnChallan')}
                 </td>
               </tr>
             ) : (
@@ -116,11 +118,11 @@ const ComparisonPanel = ({
                             type="button"
                             onClick={() => toggle(row.product_id)}
                             className="text-left text-blue-500 underline-offset-2 hover:underline"
-                            title="Show the prices this product came in at"
+                            title={t('stockUi.transferList.showPricesTip')}
                           >
                             {row.product_name}
                             <span className="ml-1 text-xs">
-                              ({layers.length} rates {isOpen ? '▴' : '▾'})
+                              ({t('stockUi.transferList.ratesCount', { n: layers.length })} {isOpen ? '▴' : '▾'})
                             </span>
                           </Button>
                         ) : (
@@ -151,9 +153,9 @@ const ComparisonPanel = ({
                     {hasCost &&
                       isOpen &&
                       layers.map((layer, index) => (
-                        <tr key={`${row.product_id}-${index}`} className="bg-gray-2 dark:bg-meta-4">
+                        <tr key={`${row.product_id}-${index}`} className="bg-[rgb(var(--c-table-body))]">
                           <td className={`${cell} pl-8 text-xs text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]`}>
-                            at {thousandSeparator(layer.rate)}
+                            {t('stockUi.challan.atRate', { rate: thousandSeparator(layer.rate) })}
                           </td>
                           <td className={`${cell} text-right text-xs`}>
                             {thousandSeparator(layer.qty)}
@@ -176,7 +178,7 @@ const ComparisonPanel = ({
           {rows.length > 0 && (
             <tfoot>
               <tr className={TABLE_FOOT}>
-                <td className={`${cell} text-right`}>Total</td>
+                <td className={`${cell} text-right`}>{t('uiLabel.Total')}</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(totals.issued_qty)}</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(totals.received_qty)}</td>
                 <td className={`${cell} text-right`}>{thousandSeparator(totals.damaged_qty)}</td>

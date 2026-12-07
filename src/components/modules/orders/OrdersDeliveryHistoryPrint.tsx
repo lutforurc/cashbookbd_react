@@ -73,21 +73,21 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
                 {history ? (
                   <>
                     <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs">
-                      <span><span className="font-semibold">Order No:</span> {history.orderNumber}</span>
-                      <span><span className="font-semibold">Order Date:</span> {history.orderDate}</span>
-                      <span><span className="font-semibold">Order For:</span> {history.orderFor}</span>
-                      <span><span className="font-semibold">Type:</span> {history.orderType}</span>
+                      <span><span className="font-semibold">{t('trxUi.orderNo')}:</span> {history.orderNumber}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Order Date')}:</span> {history.orderDate}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Order For')}:</span> {history.orderFor}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Type')}:</span> {history.orderType}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs">
-                      <span><span className="font-semibold">Product:</span> {history.productName}</span>
-                      <span><span className="font-semibold">Order Qty:</span> {formatNumber(history.orderQty)}{unit}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Product')}:</span> {history.productName}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Order Qty')}:</span> {formatNumber(history.orderQty)}{unit}</span>
                       <span>
-                        <span className="font-semibold">Contract Qty:</span>{' '}
+                        <span className="font-semibold">{t('trxUi.contractQty')}:</span>{' '}
                         {history.contractQty == null ? '-' : formatNumber(history.contractQty)}
                       </span>
-                      <span><span className="font-semibold">Delivered:</span> {formatNumber(history.deliveredQty)}{unit}</span>
-                      <span><span className="font-semibold">Remaining:</span> {formatNumber(history.remainingQty)}{unit}</span>
-                      <span><span className="font-semibold">Deliveries:</span> {lines.length}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Delivered')}:</span> {formatNumber(history.deliveredQty)}{unit}</span>
+                      <span><span className="font-semibold">{t('uiLabel.Remaining')}:</span> {formatNumber(history.remainingQty)}{unit}</span>
+                      <span><span className="font-semibold">{t('invoiceUi2.deliveries')}:</span> {lines.length}</span>
                     </div>
                   </>
                 ) : null}
@@ -108,17 +108,17 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
 
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} text-center`}>SL. NO.</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-center`}>{t('uiLabel.SL. NO.')}</th>
                       <th style={{ fontSize: fs }} className={th}>
-                        <span className="block">CHALLAN NO.</span>
-                        <span className="block">&amp; DATE</span>
+                        <span className="block">{t('uiLabel.Challan No.').toUpperCase()}</span>
+                        <span className="block">{t('invoiceUi2.andDate').toUpperCase()}</span>
                       </th>
-                      <th style={{ fontSize: fs }} className={th}>VEHICLE / REMARKS</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>DELIVERY QTY</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>RATE</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>AMOUNT</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>FREIGHT</th>
-                      <th style={{ fontSize: fs }} className={`${th} text-right`}>DUE AMOUNT</th>
+                      <th style={{ fontSize: fs }} className={th}>{t('uiLabel.VEHICLE / REMARKS')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('invoiceUi2.deliveryQty').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.RATE')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.Amount').toUpperCase()}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.FREIGHT')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} text-right`}>{t('uiLabel.Due Amount').toUpperCase()}</th>
                     </tr>
                   </thead>
 
@@ -162,7 +162,7 @@ const OrdersDeliveryHistoryPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No delivery has been made against this order yet.
+                         {t('invoiceUi2.noDeliveryYet')}
                         </td>
                       </tr>
                     )}

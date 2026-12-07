@@ -1,5 +1,5 @@
 import { CARD, TABLE_FOOT } from '../../../theme/surfaceStyles';
-import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_LABEL, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FiCheckSquare, FiRefreshCw } from 'react-icons/fi';
@@ -387,23 +387,23 @@ const OrdersUndelivery: React.FC = () => {
 
   return (
     <div>
-      <HelmetTitle title={'Pending Deliveries Report'} />
+      <HelmetTitle title={t('uiLabel.Pending Deliveries Report')} />
 
       <div className={`mb-3 rounded-sm ${CARD} p-3`}>
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-5">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Order Type
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Order Type')}
             </label>
             <OrderTypes
               onChange={(e: any) => setOrderType(e?.target?.value ?? '')}
               value={orderType}
-              className="h-9 w-full"
+              className="w-full"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Order Status
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Order Status')}
             </label>
             <select
               value={status}
@@ -415,36 +415,36 @@ const OrdersUndelivery: React.FC = () => {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Order Start Date
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Order Start Date')}
             </label>
             <InputDatePicker
               id="undelivery_start_date"
               name="undelivery_start_date"
               setCurrentDate={(date: any) => setStartDate(formatDateValue(date))}
-              placeholder="Order Start Date"
+              placeholder={t('uiLabel.Order Start Date')}
               className="w-full text-sm font-medium"
               selectedDate={startDate ? new Date(startDate) : null}
               setSelectedDate={(date: any) => setStartDate(formatDateValue(date))}
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Order End Date
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Order End Date')}
             </label>
             <InputDatePicker
               id="undelivery_end_date"
               name="undelivery_end_date"
               setCurrentDate={(date: any) => setEndDate(formatDateValue(date))}
-              placeholder="Order End Date"
+              placeholder={t('uiLabel.Order End Date')}
               className="w-full text-sm font-medium"
               selectedDate={endDate ? new Date(endDate) : null}
               setSelectedDate={(date: any) => setEndDate(formatDateValue(date))}
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Search
+            <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+              {t('uiLabel.Search')}
             </label>
             <SearchInput search={search} setSearchValue={setSearch} className="w-full" />
           </div>
@@ -455,14 +455,14 @@ const OrdersUndelivery: React.FC = () => {
             <ButtonLoading
               onClick={handleApply}
               buttonLoading={false}
-              label="Apply"
+              label={t('uiLabel.Apply')}
               className="whitespace-nowrap"
               icon={<FiCheckSquare />}
             />
             <ButtonLoading
               onClick={handleReset}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="whitespace-nowrap"
               icon={<FiRefreshCw />}
             />
@@ -517,7 +517,7 @@ const OrdersUndelivery: React.FC = () => {
             />
             <PrintButton
               onClick={handlePrintClick}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="px-6"
               disabled={groups.length === 0}
             />

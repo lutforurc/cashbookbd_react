@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import HelmetTitle from '../../utils/others/HelmetTitle'
 import Loader from '../../../common/Loader'
 import BranchDropdown from '../../utils/utils-functions/BranchDropdown'
@@ -60,6 +61,7 @@ const orderTypeFromNumber = (orderNumber: string | null | undefined) => {
 };
 
 const AddOrder = (user: any) => {
+    const { t } = useTranslation('common');
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
@@ -562,6 +564,7 @@ const AddOrder = (user: any) => {
     const referenceOrderType = getOppositeOrderType(formData.order_type);
 
     const handleSave = () => {
+        if (buttonLoading) return;
         // Check Required fields are not empty
         // const validationMessages = validateForm(formData, invoiceMessage);
         // if (validationMessages) {
@@ -575,12 +578,12 @@ const AddOrder = (user: any) => {
         // }
 
         if (formData.ref_order_id && !referenceOrderType && (formData.order_type === '1' || formData.order_type === '2')) {
-            toast.info('Referenced order must be the opposite order type.');
+            toast.info(t('trxUi.refOrderOpposite'));
             return;
         }
 
         if (!formData.order_date || !String(formData.order_date).trim()) {
-            toast.error('Order date is required.');
+            toast.error(t('trxUi.orderDateRequired'));
             const orderDateElement = document.getElementById('order_date');
             if (orderDateElement) {
                 orderDateElement.focus();
@@ -589,7 +592,7 @@ const AddOrder = (user: any) => {
         }
 
         if (!formData.order_type || !String(formData.order_type).trim()) {
-            toast.error('Please select Order Type');
+            toast.error(t('trxUi.selectOrderType'));
             focusNextField('order_type');
             return;
         }
@@ -600,7 +603,7 @@ const AddOrder = (user: any) => {
 
         if (multiProductOrder) {
             if (!filledLines.length) {
-                toast.error('Please add at least one product.');
+                toast.error(t('trxUi.addOneProduct'));
                 return;
             }
 
@@ -608,13 +611,13 @@ const AddOrder = (user: any) => {
             // contract before the figure is agreed. Only a negative one is not.
             const badQty = filledLines.find((line) => Number(line.total_order) < 0);
             if (badQty) {
-                toast.error(`Order quantity cannot be negative for ${badQty.product_name || 'a product'}.`);
+                toast.error(t('trxUi.negativeOrderQty', { product: badQty.product_name || t('trxUi.aProduct') }));
                 return;
             }
 
             const productIds = filledLines.map((line) => line.product_id);
             if (new Set(productIds).size !== productIds.length) {
-                toast.error('The same product cannot be added twice on one order.');
+                toast.error(t('trxUi.sameProductTwice'));
                 return;
             }
         }
@@ -685,7 +688,7 @@ const AddOrder = (user: any) => {
     useCtrlS(handleSave);
     return (
         <div>
-            <HelmetTitle title={isEditMode ? 'Edit Order' : 'Create Order'} />
+            <HelmetTitle title={isEditMode ? t('uiLabel.Edit Order') : t('uiLabel.Create Order')} />
             {/* The whole order header is one four-column grid. Most fields take
                 half the width (span 2); the four that used to sit two-to-a-half
                 take a quarter (span 1). Hidden fields are simply not rendered,
@@ -694,7 +697,7 @@ const AddOrder = (user: any) => {
                 <div className="md:col-span-2">
                     <div>
                         {' '}
-                        <label htmlFor="">Select Branch</label>
+                        <label htmlFor="">{t('uiLabel.Select Branch')}</label>
                     </div>
                     <div className='w-full'>
                         {branchDdlData.isLoading == true ? <Loader /> : ''}
@@ -714,7 +717,7 @@ const AddOrder = (user: any) => {
                     </div>
                 </div>
                 <div className='md:col-span-2'>
-                    <label htmlFor="">Order For</label>
+                    <label htmlFor="">{t('uiLabel.Order For')}</label>
                     <DdlMultiline id="order_for" onSelect={selectedLedgerOptionHandler} acType={''} value={selectedOrderFor}
                         className=''
 
@@ -730,7 +733,7 @@ const AddOrder = (user: any) => {
                     this cell is not rendered at all and the grid closes up. */}
                 {multiProductOrder ? null : (
                     <div className="md:col-span-2">
-                        <label htmlFor="">Select Product</label>
+                        <label htmlFor="">{t('uiLabel.Select Product')}</label>
                         <ProductDropdown onSelect={selectedProductOptionHandler}
                             value={selectedProduct} id='product_id' name='product_id'
                             onKeyDown={(e) => {
@@ -746,8 +749,8 @@ const AddOrder = (user: any) => {
                     <InputElement id="order_number"
                         value={formData.order_number}
                         name="order_number"
-                        placeholder={'Enter Order Number'}
-                        label={'Enter Order Number'}
+                        placeholder={t('trxUi.enterOrderNumber')}
+                        label={t('trxUi.enterOrderNumber')}
                         className={''}
                         list="order-number-suggestions"
                         autoComplete="off"
@@ -771,8 +774,8 @@ const AddOrder = (user: any) => {
                         value={formData.delivery_location || ''}
 
                         name="delivery_location"
-                        placeholder={'Delivery Location'}
-                        label={'Delivery Location'}
+                        placeholder={t('uiLabel.Delivery Location')}
+                        label={t('uiLabel.Delivery Location')}
                         className={''}
                         list="order-delivery-location-suggestions"
                         autoComplete="off"
@@ -792,7 +795,7 @@ const AddOrder = (user: any) => {
                     ))}
                 </datalist>
                 <div className='w-full md:col-span-2'>
-                    <label htmlFor="">Order Date</label>
+                    <label htmlFor="">{t('uiLabel.Order Date')}</label>
                     <InputDatePicker
                         id='order_date'
                         name='order_date'
@@ -811,7 +814,7 @@ const AddOrder = (user: any) => {
                     />
                 </div>
                 <div className='w-full md:col-span-2'>
-                    <label htmlFor="">Last Delivery Date</label>
+                    <label htmlFor="">{t('uiLabel.Last Delivery Date')}</label>
                     <InputDatePicker
                         id='last_delivery_date'
                         name='last_delivery_date'
@@ -837,8 +840,8 @@ const AddOrder = (user: any) => {
                             value={formData.total_order || ""}
                             name="total_order"
                             type="number"
-                            placeholder={'Total Order Qty'}
-                            label={'Total Order Qty'}
+                            placeholder={t('trxUi.totalOrderQty')}
+                            label={t('trxUi.totalOrderQty')}
                             className={''}
                             onChange={handleOrderChange}
                             onKeyDown={(e) => {
@@ -851,8 +854,8 @@ const AddOrder = (user: any) => {
                             type="number"
                             value={formData.order_rate || ''}
                             name="order_rate"
-                            placeholder={'Order Rate'}
-                            label={'Order Rate'}
+                            placeholder={t('uiLabel.Order Rate')}
+                            label={t('uiLabel.Order Rate')}
                             className={''}
                             onChange={handleOrderChange}
                             onKeyDown={(e) => {
@@ -869,8 +872,8 @@ const AddOrder = (user: any) => {
                         type="number"
                         value={formData.contract_order_qty || ""}
                         name="contract_order_qty"
-                        placeholder={'Contract Order Qty'}
-                        label={'Contract Order Qty'}
+                        placeholder={t('uiLabel.Contract Order Qty')}
+                        label={t('uiLabel.Contract Order Qty')}
                         className={''}
                         onChange={handleOrderChange}
                         onKeyDown={(e) => {
@@ -885,10 +888,10 @@ const AddOrder = (user: any) => {
                     takes a quarter. With the product fields gone it would leave
                     a gap beside Note, so it widens to a half. */}
                 <div className={multiProductOrder ? 'md:col-span-2' : ''}>
-                    <label className='mb-0 block'>Order Type</label>
+                    <label className='mb-0 block'>{t('uiLabel.Order Type')}</label>
                     <OrderTypes
                         onChange={handleSelectChange}
-                        className='h-10 w-full'
+                        className='w-full'
                         value={formData.order_type}
                         id='order_type'
                         name='order_type'
@@ -907,8 +910,8 @@ const AddOrder = (user: any) => {
                         id="notes"
                         value={formData.notes || ''}
                         name="notes"
-                        placeholder={'Note'}
-                        label={'Note'}
+                        placeholder={t('uiLabel.Note')}
+                        label={t('uiLabel.Note')}
                         className={''}
                         list="order-note-suggestions"
                         autoComplete="off"
@@ -940,8 +943,8 @@ const AddOrder = (user: any) => {
                         id="transaction_account"
                         value={formData.transaction_account || ''}
                         name="transaction_account"
-                        placeholder={'Transaction Account'}
-                        label={'Transaction Account'}
+                        placeholder={t('uiLabel.Transaction Account')}
+                        label={t('uiLabel.Transaction Account')}
                         className={''}
                         list="order-transaction-account-suggestions"
                         autoComplete="off"
@@ -963,7 +966,7 @@ const AddOrder = (user: any) => {
                     ))}
                 </datalist>
                 <div className="md:col-span-1">
-                    <label htmlFor="">Reference Order</label>
+                    <label htmlFor="">{t('uiLabel.Reference Order')}</label>
                     <OrderDropdown
                         id="ref_order_id"
                         name="ref_order_id"
@@ -994,7 +997,7 @@ const AddOrder = (user: any) => {
                     <DropdownCommon
                         id="status"
                         name={'status'}
-                        label="Order Status"
+                        label={t('uiLabel.Order Status')}
                         onChange={handleOnSelectChange}
                         className="bg-transparent"
                         value={formData?.status?.toString() ?? ''}
@@ -1027,7 +1030,7 @@ const AddOrder = (user: any) => {
                     name='save_btn'
                     onClick={handleSave}
                     buttonLoading={buttonLoading}
-                    label={isEditMode ? "Update" : "Save"}
+                    label={isEditMode ? t('uiLabel.Update') : t('uiLabel.Save')}
                     className="whitespace-nowrap text-center mr-0 p-2"
                     icon={<FiSave className="text-lg mr-2" />}
                 />
@@ -1036,14 +1039,14 @@ const AddOrder = (user: any) => {
                     name='reset_btn'
                     onClick={resetOrder}
                     buttonLoading={buttonLoading}
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     className="whitespace-nowrap text-center mr-0 p-2"
                     icon={<FiRefreshCcw className="text-lg mr-2" />}
                 />
                 <ButtonLoading
                     onClick={() => navigate('/order/order-list')}
                     buttonLoading={false}
-                    label="Back"
+                    label={t('uiLabel.Back')}
                     className="whitespace-nowrap text-center mr-0"
                     icon={<FiHome className="text-lg mr-2" />}
                 />

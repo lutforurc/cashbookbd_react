@@ -3,6 +3,8 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 
 type Section = 'summary' | 'building' | 'untagged';
 
@@ -38,41 +40,41 @@ const amount = (value: any) => (Number(value) === 0 ? '0.00' : thousandSeparator
 
 const COLUMNS: Record<Section, { label: string; align?: string; get: (row: any) => React.ReactNode }[]> = {
   summary: [
-    { label: 'Project', get: (r) => r.project_name },
+    { get label() { return i18n.t('uiLabel.Project'); }, get: (r) => r.project_name },
     {
-      label: 'Area (sqft)',
+      get label() { return i18n.t('reportUiB.areaSqft'); },
       align: 'text-right',
       get: (r) => (Number(r.total_sqft) > 0 ? amount(r.total_sqft) : 'not recorded'),
     },
-    { label: 'Direct', align: 'text-right', get: (r) => amount(r.direct_cost) },
-    { label: 'Project-wide', align: 'text-right', get: (r) => amount(r.common_cost) },
-    { label: 'Total', align: 'text-right', get: (r) => amount(r.total_cost) },
+    { get label() { return i18n.t('reportUiB.direct'); }, align: 'text-right', get: (r) => amount(r.direct_cost) },
+    { get label() { return i18n.t('reportUiB.projectWide'); }, align: 'text-right', get: (r) => amount(r.common_cost) },
+    { get label() { return i18n.t('uiLabel.Total'); }, align: 'text-right', get: (r) => amount(r.total_cost) },
     {
-      label: 'Per sqft',
+      get label() { return i18n.t('reportUiB.perSqft'); },
       align: 'text-right',
       get: (r) => (r.cost_per_sqft === null ? 'no area' : amount(r.cost_per_sqft)),
     },
   ],
   building: [
-    { label: 'Project', get: (r) => r.project_name },
+    { get label() { return i18n.t('uiLabel.Project'); }, get: (r) => r.project_name },
     {
-      label: 'Building',
+      get label() { return i18n.t('uiLabel.Building'); },
       get: (r) =>
         Number(r.building_sqft) > 0
           ? `${r.building_name} (${amount(r.building_sqft)} sqft, ${r.sqft_pct}%)`
           : r.building_name,
     },
-    { label: 'Head', get: (r) => r.head },
-    { label: 'Direct', align: 'text-right', get: (r) => amount(r.direct_cost) },
-    { label: 'Allocated', align: 'text-right', get: (r) => amount(r.allocated_cost) },
-    { label: 'Total', align: 'text-right', get: (r) => amount(r.total_cost) },
+    { get label() { return i18n.t('uiLabel.Head'); }, get: (r) => r.head },
+    { get label() { return i18n.t('reportUiB.direct'); }, align: 'text-right', get: (r) => amount(r.direct_cost) },
+    { get label() { return i18n.t('uiLabel.Allocated'); }, align: 'text-right', get: (r) => amount(r.allocated_cost) },
+    { get label() { return i18n.t('uiLabel.Total'); }, align: 'text-right', get: (r) => amount(r.total_cost) },
   ],
   untagged: [
-    { label: 'Date', get: (r) => r.vr_date },
-    { label: 'Voucher', get: (r) => r.vr_no },
-    { label: 'Head', get: (r) => r.head },
-    { label: 'Remarks', get: (r) => r.remarks },
-    { label: 'Amount', align: 'text-right', get: (r) => amount(r.amount) },
+    { get label() { return i18n.t('uiLabel.Date'); }, get: (r) => r.vr_date },
+    { get label() { return i18n.t('uiLabel.Voucher'); }, get: (r) => r.vr_no },
+    { get label() { return i18n.t('uiLabel.Head'); }, get: (r) => r.head },
+    { get label() { return i18n.t('uiLabel.Remarks'); }, get: (r) => r.remarks },
+    { get label() { return i18n.t('uiLabel.Amount'); }, align: 'text-right', get: (r) => amount(r.amount) },
   ],
 };
 
@@ -81,6 +83,7 @@ const ProjectCostReportPrint = React.forwardRef<HTMLDivElement, Props>(
     { section, rows, totals, title = 'Project Cost', startDate, endDate, rowsPerPage = 20, fontSize = 10 },
     ref,
   ) => {
+    const { t } = useTranslation();
     const columns = COLUMNS[section];
     const pages = chunkRows(rows || [], rowsPerPage);
 
@@ -140,7 +143,7 @@ const ProjectCostReportPrint = React.forwardRef<HTMLDivElement, Props>(
                       {section === 'untagged' ? (
                         <>
                           <td className="border border-gray-400 px-1 py-1" colSpan={4}>
-                            Total
+                            {t('uiLabel.Total')}
                           </td>
                           <td className="border border-gray-400 px-1 py-1 text-right">
                             {amount(totals.total)}
@@ -152,7 +155,7 @@ const ProjectCostReportPrint = React.forwardRef<HTMLDivElement, Props>(
                             className="border border-gray-400 px-1 py-1"
                             colSpan={section === 'summary' ? 2 : 3}
                           >
-                            Total
+                            {t('uiLabel.Total')}
                           </td>
                           <td className="border border-gray-400 px-1 py-1 text-right">
                             {amount(totals.direct)}

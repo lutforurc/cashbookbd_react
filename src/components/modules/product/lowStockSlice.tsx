@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { API_PRODUCT_LOW_STOCK_URL } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 
 type LowStockParams = {
   search?: string;
@@ -38,7 +39,7 @@ export const fetchLowStockProducts = createAsyncThunk<
       err?.response?.data?.message ||
         err?.response?.data?.error?.message ||
         err?.message ||
-        'Failed to fetch low stock products',
+        i18n.t('stockUi.lowStock.fetchFailed'),
     );
   }
 });
@@ -64,7 +65,7 @@ const lowStockSlice = createSlice({
       .addCase(fetchLowStockProducts.rejected, (state, action) => {
         state.isLoading = false;
         state.data = { data: [] };
-        state.error = action.payload || 'Failed to fetch low stock products';
+        state.error = action.payload || i18n.t('stockUi.lowStock.fetchFailed');
       });
   },
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiPlus, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 
 import ActionButtons from '../../utils/fields/ActionButton';
@@ -66,8 +67,9 @@ const onTheDay = (value?: string | null): string => {
 
 const percent = (value: any) => `${Number(value ?? 0).toFixed(2)}%`;
 
+// Translation keys, read at render.
 const TAX_NAMES: Record<string, string> = {
-  service_charge: 'Service charge',
+  service_charge: 'hotelUi.taxRates.serviceCharge',
 };
 
 const blank = () => ({
@@ -77,6 +79,7 @@ const blank = () => ({
 });
 
 const TaxRatesTab = () => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [current, setCurrent] = useState<any>(null);
   const [note, setNote] = useState('');
@@ -95,11 +98,11 @@ const TaxRatesTab = () => {
       setCurrent(data.current ?? null);
       setNote(data.note ?? '');
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the rates');
+      toast.error(error?.response?.data?.message || t('hotelUi.taxRates.readFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -110,12 +113,12 @@ const TaxRatesTab = () => {
     // the service charge to nothing, which is a real answer somebody has to give
     // on purpose — so it is typed rather than defaulted.
     if (form?.service_charge_rate === '') {
-      toast.error('Give the rate. Nought is an answer, but it has to be typed.');
+      toast.error(t('hotelUi.taxRates.needsRate'));
       return;
     }
 
     if (!form?.effective_from) {
-      toast.error('Say which day the new rates start.');
+      toast.error(t('hotelUi.taxRates.needsDate'));
       return;
     }
 
@@ -128,11 +131,11 @@ const TaxRatesTab = () => {
         notes: form.notes || null,
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('uiLabel.Saved'));
       setForm(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save the rates');
+      toast.error(error?.response?.data?.message || t('hotelUi.taxRates.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -143,10 +146,10 @@ const TaxRatesTab = () => {
 
     try {
       const res = await httpService.post(`${API_HOTEL_TAX_RATE_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Removed');
+      toast.success(res?.data?.message || t('hotelUi.taxRates.removed'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not remove it');
+      toast.error(error?.response?.data?.message || t('hotelUi.taxRates.removeFailed'));
     } finally {
       setSaving(false);
     }
@@ -155,11 +158,11 @@ const TaxRatesTab = () => {
   const columns = [
     {
       key: 'tax_type',
-      header: 'Charge',
+      header: t('uiLabel.Charge'),
       render: (row: any) => (
         <div>
           <div className="text-black dark:text-white">
-            {TAX_NAMES[row.tax_type] ?? row.tax_type}
+            {TAX_NAMES[row.tax_type] ? t(TAX_NAMES[row.tax_type]) : row.tax_type}
           </div>
           {row.notes ? (
             <div className="text-xs text-gray-500 dark:text-gray-400">{row.notes}</div>
@@ -169,7 +172,7 @@ const TaxRatesTab = () => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -178,14 +181,14 @@ const TaxRatesTab = () => {
     },
     {
       key: 'effective_from',
-      header: 'From',
+      header: t('uiLabel.From'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => onTheDay(row.effective_from),
     },
     {
       key: 'effective_to',
-      header: 'Until',
+      header: t('hotelUi.taxRates.colUntil'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       // A rate with no end is the one still running. Said in words rather than
@@ -194,18 +197,18 @@ const TaxRatesTab = () => {
         row.effective_to ? (
           onTheDay(row.effective_to)
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">still in force</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.taxRates.stillInForce')}</span>
         ),
     },
     {
       key: 'in_force',
-      header: 'Today',
+      header: t('uiLabel.Today'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
         row.in_force ? (
           <span className="inline-flex h-5.5 items-center rounded border border-teal-400 bg-teal-100 px-2 text-[0.65rem] font-semibold leading-none text-teal-900 dark:border-teal-400/60 dark:bg-teal-500/25 dark:text-teal-50">
-            in use
+            {t('hotelUi.taxRates.inUse')}
           </span>
         ) : (
           <span className="text-xs text-gray-400">—</span>
@@ -213,24 +216,24 @@ const TaxRatesTab = () => {
     },
     {
       key: 'is_shipped',
-      header: 'Set by',
+      header: t('hotelUi.taxRates.colSetBy'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
         row.is_shipped ? (
           <span
             className="text-xs text-gray-500 dark:text-gray-400"
-            title="Ships with the system at nought, so a property that has set nothing bills no tax rather than a guessed one."
+            title={t('hotelUi.taxRates.shippedHint')}
           >
-            shipped
+            {t('hotelUi.taxRates.shipped')}
           </span>
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">this property</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.taxRates.thisProperty')}</span>
         ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-28 text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -277,8 +280,8 @@ const TaxRatesTab = () => {
               <button
                 type="button"
                 onClick={() => remove(row)}
-                aria-label="Remove this rate"
-                title="Remove — it has not been used on a bill yet"
+                aria-label={t('hotelUi.taxRates.removeAria')}
+                title={t('hotelUi.taxRates.removeHint')}
                 className="btn btn-sm btn-outline flex h-5 w-5 cursor-pointer items-center justify-center"
               >
                 <FiTrash2 className="text-lg text-red-600" />
@@ -306,19 +309,17 @@ const TaxRatesTab = () => {
           which of them wins on a given day is a rule, not the top row. */}
       {current ? (
         <div className="mb-3 flex flex-wrap items-center gap-4 rounded border border-[rgb(var(--c-border))] p-2.5 text-sm">
-          <span className="text-gray-500 dark:text-gray-400">A bill made today:</span>
+          <span className="text-gray-500 dark:text-gray-400">{t('hotelUi.taxRates.billToday')}</span>
           <span className="text-black dark:text-white">
-            Service charge <strong>{percent(current.service_charge)}</strong>
+            {t('hotelUi.taxRates.serviceCharge')} <strong>{percent(current.service_charge)}</strong>
           </span>
           {!Number(current.service_charge) ? (
             <span className="text-xs text-amber-700 dark:text-amber-300">
-              At nought — no service charge on a bill. Press <strong>Set new rates</strong> to set
-              one.
+              <Trans i18nKey="hotelUi.taxRates.atNought" components={{ b: <strong /> }} />
             </span>
           ) : null}
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            VAT is the item&rsquo;s — set it on <strong>Room Types</strong> and{' '}
-            <strong>Charges</strong>.
+            <Trans i18nKey="hotelUi.taxRates.vatIsItems" components={{ b: <strong /> }} />
           </span>
           {/* ⚠️ Whether the rate card is read as tax-before or tax-included is
               NOT set here, and somebody setting rates is exactly who needs to
@@ -326,9 +327,7 @@ const TaxRatesTab = () => {
               it. Named, with where it lives, rather than left to be discovered
               on a bill that came out wrong. */}
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            Whether a rate is before or including VAT and service charge is set per property on{' '}
-            <strong>Add / Edit Branch</strong> → <strong>Hotel Setup</strong> →{' '}
-            <strong>VAT Setup</strong>.
+            <Trans i18nKey="hotelUi.taxRates.vatModeWhere" components={{ b: <strong /> }} />
           </span>
         </div>
       ) : null}
@@ -336,7 +335,7 @@ const TaxRatesTab = () => {
       <div className="mb-2">
         <ButtonLoading
           onClick={() => setForm(form ? null : blank())}
-          label={form ? 'Close' : 'Set new rates'}
+          label={form ? t('uiLabel.Close') : t('hotelUi.taxRates.setNewRates')}
           icon={form ? <FiX size={16} /> : <FiPlus size={16} />}
         />
       </div>
@@ -347,19 +346,19 @@ const TaxRatesTab = () => {
             <InputElement
               id="tax_service_charge_rate"
               name="service_charge_rate"
-              label="Service charge %"
+              label={t('uiLabel.Service charge %')}
               type="number"
               min={0}
               max={100}
               value={String(form.service_charge_rate ?? '')}
               onChange={(e: any) => setForm({ ...form, service_charge_rate: e.target.value })}
-              description="The hotel’s own takings — income, not a tax."
+              description={t('hotelUi.taxRates.serviceChargeHint')}
             />
             <div>
               <InputDatePicker
                 id="tax_effective_from"
                 name="effective_from"
-                label="From"
+                label={t('uiLabel.From')}
                 selectedDate={asDate(form.effective_from)}
                 setSelectedDate={(date: Date | null) =>
                   setForm({ ...form, effective_from: asText(date) })
@@ -368,24 +367,22 @@ const TaxRatesTab = () => {
                 className="w-full"
               />
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Bills made before this day keep the rates they were made at.
+                {t('hotelUi.taxRates.fromHint')}
               </p>
             </div>
             <InputElement
               id="tax_notes"
               name="notes"
-              label="Note"
-              placeholder="SRO 2026-08, per the consultant"
+              label={t('uiLabel.Note')}
+              placeholder={t('hotelUi.taxRates.notePlaceholder')}
               value={form.notes ?? ''}
               onChange={(e: any) => setForm({ ...form, notes: e.target.value })}
-              description="Where the figure came from, for whoever reads this next year."
+              description={t('hotelUi.taxRates.noteHint')}
             />
           </div>
 
           <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            VAT falls on the service charge as well as on the room: 100 of rent with a 5 service
-            charge is taxed on <strong>105</strong>. Each item is taxed at its own rate — 15% on
-            an air-conditioned room, 7.5% without, 5% on food.
+            <Trans i18nKey="hotelUi.taxRates.vatOnServiceCharge" components={{ b: <strong /> }} />
           </p>
 
           {/* The one thing somebody looking at a row of "shipped 0.00%" needs
@@ -393,9 +390,7 @@ const TaxRatesTab = () => {
               saving here writes this property's own pair over the top of them
               rather than changing them for anybody else. */}
           <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-            Saving writes <strong>this property&rsquo;s own rate</strong> from the day given. The
-            one that ships at nought stays where it is — nothing changes for any other property,
-            and no line already billed is touched.
+            <Trans i18nKey="hotelUi.taxRates.savingNote" components={{ b: <strong /> }} />
           </p>
 
           <div className="mt-3">
@@ -403,7 +398,7 @@ const TaxRatesTab = () => {
               onClick={save}
               buttonLoading={saving}
               icon={<FiSave className="h-5 w-5" />}
-              label="Save"
+              label={t('uiLabel.Save')}
               variant="primary"
             />
           </div>
@@ -413,7 +408,7 @@ const TaxRatesTab = () => {
       <Table
         columns={columns}
         data={rows}
-        noDataMessage="No rates on file. Two ship at nought, so bills carry no tax until somebody sets them."
+        noDataMessage={t('hotelUi.taxRates.empty')}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { formatAppDate } from '../../utils/utils-functions/appDate';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -59,6 +60,7 @@ const parseInstallmentDate = (value?: string | null) => {
 };
 
 const InstallmentDetails = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const installment = useSelector((state) => state.installment);
   const [buttonLoading, setButtonLoading] = useState(false);
@@ -99,25 +101,22 @@ const InstallmentDetails = () => {
       amount,
       remarks
     };
-    // API call this section
-    dispatch(installmentReceived(payload))
+    // The modal stays open until the server has taken it.
+    return dispatch(installmentReceived(payload))
       .unwrap()
       .then((response:any) => {
-        const message = response.message || 'Installment received successfully!';
+        const message = response.message || t('stockUi.installment.receivedOk');
+        if (!response.success) {
+          toast.info(message);
+          return;
+        }
         dispatch(getInstallmentDetails({ customerId: ledgerId }));
-        setTimeout(() => { 
-          if (response.success) {
-            toast.success(message);
-          }else{
-            toast.info(message);
-          }
-        }, 100);
+        toast.success(message);
+        setShowModal(false);
       })
       .catch((error) => {
-        toast.error(error.message || 'Failed to receive installment');
+        toast.error(error.message || t('stockUi.installment.receiveFailed'));
       });
-
-    setShowModal(false);
   };
 
   const handleCustomerSelect = (option: any) => {
@@ -211,12 +210,12 @@ const InstallmentDetails = () => {
       canApply,
       alreadyApplied,
       message: alreadyApplied
-        ? 'Early payment already applied.'
+        ? t('stockUi.installment.earlyAlreadyApplied')
         : canApply
-          ? 'Early payment condition is satisfied.'
-          : `Need ${thousandSeparator(Math.max(remainingAfterDiscount, 0))} more before early payment can be applied.`,
+          ? t('stockUi.installment.earlyConditionMet')
+          : t('stockUi.installment.earlyNeedMore', { amount: thousandSeparator(Math.max(remainingAfterDiscount, 0)) }),
     };
-  }, [tableData]);
+  }, [tableData, t]);
 
   const earlyPaymentInstallmentId = useMemo(() => {
     const rows = Array.isArray(tableData) ? (tableData as Installment[]) : [];
@@ -237,12 +236,12 @@ const InstallmentDetails = () => {
 
   const handleEarlyPaymentToggle = (checked: boolean) => {
     if (checked && !ledgerId) {
-      toast.info('Please select customer first');
+      toast.info(t('stockUi.installment.selectCustomerFirst'));
       return;
     }
 
     if (checked && !hasApplicableEarlyPayment) {
-      toast.info('Early payment is not applicable for this invoice.');
+      toast.info(t('stockUi.installment.earlyNotApplicable'));
       return;
     }
 
@@ -261,7 +260,7 @@ const InstallmentDetails = () => {
     )
       .unwrap()
       .then((response: any) => {
-        const message = response?.message || 'Early payment applied successfully!';
+        const message = response?.message || t('stockUi.installment.earlyAppliedOk');
         setEarlyPayment(false);
         dispatch(getInstallmentDetails({ customerId: ledgerId, report: reportType }) as any);
         setTimeout(() => {
@@ -269,7 +268,7 @@ const InstallmentDetails = () => {
         }, 100);
       })
       .catch((error: any) => {
-        toast.error(error?.message || 'Failed to apply early payment');
+        toast.error(error?.message || t('stockUi.installment.earlyPayFailed'));
       })
       .finally(() => {
         setEarlyPaymentLoading(false);
@@ -279,7 +278,7 @@ const InstallmentDetails = () => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -289,7 +288,7 @@ const InstallmentDetails = () => {
     },
     {
       key: 'invoice_no',
-      header: 'Sales Invoice',
+      header: t('uiLabel.Sales Invoice'),
       width: '100px',
       headerClass: 'text-left',
       cellClass: 'text-left',
@@ -299,19 +298,19 @@ const InstallmentDetails = () => {
     },
     {
       key: 'installment_no',
-      header: 'Installment No',
+      header: t('stockUi.installment.installmentNo'),
       render: (row: any) => (
         <>
           {Array.isArray(row?.payments) && row.payments.length > 0 ? (
             <Button
               type="button"
               onClick={() => handleInstallments(row.payments)}
-              title="View payment details"
+              title={t('uiLabel.View payment details')}
               className="inline-flex min-w-[76px] items-center justify-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-blue-400 hover:bg-blue-500/20 focus:outline-none focus:ring-2 focus:ring-blue-400/60 dark:border-slate-400/60 dark:bg-slate-700/45 dark:text-[rgb(var(--c-text))]"
             >
               <span className="text-blue-600 dark:text-blue-300">#</span>
               <span>{row.installment_no ?? ''}</span>
-              <span className="text-[10px] font-medium uppercase text-slate-500 dark:text-slate-300">Details</span>
+              <span className="text-[10px] font-medium uppercase text-slate-500 dark:text-slate-300">{t('uiLabel.Details')}</span>
             </Button>
           ) : (
             <span className="inline-flex min-w-[38px] justify-center px-3 py-1 text-sm font-semibold text-slate-700 dark:text-slate-100">
@@ -323,7 +322,7 @@ const InstallmentDetails = () => {
     },
     {
       key: 'due_date',
-      header: 'Inst. Date',
+      header: t('uiLabel.Inst. Date'),
       width: '100px',
       headerClass: 'text-left',
       cellClass: 'text-left',
@@ -333,7 +332,7 @@ const InstallmentDetails = () => {
     },
     {
       key: 'due_amount',
-      header: 'Inst. Amount',
+      header: t('stockUi.installment.instAmount'),
       width: '150px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -351,7 +350,7 @@ const InstallmentDetails = () => {
             Array.isArray(row?.received_dates) && row.received_dates.length
               ? row.received_dates
               : [row?.received_date || '-'];
-          const lines = due > 0 ? [...dates, `Due: ${thousandSeparator(due)}`] : dates;
+          const lines = due > 0 ? [...dates, `${t('uiLabel.Due')}: ${thousandSeparator(due)}`] : dates;
 
           return (
             <div className="inline-block text-right">
@@ -376,7 +375,7 @@ const InstallmentDetails = () => {
     },
     {
       key: 'installment_id',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -386,7 +385,7 @@ const InstallmentDetails = () => {
             <ButtonLoading
               onClick={() => handleReceive(row.installment_id, row.due_amount)}
               buttonLoading={buttonLoading}
-              label="Receive"
+              label={t('uiLabel.Receive')}
               className="mt-0 pt-2 pb-2"
               icon={<FiCheckSquare size={18} />}
             />
@@ -400,7 +399,7 @@ const InstallmentDetails = () => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -419,25 +418,25 @@ const InstallmentDetails = () => {
 
   return (
     <div className="p-4">
-      <HelmetTitle title={'Installments'} />
+      <HelmetTitle title={t('menuLabel.Installments')} />
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="mb-4">
           <div className="">
             <label htmlFor="" className="dark:text-[rgb(var(--c-text))]">
-              Select Customer
+              {t('uiLabel.Select Customer')}
             </label>
             <DdlMultiline onSelect={handleCustomerSelect} acType={''} />
           </div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-4">
           <ToggleSwitch
-            label="Show All"
+            label={t('uiLabel.Show All')}
             checked={reportType}
             onChange={handleGroupToggle}
           />
           {hasApplicableEarlyPayment ? (
             <ToggleSwitch
-              label="Early Payment"
+              label={t('uiLabel.Early Payment')}
               checked={earlyPayment}
               onChange={handleEarlyPaymentToggle}
             />
@@ -449,7 +448,7 @@ const InstallmentDetails = () => {
       <>
         <Table columns={columns} data={tableData || []} />
         <div className="text-right font-semibold mt-2">
-          Total {columnToSum.replace(/_/g, ' ')}:{' '}
+          {t('stockUi.installment.totalDueAmount')}:{' '}
           {totalSum ? thousandSeparator(totalSum) : 0}
         </div>
       </>
@@ -458,7 +457,7 @@ const InstallmentDetails = () => {
         onClose={() => setShowModal(false)}
         onSave={handleSave}
         amount={amount}
-        setAmount={amount => setAmount(amount.toString())}
+        setAmount={setAmount}
         remarks={remarks}
         setRemarks={setRemarks}
       />

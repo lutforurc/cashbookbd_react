@@ -2,6 +2,7 @@ import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { chartDate } from '../../utils/utils-functions/formatDate';
@@ -18,16 +19,18 @@ type Props = {
 
 // A material issue challan is signed by several people along the chain from the
 // store to the site, so the print carries a full row of signature blocks.
+// Translation keys, read at render time.
 const SIGNATORIES = [
-  'Prepared By',
-  'Store In-charge',
-  'Received By',
-  'Site Engineer',
-  'Project In-charge',
-  'Authorized By',
+  'stockUi.materialIssue.preparedBy',
+  'stockUi.materialIssue.storeInCharge',
+  'uiLabel.Received By',
+  'stockUi.materialIssue.siteEngineer',
+  'stockUi.materialIssue.projectInCharge',
+  'stockUi.materialIssue.authorizedBy',
 ];
 
 const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const [master, setMaster] = useState<any>(null);
   const [details, setDetails] = useState<any[]>([]);
@@ -49,7 +52,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
           setMaster(response.data?.master || null);
           setDetails(Array.isArray(response.data?.details) ? response.data.details : []);
         } else {
-          setError(response?.message || 'Failed to load material issue');
+          setError(response?.message || t('stockUi.materialIssue.detailsLoadFailed'));
         }
         setLoading(false);
       }),
@@ -69,7 +72,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
       >
         {/* Toolbar (not printed) */}
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
-          <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">Material Issue</h3>
+          <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">{t('tabLabel.Material Issue')}</h3>
           <div className="flex items-center gap-2">
             <Button
               onClick={handlePrint}
@@ -77,7 +80,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
               variant="primary"
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50"
             >
-              <FiPrinter /> Print
+              <FiPrinter /> {t('uiLabel.Print')}
             </Button>
             <Button
               onClick={onClose}
@@ -89,7 +92,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
         </div>
 
         <div className="max-h-[80vh] overflow-y-auto p-3">
-          {loading && <p className="py-8 text-center text-gray-500">Loading…</p>}
+          {loading && <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading...')}</p>}
           {error && <p className="py-8 text-center text-red-600">{error}</p>}
 
           {!loading && !error && master && (
@@ -102,27 +105,27 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
               <PadPrinting />
 
               {/* Title */}
-              <h2 className="my-4 text-center text-lg font-bold uppercase">Material Issue Challan</h2>
+              <h2 className="my-4 text-center text-lg font-bold uppercase">{t('stockUi.materialIssue.challanTitle')}</h2>
 
               {/* Header meta */}
               <div className="mb-3 grid grid-cols-2 gap-x-8 gap-y-1">
                 <div>
-                  <b>Issue No:</b> {master.issue_no || '-'}
+                  <b>{t('stockUi.materialIssue.issueNo')}:</b> {master.issue_no || '-'}
                 </div>
                 <div className="text-right">
-                  <b>Date:</b> {chartDate(master.issue_date) || '-'}
+                  <b>{t('uiLabel.Date')}:</b> {chartDate(master.issue_date) || '-'}
                 </div>
                 <div>
-                  <b>Project / Site:</b> {master.project_name || '-'}
+                  <b>{t('uiLabel.Project / Site')}:</b> {master.project_name || '-'}
                 </div>
                 <div className="text-right">
-                  <b>From Warehouse:</b> {master.warehouse_name || 'Not Applicable'}
+                  <b>{t('uiLabel.From Warehouse')}:</b> {master.warehouse_name || t('uiLabel.Not Applicable')}
                 </div>
                 <div>
-                  <b>Received By:</b> {master.received_by || '-'}
+                  <b>{t('uiLabel.Received By')}:</b> {master.received_by || '-'}
                 </div>
                 <div className="text-right">
-                  <b>Voucher No:</b> {master.vr_no || '-'}
+                  <b>{t('uiLabel.Voucher No')}:</b> {master.vr_no || '-'}
                 </div>
               </div>
 
@@ -130,12 +133,12 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
               <table className="w-full border-collapse">
                 <thead>
                   <tr>
-                    <th className="w-10 border border-black px-2 py-1 text-center">SL</th>
-                    <th className="border border-black px-2 py-1 text-left">Product</th>
-                    <th className="w-24 border border-black px-2 py-1 text-right">Quantity</th>
-                    <th className="border border-black px-2 py-1 text-left">Building / Floor</th>
-                    <th className="border border-black px-2 py-1 text-left">Work Item</th>
-                    <th className="border border-black px-2 py-1 text-left">Note</th>
+                    <th className="w-10 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+                    <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
+                    <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
+                    <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Building / Floor')}</th>
+                    <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Work Item')}</th>
+                    <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Note')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -154,7 +157,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
                   {details.length === 0 && (
                     <tr>
                       <td colSpan={6} className="border border-black px-2 py-3 text-center">
-                        No items
+                        {t('uiLabel.No items')}
                       </td>
                     </tr>
                   )}
@@ -163,7 +166,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
                       colSpan={2}
                       className="border border-black px-2 py-1 text-right font-semibold"
                     >
-                      Total Quantity
+                      {t('stockUi.materialIssue.totalQuantity')}
                     </td>
                     <td className="border border-black px-2 py-1 text-right font-semibold">
                       {thousandSeparator(totalQty)}
@@ -175,7 +178,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
 
               {master.note && (
                 <div className="mt-3">
-                  <b>Note:</b> {master.note}
+                  <b>{t('uiLabel.Note')}:</b> {master.note}
                 </div>
               )}
 
@@ -183,7 +186,7 @@ const MaterialIssuePrintModal: React.FC<Props> = ({ id, onClose }) => {
               <div className="mt-16 grid grid-cols-3 gap-x-8 gap-y-16 text-xs">
                 {SIGNATORIES.map((label) => (
                   <div key={label} className="text-center">
-                    <div className="mx-auto w-40 border-t border-black pt-1">{label}</div>
+                    <div className="mx-auto w-40 border-t border-black pt-1">{t(label)}</div>
                   </div>
                 ))}
               </div>

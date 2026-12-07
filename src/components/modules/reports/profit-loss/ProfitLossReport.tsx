@@ -5,6 +5,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { profitLossNoteIndex } from "./profitLossNotes";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { SURFACE } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
 
 type NetRow = {
   name?: string;
@@ -93,33 +95,34 @@ const ProfitLossReport = ({
   loader,
   onNetExpenseClick,
 }: ProfitLossReportProps) => {
+  const { t } = useTranslation();
   // The numbers the rows below carry, from the same place the notes are
   // numbered: a pointer and its note cannot disagree.
   const noteIndex = profitLossNoteIndex(report);
 
   return (
-    <div className="overflow-x-auto dark:bg-gray-800 dark:text-gray-300 p-3 rounded">
+    <div className={`overflow-x-auto ${SURFACE} text-[rgb(var(--c-text))] p-3 rounded`}>
       {loading ? loader : null}
 
       <div className="text-center font-semibold mb-2 dark:text-[rgb(var(--c-text))] text-[rgb(var(--c-text))] p-2">
-        TRADING ACCOUNT
+        {t('uiLabel.TRADING ACCOUNT')}
         <NoteRef n={noteIndex.basis} />
       </div>
 
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-[rgb(var(--c-border))]">
-            <th className="text-left text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Particulars</th>
+            <th className="text-left text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('uiLabel.Particulars')}</th>
             <th className="text-right text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 w-30"></th>
-            <th className="text-right text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 w-[160px]">Debit (Tk.)</th>
-            <th className="text-right text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 w-[160px]">Credit (Tk.)</th>
+            <th className="text-right text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 w-[160px]">{t('reportLabel.Debit (Tk.)')}</th>
+            <th className="text-right text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 w-[160px]">{t('reportLabel.Credit (Tk.)')}</th>
           </tr>
         </thead>
 
         <tbody>
           <tr className="border-b border-[rgb(var(--c-border))]">
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">
-              Opening Stock
+              {t('uiLabel.Opening Stock')}
               <NoteRef n={noteIndex.stock} />
             </td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
@@ -129,7 +132,7 @@ const ProfitLossReport = ({
 
           <tr className="border-b border-[rgb(var(--c-border))]">
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">
-              Closing Stock
+              {t('uiLabel.Closing Stock')}
               <NoteRef n={noteIndex.stock} />
             </td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
@@ -139,7 +142,7 @@ const ProfitLossReport = ({
 
           {report.trading.purchaseDiscountCredit || report.trading.purchaseReturnCredit ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">Purchase</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportLabel.Purchase')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
                 {fmtEmptyIfZero(report.trading.purchaseDebit)}
               </td>
@@ -154,7 +157,7 @@ const ProfitLossReport = ({
               adding up to the Net line below it. */}
           {report.trading.purchaseReturnCredit !== 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">(-) Purchase Return</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportUiB.minusPurchaseReturn')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
                 {fmtEmptyIfZero(report.trading.purchaseReturnCredit)}
               </td>
@@ -165,7 +168,7 @@ const ProfitLossReport = ({
 
           {report.trading.purchaseDiscountCredit !== 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">(-) Purchase Discount</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportUiB.minusPurchaseDiscount')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
                 {fmtEmptyIfZero(report.trading.purchaseDiscountCredit)}
               </td>
@@ -175,7 +178,7 @@ const ProfitLossReport = ({
           ) : null}
 
           <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Net Purchase</td>
+            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('reportLabel.Net Purchase')}</td>
             <td
               className={`text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right ${
                 report.trading.purchaseDiscountCredit || report.trading.purchaseReturnCredit
@@ -189,7 +192,7 @@ const ProfitLossReport = ({
 
           {report.trading.salesDiscountDebit || report.trading.salesReturnDebit ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">Sales</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportLabel.Sales')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
                 {fmtEmptyIfZero(report.trading.salesCredit)}
               </td>
@@ -200,7 +203,7 @@ const ProfitLossReport = ({
 
           {report.trading.salesDiscountDebit !== 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">(-) Sales Discount</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportUiB.minusSalesDiscount')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right w-30">
                 {fmtEmptyIfZero(report.trading.salesDiscountDebit)}
               </td>
@@ -211,7 +214,7 @@ const ProfitLossReport = ({
 
           {report.trading.salesReturnDebit !== 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))]">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">(-) Sales Return</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 pl-6">{t('reportUiB.minusSalesReturn')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right w-30">
                 {fmtEmptyIfZero(report.trading.salesReturnDebit)}
               </td>
@@ -221,7 +224,7 @@ const ProfitLossReport = ({
           ) : null}
 
           <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Net Sales</td>
+            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('reportLabel.Net Sales')}</td>
             <td
               className={`text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right ${
                 report.trading.salesDiscountDebit || report.trading.salesReturnDebit
@@ -237,7 +240,7 @@ const ProfitLossReport = ({
               many branches that never transfer, the report reads as before. */}
           {report.trading.goodsReceived > 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Goods Received from Branch</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('reportLabel.Goods Received from Branch')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
                 {fmtZero(report.trading.goodsReceived)}
@@ -248,7 +251,7 @@ const ProfitLossReport = ({
 
           {report.trading.goodsIssued > 0 ? (
             <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Goods Issued to Branch</td>
+              <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('reportLabel.Goods Issued to Branch')}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">{fmtZero(0)}</td>
               <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">
@@ -271,7 +274,7 @@ const ProfitLossReport = ({
           </tr>
 
           <tr className="font-semibold border-t-2 dark:border-gray-300 border-gray-600">
-            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">Total</td>
+            <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2">{t('uiLabel.Total')}</td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right"></td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">{fmtZero(report.trading.totalDebit)}</td>
             <td className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right">{fmtZero(report.trading.totalCredit)}</td>
@@ -284,16 +287,16 @@ const ProfitLossReport = ({
           says what they come to; this says it. It is a reading of those same
           figures -- nothing here is added to the totals above or below. */}
       <div className="text-center font-semibold mt-6 mb-2 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-        COST OF GOODS SOLD
+        {t('uiLabel.COST OF GOODS SOLD')}
       </div>
 
       <table className="w-full text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
         <tbody>
           {[
-            { label: "Opening Stock", value: report.cogs.opening, sign: "" },
-            { label: "Net Purchase", value: report.cogs.netPurchase, sign: "+" },
+            { label: t('uiLabel.Opening Stock'), value: report.cogs.opening, sign: "" },
+            { label: t('reportLabel.Net Purchase'), value: report.cogs.netPurchase, sign: "+" },
             {
-              label: "Direct Acquisition Costs",
+              label: t('reportLabel.Direct Acquisition Costs'),
               value: report.cogs.directAcquisitionCosts,
               sign: "+",
               note: String(noteIndex.acquisition),
@@ -301,7 +304,7 @@ const ProfitLossReport = ({
             // The stock-movement note when the period moved stock either way
             // -- the note is absent when it did neither, and so is the pointer.
             {
-              label: "Closing Stock",
+              label: t('uiLabel.Closing Stock'),
               value: report.cogs.closing,
               sign: "-",
               note: noteIndex.stockMovement
@@ -330,16 +333,16 @@ const ProfitLossReport = ({
       </table>
 
       <div className="text-center font-semibold mt-6 mb-2 text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-        NET PROFIT OR LOSS ACCOUNT
+        {t('uiLabel.NET PROFIT OR LOSS ACCOUNT')}
       </div>
 
       <table className="w-full text-sm text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
         <thead>
           <tr className="border-b border-[rgb(var(--c-border))]">
-            <th className="text-left p-2">Particulars</th>
+            <th className="text-left p-2">{t('uiLabel.Particulars')}</th>
             <th className="text-right p-2"></th>
-            <th className="text-right p-2 w-[160px]">Debit (Tk.)</th>
-            <th className="text-right p-2 w-[160px]">Credit (Tk.)</th>
+            <th className="text-right p-2 w-[160px]">{t('reportLabel.Debit (Tk.)')}</th>
+            <th className="text-right p-2 w-[160px]">{t('reportLabel.Credit (Tk.)')}</th>
           </tr>
         </thead>
 
@@ -373,7 +376,7 @@ const ProfitLossReport = ({
           ))}
 
           <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-            <td className="p-2">Total Expense</td>
+            <td className="p-2">{t('reportLabel.Total Expense')}</td>
             <td
               className={`text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] p-2 text-right w-30 ${
                 report.net.expenses.length > 0 ? "border-t dark:border-gray-100 border-gray-600" : ""
@@ -435,7 +438,7 @@ const ProfitLossReport = ({
               ))}
 
               <tr className="border-b border-[rgb(var(--c-border))] font-semibold">
-                <td className="p-2">Total Income</td>
+                <td className="p-2">{t('reportLabel.Total Income')}</td>
                 <td
                   className={`p-2 text-right ${
                     report.net.incomes.length > 0 ? "border-t dark:border-gray-100 border-gray-600" : ""
@@ -455,7 +458,7 @@ const ProfitLossReport = ({
           </tr>
 
           <tr className="font-semibold border-t-2 dark:border-gray-300 border-gray-600">
-            <td className="p-2">Total</td>
+            <td className="p-2">{t('uiLabel.Total')}</td>
             <td className="p-2 text-right"></td>
             <td className="p-2 text-right">{fmtZero(report.net.totalDebit)}</td>
             <td className="p-2 text-right">{fmtZero(report.net.totalCredit)}</td>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -52,6 +53,7 @@ const money = (value: number) => (Number(value) ? thousandSeparator(Number(value
  */
 const CompanySchemeReceivablePrint = React.forwardRef<HTMLDivElement, Props>(
   ({ rows, totals, companyName, statusLabel, asOf, rowsPerPage = 0, fontSize }, ref) => {
+    const { t } = useTranslation();
     const list = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(list, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize! : 10;
@@ -68,15 +70,15 @@ const CompanySchemeReceivablePrint = React.forwardRef<HTMLDivElement, Props>(
           <div key={pIdx} className="print-page">
             <PadPrinting />
             <div className="mb-2">
-              <h1 className="text-lg font-bold text-center">Company Scheme Receivable</h1>
+              <h1 className="text-lg font-bold text-center">{t('uiLabel.Company Scheme Receivable')}</h1>
               <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs">
                 <div>
-                  <span className="font-semibold">Company:</span> {companyName || 'All companies'}
+                  <span className="font-semibold">{t('stockUi.scheme.companyColon')}</span> {companyName || t('uiLabel.All companies')}
                   {'  ·  '}
-                  <span className="font-semibold">Status:</span> {statusLabel}
+                  <span className="font-semibold">{t('stockUi.scheme.statusColon')}</span> {statusLabel}
                 </div>
                 <div>
-                  <span className="font-semibold">As of:</span> {asOf}
+                  <span className="font-semibold">{t('stockUi.scheme.asOfColon')}</span> {asOf}
                 </div>
               </div>
             </div>
@@ -86,13 +88,13 @@ const CompanySchemeReceivablePrint = React.forwardRef<HTMLDivElement, Props>(
                 <thead className="bg-gray-100">
                   <tr>
                     <th style={{ fontSize: fs }} className={`${head} w-8 text-center`}>#</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-24 text-center`}>Invoice</th>
-                    <th style={{ fontSize: fs }} className={`${head} text-left`}>Details</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>Receivable</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>Received</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>Balance</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-22 text-center`}>Due Date</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-16 text-right`}>Overdue</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-24 text-center`}>{t('uiLabel.Invoice')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} text-left`}>{t('uiLabel.Details')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>{t('uiLabel.Receivable')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>{t('uiLabel.Received')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-24 text-right`}>{t('uiLabel.Balance')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-22 text-center`}>{t('uiLabel.Due Date')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-16 text-right`}>{t('uiLabel.Overdue')}</th>
                   </tr>
                 </thead>
 
@@ -124,14 +126,14 @@ const CompanySchemeReceivablePrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ fontSize: fs }} className={`${cell} text-right font-semibold`}>{money(row.balance)}</td>
                         <td style={{ fontSize: fs }} className={`${cell} text-center`}>{formatDayMonthYear(row.due_date)}</td>
                         <td style={{ fontSize: fs }} className={`${cell} text-right`}>
-                          {row.days_overdue ? `${row.days_overdue} d` : '-'}
+                          {row.days_overdue ? t('stockUi.scheme.nDaysShort', { n: row.days_overdue }) : '-'}
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
                       <td colSpan={columnCount} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                        Nothing here.
+                        {t('stockUi.scheme.nothingHere')}
                       </td>
                     </tr>
                   )}
@@ -140,7 +142,7 @@ const CompanySchemeReceivablePrint = React.forwardRef<HTMLDivElement, Props>(
                   {pIdx === pages.length - 1 && totals && list.length > 0 ? (
                     <tr className="avoid-break font-semibold">
                       <td style={{ fontSize: fs }} colSpan={3} className={`${cell} text-right`}>
-                        Total ({totals.count})
+                        {t('stockUi.scheme.totalCount', { n: totals.count })}
                       </td>
                       <td style={{ fontSize: fs }} className={`${cell} text-right`}>{money(totals.amount)}</td>
                       <td style={{ fontSize: fs }} className={`${cell} text-right`}>{money(totals.paid)}</td>

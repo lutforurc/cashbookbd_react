@@ -133,7 +133,7 @@ const AccountOpeningBalance = () => {
     const amount = typed === "" ? 0 : Number(typed);
 
     if (Number.isNaN(amount)) {
-      toast.error("Opening balance must be a number.");
+      toast.error(t('stockUi.coa.openingMustBeNumber'));
       return;
     }
 
@@ -142,14 +142,14 @@ const AccountOpeningBalance = () => {
       .unwrap()
       .then((res: any) => {
         clearDraft(row.id);
-        toast.success(res?.message || "Opening balance updated");
+        toast.success(res?.message || t('stockUi.coa.openingUpdated'));
 
         // Returned, not fired and forgotten, so the row keeps its spinner until
         // the figure on screen is the one the server just wrote.
         return refresh();
       })
       .catch((err: any) => {
-        toast.error(err || "Opening balance could not be saved");
+        toast.error(err || t('stockUi.coa.openingSaveFailed'));
       })
       .finally(() => setSavingId(null));
   };
@@ -161,7 +161,7 @@ const AccountOpeningBalance = () => {
     dispatch(deleteAccountOpening(deleteRow.id) as any)
       .unwrap()
       .then((res: any) => {
-        toast.success(res?.message || "Opening balance deleted");
+        toast.success(res?.message || t('stockUi.coa.openingDeleted'));
         // The typed-but-unsaved figure would otherwise sit in the box looking
         // like the balance survived.
         clearDraft(deleteRow.id);
@@ -170,7 +170,7 @@ const AccountOpeningBalance = () => {
         return refresh();
       })
       .catch((err: any) => {
-        toast.error(err || "Opening balance could not be deleted");
+        toast.error(err || t('stockUi.coa.openingDeleteFailed'));
         setDeleteRow(null);
       })
       .finally(() => setDeletingId(null));
@@ -191,14 +191,14 @@ const AccountOpeningBalance = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: t('stockUi.coa.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center w-16',
       render: (_row: OpeningAccount, index: number) => index + 1,
     },
     {
       key: 'name',
-      header: 'Account',
+      header: t('uiLabel.Account'),
       render: (row: OpeningAccount) => (
         <div className="flex items-center gap-2">
           <span>{row.name}</span>
@@ -208,10 +208,10 @@ const AccountOpeningBalance = () => {
               nobody reads it as one they can still post against. */}
           {!row.is_active && (
             <span
-              title="This account is inactive. Its opening balance can be removed but not changed."
+              title={t('stockUi.coa.inactiveHint')}
               className="rounded-sm bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
             >
-              Inactive
+              {t('stockUi.coa.inactive')}
             </span>
           )}
         </div>
@@ -219,7 +219,7 @@ const AccountOpeningBalance = () => {
     },
     {
       key: 'openingbalance',
-      header: 'Opening',
+      header: t('stockUi.coa.opening'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: OpeningAccount) => (
@@ -227,7 +227,7 @@ const AccountOpeningBalance = () => {
           <InputElement
             type="number"
             step="0.01"
-            placeholder="Opening"
+            placeholder={t('stockUi.coa.opening')}
             allowNegative
             disabled={!canEdit || !row.is_active}
             value={draftOf(row)}
@@ -242,7 +242,7 @@ const AccountOpeningBalance = () => {
           {row.opening_vr_no && (
             <Button
               type="button"
-              title={`Journal voucher ${row.opening_vr_no} — open ledger`}
+              title={t('stockUi.coa.journalOpenLedger', { vr: row.opening_vr_no })}
               onClick={() => handleOpenLedger(row)}
               className="font-mono text-[10px] leading-tight text-blue-600 hover:underline dark:text-blue-400"
             >
@@ -275,7 +275,7 @@ const AccountOpeningBalance = () => {
               className={ROW_ACTION_BUTTON_CLASS}
               size="sm"
               label=""
-              title="Save"
+              title={t('stockUi.coa.save')}
               type="button"
               icon={<FiCheckSquare size={14} />}
               buttonLoading={savingId === row.id}
@@ -287,7 +287,7 @@ const AccountOpeningBalance = () => {
               className={ROW_ACTION_BUTTON_CLASS}
               size="sm"
               label=""
-              title="Cancel"
+              title={t('stockUi.coa.cancel')}
               type="button"
               disabled={editedRows[row.id] === undefined}
               onClick={() => clearDraft(row.id)}
@@ -304,7 +304,7 @@ const AccountOpeningBalance = () => {
                   className={ROW_ACTION_BUTTON_CLASS}
                   size="sm"
                   label=""
-                  title="Delete"
+                  title={t('stockUi.coa.delete')}
                   type="button"
                   buttonLoading={deletingId === row.id}
                   disabled={deletingId === row.id}
@@ -321,7 +321,7 @@ const AccountOpeningBalance = () => {
   if (!isOpeningEnabled) {
     return (
       <>
-        <HelmetTitle title="Account Opening Balance" />
+        <HelmetTitle title={t('stockUi.coa.accountOpeningBalance')} />
         <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 text-center text-slate-600 shadow-default dark:text-slate-300">
           {t('openingOff.accounts')}
         </div>
@@ -331,17 +331,16 @@ const AccountOpeningBalance = () => {
 
   return (
     <>
-      <HelmetTitle title="Account Opening Balance" />
+      <HelmetTitle title={t('stockUi.coa.accountOpeningBalance')} />
 
       <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgb(var(--c-border))] px-4 py-4">
           <div>
             <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Account Opening Balance
+              {t('stockUi.coa.accountOpeningBalance')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              What cash, the bank accounts and the mobile banking wallets held on
-              the day this book starts. Each figure is posted as a journal voucher.
+              {t('stockUi.coa.accountOpeningDesc')}
             </p>
           </div>
 
@@ -352,14 +351,14 @@ const AccountOpeningBalance = () => {
               className="py-1.5"
             />
             <ButtonLoading
-              label="Search"
+              label={t('stockUi.coa.search')}
               type="button"
               className="py-1.5 px-3"
               icon={<FiSearch size={15} />}
               onClick={() => setSubmittedSearch(search)}
             />
             <ButtonLoading
-              label="Refresh"
+              label={t('stockUi.coa.refresh')}
               type="button"
               className="py-1.5 px-3"
               icon={<FiRefreshCcw size={15} />}
@@ -374,8 +373,7 @@ const AccountOpeningBalance = () => {
           <div className="px-4 py-8 text-center text-red-600 dark:text-red-400">{error}</div>
         ) : groups.length === 0 ? (
           <div className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-            No accounts to open. Cash, bank and mobile banking accounts appear here
-            once they are active in the Chart of Accounts.
+            {t('stockUi.coa.noAccountsToOpen')}
           </div>
         ) : (
           <div
@@ -399,7 +397,7 @@ const AccountOpeningBalance = () => {
             ))}
 
             <div className="flex justify-end border-t border-[rgb(var(--c-border))] pt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
-              Total opening&nbsp;<span className="font-mono">{money(totalOpening)}</span>
+              {t('stockUi.coa.totalOpening')}&nbsp;<span className="font-mono">{money(totalOpening)}</span>
             </div>
           </div>
         )}
@@ -407,28 +405,28 @@ const AccountOpeningBalance = () => {
 
       <ConfirmModal
         show={Boolean(deleteRow)}
-        title="Delete Opening Balance"
+        title={t('stockUi.coa.deleteOpeningBalance')}
         message={
           <div className="text-base leading-7 text-slate-700 dark:text-slate-200">
-            <div>Delete the opening balance of</div>
+            <div>{t('stockUi.coa.deleteOpeningOf')}</div>
             <div className="font-bold text-slate-900 dark:text-[rgb(var(--c-text))]">{deleteRow?.name}</div>
             <div className="mt-2 text-sm">
-              Amount{' '}
+              {t('stockUi.coa.amount')}{' '}
               <span className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {money(Number(deleteRow?.openingbalance || 0))}
               </span>
-              {' · '}Voucher{' '}
+              {' · '}{t('stockUi.coa.voucher')}{' '}
               <span className="font-mono font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {deleteRow?.opening_vr_no}
               </span>
             </div>
             <div className="mt-2 text-xs text-slate-400">
-              The voucher goes to the trash, not away for good. The account is not deleted.
+              {t('stockUi.coa.voucherToTrash')}
             </div>
           </div>
         }
-        cancelLabel="Cancel"
-        confirmLabel="Delete"
+        cancelLabel={t('stockUi.coa.cancel')}
+        confirmLabel={t('stockUi.coa.delete')}
         variant="danger"
         className="min-w-[128px]"
         loading={deletingId === deleteRow?.id}

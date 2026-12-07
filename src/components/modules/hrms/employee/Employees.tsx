@@ -119,7 +119,7 @@ const Employees = ({ user }: any) => {
 
       if (settings?.data?.branch?.branch_types_id === 1) {
         setDropdownData([
-          { id: "", name: 'All Projects' },
+          { id: "", name: t('uiLabel.All Projects') },
           ...baseData,
         ]);
       } else {
@@ -192,7 +192,7 @@ const Employees = ({ user }: any) => {
         }
       })
       .catch((err) => {
-        toast.error(err?.message || 'Update failed');
+        toast.error(err?.message || t('hrmUi.updateFailed'));
       });
   };
 
@@ -213,14 +213,14 @@ const Employees = ({ user }: any) => {
         department_id: assignDepartmentId === '' ? 0 : Number(assignDepartmentId),
       });
       if (res?.data?.success === false) {
-        toast.error(res?.data?.message || 'Update failed');
+        toast.error(res?.data?.message || t('hrmUi.updateFailed'));
         return;
       }
       toast.success(res?.data?.message || 'Updated');
       setSelectedIds([]);
       dispatch(fetchEmployees(listParams(page || 1)));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Update failed');
+      toast.error(err?.response?.data?.message || err?.message || t('hrmUi.updateFailed'));
     } finally {
       setAssigning(false);
     }
@@ -457,23 +457,23 @@ const Employees = ({ user }: any) => {
   const handlePrint = useReactToPrint({
 
     contentRef: printRef,
-    documentTitle: 'Due Report',
+    documentTitle: t('uiLabel.Employee List'),
     // onAfterPrint: () => alert('Printed successfully!'),
   });
 
   const designationLevelAll = [
-    { id: '', name: 'All Level' },
+    { id: '', name: t('uiLabel.All levels') },
     ...(Array.isArray(ddlDesignationLevel) ? ddlDesignationLevel : []),
   ];
   const departmentAll = [
-    { id: '', name: 'All Department' },
+    { id: '', name: t('uiLabel.All Department') },
     ...(Array.isArray(employees?.employeeSettings?.data?.data?.departments)
       ? employees.employeeSettings.data.data.departments
       : []),
   ];
 
   const designationAll = [
-    { id: '', name: 'All Designation' },
+    { id: '', name: t('hrmUi.allDesignations') },
     ...(Array.isArray(ddlDesignation) ? ddlDesignation : []),
   ];
 
@@ -529,12 +529,12 @@ const Employees = ({ user }: any) => {
           <div className="flex">
             <SelectOption
               onChange={handleSelectChange}
-              className="mr-1 h-9.5"
+              className="mr-1"
             /> 
             <ButtonLoading
               onClick={handleSearchButton}
               buttonLoading={buttonLoading}
-              label="Search"
+              label={t('uiLabel.Search')}
               className="whitespace-nowrap"
               icon={<FiSearch size={15} />}
             />
@@ -606,14 +606,14 @@ const Employees = ({ user }: any) => {
               value={assignDepartmentId}
               onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAssignDepartmentId(e.target.value)}
               className="bg-transparent"
-              data={[{ id: '', name: 'No Department' }, ...departmentAll.slice(1)]}
+              data={[{ id: '', name: t('uiLabel.No Department') }, ...departmentAll.slice(1)]}
             />
           </div>
           <ButtonLoading
             onClick={handleAssignDepartment}
             buttonLoading={assigning}
             disabled={assigning}
-            label="Set Department"
+            label={t('uiLabel.Set Department')}
             icon={<FiUserCheck className="mr-2 text-lg" />}
             className="whitespace-nowrap"
           />

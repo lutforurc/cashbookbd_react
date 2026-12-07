@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import MaterialIssueList from './MaterialIssueList';
 
@@ -9,11 +10,14 @@ import MaterialIssueList from './MaterialIssueList';
  * the tab strip without opening a form first. It is the same component rather
  * than a second copy, so the two can never disagree about what was issued.
  */
-const MaterialIssueListPage: React.FC = () => (
-  <div>
-    <HelmetTitle title="Issue List" />
-    <MaterialIssueList />
-  </div>
-);
+const MaterialIssueListPage: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <HelmetTitle title={t('tabLabel.Issue List')} />
+      <MaterialIssueList />
+    </div>
+  );
+};
 
 export default MaterialIssueListPage;

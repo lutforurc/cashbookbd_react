@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiEdit2, FiPlus, FiSearch, FiTrash2 } from 'react-icons/fi';
 
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -33,6 +34,7 @@ import {
  * items are read category by category far more often than all at once.
  */
 const LabourItemList = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
 
@@ -69,8 +71,8 @@ const LabourItemList = () => {
   const totalPages = perPage > 0 ? Math.ceil((items?.total || 0) / perPage) : 0;
 
   const filterOptions = useMemo(
-    () => [{ id: '', name: 'All Categories' }, ...(Array.isArray(categoryDdl) ? categoryDdl : [])],
-    [categoryDdl],
+    () => [{ id: '', name: t('uiLabel.All Categories') }, ...(Array.isArray(categoryDdl) ? categoryDdl : [])],
+    [categoryDdl, t],
   );
 
   const handleDeleteConfirmed = async () => {
@@ -80,11 +82,11 @@ const LabourItemList = () => {
     setRowToDelete(null);
 
     if (labourItemDelete.rejected.match(result)) {
-      toast.info(String(result.payload ?? 'Could not delete the labour item'));
+      toast.info(String(result.payload ?? t('stockUi.labour.deleteItemFailed')));
       return;
     }
 
-    toast.success('Labour item deleted');
+    toast.success(t('stockUi.labour.itemDeleted'));
     load();
   };
 
@@ -96,46 +98,46 @@ const LabourItemList = () => {
 
     if (labourItemStatus.rejected.match(result)) {
       dispatch(setItemStatus({ id: row.id, status: checked ? 0 : 1 }));
-      toast.info(String(result.payload ?? 'Could not change the status'));
+      toast.info(String(result.payload ?? t('stockUi.labour.statusChangeFailed')));
     }
   };
 
   const columns = [
-    { key: 'serial_no', header: 'Sl. No.', headerClass: 'text-center w-24', cellClass: 'text-center' },
+    { key: 'serial_no', header: t('uiLabel.Sl. No.'), headerClass: 'text-center w-24', cellClass: 'text-center' },
     {
       key: 'category_name',
-      header: 'Category',
+      header: t('uiLabel.Category'),
       render: (row: LabourItemRow) => <div>{row.category_name || '-'}</div>,
     },
-    { key: 'name', header: 'Item Name' },
+    { key: 'name', header: t('uiLabel.Item Name') },
     {
       key: 'description',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: LabourItemRow) => <div>{row.description || '-'}</div>,
     },
     {
       key: 'unit_name',
-      header: 'Unit',
+      header: t('uiLabel.Unit'),
       headerClass: 'text-center w-24',
       cellClass: 'text-center',
       render: (row: LabourItemRow) => <div>{row.unit_name || '-'}</div>,
     },
     {
       key: 'purchase_price',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right',
       render: (row: LabourItemRow) => <div>{thousandSeparator(Number(row.purchase_price || 0))}</div>,
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center w-32',
       cellClass: 'text-center',
       render: (row: LabourItemRow) => (
         <div className="flex justify-center">
           <ToggleSwitch
-            ariaLabel={`${row.name} active`}
+            ariaLabel={t('stockUi.labour.nameActive', { name: row.name })}
             checked={Number(row.status) === 1}
             disabled={!canEdit}
             onChange={(checked) => handleStatusChange(row, checked)}
@@ -145,7 +147,7 @@ const LabourItemList = () => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center',
       render: (row: LabourItemRow) => (
@@ -153,7 +155,7 @@ const LabourItemList = () => {
           {canEdit ? (
             <Button
               type="button"
-              title="Edit"
+              title={t('uiLabel.Edit')}
               onClick={() => navigate(`${routes.labour_item_edit}/${row.id}`)}
               className="text-blue-500"
             >
@@ -161,7 +163,7 @@ const LabourItemList = () => {
             </Button>
           ) : null}
           {canDelete ? (
-            <Button type="button" title="Delete" onClick={() => setRowToDelete(row)} className="text-red-500">
+            <Button type="button" title={t('uiLabel.Delete')} onClick={() => setRowToDelete(row)} className="text-red-500">
               <FiTrash2 className="cursor-pointer" />
             </Button>
           ) : null}
@@ -172,7 +174,7 @@ const LabourItemList = () => {
 
   return (
     <div>
-      <HelmetTitle title="Labour Item List" />
+      <HelmetTitle title={t('uiLabel.Labour Item List')} />
 
       <div className="mb-1 flex justify-between overflow-x-auto">
         <div className="flex">
@@ -205,7 +207,7 @@ const LabourItemList = () => {
               setQ(search);
               setPage(1);
             }}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch />}
             className="whitespace-nowrap"
           />
@@ -214,7 +216,7 @@ const LabourItemList = () => {
         {canEdit ? (
           <ButtonLoading
             onClick={() => navigate(routes.labour_item_create)}
-            label="New Item"
+            label={t('uiLabel.New Item')}
             icon={<FiPlus size={18} />}
             className="whitespace-nowrap"
           />
@@ -233,13 +235,13 @@ const LabourItemList = () => {
 
       <ConfirmModal
         show={rowToDelete !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete
+            {t('uiLabel.Are you sure you want to delete')}
             <span className="mt-1 block font-bold">{rowToDelete?.name} ?</span>
             <span className="mt-2 block text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-              An item already used on a labour bill cannot be deleted — mark it inactive instead.
+              {t('stockUi.labour.itemUsedOnBill')}
             </span>
           </>
         }

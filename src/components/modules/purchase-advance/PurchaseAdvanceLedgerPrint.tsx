@@ -1,4 +1,5 @@
 import React, { Fragment } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -41,11 +42,12 @@ type Props = {
   withItems: boolean;
 };
 
+// Translation keys, translated where the row is printed.
 const LABEL: Record<LedgerRow['kind'], string> = {
-  advance: 'Advance given',
-  bill: 'Goods bought',
-  refund: 'Returned by him',
-  topup: 'Paid over the advance',
+  advance: 'stockUi.purchaseAdvance.kindAdvance',
+  bill: 'stockUi.purchaseAdvance.kindBill',
+  refund: 'stockUi.purchaseAdvance.kindRefund',
+  topup: 'stockUi.purchaseAdvance.kindTopup',
 };
 
 const money = (value: number) => thousandSeparator(Number(value) || 0);
@@ -56,7 +58,9 @@ const balanceText = (value: number) =>
 const td = 'border border-gray-800 px-1 py-0.5 align-top';
 
 const PurchaseAdvanceLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ employee, from, to, opening, rows, debit, credit, balance, withItems }, ref) => (
+  ({ employee, from, to, opening, rows, debit, credit, balance, withItems }, ref) => {
+    const { t } = useTranslation();
+    return (
     <div ref={ref} className="print-container hidden print:block">
       <PrintStyles />
 
@@ -64,29 +68,29 @@ const PurchaseAdvanceLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
         <PadPrinting />
 
         <div className="mb-3 text-xs">
-          <h1 className="mt-3 text-center text-lg font-bold">Purchase Advance Ledger</h1>
+          <h1 className="mt-3 text-center text-lg font-bold">{t('stockUi.purchaseAdvance.ledgerTitle')}</h1>
           <div className="mt-1 text-center">
             {employee.name}
-            {employee.designation ? ` (${employee.designation})` : ''} · {day(from)} to {day(to)}
+            {employee.designation ? ` (${employee.designation})` : ''} · {t('stockUi.purchaseAdvance.fromTo', { from: day(from), to: day(to) })}
           </div>
         </div>
 
         <table className="w-full border-collapse text-[11px]">
           <thead>
             <tr>
-              <th className={`${td} text-left`}>Date</th>
-              <th className={`${td} text-left`}>Vr. No.</th>
-              <th className={`${td} text-left`}>Particulars</th>
-              <th className={`${td} text-right !align-middle`}>Debit</th>
-              <th className={`${td} text-right !align-middle`}>Credit</th>
-              <th className={`${td} text-right !align-middle`}>Balance</th>
+              <th className={`${td} text-left`}>{t('uiLabel.Date')}</th>
+              <th className={`${td} text-left`}>{t('stockUi.purchaseAdvance.vrNo')}</th>
+              <th className={`${td} text-left`}>{t('uiLabel.Particulars')}</th>
+              <th className={`${td} text-right !align-middle`}>{t('uiLabel.Debit')}</th>
+              <th className={`${td} text-right !align-middle`}>{t('uiLabel.Credit')}</th>
+              <th className={`${td} text-right !align-middle`}>{t('uiLabel.Balance')}</th>
             </tr>
           </thead>
           <tbody>
             <tr className="avoid-break font-semibold">
               <td className={td}>{day(from)}</td>
               <td className={td} />
-              <td className={td}>Opening Balance</td>
+              <td className={td}>{t('uiLabel.Opening Balance')}</td>
               <td className={td} />
               <td className={td} />
               <td className={`${td} text-right !align-middle`}>{balanceText(opening)}</td>
@@ -98,8 +102,8 @@ const PurchaseAdvanceLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                   <td className={td}>{day(row.vr_date)}</td>
                   <td className={td}>{row.vr_no}</td>
                   <td className={td}>
-                    {LABEL[row.kind] ?? row.kind}
-                    {row.bought_from ? ` from ${row.bought_from}` : ''}
+                    {LABEL[row.kind] ? t(LABEL[row.kind]) : row.kind}
+                    {row.bought_from ? ` ${t('stockUi.purchaseAdvance.fromSupplier', { name: row.bought_from })}` : ''}
                     {row.note ? ` — ${row.note}` : ''}
                     {withItems && row.items?.length ? (
                       <table className="mt-0.5 w-full text-[10px]">
@@ -127,7 +131,7 @@ const PurchaseAdvanceLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
 
             <tr className="avoid-break font-bold">
               <td className={`${td} text-right`} colSpan={3}>
-                Total / Closing Balance
+                {t('stockUi.purchaseAdvance.totalClosing')}
               </td>
               <td className={`${td} text-right !align-middle`}>{money(debit)}</td>
               <td className={`${td} text-right !align-middle`}>{money(credit)}</td>
@@ -137,14 +141,15 @@ const PurchaseAdvanceLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
         </table>
 
         <div className="mt-2 text-[10px]">
-          Dr: the employee holds the company's money. Cr: the company owes the employee.
+          {t('stockUi.purchaseAdvance.printDrCrNote')}
         </div>
 
         {/* Pinned to every sheet: the page breaks are the browser's. */}
         <PrintFooter fixed />
       </div>
     </div>
-  ),
+    );
+  },
 );
 
 export default PurchaseAdvanceLedgerPrint;

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaSortAmountDown, FaSortAmountUp } from 'react-icons/fa';
 import dayjs from 'dayjs';
 import { appDayjsFormat } from '../../utils/utils-functions/appDate';
@@ -8,7 +9,7 @@ import { API_DASHBOARD_BRANCHES_URL } from '../../services/apiRoutes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { CARD, CARD_HEAD } from './dashboardKit';
 import { branchDisplayName, useViewBranch } from './dashboardRange';
-import { getCurrentLanguage } from '../../../i18n/currentLanguage';
+
 
 /**
  * The morning roll-call: every branch on one line, for a head office.
@@ -44,22 +45,24 @@ type Row = {
 type SortKey = keyof Row;
 
 const COLUMNS: { key: SortKey; label: string; money?: boolean }[] = [
-  { key: 'name', label: 'Branch' },
-  { key: 'trx_date', label: 'Trx Date' },
-  { key: 'sales', label: 'Today Sales', money: true },
-  { key: 'purchase', label: 'Today Purchase', money: true },
-  { key: 'received', label: 'Today Received', money: true },
-  { key: 'payment', label: 'Today Payment', money: true },
-  { key: 'balance', label: 'Book Balance', money: true },
-  { key: 'receivable', label: 'Receivable', money: true },
-  { key: 'overdue', label: '60+ Overdue', money: true },
-  { key: 'payable', label: 'Payable', money: true },
+  // label = translation key, translated where the header is drawn.
+  { key: 'name', label: 'stockUi.dash.branch' },
+  { key: 'trx_date', label: 'stockUi.dash.trxDate' },
+  { key: 'sales', label: 'stockUi.dash.w.todaySales', money: true },
+  { key: 'purchase', label: 'stockUi.dash.w.todayPurchase', money: true },
+  { key: 'received', label: 'stockUi.dash.w.todayReceived', money: true },
+  { key: 'payment', label: 'stockUi.dash.w.todayPayment', money: true },
+  { key: 'balance', label: 'stockUi.dash.bookBalance', money: true },
+  { key: 'receivable', label: 'stockUi.dash.receivable', money: true },
+  { key: 'overdue', label: 'stockUi.dash.overdue60', money: true },
+  { key: 'payable', label: 'stockUi.dash.payable', money: true },
 ];
 
 /** Nought prints as a dash: nothing moved, not "no data". */
 const money = (value: number) => (Number(value) ? thousandSeparator(Number(value)) : '—');
 
 const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; rowClass?: string }) => {
+  const { t } = useTranslation();
   const view = useViewBranch();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [readAt, setReadAt] = useState<string | null>(null);
@@ -112,7 +115,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
 
   if (!view.isHeadOffice) return null;
 
-  const local = getCurrentLanguage() !== 'en';
+
 
   const sortBy = (key: SortKey) =>
     setSort((current) => ({ key, desc: current.key === key ? !current.desc : key !== 'name' }));
@@ -120,10 +123,10 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
   return (
     <div className={`${CARD} ${busy ? 'opacity-60' : ''} transition-opacity duration-300`}>
       <div className={CARD_HEAD}>
-        <span className="truncate">All Branches</span>
+        <span className="truncate">{t('stockUi.dash.w.allBranches')}</span>
         <span className="shrink-0 text-[11px] font-normal text-slate-400">
-          {rows ? `${rows.length} ${local ? 'শাখা' : 'branches'}` : ''}
-          {readAt ? ` · ${local ? 'পড়া' : 'read'} ${dayjs(readAt).format('hh:mm A')}` : ''}
+          {rows ? t('stockUi.dash.nBranches', { n: rows.length }) : ''}
+          {readAt ? ` · ${t('stockUi.dash.readAt', { time: dayjs(readAt).format('hh:mm A') })}` : ''}
         </span>
       </div>
 
@@ -136,10 +139,10 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
                   key={column.key}
                   onClick={() => sortBy(column.key)}
                   className={`cursor-pointer select-none whitespace-nowrap ${rowClass} ${column.money ? 'text-right' : 'text-left'}`}
-                  title="Sort"
+                  title={t('stockUi.dash.sort')}
                 >
                   <span className="inline-flex items-center gap-1">
-                    {column.label}
+                    {t(column.label)}
                     {sort.key === column.key ? (
                       sort.desc ? <FaSortAmountDown className="text-[9px]" /> : <FaSortAmountUp className="text-[9px]" />
                     ) : null}
@@ -161,8 +164,8 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
                     {branchDisplayName(row)}
                   </button>
                   {row.is_head_office ? (
-                    <span className="ml-1.5 rounded bg-slate-100 px-1 text-[9px] uppercase text-slate-500 dark:bg-gray-700 dark:text-slate-300">
-                      H/O
+                    <span className="ml-1.5 rounded bg-[rgb(var(--c-page))] px-1 text-[9px] uppercase text-slate-500 dark:text-slate-300">
+                      {t('stockUi.dash.headOfficeShort')}
                     </span>
                   ) : null}
                 </td>
@@ -200,7 +203,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
             {rows && rows.length === 0 ? (
               <tr>
                 <td colSpan={COLUMNS.length} className={`text-center text-slate-400 ${rowClass}`}>
-                  No branch could be read.
+                  {t('stockUi.dash.noBranchRead')}
                 </td>
               </tr>
             ) : null}
@@ -209,7 +212,7 @@ const BranchRollCallCard = ({ tick, rowClass = 'px-3 py-2' }: { tick: number; ro
             <tfoot className="border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-table-head))] font-bold text-[rgb(var(--c-text))]">
               <tr>
                 <td colSpan={2} className={`text-right ${rowClass}`}>
-                  Total
+                  {t('uiLabel.Total')}
                 </td>
                 {COLUMNS.filter((c) => c.money).map((c) => (
                   <td key={c.key} className={`text-right tabular-nums ${rowClass}`}>

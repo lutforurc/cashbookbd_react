@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import {
   API_HOTEL_BILL_URL,
   API_HOTEL_BOOKING_AVAILABILITY_URL,
@@ -53,9 +54,9 @@ export const availabilityRead = createAsyncThunk<
   try {
     const res = await httpService.get(API_HOTEL_BOOKING_AVAILABILITY_URL, { params });
     if (res.data?.success === true) return unwrap(res);
-    return rejectWithValue(res.data?.message || 'Could not read availability');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotReadAvailability'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not read availability'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotReadAvailability')));
   }
 });
 
@@ -74,9 +75,9 @@ export const hallsRead = createAsyncThunk<
   try {
     const res = await httpService.get(API_HOTEL_HALL_URL, { params });
     if (res.data?.success === true) return unwrap(res);
-    return rejectWithValue(res.data?.message || 'Could not read the halls');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotReadTheHalls'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not read the halls'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotReadTheHalls')));
   }
 });
 
@@ -88,9 +89,9 @@ export const bookingList = createAsyncThunk<
   try {
     const res = await httpService.get(API_HOTEL_BOOKING_URL, { params });
     if (res.data?.success === true) return unwrap(res);
-    return rejectWithValue(res.data?.message || 'Failed to load bookings');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.failedToLoadBookings'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Failed to load bookings'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.failedToLoadBookings')));
   }
 });
 
@@ -101,9 +102,9 @@ export const bookingRead = createAsyncThunk<Booking, number, { rejectValue: stri
     try {
       const res = await httpService.get(`${API_HOTEL_BOOKING_URL}/edit/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Failed to load the booking');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.failedToLoadTheBooking'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Failed to load the booking'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.failedToLoadTheBooking')));
     }
   },
 );
@@ -124,11 +125,11 @@ export const bookingSave = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BOOKING_URL}/store`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Booked', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.booked'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Booking failed');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.bookingFailed'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Booking failed'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.bookingFailed')));
   }
 });
 
@@ -151,11 +152,11 @@ export const bookingUpdate = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BOOKING_URL}/update/${id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Updated', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.updated'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not change the booking');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotChangeTheBooking'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not change the booking'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotChangeTheBooking')));
   }
 });
 
@@ -172,9 +173,9 @@ export const cancellationRead = createAsyncThunk<any, number, { rejectValue: str
     try {
       const res = await httpService.get(`${API_HOTEL_CANCELLATION_URL}/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not work out the cancellation');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotWorkOutTheCancellation'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not work out the cancellation'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotWorkOutTheCancellation')));
     }
   },
 );
@@ -195,11 +196,11 @@ export const bookingCancel = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BOOKING_URL}/cancel/${id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Cancelled', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.cancelled'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Cancellation failed');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.cancellationFailed'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Cancellation failed'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.cancellationFailed')));
   }
 });
 
@@ -220,11 +221,11 @@ export const bookingNoShow = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BOOKING_URL}/no-show/${id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Marked as a no-show', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.markedAsANoShow'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not mark the no-show');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotMarkTheNoShow'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not mark the no-show'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotMarkTheNoShow')));
   }
 });
 
@@ -242,9 +243,9 @@ export const billRead = createAsyncThunk<any, number, { rejectValue: string }>(
     try {
       const res = await httpService.get(`${API_HOTEL_BILL_URL}/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the bill');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotReadTheBill'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the bill'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotReadTheBill')));
     }
   },
 );
@@ -264,11 +265,11 @@ export const billTransfer = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BILL_URL}/${id}/transfer`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Moved', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.moved'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not move the bill');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotMoveTheBill'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not move the bill'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotMoveTheBill')));
   }
 });
 
@@ -286,9 +287,9 @@ export const tillList = createAsyncThunk<any[], void, { rejectValue: string }>(
     try {
       const res = await httpService.get(API_HOTEL_TILL_URL);
       if (res.data?.success === true) return unwrap(res) || [];
-      return rejectWithValue(res.data?.message || 'Could not read the cash accounts');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotReadTheCashAccounts'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the cash accounts'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotReadTheCashAccounts')));
     }
   },
 );
@@ -306,9 +307,9 @@ export const allotmentRead = createAsyncThunk<Allotment, number, { rejectValue: 
     try {
       const res = await httpService.get(`${API_HOTEL_BOOKING_URL}/allotment/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Failed to load the allotment');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.failedToLoadTheAllotment'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Failed to load the allotment'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.failedToLoadTheAllotment')));
     }
   },
 );
@@ -328,11 +329,11 @@ export const allotSave = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_BOOKING_URL}/allot/${id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Recorded', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.recorded'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not record the guests');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotRecordTheGuests'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not record the guests'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotRecordTheGuests')));
   }
 });
 
@@ -351,9 +352,9 @@ export const folioRead = createAsyncThunk<any, number, { rejectValue: string }>(
     try {
       const res = await httpService.get(`${API_HOTEL_FOLIO_URL}/${id}`);
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Failed to load the bill');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.failedToLoadTheBill'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Failed to load the bill'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.failedToLoadTheBill')));
     }
   },
 );
@@ -374,11 +375,11 @@ export const folioBill = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/bill`, {});
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Billed', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.billed'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not bill the nights');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotBillTheNights'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not bill the nights'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotBillTheNights')));
   }
 });
 
@@ -391,11 +392,11 @@ export const folioCharge = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/charge`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Added', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.added'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not add the charge');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotAddTheCharge'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not add the charge'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotAddTheCharge')));
   }
 });
 
@@ -419,11 +420,11 @@ export const folioDiscount = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/discount`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Saved', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.saved'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not save the discount');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotSaveTheDiscount'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not save the discount'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotSaveTheDiscount')));
   }
 });
 
@@ -443,11 +444,11 @@ export const folioWriteOff = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/writeoff`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Written off', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.writtenOff'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not write the balance off');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotWriteTheBalanceOff'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not write the balance off'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotWriteTheBalanceOff')));
   }
 });
 
@@ -458,11 +459,11 @@ export const folioReopen = createAsyncThunk<{ message: string; data: any }, numb
     try {
       const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/reopen`, {});
       if (res.data?.success === true) {
-        return { message: res.data?.message || 'Bill reopened', data: unwrap(res) };
+        return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.billReopened'), data: unwrap(res) };
       }
-      return rejectWithValue(res.data?.message || 'Could not reopen the bill');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotReopenTheBill'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not reopen the bill'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotReopenTheBill')));
     }
   },
 );
@@ -483,11 +484,11 @@ export const folioBillName = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/bill-name`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Saved', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.saved'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not save the name on the bill');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotSaveTheNameOn'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not save the name on the bill'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotSaveTheNameOn')));
   }
 });
 
@@ -506,11 +507,11 @@ export const folioReceive = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_FOLIO_URL}/${id}/receive`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Received', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.received'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not record the money');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotRecordTheMoney'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not record the money'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotRecordTheMoney')));
   }
 });
 
@@ -538,9 +539,9 @@ export const checkoutRead = createAsyncThunk<
   try {
     const res = await httpService.get(`${API_HOTEL_CHECKOUT_URL}/${id}`, { params });
     if (res.data?.success === true) return unwrap(res);
-    return rejectWithValue(res.data?.message || 'Could not work out the check-out');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotWorkOutTheCheck'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not work out the check-out'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotWorkOutTheCheck')));
   }
 });
 
@@ -564,11 +565,11 @@ export const checkoutSave = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HOTEL_CHECKOUT_URL}/${id}`, payload);
     if (res.data?.success === true) {
-      return { message: res.data?.message || 'Checked out', data: unwrap(res) };
+      return { message: res.data?.message || i18n.t('hotelUi.bookingSlice.checkedOut'), data: unwrap(res) };
     }
-    return rejectWithValue(res.data?.message || 'Could not check the guest out');
+    return rejectWithValue(res.data?.message || i18n.t('hotelUi.bookingSlice.couldNotCheckTheGuestOut'));
   } catch (error: any) {
-    return rejectWithValue(said(error, 'Could not check the guest out'));
+    return rejectWithValue(said(error, i18n.t('hotelUi.bookingSlice.couldNotCheckTheGuestOut')));
   }
 });
 const emptyPage = { data: [], total: 0, current_page: 1, per_page: 10 };
@@ -840,7 +841,7 @@ const bookingSlice = createSlice({
       })
       .addCase(checkoutSave.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload || 'Failed';
+        state.error = action.payload || i18n.t('hotelUi.bookingSlice.failed');
         // ⚠️ The plan is LEFT ALONE. Every refusal in CheckOutController
         // happens before the transaction, so nothing was written and what is
         // on screen is still true.
@@ -874,7 +875,7 @@ const bookingSlice = createSlice({
       })
       .addCase(billTransfer.rejected, (state, action) => {
         state.saving = false;
-        state.error = action.payload || 'Failed';
+        state.error = action.payload || i18n.t('hotelUi.bookingSlice.failed');
         // ⚠️ Left standing. Every refusal in BillTransferController happens
         // before the transaction, so nothing moved and what is on screen is
         // still true.
@@ -921,7 +922,7 @@ const bookingSlice = createSlice({
         })
         .addCase(thunk.rejected, (state: any, action: any) => {
           state.saving = false;
-          state.error = action.payload || 'Failed';
+          state.error = action.payload || i18n.t('hotelUi.bookingSlice.failed');
           // ⚠️ The folio is LEFT ALONE on a rejection. A 409 means nothing was
           // written, so what is on screen is still true -- and blanking it would
           // take the bill away from under a guest standing at the desk.
@@ -947,7 +948,7 @@ const bookingSlice = createSlice({
         })
         .addCase(thunk.rejected, (state: any, action: any) => {
           state.saving = false;
-          state.error = action.payload || 'Failed';
+          state.error = action.payload || i18n.t('hotelUi.bookingSlice.failed');
           // Especially on a clash: the rooms it listed are provably out of
           // date, because one of them has just been taken by somebody else.
           state.availability = null;

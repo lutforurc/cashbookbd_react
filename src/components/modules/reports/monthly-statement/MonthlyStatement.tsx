@@ -18,8 +18,11 @@ import { fetchMonthlyStatement } from "./monthlyStatementSlice";
 import MonthlyStatementBody from "./MonthlyStatementBody";
 import MonthlyStatementPrint from "./MonthlyStatementPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
+import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 const MonthlyStatement = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
   const monthlyStatement: any = useSelector((state: any) => state.monthlyStatement);
@@ -61,8 +64,8 @@ const MonthlyStatement = (user: any) => {
   }, [branchDdlData?.protectedData?.data, branchDdlData?.protectedData?.transactionDate]);
 
   const handleRun = () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(t('reportUiB.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(t('reportUiB.selectDates'));
 
     dispatch(
       fetchMonthlyStatement({
@@ -79,13 +82,13 @@ const MonthlyStatement = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Monthly Statement",
+    documentTitle: t('tabLabel.Monthly Statement'),
   });
 
   const filterFields = (
     <>
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
         {branchDdlData?.isLoading ? <Loader /> : null}
         <BranchDropdown
           defaultValue={user?.user?.branch_id}
@@ -97,7 +100,7 @@ const MonthlyStatement = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
         <InputDatePicker
           selectedDate={startDate}
           setSelectedDate={setStartDate}
@@ -107,7 +110,7 @@ const MonthlyStatement = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
         <InputDatePicker
           selectedDate={endDate}
           setSelectedDate={setEndDate}
@@ -122,7 +125,7 @@ const MonthlyStatement = (user: any) => {
     <ButtonLoading
       onClick={handleRun}
       buttonLoading={monthlyStatement?.isLoading}
-      label="Apply"
+      label={t('uiLabel.Apply')}
       icon={<FiCheckSquare />}
       className="px-6"
     />
@@ -155,13 +158,13 @@ const MonthlyStatement = (user: any) => {
             <PrintFontInput
               id="fontSize"
               name="fontSize"
-              label="Font"
+              label={t('uiLabel.Font')}
               value={fontSize.toString()}
               onChange={(e) => setFontSize(Number(e.target.value))}
               type="text"
               className="w-20! text-sm text-center"
             />
-            <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!data} />
+            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!data} />
           </div>
         </div>
       </div>
@@ -173,7 +176,7 @@ const MonthlyStatement = (user: any) => {
           <MonthlyStatementBody data={data} />
         </div>
       ) : (
-        <p className="py-6 text-center text-sm text-slate-500">Click Apply to view the statement.</p>
+        <p className="py-6 text-center text-sm text-slate-500">{t('reportUiB.clickApplyStatement')}</p>
       )}
 
       {/* HIDDEN PRINT COMPONENT */}

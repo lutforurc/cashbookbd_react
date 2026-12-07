@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ApexChart from "react-apexcharts";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { getMonthlyPurchaseSales } from "./chartSlice";
 import thousandSeparator from "../../utils/utils-functions/thousandSeparator";
 import ChartCard from "./ChartCard";
@@ -10,6 +11,7 @@ import { useIsDark, useThemeTokens } from '../../../theme/themeColors';
 
 const MonthlyPurchaseSalesChart: React.FC = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const { purchaseSales, loading } = useSelector((state: any) => state.charts);
 
   // 🌗 Theme Mode. Read from the document rather than localStorage, so the
@@ -84,7 +86,7 @@ const MonthlyPurchaseSalesChart: React.FC = () => {
       ...theme.yaxis,
       title: {
         ...theme.yaxis.title,
-        text: 'Purchase & Sales',
+        text: t('stockUi.dash.purchaseAndSales'),
       },
       labels: {
         ...theme.yaxis.labels,
@@ -96,14 +98,14 @@ const MonthlyPurchaseSalesChart: React.FC = () => {
   };
 
   return (
-    <ChartCard title="Purchase & Sales (Last 12 Months)">
+    <ChartCard title={t('stockUi.dash.purchaseSalesLast12')}>
       {loading ? (
-        "Loading..."
+        t('uiLabel.Loading...')
       ) : (
         <ApexChart
           options={options}
           
-          series={chartData.series}
+          series={chartData.series.map((s) => ({ ...s, name: t(`stockUi.dash.series${s.name}`) }))}
           type="area"
           height={260}
         />

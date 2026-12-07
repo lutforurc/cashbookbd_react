@@ -1,5 +1,6 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import type { SubscriptionAccessState } from '../modules/subscription/subscriptionSlice';
 
 type Props = {
@@ -33,12 +34,17 @@ type Props = {
 const RequireSubscription: React.FC<Props> = ({
   loading = false,
   initialized = false,
-  error = null,
+  // `error` is the slice's shared error -- any failed plans/payments call set
+  // it -- so it is no longer read. Only the current-subscription fetch's own
+  // error decides anything here.
   bypass = false,
   current,
   allowedPaths = [],
 }) => {
   const location = useLocation();
+  const { currentError, currentErrorTransient } = useSelector(
+    (state: any) => state.subscription,
+  );
   const pathname = location.pathname;
 
   const isAllowedPath = allowedPaths.some((path) => pathname === path);
@@ -51,7 +57,12 @@ const RequireSubscription: React.FC<Props> = ({
 
   if (!initialized) return <Outlet />;
 
-  if (error || !current) {
+  // A network / 5xx failure is not "no subscription": let the user carry on
+  // (the API still refuses a lapsed company; the fetch already retried once).
+  // A subscription already known stays in force and is judged below.
+  if (!current && currentError && currentErrorTransient) return <Outlet />;
+
+  if (!current) {
     return (
       <Navigate
         to="/no-access"

@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useState } from 'react';
 import ApexChart from '../../utils/interop/ApexChart';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { getCompare } from './chartSlice';
 import useLocalStorage from '../../../hooks/useLocalStorage';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -17,6 +18,7 @@ const CompareSingleItem = ({
 }) => {
   const charts = useSelector((state) => state.charts);
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   const [colorMode] = useLocalStorage('color-theme', 'light');
   const titleColor = readToken('chart-text');
@@ -113,7 +115,7 @@ const CompareSingleItem = ({
     },
 
     title: {
-      text: `Item Comparison`,
+      text: t('uiLabel.Item Comparison'),
       align: 'center',
       style: { color: titleColor },
     },

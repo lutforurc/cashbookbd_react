@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -49,13 +51,13 @@ type Props = {
  * of January and a heading that said July would be a heading about somebody
  * else's books.
  */
-const dayMonth = (value?: string | null, fallback = ''): string => {
+const dayMonth = (t: TFunction, value?: string | null, fallback = ''): string => {
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
   if (!parts) return fallback;
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-  return `${Number(parts[3])} ${months[Number(parts[2]) - 1]}`;
+  return `${Number(parts[3])} ${t(`uiLabel.${months[Number(parts[2]) - 1]}`)}`;
 };
 
 const onTheDay = (value?: string | null): string => {
@@ -65,7 +67,12 @@ const onTheDay = (value?: string | null): string => {
 };
 
 const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ branchName, yearStart, yearEnd, rows, total, charged }, ref) => (
+  ({ branchName, yearStart, yearEnd, rows, total, charged }, ref) => {
+    const { t } = useTranslation();
+    const july = `1 ${t('uiLabel.July')}`;
+    const june = `30 ${t('uiLabel.June')}`;
+
+    return (
     <div ref={ref} className="print-container hidden print:block">
       <PrintStyles />
 
@@ -73,9 +80,9 @@ const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
         <PadPrinting />
 
         <div className="mb-4 text-xs">
-          <h1 className="mt-3 text-center text-lg font-bold">Schedule of Fixed Assets</h1>
+          <h1 className="mt-3 text-center text-lg font-bold">{t('stockUi.assetSchedule.docTitle')}</h1>
           <div className="mt-1 text-center">
-            For the year {onTheDay(yearStart)} to {onTheDay(yearEnd)}
+            {t('stockUi.assetSchedule.forYearRange', { from: onTheDay(yearStart), to: onTheDay(yearEnd) })}
             {branchName ? ` · ${branchName}` : ''}
           </div>
 
@@ -85,8 +92,7 @@ const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
               wore out. */}
           {!charged ? (
             <div className="mt-1 text-center font-semibold">
-              This year has not been charged yet — the depreciation column is empty for that
-              reason.
+              {t('stockUi.assetSchedule.printNotCharged')}
             </div>
           ) : null}
         </div>
@@ -95,30 +101,30 @@ const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
           <thead>
             <tr>
               <th className="border border-gray-800 px-1 py-1 text-left" rowSpan={2}>
-                Class of asset
+                {t('stockUi.assetSchedule.colClass')}
               </th>
               <th className="border border-gray-800 px-1 py-1 text-right" rowSpan={2}>
-                Rate
+                {t('uiLabel.Rate')}
               </th>
               <th className="border border-gray-800 px-1 py-1 text-center" colSpan={4}>
-                Cost
+                {t('uiLabel.Cost')}
               </th>
               <th className="border border-gray-800 px-1 py-1 text-center" colSpan={4}>
-                Depreciation
+                {t('uiLabel.Depreciation')}
               </th>
               <th className="border border-gray-800 px-1 py-1 text-right" rowSpan={2}>
-                Written down
+                {t('stockUi.assetSchedule.writtenDown')}
               </th>
             </tr>
             <tr>
-              <th className="border border-gray-800 px-1 py-1 text-right">At {dayMonth(yearStart, '1 July')}</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">Additions</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">Disposals</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">At {dayMonth(yearEnd, '30 June')}</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">At {dayMonth(yearStart, '1 July')}</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">For the year</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">On disposals</th>
-              <th className="border border-gray-800 px-1 py-1 text-right">At {dayMonth(yearEnd, '30 June')}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.atDay', { day: dayMonth(t, yearStart, july) })}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('uiLabel.Additions')}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('uiLabel.Disposals')}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.atDay', { day: dayMonth(t, yearEnd, june) })}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.atDay', { day: dayMonth(t, yearStart, july) })}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.forTheYear')}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.onDisposals')}</th>
+              <th className="border border-gray-800 px-1 py-1 text-right">{t('stockUi.assetSchedule.atDay', { day: dayMonth(t, yearEnd, june) })}</th>
             </tr>
           </thead>
 
@@ -160,7 +166,7 @@ const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
             ))}
 
             <tr className="avoid-break font-bold">
-              <td className="border border-gray-800 px-1 py-1 align-middle">Total</td>
+              <td className="border border-gray-800 px-1 py-1 align-middle">{t('uiLabel.Total')}</td>
               <td className="border border-gray-800 px-1 py-1 align-middle" />
               <td className="border border-gray-800 px-1 py-1 text-right align-middle">
                 {thousandSeparator(total.opening_cost)}
@@ -198,7 +204,8 @@ const AssetSchedulePrint = React.forwardRef<HTMLDivElement, Props>(
         <PrintFooter fixed />
       </div>
     </div>
-  ),
+    );
+  },
 );
 
 AssetSchedulePrint.displayName = 'AssetSchedulePrint';

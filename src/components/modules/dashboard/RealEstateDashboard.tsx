@@ -87,28 +87,29 @@ import { CARD, CARD_HEAD, CardTitle, DASHBOARD_FADE, DASHBOARD_GRID, Tile, count
  */
 const REAL_ESTATE_DASHBOARD_WIDGETS: DashboardWidget[] = [
   // Head office only -- filtered out for everyone else below.
-  { id: 'all-branches', title: 'All Branches' },
-  { id: 'sales-booked', title: 'Booked Value' },
-  { id: 'sales-received', title: 'Received' },
-  { id: 'sales-outstanding', title: 'Outstanding' },
-  { id: 'sales-buyers', title: 'Buyers' },
+  // Titles are translation keys; the Customize panel translates them.
+  { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
+  { id: 'sales-booked', title: 'stockUi.dash.re.w.bookedValue' },
+  { id: 'sales-received', title: 'uiLabel.Received' },
+  { id: 'sales-outstanding', title: 'uiLabel.Outstanding' },
+  { id: 'sales-buyers', title: 'stockUi.dash.re.buyers' },
   // The handover method's books (real estate steps 1-5); shown only where the
   // company has the RE_* heads, which the API reports as books = null otherwise.
-  { id: 'books-wip', title: 'Construction WIP' },
-  { id: 'books-advance', title: 'Advance, Not Yet Income' },
-  { id: 'books-handover', title: 'Handed Over' },
-  { id: 'inventory-units-left', title: 'Units Left' },
-  { id: 'inventory-units-sold', title: 'Units Sold' },
-  { id: 'inventory-parking-left', title: 'Parking Left' },
-  { id: 'inventory-parking-sold', title: 'Parking Sold' },
-  { id: 'inventory-withdrawn', title: 'Withdrawn' },
-  { id: 'inventory-being-built', title: 'Being Built' },
-  { id: 'projects', title: 'Project by Project' },
-  { id: 'collection', title: 'Money Taken This Month' },
-  { id: 'installments', title: 'Installments' },
-  { id: 'balance', title: 'Cash Book' },
-  { id: 'balance-range', title: 'Cash Book (Range)' },
-  { id: 'inter-branch-transfers', title: 'Inter-Branch Transfers' },
+  { id: 'books-wip', title: 'stockUi.dash.re.w.constructionWip' },
+  { id: 'books-advance', title: 'stockUi.dash.re.w.advanceNotIncome' },
+  { id: 'books-handover', title: 'stockUi.dash.re.w.handedOver' },
+  { id: 'inventory-units-left', title: 'stockUi.dash.re.w.unitsLeft' },
+  { id: 'inventory-units-sold', title: 'stockUi.dash.re.w.unitsSold' },
+  { id: 'inventory-parking-left', title: 'stockUi.dash.re.w.parkingLeft' },
+  { id: 'inventory-parking-sold', title: 'stockUi.dash.re.w.parkingSold' },
+  { id: 'inventory-withdrawn', title: 'stockUi.dash.re.withdrawn' },
+  { id: 'inventory-being-built', title: 'stockUi.dash.re.w.beingBuilt' },
+  { id: 'projects', title: 'stockUi.dash.re.w.projectByProject' },
+  { id: 'collection', title: 'stockUi.hotelDash.w.moneyTaken' },
+  { id: 'installments', title: 'stockUi.dash.re.installments' },
+  { id: 'balance', title: 'stockUi.dash.w.cashBook' },
+  { id: 'balance-range', title: 'stockUi.dash.w.cashBookRange' },
+  { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
 ];
 
 
@@ -245,11 +246,13 @@ const RealEstateDashboard = () => {
           sales &&
           (isWidgetVisible('sales-booked') ? (
             <Tile
-              label="Booked value"
+              label={t('stockUi.dash.re.bookedValue')}
               value={money(sales.booked_value)}
-              working={`${count(sales.sale_count)} live ${
-                Number(sales.sale_count) === 1 ? 'sale' : 'sales'
-              }, all time`}
+              working={
+                Number(sales.sale_count) === 1
+                  ? t('stockUi.dash.re.liveSaleAllTime', { n: count(sales.sale_count) })
+                  : t('stockUi.dash.re.liveSalesAllTime', { n: count(sales.sale_count) })
+              }
               icon={<FaBuilding className="text-[11px] text-slate-400" />}
             />
           ) : null)
@@ -259,9 +262,9 @@ const RealEstateDashboard = () => {
           sales &&
           (isWidgetVisible('sales-received') ? (
             <Tile
-              label="Received"
+              label={t('uiLabel.Received')}
               value={money(sales.received)}
-              working="confirmed receipts, less refunds"
+              working={t('stockUi.dash.re.receivedWorking')}
               tone="text-emerald-600 dark:text-emerald-400"
             />
           ) : null)
@@ -271,9 +274,9 @@ const RealEstateDashboard = () => {
           sales &&
           (isWidgetVisible('sales-outstanding') ? (
             <Tile
-              label="Outstanding"
+              label={t('uiLabel.Outstanding')}
               value={money(sales.outstanding)}
-              working="still to collect"
+              working={t('stockUi.dash.re.stillToCollect')}
               lead
               tone="text-primary dark:text-secondary"
             />
@@ -284,12 +287,12 @@ const RealEstateDashboard = () => {
           sales &&
           (isWidgetVisible('sales-buyers') ? (
             <Tile
-              label="Buyers"
+              label={t('stockUi.dash.re.buyers')}
               value={count(sales.buyer_count)}
               working={
-                `${count(sales.sale_count)} sales between them` +
+                t('stockUi.dash.re.salesBetweenThem', { n: count(sales.sale_count) }) +
                 (Number(sales.parking_only_sales) > 0
-                  ? ` · ${count(sales.parking_only_sales)} parking only`
+                  ? ` · ${t('stockUi.dash.re.parkingOnly', { n: count(sales.parking_only_sales) })}`
                   : '')
               }
               icon={<FaUsers className="text-[11px] text-indigo-500" />}
@@ -344,9 +347,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-units-left') ? (
             <Tile
-              label="Units left"
+              label={t('stockUi.dash.re.unitsLeft')}
               value={count(inventory.unit?.available)}
-              working={`of ${count(inventory.unit?.total)} flats and plots`}
+              working={t('stockUi.dash.re.ofFlatsPlots', { n: count(inventory.unit?.total) })}
               icon={<FaBuilding className="text-[11px] text-emerald-500" />}
               tone="text-emerald-600 dark:text-emerald-400"
             />
@@ -357,9 +360,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-units-sold') ? (
             <Tile
-              label="Units sold"
+              label={t('stockUi.dash.re.unitsSold')}
               value={count(inventory.unit?.sold)}
-              working={`of ${count(inventory.unit?.total)}`}
+              working={t('stockUi.dash.re.ofN', { n: count(inventory.unit?.total) })}
             />
           ) : null)
         );
@@ -368,9 +371,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-parking-left') ? (
             <Tile
-              label="Parking left"
+              label={t('stockUi.dash.re.parkingLeft')}
               value={count(inventory.parking?.available)}
-              working={`of ${count(inventory.parking?.total)} spaces`}
+              working={t('stockUi.dash.re.ofSpaces', { n: count(inventory.parking?.total) })}
               icon={<FaCar className="text-[11px] text-emerald-500" />}
             />
           ) : null)
@@ -380,9 +383,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-parking-sold') ? (
             <Tile
-              label="Parking sold"
+              label={t('stockUi.dash.re.parkingSold')}
               value={count(inventory.parking?.sold)}
-              working={`of ${count(inventory.parking?.total)}`}
+              working={t('stockUi.dash.re.ofN', { n: count(inventory.parking?.total) })}
             />
           ) : null)
         );
@@ -391,9 +394,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-withdrawn') && hasWithdrawn ? (
             <Tile
-              label="Withdrawn"
+              label={t('stockUi.dash.re.withdrawn')}
               value={count(inventory.total?.inactive)}
-              working="off the market, not for sale"
+              working={t('stockUi.dash.re.offMarket')}
               tone="text-slate-400"
             />
           ) : null)
@@ -403,9 +406,9 @@ const RealEstateDashboard = () => {
           inventory &&
           (isWidgetVisible('inventory-being-built') && hasUnbuilt ? (
             <Tile
-              label="Being built"
+              label={t('stockUi.dash.re.beingBuilt')}
               value={count(inventory.total?.under_development)}
-              working="not finished, not yet offered"
+              working={t('stockUi.dash.re.notFinished')}
             />
           ) : null)
         );
@@ -413,12 +416,12 @@ const RealEstateDashboard = () => {
         return isWidgetVisible('projects') && projects.length ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>Project by project</span>
+              <span>{t('stockUi.dash.re.projectByProject')}</span>
               <Link
                 to={routes.report_sales_summary}
                 className="text-xs font-normal text-primary hover:underline dark:text-secondary"
               >
-                Sales summary →
+                {t('stockUi.dash.re.salesSummaryLink')}
               </Link>
             </div>
 
@@ -436,12 +439,15 @@ const RealEstateDashboard = () => {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-slate-700 dark:text-slate-100">
-                        {project.project_name || 'No project'}
+                        {project.project_name || t('stockUi.dash.re.noProject')}
                       </p>
                       <p className="text-[11px] text-slate-400">
-                        {project.unit_sold} of {project.unit_total} units ·{' '}
-                        {project.parking_sold} of {project.parking_total}{' '}
-                        parking
+                        {t('stockUi.dash.re.projectLine', {
+                          unitSold: project.unit_sold,
+                          unitTotal: project.unit_total,
+                          parkingSold: project.parking_sold,
+                          parkingTotal: project.parking_total,
+                        })}
                       </p>
                     </div>
 
@@ -449,7 +455,7 @@ const RealEstateDashboard = () => {
                         count on the line above, and a bar that mixed the two
                         would show a project as less sold than it is. */}
                     <div className="w-20 shrink-0">
-                      <div className="h-1.5 overflow-hidden rounded bg-slate-200 dark:bg-gray-700">
+                      <div className="h-1.5 overflow-hidden rounded bg-[rgb(var(--c-border))]">
                         <div
                           className="h-full rounded bg-primary dark:bg-secondary"
                           style={{ width: `${soldThrough}%` }}
@@ -471,7 +477,7 @@ const RealEstateDashboard = () => {
                         {money(project.outstanding)}
                       </p>
                       <p className="text-[11px] text-slate-400">
-                        of {money(project.booked_value)}
+                        {t('stockUi.dash.re.ofN', { n: money(project.booked_value) })}
                       </p>
                     </div>
                   </div>
@@ -479,10 +485,8 @@ const RealEstateDashboard = () => {
               })}
             </div>
 
-            <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-              What is still owed on each project, against what it was sold for.
-              The schedule behind every one of those sales is on the installment
-              screens, not here.
+            <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+              {t('stockUi.dash.re.projectsFoot')}
             </div>
           </div>
         ) : null;
@@ -490,19 +494,19 @@ const RealEstateDashboard = () => {
         return isWidgetVisible('collection') && collection ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>Money taken this month</span>
+              <span>{t('stockUi.hotelDash.moneyTaken')}</span>
               <FaWallet className="shrink-0 text-indigo-500" />
             </div>
 
             <div className="divide-y divide-slate-100 dark:divide-gray-700">
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Received</span>
+                <span className="text-xs text-slate-400">{t('uiLabel.Received')}</span>
                 <span className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {money(collection.received)}
                 </span>
               </div>
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Given back</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.givenBack')}</span>
                 <span className="text-base font-bold tabular-nums text-rose-600 dark:text-rose-400">
                   {money(collection.refunded)}
                 </span>
@@ -512,7 +516,7 @@ const RealEstateDashboard = () => {
                   column added up. */}
               <div className={`flex items-center justify-between ${rowClass}`}>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-300">
-                  In net
+                  {t('stockUi.dash.re.inNet')}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-primary dark:text-secondary">
                   {money(collection.net)}
@@ -530,17 +534,18 @@ const RealEstateDashboard = () => {
               </div>
             ) : null}
 
-            <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-              {count(collection.receipt_count)}{' '}
-              {Number(collection.receipt_count) === 1 ? 'receipt' : 'receipts'},
-              confirmed, in{' '}
-              {payload?.from ? formatDayMonthYear(payload.from) : '—'} to{' '}
-              {payload?.to ? formatDayMonthYear(payload.to) : '—'} —{' '}
+            <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+              {t(Number(collection.receipt_count) === 1 ? 'stockUi.dash.re.receiptConfirmedIn' : 'stockUi.dash.re.receiptsConfirmedIn', {
+                n: count(collection.receipt_count),
+                from: payload?.from ? formatDayMonthYear(payload.from) : '—',
+                to: payload?.to ? formatDayMonthYear(payload.to) : '—',
+              })}{' '}
+              —{' '}
               <Link
                 to={routes.unit_payment_list}
                 className="text-primary hover:underline dark:text-secondary"
               >
-                the receipt list
+                {t('stockUi.dash.re.theReceiptList')}
               </Link>
             </div>
           </div>
@@ -549,12 +554,12 @@ const RealEstateDashboard = () => {
         return isWidgetVisible('installments') && installments ? (
           <div className={CARD}>
             <div className={CARD_HEAD}>
-              <span>Installments</span>
+              <span>{t('stockUi.dash.re.installments')}</span>
               <Link
                 to={routes.due_installment_list}
                 className="text-xs font-normal text-primary hover:underline dark:text-secondary"
               >
-                Due list →
+                {t('stockUi.dash.dueListArrow')}
               </Link>
             </div>
 
@@ -565,14 +570,13 @@ const RealEstateDashboard = () => {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    Overdue
+                    {t('uiLabel.Overdue')}
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    {count(installments.overdue_count)}{' '}
-                    {Number(installments.overdue_count) === 1
-                      ? 'installment'
-                      : 'installments'}{' '}
-                    past the due date
+                    {t(Number(installments.overdue_count) === 1 ? 'stockUi.dash.oneInstallmentHint' : 'stockUi.dash.nInstallmentsHint', {
+                      n: count(installments.overdue_count),
+                      hint: t('stockUi.dash.pastDueDate'),
+                    })}
                   </p>
                 </div>
                 <span className="shrink-0 text-lg font-bold tabular-nums text-rose-600 dark:text-rose-400">
@@ -586,14 +590,13 @@ const RealEstateDashboard = () => {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    Due in {count(payload?.due_soon_days ?? 30)} days
+                    {t('stockUi.dash.re.dueInDays', { n: count(payload?.due_soon_days ?? 30) })}
                   </p>
                   <p className="text-[11px] text-slate-400">
-                    {count(installments.due_soon_count)}{' '}
-                    {Number(installments.due_soon_count) === 1
-                      ? 'installment'
-                      : 'installments'}{' '}
-                    not yet late
+                    {t(Number(installments.due_soon_count) === 1 ? 'stockUi.dash.oneInstallmentHint' : 'stockUi.dash.nInstallmentsHint', {
+                      n: count(installments.due_soon_count),
+                      hint: t('stockUi.dash.re.notYetLate'),
+                    })}
                   </p>
                 </div>
                 <span className="shrink-0 text-lg font-bold tabular-nums text-amber-600 dark:text-amber-400">
@@ -602,17 +605,15 @@ const RealEstateDashboard = () => {
               </div>
             </div>
 
-            <div className="mt-auto bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
-              What each installment still owes, after early-payment discounts
-              and receipts — the same rule{' '}
+            <div className="mt-auto bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
+              {t('stockUi.dash.installmentFootBefore')}{' '}
               <Link
                 to={routes.due_installment_list}
                 className="text-primary hover:underline dark:text-secondary"
               >
-                the due list
+                {t('stockUi.dash.dueList')}
               </Link>{' '}
-              uses, counted on today's calendar date rather than the branch's
-              transaction date.
+              {t('stockUi.dash.re.installmentFootAfter')}
             </div>
           </div>
         ) : null;
@@ -628,12 +629,12 @@ const RealEstateDashboard = () => {
 
             <div className="divide-y divide-slate-100 dark:divide-gray-700">
               <div className={`flex items-center gap-3 ${rowClass}`}>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-gray-700 dark:text-slate-300">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--c-page))] text-slate-500 dark:text-slate-300">
                   <FaRegCalendarAlt className="text-sm" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-                    Trx Date
+                    {t('uiLabel.Trx Date')}
                   </p>
                   <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
                     {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
@@ -642,7 +643,7 @@ const RealEstateDashboard = () => {
               </div>
 
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Today received</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.todayReceived')}</span>
                 <span className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                   {thousandSeparator(
                     dashboard?.data?.todayReceived?.debit || 0,
@@ -651,7 +652,7 @@ const RealEstateDashboard = () => {
               </div>
 
               <div className={`flex items-center justify-between ${rowClass}`}>
-                <span className="text-xs text-slate-400">Today payment</span>
+                <span className="text-xs text-slate-400">{t('stockUi.hotelDash.todayPayment')}</span>
                 <span className="text-base font-bold tabular-nums text-rose-600 dark:text-rose-400">
                   {thousandSeparator(
                     dashboard?.data?.todayReceived?.credit || 0,
@@ -661,7 +662,7 @@ const RealEstateDashboard = () => {
 
               <div className={`flex items-center justify-between ${rowClass}`}>
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-300">
-                  Balance
+                  {t('stockUi.hotelDash.balance')}
                 </span>
                 <span className="text-lg font-bold tabular-nums text-indigo-600 dark:text-indigo-300">
                   {thousandSeparator(
@@ -672,9 +673,9 @@ const RealEstateDashboard = () => {
               </div>
             </div>
 
-            <div className="mt-auto flex items-center gap-1.5 bg-slate-50 px-4 py-2 text-[11px] text-slate-400 dark:bg-gray-700/50">
+            <div className="mt-auto flex items-center gap-1.5 bg-[rgb(var(--c-page))] px-4 py-2 text-[11px] text-slate-400">
               <FaRegClock className="text-[11px]" />
-              <span>Last updated: {dashboard?.data?.last_update}</span>
+              <span>{t('stockUi.dash.lastUpdated', { time: dashboard?.data?.last_update })}</span>
             </div>
           </div>
         ) : null;
@@ -695,17 +696,17 @@ const RealEstateDashboard = () => {
 
   return (
     <div>
-      <HelmetTitle title="Dashboard" />
+      <HelmetTitle title={t('stockUi.dash.dashboard')} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-bold text-slate-700 dark:text-slate-100">
-            {businessTypeName(view.viewBranch, 'The estate')}
+            {businessTypeName(view.viewBranch, t('stockUi.dash.re.theEstate'))}
           </h1>
           <p className="text-xs text-slate-400">
             {payload?.from && payload?.to
               ? rangeCaption(payload.from, payload.to, refreshedAt)
-              : 'Reading the estate…'}
+              : t('stockUi.dash.re.readingEstate')}
           </p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -760,11 +761,7 @@ const RealEstateDashboard = () => {
           like a quiet page, and neither is a fault on this screen. */}
       {settled && !payload ? (
         <p className="mt-4 text-[11px] leading-snug text-slate-400">
-          Nothing could be read. These figures need the Real Estate module
-          permission (<code>real.estate.view</code>), and a figure this page
-          cannot read is left out rather than shown as nought. A band that is
-          empty for you is one you are not permitted to see — this page draws no
-          error of its own.
+          {t('stockUi.dash.re.nothingReadNote')}
         </p>
       ) : null}
     </div>

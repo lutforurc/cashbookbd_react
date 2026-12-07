@@ -34,6 +34,7 @@ import {
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Cash Received for the Tiles and Sanitary trade (`business_type` "Tiles and
@@ -91,6 +92,7 @@ const initialReceivedItem: ReceivedItem = {
 };
 
 const TilesCashReceived = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const cashReceived = useSelector((state: any) => state.cashReceived);
   const [formData, setFormData] = useState<ReceivedItem>(initialReceivedItem);
@@ -178,12 +180,12 @@ const TilesCashReceived = () => {
   };
 
   const handleCashReceivedSave = async () => {
-    setSaveButtonLoading(true);
+    if (saveButtonLoading) return;
     if (tableData.length === 0) {
-      toast.error('Please add some transactions.');
-      setSaveButtonLoading(false);
+      toast.error(t('trxUi.addSomeTransactions'));
       return;
     }
+    setSaveButtonLoading(true);
 
     const updatedTableData = tableData.map((row) => {
       if (row.id === formData.id) {
@@ -225,7 +227,7 @@ const TilesCashReceived = () => {
         toastRefusal(response?.message || 'Error saving transactions.');
       }
     } catch (error) {
-      toast.error('Error saving transactions.');
+      toast.error(t('trxUi.saveError'));
     } finally {
       setSaveButtonLoading(false);
     }
@@ -379,7 +381,7 @@ const TilesCashReceived = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (invoiceNo === '') {
-      toast.error('Please enter a search value.');
+      toast.error(t('trxUi.enterSearchValue'));
       return;
     }
     try {
@@ -424,13 +426,19 @@ const TilesCashReceived = () => {
   }, [cashReceived.isEdit]);
 
   const handleInvoiceUpdate = async () => {
-    dispatch(
-      updateCashReceived(withTilesExtras(tableData), function (message) {
-        if (message) {
-          toast.info(message);
-        }
-      }),
-    );
+    if (buttonLoading) return;
+    setButtonLoading(true);
+    try {
+      await dispatch(
+        updateCashReceived(withTilesExtras(tableData), function (message) {
+          if (message) {
+            toast.info(message);
+          }
+        }),
+      );
+    } finally {
+      setButtonLoading(false);
+    }
     setIsUpdateButton(false);
     setIsUpdating(false);
   };
@@ -449,7 +457,7 @@ const TilesCashReceived = () => {
   }
 
   // Ctrl + S functionality (save functionality)
-  useCtrlS(handleCashReceivedSave);
+  useCtrlS(isUpdateButton ? () => {} : handleCashReceivedSave);
 
   const discountValue = Number(discount) || 0;
   const amountValue = Number(formData.amount) || 0;
@@ -459,18 +467,18 @@ const TilesCashReceived = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Cash Received" screen="cash-received.tiles" />
+        <HelmetTitle title={t('uiLabel.Cash Received')} screen="cash-received.tiles" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
             <div className="">
-              <label htmlFor="">Select cash received account</label>
+              <label htmlFor="">{t('trxUi.selectCashReceivedAccount')}</label>
               <DdlMultiline
  id="account"
  name="account"
  className=""
- placeholder="Select cash received account"
+ placeholder={t('trxUi.selectCashReceivedAccount')}
  onSelect={selectedLedgerOptionHandler}
  value={
  formData.account
@@ -500,7 +508,7 @@ const TilesCashReceived = () => {
                 is wrong in both directions. */}
             {previousBalance !== 0 ? (
               <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-2 py-1 text-sm">
-                <span>Previous Balance</span>
+                <span>{t('uiLabel.Previous Balance')}</span>
                 <span className="font-semibold">
                   {thousandSeparator(previousBalance)}
                 </span>
@@ -511,8 +519,8 @@ const TilesCashReceived = () => {
  id="remarks"
  value={formData.remarks}
  name="remarks"
- placeholder={'Enter Remarks'}
- label={'Enter Remarks'}
+ placeholder={t('trxUi.enterRemarks')}
+ label={t('trxUi.enterRemarks')}
  className=""
  list="tiles-cash-received-remark-suggestions"
  autoComplete="off"
@@ -529,8 +537,8 @@ const TilesCashReceived = () => {
  value={String(formData.amount)}
  name="amount"
  type="number"
- placeholder="Enter Received Amount"
- label="Amount (Tk.)"
+ placeholder={t('trxUi.enterReceivedAmount')}
+ label={t('uiLabel.Amount (Tk.)')}
  className=""
  onChange={handleOnChange}
  onKeyDown={(e) => handleInputKeyDown(e, 'discount')} //
@@ -541,8 +549,8 @@ const TilesCashReceived = () => {
  value={discount}
  name="discount"
  type="number"
- placeholder="Enter Discount"
- label="Discount (Tk.)"
+ placeholder={t('trxUi.enterDiscount')}
+ label={t('uiLabel.Discount (Tk.)')}
  className=""
  onChange={(e) => setDiscount(e.target.value)}
  onKeyDown={(e) => handleInputKeyDown(e, 'manual_voucher_no')}
@@ -556,7 +564,7 @@ const TilesCashReceived = () => {
                   negative Previous Balance and the subtraction still reads. */}
               {previousBalance !== 0 ? (
                 <div className="mt-0.5 text-xs text-gray-600 dark:text-gray-300">
-                  <div>Current Balance = Previous Balance − Amount (Tk.) − Discount (Tk.)</div>
+                  <div>{t('invoiceUi2.currentBalanceMinus')}</div>
                   <div>
                     {thousandSeparator(previousBalance)} − {thousandSeparator(amountValue)} −{' '}
                     {thousandSeparator(discountValue)} ={' '}
@@ -569,8 +577,8 @@ const TilesCashReceived = () => {
  id="manual_voucher_no"
  value={manualVoucherNo}
  name="manual_voucher_no"
- placeholder="Enter Manual Voucher Number"
- label="Manual Voucher Number"
+ placeholder={t('trxUi.enterManualVoucherNo')}
+ label={t('uiLabel.Manual Voucher Number')}
  className=""
  onChange={(e) => setManualVoucherNo(e.target.value)}
  onKeyDown={(e) => handleInputKeyDown(e, 'add_new_button')}
@@ -592,7 +600,7 @@ const TilesCashReceived = () => {
                 <ButtonLoading
                   onClick={editReceivedVoucher}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -613,7 +621,7 @@ const TilesCashReceived = () => {
                     }
                   }}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -626,7 +634,7 @@ const TilesCashReceived = () => {
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -638,7 +646,7 @@ const TilesCashReceived = () => {
                   disabled={saveButtonLoading}
                   onClick={handleCashReceivedSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -650,7 +658,7 @@ const TilesCashReceived = () => {
                 disabled={saveButtonLoading}
                 onClick={handleHome}
                 buttonLoading={false}
-                label={`Home`}
+                label={t('uiLabel.Home')}
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
@@ -668,13 +676,13 @@ const TilesCashReceived = () => {
             <div className="mb-1 flex flex-wrap gap-x-4 text-sm text-gray-700 dark:text-[rgb(var(--c-text))]">
               {manualVoucherNo ? (
                 <span>
-                  Manual Voucher No:{' '}
+                  {t('uiLabel.Manual Voucher No')}:{' '}
                   <span className="font-semibold">{manualVoucherNo}</span>
                 </span>
               ) : null}
               {discountValue > 0 ? (
                 <span>
-                  Discount:{' '}
+                  {t('uiLabel.Discount')}:{' '}
                   <span className="font-semibold">
                     {thousandSeparator(discountValue)}
                   </span>
@@ -689,24 +697,24 @@ const TilesCashReceived = () => {
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Description{' '}
+                  {t('uiLabel.Description')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Remarks{' '}
+                  {t('uiLabel.Remarks')}{' '}
                 </th>
                 {trackedProducts.length > 0 ? (
                   <th scope="col" className={`px-2 py-2 `}>
                     {' '}
-                    Product{' '}
+                    {t('uiLabel.Product')}{' '}
                   </th>
                 ) : null}
                 <th scope="col" className={`px-2 py-2 text-right`}>
                   {' '}
-                  Amount{' '}
+                  {t('uiLabel.Amount')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                  Action
+                  {t('uiLabel.Action')}
                 </th>
               </tr>
             </thead>
@@ -762,7 +770,7 @@ const TilesCashReceived = () => {
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}
                 >
-                  Received Total
+                  {t('uiLabel.Received Total')}
                 </td>
                 <td
                   className={`px-2 py-2 font-bold whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right  text-gray-900`}

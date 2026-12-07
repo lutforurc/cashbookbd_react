@@ -160,7 +160,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
     const meta = getPurchaseMeta(data);
 
     if (!meta.purchaseMaster || !meta.details.length) {
-      return <div ref={ref}>No purchase invoice data found</div>;
+      return <div ref={ref}>{t('invoiceUi2.noPurchaseInvoiceData')}</div>;
     }
 
     const config = variantConfig[variant];
@@ -201,7 +201,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
 
             <div className={isHalf ? 'mt-2 mb-2' : 'mt-3 mb-3'}>
               <h1 className="text-center font-bold leading-tight" style={{ fontSize: fs + config.titleOffset }}>
-                PURCHASE INVOICE
+               {t('uiLabel.Purchase Invoice').toUpperCase()}
               </h1>
 
               <div
@@ -209,28 +209,28 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
                 style={{ lineHeight: 1.25, fontSize: fs }}
               >
                 <div className={`space-y-1 ${isHalf ? 'col-span-1' : 'col-span-2'}`}>
-                  <div><span className="font-semibold">Name:</span> {meta.supplierName}</div>
+                  <div><span className="font-semibold">{t('uiLabel.Name')}:</span> {meta.supplierName}</div>
                   {meta.supplierMobile.length > 5 && !isHalf && (
-                    <div>Mobile: {formatMobile(meta.supplierMobile, mobileFormat)}</div>
+                    <div>{t('uiLabel.Mobile')}: {formatMobile(meta.supplierMobile, mobileFormat)}</div>
                   )}
-                  {meta.supplierAddress && <div>Address: {meta.supplierAddress}</div>}
+                  {meta.supplierAddress && <div>{t('uiLabel.Address')}: {meta.supplierAddress}</div>}
                   {data?.purchase_master?.purchase_order?.order_number && (
-                    <div>Order Number: {data.purchase_master.purchase_order.order_number}</div>
+                    <div>{t('invoiceUi2.orderNumber')}: {data.purchase_master.purchase_order.order_number}</div>
                   )}
                   {!isHalf && data?.purchase_master?.purchase_order?.delivery_location && (
-                    <div>Delivery Location: {data.purchase_master.purchase_order.delivery_location}</div>
+                    <div>{t('uiLabel.Delivery Location')}: {data.purchase_master.purchase_order.delivery_location}</div>
                   )}
-                  {meta.purchaseMaster?.notes && <div><span className="font-semibold">Notes:</span> {meta.purchaseMaster.notes}</div>}
+                  {meta.purchaseMaster?.notes && <div><span className="font-semibold">{t('uiLabel.Notes')}:</span> {meta.purchaseMaster.notes}</div>}
                 </div>
 
                 <div className="text-right space-y-1">
-                  <div><span className="font-semibold">Voucher No:</span> {data?.vr_no}</div>
+                  <div><span className="font-semibold">{t('uiLabel.Voucher No')}:</span> {data?.vr_no}</div>
                   {/* The supplier's own bill number, where the purchase was entered against one. */}
                   {meta.purchaseMaster?.invoice_number && (
-                    <div><span className="font-semibold">Bill No:</span> {meta.purchaseMaster.invoice_number}</div>
+                    <div><span className="font-semibold">{t('invoiceUi2.billNo')}:</span> {meta.purchaseMaster.invoice_number}</div>
                   )}
                   <div>
-                    <span className="font-semibold">Date:</span>{' '}
+                    <span className="font-semibold">{t('uiLabel.Date')}:</span>{' '}
                     {dayjs(meta.purchaseMaster?.invoice_date || meta.purchaseMaster?.transact_date || data?.vr_date).format(appDayjsFormat())}
                   </div>
                 </div>
@@ -241,10 +241,10 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
               <thead className="bg-gray-100">
                 <tr>
                   <th className={`border border-black px-1 py-1 ${isHalf ? 'w-8' : 'w-10'} text-center`} style={{ fontSize: fs }}>#</th>
-                  <th className="border border-black px-1 py-1 text-left" style={{ fontSize: fs }}>Product</th>
-                  <th className={`border border-black px-1 py-1 ${config.qtyWidth} text-center`} style={{ fontSize: fs }}>Qty</th>
-                  <th className={`border border-black px-1 py-1 ${config.rateWidth} text-right`} style={{ fontSize: fs }}>Rate</th>
-                  <th className={`border border-black px-1 py-1 ${config.amountWidth} text-right`} style={{ fontSize: fs }}>Amount</th>
+                  <th className="border border-black px-1 py-1 text-left" style={{ fontSize: fs }}>{t('uiLabel.Product')}</th>
+                  <th className={`border border-black px-1 py-1 ${config.qtyWidth} text-center`} style={{ fontSize: fs }}>{t('uiLabel.Qty')}</th>
+                  <th className={`border border-black px-1 py-1 ${config.rateWidth} text-right`} style={{ fontSize: fs }}>{t('uiLabel.Rate')}</th>
+                  <th className={`border border-black px-1 py-1 ${config.amountWidth} text-right`} style={{ fontSize: fs }}>{t('uiLabel.Amount')}</th>
                 </tr>
               </thead>
 
@@ -305,7 +305,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
                     {meta.purchaseMaster?.vehicle_no && (
                       <div className={isHalf ? 'mt-1' : 'mt-2'}>
                         <span className="inline-block border border-black px-2 py-1 font-semibold" style={{ fontSize: fs }}>
-                          Vehicle No: <span className="uppercase">{formatTransportationNumber(meta.purchaseMaster?.vehicle_no)}</span>
+                         {t('uiLabel.Vehicle No')}: <span className="uppercase">{formatTransportationNumber(meta.purchaseMaster?.vehicle_no)}</span>
                         </span>
                       </div>
                     )}
@@ -314,33 +314,33 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
                   <table className="border-collapse">
                     <tbody>
                       <tr>
-                        <td className="border-y border-black px-1 py-1 text-right font-semibold" style={{ fontSize: fs }}>Total Tk.</td>
+                        <td className="border-y border-black px-1 py-1 text-right font-semibold" style={{ fontSize: fs }}>{t('uiLabel.Total Tk.')}</td>
                         <td className={`border-y border-black px-1 py-1 text-right ${isHalf ? 'w-24' : 'w-32'} font-semibold`} style={{ fontSize: fs }}>
                           {thousandSeparator(meta.totalAmount)}
                         </td>
                       </tr>
                       {meta.discountAmount !== 0 && !isHalf && (
                         <tr>
-                          <td className="border-y border-black px-1 py-1 text-right" style={{ fontSize: fs }}>Discount Tk.</td>
+                          <td className="border-y border-black px-1 py-1 text-right" style={{ fontSize: fs }}>{t('invoiceUi2.discountTk')}</td>
                           <td className="border-y border-black px-1 py-1 text-right w-32" style={{ fontSize: fs }}>
                             (-) {thousandSeparator(meta.discountAmount)}
                           </td>
                         </tr>
                       )}
                       <tr>
-                        <td className="border-y border-black px-1 py-1 text-right font-semibold" style={{ fontSize: fs }}>Net Tk.</td>
+                        <td className="border-y border-black px-1 py-1 text-right font-semibold" style={{ fontSize: fs }}>{t('uiLabel.Net Tk.')}</td>
                         <td className={`border-y border-black px-1 py-1 text-right ${isHalf ? 'w-24' : 'w-32'} font-semibold`} style={{ fontSize: fs }}>
                           {thousandSeparator(meta.netAmount)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="border-y border-black px-1 py-1 text-right" style={{ fontSize: fs }}>Paid Tk.</td>
+                        <td className="border-y border-black px-1 py-1 text-right" style={{ fontSize: fs }}>{t('invoiceUi2.paidTk')}</td>
                         <td className={`border-y border-black px-1 py-1 text-right ${isHalf ? 'w-24' : 'w-32'}`} style={{ fontSize: fs }}>
                           {thousandSeparator(meta.paidAmount)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="border-black px-1 py-1 text-right font-bold" style={{ fontSize: fs }}>Due Tk.</td>
+                        <td className="border-black px-1 py-1 text-right font-bold" style={{ fontSize: fs }}>{t('uiLabel.Due Tk.')}</td>
                         <td className={`border-black px-1 py-1 text-right ${isHalf ? 'w-24' : 'w-32'} font-bold`} style={{ fontSize: fs }}>
                           {thousandSeparator(meta.dueAmount)}
                         </td>
@@ -351,7 +351,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
 
                 {settings?.data?.branch?.show_spelling_of_money == '1' && (
                   <div className={isHalf ? 'pt-2' : 'w-full pt-4 text-left leading-snug'} style={{ fontSize: fs - 0.25 }}>
-                    <span className="tracking-wide"><span className="font-semibold">In Word: </span> {meta.purchaseInWord}</span>
+                    <span className="tracking-wide"><span className="font-semibold">{t('invoiceUi2.inWord')}: </span> {meta.purchaseInWord}</span>
                   </div>
                 )}
 
@@ -366,7 +366,7 @@ const PurchaseInvoicePrintBase = React.forwardRef<HTMLDivElement, Props>(
 
             {config.showFooter && (
               <div className="mt-auto text-xs text-right" style={{ lineHeight: 1.2 }}>
-                Page {pageIndex + 1} of {pages.length}
+               {t('uiLabel.Page')} {pageIndex + 1} of {pages.length}
               </div>
             )}
 

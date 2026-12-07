@@ -2,7 +2,6 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import AsyncSelect from 'react-select/async';
 import { getCoal4DdlNext } from '../../modules/chartofaccounts/levelfour/coal4DdlSlicer';
-import useLocalStorage from '../../../hooks/useLocalStorage';
 import { StylesConfig } from 'react-select';
 import { employeeLoan } from '../../modules/hrms/loan/employeeLoanSlice';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
@@ -48,8 +47,8 @@ const EmployeeDropdownSearch: React.FC<DropdownProps> = ({
   const dispatch = useDispatch();
   const searchParamsKey = React.useMemo(() => JSON.stringify(searchParams || {}), [searchParams]);
 
-  const themeMode = useLocalStorage('color-theme', 'light');
-  const darkMode = themeMode[0] === 'dark';
+  // Colours are theme tokens, not a light/dark branch: each already holds the
+  // Light, Dark or Brand value, so a look switch repaints this at once.
 
   // Load Options (Asynchronous)
   const loadOptions = async (
@@ -101,11 +100,9 @@ const EmployeeDropdownSearch: React.FC<DropdownProps> = ({
       borderRadius: '0.0rem',
       borderColor: state.isFocused
         ? 'rgb(var(--c-blue-500))'
-        : darkMode
-          ? 'rgb(var(--c-strokedark))'
-          : 'rgb(var(--c-gray-300))',
-      backgroundColor: darkMode ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        : 'rgb(var(--c-border-strong))',
+      backgroundColor: 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       boxShadow: state.isFocused ? 'none' : 'none',
       fontSize: '0.9rem',
     }),
@@ -113,40 +110,34 @@ const EmployeeDropdownSearch: React.FC<DropdownProps> = ({
       ...base,
       whiteSpace: 'normal',
       backgroundColor: isFocused
-        ? darkMode
-          ? 'rgb(var(--c-graydark))'
-          : 'rgb(var(--c-gray-200))'
+        ? 'rgb(var(--c-page))'
         : isSelected
-          ? darkMode
-            ? 'rgb(var(--c-gray-600))'
-            : 'rgb(var(--c-gray-300))'
-          : darkMode
-            ? 'rgb(var(--c-form-input))'
-            : 'rgb(var(--c-white))',
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+          ? 'rgb(var(--c-table-head))'
+          : 'rgb(var(--c-surface))',
+      color: 'rgb(var(--c-text))',
       fontSize: '0.8rem',
       '&:hover': {
-        backgroundColor: darkMode ? 'rgb(var(--c-gray-600))' : 'rgb(var(--c-gray-300))',
-        color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+        backgroundColor: 'rgb(var(--c-table-head))',
+        color: 'rgb(var(--c-text))',
       },
     }),
     menu: (base) => ({
       ...base,
       zIndex: 1000,
-      backgroundColor: darkMode ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-white))',
-      borderColor: darkMode ? 'rgb(var(--c-bodydark2))' : 'rgb(var(--c-black-2))',
+      backgroundColor: 'rgb(var(--c-surface))',
+      borderColor: 'rgb(var(--c-border-strong))',
     }),
     placeholder: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-gray-400))' : 'rgb(var(--c-gray-400))',
+      color: 'rgb(var(--c-text-muted))',
     }),
     singleValue: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
     }),
     input: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+      color: 'rgb(var(--c-text))',
     }),
   };
 

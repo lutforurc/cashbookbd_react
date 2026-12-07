@@ -126,8 +126,14 @@ const EmployeeEdit = ({ user }: any) => {
   const shifts = Array.isArray(attendance?.shifts) ? attendance.shifts : [];
   const policies = Array.isArray(attendance?.policies) ? attendance.policies : [];
 
+  // The store still holds the last employee opened until this one arrives.
+  const employeeLoaded = String(employeeState?.employee?.id ?? '') === String(id);
+
   /* ================= INIT ================= */
   useEffect(() => {
+    setFormData(EmployeeFormModel.create());
+    setPhotoPath(null);
+    setPhotoFile(null);
     dispatch(getDdlProtectedBranch());
     dispatch(fetchEmployeeSettings());
     dispatch(fetchAttendanceShifts());
@@ -145,7 +151,7 @@ const EmployeeEdit = ({ user }: any) => {
   /* ================= LOAD EMPLOYEE DATA ================= */
   useEffect(() => {
     const emp = employeeState?.employee;
-    if (!emp) return;
+    if (!emp || String(emp.id ?? '') !== String(id)) return;
 
     const dobDate = parseFlexibleDate(emp.date_of_birth);
     const joinDate = parseFlexibleDate(emp.joning_dt);
@@ -198,7 +204,7 @@ const EmployeeEdit = ({ user }: any) => {
 
     setEndDate(dobDate);
     setStartDate(joinDate);
-  }, [employeeState?.employee]);
+  }, [employeeState?.employee, id]);
 
   /* ================= HANDLERS ================= */
   const handleChange = (e: any) => {
@@ -237,6 +243,7 @@ const EmployeeEdit = ({ user }: any) => {
   // first two, Update on the last, which goes back to the list.
   const handleUpdate = async (goNext: boolean) => {
     if (saveLoading) return;
+    if (!employeeLoaded) return toast.info(t('hrmUi.employeeStillLoading'));
     setSaveLoading(true);
 
     // "Enable Bangla" on: what English must have, Bangla must have too.

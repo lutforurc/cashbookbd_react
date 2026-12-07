@@ -49,20 +49,20 @@ const getRemainingQty = (option: OptionType) => {
     return toNumber(option.remaining_qty) ?? toNumber(option.remaining_quantity) ?? toNumber(option.label_8);
 };
 
+// Option colours are theme tokens: each holds the Light, Dark or Modern value
+// already, so nothing here reads the theme and a look switch repaints at once.
+const OPTION_BG_SELECTED = 'rgb(var(--c-primary))';
+const OPTION_BG_FOCUSED = 'rgb(var(--c-table-head))';
+const OPTION_BG = 'rgb(var(--c-surface))';
+
 const OrderOption = (props: OptionProps<OptionType, false>) => {
-    const isDarkMode =
-        typeof document !== 'undefined' &&
-        document.documentElement.classList.contains('dark');
-
     const backgroundColor = props.isSelected
-        ? (isDarkMode ? 'rgb(var(--c-blue-700))' : 'rgb(var(--c-blue-600))')
+        ? OPTION_BG_SELECTED
         : props.isFocused
-            ? (isDarkMode ? 'rgb(var(--c-slate-600))' : 'rgb(var(--c-blue-100))')
-            : (isDarkMode ? 'rgb(var(--c-gray-700))' : 'rgb(var(--c-gray-100))');
+            ? OPTION_BG_FOCUSED
+            : OPTION_BG;
 
-    const color = props.isSelected
-        ? 'rgb(var(--c-white))'
-        : (isDarkMode ? 'rgb(var(--c-slate-50))' : 'rgb(var(--c-slate-900))');
+    const color = props.isSelected ? 'rgb(var(--c-white))' : 'rgb(var(--c-text))';
 
     return (
         <components.Option
@@ -74,7 +74,7 @@ const OrderOption = (props: OptionProps<OptionType, false>) => {
                     backgroundColor,
                     color,
                     borderLeft: props.isFocused || props.isSelected ? '4px solid rgb(var(--c-blue-400))' : '4px solid transparent',
-                    boxShadow: props.isFocused ? `inset 0 0 0 1px ${isDarkMode ? 'rgb(var(--c-blue-300))' : 'rgb(var(--c-blue-400))'}` : 'none',
+                    boxShadow: props.isFocused ? 'inset 0 0 0 1px rgb(var(--c-blue-400))' : 'none',
                 },
             }}
         >
@@ -136,10 +136,6 @@ const OrderDropdown: React.FC<DropdownProps> = ({
 
         return values.map((type) => String(type).trim()).filter(Boolean);
     }, [resolvedOrderType]);
-    const isDarkMode =
-        typeof document !== 'undefined' &&
-        document.documentElement.classList.contains('dark');
-
     React.useEffect(() => {
         if (!focusTrigger || isDisabled) {
             return;
@@ -315,18 +311,17 @@ const OrderDropdown: React.FC<DropdownProps> = ({
                         borderColor: 'blue',
                         paddingLeft: 12,
                         backgroundColor: state.isSelected
-                            ? (isDarkMode ? 'rgb(var(--c-blue-700))' : 'rgb(var(--c-blue-600))')
+                            ? OPTION_BG_SELECTED
                             : state.isFocused
-                                ? (isDarkMode ? 'rgb(var(--c-slate-700))' : 'rgb(var(--c-blue-100))')
-                                : (isDarkMode ? 'rgb(var(--c-gray-700))' : 'rgb(var(--c-gray-100))'),
-                        color: state.isSelected
-                            ? 'rgb(var(--c-white))'
-                            : (isDarkMode ? 'rgb(var(--c-gray-100))' : 'rgb(var(--c-slate-900))'),
+                                ? OPTION_BG_FOCUSED
+                                : OPTION_BG,
+                        color: state.isSelected ? 'rgb(var(--c-white))' : 'rgb(var(--c-text))',
                     }),
                     menu: (base) => ({
                         ...base,
                         zIndex: 1000,
-                        borderColor: 'rgb(var(--c-black-2))',
+                        backgroundColor: OPTION_BG,
+                        borderColor: 'rgb(var(--c-border-strong))',
                     }),
                 }, heightPx)}
                 defaultValue={defaultValue}

@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import i18n from '../../../i18n';
 import {
   API_BRANCH_TRANSFER_DETAILS_URL,
   API_BRANCH_TRANSFER_LIST_URL,
@@ -96,11 +97,11 @@ export const getBranchTransfers = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to load branch transfers',
+        i18n.t('stockUi.transferList.loadFailed'),
     );
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     );
   }
 });
@@ -126,11 +127,11 @@ export const getBranchTransferDetails = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to load transfer details',
+        i18n.t('stockUi.branchTransfer.loadDetailsFailed'),
     );
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     );
   }
 });
@@ -158,12 +159,12 @@ const storeBranchTransferThunk = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       responseData?.error?.message ||
         responseData?.message ||
-        'Failed to save branch transfer',
+        i18n.t('stockUi.branchTransfer.saveFailed'),
     );
   } catch (err: any) {
     const fallback = {
       success: false,
-      message: err?.response?.data?.message || err?.message || 'Something went wrong',
+      message: err?.response?.data?.message || err?.message || i18n.t('stockUi.warehouse.somethingWrong'),
     };
     if (typeof callback === 'function') {
       callback(fallback);
@@ -203,7 +204,7 @@ const branchTransferSlice = createSlice({
       })
       .addCase(getBranchTransfers.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = action.payload || 'Failed to load branch transfers';
+        state.errors = action.payload || i18n.t('stockUi.transferList.loadFailed');
       })
       .addCase(getBranchTransferDetails.pending, (state) => {
         state.isLoadingDetails = true;
@@ -215,7 +216,7 @@ const branchTransferSlice = createSlice({
       })
       .addCase(getBranchTransferDetails.rejected, (state, action) => {
         state.isLoadingDetails = false;
-        state.errors = action.payload || 'Failed to load transfer details';
+        state.errors = action.payload || i18n.t('stockUi.branchTransfer.loadDetailsFailed');
       })
       .addCase(storeBranchTransferThunk.pending, (state) => {
         state.isSaving = true;
@@ -227,7 +228,7 @@ const branchTransferSlice = createSlice({
       })
       .addCase(storeBranchTransferThunk.rejected, (state, action) => {
         state.isSaving = false;
-        state.errors = action.payload || 'Failed to save branch transfer';
+        state.errors = action.payload || i18n.t('stockUi.branchTransfer.saveFailed');
       });
   },
 });

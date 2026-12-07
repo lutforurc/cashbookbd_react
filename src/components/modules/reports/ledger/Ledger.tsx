@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { CARD } from '../../../../theme/surfaceStyles';
+import { FIELD_HEIGHT } from '../../../../theme/fieldStyles';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
@@ -59,6 +60,7 @@ import { useCombinedEntryRoute } from '../../../utils/hooks/useCombinedEntryRout
 import { useRemoveVoucherApproval } from '../../vouchers';
 import routes from '../../../services/appRoutes';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
+import { useTranslation } from 'react-i18next';
 
 const LEDGER_FILTER_STORAGE_KEY = 'ledger-filter-state';
 
@@ -99,6 +101,7 @@ const readSavedLedgerFilters = (): LedgerSavedFilters | null => {
 };
 
 const Ledger = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
@@ -147,14 +150,14 @@ const Ledger = (user: any) => {
     }
 
     if (Number(row?.debit || 0) > 0) {
-      return 'Balance Receivable';
+      return t('reportUiB.balanceReceivable');
     }
 
     if (Number(row?.credit || 0) > 0) {
-      return 'Balance Payable';
+      return t('reportUiB.balancePayable');
     }
 
-    return 'Balance';
+    return t('uiLabel.Balance');
   };
 
   useEffect(() => {
@@ -284,7 +287,7 @@ const Ledger = (user: any) => {
     const startD = dayjs(startDate).format('YYYY-MM-DD'); // Adjust format as needed
     const endD = dayjs(endDate).format('YYYY-MM-DD'); // Adjust format as needed
     if (!ledgerId) {
-      toast.info('Please select ledger account.');
+      toast.info(t('reportUiB.selectLedgerAccount'));
       return;
     }
     dispatch(
@@ -357,7 +360,7 @@ const Ledger = (user: any) => {
     );
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiB.approvalIdNotFound'));
       return;
     }
 
@@ -367,7 +370,7 @@ const Ledger = (user: any) => {
       const result = response?.data;
 
       if (result === '1' || result?.success) {
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiB.voucherApproved'));
         setShowApproveConfirm(false);
         setSelectedApprovalRow(null);
         handleActionButtonClick();
@@ -375,13 +378,13 @@ const Ledger = (user: any) => {
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiB.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiB.voucherApprovalFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Voucher approval failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiB.voucherApprovalFailed'));
     } finally {
       setApprovingId(null);
     }
@@ -405,7 +408,7 @@ const Ledger = (user: any) => {
       const combinedOpenState = getCombinedVoucherOpenState(row);
       if (combinedOpenState.hasApprovedVoucher) {
         if (!combinedOpenState.editableVoucherNo) {
-          toast.error('Approved voucher cannot be opened.');
+          toast.error(t('reportUiB.approvedVoucherCannotOpen'));
           return;
         }
 
@@ -413,7 +416,7 @@ const Ledger = (user: any) => {
         const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
         if (!editTarget || !editState) {
-          toast.error('Edit route not found for this voucher.');
+          toast.error(t('reportUiB.editRouteNotFound'));
           return;
         }
 
@@ -444,7 +447,7 @@ const Ledger = (user: any) => {
     const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiB.editRouteNotFound'));
       return;
     }
 
@@ -456,7 +459,7 @@ const Ledger = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '80px',
       headerClass: 'items-center text-center',
       cellClass: 'items-center text-center',
@@ -466,13 +469,13 @@ const Ledger = (user: any) => {
     },
     {
       key: 'vr_date',
-      header: 'Vr Date',
+      header: t('uiLabel.VR Date'),
       render: (row: any) => <div className="">{row.vr_date && formatDate(row.vr_date)}</div>,
       width: '90px',
     },
     {
       key: 'vr_no',
-      header: 'Vr No', 
+      header: t('uiLabel.Vr No'), 
       width: '90px',
       render: (row: any) => (
         <div
@@ -490,7 +493,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'name',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: any) => (
         <>
           <p>{ row.cash_transaction_type ? row.cash_transaction_type : getLedgerRowName(row)}</p>
@@ -520,7 +523,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'credit',
-      header: 'Debit',
+      header: t('uiLabel.Debit'),
       width: '120px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -532,7 +535,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'debit',
-      header: 'Credit',
+      header: t('uiLabel.Credit'),
       width: '120px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -544,7 +547,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'running_balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       width: '140px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -560,7 +563,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'voucher_image',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       render: (row: any) => {
         return (
           <ImagePopup
@@ -573,7 +576,7 @@ const Ledger = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -633,7 +636,7 @@ const Ledger = (user: any) => {
 
   const printBespoke = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Ledger',
+    documentTitle: t('uiLabel.Ledger'),
   });
 
   // The report about to be printed through a saved layout, held with its data
@@ -646,7 +649,7 @@ const Ledger = (user: any) => {
   const ledgerPrintRef = useRef<HTMLDivElement>(null);
   const printLedgerDoc = useReactToPrint({
     contentRef: ledgerPrintRef,
-    documentTitle: 'Ledger',
+    documentTitle: t('uiLabel.Ledger'),
     onAfterPrint: () => setLedgerDoc(null),
   });
 
@@ -767,7 +770,7 @@ const Ledger = (user: any) => {
   };
 
   const branchOptions = settings?.data?.branch?.branch_types_id === 1
-    ? [{ id: "", name: "Select All Branch" }, ...(dropdownData ?? [])]
+    ? [{ id: "", name: t('uiLabel.All Branches') }, ...(dropdownData ?? [])]
     : [...(dropdownData ?? [])];
 
 
@@ -775,7 +778,7 @@ const Ledger = (user: any) => {
   const filterFields = (
     <>
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
         {branchDdlData.isLoading == true ? <Loader /> : ''}
         <BranchDropdown
  defaultValue={user?.user?.branch_id}
@@ -787,7 +790,7 @@ const Ledger = (user: any) => {
       </div>
 
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Ledger</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('reportUiB.selectLedger')}</label>
         <DdlMultiline
  onSelect={selectedLedgerOptionHandler}
  value={selectedLedgerOption}
@@ -797,7 +800,7 @@ const Ledger = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
         <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
@@ -807,7 +810,7 @@ const Ledger = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
         <InputDatePicker
  setCurrentDate={handleEndDate}
  className="font-medium text-sm w-full "
@@ -823,9 +826,9 @@ const Ledger = (user: any) => {
       {/* The layout switch sits beside the heading, not down among the toolbar
           fields: those carry captions of their own, and a switch among them
           reads as if it labelled the field next to it. */}
-      <HelmetTitle title={'Ledger'}>
+      <HelmetTitle title={t('uiLabel.Ledger')}>
         <ToggleSwitch
-          label="Descending"
+          label={t('uiLabel.Descending')}
           checked={descending}
           onChange={handleDescendingChange}
         />
@@ -850,14 +853,14 @@ const Ledger = (user: any) => {
                 <ButtonLoading
                   onClick={handleActionButtonClick}
                   buttonLoading={buttonLoading}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   className="px-6"
                   icon={<FiCheckSquare />}
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   icon={<FiRotateCcw />}
                   className="px-4"
                 />
@@ -870,7 +873,7 @@ const Ledger = (user: any) => {
           {useFilterMenuEnabled ? (
             <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               {selectedLedgerName ? (
-                <div className={`flex h-10 min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-slate-700 dark:text-slate-100`}>
+                <div className={`flex ${FIELD_HEIGHT} min-w-[220px] max-w-[320px] items-center rounded ${CARD} px-3 text-sm font-medium text-[rgb(var(--c-text))]`}>
                   <span className="truncate" title={selectedLedgerName}>{selectedLedgerName}</span>
                 </div>
               ) : null}
@@ -894,7 +897,7 @@ const Ledger = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -904,14 +907,14 @@ const Ledger = (user: any) => {
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
@@ -935,7 +938,7 @@ const Ledger = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
@@ -954,7 +957,7 @@ const Ledger = (user: any) => {
             rows={tableData || []}
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Ledger"
+            title={t('uiLabel.Ledger')}
             coal4={coal4.coal4ById || undefined}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}

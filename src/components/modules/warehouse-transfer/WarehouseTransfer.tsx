@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FiAlertCircle, FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import HelmetTitle from '../../utils/others/HelmetTitle'; 
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons'; 
@@ -47,6 +48,7 @@ type TransferItem = {
 };
 
 const BranchTransfer = () => {
+  const { t } = useTranslation();
   const mobileFormat = useMobileFormat();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
@@ -194,7 +196,7 @@ const BranchTransfer = () => {
 
         // A receive is corrected from its own screen; this one raises issues.
         if (Number(master?.transfer_type) !== 1) {
-          toast.error('Only an issue can be edited on this screen.');
+          toast.error(t('stockUi.branchTransfer.onlyIssueEditable'));
           navigate(ROUTES.report_branch_transfer_list);
           return;
         }
@@ -238,7 +240,7 @@ const BranchTransfer = () => {
         setEditingId(editTransferId);
         setEditingVrNo(master?.vr_no || '');
       })
-      .catch(() => toast.error('Could not load this transfer.'))
+      .catch(() => toast.error(t('stockUi.branchTransfer.loadFailed')))
       .finally(() => setLoadingVoucher(false));
     // Loaded once, for the voucher the list named.
   }, [dispatch, editTransferId]);
@@ -357,23 +359,19 @@ const BranchTransfer = () => {
 
   const validateLineItem = () => {
     if (!lineItem.productId) {
-      toast.error('Please select product');
+      toast.error(t('stockUi.branchTransfer.selectProduct'));
       return false;
     }
     if (!lineItem.quantity || Number(lineItem.quantity) <= 0) {
-      toast.error('Please enter valid quantity');
-      return false;
-    }
-    if (lineItem.rate === '' || Number(lineItem.rate) < 0) {
-      toast.error('Please enter valid rate');
+      toast.error(t('stockUi.branchTransfer.enterValidQty'));
       return false;
     }
     if (lineItem.damagedQty !== '' && Number(lineItem.damagedQty) < 0) {
-      toast.error('Damaged qty cannot be negative');
+      toast.error(t('stockUi.branchTransfer.damagedNegative'));
       return false;
     }
     if (lineItem.shortQty !== '' && Number(lineItem.shortQty) < 0) {
-      toast.error('Short qty cannot be negative');
+      toast.error(t('stockUi.branchTransfer.shortNegative'));
       return false;
     }
     return true;
@@ -470,7 +468,7 @@ const BranchTransfer = () => {
       setSaveButtonLoading(false);
       if (response?.success) {
         toast.success(
-          response?.message || (editing ? 'Branch transfer updated' : 'Branch transfer saved'),
+          response?.message || (editing ? t('stockUi.branchTransfer.updated') : t('stockUi.branchTransfer.saved')),
         );
         resetForm();
         // A corrected voucher is read back where it was opened from: the
@@ -483,13 +481,13 @@ const BranchTransfer = () => {
         setStockWarning({
           rows: Array.isArray(response?.shortage_rows) ? response.shortage_rows : [],
           shortages: Array.isArray(response?.shortages) ? response.shortages : [],
-          message: response?.message || 'Not enough stock at the source branch.',
+          message: response?.message || t('stockUi.branchTransfer.notEnoughStockMsg'),
           payload,
         });
         return;
       }
       toast.error(
-        response?.message || (editing ? 'Failed to update branch transfer' : 'Failed to save branch transfer'),
+        response?.message || (editing ? t('stockUi.branchTransfer.updateFailed') : t('stockUi.branchTransfer.saveFailed')),
       );
     };
 
@@ -502,28 +500,28 @@ const BranchTransfer = () => {
 
   const handleSave = async () => {
     if (toBranchOptions.length < 2) {
-      toast.error('At least two branches are required for transfer');
+      toast.error(t('stockUi.branchTransfer.twoBranchesRequired'));
       return;
     }
     if (!formData.fromBranch || !formData.toBranch) {
-      toast.error('From and To branch are required');
+      toast.error(t('stockUi.branchTransfer.fromToRequired'));
       return;
     }
     if (formData.fromBranch === formData.toBranch) {
-      toast.error('From and To branch cannot be same');
+      toast.error(t('stockUi.branchTransfer.fromToSame'));
       return;
     }
     const receiverMobile = formData.receiverMobileNumber.trim();
     if (receiverMobile && !/^\d+$/.test(receiverMobile)) {
-      toast.error('Receiver mobile number must contain digits only');
+      toast.error(t('stockUi.branchTransfer.mobileDigitsOnly'));
       return;
     }
     if (receiverMobile && (receiverMobile.length < 6 || receiverMobile.length > 32)) {
-      toast.error('Receiver mobile number must be between 6 and 32 digits');
+      toast.error(t('stockUi.branchTransfer.mobileLength'));
       return;
     }
     if (!formData.products.length) {
-      toast.error('Please add at least one product');
+      toast.error(t('stockUi.branchTransfer.addOneProduct'));
       return;
     }
 
@@ -586,7 +584,7 @@ const BranchTransfer = () => {
   };
   return (
     <div>
-      <HelmetTitle title={editingId ? 'Edit Branch Issue' : 'Branch Issue'} />
+      <HelmetTitle title={editingId ? t('stockUi.branchTransfer.editTitle') : t('stockUi.branchTransfer.title')} />
 
       {/* Says which voucher is on the screen, and offers the way out of it. A
           form that looks exactly like a blank one but saves over an existing
@@ -594,8 +592,8 @@ const BranchTransfer = () => {
       {editingId ? (
         <div className="mb-3 flex items-center justify-between gap-3 rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-900/20">
           <span className="text-sm font-medium text-amber-800 dark:text-amber-100">
-            Editing issue {editingVrNo || `#${editingId}`}
-            {loadingVoucher ? ' — loading…' : ''}
+            {t('stockUi.branchTransfer.editingIssue', { no: editingVrNo || `#${editingId}` })}
+            {loadingVoucher ? ` — ${t('stockUi.branchTransfer.loading')}` : ''}
           </span>
           <Button
             type="button"
@@ -603,7 +601,7 @@ const BranchTransfer = () => {
             className="inline-flex items-center gap-1 rounded-sm border border-amber-400 px-2 py-1 text-xs font-medium text-amber-800 transition hover:bg-amber-100 dark:text-amber-100 dark:hover:bg-amber-900/40"
           >
             <FiX className="h-3.5 w-3.5" />
-            Cancel
+            {t('uiLabel.Cancel')}
           </Button>
         </div>
       ) : null}
@@ -615,7 +613,7 @@ const BranchTransfer = () => {
             moves. Everything below only describes a transfer already scoped. */}
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">From Branch</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.From Branch')}</label>
             {/* Fixed once the voucher exists: the issue lives in the sending
                 branch's book and carries that branch's number, so moving it
                 elsewhere is a different voucher, not an edit of this one. */}
@@ -631,7 +629,7 @@ const BranchTransfer = () => {
             />
           </div>
           <div>
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">To Branch</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.To Branch')}</label>
             <BranchDropdown
               id="toBranch"
               name="toBranch"
@@ -646,7 +644,7 @@ const BranchTransfer = () => {
           <InputDatePicker
  id="transferDate"
  name="transferDate"
- label="Challan Date"
+ label={t('uiLabel.Challan Date')}
  selectedDate={transferDate}
  setSelectedDate={setTransferDate}
  setCurrentDate={handleTransferDateChange}
@@ -655,8 +653,8 @@ const BranchTransfer = () => {
           <InputElement
             id="challanNumber"
             name="challanNumber"
-            label="Challan Number"
-            placeholder="Enter challan number"
+            label={t('uiLabel.Challan Number')}
+            placeholder={t('stockUi.branchTransfer.phChallanNo')}
             value={formData.challanNumber}
             onChange={handleFormInput}
           />
@@ -667,8 +665,8 @@ const BranchTransfer = () => {
           <InputElement
             id="receiverName"
             name="receiverName"
-            label="Receiver Name"
-            placeholder="Enter receiver name"
+            label={t('uiLabel.Receiver Name')}
+            placeholder={t('stockUi.branchTransfer.phReceiverName')}
             value={formData.receiverName}
             onChange={handleFormInput}
           />
@@ -678,8 +676,8 @@ const BranchTransfer = () => {
             type="tel"
             inputMode="numeric"
             pattern="[0-9]*"
-            label="Receiver Mobile"
-            placeholder="Enter mobile number"
+            label={t('uiLabel.Receiver Mobile')}
+            placeholder={t('stockUi.branchTransfer.phMobile')}
             value={formData.receiverMobileNumber}
             onChange={handleFormInput}
           />
@@ -693,16 +691,16 @@ const BranchTransfer = () => {
           <InputElement
             id="driverName"
             name="driverName"
-            label="Driver Name"
-            placeholder="Enter driver name"
+            label={t('uiLabel.Driver Name')}
+            placeholder={t('stockUi.branchTransfer.phDriverName')}
             value={formData.driverName}
             onChange={handleFormInput}
           />
           <InputElement
             id="driverMobile"
             name="driverMobile"
-            label="Driver Mobile"
-            placeholder="Enter driver mobile"
+            label={t('uiLabel.Driver Mobile')}
+            placeholder={t('stockUi.branchTransfer.phDriverMobile')}
             value={formData.driverMobile}
             onChange={handleFormInput}
           />
@@ -713,8 +711,8 @@ const BranchTransfer = () => {
           <InputElement
             id="note"
             name="note"
-            label="Note"
-            placeholder="Transfer note"
+            label={t('uiLabel.Note')}
+            placeholder={t('uiLabel.Transfer note')}
             value={formData.note}
             onChange={handleFormInput}
           />
@@ -723,7 +721,7 @@ const BranchTransfer = () => {
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-4">
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Product</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
  id="transferProduct"
  name="transferProduct"
@@ -747,7 +745,7 @@ const BranchTransfer = () => {
  name="quantity"
  className=''
  type="number"
- label={`Quantity ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+ label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
  value={lineItem.quantity}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -760,7 +758,7 @@ const BranchTransfer = () => {
  name="damagedQty"
  className=''
  type="number"
- label="Damaged Qty"
+ label={t('uiLabel.Damaged Qty')}
  value={lineItem.damagedQty}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -772,7 +770,7 @@ const BranchTransfer = () => {
  name="shortQty"
  className=''
  type="number"
- label="Short Qty"
+ label={t('uiLabel.Short Qty')}
  value={lineItem.shortQty}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -784,7 +782,10 @@ const BranchTransfer = () => {
  name="rate"
  className=''
  type="number"
- label="Rate"
+ // Display only: the save never sends a rate -- the server costs the goods
+ // from the stock they leave, so this is the product's list rate as a guide.
+ disabled
+ label={t('stockUi.branchTransfer.estRate')}
  value={lineItem.rate}
  placeholder="0"
  onChange={handleLineItemChange}
@@ -799,7 +800,7 @@ const BranchTransfer = () => {
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
-            label="Update Item"
+            label={t('uiLabel.Update Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiEdit2 className="text-lg mr-2" />}
           />
@@ -807,7 +808,7 @@ const BranchTransfer = () => {
           <ButtonLoading
             onClick={handleAddProduct}
             buttonLoading={false}
-            label="Add Item"
+            label={t('uiLabel.Add Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -815,7 +816,7 @@ const BranchTransfer = () => {
         <ButtonLoading
           onClick={clearLineForm}
           buttonLoading={false}
-          label="Clear Item"
+          label={t('uiLabel.Clear Item')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -825,11 +826,11 @@ const BranchTransfer = () => {
           label={
             saveButtonLoading
               ? editingId
-                ? 'Updating...'
-                : 'Saving...'
+                ? t('stockUi.branchTransfer.updating')
+                : t('uiLabel.Saving...')
               : editingId
-                ? 'Update'
-                : 'Save'
+                ? t('uiLabel.Update')
+                : t('uiLabel.Save')
           }
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg mr-2" />}
@@ -837,7 +838,7 @@ const BranchTransfer = () => {
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label="Reset All"
+          label={t('uiLabel.Reset All')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -847,14 +848,14 @@ const BranchTransfer = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Damaged Qty</th>
-              <th className="px-2 py-2 text-right">Short Qty</th>
-              <th className="px-2 py-2 text-right">Rate</th>
-              <th className="px-2 py-2 text-right">Amount</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Damaged Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Short Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('stockUi.branchTransfer.estRate')}</th>
+              <th className="px-2 py-2 text-right">{t('stockUi.branchTransfer.estAmount')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -896,7 +897,7 @@ const BranchTransfer = () => {
             {formData.products.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={8} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No product added
+                  {t('uiLabel.No product added')}
                 </td>
               </tr>
             )}
@@ -909,16 +910,16 @@ const BranchTransfer = () => {
           <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
             <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
               <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
-                Mobile Number Already Exists
+                {t('stockUi.branchTransfer.mobileExistsTitle')}
               </h3>
               <p className="mt-1 text-sm text-amber-700 dark:text-amber-200">
-                This mobile number already exists: {duplicateWarning.mobile}
+                {t('stockUi.branchTransfer.mobileExists', { mobile: duplicateWarning.mobile })}
               </p>
             </div>
 
             <div className="px-4 py-4">
               <p className="text-sm text-gray-700 dark:text-gray-200">
-                You can continue and save this transfer with the same receiver mobile, or cancel and change it.
+                {t('stockUi.branchTransfer.mobileExistsHelp')}
               </p>
 
               {duplicateWarning.items.length > 0 ? (
@@ -947,13 +948,13 @@ const BranchTransfer = () => {
                 onClick={handleDuplicateCancel}
                 className={buttonClass('outline', 'px-4 text-sm')}
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleDuplicateContinue}
                 buttonLoading={saveButtonLoading}
-                label="Continue Save"
+                label={t('uiLabel.Continue Save')}
                 className="whitespace-nowrap px-4 py-2"
                 icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}
@@ -969,35 +970,35 @@ const BranchTransfer = () => {
             <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
               <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
               <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">
-                Not Enough Stock
+                {t('uiLabel.Not Enough Stock')}
               </h3>
             </div>
 
             <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
               {stockWarning.rows.length > 0 ? (
                 <>
-                  <p>Not enough stock at the source branch for</p>
+                  <p>{t('stockUi.branchTransfer.notEnoughFor')}</p>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-6">
                     {stockWarning.rows.map((row, i) => (
                       <li key={i}>
                         <span className="font-medium">{row.name}</span>
                         {' — '}
                         <span className="font-semibold text-danger">
-                          Available {thousandSeparator(Number(row.available))}
+                          {t('uiLabel.Available')} {thousandSeparator(Number(row.available))}
                         </span>
                         {', '}
                         <span className="font-semibold text-warning">
-                          Requested {thousandSeparator(Number(row.requested))}
+                          {t('stockUi.branchTransfer.requested')} {thousandSeparator(Number(row.requested))}
                         </span>
                         {i === stockWarning.rows.length - 1 ? '.' : ';'}
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-3">You can transfer anyway.</p>
+                  <p className="mt-3">{t('stockUi.branchTransfer.transferAnyway')}</p>
                 </>
               ) : stockWarning.shortages.length > 0 ? (
                 <>
-                  <p>Not enough stock at the source branch for</p>
+                  <p>{t('stockUi.branchTransfer.notEnoughFor')}</p>
                   <ol className="mt-1 list-decimal space-y-0.5 pl-6">
                     {stockWarning.shortages.map((line, i) => (
                       <li key={i}>
@@ -1006,7 +1007,7 @@ const BranchTransfer = () => {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-3">You can transfer anyway.</p>
+                  <p className="mt-3">{t('stockUi.branchTransfer.transferAnyway')}</p>
                 </>
               ) : (
                 <p>{stockWarning.message}</p>
@@ -1019,13 +1020,13 @@ const BranchTransfer = () => {
                 onClick={handleStockCancel}
                 className={buttonClass('outline', 'px-4 text-sm')}
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleStockContinue}
                 buttonLoading={saveButtonLoading}
-                label="Continue Save"
+                label={t('uiLabel.Continue Save')}
                 className="whitespace-nowrap px-4 py-2"
                 icon={<FiSave className="text-lg mr-2" />}
                 disabled={saveButtonLoading}

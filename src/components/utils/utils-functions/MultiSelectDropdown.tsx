@@ -4,7 +4,6 @@ import Select, {
   OptionProps,
   ValueContainerProps,
 } from 'react-select';
-import useLocalStorage from '../../../hooks/useLocalStorage';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
 import { wordFilterOption } from './searchText';
 
@@ -70,9 +69,9 @@ const MultiSelectDropdown = ({
   isDisabled = false,
   menuPortal = false,
 }: Props) => {
-  const themeMode = useLocalStorage('color-theme', 'light');
-  const darkMode = themeMode[0] === 'dark';
-
+  // Colours are theme tokens, not a light/dark branch: the token already holds
+  // the right value for Light, Dark and Modern, and a look switch repaints at
+  // once without reading the stored theme.
   const styles: StylesConfig<Option, true> = {
     /* ===== Control ===== */
     control: (base, state) => ({
@@ -82,12 +81,8 @@ const MultiSelectDropdown = ({
       minHeight: FIELD_HEIGHT_REM,
       height: FIELD_HEIGHT_REM,
       borderRadius: '0.125rem',
-      borderColor: state.isFocused
-        ? 'rgb(var(--c-blue-500))'
-        : darkMode
-        ? 'rgb(var(--c-gray-600))'
-        : 'rgb(var(--c-gray-300))',
-      backgroundColor: darkMode ? 'rgb(var(--c-gray-800))' : 'rgb(var(--c-white))',
+      borderColor: state.isFocused ? 'rgb(var(--c-focus))' : 'rgb(var(--c-border-strong))',
+      backgroundColor: 'rgb(var(--c-surface))',
       boxShadow: 'none',
       fontSize: '0.875rem',
       cursor: 'pointer',
@@ -129,7 +124,7 @@ const MultiSelectDropdown = ({
 
     placeholder: (base) => ({
       ...base,
-      color: darkMode ? 'rgb(var(--c-gray-400))' : 'rgb(var(--c-gray-500))',
+      color: 'rgb(var(--c-text-muted))',
       margin: 0,
     }),
 
@@ -137,28 +132,24 @@ const MultiSelectDropdown = ({
       ...base,
       margin: 0,
       padding: 0,
-      color: darkMode ? 'rgb(var(--c-white))' : 'rgb(var(--c-gray-900))',
+      color: 'rgb(var(--c-text))',
       cursor: 'pointer',
     }),
 
     menu: (base) => ({
       ...base,
-      backgroundColor: darkMode ? 'rgb(var(--c-gray-800))' : 'rgb(var(--c-white))',
+      backgroundColor: 'rgb(var(--c-surface))',
       zIndex: 50,
     }),
 
     option: (base, { isFocused, isSelected }) => ({
       ...base,
       backgroundColor: isFocused
-        ? darkMode
-          ? 'rgb(var(--c-gray-700))'
-          : 'rgb(var(--c-gray-200))'
+        ? 'rgb(var(--c-page))'
         : isSelected
-        ? darkMode
-          ? 'rgb(var(--c-gray-600))'
-          : 'rgb(var(--c-gray-300))'
+        ? 'rgb(var(--c-table-head))'
         : 'transparent',
-      color: darkMode ? 'rgb(var(--c-gray-200))' : 'rgb(var(--c-gray-900))',
+      color: 'rgb(var(--c-text))',
       fontSize: '0.875rem',
 
       cursor: 'pointer',

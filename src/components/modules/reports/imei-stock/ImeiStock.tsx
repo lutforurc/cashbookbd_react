@@ -17,6 +17,7 @@ import routes from '../../../services/appRoutes';
 import { API_REPORT_STOCK_IMEI_DATA_URL } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 
 type ProductOption = {
   value: string;
@@ -38,6 +39,7 @@ const extractImeis = (payload: any): string[] => {
 };
 
 const ImeiStock = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const printRef = useRef<HTMLDivElement>(null);
@@ -63,7 +65,7 @@ const ImeiStock = () => {
 
   const handleLoad = async () => {
     if (!selectedProductId) {
-      toast.info('Please select product.');
+      toast.info(t('reportUiB.selectProduct'));
       return;
     }
 
@@ -79,7 +81,7 @@ const ImeiStock = () => {
       setImeis(extractImeis(data));
     } catch (error: any) {
       setImeis([]);
-      toast.error(error?.response?.data?.message || 'IMEI stock data load failed.');
+      toast.error(error?.response?.data?.message || t('reportUiB.reportLoadFailed'));
     } finally {
       setLoading(false);
     }
@@ -93,7 +95,7 @@ const ImeiStock = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'IMEI Stock',
+    documentTitle: t('tabLabel.IMEI Stock'),
   });
 
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
@@ -103,20 +105,20 @@ const ImeiStock = () => {
 
   return (
     <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
-      <HelmetTitle title="IMEI Stock" />
+      <HelmetTitle title={t('tabLabel.IMEI Stock')} />
 
       <div className={`${SURFACE} px-5 py-4 shadow-sm`}>
 
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
           <div>
-            <label className={labelClass}>Select Branch</label>
+            <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             <Select
               value={branchId}
               onChange={(event) => setBranchId(event.target.value)}
               className={controlClass}
             >
-              <option value="">All Branch</option>
+              <option value="">{t('uiLabel.All Branch')}</option>
               {branchOptions.map((branch: any) => (
                 <option key={branch.id} value={branch.id}>
                   {branch.name}
@@ -127,12 +129,12 @@ const ImeiStock = () => {
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <label className={labelClass}>Select Product</label>
+              <label className={labelClass}>{t('uiLabel.Select Product')}</label>
               <Button
                 type="button"
                 onClick={() => setSelectedProduct(null)}
                 className={`${ICON_BUTTON_QUIET} mb-1`}
-                title="Clear product"
+                title={t('uiLabel.Clear product')}
               >
                 
               </Button>
@@ -147,14 +149,14 @@ const ImeiStock = () => {
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
-              label="Go"
+              label={t('uiLabel.Go')}
               icon={<FiCheckSquare />}
               className="px-5 uppercase"
             />
             <ButtonLoading
               onClick={handlePrint}
               buttonLoading={false}
-              label="Print"
+              label={t('uiLabel.Print')}
               icon={<FiPrinter />}
               className="px-5 uppercase"
               disabled={imeis.length === 0}
@@ -162,7 +164,7 @@ const ImeiStock = () => {
             <ButtonLoading
               onClick={() => navigate(routes.dashboard)}
               buttonLoading={false}
-              label="Home"
+              label={t('uiLabel.Home')}
               icon={<FiHome />}
               className="px-5 uppercase"
             />
@@ -188,7 +190,7 @@ const ImeiStock = () => {
           </ol>
         ) : (
           <p className="py-5 text-sm text-slate-500 dark:text-slate-300">
-            No IMEI stock data found.
+            {t('uiLabel.No IMEI stock data found.')}
           </p>
         )}
       </div>

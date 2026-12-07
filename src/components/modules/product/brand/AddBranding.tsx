@@ -96,17 +96,17 @@ const AddBranding = () => {
    */
   const validate = () => {
     if (!(formData.name || '').trim()) {
-      toast.error('Please enter brand name.');
+      toast.error(t('stockUi.brand.nameRequired'));
       return false;
     }
     // "Enable Bangla" on: the Bangla name is required too.
     if (localCode && !(formData.name_local || '').trim()) {
-      toast.error(t('data.localRequired', { field: 'Brand Name', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Brand Name'), language: localName }));
       return false;
     }
     const email = (formData.email || '').trim();
     if (email && !isValidEmail(email)) {
-      toast.error('Please enter a valid email.');
+      toast.error(t('stockUi.brand.emailInvalid'));
       return false;
     }
     return true;
@@ -121,9 +121,9 @@ const AddBranding = () => {
 
     try {
         const response = await dispatch(saveBrand(formData)).unwrap();
-          toast.success(response.message || 'Manufacturer saved successfully');
+          toast.success(response.message || t('stockUi.brand.savedOk'));
         } catch (err: any) {
-          toast.error(typeof err === 'string' ? err : err?.message || 'Failed to save manufacturer');
+          toast.error(typeof err === 'string' ? err : err?.message || t('stockUi.brand.saveFailed'));
         } finally {
          setButtonLoading(false);
         }
@@ -141,12 +141,12 @@ const AddBranding = () => {
         setButtonLoading(false);
 
         if (d?.success) {
-          toast.success(d?.message || 'Manufacturer updated successfully');
+          toast.success(d?.message || t('stockUi.brand.updatedOk'));
           setTimeout(() => {
             navigate('/product-manufacturer/manufacturer-list'); // ✅ আপনার রাউট অনুযায়ী চেঞ্জ করুন
           }, 700);
         } else {
-          toast.error(d?.message || 'Update failed');
+          toast.error(d?.message || t('stockUi.brand.updateFailed'));
         }
       }),
     );
@@ -154,7 +154,7 @@ const AddBranding = () => {
 
   return (
     <div>
-      <HelmetTitle title={formData?.id ? 'Edit Brand' : 'Add Brand'} />
+      <HelmetTitle title={formData?.id ? t('uiLabel.Edit Brand') : t('uiLabel.Add Brand')} />
 
       {brand?.isLoading === true ? <Loader /> : null}
 
@@ -164,8 +164,8 @@ const AddBranding = () => {
           kind="name"
           value={formData.name}
           localValue={formData.name_local || ''}
-          placeholder="Enter Brand Name"
-          label="Brand Name"
+          placeholder={t('stockUi.brand.enterName')}
+          label={t('uiLabel.Brand Name')}
           onChange={handleOnChange}
           onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
         />
@@ -174,8 +174,8 @@ const AddBranding = () => {
           id="email"
           value={formData.email}
           name="email"
-          placeholder="Enter Email"
-          label="Email (Optional)"
+          placeholder={t('stockUi.brand.enterEmail')}
+          label={t('uiLabel.Email (Optional)')}
           className=""
           onChange={handleOnChange}
         />
@@ -184,8 +184,8 @@ const AddBranding = () => {
           id="contacts"
           value={formData.contacts}
           name="contacts"
-          placeholder="Enter Contact Number"
-          label="Contact (Optional)"
+          placeholder={t('stockUi.brand.enterContact')}
+          label={t('uiLabel.Contact (Optional)')}
           className=""
           onChange={handleOnChange}
         />
@@ -194,8 +194,8 @@ const AddBranding = () => {
           id="address"
           value={formData.address}
           name="address"
-          placeholder="Enter Address"
-          label="Address (Optional)"
+          placeholder={t('stockUi.brand.enterAddress')}
+          label={t('uiLabel.Address (Optional)')}
           className="md:col-span-2"
           onChange={handleOnChange}
         />
@@ -206,14 +206,14 @@ const AddBranding = () => {
           <ButtonLoading
             onClick={handleUpdate}
             buttonLoading={buttonLoading}
-            label="Update"
+            label={t('uiLabel.Update')}
             className="whitespace-nowrap mr-2 py-1.5"
           />
         ) : (
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={buttonLoading}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap text-center mr-2 p-1.5"
             icon={<FiSave className="text-lg mr-2" />}
           />
@@ -222,7 +222,7 @@ const AddBranding = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.brand_list)}
           buttonLoading={false}
-          label="Go to back"
+          label={t('uiLabel.Go to back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

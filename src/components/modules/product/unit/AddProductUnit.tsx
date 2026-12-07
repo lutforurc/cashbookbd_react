@@ -79,22 +79,22 @@ const AddProductUnit = () => {
 
   const validate = () => {
     if (!(formData.name || '').trim()) {
-      toast.error('Please enter unit name.');
+      toast.error(t('stockUi.unit.nameRequired'));
       return false;
     }
     // "Enable Bangla" on: the Bangla name is required too.
     if (localCode && !(formData.name_local || '').trim()) {
-      toast.error(t('data.localRequired', { field: 'Unit Name', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Unit Name'), language: localName }));
       return false;
     }
 
     if (!(formData.short_name || '').trim()) {
-      toast.error('Please enter unit short name.');
+      toast.error(t('stockUi.unit.shortNameRequired'));
       return false;
     }
 
     if (!(formData.description || '').trim()) {
-      toast.error('Please enter description.');
+      toast.error(t('stockUi.product.descriptionRequired'));
       return false;
     }
 
@@ -108,12 +108,12 @@ const AddProductUnit = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(saveProductUnit(formData)).unwrap();
-      toast.success(response?.message || 'Product unit saved successfully');
+      toast.success(response?.message || t('stockUi.unit.savedOk'));
       setTimeout(() => {
         navigate(ROUTES.product_unit_list);
       }, 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to save product unit');
+      toast.error(err || t('stockUi.unit.saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -126,12 +126,12 @@ const AddProductUnit = () => {
     setButtonLoading(true);
     try {
       const response = await dispatch(updateProductUnit(formData)).unwrap();
-      toast.success(response?.message || 'Product unit updated successfully');
+      toast.success(response?.message || t('stockUi.unit.updatedOk'));
       setTimeout(() => {
         navigate(ROUTES.product_unit_list);
       }, 500);
     } catch (err: any) {
-      toast.error(err || 'Failed to update product unit');
+      toast.error(err || t('stockUi.unit.updateFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -139,7 +139,7 @@ const AddProductUnit = () => {
 
   return (
     <div>
-      <HelmetTitle title={formData?.id ? 'Edit Product Unit' : 'Add Product Unit'} />
+      <HelmetTitle title={formData?.id ? t('uiLabel.Edit Product Unit') : t('uiLabel.Add Product Unit')} />
 
       {productUnit?.isLoading === true ? <Loader /> : null}
 
@@ -149,8 +149,8 @@ const AddProductUnit = () => {
           kind="name"
           value={formData.name}
           localValue={formData.name_local || ''}
-          placeholder="Enter Unit Name"
-          label="Unit Name"
+          placeholder={t('uiLabel.Enter Unit Name')}
+          label={t('uiLabel.Unit Name')}
           onChange={handleOnChange}
           onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
         />
@@ -159,8 +159,8 @@ const AddProductUnit = () => {
           id="short_name"
           value={formData.short_name}
           name="short_name"
-          placeholder="Enter Short Name"
-          label="Short Name"
+          placeholder={t('stockUi.unit.enterShortName')}
+          label={t('uiLabel.Short Name')}
           onChange={handleOnChange}
         />
 
@@ -168,8 +168,8 @@ const AddProductUnit = () => {
           id="description"
           value={formData.description}
           name="description"
-          placeholder="Enter Description"
-          label="Description"
+          placeholder={t('stockUi.unit.enterDescription')}
+          label={t('uiLabel.Description')}
           className="md:col-span-2"
           onChange={handleOnChange}
         />
@@ -180,14 +180,14 @@ const AddProductUnit = () => {
           <ButtonLoading
             onClick={handleUpdate}
             buttonLoading={buttonLoading}
-            label="Update"
+            label={t('uiLabel.Update')}
             className="whitespace-nowrap mr-2 py-1.5"
           />
         ) : (
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={buttonLoading}
-            label="Save"
+            label={t('uiLabel.Save')}
             className="whitespace-nowrap text-center mr-2 p-1.5"
             icon={<FiSave className="text-lg mr-2" />}
           />
@@ -196,7 +196,7 @@ const AddProductUnit = () => {
         <ButtonLoading
           onClick={() => navigate(ROUTES.product_unit_list)}
           buttonLoading={false}
-          label="Go to back"
+          label={t('uiLabel.Go to back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

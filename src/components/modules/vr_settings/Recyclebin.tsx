@@ -17,6 +17,7 @@ import { toast } from 'react-toastify';
 import { FaRecycle } from 'react-icons/fa';
 import { VoucherPrintRegistry } from '../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../vouchers';
+import { useTranslation } from 'react-i18next';
 
 const getRecyclePrintMtmId = (row: any) =>
   [
@@ -71,6 +72,7 @@ const sortRecycleRowsLatestFirst = (rows: any[]) =>
   [...rows].sort((a, b) => getDeletedAtTime(b) - getDeletedAtTime(a));
 
 const Recyclebin = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const voucherRegistryRef = useRef<any>(null);
   const { handleVoucherPrint } = useVoucherPrint(voucherRegistryRef);
@@ -145,7 +147,7 @@ const Recyclebin = () => {
     const mtmId = getRecyclePrintMtmId(row);
 
     if (!row?.vr_no) {
-      toast.error('Invalid voucher data');
+      toast.error(t('adminUi.vrSettings.invalidVoucherData'));
       return;
     }
 
@@ -164,10 +166,10 @@ const Recyclebin = () => {
 
     try {
       const result = await dispatch(removeRecycleBin({ id: selectedRow.id })).unwrap();
-      toast.success(result.message || "Voucher deleted successfully");
+      toast.success(result.message || t('adminUi.vrSettings.voucherDeleted'));
       await dispatch(fetchRecycleBin({ page, per_page: perPage, search, sort_by: 'deleted_at', sort_order: 'desc' })).unwrap();
     } catch (err) {
-      toast.error("Delete failed");
+      toast.error(t('adminUi.vrSettings.deleteFailed'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -183,10 +185,10 @@ const Recyclebin = () => {
 
     try {
       const result = await dispatch(restoreRecycleBin({ id: selectedRow.id })).unwrap();
-      toast.success(result.message || "Voucher restored successfully");
+      toast.success(result.message || t('adminUi.vrSettings.voucherRestored'));
       await dispatch(fetchRecycleBin({ page, per_page: perPage, search, sort_by: 'deleted_at', sort_order: 'desc' })).unwrap();
     } catch (err) {
-      toast.error("Restore failed");
+      toast.error(t('adminUi.vrSettings.restoreFailed'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -197,26 +199,26 @@ const Recyclebin = () => {
 
   // Table columns
   const columns = [
-    { key: 'sl_no', header: 'Sl. No.', headerClass: 'text-center', cellClass: 'text-center' },
+    { key: 'sl_no', header: t('adminUi.vrSettings.slNo'), headerClass: 'text-center', cellClass: 'text-center' },
     {
       key: 'vr_no',
-      header: 'Voucher No',
+      header: t('uiLabel.Voucher No'),
       render: (row: any) => (
         <Button
           type="button"
           className="hover:underline"
           onClick={() => handlePrintRecycle(row)}
-          title="Print Preview"
+          title={t('uiLabel.Print Preview')}
         >
           {row.vr_no}
         </Button>
       ),
     },
-    { key: 'vr_date', header: 'Voucher Date', render: (row: any) => <p>{formatAppDate(row.vr_date) || row.vr_date}</p> },
-    { key: 'coal_name', header: 'Name', render: (row: any) => <p>{row.coal_name}</p> },
+    { key: 'vr_date', header: t('uiLabel.Voucher Date'), render: (row: any) => <p>{formatAppDate(row.vr_date) || row.vr_date}</p> },
+    { key: 'coal_name', header: t('uiLabel.Name'), render: (row: any) => <p>{row.coal_name}</p> },
     {
       key: 'delete_at',
-      header: 'Deleted At',
+      header: t('adminUi.vrSettings.deletedAt'),
       render: (row: any) => (
         <p>
           <span className="font-semibold block">{formatAppDate(row.delete_at) || row.delete_at}</span>
@@ -226,34 +228,34 @@ const Recyclebin = () => {
     },
     {
       key: 'delete_by',
-      header: 'Deleted By',
+      header: t('adminUi.vrSettings.deletedBy'),
       render: (row: any) => <p className="font-semibold">{row.delete_by}</p>,
     },
     {
       key: 'debit',
-      header: 'Debit',
+      header: t('uiLabel.Debit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <p>{thousandSeparator(row.debit)}</p>,
     },
     {
       key: 'credit',
-      header: 'Credit',
+      header: t('uiLabel.Credit'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => <p>{thousandSeparator(row.credit)}</p>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiPrinter className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Print Preview" onClick={() => handlePrintRecycle(row)} />
-          <IconButton icon={<FaRecycle className="h-4 w-4" />} tone="success" className={ROW_ICON_CHIP} onClick={() => handleRestoreRecycle(row)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} onClick={() => handleRemoveRecycle(row)} />
+          <IconButton icon={<FiPrinter className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.Print Preview')} onClick={() => handlePrintRecycle(row)} />
+          <IconButton icon={<FaRecycle className="h-4 w-4" />} tone="success" className={ROW_ICON_CHIP} title={t('adminUi.vrSettings.restore')} onClick={() => handleRestoreRecycle(row)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => handleRemoveRecycle(row)} />
         </div>
       ),
     },
@@ -261,7 +263,7 @@ const Recyclebin = () => {
 
   return (
     <div>
-      <HelmetTitle title="Recycle Bin" />
+      <HelmetTitle title={t('tabLabel.Recycle Bin')} />
 
       {/* Filters */}
       <div className="flex overflow-x-auto justify-between mb-2">
@@ -271,7 +273,7 @@ const Recyclebin = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             className="whitespace-nowrap"
             icon={<FiSearch className="text-lg mr-2" />}
           />
@@ -294,10 +296,10 @@ const Recyclebin = () => {
       {/* Delete Modal */}
       <ConfirmModal
         show={showConfirm}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Delete this item permanently?
+            {t('adminUi.vrSettings.deletePermanently')}
             <span className="block font-bold mt-1">{selectedRow?.vr_no || selectedRow?.id}</span>
           </>
         }
@@ -313,10 +315,10 @@ const Recyclebin = () => {
       {/* Restore Modal */}
       <ConfirmModal
         show={showRestoreConfirm}
-        title="Confirm Restore"
+        title={t('adminUi.vrSettings.confirmRestore')}
         message={
           <>
-            Restore this voucher?
+            {t('adminUi.vrSettings.restoreThisVoucher')}
             <span className="block font-bold mt-1">{selectedRow?.vr_no || selectedRow?.id}</span>
           </>
         }

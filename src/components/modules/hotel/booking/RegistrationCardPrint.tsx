@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -76,6 +77,7 @@ const Field = ({ label, value }: { label: string; value?: React.ReactNode }) => 
 );
 
 const RegistrationCardPrint = React.forwardRef<HTMLDivElement, Props>(({ data }, ref) => {
+  const { t } = useTranslation();
   const { booking, times, branch, terms, cards } = data;
 
   // Paid stays print the rate; a complimentary or house-use stay prints the
@@ -84,11 +86,11 @@ const RegistrationCardPrint = React.forwardRef<HTMLDivElement, Props>(({ data },
   const rateLine = (card: Card) =>
     booking.stay_kind && booking.stay_kind !== 'paid'
       ? booking.stay_kind === 'house_use'
-        ? 'House use — not charged'
-        : 'Complimentary — not charged'
+        ? t('hotelUi.regCard.houseUse')
+        : t('hotelUi.regCard.complimentary')
       : card.rate === null || card.rate === undefined
         ? '—'
-        : `${money(card.rate)} per night`;
+        : t('hotelUi.regCard.perNight', { amount: money(card.rate) });
 
   return (
     <div ref={ref} className="print-root text-gray-900" style={{ fontSize: 11 }}>
@@ -107,50 +109,50 @@ const RegistrationCardPrint = React.forwardRef<HTMLDivElement, Props>(({ data },
               <PadPrinting branch={branch ?? undefined} />
 
               <div className="mb-2 flex items-baseline justify-between">
-                <h1 className="text-base font-bold uppercase tracking-wide">Guest Registration Card</h1>
+                <h1 className="text-base font-bold uppercase tracking-wide">{t('hotelUi.regCard.title')}</h1>
                 <span className="text-xs">
-                  Booking <strong>{booking.booking_no}</strong>
+                  {t('uiLabel.Booking')} <strong>{booking.booking_no}</strong>
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-x-6">
                 <div>
-                  <Field label="Guest" value={card.guest.name} />
-                  <Field label="NID / Passport" value={card.guest.national_id || '—'} />
-                  <Field label="Mobile" value={card.guest.mobile || '—'} />
-                  <Field label="Address" value={card.guest.address || '—'} />
+                  <Field label={t('uiLabel.Guest')} value={card.guest.name} />
+                  <Field label={t('uiLabel.NID / Passport')} value={card.guest.national_id || '—'} />
+                  <Field label={t('uiLabel.Mobile')} value={card.guest.mobile || '—'} />
+                  <Field label={t('uiLabel.Address')} value={card.guest.address || '—'} />
                   <Field
-                    label="Gender / Age"
+                    label={t('uiLabel.Gender / Age')}
                     value={`${card.guest.gender ? card.guest.gender : '—'}${
                       card.guest.age !== null && card.guest.age !== undefined ? ` / ${card.guest.age}` : ''
-                    }${card.guest.is_child ? ' (child)' : ''}`}
+                    }${card.guest.is_child ? t('hotelUi.regCard.child') : ''}`}
                   />
                 </div>
                 <div>
-                  <Field label="Room" value={card.room} />
-                  <Field label="Rate" value={rateLine(card)} />
+                  <Field label={t('uiLabel.Room')} value={card.room} />
+                  <Field label={t('uiLabel.Rate')} value={rateLine(card)} />
                   <Field
-                    label="Arrival"
+                    label={t('uiLabel.Arrival')}
                     value={`${formatDayMonthYear(booking.check_in_date)}${
-                      times?.check_in ? `, from ${clockTime(times.check_in)}` : ''
+                      times?.check_in ? t('hotelUi.regCard.fromTime', { time: clockTime(times.check_in) }) : ''
                     }`}
                   />
                   <Field
-                    label="Departure"
+                    label={t('uiLabel.Departure')}
                     value={`${formatDayMonthYear(booking.check_out_date)}${
-                      times?.check_out ? `, by ${clockTime(times.check_out)}` : ''
+                      times?.check_out ? t('hotelUi.regCard.byTime', { time: clockTime(times.check_out) }) : ''
                     }`}
                   />
                   <Field
-                    label="Nights"
-                    value={`${booking.nights} ${Number(booking.nights) === 1 ? 'night' : 'nights'}`}
+                    label={t('uiLabel.Nights')}
+                    value={t('hotelUi.regCard.nights', { count: Number(booking.nights) })}
                   />
                 </div>
               </div>
 
               {booking.booker_name && booking.booker_name !== card.guest.name ? (
                 <div className="mt-2 text-xs text-gray-600">
-                  Booked by {booking.booker_name}
+                  {t('hotelUi.regCard.bookedBy', { name: booking.booker_name })}
                   {booking.booker_mobile ? ` · ${booking.booker_mobile}` : ''}
                 </div>
               ) : null}
@@ -165,20 +167,20 @@ const RegistrationCardPrint = React.forwardRef<HTMLDivElement, Props>(({ data },
               ) : null}
 
               <div className="mt-3 text-xs">
-                I confirm the particulars above are correct and accept the rules of the house.
+                {t('hotelUi.regCard.accept')}
               </div>
 
               {/* Two lines, always. The guest's is the point of the paper; the
                   hotel's says who took it, which is what a dispute asks second. */}
               <div className="mt-8 flex justify-between gap-8 text-xs">
-                <div className="w-56 border-t border-gray-500 pt-1 text-center">Guest's signature</div>
-                <div className="w-56 border-t border-gray-500 pt-1 text-center">For the hotel</div>
+                <div className="w-56 border-t border-gray-500 pt-1 text-center">{t('hotelUi.regCard.guestSignature')}</div>
+                <div className="w-56 border-t border-gray-500 pt-1 text-center">{t('hotelUi.regCard.forHotel')}</div>
               </div>
             </div>
           ))}
 
           {sheet.length === 0 ? (
-            <div className="p-6 text-center text-sm">Nobody has been checked in yet.</div>
+            <div className="p-6 text-center text-sm">{t('hotelUi.regCard.nobody')}</div>
           ) : null}
         </div>
       ))}

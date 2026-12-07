@@ -378,7 +378,8 @@ const RequisitionForm = () => {
     }));
   }, [formData.products]);
 
-  useCtrlS(handlePurchaseInvoiceSave);
+  // The Update button has no handler yet, so Ctrl+S does nothing while editing.
+  useCtrlS(purchase.isEdit ? () => {} : handlePurchaseInvoiceSave);
 
   return (
     <>

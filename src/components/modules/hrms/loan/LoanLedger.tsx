@@ -203,7 +203,7 @@ const LoanLedger = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Due Report',
+    documentTitle: t('tabLabel.Loan Ledger'),
   });
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {

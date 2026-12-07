@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import { SALES_TRADING_EDIT_ERROR, SALES_TRADING_EDIT_PENDING, SALES_TRADING_EDIT_SUCCESS, SALES_TRADING_STORE_ERROR, SALES_TRADING_STORE_PENDING, SALES_TRADING_STORE_SUCCESS, SALES_TRADING_UPDATE_ERROR, SALES_TRADING_UPDATE_PENDING, SALES_TRADING_UPDATE_SUCCESS } from '../../../constant/constant/constant';
 import httpService from '../../../services/httpService';
 import { API_TRADING_SALES_EDIT_URL, API_TRADING_SALES_STORE_URL, API_TRADING_SALES_UPDATE_URL } from '../../../services/apiRoutes';
@@ -64,7 +65,7 @@ export const generalSalesStore = (data: formData, callback?: (message: string, s
       } else {
         dispatch({
           type: SALES_TRADING_STORE_ERROR,
-          payload: _data?.error?.message ?? _data?.message ?? 'Something went wrong.',
+          payload: _data?.error?.message ?? _data?.message ?? i18n.t('invoiceUi.somethingWentWrong'),
         });
         if ('function' == typeof callback) {
           callback(_data.message, false, _data);
@@ -74,7 +75,7 @@ export const generalSalesStore = (data: formData, callback?: (message: string, s
     .catch((err) => {
       dispatch({
         type: SALES_TRADING_STORE_ERROR,
-        payload: 'Something went wrong.',
+        payload: i18n.t('invoiceUi.somethingWentWrong'),
       });
       if ('function' == typeof callback) {
         callback(err.message, false);
@@ -82,7 +83,8 @@ export const generalSalesStore = (data: formData, callback?: (message: string, s
     });
 };
 
-export const generalSalesUpdate = (data: formData, callback?: (message: string) => void) => (dispatch: any) => {
+// The second argument says whether it saved; a refusal or a network failure is false.
+export const generalSalesUpdate = (data: formData, callback?: (message: string, ok?: boolean) => void) => (dispatch: any) => {
   dispatch({ type: SALES_TRADING_UPDATE_PENDING });
   httpService.post(API_TRADING_SALES_UPDATE_URL, data)
     .then((res) => {
@@ -93,7 +95,7 @@ export const generalSalesUpdate = (data: formData, callback?: (message: string) 
           payload: _data.data.data,
         });
         if ('function' == typeof callback) {
-          callback(_data.message);
+          callback(_data.message, true);
         }
       } else {
         dispatch({

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { FiEdit2, FiInbox, FiMinus, FiPlus, FiPrinter, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import httpService from '../../services/httpService';
 import {
   API_BRANCH_TRANSFER_COMPARISON_URL,
@@ -63,12 +64,13 @@ const asDate = (value: any) =>
 // transfer_status: 1 = issued (still in transit), 2 = partially received,
 // 3 = fully received. Shows at a glance which stock hasn't arrived yet.
 const TRANSFER_STATUS: Record<number, { label: string; className: string }> = {
-  1: { label: 'In Transit', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
-  2: { label: 'Partial', className: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
-  3: { label: 'Received', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  1: { label: 'stockUi.transferList.inTransit', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+  2: { label: 'uiLabel.Partial', className: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+  3: { label: 'uiLabel.Received', className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
 };
 
 const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const transfer = useSelector((s: any) => s.branchTransfer);
@@ -118,7 +120,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
       );
 
       if (response?.data?.success) {
-        toast.success(response?.data?.message || 'Transfer deleted.');
+        toast.success(response?.data?.message || t('stockUi.transferList.deleted'));
         // Anything opened against the row that has just gone would be reading
         // figures for a voucher no longer there.
         setComparedTransferId(null);
@@ -134,11 +136,11 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
       toast.error(
         response?.data?.message ||
           response?.data?.error?.message ||
-          'Could not delete this transfer.',
+          t('stockUi.transferList.deleteFailed'),
       );
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'Could not delete this transfer.',
+        error?.response?.data?.message || error?.message || t('stockUi.transferList.deleteFailed'),
       );
     } finally {
       setDeletingId(null);
@@ -161,7 +163,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
       setComparison(response?.data?.data?.data ?? null);
       setComparedTransferId(transferId);
     } catch {
-      toast.error('Could not load the issued versus received figures.');
+      toast.error(t('stockUi.transferList.compareLoadFailed'));
       setComparedTransferId(null);
       setComparison(null);
     } finally {
@@ -172,7 +174,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
   const printRef = useRef<HTMLDivElement>(null);
   const printChallan = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Delivery Challan',
+    documentTitle: t('uiLabel.Delivery Challan'),
   });
 
   // Fetch the transfer's lines by id, then print once the hidden component has
@@ -238,7 +240,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         return (
           <Button
             type="button"
-            title={isOpen ? 'Hide issued vs received' : 'Show issued vs received'}
+            title={isOpen ? t('stockUi.transferList.hideCompare') : t('stockUi.transferList.showCompare')}
             onClick={() => toggleComparison(id)}
             className="inline-flex h-6 w-6 items-center justify-center rounded border border-blue-500/40 text-blue-500 transition hover:border-blue-500 hover:bg-blue-500/10"
           >
@@ -255,14 +257,14 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center pl-0!',
       cellClass: 'text-center w-16 pl-0!',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'vr_no',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       headerClass: 'w-40',
       cellClass: 'w-40',
       render: (row: any) => (
@@ -271,14 +273,14 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'transfer_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'w-36',
       cellClass: 'w-36',
       render: (row: any) => <span>{asDate(pickFirst(row, ['transfer_date', 'date', 'vr_date']))}</span>,
     },
     {
       key: 'from_branch',
-      header: 'From',
+      header: t('uiLabel.From'),
       headerClass: 'w-56',
       cellClass: 'w-56',
       render: (row: any) => (
@@ -287,7 +289,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'to_branch',
-      header: 'To',
+      header: t('uiLabel.To'),
       headerClass: 'w-56',
       cellClass: 'w-56',
       render: (row: any) => (
@@ -296,7 +298,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center w-28',
       render: (row: any) => {
@@ -304,7 +306,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         const meta = TRANSFER_STATUS[s];
         return meta ? (
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.className}`}>
-            {meta.label}
+            {t(meta.label)}
           </span>
         ) : (
           <span>-</span>
@@ -313,12 +315,12 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'product',
-      header: 'Product',
+      header: t('uiLabel.Product'),
       render: (row: any) => <span>{pickFirst(row, ['product_name', 'product']) || '-'}</span>,
     },
     {
       key: 'qty',
-      header: 'Qty',
+      header: t('uiLabel.Qty'),
       headerClass: 'text-right w-24',
       cellClass: 'text-right w-24',
       render: (row: any) => (
@@ -327,7 +329,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => (
@@ -336,7 +338,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right w-30',
       cellClass: 'text-right w-30',
       render: (row: any) => {
@@ -347,7 +349,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       // Room for three icons, which is the most either end sees: the sending
       // branch gets edit, delete and print; the destination gets print and
       // receive.
@@ -381,7 +383,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
           <div className="flex items-center justify-center gap-3">
             {canEdit ? (
               <IconButton
-                title="Edit this transfer"
+                title={t('stockUi.transferList.editTip')}
                 tone="warning"
                 icon={<FiEdit2 className="inline h-4 w-4" />}
                 onClick={() =>
@@ -391,7 +393,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
             ) : null}
             {isOwnVoucher ? (
               <IconButton
-                title="Delete this transfer"
+                title={t('stockUi.transferList.deleteTip')}
                 tone="danger"
                 icon={<FiTrash2 className="inline h-4 w-4" />}
                 disabled={deletingId === row.id}
@@ -406,7 +408,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
               />
             ) : null}
             <IconButton
-              title="Print challan"
+              title={t('stockUi.transferList.printTip')}
               tone="primary"
               icon={<FiPrinter className="inline h-4 w-4" />}
               disabled={printingId === row.id}
@@ -414,7 +416,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
             />
             {canReceive ? (
               <IconButton
-                title="Receive this transfer"
+                title={t('stockUi.transferList.receiveTip')}
                 tone="success"
                 icon={<FiInbox className="inline h-4 w-4" />}
                 onClick={() =>
@@ -437,7 +439,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
           <ButtonLoading
             onClick={handleSearch}
             buttonLoading={searchLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="mr-2 h-4 w-4" />}
             className="whitespace-nowrap"
           />
@@ -458,7 +460,7 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
               // the box it would overflow the row's height and earn it a
               // scrollbar, where to the left it sits in the gap the toolbar
               // already leaves between the search button and this box.
-              title="Font Size for print"
+              title={t('uiLabel.Font Size for print')}
               titlePlacement="left"
               value={String(printFont)}
               onChange={handlePrintFontChange}
@@ -499,8 +501,8 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
         position={pendingDelete?.at ?? null}
         question={
           pendingDelete?.vrNo
-            ? `Delete ${pendingDelete.vrNo}?`
-            : 'Delete this transfer?'
+            ? t('stockUi.transferList.deleteVrConfirm', { vrNo: pendingDelete.vrNo })
+            : t('stockUi.transferList.deleteConfirm')
         }
         tone="danger"
         onCancel={() => setPendingDelete(null)}

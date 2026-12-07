@@ -3,6 +3,7 @@ import httpService from '../../../services/httpService';
 import {
   API_HRMS_SALARY_EMPLOYEE_REVISION_URL,
 } from '../../../services/apiRoutes';
+import i18n from '../../../../i18n';
 
 const unwrapApiData = (payload: any) => payload?.data?.data ?? payload?.data ?? payload;
 
@@ -62,7 +63,7 @@ export const fetchSalaryRevisions = createAsyncThunk<
     return { revisions: unwrapApiData(res.data) ?? [], wageSplit: res.data?.wage_split ?? null };
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary revisions',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary revisions'),
     );
   }
 });
@@ -79,13 +80,13 @@ export const saveSalaryRevision = createAsyncThunk<
     );
 
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to save salary revision');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to save salary revision'));
     }
 
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to save salary revision',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to save salary revision'),
     );
   }
 });
@@ -102,13 +103,13 @@ export const deleteSalaryRevision = createAsyncThunk<
     );
 
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to delete the salary revision');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to delete the salary revision'));
     }
 
     return res.data;
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to delete the salary revision',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to delete the salary revision'),
     );
   }
 });
@@ -135,7 +136,7 @@ const salaryRevisionSlice = createSlice({
       })
       .addCase(fetchSalaryRevisions.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch salary revisions';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary revisions');
       })
       .addCase(saveSalaryRevision.pending, (state) => {
         state.isLoading = true;
@@ -146,7 +147,7 @@ const salaryRevisionSlice = createSlice({
       })
       .addCase(saveSalaryRevision.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save salary revision';
+        state.error = action.payload || i18n.t('hrmUi.Failed to save salary revision');
       });
   },
 });

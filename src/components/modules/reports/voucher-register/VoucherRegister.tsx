@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
@@ -64,6 +65,7 @@ const parseApiDate = (said: any): Date | null => {
 };
 
 const VoucherRegister = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -77,6 +79,14 @@ const VoucherRegister = ({ user }: any) => {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  // Branch, type and range of the run on screen. A month opened from it reads
+  // these, not the boxes, which may have been changed since without a new run.
+  const [runParams, setRunParams] = useState<{
+    branchId: number | string;
+    voucherTypeId: string;
+    from: string;
+    to: string;
+  } | null>(null);
 
   // The month opened, and the vouchers read for it. One at a time: the paper
   // register drills into one month, and two open lists of 400 rows each is
@@ -95,7 +105,7 @@ const VoucherRegister = ({ user }: any) => {
     httpService
       .post(API_VOUCHER_TYPE_URL, {})
       .then((res) => setVoucherTypes(res?.data?.data?.data ?? res?.data?.data ?? []))
-      .catch(() => toast.error('Could not read the voucher types.'));
+      .catch(() => toast.error(t('reportUiB.voucherTypesLoadFailed')));
   }, [dispatch]);
 
   useEffect(() => {
@@ -117,7 +127,7 @@ const VoucherRegister = ({ user }: any) => {
 
   const load = async () => {
     if (!branchId) {
-      toast.info('Choose a branch first.');
+      toast.info(t('reportUiB.selectBranch'));
       return;
     }
 
@@ -138,19 +148,28 @@ const VoucherRegister = ({ user }: any) => {
       const data = response?.data?.data?.data ?? response?.data?.data ?? null;
 
       setReport(data);
+      setRunParams({
+        branchId,
+        voucherTypeId,
+        from: String(data?.from ?? asText(startDate)),
+        to: String(data?.to ?? asText(endDate)),
+      });
 
       // The range actually counted, back into the boxes.
       if (data?.from && !startDate) setStartDate(parseApiDate(data.from));
       if (data?.to && !endDate) setEndDate(parseApiDate(data.to));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the voucher register.');
+      toast.error(error?.response?.data?.message || t('reportUiB.reportLoadFailed'));
       setReport(null);
+      setRunParams(null);
     } finally {
       setLoading(false);
     }
   };
 
   const openMonthRows = async (month: string) => {
+    if (!runParams) return;
+
     if (openMonth === month) {
       setOpenMonth(null);
       setVouchers([]);
@@ -163,12 +182,21 @@ const VoucherRegister = ({ user }: any) => {
 
     try {
       const response = await httpService.get(API_REPORT_VOUCHER_REGISTER_VOUCHERS_URL, {
-        params: { branch_id: branchId, voucher_type_id: voucherTypeId, month },
+        params: { branch_id: runParams.branchId, voucher_type_id: runParams.voucherTypeId, month },
       });
 
-      setVouchers(response?.data?.data?.data?.rows ?? []);
+      // ponytail: the API reads the whole calendar month and takes no dates, so
+      // the first and last months of a mid-month range are trimmed here to the
+      // run's own dates. Move the clamp server-side if it ever accepts them.
+      const rows = response?.data?.data?.data?.rows ?? [];
+      setVouchers(
+        rows.filter((row: any) => {
+          const day = String(row?.vr_date ?? '').slice(0, 10);
+          return !day || (day >= runParams.from && day <= runParams.to);
+        }),
+      );
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read that month.');
+      toast.error(error?.response?.data?.message || t('reportUiB.monthLoadFailed'));
       setOpenMonth(null);
     } finally {
       setLoadingMonth(false);
@@ -181,13 +209,14 @@ const VoucherRegister = ({ user }: any) => {
     setEndDate(trxDate);
     setVoucherTypeId(ALL_TYPES);
     setReport(null);
+    setRunParams(null);
     setOpenMonth(null);
     setVouchers([]);
   };
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Voucher Register',
+    documentTitle: t('tabLabel.Voucher Register'),
   });
 
   const months: any[] = report?.months ?? [];
@@ -212,46 +241,46 @@ const VoucherRegister = ({ user }: any) => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl No.',
+      header: t('uiLabel.Sl. No.'),
       cellClass: 'w-10 whitespace-nowrap',
       render: (row: any) => row.sl,
     },
     {
       key: 'label',
-      header: 'Particulars',
+      header: t('uiLabel.Particulars'),
       render: (row: any) => (
         <span className={row.total || row.cancelled ? 'cursor-pointer hover:underline' : ''}>
           {row.label}
         </span>
       ),
     },
-    right('total', 'Total Vouchers', (row) => count(row.total), 'w-36'),
+    right('total', t('reportUiB.totalVouchers'), (row) => count(row.total), 'w-36'),
     ...(hasQty
       ? [
-          right('purchase_qty', 'Total Purchase Qty', (row) => money(row.purchase_qty), 'w-40'),
-          right('sales_qty', 'Total Sales Qty', (row) => money(row.sales_qty), 'w-36'),
+          right('purchase_qty', t('reportUiB.totalPurchaseQty'), (row) => money(row.purchase_qty), 'w-40'),
+          right('sales_qty', t('reportUiB.totalSalesQty'), (row) => money(row.sales_qty), 'w-36'),
         ]
       : []),
     // The cash that moved with the month's vouchers, the Cash Book's own
     // reading: the cash head's debit in, its credit out.
-    right('received', 'Total Received', (row) => money(row.received), 'w-36'),
-    right('payment', 'Total Payment', (row) => money(row.payment), 'w-36'),
+    right('received', t('uiLabel.Total Received'), (row) => money(row.received), 'w-36'),
+    right('payment', t('reportUiB.totalPayment'), (row) => money(row.payment), 'w-36'),
     // The vouchers' own value -- the invoice on a sale, not invoice plus the
     // cash taken against it. See VoucherRegister::moneyPerVoucher.
-    right('amount', 'Total Amount', (row) => money(row.amount), 'w-40'),
-    right('cancelled', '(cancelled)', (row) => count(row.cancelled)),
+    right('amount', t('uiLabel.Total Amount'), (row) => money(row.amount), 'w-40'),
+    right('cancelled', t('reportUiB.cancelledParen'), (row) => count(row.cancelled)),
   ];
 
   const voucherColumns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       cellClass: 'w-28 whitespace-nowrap',
       render: (row: any) => dayjs(row.vr_date).format(appDayjsFormat()),
     },
     {
       key: 'vr_no',
-      header: 'Voucher#',
+      header: t('uiLabel.Voucher#'),
       cellClass: 'w-32 whitespace-nowrap',
       render: (row: any) => (
         <div>
@@ -267,16 +296,16 @@ const VoucherRegister = ({ user }: any) => {
         </div>
       ),
     },
-    { key: 'particulars', header: 'Particulars' },
+    { key: 'particulars', header: t('uiLabel.Particulars') },
     // The same three figures as the month row, per voucher, in the same order.
-    right('received', 'Received', (row) => money(row.received)),
-    right('payment', 'Payment', (row) => money(row.payment)),
-    right('amount', 'Amount', (row) => money(row.amount)),
+    right('received', t('uiLabel.Received'), (row) => money(row.received)),
+    right('payment', t('uiLabel.Payment'), (row) => money(row.payment)),
+    right('amount', t('uiLabel.Amount'), (row) => money(row.amount)),
     {
       key: 'status',
       header: '',
       cellClass: 'w-24',
-      render: (row: any) => (Number(row.status) === 1 ? '' : <span className="text-red-500">Cancelled</span>),
+      render: (row: any) => (Number(row.status) === 1 ? '' : <span className="text-red-500">{t('uiLabel.Cancelled')}</span>),
     },
   ];
 
@@ -289,9 +318,9 @@ const VoucherRegister = ({ user }: any) => {
           {
             label: (
               <div className="text-center font-normal">
-                <div className="italic">{report.voucher_type?.name}</div>
+                <div className="italic">{report.voucher_type?.id ? report.voucher_type?.name : t('uiLabel.All Voucher Types')}</div>
                 <div>
-                  {dayjs(report.from).format('D-MMM-YYYY')} to {dayjs(report.to).format('D-MMM-YYYY')}
+                  {dayjs(report.from).format('D-MMM-YYYY')} {t('reportLabel.to')} {dayjs(report.to).format('D-MMM-YYYY')}
                 </div>
               </div>
             ),
@@ -306,7 +335,7 @@ const VoucherRegister = ({ user }: any) => {
   const footerRows = report
     ? [
         [
-          { label: 'Total', className: 'text-right font-semibold', colSpan: 2 },
+          { label: t('uiLabel.Total'), className: 'text-right font-semibold', colSpan: 2 },
           // One cell per counted column, in the columns' own order.
           ...columns.slice(2).map((c) => ({
             label: c.render(report.grand ?? {}),
@@ -320,13 +349,13 @@ const VoucherRegister = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Voucher Register" />
+      <HelmetTitle title={t('tabLabel.Voucher Register')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')}
             </label>
             <BranchDropdown
               defaultValue={user?.user?.branch_id}
@@ -338,15 +367,15 @@ const VoucherRegister = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Voucher Type
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Voucher Type')}
             </label>
             <Select
               className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
               value={voucherTypeId}
               onChange={(event) => setVoucherTypeId(event.target.value)}
             >
-              <option value={ALL_TYPES}>All Voucher Types</option>
+              <option value={ALL_TYPES}>{t('uiLabel.All Voucher Types')}</option>
               {voucherTypes.map((type: any) => (
                 <option key={type.id} value={type.id}>
                   {type.name}
@@ -356,8 +385,8 @@ const VoucherRegister = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Start Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Start Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -368,8 +397,8 @@ const VoucherRegister = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              End Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.End Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -384,18 +413,18 @@ const VoucherRegister = ({ user }: any) => {
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
           <ButtonLoading
             onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRotateCcw />}
             className="px-4"
           />
-          <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!report} />
+          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>
 
@@ -410,7 +439,7 @@ const VoucherRegister = ({ user }: any) => {
           getRowKey={(row: any) => row.month}
           onRowClick={(row: any) => (row.total || row.cancelled) && openMonthRows(row.month)}
           rowClassName={(row: any) => (row.month === openMonth ? 'font-semibold' : '')}
-          noDataMessage="Choose a branch, then press Apply."
+          noDataMessage={t('reportUiB.chooseBranchThenApply')}
           renderRowExpansion={(row: any) =>
             row.month === openMonth ? (
               <div className="px-2 py-2">
@@ -422,7 +451,7 @@ const VoucherRegister = ({ user }: any) => {
                     data={vouchers}
                     getRowKey={(v: any) => v.mtm_id}
                     rowClassName={(v: any) => (Number(v.status) === 1 ? '' : 'line-through opacity-60')}
-                    noDataMessage="No vouchers in this month."
+                    noDataMessage={t('reportUiB.noVouchersInMonth')}
                   />
                 )}
               </div>

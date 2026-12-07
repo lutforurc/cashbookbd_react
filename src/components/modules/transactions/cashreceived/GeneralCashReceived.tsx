@@ -31,6 +31,7 @@ import { API_CASH_RECEIVED_SUGGESTIONS_URL } from '../../../services/apiRoutes';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 import TrackedProductField from '../../product-tracking/TrackedProductField';
 import { useTrackedProducts } from '../../product-tracking/useTrackedProducts';
+import { useTranslation } from 'react-i18next';
 
 const normalizeSuggestionItems = (items: any) =>
   Array.isArray(items)
@@ -65,6 +66,7 @@ const initialReceivedItem: ReceivedItem = {
 };
 
 const GeneralCashReceived = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const cashReceived = useSelector((state: any) => state.cashReceived);
   const [formData, setFormData] = useState<ReceivedItem>(initialReceivedItem);
@@ -98,12 +100,12 @@ const GeneralCashReceived = () => {
   };
 
   const handleCashReceivedSave = async () => {
-    setSaveButtonLoading(true);
+    if (saveButtonLoading) return;
     if (tableData.length === 0) {
-      toast.error('Please add some transactions.');
-      setSaveButtonLoading(false);
+      toast.error(t('trxUi.addSomeTransactions'));
       return;
     }
+    setSaveButtonLoading(true);
 
     const updatedTableData = tableData.map((row) => {
       if (row.id === formData.id) {
@@ -142,7 +144,7 @@ const GeneralCashReceived = () => {
         toastRefusal(response?.message || 'Error saving transactions.');
       }
     } catch (error) {
-      toast.error('Error saving transactions.');
+      toast.error(t('trxUi.saveError'));
     } finally {
       setSaveButtonLoading(false);
     }
@@ -296,7 +298,7 @@ const GeneralCashReceived = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (invoiceNo === '') {
-      toast.error('Please enter a search value.');
+      toast.error(t('trxUi.enterSearchValue'));
       return;
     }
     try {
@@ -332,13 +334,19 @@ const GeneralCashReceived = () => {
   }, [cashReceived.isEdit]);
 
   const handleInvoiceUpdate = async () => {
-    dispatch(
-      updateCashReceived(tableData, function (message) {
-        if (message) {
-          toast.info(message);
-        }
-      }),
-    );
+    if (buttonLoading) return;
+    setButtonLoading(true);
+    try {
+      await dispatch(
+        updateCashReceived(tableData, function (message) {
+          if (message) {
+            toast.info(message);
+          }
+        }),
+      );
+    } finally {
+      setButtonLoading(false);
+    }
     setIsUpdateButton(false);
     setIsUpdating(false);
   };
@@ -357,23 +365,23 @@ const GeneralCashReceived = () => {
   }
 
   // Ctrl + S functionality (save functionality)
-  useCtrlS(handleCashReceivedSave);
+  useCtrlS(isUpdateButton ? () => {} : handleCashReceivedSave);
 
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Cash Received" screen="cash-received.general" />
+        <HelmetTitle title={t('uiLabel.Cash Received')} screen="cash-received.general" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         <div className="col-span-1">
           <div className="grid grid-cols-1 gap-y-2">
             <div className="">
-              <label htmlFor="">Select cash received account</label>
+              <label htmlFor="">{t('trxUi.selectCashReceivedAccount')}</label>
               <DdlMultiline
  id="account"
  name="account"
  className=""
- placeholder="Select cash received account"
+ placeholder={t('trxUi.selectCashReceivedAccount')}
  onSelect={selectedLedgerOptionHandler}
  value={
  formData.account
@@ -395,8 +403,8 @@ const GeneralCashReceived = () => {
  id="remarks"
  value={formData.remarks}
  name="remarks"
- placeholder={'Enter Remarks'}
- label={'Enter Remarks'}
+ placeholder={t('trxUi.enterRemarks')}
+ label={t('trxUi.enterRemarks')}
  className=""
  list="general-cash-received-remark-suggestions"
  autoComplete="off"
@@ -413,8 +421,8 @@ const GeneralCashReceived = () => {
  value={String(formData.amount)}
  name="amount"
  type="number"
- placeholder="Enter Received Amount"
- label="Amount (Tk.)"
+ placeholder={t('trxUi.enterReceivedAmount')}
+ label={t('uiLabel.Amount (Tk.)')}
  className=""
  onChange={handleOnChange}
  onKeyDown={(e) => handleInputKeyDown(e, 'add_new_button')} //
@@ -436,7 +444,7 @@ const GeneralCashReceived = () => {
                 <ButtonLoading
                   onClick={editReceivedVoucher}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -457,7 +465,7 @@ const GeneralCashReceived = () => {
                     }
                   }}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -470,7 +478,7 @@ const GeneralCashReceived = () => {
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -482,7 +490,7 @@ const GeneralCashReceived = () => {
                   disabled={saveButtonLoading}
                   onClick={handleCashReceivedSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
                   responsiveLabel="lg"
                   className="whitespace-nowrap text-center mr-0"
                   icon={
@@ -494,7 +502,7 @@ const GeneralCashReceived = () => {
                 disabled={saveButtonLoading}
                 onClick={handleHome}
                 buttonLoading={false}
-                label={`Home`}
+                label={t('uiLabel.Home')}
                 responsiveLabel="lg"
                 className="whitespace-nowrap text-center mr-0 p-2"
                 icon={
@@ -513,24 +521,24 @@ const GeneralCashReceived = () => {
               <tr className="bg-black-700">
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Description{' '}
+                  {t('uiLabel.Description')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 `}>
                   {' '}
-                  Remarks{' '}
+                  {t('uiLabel.Remarks')}{' '}
                 </th>
                 {trackedProducts.length > 0 ? (
                   <th scope="col" className={`px-2 py-2 `}>
                     {' '}
-                    Product{' '}
+                    {t('uiLabel.Product')}{' '}
                   </th>
                 ) : null}
                 <th scope="col" className={`px-2 py-2 text-right`}>
                   {' '}
-                  Amount{' '}
+                  {t('uiLabel.Amount')}{' '}
                 </th>
                 <th scope="col" className={`px-2 py-2 text-center w-20 `}>
-                  Action
+                  {t('uiLabel.Action')}
                 </th>
               </tr>
             </thead>
@@ -586,7 +594,7 @@ const GeneralCashReceived = () => {
                   className={`px-2 py-2 font-bold text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] `}
                   colSpan={2}
                 >
-                  Received Total
+                  {t('uiLabel.Received Total')}
                 </td>
                 <td
                   className={`px-2 py-2 font-bold whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right  text-gray-900`}

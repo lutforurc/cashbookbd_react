@@ -27,7 +27,7 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
   const lines: any[] = Array.isArray(data?.item_purchase_lines) ? data.item_purchase_lines : [];
 
   if (!lines.length) {
-    return <div ref={ref}>No bill data found</div>;
+    return <div ref={ref}>{t('invoiceUi2.noBillData')}</div>;
   }
 
   const masters = data?.acc_transaction_master;
@@ -60,15 +60,15 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
 
       <div className="mb-3 grid grid-cols-2 gap-1">
         <div>
-          <b>Voucher No:</b> {data?.vr_no || '-'}
+          <b>{t('uiLabel.Voucher No')}:</b> {data?.vr_no || '-'}
         </div>
         <div className="text-right">
-          <b>Date:</b> {data?.vr_date ? dayjs(data.vr_date).format(appDayjsFormat()) : '-'}
+          <b>{t('uiLabel.Date')}:</b> {data?.vr_date ? dayjs(data.vr_date).format(appDayjsFormat()) : '-'}
         </div>
         <div>
           {advance ? (
             <>
-              <b>Bought by:</b> {advance.employee || '-'}
+              <b>{t('invoiceUi2.boughtBy')}:</b> {advance.employee || '-'}
             </>
           ) : (
             <>
@@ -79,11 +79,11 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
         <div className="text-right">
           {advance?.bought_from ? (
             <>
-              <b>Bought from:</b> {advance.bought_from}
+              <b>{t('uiLabel.Bought from')}:</b> {advance.bought_from}
             </>
           ) : data?.manual_voucher_no ? (
             <>
-              <b>Cheque No:</b> {data.manual_voucher_no}
+              <b>{t('uiLabel.Cheque No')}:</b> {data.manual_voucher_no}
             </>
           ) : null}
         </div>
@@ -92,12 +92,12 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th className="w-8 border border-black px-2 py-1 text-center">SL</th>
-            <th className="border border-black px-2 py-1 text-left">Item</th>
-            <th className="border border-black px-2 py-1 text-left">Head of Account</th>
-            <th className="w-24 border border-black px-2 py-1 text-right">Quantity</th>
-            <th className="w-24 border border-black px-2 py-1 text-right">Rate</th>
-            <th className="w-28 border border-black px-2 py-1 text-right">Amount (Taka)</th>
+            <th className="w-8 border border-black px-2 py-1 text-center">{t('uiLabel.SL')}</th>
+            <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Item')}</th>
+            <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Head of Account')}</th>
+            <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Quantity')}</th>
+            <th className="w-24 border border-black px-2 py-1 text-right">{t('uiLabel.Rate')}</th>
+            <th className="w-28 border border-black px-2 py-1 text-right">{t('invoiceUi2.amountTaka')}</th>
           </tr>
         </thead>
         <tbody>
@@ -120,7 +120,7 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
 
           <tr>
             <td colSpan={5} className="border border-black px-2 py-1 text-right font-semibold">
-              Total
+             {t('uiLabel.Total')}
             </td>
             <td className="border border-black px-2 py-1 text-right font-semibold">
               {thousandSeparator(total)}
@@ -131,18 +131,18 @@ const ItemPurchasePrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 
 
       {master?.note ? (
         <div className="mt-2">
-          <b>Note:</b> {master.note}
+          <b>{t('uiLabel.Note')}:</b> {master.note}
         </div>
       ) : null}
 
       <div className="mt-16 grid grid-cols-2 gap-x-8 text-xs">
         <div className="text-center">
-          <div className="mx-auto w-40 border-t border-black pt-1">Prepared By</div>
+          <div className="mx-auto w-40 border-t border-black pt-1">{t('invoiceUi2.preparedBy')}</div>
           {preparedBy && <div className="mt-1">{preparedBy}</div>}
           {data?.created_at && <div>{dayjs(data.created_at).format(`${appDayjsFormat()} hh:mm A`)}</div>}
         </div>
         <div className="text-center">
-          <div className="mx-auto w-40 border-t border-black pt-1">Authorized By</div>
+          <div className="mx-auto w-40 border-t border-black pt-1">{t('invoiceUi2.authorizedBy')}</div>
           {approvedBy && <div className="mt-1">{approvedBy}</div>}
           {approvedBy && approvedAt && <div>{dayjs(approvedAt).format(`${appDayjsFormat()} hh:mm A`)}</div>}
         </div>

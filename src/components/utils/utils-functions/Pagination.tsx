@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from '../../../pages/UiElements/CustomButtons';
+import { useTranslation } from 'react-i18next';
 
 interface PaginationProps {
   currentPage: number;
@@ -12,6 +13,7 @@ const Pagination: React.FC<PaginationProps> = ({
   totalPages,
   handlePageChange,
 }) => {
+  const { t } = useTranslation();
   const getPageNumbers = () => {
     const pages = [];
     const maxPagesToShow = 5; // How many page buttons to show at once
@@ -60,7 +62,7 @@ const Pagination: React.FC<PaginationProps> = ({
         disabled={currentPage === 1}
         onClick={() => handlePageChange(currentPage - 1)}
       >
-        Previous
+        {t('uiLabel.Previous')}
       </Button>
 
       {/* Page Numbers */}
@@ -85,10 +87,10 @@ const Pagination: React.FC<PaginationProps> = ({
       <Button
         variant="default"
         className="px-3 py-1 rounded-xs hover:text-white disabled:bg-gray-400"
-        disabled={currentPage === totalPages}
+        disabled={currentPage >= totalPages}
         onClick={() => handlePageChange(currentPage + 1)}
       >
-        Next
+        {t('uiLabel.Next')}
       </Button>
     </div>
   );

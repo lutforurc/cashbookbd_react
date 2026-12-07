@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
+import i18n from '../../../../i18n';
 import httpService from '../../../services/httpService';
 import { API_HOTEL_MONTH_URL, API_HOTEL_TIMELINE_URL } from '../../../services/apiRoutes';
 
@@ -26,9 +27,9 @@ export const monthRead = createAsyncThunk<any, Record<string, any>, { rejectValu
     try {
       const res = await httpService.get(API_HOTEL_MONTH_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the month');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.calendar.readMonthFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the month'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.calendar.readMonthFailed')));
     }
   },
 );
@@ -40,9 +41,9 @@ export const timelineRead = createAsyncThunk<any, Record<string, any>, { rejectV
     try {
       const res = await httpService.get(API_HOTEL_TIMELINE_URL, { params });
       if (res.data?.success === true) return unwrap(res);
-      return rejectWithValue(res.data?.message || 'Could not read the chart');
+      return rejectWithValue(res.data?.message || i18n.t('hotelUi.calendar.readChartFailed'));
     } catch (error: any) {
-      return rejectWithValue(said(error, 'Could not read the chart'));
+      return rejectWithValue(said(error, i18n.t('hotelUi.calendar.readChartFailed')));
     }
   },
 );
@@ -101,7 +102,7 @@ const calendarSlice = createSlice({
           if (action.meta.requestId !== state[key]) return;
 
           state[flag] = false;
-          state.error = action.payload || 'Failed';
+          state.error = action.payload || i18n.t('hotelUi.calendar.failed');
           // ⚠️ Blanked, not left standing. A month painted under a heading the
           // server refused would be one property's occupancy shown under
           // another's name -- and occupancy is a figure people quote.

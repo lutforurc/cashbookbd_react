@@ -1,4 +1,6 @@
 import { TABLE_FOOT, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { fieldClass } from '../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useRef } from 'react';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 
@@ -49,6 +51,7 @@ type Props = {
  * of the branch switch.
  */
 const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextField }) => {
+  const { t } = useTranslation('common');
   const update = (key: string, patch: Partial<OrderLine>) =>
     onChange(lines.map((line) => (line.key === key ? { ...line, ...patch } : line)));
 
@@ -103,7 +106,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
   return (
     <div className="mb-3">
       <div className="mb-1 flex items-center justify-between">
-        <label className="font-medium">Products</label>
+        <label className="font-medium">{t('trxUi.products')}</label>
         {/* Enter on a focused button fires its click, so the row's last field
             hands over to here and this hands over to the new row's product. */}
         <Button
@@ -114,7 +117,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
           variant="primary"
           className="inline-flex items-center gap-1 rounded px-3 py-1 text-sm font-semibold disabled:opacity-50"
         >
-          <FiPlus /> Add Product
+          <FiPlus /> {t('uiLabel.Add Product')}
         </Button>
       </div>
 
@@ -123,11 +126,11 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
           <thead>
             <tr className={`${TABLE_HEAD} text-left text-sm`}>
               <th className={`${cell} w-10 text-center`}>#</th>
-              <th className={cell}>Product</th>
-              <th className={`${cell} w-36`}>Order Qty</th>
-              <th className={`${cell} w-32`}>Rate</th>
-              <th className={`${cell} w-36`}>Contract Qty</th>
-              <th className={`${cell} w-32 text-right`}>Amount</th>
+              <th className={cell}>{t('uiLabel.Product')}</th>
+              <th className={`${cell} w-36`}>{t('uiLabel.Order Qty')}</th>
+              <th className={`${cell} w-32`}>{t('uiLabel.Rate')}</th>
+              <th className={`${cell} w-36`}>{t('trxUi.contractQty')}</th>
+              <th className={`${cell} w-32 text-right`}>{t('uiLabel.Amount')}</th>
               <th className={`${cell} w-14 text-center`}>—</th>
             </tr>
           </thead>
@@ -164,8 +167,8 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
                     value={line.total_order}
                     onChange={(e) => update(line.key, { total_order: e.target.value })}
                     onKeyDown={goNext(`item_rate_${index}`)}
-                    placeholder="Qty"
-                    className="w-full rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))] text-right"
+                    placeholder={t('uiLabel.Qty')}
+                    className={fieldClass(undefined, 'w-full px-2 text-sm text-right')}
                   />
                 </td>
 
@@ -176,8 +179,8 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
                     value={line.order_rate}
                     onChange={(e) => update(line.key, { order_rate: e.target.value })}
                     onKeyDown={goNext(`item_contract_${index}`)}
-                    placeholder="Rate"
-                    className="w-full rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))] text-right"
+                    placeholder={t('uiLabel.Rate')}
+                    className={fieldClass(undefined, 'w-full px-2 text-sm text-right')}
                   />
                 </td>
 
@@ -188,8 +191,8 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
                     value={line.contract_order_qty}
                     onChange={(e) => update(line.key, { contract_order_qty: e.target.value })}
                     onKeyDown={goNext('add_product_btn')}
-                    placeholder="Contract Qty"
-                    className="w-full rounded-xs border border-[rgb(var(--c-border))] p-1 text-sm outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))] text-right"
+                    placeholder={t('trxUi.contractQty')}
+                    className={fieldClass(undefined, 'w-full px-2 text-sm text-right')}
                   />
                 </td>
 
@@ -213,7 +216,7 @@ const OrderItemsGrid: React.FC<Props> = ({ lines, onChange, disabled, focusNextF
                       onClick={() => removeLine(line.key)}
                       disabled={disabled}
                       className="text-danger disabled:opacity-50"
-                      aria-label="Remove product"
+                      aria-label={t('uiLabel.Remove product')}
                     >
                       <FiTrash2 />
                     </Button>

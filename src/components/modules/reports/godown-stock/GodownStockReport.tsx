@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
 
 import Loader from "../../../../common/Loader";
 import { ButtonLoading, PrintButton } from "../../../../pages/UiElements/CustomButtons";
@@ -32,6 +33,7 @@ const toNum = (value: any) => {
 const fmt = (value: any) => thousandSeparator(Math.round(toNum(value)));
 
 const GodownStockReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const warehouseDdlData = useSelector((state: any) => state.activeWarehouse);
@@ -55,7 +57,6 @@ const GodownStockReport = ({ user }: any) => {
   useEffect(() => {
     if (branchDdlData?.protectedData?.data && branchDdlData?.protectedData?.transactionDate) {
       setDropdownData(branchDdlData.protectedData.data);
-      console.log('Branch data loaded:', branchDdlData.protectedData.data);
 
       const [day, month, year] = branchDdlData.protectedData.transactionDate.split("/");
       const parsedDate = new Date(Number(year), Number(month) - 1, Number(day));
@@ -85,13 +86,13 @@ const GodownStockReport = ({ user }: any) => {
 
   const handleLoad = async () => {
     if (!branchId) {
-      setError("Branch select korun");
+      setError(t("reportUiA.godownStock.selectBranchError"));
       return;
     }
     // No warehouse chosen is a choice of its own — every warehouse — which the
     // report reads as an unfiltered godown_id.
     if (!endDate) {
-      setError("End date din");
+      setError(t("reportUiA.godownStock.endDateError"));
       return;
     }
 
@@ -114,15 +115,15 @@ const GodownStockReport = ({ user }: any) => {
         const data = response.data?.data?.data || [];
         setRows(Array.isArray(data) ? data : []);
         if (!data || data.length === 0) {
-          setError(response.data?.message || "No stock data found");
+          setError(response.data?.message || t("reportUiA.godownStock.noStock"));
         }
       } else {
         setRows([]);
-        setError(response.data?.message || "Failed to load godown stock");
+        setError(response.data?.message || t("reportUiA.godownStock.loadFailed"));
       }
     } catch (err: any) {
       setRows([]);
-      setError(err?.response?.data?.message || err?.message || "Godown stock load failed");
+      setError(err?.response?.data?.message || err?.message || t("reportUiA.godownStock.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -138,18 +139,18 @@ const GodownStockReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Godown Stock Report - ${dayjs(endDate).format("DD-MM-YYYY")}`,
+    documentTitle: `${t("uiLabel.Godown Stock Report")} - ${dayjs(endDate).format("DD-MM-YYYY")}`,
   });
 
 
   return (
     <div className="">
-      <HelmetTitle title="Godown Stock Report" />
+      <HelmetTitle title={t("uiLabel.Godown Stock Report")} />
 
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("uiLabel.Select Branch")}</label>
             {branchDdlData.isLoading ? <Loader /> : null}
             <BranchDropdown
               onChange={(e: any) => {
@@ -158,19 +159,19 @@ const GodownStockReport = ({ user }: any) => {
                 setRows([]);
               }}
               value={branchId == null ? "" : String(branchId)}
-              className="w-full font-medium text-sm p-2 h-10 min-w-[260px]"
+              className="w-full font-medium text-sm p-2 min-w-[260px]"
               branchDdl={dropdownData}
             />
           </div>
 
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Warehouse</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("reportUiA.godownStock.selectWarehouse")}</label>
             {warehouseDdlData.isLoading ? <Loader /> : null}
             <WarehouseDropdown
  id="warehouse"
  onChange={handleWarehouseChange}
- emptyLabel="All Warehouse"
+ emptyLabel={t("reportUiA.godownStock.allWarehouse")}
  className="w-full font-medium text-sm p-2 min-w-[260px]"
  warehouseDdl={warehouseOptions}
  defaultValue={godownId == null ? "" : String(godownId)}
@@ -178,7 +179,7 @@ const GodownStockReport = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("uiLabel.End Date")}</label>
             <InputDatePicker
  setCurrentDate={setEndDate}
  className="font-medium text-sm w-full min-w-[220px]"
@@ -191,18 +192,18 @@ const GodownStockReport = ({ user }: any) => {
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
-              label="Apply"
+              label={t("uiLabel.Apply")}
               icon={<FiCheckSquare />}
               className="min-w-30"
             />
             <ButtonLoading
               onClick={handleReset}
               buttonLoading={false}
-              label="Reset"
+              label={t("uiLabel.Reset")}
               icon={<FiRotateCcw />}
               className="px-4"
             />
-            <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!rows.length} />
+            <PrintButton onClick={handlePrint} label={t("uiLabel.Print")} className="px-6" disabled={!rows.length} />
           </div>
         </div>
       </div>
@@ -215,14 +216,14 @@ const GodownStockReport = ({ user }: any) => {
 
       <div className="overflow-x-auto">
         {loading ? <Loader /> : null}
-        <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
-          <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
+        <table className="min-w-full table-fixed border-collapse text-left text-sm text-[rgb(var(--c-text))]">
+          <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-[rgb(var(--c-text))]">
             <tr>
-              <th className="w-[80px] px-3 py-3 text-center font-semibold">Sl. No</th>
-              <th className="px-3 py-3 font-semibold">Warehouse</th>
-              <th className="px-3 py-3 font-semibold">Product</th>
-              <th className="w-[110px] px-3 py-3 font-semibold">Unit</th>
-              <th className="w-[150px] px-3 py-3 text-right font-semibold">Stock (Qty)</th>
+              <th className="w-[80px] px-3 py-3 text-center font-semibold">{t("uiLabel.Sl. No")}</th>
+              <th className="px-3 py-3 font-semibold">{t("uiLabel.Warehouse")}</th>
+              <th className="px-3 py-3 font-semibold">{t("uiLabel.Product")}</th>
+              <th className="w-[110px] px-3 py-3 font-semibold">{t("uiLabel.Unit")}</th>
+              <th className="w-[150px] px-3 py-3 text-right font-semibold">{t("reportUiA.godownStock.stockQty")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[rgb(var(--c-border))] bg-[rgb(var(--c-table-body))]">
@@ -247,32 +248,33 @@ const GodownStockReport = ({ user }: any) => {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="py-4 text-center text-gray-500 dark:text-gray-400">No data found</td>
+                <td colSpan={5} className="py-4 text-center text-[rgb(var(--c-text-muted))]">{t("uiLabel.No data found")}</td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
 
-      <div ref={printRef} className="hidden p-6 bg-white">
+      <div className="hidden">
+      <div ref={printRef} className="p-6 bg-white text-black">
         {selectedBranchName && (
-          <h2 className="text-lg font-bold mb-4">Branch: {selectedBranchName}</h2>
+          <h2 className="text-lg font-bold mb-4">{t("reportUiA.godownStock.branchLine", { name: selectedBranchName })}</h2>
         )}
         <h3 className="text-base font-semibold mb-4">
-          Warehouse: {warehouseOptions.find(w => w.id === String(godownId))?.name || 'All Warehouse'}
+          {t("reportUiA.godownStock.warehouseLine", { name: warehouseOptions.find(w => w.id === String(godownId))?.name || t("reportUiA.godownStock.allWarehouse") })}
         </h3>
         {endDate && (
-          <p className="mb-4 text-sm text-gray-600">End Date: {dayjs(endDate).format(appDayjsFormat())}</p>
+          <p className="mb-4 text-sm text-gray-600">{t("reportUiA.godownStock.endDateLine", { date: dayjs(endDate).format(appDayjsFormat()) })}</p>
         )}
 
         <table className="min-w-full table-fixed border-collapse text-left text-sm text-gray-700 border border-gray-400">
           <thead className="bg-gray-300 text-xs uppercase text-gray-800">
             <tr>
-              <th className="w-[80px] px-3 py-2 text-center font-semibold border border-gray-400">Sl. No</th>
-              <th className="px-3 py-2 font-semibold border border-gray-400">Warehouse</th>
-              <th className="px-3 py-2 font-semibold border border-gray-400">Product</th>
-              <th className="w-[110px] px-3 py-2 font-semibold border border-gray-400">Unit</th>
-              <th className="w-[150px] px-3 py-2 text-right font-semibold border border-gray-400">Stock (Qty)</th>
+              <th className="w-[80px] px-3 py-2 text-center font-semibold border border-gray-400">{t("uiLabel.Sl. No")}</th>
+              <th className="px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Warehouse")}</th>
+              <th className="px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Product")}</th>
+              <th className="w-[110px] px-3 py-2 font-semibold border border-gray-400">{t("uiLabel.Unit")}</th>
+              <th className="w-[150px] px-3 py-2 text-right font-semibold border border-gray-400">{t("reportUiA.godownStock.stockQty")}</th>
             </tr>
           </thead>
           <tbody>
@@ -289,6 +291,7 @@ const GodownStockReport = ({ user }: any) => {
             ))}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   );

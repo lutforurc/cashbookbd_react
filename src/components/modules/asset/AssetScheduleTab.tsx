@@ -3,6 +3,8 @@ import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
 import { FiPrinter } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 import InputDatePicker from '../../utils/fields/DatePicker';
 import Table from '../../utils/others/Table';
@@ -71,13 +73,13 @@ const figure = (value: any) => (Number(value ?? 0) === 0 ? '-' : money(value));
  * of January and a heading that said July would be a heading about somebody
  * else's books.
  */
-const dayMonth = (value?: string | null, fallback = ''): string => {
+const dayMonth = (t: TFunction, value?: string | null, fallback = ''): string => {
   const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
   if (!parts) return fallback;
 
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-  return `${Number(parts[3])} ${months[Number(parts[2]) - 1]}`;
+  return `${Number(parts[3])} ${t(`uiLabel.${months[Number(parts[2]) - 1]}`)}`;
 };
 
 const AssetScheduleTab = ({
@@ -87,6 +89,7 @@ const AssetScheduleTab = ({
   branchId?: number | null;
   branchName?: string;
 }) => {
+  const { t } = useTranslation();
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
 
@@ -108,7 +111,7 @@ const AssetScheduleTab = ({
 
       setSchedule(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not build the schedule');
+      toast.error(error?.response?.data?.message || t('stockUi.assetSchedule.buildFailed'));
     } finally {
       setLoading(false);
     }
@@ -122,73 +125,73 @@ const AssetScheduleTab = ({
 
   const print = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Schedule of Fixed Assets ${schedule?.year_ending ?? ''}`,
+    documentTitle: `${t('stockUi.assetSchedule.docTitle')} ${schedule?.year_ending ?? ''}`,
   });
 
-  const from = dayMonth(schedule?.year_start, '1 July');
-  const to   = dayMonth(schedule?.year_ending, '30 June');
+  const from = dayMonth(t, schedule?.year_start, `1 ${t('uiLabel.July')}`);
+  const to   = dayMonth(t, schedule?.year_ending, `30 ${t('uiLabel.June')}`);
 
   const columns = [
-    { key: 'category', header: 'Class of asset' },
+    { key: 'category', header: t('stockUi.assetSchedule.colClass') },
     {
       key: 'rate',
-      header: 'Rate',
+      header: t('uiLabel.Rate'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (row.rate === null ? '' : `${Number(row.rate)}%`),
     },
     {
       key: 'opening_cost',
-      header: `Cost at ${from}`,
+      header: t('stockUi.assetSchedule.costAt', { day: from }),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => figure(row.opening_cost),
     },
     {
       key: 'additions',
-      header: 'Additions',
+      header: t('uiLabel.Additions'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => figure(row.additions),
     },
     {
       key: 'disposals_cost',
-      header: 'Disposals',
+      header: t('uiLabel.Disposals'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => figure(row.disposals_cost),
     },
     {
       key: 'closing_cost',
-      header: `Cost at ${to}`,
+      header: t('stockUi.assetSchedule.costAt', { day: to }),
       headerClass: 'text-right',
       cellClass: 'text-right font-medium',
       render: (row: any) => figure(row.closing_cost),
     },
     {
       key: 'opening_dep',
-      header: `Dep. at ${from}`,
+      header: t('stockUi.assetSchedule.depAt', { day: from }),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => figure(row.opening_dep),
     },
     {
       key: 'charge',
-      header: 'For the year',
+      header: t('stockUi.assetSchedule.forTheYear'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => figure(row.charge),
     },
     {
       key: 'closing_dep',
-      header: `Dep. at ${to}`,
+      header: t('stockUi.assetSchedule.depAt', { day: to }),
       headerClass: 'text-right',
       cellClass: 'text-right font-medium',
       render: (row: any) => figure(row.closing_dep),
     },
     {
       key: 'closing_wdv',
-      header: 'Written down',
+      header: t('stockUi.assetSchedule.writtenDown'),
       headerClass: 'text-right',
       cellClass: 'text-right font-semibold',
       render: (row: any) => figure(row.closing_wdv),
@@ -206,7 +209,7 @@ const AssetScheduleTab = ({
           <InputDatePicker
             id="schedule_as_at"
             name="as_at"
-            label="Year ending on or after"
+            label={t('stockUi.assetSchedule.yearEnding')}
             selectedDate={asDate(asAt)}
             setSelectedDate={(date: Date | null) => setAsAt(asText(date))}
             setCurrentDate={() => undefined}
@@ -216,8 +219,8 @@ const AssetScheduleTab = ({
 
         {schedule ? (
           <div className="text-sm">
-            <div className="text-gray-500 dark:text-gray-400">For the year</div>
-            <div className="text-base font-semibold text-black dark:text-white">
+            <div className="text-gray-500 dark:text-gray-400">{t('stockUi.assetSchedule.forTheYear')}</div>
+            <div className="text-base font-semibold text-[rgb(var(--c-text))]">
               {onTheDay(schedule.year_start)} — {onTheDay(schedule.year_ending)}
             </div>
           </div>
@@ -225,7 +228,7 @@ const AssetScheduleTab = ({
 
         <ButtonLoading
           onClick={print}
-          label="Print"
+          label={t('uiLabel.Print')}
           icon={<FiPrinter size={16} />}
           disabled={!schedule?.rows?.length}
         />
@@ -236,39 +239,38 @@ const AssetScheduleTab = ({
           not told why reads it as a year in which nothing wore out. */}
       {schedule && !schedule.charged ? (
         <p className="mb-3 rounded border border-amber-400 bg-amber-50 p-2.5 text-xs leading-snug text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-          This year has not been charged yet, so the <strong>For the year</strong> column is
-          empty. Charge it on the Depreciation tab and this fills in.
+          {t('stockUi.assetSchedule.notCharged')}
         </p>
       ) : null}
 
       <Table
         columns={columns}
         data={schedule?.rows ?? []}
-        noDataMessage="Nothing on the register for that year."
+        noDataMessage={t('stockUi.assetSchedule.empty')}
       />
 
       {total && schedule?.rows?.length ? (
         <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-4">
             <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-gray-400">Cost at {to}</span>
-              <span className="font-medium text-black dark:text-white">
+              <span className="text-gray-500 dark:text-gray-400">{t('stockUi.assetSchedule.costAt', { day: to })}</span>
+              <span className="font-medium text-[rgb(var(--c-text))]">
                 {figure(total.closing_cost)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-gray-400">Depreciation</span>
-              <span className="font-medium text-black dark:text-white">
+              <span className="text-gray-500 dark:text-gray-400">{t('uiLabel.Depreciation')}</span>
+              <span className="font-medium text-[rgb(var(--c-text))]">
                 {figure(total.closing_dep)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-500 dark:text-gray-400">Charged this year</span>
-              <span className="font-medium text-black dark:text-white">{figure(total.charge)}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('stockUi.assetSchedule.chargedThisYear')}</span>
+              <span className="font-medium text-[rgb(var(--c-text))]">{figure(total.charge)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="font-semibold text-black dark:text-white">Written down value</span>
-              <span className="font-semibold text-black dark:text-white">
+              <span className="font-semibold text-[rgb(var(--c-text))]">{t('stockUi.assetSchedule.wdv')}</span>
+              <span className="font-semibold text-[rgb(var(--c-text))]">
                 {figure(total.closing_wdv)}
               </span>
             </div>

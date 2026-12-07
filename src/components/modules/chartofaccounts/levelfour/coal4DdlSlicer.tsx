@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import { getToken } from '../../../../features/authReducer';
 import {
     COAL4_DDL_LIST_ERROR,
@@ -51,7 +52,7 @@ export const getCoal4Ddl = (searchName: '', acType = '') => async (dispatch: any
             .catch((err) => {
                 dispatch({
                     type: COAL4_DDL_LIST_ERROR,
-                    payload: 'Something went wrong',
+                    payload: i18n.t('stockUi.coa.somethingWentWrong'),
                 });
             });
 
@@ -59,7 +60,7 @@ export const getCoal4Ddl = (searchName: '', acType = '') => async (dispatch: any
     } catch (error) {
         dispatch({
             type: COAL4_DDL_LIST_ERROR,
-            payload: 'Something went wrong',
+            payload: i18n.t('stockUi.coa.somethingWentWrong'),
         });
     }
 

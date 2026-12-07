@@ -148,7 +148,7 @@ const bonusSlice = createSlice({
       })
       .addCase(festivalBonusView.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to fetch bonus data";
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch bonus data');
       })
       .addCase(festivalBonusGenerate.pending, (state) => {
         state.loading = true;
@@ -161,7 +161,7 @@ const bonusSlice = createSlice({
       })
       .addCase(festivalBonusGenerate.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to generate festival bonus";
+        state.error = action.payload || i18n.t('hrmUi.Failed to generate festival bonus');
       })
       .addCase(fetchFestivalBonusSheet.pending, (state) => {
         state.loading = true;
@@ -174,7 +174,7 @@ const bonusSlice = createSlice({
       })
       .addCase(fetchFestivalBonusSheet.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to fetch bonus sheet";
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch bonus sheet');
       })
       .addCase(festivalBonusSheetPrint.pending, (state) => {
         state.loading = true;
@@ -186,7 +186,7 @@ const bonusSlice = createSlice({
       })
       .addCase(festivalBonusSheetPrint.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to print bonus sheet";
+        state.error = action.payload || i18n.t('hrmUi.Failed to print bonus sheet');
       })
       .addCase(festivalBonusPayment.pending, (state) => {
         state.loading = true;
@@ -198,7 +198,7 @@ const bonusSlice = createSlice({
       })
       .addCase(festivalBonusPayment.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to process bonus payment";
+        state.error = action.payload || i18n.t('hrmUi.Failed to process bonus payment');
       })
       .addCase(festivalBonusSheetUpdate.pending, (state) => {
         state.loading = true;
@@ -210,7 +210,7 @@ const bonusSlice = createSlice({
       })
       .addCase(festivalBonusSheetUpdate.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to update festival bonus sheet";
+        state.error = action.payload || i18n.t('hrmUi.Failed to update festival bonus sheet');
       });
   },
 });

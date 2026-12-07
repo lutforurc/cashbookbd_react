@@ -20,8 +20,8 @@ type Props = {
  * the browser's top layer, above every z-index -- so ConfirmModal, toasts and
  * portaled dropdown menus would open hidden behind it. z-10000 clears the
  * sidebar and top menu bar (9999); toasts (100000) and portaled dropdown menus
- * (99999) are raised over it. A ConfirmModal (z-50) still cannot show over
- * it: close the drawer before asking.
+ * (99999) are raised over it, and so is ConfirmModal (z-10001), which can
+ * therefore ask a question while the drawer stays open.
  */
 const SideDrawer = ({ open, onClose, title, children, footer, width = 'max-w-[500px]' }: Props) => {
   const panel = useRef<HTMLDivElement>(null);

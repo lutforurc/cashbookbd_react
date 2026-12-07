@@ -1,5 +1,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -38,6 +40,7 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
  */
 const CashBookTwoColumnPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ report, fontSize = 10, rowsPerPage = 22 }, ref) => {
+    const { t } = useTranslation();
     if (!report) return <div ref={ref} />;
 
     const rows: any[] = report.rows ?? [];
@@ -64,27 +67,27 @@ const CashBookTwoColumnPrint = React.forwardRef<HTMLDivElement, Props>(
                   is NOT repeated -- the pad above has already named it, and a
                   branch printed twice on one sheet reads as two. */}
               <div className="mb-2">
-                <h1 className="text-center text-2xl font-bold">Cash &amp; Bank Book</h1>
+                <h1 className="text-center text-2xl font-bold">{t('tabLabel.Cash & Bank Book')}</h1>
                 <div className="mt-1 text-xs">
-                  <span className="font-semibold">Report Date:</span>{' '}
-                  {day(report.from) || '-'} to {day(report.to) || '-'}
+                  <span className="font-semibold">{rl('Report Date:')}</span>{' '}
+                  {day(report.from) || '-'} {t('reportLabel.to')} {day(report.to) || '-'}
                 </div>
               </div>
 
               <table className="w-full border-collapse" style={{ fontSize: fs }}>
                 <thead>
                   <tr>
-                    <th rowSpan={2} className={`${cell} text-center`}>Date</th>
-                    <th rowSpan={2} className={`${cell} text-center`}>Voucher#</th>
-                    <th rowSpan={2} className={`${cell} text-center`}>Description</th>
-                    <th colSpan={2} className={`${cell} text-center`}>Received</th>
-                    <th colSpan={2} className={`${cell} text-center`}>Payment</th>
+                    <th rowSpan={2} className={`${cell} text-center`}>{t('uiLabel.Date')}</th>
+                    <th rowSpan={2} className={`${cell} text-center`}>{t('uiLabel.Voucher#')}</th>
+                    <th rowSpan={2} className={`${cell} text-center`}>{t('uiLabel.Description')}</th>
+                    <th colSpan={2} className={`${cell} text-center`}>{t('uiLabel.Received')}</th>
+                    <th colSpan={2} className={`${cell} text-center`}>{t('uiLabel.Payment')}</th>
                   </tr>
                   <tr>
-                    <th className={`${cell} text-center`}>Cash</th>
-                    <th className={`${cell} text-center`}>Bank</th>
-                    <th className={`${cell} text-center`}>Cash</th>
-                    <th className={`${cell} text-center`}>Bank</th>
+                    <th className={`${cell} text-center`}>{t('uiLabel.Cash')}</th>
+                    <th className={`${cell} text-center`}>{t('uiLabel.Bank')}</th>
+                    <th className={`${cell} text-center`}>{t('uiLabel.Cash')}</th>
+                    <th className={`${cell} text-center`}>{t('uiLabel.Bank')}</th>
                   </tr>
                 </thead>
 
@@ -93,7 +96,7 @@ const CashBookTwoColumnPrint = React.forwardRef<HTMLDivElement, Props>(
                     <tr className="font-bold">
                       <td className={cell}>{day(report.from)}</td>
                       <td className={cell} />
-                      <td className={cell}>Balance B/D</td>
+                      <td className={cell}>{t('uiLabel.Balance B/D')}</td>
                       <td className={figure}>{money(report.opening?.cash_debit)}</td>
                       <td className={figure}>{money(report.opening?.bank_debit)}</td>
                       <td className={figure}>{money(report.opening?.cash_credit)}</td>
@@ -135,14 +138,14 @@ const CashBookTwoColumnPrint = React.forwardRef<HTMLDivElement, Props>(
                           it opened on -- that entry is what squares the account
                           -- and the footing after it, balances included. */}
                       <tr className="font-bold">
-                        <td colSpan={3} className={`${cell} text-right`}>Balance C/D</td>
+                        <td colSpan={3} className={`${cell} text-right`}>{t('uiLabel.Balance C/D')}</td>
                         <td className={figure}>{money(report.closing?.cash_debit)}</td>
                         <td className={figure}>{money(report.closing?.bank_debit)}</td>
                         <td className={figure}>{money(report.closing?.cash_credit)}</td>
                         <td className={figure}>{money(report.closing?.bank_credit)}</td>
                       </tr>
                       <tr className="font-bold">
-                        <td colSpan={3} className={`${cell} text-right`}>Total</td>
+                        <td colSpan={3} className={`${cell} text-right`}>{t('uiLabel.Total')}</td>
                         <td className={figure}>{money(report.totals?.debit_cash)}</td>
                         <td className={figure}>{money(report.totals?.debit_bank)}</td>
                         <td className={figure}>{money(report.totals?.credit_cash)}</td>

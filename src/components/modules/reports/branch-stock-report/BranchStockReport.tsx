@@ -5,6 +5,7 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiCheckSquare, FiHome } from 'react-icons/fi';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
@@ -48,6 +49,7 @@ const num = (value: any) => {
 const qtyCell = (value: any) => (num(value) === 0 ? '-' : thousandSeparator(num(value)));
 
 const BranchStockReport = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -97,20 +99,20 @@ const BranchStockReport = ({ user }: any) => {
 
   const categoryOptions = useMemo(
     () => [
-      { id: '', name: 'All Categories' },
+      { id: '', name: t('uiLabel.All Categories') },
       ...(categoryData?.ddlData?.data?.category || []),
     ],
-    [categoryData],
+    [categoryData, t],
   );
 
   const brandOptions = useMemo(
-    () => [{ id: '', name: 'All Brand' }, ...(brand?.brandDdl?.data || [])],
-    [brand],
+    () => [{ id: '', name: t('uiLabel.All Brands') }, ...(brand?.brandDdl?.data || [])],
+    [brand, t],
   );
 
   const runReport = async () => {
     if (!startDate || !endDate) {
-      setError('Please select start date and end date.');
+      setError(t('reportUiA.branchReceiveReport.selectDates'));
       return;
     }
 
@@ -136,12 +138,12 @@ const BranchStockReport = ({ user }: any) => {
       setRows(list);
 
       if (list.length === 0) {
-        setError('No stock found for this date range.');
+        setError(t('reportUiA.branchStockReport.noStockFound'));
       }
     } catch (err: any) {
       setRows([]);
       setBranchColumns([]);
-      setError(err?.response?.data?.message || err?.message || 'Branch stock report load failed.');
+      setError(err?.response?.data?.message || err?.message || t('reportUiA.branchStockReport.loadFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -149,12 +151,12 @@ const BranchStockReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Branch Stock Report',
+    documentTitle: t('uiLabel.Branch Stock Report'),
   });
 
   const onPrint = () => {
     if (!rows.length) {
-      setError('Please run the report before printing.');
+      setError(t('reportUiA.branchReceiveReport.runBeforePrint'));
       return;
     }
     handlePrint();
@@ -183,12 +185,12 @@ const BranchStockReport = ({ user }: any) => {
 
   const columns = useMemo(
     () => [
-      { key: 'sl_number', header: 'Sl', headerClass: 'text-center', cellClass: 'text-center' },
-      { key: 'product_name', header: 'Product' },
-      { key: 'unit', header: 'Unit', headerClass: 'text-center', cellClass: 'text-center' },
+      { key: 'sl_number', header: t('uiLabel.Sl'), headerClass: 'text-center', cellClass: 'text-center' },
+      { key: 'product_name', header: t('uiLabel.Product') },
+      { key: 'unit', header: t('uiLabel.Unit'), headerClass: 'text-center', cellClass: 'text-center' },
       {
         key: 'opening',
-        header: 'Opening',
+        header: t('uiLabel.Opening'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => qtyCell(r.opening),
@@ -202,7 +204,7 @@ const BranchStockReport = ({ user }: any) => {
       })),
       {
         key: 'total',
-        header: 'Total',
+        header: t('uiLabel.Total'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => (
@@ -213,7 +215,7 @@ const BranchStockReport = ({ user }: any) => {
       },
       {
         key: 'damaged',
-        header: 'Damaged',
+        header: t('uiLabel.Damaged'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => (
@@ -224,7 +226,7 @@ const BranchStockReport = ({ user }: any) => {
       },
       {
         key: 'shortage',
-        header: 'Short',
+        header: t('uiLabel.Short'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (r: ReportRow) => (
@@ -234,7 +236,7 @@ const BranchStockReport = ({ user }: any) => {
         ),
       },
     ],
-    [branchColumns],
+    [branchColumns, t],
   );
 
   const footerRows = useMemo(() => {
@@ -242,7 +244,7 @@ const BranchStockReport = ({ user }: any) => {
 
     return [
       [
-        { label: 'Total', colSpan: 3, className: 'text-right' },
+        { label: t('uiLabel.Total'), colSpan: 3, className: 'text-right' },
         { label: thousandSeparator(totals.opening), className: 'text-right' },
         ...branchColumns.map((b) => ({
           label: thousandSeparator(totals.branchTotals[String(b.id)] || 0),
@@ -253,7 +255,7 @@ const BranchStockReport = ({ user }: any) => {
         { label: thousandSeparator(totals.shortage), className: 'text-right' },
       ],
     ];
-  }, [rows.length, totals, branchColumns]);
+  }, [rows.length, totals, branchColumns, t]);
 
   const rangeLabel =
     startDate && endDate
@@ -262,7 +264,7 @@ const BranchStockReport = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Branch Stock Report" />
+      <HelmetTitle title={t('uiLabel.Branch Stock Report')} />
 
       <div className="px-0 py-3">
         {/* Two lines of filters. The first line is the container's full width --
@@ -274,14 +276,14 @@ const BranchStockReport = ({ user }: any) => {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-                Select Branch
+                {t('uiLabel.Select Branch')}
               </label>
               <Select
                 value={branchId}
                 onChange={(event) => setBranchId(event.target.value)}
                 className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
               >
-                <option value="">All Branch</option>
+                <option value="">{t('uiLabel.All Branch')}</option>
                 {dropdownData.map((item: any) => (
                   <option key={item.id} value={item.id}>
                     {item.name}
@@ -292,7 +294,7 @@ const BranchStockReport = ({ user }: any) => {
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-                Brand
+                {t('uiLabel.Brand')}
               </label>
               <CategoryDropdown
                 onChange={(option: any) => setBrandId(option?.value ?? '')}
@@ -304,13 +306,13 @@ const BranchStockReport = ({ user }: any) => {
 
             <div>
               <label className="mb-1 block text-sm font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-                Category
+                {t('uiLabel.Category')}
               </label>
               <CategoryDropdown
                 onChange={(option: any) => setCategoryId(option?.value ?? '')}
                 className="w-full text-sm"
                 categoryDdl={categoryOptions}
-                placeholder="All Categories"
+                placeholder={t('uiLabel.All Categories')}
                 value={categoryId}
               />
             </div>
@@ -321,15 +323,15 @@ const BranchStockReport = ({ user }: any) => {
               <InputElement
                 id="branchStockReportSearch"
                 name="search"
-                label="Product"
-                placeholder="Filter by product"
+                label={t('uiLabel.Product')}
+                placeholder={t('uiLabel.Filter by product')}
                 value={search}
                 onChange={(event: any) => setSearch(event.target.value)}
                 className="text-sm font-medium"
               />
 
               <InputDatePicker
- label="Start Date"
+ label={t('uiLabel.Start Date')}
  selectedDate={startDate}
  setSelectedDate={setStartDate}
  setCurrentDate={setStartDate}
@@ -337,7 +339,7 @@ const BranchStockReport = ({ user }: any) => {
               />
 
               <InputDatePicker
- label="End Date"
+ label={t('uiLabel.End Date')}
  selectedDate={endDate}
  setSelectedDate={setEndDate}
  setCurrentDate={setEndDate}
@@ -349,15 +351,15 @@ const BranchStockReport = ({ user }: any) => {
               <ButtonLoading
                 onClick={runReport}
                 buttonLoading={buttonLoading}
-                label="OK"
+                label={t('uiLabel.OK')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
-              <PrintButton onClick={onPrint} label="Print" className="px-5" />
+              <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-5" />
               <ButtonLoading
                 onClick={() => navigate('/')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 icon={<FiHome />}
                 className="px-5"
               />
@@ -378,7 +380,7 @@ const BranchStockReport = ({ user }: any) => {
             className="rounded-none"
             tableClassName="table-auto text-sm"
             footerRows={footerRows as any}
-            noDataMessage="No data found"
+            noDataMessage={t('uiLabel.No data found')}
           />
         </div>
       </div>
@@ -389,26 +391,26 @@ const BranchStockReport = ({ user }: any) => {
           <PrintStyles orientation="landscape" />
           <style>{`@media print {.print-root { padding: 0 !important; } }`}</style>
           <PadPrinting />
-          <h1 className="mt-3 text-center text-xl font-bold uppercase">Branch Stock Report</h1>
+          <h1 className="mt-3 text-center text-xl font-bold uppercase">{t('uiLabel.Branch Stock Report')}</h1>
           <div className="mb-3 mt-1 text-center text-sm">
-            <span>Branch: <b>{branchName || 'All Branch'}</b></span>
+            <span>{t('uiLabel.Branch')}: <b>{branchName || t('uiLabel.All Branch')}</b></span>
             {rangeLabel ? <span> &nbsp;|&nbsp; {rangeLabel}</span> : null}
           </div>
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr>
-                <th className="border border-black px-2 py-1 text-center w-8">Sl</th>
-                <th className="border border-black px-2 py-1 text-left">Product</th>
-                <th className="border border-black px-2 py-1 text-center w-16">Unit</th>
-                <th className="border border-black px-2 py-1 text-right w-20">Opening</th>
+                <th className="border border-black px-2 py-1 text-center w-8">{t('uiLabel.Sl')}</th>
+                <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Product')}</th>
+                <th className="border border-black px-2 py-1 text-center w-16">{t('uiLabel.Unit')}</th>
+                <th className="border border-black px-2 py-1 text-right w-20">{t('uiLabel.Opening')}</th>
                 {branchColumns.map((b) => (
                   <th key={b.id} className="border border-black px-2 py-1 text-right">
                     {b.name}
                   </th>
                 ))}
-                <th className="border border-black px-2 py-1 text-right w-20">Total</th>
-                <th className="border border-black px-2 py-1 text-right w-20">Damaged</th>
-                <th className="border border-black px-2 py-1 text-right w-20">Short</th>
+                <th className="border border-black px-2 py-1 text-right w-20">{t('uiLabel.Total')}</th>
+                <th className="border border-black px-2 py-1 text-right w-20">{t('uiLabel.Damaged')}</th>
+                <th className="border border-black px-2 py-1 text-right w-20">{t('uiLabel.Short')}</th>
               </tr>
             </thead>
             <tbody>
@@ -431,7 +433,7 @@ const BranchStockReport = ({ user }: any) => {
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td className="border border-black px-2 py-1 text-right" colSpan={3}>Total</td>
+                <td className="border border-black px-2 py-1 text-right" colSpan={3}>{t('uiLabel.Total')}</td>
                 <td className="border border-black px-2 py-1 text-right">{thousandSeparator(totals.opening)}</td>
                 {branchColumns.map((b) => (
                   <td key={b.id} className="border border-black px-2 py-1 text-right">

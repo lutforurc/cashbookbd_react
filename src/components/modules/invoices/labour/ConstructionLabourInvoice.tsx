@@ -37,6 +37,7 @@ import { voucherTypes } from "../../../utils/fields/DataConstant";
 import useCtrlS from "../../../utils/hooks/useCtrlS";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 /* -------------------------
    Types
@@ -140,6 +141,7 @@ const findVoucherNo = (value: any): string => {
 function ConstructionLabourInvoice(): JSX.Element {
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const labourInvoice = useSelector((s: any) => s.labourInvoice);
   const settings = useSelector((s: any) => s.settings);
@@ -156,6 +158,7 @@ function ConstructionLabourInvoice(): JSX.Element {
   const [isInvoiceUpdate, setIsInvoiceUpdate] = useState(false); // true when editing an invoice (preloaded)
   const [voucherType, setVoucherType] = useState("");
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
+  const [updateButtonLoading, setUpdateButtonLoading] = useState(false);
 
   const mountedRef = useRef(false);
 
@@ -334,65 +337,77 @@ function ConstructionLabourInvoice(): JSX.Element {
      Handlers: save / update
   ------------------------- */
   const handleInvoiceSave = useCallback(async () => {
+    if (saveButtonLoading) return;
     const validationMessages = validateForm(state as any, invoiceMessage);
     if (validationMessages) {
       toast.info(validationMessages);
       return;
     }
     if (!state.paymentAmt || state.paymentAmt === "") {
-      toast.info("Please enter payment amount!");
+      toast.info(t("invoiceUi.enterPaymentAmount"));
       return;
     }
     if (!state.account || state.products.length === 0) {
-      toast.error("Please add products information!");
+      toast.error(t("invoiceUi.addProductsInfo"));
       return;
     }
 
     try {
       setSaveButtonLoading(true);
       const res = await dispatch(labourInvoiceStore(state as any)).unwrap();
+      // A refusal arrives as a fulfilled `success: false`: keep the form.
+      if (!res?.success) {
+        toast.error(res?.message || t("invoiceUi.saveFailed"));
+        setSaveButtonLoading(false);
+        return;
+      }
       const voucherNo = findVoucherNo(res);
-      toast.success(voucherNo ? `Vr. No. ${voucherNo}` : res?.message || "Saved successfully.");
+      toast.success(voucherNo ? t("invoiceUi.vrNo", { vrNo: voucherNo }) : res?.message || t("invoiceUi.savedSuccessfully"));
       // Reset after small delay so user sees toast
       setTimeout(() => {
         resetAfterSave();
         setSaveButtonLoading(false);
       }, 600);
     } catch (err: any) {
-      toast.error(err?.message || "Something went wrong!");
+      toast.error(err?.message || t("invoiceUi.somethingWentWrong"));
       setSaveButtonLoading(false);
     }
-  }, [dispatch, state, resetAfterSave]);
+  }, [dispatch, state, resetAfterSave, saveButtonLoading, t]);
 
   const handleInvoiceUpdate = useCallback(async () => {
+    if (updateButtonLoading) return;
     const validationMessages = validateForm(state as any, invoiceMessage);
     if (validationMessages) {
       toast.info(validationMessages);
       return;
     }
     if (!state.account || state.products.length === 0) {
-      toast.error("Please add products information!");
+      toast.error(t("invoiceUi.addProductsInfo"));
       return;
     }
 
+    setUpdateButtonLoading(true);
     try {
       const res = await dispatch(labourInvoiceUpdate(state as any)).unwrap();
       if (res?.success) {
-        toast.success(res.message || "Labour invoice updated successfully!", {
+        toast.success(res.message || t("invoiceUi.labourUpdated"), {
           style: { width: "450px", fontSize: "16px" },
         });
         setTimeout(() => {
           resetForm();
         }, 500);
+        setIsUpdateButton(false);
+        setIsUpdating(false);
       } else {
-        toast.info(res?.message || "Update completed");
+        // Refused: stay in Update mode with the invoice as entered.
+        toast.error(res?.message || t("invoiceUi.updateFailed"));
       }
-      setIsUpdateButton(false);
-      setIsUpdating(false);
     } catch (err: any) {
-      toast.error(err?.message || "Something went wrong!");
+      toast.error(err?.message || t("invoiceUi.somethingWentWrong"));
+    } finally {
+      setUpdateButtonLoading(false);
     }
-  }, [dispatch, state, resetForm]);
+  }, [dispatch, state, resetForm, updateButtonLoading, t]);
 
   /* -------------------------
      Select handlers
@@ -446,13 +461,13 @@ function ConstructionLabourInvoice(): JSX.Element {
 
   const searchInvoice = useCallback(() => {
     if (!search) {
-      toast.info("Please enter an invoice number");
+      toast.info(t("invoiceUi.pleaseEnterInvoiceNumber"));
       return;
     }
     const res = dispatch(labourInvoiceEdit({ invoiceNo: search, voucherType }));
     // mark edit attempt; actual form will load when editLabourInvoice updates
     setIsInvoiceUpdate(true);
-  }, [dispatch, search, voucherType]);
+  }, [dispatch, search, voucherType, t]);
 
 
   useEffect(() => {
@@ -464,7 +479,7 @@ function ConstructionLabourInvoice(): JSX.Element {
   /* -------------------------
      useCtrlS for save
   ------------------------- */
-  useCtrlS(handleInvoiceSave);
+  useCtrlS(isUpdateButton ? () => {} : handleInvoiceSave);
 
   /* -------------------------
      Derived UI values
@@ -477,7 +492,7 @@ function ConstructionLabourInvoice(): JSX.Element {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Labour Invoice" screen="labour.construction"  helpTopic="labour-invoice" />
+        <HelmetTitle title={t('menuLabel.Labour Invoice')} screen="labour.construction"  helpTopic="labour-invoice" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
@@ -487,7 +502,7 @@ function ConstructionLabourInvoice(): JSX.Element {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div>
-                <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Supplier</label>
+                <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t("uiLabel.Select Supplier")}</label>
                 <DdlMultiline
  id="account"
  name="account"
@@ -506,8 +521,8 @@ function ConstructionLabourInvoice(): JSX.Element {
  id="notes"
  name="notes"
  value={state.notes}
- placeholder={"Notes"}
- label={"Notes"}
+ placeholder={t("uiLabel.Notes")}
+ label={t("uiLabel.Notes")}
  className={"py-1 "}
  onChange={handleOnChange}
  onKeyDown={(e) => handleInputKeyDown(e, "bill_no")}
@@ -519,15 +534,15 @@ function ConstructionLabourInvoice(): JSX.Element {
                 id="bill_no"
                 value={state.bill_no}
                 name="bill_no"
-                placeholder={"Bill Number"}
-                label={"Bill Number"}
+                placeholder={t("uiLabel.Bill Number")}
+                label={t("uiLabel.Bill Number")}
                 className="w-full p-1"
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, "bill_date")}
               />
 
               <div>
-                <label>Bill Date</label>
+                <label>{t("uiLabel.Bill Date")}</label>
                 <InputDatePicker
                   id="bill_date"
                   name="bill_date"
@@ -547,8 +562,8 @@ function ConstructionLabourInvoice(): JSX.Element {
                 name="paymentAmt"
                 type="number"
                 disabled={Number(state.account) === 17}
-                placeholder={"Payment Amount"}
-                label={"Payment Amount"}
+                placeholder={t("uiLabel.Payment Amount")}
+                label={t("uiLabel.Payment Amount")}
                 className={"py-1 text-right"}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, "discountAmt")}
@@ -559,15 +574,15 @@ function ConstructionLabourInvoice(): JSX.Element {
                 name="discountAmt"
                 type="number"
                 value={state.discountAmt?.toString() ?? "0"}
-                placeholder={"Discount Amount"}
-                label={"Discount Amount"}
+                placeholder={t("uiLabel.Discount Amount")}
+                label={t("uiLabel.Discount Amount")}
                 className={"py-1 text-right"}
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, "product")}
               />
 
               <div className="grid grid-cols-1 md:gap-x-1 -mb-1 ">
-                <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">Total Tk.</p>
+                <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">{t("uiLabel.Total Tk.")}</p>
                 <span className="text-sm font-bold dark:text-[rgb(var(--c-text))]">
                   {thousandSeparator(totalAmountForUI)}
                 </span>
@@ -585,7 +600,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                     <DropdownCommon
  id={"voucher_type"}
  name={"voucher_type"}
- label={"Select Invoice Type"}
+ label={t("uiLabel.Select Invoice Type")}
  className=""
  onChange={(e: any) => setVoucherType(e.target.value)}
                       data={voucherTypes}
@@ -596,13 +611,13 @@ function ConstructionLabourInvoice(): JSX.Element {
 
               {hasPermission(settings?.data?.permissions, "purchase.edit") && (
                 <div className="relative">
-                  <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Search Invoice</label>
+                  <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t("invoiceUi.searchInvoice")}</label>
                   <div className="w-full ">
                     <InputOnly
                       id="search"
                       value={search}
                       name="search"
-                      placeholder={"Search Labour Invoice"}
+                      placeholder={t("invoiceUi.labourSearchInvoice")}
                       label={""}
                       className={"py-1 w-full"}
                       onChange={(e) => setSearch(e.target.value)}
@@ -625,7 +640,7 @@ function ConstructionLabourInvoice(): JSX.Element {
 
             <div className="grid grid-cols-12 gap-x-2">
               <div className="col-span-12 md:col-span-6">
-                <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Labour Item</label>
+                <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t("invoiceUi.labourSelectItem")}</label>
                 <LabourDropdown
                   id="product"
                   name="product"
@@ -649,14 +664,14 @@ function ConstructionLabourInvoice(): JSX.Element {
  id="qty"
  value={productData.qty || ""}
  name="qty"
- placeholder={"Quantity"}
- label={"Quantity"}
+ placeholder={t("uiLabel.Quantity")}
+ label={t("uiLabel.Quantity")}
  className={"py-1 "}
  type="number"
  onChange={handleProductChange}
  onKeyDown={(e) => handleInputKeyDown(e, "price")}
+ suffix={unit}
                 />
-                <span className="absolute top-8 right-3 z-50">{unit}</span>
               </div>
 
               <div className="col-span-12 md:col-span-3">
@@ -664,8 +679,8 @@ function ConstructionLabourInvoice(): JSX.Element {
  id="price"
  value={productData.price || ""}
  name="price"
- placeholder={"Price"}
- label={"Price"}
+ placeholder={t("uiLabel.Price")}
+ label={t("uiLabel.Price")}
  className={"py-1 "}
  type="number"
  onChange={handleProductChange}
@@ -682,7 +697,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                 <ButtonLoading
                   onClick={editProductSave}
                   buttonLoading={false}
-                  label="Update"
+                  label={t("uiLabel.Update")}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -692,7 +707,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                   id="addProduct"
                   onClick={addProduct}
                   buttonLoading={false}
-                  label="Add New"
+                  label={t("uiLabel.Add New")}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -712,8 +727,8 @@ function ConstructionLabourInvoice(): JSX.Element {
               {isUpdateButton ? (
                 <ButtonLoading
                   onClick={handleInvoiceUpdate}
-                  buttonLoading={false}
-                  label="Update"
+                  buttonLoading={updateButtonLoading}
+                  label={updateButtonLoading ? t("invoiceUi.updating") : t("uiLabel.Update")}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit className="text-lg mr-2" />}
@@ -722,7 +737,7 @@ function ConstructionLabourInvoice(): JSX.Element {
                 <ButtonLoading
                   onClick={handleInvoiceSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? "Saving..." : "Save"}
+                  label={saveButtonLoading ? t("uiLabel.Saving...") : t("uiLabel.Save")}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiSave className="text-lg mr-2" />}
@@ -732,7 +747,7 @@ function ConstructionLabourInvoice(): JSX.Element {
               <ButtonLoading
                 onClick={resetForm}
                 buttonLoading={false}
-                label="Reset"
+                label={t("uiLabel.Reset")}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -741,7 +756,7 @@ function ConstructionLabourInvoice(): JSX.Element {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t("uiLabel.Home")}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -757,12 +772,12 @@ function ConstructionLabourInvoice(): JSX.Element {
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr className="bg-black-700">
-              <th className="px-2 py-2 text-center">Sl. No.</th>
-              <th className="px-2 py-2">Item Name</th>
-              <th className="px-2 py-2 text-right">Quantity</th>
-              <th className="px-2 py-2 text-right">Rate</th>
-              <th className="px-2 py-2 text-right">Total</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t("uiLabel.Sl. No.")}</th>
+              <th className="px-2 py-2">{t("uiLabel.Item Name")}</th>
+              <th className="px-2 py-2 text-right">{t("uiLabel.Quantity")}</th>
+              <th className="px-2 py-2 text-right">{t("uiLabel.Rate")}</th>
+              <th className="px-2 py-2 text-right">{t("uiLabel.Total")}</th>
+              <th className="px-2 py-2 text-center w-20">{t("uiLabel.Action")}</th>
             </tr>
           </thead>
           <tbody>

@@ -4,6 +4,7 @@ import { FIELD_CHECKBOX } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -67,6 +68,7 @@ const toIsoDate = (value: any): string => {
  * round. Clicking a row opens that product's full statement.
  */
 const ProductTrackingSummary = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdl = useSelector((state: any) => state.branchDdl);
 
@@ -84,7 +86,7 @@ const ProductTrackingSummary = () => {
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Product-wise Receivable & Payable',
+    documentTitle: t('uiLabel.Product-wise Receivable & Payable'),
   });
 
   useEffect(() => {
@@ -93,22 +95,22 @@ const ProductTrackingSummary = () => {
 
   const branchOptions = useMemo(
     () => [
-      { id: '0', name: 'All Branch' },
+      { id: '0', name: t('uiLabel.All Branch') },
       ...((branchDdl?.protectedData?.data ?? []) as Array<{ id: any; name: string; name_local?: string }>).map((b) => ({
         ...b,
         id: String(b.id),
         name: b.name,
       })),
     ],
-    [branchDdl?.protectedData?.data],
+    [branchDdl?.protectedData?.data, t],
   );
 
   const apply = () => {
     const start = toIsoDate(startDate);
     const end = toIsoDate(endDate);
 
-    if (!start || !end) return toast.error('Give a date range.');
-    if (start > end) return toast.error('The start date cannot be after the end date.');
+    if (!start || !end) return toast.error(t('stockUi.tracking.giveDateRange'));
+    if (start > end) return toast.error(t('stockUi.tracking.startAfterEnd'));
 
     setLoading(true);
     setError(null);
@@ -128,8 +130,8 @@ const ProductTrackingSummary = () => {
         setData(null);
         setError(
           e?.response?.status === 403
-            ? 'You are not allowed to view this report (product.tracking.report.view).'
-            : e?.response?.data?.message ?? 'The report could not be loaded.',
+            ? t('stockUi.tracking.noReportPermission')
+            : e?.response?.data?.message ?? t('stockUi.tracking.reportLoadFailed'),
         );
       })
       .finally(() => setLoading(false));
@@ -140,11 +142,11 @@ const ProductTrackingSummary = () => {
 
   return (
     <div className="p-2">
-      <HelmetTitle title="Product-wise Receivable & Payable" />
+      <HelmetTitle title={t('uiLabel.Product-wise Receivable & Payable')} />
 
       <div className="mb-4 grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-6">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch')}</label>
           <BranchDropdown
  id="branch_id"
  name="branch_id"
@@ -157,13 +159,13 @@ const ProductTrackingSummary = () => {
 
         <div className="xl:col-span-2">
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-            Customer / Supplier
+            {t('uiLabel.Customer / Supplier')}
           </label>
           <DdlMultiline
  id="coa4_id"
  name="coa4_id"
  className=""
- placeholder="All parties"
+ placeholder={t('uiLabel.All parties')}
  value={coa4Id ? { value: String(coa4Id), label: partyName } : null}
  onSelect={(selected) => {
               setCoa4Id(selected ? Number(selected.value) : 0);
@@ -173,7 +175,7 @@ const ProductTrackingSummary = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
           <InputDatePicker
  setCurrentDate={setStartDate}
  className="font-medium text-sm w-full "
@@ -183,7 +185,7 @@ const ProductTrackingSummary = () => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
           <InputDatePicker
  setCurrentDate={setEndDate}
  className="font-medium text-sm w-full "
@@ -198,7 +200,7 @@ const ProductTrackingSummary = () => {
           <ButtonLoading
             onClick={apply}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             className="whitespace-nowrap"
             icon={<FiSearch className="text-lg mr-2" />}
           />
@@ -206,7 +208,7 @@ const ProductTrackingSummary = () => {
             <ButtonLoading
               onClick={handlePrint}
               buttonLoading={false}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="whitespace-nowrap"
               icon={<FiPrinter className="text-lg mr-2" />}
             />
@@ -222,7 +224,7 @@ const ProductTrackingSummary = () => {
           className={FIELD_CHECKBOX}
         />
         <span className="text-gray-600 dark:text-gray-300">
-          Show deactivated products too (to reconcile older figures)
+          {t('stockUi.tracking.showDeactivated')}
         </span>
       </label>
 
@@ -236,7 +238,7 @@ const ProductTrackingSummary = () => {
 
       {!loading && !data && !error ? (
         <p className="p-4 text-sm text-gray-500 dark:text-gray-400">
-          Choose a date range, then press <b>Apply</b>.
+          <Trans i18nKey="stockUi.tracking.chooseRangeThenApply" components={{ b: <b /> }} />
         </p>
       ) : null}
 
@@ -247,7 +249,7 @@ const ProductTrackingSummary = () => {
         >
           <div className="mb-3 text-center">
             <h2 className="text-lg font-bold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Product-wise Receivable &amp; Payable
+              {t('uiLabel.Product-wise Receivable & Payable')}
             </h2>
             <p className="text-sm">
               {data.party.name} · {data.branch.name}
@@ -261,9 +263,16 @@ const ProductTrackingSummary = () => {
             {data.notice}
             {data.unmapped.rows_count > 0 ? (
               <>
-                {' '}This range holds <b>{data.unmapped.rows_count}</b> entries with no product --
-                Received {thousandSeparator(data.unmapped.received)} and Payment{' '}
-                {thousandSeparator(data.unmapped.payment)}.
+                {' '}
+                <Trans
+                  i18nKey="stockUi.tracking.unmappedShort"
+                  values={{
+                    n: data.unmapped.rows_count,
+                    received: thousandSeparator(data.unmapped.received),
+                    payment: thousandSeparator(data.unmapped.payment),
+                  }}
+                  components={{ b: <b /> }}
+                />
               </>
             ) : null}
           </p>
@@ -272,28 +281,28 @@ const ProductTrackingSummary = () => {
             <table className="w-full text-left text-xs text-gray-600 dark:text-gray-300">
               <thead className="bg-[rgb(var(--c-table-head))] uppercase text-gray-700 dark:text-gray-200">
                 <tr>
-                  <th rowSpan={2} className="px-2 py-2 align-bottom">Product</th>
-                  <th colSpan={5} className="border-l px-2 py-1 text-center">Receivable (Sales)</th>
-                  <th colSpan={5} className="border-l px-2 py-1 text-center">Payable (Purchase)</th>
+                  <th rowSpan={2} className="px-2 py-2 align-bottom">{t('uiLabel.Product')}</th>
+                  <th colSpan={5} className="border-l px-2 py-1 text-center">{t('stockUi.tracking.receivableSales')}</th>
+                  <th colSpan={5} className="border-l px-2 py-1 text-center">{t('stockUi.tracking.payablePurchase')}</th>
                 </tr>
                 <tr>
-                  <th className="border-l px-2 py-1 text-right">Opening</th>
-                  <th className="px-2 py-1 text-right">Sales Bill</th>
-                  <th className="px-2 py-1 text-right">Return</th>
-                  <th className="px-2 py-1 text-right">Received</th>
-                  <th className="px-2 py-1 text-right">Closing</th>
-                  <th className="border-l px-2 py-1 text-right">Opening</th>
-                  <th className="px-2 py-1 text-right">Purchase Bill</th>
-                  <th className="px-2 py-1 text-right">Return</th>
-                  <th className="px-2 py-1 text-right">Payment</th>
-                  <th className="px-2 py-1 text-right">Closing</th>
+                  <th className="border-l px-2 py-1 text-right">{t('uiLabel.Opening')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Sales Bill')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Return')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Received')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Closing')}</th>
+                  <th className="border-l px-2 py-1 text-right">{t('uiLabel.Opening')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Purchase Bill')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Return')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Payment')}</th>
+                  <th className="px-2 py-1 text-right">{t('uiLabel.Closing')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.rows.length === 0 ? (
                   <tr>
                     <td colSpan={11} className="px-2 py-4 text-center text-gray-500">
-                      No product is configured. Add one from Settings → Product Tracking.
+                      {t('stockUi.tracking.noProductConfigured')}
                     </td>
                   </tr>
                 ) : null}
@@ -329,7 +338,7 @@ const ProductTrackingSummary = () => {
               {data.totals ? (
                 <tfoot>
                   <tr className={TABLE_FOOT}>
-                    <td className="px-2 py-2">Total</td>
+                    <td className="px-2 py-2">{t('uiLabel.Total')}</td>
                     <td className="border-l px-2 py-2 text-right tabular-nums">{money(data.totals.opening_receivable)}</td>
                     <td className="px-2 py-2 text-right tabular-nums">{money(data.totals.sales_bill)}</td>
                     <td className="px-2 py-2 text-right tabular-nums">{money(data.totals.sales_return)}</td>

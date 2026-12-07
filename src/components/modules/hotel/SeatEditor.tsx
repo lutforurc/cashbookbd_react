@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { FiCheck } from 'react-icons/fi';
 
@@ -34,6 +35,7 @@ interface SeatEditorProps {
 
 const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
@@ -47,7 +49,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
   if (!seats?.length) {
     return (
       <p className="text-xs text-gray-500 dark:text-gray-400">
-        No beds yet. Save the room and its seats are written with it.
+        {t('hotelUi.seatEditor.noBeds')}
       </p>
     );
   }
@@ -68,7 +70,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
         }),
       ).unwrap();
 
-      toast.success(`Seat ${seat.code} saved`);
+      toast.success(t('hotelUi.seatEditor.seatSaved', { code: seat.code }));
       onSaved();
     } catch (error: any) {
       toast.error(String(error));
@@ -96,8 +98,8 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-[rgb(var(--c-border))] text-left text-xs uppercase text-gray-500 dark:text-gray-400">
-            <th className="py-1.5 pr-2">Seat</th>
-            <th className="py-1.5 pr-2">Rent per night</th>
+            <th className="py-1.5 pr-2">{t('uiLabel.Seat')}</th>
+            <th className="py-1.5 pr-2">{t('uiLabel.Rent per night')}</th>
             <th className="py-1.5" />
           </tr>
         </thead>
@@ -112,15 +114,15 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
                 className={`border-b border-[rgb(var(--c-border))] ${off ? 'opacity-60' : ''}`}
               >
                 <td className="whitespace-nowrap py-1.5 pr-2 font-medium text-black dark:text-white">
-                  {seat.name ? `${seat.code} · ${seat.name}` : `Seat ${seat.code}`}
+                  {seat.name ? `${seat.code} · ${seat.name}` : t('hotelUi.seatEditor.seatCode', { code: seat.code })}
                   {/* Said only when it is not the ordinary answer. A column
                       that reads "In use" on every row is a column of noise. */}
                   {off ? (
                     <span
                       className="ml-1.5 text-xs font-normal text-gray-400"
-                      title="Kept so that older bookings still read. Raise the bed count to bring it back."
+                      title={t('hotelUi.seatEditor.switchedOffHint')}
                     >
-                      switched off
+                      {t('hotelUi.seatEditor.switchedOff')}
                     </span>
                   ) : null}
                 </td>
@@ -144,7 +146,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
                     buttonLoading={savingId === seat.id}
                     disabled={!changed}
                     size="sm"
-                    label="Save"
+                    label={t('uiLabel.Save')}
                     variant={changed ? 'primary' : 'default'}
                     icon={<FiCheck size={14} />}
                   />
@@ -156,8 +158,7 @@ const SeatEditor: React.FC<SeatEditorProps> = ({ seats, onSaved }) => {
       </table>
 
       <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        A seat rate is not the room rate divided by the beds — the two are separate commercial
-        numbers and are never added together.
+        {t('hotelUi.seatEditor.seatRateNote')}
       </p>
     </div>
   );

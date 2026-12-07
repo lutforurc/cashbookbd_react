@@ -3,6 +3,8 @@ import PadPrinting from '../../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 type StockRow = {
   sl_number?: number | string;
@@ -47,6 +49,7 @@ const toNum = (v: any) => {
 
 const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
   ({ rows, startDate, endDate, title = 'Stock Report', rowsPerPage = 10, fontSize }, ref) => {
+    const { t } = useTranslation();
     const fs = Number.isFinite(fontSize) ? (fontSize as number) : 9;
 
     const printableRows: PrintRow[] = useMemo(() => {
@@ -147,7 +150,7 @@ const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
               <h1 className="text-2xl font-bold text-center">{title}</h1>
               <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                 <div>
-                  <span className="font-semibold">Report Date:</span>{' '}
+                  <span className="font-semibold">{rl('Report Date:')}</span>{' '}
                   {startDate || '-'} to {endDate || '-'}
                 </div>
               </div>
@@ -159,11 +162,11 @@ const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
                 <thead className="bg-gray-100">
                   <tr>
                     <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-8 text-center">#</th>
-                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2">Product Name</th>
-                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">Opening</th>
-                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">Stock In</th>
-                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">Stock Out</th>
-                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">Balance</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2">{t('uiLabel.Product Name')}</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">{t('uiLabel.Opening')}</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">{t('uiLabel.Stock In')}</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">{t('uiLabel.Stock Out')}</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 w-26 text-right">{t('uiLabel.Balance')}</th>
                   </tr>
                 </thead>
 
@@ -185,7 +188,7 @@ const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
                           <tr key={idx} className="avoid-break">
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-center"></td>
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 font-semibold text-right">
-                              Subtotal
+                              {t('uiLabel.Subtotal')}
                             </td>
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right font-semibold">
                               {thousandSeparator(Number(row.opening))}
@@ -208,7 +211,7 @@ const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
                           <tr key={idx} className="avoid-break">
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-center"></td>
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 font-bold text-right bg-gray-100">
-                              Grand Total
+                              {t('uiLabel.Grand Total')}
                             </td>
                             <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right font-bold bg-gray-100">
                               {thousandSeparator(Number(row.opening))}
@@ -285,7 +288,7 @@ const StockBookPrintNormal = React.forwardRef<HTMLDivElement, Props>(
                   ) : (
                     <tr>
                       <td colSpan={6} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                        No data found
+                        {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}

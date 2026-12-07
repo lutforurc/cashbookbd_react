@@ -7,6 +7,7 @@ import {
   API_PRODUCT_UNIT_UPDATE_URL,
 } from '../../../services/apiRoutes';
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 
 const unwrapApiData = (payload: any) => payload?.data?.data ?? payload?.data ?? payload;
 
@@ -50,7 +51,7 @@ export const fetchProductUnits = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch units',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.unit.fetchListFailed'),
     );
   }
 });
@@ -65,7 +66,7 @@ export const saveProductUnit = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to save unit',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.unit.saveFailed'),
     );
   }
 });
@@ -80,7 +81,7 @@ export const editProductUnit = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch unit',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.unit.fetchFailed'),
     );
   }
 });
@@ -95,7 +96,7 @@ export const updateProductUnit = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to update unit',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.unit.updateFailed'),
     );
   }
 });
@@ -114,7 +115,7 @@ export const fetchProductUnitDdl = createAsyncThunk<
     return thunkAPI.rejectWithValue(
       err?.response?.data?.message ||
         err?.message ||
-        'Failed to fetch unit dropdown',
+        i18n.t('stockUi.unit.fetchDropdownFailed'),
     );
   }
 });
@@ -145,7 +146,7 @@ const unitSlice = createSlice({
       )
       .addCase(fetchProductUnits.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch units';
+        state.error = action.payload || i18n.t('stockUi.unit.fetchListFailed');
       })
       .addCase(saveProductUnit.pending, (state) => {
         state.isLoading = true;
@@ -164,7 +165,7 @@ const unitSlice = createSlice({
       })
       .addCase(saveProductUnit.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save unit';
+        state.error = action.payload || i18n.t('stockUi.unit.saveFailed');
       })
       .addCase(editProductUnit.pending, (state) => {
         state.isLoading = true;
@@ -176,7 +177,7 @@ const unitSlice = createSlice({
       })
       .addCase(editProductUnit.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch unit';
+        state.error = action.payload || i18n.t('stockUi.unit.fetchFailed');
       })
       .addCase(updateProductUnit.pending, (state) => {
         state.isLoading = true;
@@ -203,7 +204,7 @@ const unitSlice = createSlice({
       )
       .addCase(updateProductUnit.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to update unit';
+        state.error = action.payload || i18n.t('stockUi.unit.updateFailed');
       })
       .addCase(fetchProductUnitDdl.pending, (state) => {
         state.isLoading = true;
@@ -217,7 +218,7 @@ const unitSlice = createSlice({
       )
       .addCase(fetchProductUnitDdl.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch unit dropdown';
+        state.error = action.payload || i18n.t('stockUi.unit.fetchDropdownFailed');
       });
   },
 });

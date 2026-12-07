@@ -1,4 +1,7 @@
 import React, { forwardRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
+import { rl } from '../../../../i18n/reportLabel';
 
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -48,12 +51,12 @@ export type BalanceLabels = {
  *
  * Matched on the report type id the screen already holds ('2' is Bank Loan),
  * not on the display name, so renaming the dropdown entry cannot silently
- * relabel the report.
+ * relabel the report. Translated when called (at render), never at import.
  */
 export const balanceLabels = (reportTypeId: string): BalanceLabels =>
   String(reportTypeId) === '2'
-    ? { debit: 'Advance', credit: 'Outstanding' }
-    : { debit: 'Balance', credit: 'Overdraft' };
+    ? { debit: i18n.t('uiLabel.Advance'), credit: i18n.t('uiLabel.Outstanding') }
+    : { debit: i18n.t('uiLabel.Balance'), credit: i18n.t('reportUiA.bankInformation.overdraft') };
 
 type BankInformationPrintProps = {
   rows: BankInformationPrintRow[];
@@ -136,6 +139,7 @@ const chunkRows = <T,>(rows: T[], size: number) => {
 
 const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProps>(
   ({ rows, reportType, balanceLabels: balanceHeads, startDate, endDate, rowsPerPage, fontSize }, ref) => {
+    const { t } = useTranslation();
     const totals = useMemo(() => sumBankColumns(rows), [rows]);
 
     const pages = chunkRows(rows, rowsPerPage);
@@ -156,13 +160,13 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
               <PadPrinting />
 
               <div className="mb-2">
-                <h1 className="text-xl font-bold text-center">Bank Information</h1>
+                <h1 className="text-xl font-bold text-center">{t('tabLabel.Bank Information')}</h1>
                 <div className="mt-1 grid grid-cols-1 gap-1 text-xs">
                   <div>
-                    <span className="font-semibold">Report Type:</span> {reportType || '-'}
+                    <span className="font-semibold">{t('uiLabel.Report Type')}:</span> {reportType || '-'}
                   </div>
                   <div>
-                    <span className="font-semibold">Period:</span> {startDate || '-'} to {endDate || '-'}
+                    <span className="font-semibold">{rl('Period:')}</span> {startDate || '-'} {rl('to')} {endDate || '-'}
                   </div>
                 </div>
               </div>
@@ -173,17 +177,17 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
                     one question rather than two, so they span both. */}
                 <thead>
                   <tr>
-                    <th rowSpan={2} style={styles.slHeader}>Sl. No.</th>
-                    <th rowSpan={2} style={styles.nameHeader}>Bank Name</th>
-                    <th colSpan={2} style={styles.groupHeader}>Opening</th>
-                    <th colSpan={2} style={styles.groupHeader}>Movement</th>
-                    <th colSpan={2} style={styles.groupHeader}>Closing</th>
+                    <th rowSpan={2} style={styles.slHeader}>{rl('Sl. No.')}</th>
+                    <th rowSpan={2} style={styles.nameHeader}>{t('uiLabel.Bank Name')}</th>
+                    <th colSpan={2} style={styles.groupHeader}>{t('uiLabel.Opening')}</th>
+                    <th colSpan={2} style={styles.groupHeader}>{t('uiLabel.Movement')}</th>
+                    <th colSpan={2} style={styles.groupHeader}>{t('uiLabel.Closing')}</th>
                   </tr>
                   <tr>
                     <th style={styles.subHeader}>{balanceHeads.debit}</th>
                     <th style={styles.subHeader}>{balanceHeads.credit}</th>
-                    <th style={styles.subHeader}>Received</th>
-                    <th style={styles.subHeader}>Payment</th>
+                    <th style={styles.subHeader}>{t('uiLabel.Received')}</th>
+                    <th style={styles.subHeader}>{t('uiLabel.Payment')}</th>
                     <th style={styles.subHeader}>{balanceHeads.debit}</th>
                     <th style={styles.subHeader}>{balanceHeads.credit}</th>
                   </tr>
@@ -209,7 +213,7 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
                   ) : (
                     <tr>
                       <td colSpan={8} style={styles.emptyCell}>
-                        No data found
+                        {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}
@@ -218,7 +222,7 @@ const BankInformationPrint = forwardRef<HTMLDivElement, BankInformationPrintProp
                 {isLastPage ? (
                   <tfoot>
                     <tr>
-                      <td colSpan={2} style={styles.footerLabel}>Total</td>
+                      <td colSpan={2} style={styles.footerLabel}>{t('uiLabel.Total')}</td>
                       <td style={styles.footerAmount}>{thousandSeparator(totals.openingDebit)}</td>
                       <td style={styles.footerAmount}>{thousandSeparator(totals.openingCredit)}</td>
                       <td style={styles.footerAmount}>{thousandSeparator(totals.movementDebit)}</td>

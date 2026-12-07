@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import {
   FiPlus,
   FiTrash2,
@@ -67,17 +68,17 @@ const COLORS = ['#FFE5B4', '#B4E5FF', '#FFB4E5', '#E5FFB4', '#FFE5D9', '#D9E5FF'
  * different things to look at, even though they share a screen.
  */
 const FILTERS: { key: string; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'mine', label: 'My own' },
-  { key: 'to_me', label: 'Assigned to me' },
-  { key: 'by_me', label: 'I assigned' },
+  { key: 'all', label: 'uiLabel.All' },
+  { key: 'mine', label: 'adminUi.myTasks.myOwn' },
+  { key: 'to_me', label: 'adminUi.myTasks.assignedToMe' },
+  { key: 'by_me', label: 'adminUi.myTasks.iAssigned' },
 ];
 
-/** What each state looks like, and what the button that leaves it says. */
+/** What each state looks like, and what the button that leaves it says (translation keys). */
 const STATUS_STEPS: Record<TodoStatus, { label: string; next: TodoStatus; nextLabel: string }> = {
-  pending: { label: 'Pending', next: 'in_progress', nextLabel: 'Start working' },
-  in_progress: { label: 'In Progress', next: 'done', nextLabel: 'Mark done' },
-  done: { label: 'Done', next: 'pending', nextLabel: 'Reopen' },
+  pending: { label: 'uiLabel.Pending', next: 'in_progress', nextLabel: 'adminUi.myTasks.startWorking' },
+  in_progress: { label: 'adminUi.myTasks.inProgress', next: 'done', nextLabel: 'adminUi.myTasks.markDone' },
+  done: { label: 'uiLabel.Done', next: 'pending', nextLabel: 'adminUi.myTasks.reopen' },
 };
 
 /** Two letters standing in for a face the app does not have. */
@@ -347,6 +348,7 @@ const TodoCard = memo(({
   onEdit,
   onDelete,
 }: TodoCardProps) => {
+  const { t } = useTranslation();
   const status = todo.status ?? (todo.is_completed ? 'done' : 'pending');
   const isDone = status === 'done';
   const isOverdue = !isDone && dayjs(todo.due_date).isBefore(dayjs().startOf('day'));
@@ -355,7 +357,7 @@ const TodoCard = memo(({
   // Whose card this is, said once: work you gave away names the person who has
   // it, work given to you names the person who asked.
   const person = isAuthor ? todo.assignee : todo.assigner;
-  const personPrefix = isAuthor ? 'Assigned to' : 'From';
+  const personPrefix = isAuthor ? t('adminUi.myTasks.assignedTo') : t('uiLabel.From');
 
   return (
     <article
@@ -376,7 +378,7 @@ const TodoCard = memo(({
       {todo.is_pinned ? (
         <span
           className="absolute right-3 top-3.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
-          title="Pinned"
+          title={t('uiLabel.Pinned')}
         >
           <FiBookmark className="h-3 w-3" strokeWidth={NOTE_ICON_STROKE} fill="currentColor" />
         </span>
@@ -452,7 +454,7 @@ const TodoCard = memo(({
               ) : (
                 <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
               )}
-              {step.label}
+              {t(step.label)}
             </span>
           ) : null}
         </div>
@@ -476,7 +478,7 @@ const TodoCard = memo(({
                   ? NOTE_ACTION_TONE.running
                   : NOTE_ACTION_TONE.start
             }`}
-            title={step.nextLabel}
+            title={t(step.nextLabel)}
           >
             {status === 'pending' ? (
               <FiPlay className={NOTE_ICON} strokeWidth={NOTE_ICON_STROKE} />
@@ -492,7 +494,7 @@ const TodoCard = memo(({
             className={`${NOTE_ACTION} ${
               todo.is_pinned ? NOTE_ACTION_TONE.pinned : NOTE_ACTION_TONE.pin
             }`}
-            title={todo.is_pinned ? 'Unpin' : 'Pin'}
+            title={todo.is_pinned ? t('adminUi.myTasks.unpin') : t('adminUi.myTasks.pin')}
           >
             {/* Filled once pinned: a hollow outline and a filled one are told
                 apart at this size, two shades of the same outline are not. */}
@@ -513,7 +515,7 @@ const TodoCard = memo(({
                 onClick={() => onEdit(todo)}
                 disabled={busy}
                 className={`${NOTE_ACTION} ${NOTE_ACTION_TONE.edit}`}
-                title="Edit"
+                title={t('uiLabel.Edit')}
               >
                 <FiEdit2 className={NOTE_ICON} strokeWidth={NOTE_ICON_STROKE} />
               </Button>
@@ -523,7 +525,7 @@ const TodoCard = memo(({
                 onClick={() => onDelete(todo)}
                 disabled={busy}
                 className={`${NOTE_ACTION} ${NOTE_ACTION_TONE.remove}`}
-                title="Delete"
+                title={t('uiLabel.Delete')}
               >
                 <FiTrash2 className={NOTE_ICON} strokeWidth={NOTE_ICON_STROKE} />
               </Button>
@@ -558,6 +560,7 @@ interface TodoFormModalProps {
  * to reconcile.
  */
 const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModalProps) => {
+  const { t } = useTranslation();
   const isNew = todo === null;
 
   const [title, setTitle] = useState(todo?.title ?? '');
@@ -594,17 +597,17 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
+      <div role="dialog" aria-modal="true" className="w-full max-w-lg overflow-hidden rounded-lg border border-[rgb(var(--c-border))] bg-white text-slate-800 shadow-2xl dark:bg-graydark dark:text-[rgb(var(--c-text))]">
         <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-          {isNew ? 'New Task' : 'Edit Task'}
+          {isNew ? t('uiLabel.New Task') : t('adminUi.myTasks.editTask')}
         </h3>
 
         <div className="grid gap-3 px-5 py-4">
           <InputElement
  id="todo_title"
  name="todo_title"
- label="Task"
- placeholder="What do you want to do?"
+ label={t('uiLabel.Task')}
+ placeholder={t('adminUi.myTasks.taskPlaceholder')}
  value={title}
  className="mb-0 "
  onChange={(e) => setTitle(e.target.value)}
@@ -613,7 +616,7 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
 
           <div className="flex flex-col text-left">
             <label className={`${FIELD_LABEL} text-sm`} htmlFor="todo_description">
-              Description
+              {t('uiLabel.Description')}
             </label>
             <Textarea
               id="todo_description"
@@ -621,7 +624,7 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Anything worth remembering about it (optional)"
+              placeholder={t('adminUi.myTasks.descriptionPlaceholder')}
               className={`${FIELD_TEXTAREA} w-full resize-y px-3 py-2 text-sm`}
             />
           </div>
@@ -629,7 +632,7 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
           <InputDatePicker
  id="todo_due_date"
  name="todo_due_date"
- label="Due Date & Reminder"
+ label={t('adminUi.myTasks.dueDateReminder')}
  showTime
  selectedDate={dueMoment}
  setSelectedDate={setDueMoment}
@@ -640,23 +643,23 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
           <DropdownCommon
             id="todo_assigned_to"
             name="todo_assigned_to"
-            label="Assign to"
+            label={t('uiLabel.Assign to')}
             value={assignedTo}
-            data={[{ id: '', name: 'Myself (personal note)' }, ...people]}
+            data={[{ id: '', name: t('adminUi.myTasks.myselfNote') }, ...people]}
             onChange={(e) => setAssignedTo(e.target.value)}
             className=""
-            description="Handing this to somebody else puts it on their board too."
+            description={t('adminUi.myTasks.assignHint')}
           />
 
           <div className="flex flex-col text-left">
-            <label className={`${FIELD_LABEL} text-sm`}>Colour</label>
+            <label className={`${FIELD_LABEL} text-sm`}>{t('uiLabel.Colour')}</label>
             <div className="flex h-9 items-center gap-1.5">
               {COLORS.map((swatch) => (
                 <Button
                   key={swatch}
                   type="button"
                   onClick={() => setColor(swatch)}
-                  title="Use this colour"
+                  title={t('adminUi.myTasks.useThisColour')}
                   className={`h-6 w-6 rounded-sm border transition-colors ${
  color === swatch
  ? 'border-primary ring-1 ring-primary'
@@ -672,14 +675,14 @@ const TodoFormModal = ({ todo, saving, people, onCancel, onSave }: TodoFormModal
         <div className="flex justify-end gap-3 border-t border-[rgb(var(--c-border))] px-5 py-4">
           <ButtonLoading
             onClick={onCancel}
-            label="Cancel"
+            label={t('uiLabel.Cancel')}
             disabled={saving}
             className="whitespace-nowrap bg-slate-500 hover:bg-slate-600 dark:bg-gray-500 dark:hover:bg-gray-600"
             icon={<FiX className="mr-2 text-lg" />}
           />
           <ButtonLoading
             onClick={submit}
-            label={isNew ? 'Add Task' : 'Save'}
+            label={isNew ? t('adminUi.myTasks.addTask') : t('uiLabel.Save')}
             variant="primary"
             buttonLoading={saving}
             disabled={!canSave}
@@ -742,6 +745,7 @@ const Section = ({ title, items, busyId, meId, ...handlers }: SectionProps) =>
   );
 
 export default function MyTasks() {
+  const { t } = useTranslation();
   const meId = Number(useSelector((state: any) => state.auth?.me?.id) || 0);
 
   const [todos, setTodos] = useState<TodoBuckets>(EMPTY_BUCKETS);
@@ -835,13 +839,13 @@ export default function MyTasks() {
     } catch (err: any) {
       if (!silent) setTodos(EMPTY_BUCKETS);
       if (!err?.toastReported) {
-        toast.error('Failed to load tasks.');
+        toast.error(t('adminUi.myTasks.loadFailed'));
       }
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [filter, range]);
+  }, [filter, range, t]);
 
   /**
    * Run the search.
@@ -886,14 +890,14 @@ export default function MyTasks() {
 
       if (values.assigned_to) {
         const person = people.find((p) => p.id === Number(values.assigned_to));
-        toast.success(`Task assigned to ${person?.name ?? 'them'}.`);
+        toast.success(t('adminUi.myTasks.taskAssignedTo', { name: person?.name ?? t('adminUi.myTasks.them') }));
       }
 
       setFormFor(undefined);
       await fetchTodos({ silent: true });
     } catch (err: any) {
       if (!err?.toastReported) {
-        toast.error(err?.response?.data?.message || 'Failed to add task.');
+        toast.error(err?.response?.data?.message || t('adminUi.myTasks.addFailed'));
       }
     } finally {
       setSavingForm(false);
@@ -933,14 +937,14 @@ export default function MyTasks() {
     } catch (err: any) {
       setTodos((prev) => mapBuckets(prev, (t) => (t.id === todo.id ? todo : t)));
       if (!err?.toastReported) {
-        toast.error(err?.response?.data?.message || 'Failed to update task.');
+        toast.error(err?.response?.data?.message || t('adminUi.myTasks.updateFailed'));
       }
 
       return false;
     } finally {
       setBusyId(null);
     }
-  }, []);
+  }, [t]);
 
   const togglePin = useCallback(
     (todo: Todo) => patchTodo(todo, { is_pinned: !todo.is_pinned }),
@@ -1002,13 +1006,13 @@ export default function MyTasks() {
       setTodoToDelete(null);
     } catch (err: any) {
       if (!err?.toastReported) {
-        toast.error(err?.response?.data?.message || 'Failed to delete task.');
+        toast.error(err?.response?.data?.message || t('adminUi.myTasks.deleteFailed'));
       }
     } finally {
       setDeleting(false);
       setBusyId(null);
     }
-  }, [todoToDelete]);
+  }, [todoToDelete, t]);
 
   const searching = range !== null;
   const isEmpty = searching
@@ -1021,8 +1025,8 @@ export default function MyTasks() {
     : range.from && range.to
       ? `${dayjs(range.from).format('DD MMM YYYY')} — ${dayjs(range.to).format('DD MMM YYYY')}`
       : range.from
-        ? `from ${dayjs(range.from).format('DD MMM YYYY')}`
-        : `up to ${dayjs(range.to).format('DD MMM YYYY')}`;
+        ? t('adminUi.myTasks.fromDate', { date: dayjs(range.from).format('DD MMM YYYY') })
+        : t('adminUi.myTasks.upToDate', { date: dayjs(range.to).format('DD MMM YYYY') });
 
   // One stable object, so a card's props only change when the card does.
   const cardHandlers = useMemo(
@@ -1037,7 +1041,7 @@ export default function MyTasks() {
 
   return (
     <div>
-      <HelmetTitle title="My Tasks" />
+      <HelmetTitle title={t('uiLabel.My Tasks')} />
       <style>{NOTE_3D_CSS}</style>
 
       <div className="mx-auto w-full max-w-6xl px-4 py-6">
@@ -1054,7 +1058,7 @@ export default function MyTasks() {
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLoading
               onClick={() => setFormFor(null)}
-              label="New Task"
+              label={t('uiLabel.New Task')}
               variant="primary"
               className="mr-1 whitespace-nowrap"
               icon={<FiPlus className="mr-2 text-lg" />}
@@ -1069,7 +1073,7 @@ export default function MyTasks() {
  filter === option.key
  ?'border-primary bg-primary text-white':'border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text-muted))] hover:border-primary hover:text-primary dark:text-[rgb(var(--c-text-muted))]'}`}
               >
-                {option.label}
+                {t(option.label)}
               </Button>
             ))}
           </div>
@@ -1079,8 +1083,8 @@ export default function MyTasks() {
               <InputDatePicker
  id="search_from"
  name="search_from"
- label="From"
- placeholder="From date"
+ label={t('uiLabel.From')}
+ placeholder={t('adminUi.myTasks.fromDatePlaceholder')}
  selectedDate={fromDate}
  setSelectedDate={setFromDate}
  setCurrentDate={setFromDate}
@@ -1092,8 +1096,8 @@ export default function MyTasks() {
               <InputDatePicker
  id="search_to"
  name="search_to"
- label="To"
- placeholder="To date"
+ label={t('uiLabel.To')}
+ placeholder={t('adminUi.myTasks.toDatePlaceholder')}
  selectedDate={toDate}
  setSelectedDate={setToDate}
  setCurrentDate={setToDate}
@@ -1105,7 +1109,7 @@ export default function MyTasks() {
                 almost against the right edge once an icon had pushed it over. */}
             <ButtonLoading
               onClick={runSearch}
-              label="Search"
+              label={t('uiLabel.Search')}
               buttonLoading={refreshing}
               className="whitespace-nowrap"
               icon={<FiSearch className="mr-2 text-base" />}
@@ -1115,7 +1119,7 @@ export default function MyTasks() {
             {searching ? (
               <ButtonLoading
                 onClick={clearSearch}
-                label="Clear"
+                label={t('uiLabel.Clear')}
                 variant="ghost"
                 className="whitespace-nowrap border border-[rgb(var(--c-border))]"
                 icon={<FiX className="mr-2 text-base" />}
@@ -1132,7 +1136,7 @@ export default function MyTasks() {
               // A range is one list, not a day-by-day board: the sections it
               // would split into stop meaning anything once the dates are named.
               <Section
-                title={`Found ${rangeLabel}`}
+                title={t('adminUi.myTasks.found', { range: rangeLabel })}
                 items={todos.results}
                 busyId={busyId}
                 meId={meId}
@@ -1141,14 +1145,14 @@ export default function MyTasks() {
             ) : (
               <>
                 <Section
-                  title="Today"
+                  title={t('uiLabel.Today')}
                   items={todos.today}
                   busyId={busyId}
                   meId={meId}
                   {...cardHandlers}
                 />
                 <Section
-                  title="Upcoming"
+                  title={t('uiLabel.Upcoming')}
                   items={todos.upcoming}
                   busyId={busyId}
                   meId={meId}
@@ -1161,10 +1165,12 @@ export default function MyTasks() {
               <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] py-14 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {searching
-                    ? `No data found ${rangeLabel ? `for ${rangeLabel}` : 'for those dates'}.`
+                    ? rangeLabel
+                      ? t('adminUi.myTasks.noDataFor', { range: rangeLabel })
+                      : t('adminUi.myTasks.noDataForDates')
                     : filter === 'all'
-                      ? 'Nothing due today or ahead. Write one with New Task, or search a date range for older ones.'
-                      : 'Nothing here under this filter.'}
+                      ? t('adminUi.myTasks.emptyBoard')
+                      : t('adminUi.myTasks.emptyFilter')}
                 </p>
               </div>
             )}
@@ -1187,10 +1193,10 @@ export default function MyTasks() {
 
       <ConfirmModal
         show={todoToDelete !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete this task?
+            {t('adminUi.myTasks.confirmDelete')}
             <span className="mt-1 block font-bold">{todoToDelete?.title}</span>
           </>
         }

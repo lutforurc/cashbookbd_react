@@ -13,8 +13,10 @@ import LocalNameMissingFilter from '../../../utils/fields/LocalNameMissingFilter
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { displayName } from '../../../../i18n/displayName';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const CoaL1 = () => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { code } = useLanguage();
     const coal1 = useSelector((state) => state.coal1);
@@ -72,18 +74,18 @@ const CoaL1 = () => {
     const columns = [
         {
             key: 'serial',
-            header: 'Sl. No.',
+            header: t('stockUi.coa.slNo'),
             headerClass: 'text-center',
             cellClass: 'text-center',
         },
         {
             key: 'name',
-            header: 'Chart of Account L1',
+            header: t('stockUi.coa.chartOfAccountL1'),
             render: (row: any) => displayName(row, 'name', code),
         },
         {
             key: 'action',
-            header: 'Action',
+            header: t('uiLabel.Action'),
             width: '180px',
             headerClass: 'text-center',
             cellClass: 'text-center',
@@ -104,7 +106,7 @@ const CoaL1 = () => {
                             </>
                         ) : 
                         <>
-                        Don't have permission
+                        {t("uiLabel.Don't have permission")}
                         </>}
                     </>
                 </div>
@@ -114,7 +116,7 @@ const CoaL1 = () => {
 
     return (
         <div>
-            <HelmetTitle title={'Chart of Accounts L1'} />
+            <HelmetTitle title={t('uiLabel.Chart of Accounts L1')} />
             <div className="flex overflow-x-auto justify-between mb-1">
                 <div className="flex">
                     <SelectOption
@@ -134,7 +136,7 @@ const CoaL1 = () => {
                     <ButtonLoading
                         onClick={handleSearchButton}
                         buttonLoading={buttonLoading}
-                        label="Search"
+                        label={t('uiLabel.Search')}
                         className="whitespace-nowrap"
                         icon={<FiSearch size={15} />}
                     />
@@ -142,7 +144,7 @@ const CoaL1 = () => {
                 <ButtonLoading
                   onClick={() => navigate('/category/create')}
                   buttonLoading={false}
-                  label="New COA L1"
+                  label={t('uiLabel.New COA L1')}
                   className="whitespace-nowrap text-center mr-0 hidden"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />

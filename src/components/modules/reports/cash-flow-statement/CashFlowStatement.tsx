@@ -1,4 +1,4 @@
-import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { CARD, TABLE_FOOT, TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -8,6 +8,7 @@ import { useReactToPrint } from "react-to-print";
 import { FiCheckSquare, FiFilter, FiRotateCcw } from "react-icons/fi";
 import * as XLSX from "xlsx";
 import { toast } from "react-toastify";
+import { useTranslation } from "react-i18next";
 
 import {
   Button,
@@ -22,7 +23,7 @@ import PrintFontInput from "../../../utils/fields/PrintFontInput";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
-import { fetchCashFlowStatement } from "./cashFlowStatementSlice";
+import { clearCashFlowStatementState, fetchCashFlowStatement } from "./cashFlowStatementSlice";
 import { cashFlowRows } from "./cashFlowStatementRows";
 import CashFlowStatementPrint from "./CashFlowStatementPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
@@ -34,6 +35,7 @@ const amountText = (value: number | null) => {
 };
 
 const CashFlowStatement = (user: any) => {
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
 
   const branchDdlData: any = useSelector((state: any) => state.branchDdl);
@@ -52,6 +54,19 @@ const CashFlowStatement = (user: any) => {
 
   const printRef = useRef<HTMLDivElement>(null);
 
+  // The year to the branch's transaction date: what the screen opens on.
+  const applyDefaultDates = (trxDate?: string) => {
+    if (!trxDate) return;
+    const [day, month, year] = String(trxDate)
+      .split("/")
+      .map((str: string) => Number(str.trim()));
+
+    if (!year || year < 1900 || year > 2100) return;
+
+    setStartDate(new Date(year, 0, 1));
+    setEndDate(new Date(year, month - 1, day));
+  };
+
   useEffect(() => {
     dispatch(getDdlProtectedBranch() as any);
     setBranchId(Number(user?.user?.branch_id) || null);
@@ -67,20 +82,7 @@ const CashFlowStatement = (user: any) => {
       setDropdownData(ddl);
     }
 
-    if (trxDate) {
-      try {
-        const [day, month, year] = trxDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (!year || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, 0, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch (error) {
-        console.warn("Failed to parse transactionDate:", trxDate, error);
-      }
-    }
+    applyDefaultDates(trxDate);
   }, [
     branchDdlData?.protectedData?.data,
     branchDdlData?.protectedData?.transactionDate,
@@ -88,7 +90,9 @@ const CashFlowStatement = (user: any) => {
 
   const data = cashFlowState?.data;
 
-  const rows = useMemo(() => cashFlowRows(data), [data]);
+  // The labels are worded in the screen's language, so a language switch
+  // words them again.
+  const rows = useMemo(() => cashFlowRows(data), [data, i18n.language]);
 
   const hasReportData = Boolean(data) && rows.length > 0;
 
@@ -99,24 +103,26 @@ const CashFlowStatement = (user: any) => {
       (branch: any) => Number(branch.id) === Number(branchId),
     );
 
-    return selected?.name || "Selected Branch";
+    return selected?.name || t('reportUiA.cashFlowStatement.selectedBranch');
   }, [data?.branch?.name, dropdownData, branchId]);
 
   const periodText = useMemo(() => {
     if (appliedPeriod) {
-      return `${dayjs(appliedPeriod.start).format(appDayjsFormat())} to ${dayjs(
-        appliedPeriod.end,
-      ).format(appDayjsFormat())}`;
+      return t('reportUiA.cashFlowStatement.periodRange', {
+        start: dayjs(appliedPeriod.start).format(appDayjsFormat()),
+        end: dayjs(appliedPeriod.end).format(appDayjsFormat()),
+      });
     }
 
     if (data?.period) {
-      return `${dayjs(data.period.start_date).format(appDayjsFormat())} to ${dayjs(
-        data.period.end_date,
-      ).format(appDayjsFormat())}`;
+      return t('reportUiA.cashFlowStatement.periodRange', {
+        start: dayjs(data.period.start_date).format(appDayjsFormat()),
+        end: dayjs(data.period.end_date).format(appDayjsFormat()),
+      });
     }
 
     return "-";
-  }, [appliedPeriod, data?.period]);
+  }, [appliedPeriod, data?.period, t]);
 
   const handleBranchChange = (e: any) => {
     const value = Number(e.target.value);
@@ -124,8 +130,14 @@ const CashFlowStatement = (user: any) => {
   };
 
   const handleActionButtonClick = async () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) {
+      toast.info(t('reportUiA.cashFlowStatement.selectBranch'));
+      return;
+    }
+    if (!startDate || !endDate) {
+      toast.info(t('reportUiA.cashFlowStatement.selectDates'));
+      return;
+    }
 
     const start = dayjs(startDate).format("YYYY-MM-DD");
     const end = dayjs(endDate).format("YYYY-MM-DD");
@@ -143,7 +155,7 @@ const CashFlowStatement = (user: any) => {
     setButtonLoading(false);
 
     if (action?.meta?.requestStatus !== "fulfilled") {
-      alert(action?.payload || "Cash Flow Statement load failed");
+      toast.error(typeof action?.payload === "string" && action.payload ? action.payload : t('reportUiA.cashFlowStatement.loadFailed'));
       return;
     }
 
@@ -151,24 +163,35 @@ const CashFlowStatement = (user: any) => {
     setFilterOpen(false);
   };
 
+  // Reset puts the screen back as it opened: the user's branch, the year to
+  // the branch's transaction date, the default font, and no statement.
+  const handleReset = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
+    setFontSize(10);
+    setAppliedPeriod(null);
+    dispatch(clearCashFlowStatementState());
+    setFilterOpen(false);
+  };
+
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Cash Flow Statement",
+    documentTitle: t("tabLabel.Cash Flow Statement"),
   });
 
   const handleExcelExport = () => {
     if (!data) {
-      toast.info("Load the report before exporting");
+      toast.info(t('reportUiA.cashFlowStatement.exportFirst'));
       return;
     }
 
     const headerRows: any[][] = [
-      ["Cash Flow Statement (Indirect Method)"],
-      ["Branch", branchName],
-      ["Period", periodText],
-      ["Basis", "Posted vouchers, excluding year-closing entries"],
+      [t('reportUiA.cashFlowStatement.excelTitle')],
+      [t("uiLabel.Branch"), branchName],
+      [t('reportUiA.cashFlowStatement.period'), periodText],
+      [t('reportUiA.cashFlowStatement.basis'), t('reportUiA.cashFlowStatement.basisExcel')],
       [],
-      ["Particulars", "Amount (BDT)"],
+      [t("uiLabel.Particulars"), t('reportUiA.cashFlowStatement.amountBdt')],
     ];
 
     const bodyRows = rows.map((row) => [row.label, row.amount === null ? "" : row.amount]);
@@ -176,7 +199,7 @@ const CashFlowStatement = (user: any) => {
     sheet["!cols"] = [{ wch: 62 }, { wch: 18 }];
 
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, "Cash Flow Statement");
+    XLSX.utils.book_append_sheet(workbook, sheet, t("tabLabel.Cash Flow Statement").slice(0, 31));
     XLSX.writeFile(
       workbook,
       `cash-flow-statement-${dayjs(data.period?.start_date).format("YYYYMMDD")}-${dayjs(
@@ -190,14 +213,14 @@ const CashFlowStatement = (user: any) => {
   const netIncreaseValue = Number(reconciliation?.net_increase || 0);
   const netIncreaseTitle =
     netIncreaseValue < 0
-      ? "Net Decrease"
+      ? t('reportUiA.cashFlowStatement.netDecrease')
       : netIncreaseValue > 0
-        ? "Net Increase"
-        : "Net Increase / (Decrease)";
+        ? t('reportUiA.cashFlowStatement.netIncrease')
+        : t('reportUiA.cashFlowStatement.netIncreaseDecrease');
 
   return (
     <>
-      <HelmetTitle title="Cash Flow Statement" />
+      <HelmetTitle title={t("tabLabel.Cash Flow Statement")} />
       <div className="mx-auto space-y-2">
         <div className="pl-0 pr-1 py-3">
           <div
@@ -219,8 +242,8 @@ const CashFlowStatement = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t("uiLabel.Open filters")}
+                  aria-label={t("uiLabel.Open filters")}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -242,8 +265,8 @@ const CashFlowStatement = (user: any) => {
                     }
                   >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Select Branch")}
                       </label>
                       <BranchDropdown
                         branchDdl={dropdownData}
@@ -255,8 +278,8 @@ const CashFlowStatement = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.Start Date")}
                       </label>
                       <InputDatePicker
                         selectedDate={startDate}
@@ -267,8 +290,8 @@ const CashFlowStatement = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t("uiLabel.End Date")}
                       </label>
                       <InputDatePicker
                         selectedDate={endDate}
@@ -284,15 +307,15 @@ const CashFlowStatement = (user: any) => {
                       }`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t("uiLabel.Apply")}
                         onClick={handleActionButtonClick}
                         buttonLoading={buttonLoading}
                         className="px-6"
                         icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
-                        onClick={() => setFilterOpen(false)}
+                        label={t("uiLabel.Reset")}
+                        onClick={handleReset}
                         buttonLoading={false}
                         className="px-4"
                         icon={<FiRotateCcw />}
@@ -314,13 +337,13 @@ const CashFlowStatement = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label="Print / PDF"
+                  label={t('reportUiA.cashFlowStatement.printPdf')}
                   onClick={handlePrint}
                   className="px-6"
                   disabled={!hasReportData}
                 />
                 <ButtonLoading
-                  label="Excel"
+                  label={t('reportUiA.cashFlowStatement.excel')}
                   onClick={handleExcelExport}
                   buttonLoading={false}
                   className="px-4"
@@ -330,7 +353,7 @@ const CashFlowStatement = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t("uiLabel.Apply")}
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}
                     className="px-6"
@@ -338,8 +361,8 @@ const CashFlowStatement = (user: any) => {
                   />
 
                   <ButtonLoading
-                    label="Reset"
-                    onClick={() => setFilterOpen(false)}
+                    label={t("uiLabel.Reset")}
+                    onClick={handleReset}
                     buttonLoading={false}
                     className="px-4"
                     icon={<FiRotateCcw />}
@@ -355,13 +378,13 @@ const CashFlowStatement = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label="Print / PDF"
+                    label={t('reportUiA.cashFlowStatement.printPdf')}
                     onClick={handlePrint}
                     className="px-6"
                     disabled={!hasReportData}
                   />
                   <ButtonLoading
-                    label="Excel"
+                    label={t('reportUiA.cashFlowStatement.excel')}
                     onClick={handleExcelExport}
                     buttonLoading={false}
                     className="px-4"
@@ -386,11 +409,11 @@ const CashFlowStatement = (user: any) => {
 
         {!cashFlowState?.loading && !hasReportData && !cashFlowState?.error && (
           <div className="rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-6 py-12 text-center shadow-default">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-[rgb(var(--c-text))]">
-              No cash flow statement loaded yet
+            <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+              {t('reportUiA.cashFlowStatement.emptyTitle')}
             </h3>
-            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-              Select a branch and date range, then click Apply.
+            <p className="mt-2 text-sm text-[rgb(var(--c-text-muted))]">
+              {t('reportUiA.cashFlowStatement.emptyHint')}
             </p>
           </div>
         )}
@@ -399,17 +422,17 @@ const CashFlowStatement = (user: any) => {
           <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <SummaryCard
-                title="Operating"
+                title={t('reportUiA.cashFlowStatement.operating')}
                 value={Number(data?.operating?.total || 0)}
                 tone="emerald"
               />
               <SummaryCard
-                title="Investing"
+                title={t('reportUiA.cashFlowStatement.investing')}
                 value={Number(data?.investing?.total || 0)}
                 tone="blue"
               />
               <SummaryCard
-                title="Financing"
+                title={t('reportUiA.cashFlowStatement.financing')}
                 value={Number(data?.financing?.total || 0)}
                 tone="slate"
               />
@@ -424,15 +447,15 @@ const CashFlowStatement = (user: any) => {
               <div className="border-b border-[rgb(var(--c-border))] px-5 py-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-                      Cash Flow Statement
+                    <h3 className="text-lg font-semibold text-[rgb(var(--c-text))]">
+                      {t("tabLabel.Cash Flow Statement")}
                     </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <p className="text-sm text-[rgb(var(--c-text-muted))]">
                       {branchName}, {periodText}
                     </p>
                   </div>
-                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-200">
-                    Indirect method
+                  <div className="rounded-sm bg-[rgb(var(--c-page))] px-3 py-2 text-sm font-medium text-[rgb(var(--c-text-muted))]">
+                    {t('reportUiA.cashFlowStatement.indirectMethod')}
                   </div>
                 </div>
               </div>
@@ -446,10 +469,10 @@ const CashFlowStatement = (user: any) => {
                   <thead>
                     <tr className={TABLE_HEAD}>
                       <th className="border border-[rgb(var(--c-border))] px-3 py-2 text-left font-semibold">
-                        Particulars
+                        {t("uiLabel.Particulars")}
                       </th>
                       <th className="border border-[rgb(var(--c-border))] px-3 py-2 text-right font-semibold">
-                        Amount (BDT)
+                        {t('reportUiA.cashFlowStatement.amountBdt')}
                       </th>
                     </tr>
                   </thead>
@@ -459,11 +482,11 @@ const CashFlowStatement = (user: any) => {
                         key={row.key}
                         className={
                           row.kind === "section"
-                            ? "bg-slate-50 font-semibold dark:bg-slate-800/60"
+                            ? TABLE_FOOT
                             : row.kind === "subtotal" || row.kind === "total"
                               ? "font-semibold"
                               : row.kind === "note"
-                                ? "text-slate-500 dark:text-slate-400"
+                                ? "text-[rgb(var(--c-text-muted))]"
                                 : ""
                         }
                       >
@@ -482,39 +505,18 @@ const CashFlowStatement = (user: any) => {
                   </tbody>
                 </table>
 
-                <div className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                  <p>
-                    Net profit is the Profit &amp; Loss Account's own result for the
-                    same branch and period. Inventory is adjusted separately by
-                    opening stock less closing stock on that account's valuation,
-                    because the closing stock is a valuation and not a ledger
-                    balance. Cash and cash equivalents are the accounts in this
-                    branch's Cash, Bank and Mobile Banking groups; transfers
-                    between them are internal and are not counted as cash flow.
-                  </p>
+                <div className="text-xs leading-relaxed text-[rgb(var(--c-text-muted))]">
+                  <p>{t('reportUiA.cashFlowStatement.notePl')}</p>
+                  <p className="mt-1">{t('reportUiA.cashFlowStatement.noteBasis')}</p>
                   <p className="mt-1">
-                    Basis: posted vouchers only, with year-closing entries excluded
-                    — the same posted ledger Trial Balance Details prints. Investing
-                    and financing show only movements from vouchers that touched a
-                    cash or cash-equivalent account; a non-cash entry (opening
-                    balances, capital satisfied by assets, goods paid for outside
-                    the till) is excluded from those sections and its P&amp;L effect
-                    is added back above. A posted line whose chart parent cannot be
-                    resolved is shown under "Other movements not classified" rather
-                    than assigned to operating activities.
-                  </p>
-                  <p className="mt-1">
-                    Non-cash adjustments:{" "}
+                    {t('reportUiA.cashFlowStatement.nonCashLabel')}{" "}
                     {data?.basis?.depreciation_supported
-                      ? "depreciation on the expense heads nominated by the Asset module, plus non-cash purchases, sales and other P&L items whose vouchers did not touch cash."
-                      : "non-cash purchases, sales and other P&L items whose vouchers did not touch cash; no Asset category has nominated a depreciation expense head."}
+                      ? t('reportUiA.cashFlowStatement.nonCashDep')
+                      : t('reportUiA.cashFlowStatement.nonCashNoDep')}
                   </p>
                   {!reconciles && (
                     <p className="mt-1 text-amber-700 dark:text-amber-300">
-                      The ledger does not balance for this period, so the statement
-                      cannot reconcile exactly. The difference against the ledger
-                      cash balances is shown above; it is the same difference Trial
-                      Balance Details carries for this branch and period.
+                      {t('reportUiA.cashFlowStatement.notReconciled')}
                     </p>
                   )}
                 </div>
@@ -570,7 +572,7 @@ const SummaryCard = ({
 
   return (
     <div className={`rounded border px-4 py-4 shadow-sm ${toneMap[tone]}`}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
+      <p className="text-xs font-semibold uppercase tracking-wide text-[rgb(var(--c-text-muted))]">
         {title}
       </p>
       <p className="mt-3 text-2xl font-semibold">{amountText(value)}</p>

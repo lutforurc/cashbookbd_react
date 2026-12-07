@@ -157,7 +157,7 @@ const EditCustomerSupplier = () => {
 
   const handleSavePortalPassword = async () => {
     if (!portalPassword || portalPassword.length < 4) {
-      toast.error("Password must be at least 4 characters");
+      toast.error(t('stockUi.customer.passwordMin'));
       return;
     }
     try {
@@ -165,10 +165,10 @@ const EditCustomerSupplier = () => {
       const res = await dispatch(
         setCustomerPortalPassword({ id: Number(id), password: portalPassword })
       ).unwrap();
-      toast.success(res?.message || "Portal password updated");
+      toast.success(res?.message || t('stockUi.customer.portalPasswordUpdated'));
       setPortalPassword("");
     } catch (error: any) {
-      toast.error(error || "Failed to set portal password");
+      toast.error(error || t('stockUi.customer.portalPasswordFailed'));
     } finally {
       setSavingPassword(false);
     }
@@ -275,13 +275,13 @@ const EditCustomerSupplier = () => {
   const validationSchema = useMemo(
     () =>
       Yup.object().shape({
-        name: Yup.string().required("Name is required"),
+        name: Yup.string().required(t('uiLabel.Name is required')),
         // "Enable Bangla" on: what English must have, Bangla must have too.
         name_local: localCode
-          ? Yup.string().required(t('data.localRequired', { field: 'Name', language: localName }))
+          ? Yup.string().required(t('data.localRequired', { field: t('uiLabel.Name'), language: localName }))
           : Yup.string().nullable(),
         address_local: localCode
-          ? Yup.string().required(t('data.localRequired', { field: 'Address', language: localName }))
+          ? Yup.string().required(t('data.localRequired', { field: t('uiLabel.Address'), language: localName }))
           : Yup.string().nullable(),
         father: Yup.string().nullable(),
         mother_name: Yup.string().nullable(),
@@ -290,36 +290,36 @@ const EditCustomerSupplier = () => {
         photo: Yup.string().nullable(),
         contact_person: Yup.string().nullable(),
         contact_number: Yup.string().nullable(),
-        manual_address: Yup.string().required("Address is required"),
+        manual_address: Yup.string().required(t('stockUi.customer.addressRequired')),
         permanent_address: Yup.string().nullable(),
-        mobile: Yup.string().required("Mobile number is required"),
+        mobile: Yup.string().required(t('stockUi.customer.mobileRequired')),
         ledger_page: Yup.string().nullable(),
         openingbalance: Yup.number()
-          .typeError("Opening must be a number")
+          .typeError(t('stockUi.customer.openingNumber'))
           .nullable()
           .transform((value, original) =>
             String(original ?? "").trim() === "" ? null : value
           ),
         idfr_code: Yup.string().nullable(),
-        party_type_id: Yup.string().required("Customer or Supplier type is required"),
+        party_type_id: Yup.string().required(t('stockUi.customer.typeRequired')),
         area_id: Yup.string().nullable(),
         customerLogin: Yup.mixed(),
 
         guarantors: guarantorEnabled
           ? Yup.array().of(
               Yup.object().shape({
-                name: Yup.string().required("Guarantor name required"),
-                father_name: Yup.string().required("Father name required"),
-                mobile: Yup.string().required("Mobile required"),
+                name: Yup.string().required(t('stockUi.customer.guarantorNameRequired')),
+                father_name: Yup.string().required(t('stockUi.customer.fatherNameRequired')),
+                mobile: Yup.string().required(t('stockUi.customer.mobileRequired')),
                 national_id: Yup.string().nullable(),
-                address: Yup.string().required("Address required"),
+                address: Yup.string().required(t('stockUi.customer.addressRequired')),
               })
             )
           : Yup.array(),
         nominees: nomineeEnabled
           ? Yup.array().of(
               Yup.object().shape({
-                name: Yup.string().required('Nominee name required'),
+                name: Yup.string().required(t('stockUi.customer.nomineeNameRequired')),
                 relation: Yup.string().nullable(),
                 occupation: Yup.string().nullable(),
                 photo: Yup.string().nullable(),
@@ -334,14 +334,14 @@ const EditCustomerSupplier = () => {
                     originalValue === '' || originalValue === null ? null : value
                   )
                   .nullable()
-                  .min(0, 'Share percentage cannot be negative')
-                  .max(100, 'Share percentage cannot be more than 100'),
+                  .min(0, t('stockUi.customer.shareNotNegative'))
+                  .max(100, t('stockUi.customer.shareMax100')),
                 priority_order: Yup.number()
                   .transform((value, originalValue) =>
                     originalValue === '' || originalValue === null ? null : value
                   )
                   .nullable()
-                  .min(1, 'Priority order must be at least 1'),
+                  .min(1, t('stockUi.customer.priorityMin1')),
                 guardian_name: Yup.string().nullable(),
                 guardian_mobile: Yup.string().nullable(),
                 status: Yup.string().nullable(),
@@ -462,10 +462,10 @@ const EditCustomerSupplier = () => {
           })
         ).unwrap();
 
-        toast.success(res?.message || "Customer updated successfully!");
+        toast.success(res?.message || t('stockUi.customer.updatedOk'));
         navigate(returnTo);
       } catch (error: any) {
-        toast.error(error?.message || "Failed to update customer");
+        toast.error(error?.message || t('stockUi.customer.updateFailed'));
       }
     },
   });
@@ -505,7 +505,7 @@ const EditCustomerSupplier = () => {
         }
       }
 
-      toast.error(firstErrorMessage(errors) || "Please fix the highlighted fields.");
+      toast.error(firstErrorMessage(errors) || t('stockUi.customer.fixHighlighted'));
       return;
     }
 
@@ -519,7 +519,7 @@ const EditCustomerSupplier = () => {
 
   const handleResetForm = () => {
     formik.handleReset();
-    toast.info("Form reset to the saved values.");
+    toast.info(t('stockUi.customer.formReset'));
   };
 
   const fieldError = (path: string) => {
@@ -535,7 +535,7 @@ const EditCustomerSupplier = () => {
 
   return (
     <div>
-      <HelmetTitle title={"Edit Customers"} />
+      <HelmetTitle title={t('uiLabel.Edit Customers')} />
 
       <div className="flex justify-between mb-1">
         <div />
@@ -543,7 +543,7 @@ const EditCustomerSupplier = () => {
         <ButtonLoading
           onClick={() => navigate(returnTo)}
           buttonLoading={false}
-          label="Customer List"
+          label={t('uiLabel.Customer List')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />
@@ -560,7 +560,7 @@ const EditCustomerSupplier = () => {
             {needArea && (
               <div>
                 <label className="dark:text-[rgb(var(--c-text))] text-sm text-gray-900">
-                  Select Area
+                  {t('stockUi.customer.selectArea')}
                 </label>
                 <DdlDynamicMultiline
                   onSelect={(option: any) => {
@@ -582,7 +582,7 @@ const EditCustomerSupplier = () => {
               <DropdownCommon
  id="party_type_id"
  name="party_type_id"
- label="Select Type"
+ label={t('stockUi.customer.selectType')}
  onChange={formik.handleChange}
  value={formik.values.party_type_id}
  className="bg-transparent"
@@ -605,7 +605,7 @@ const EditCustomerSupplier = () => {
                   <DropdownCommon
                     id="handle_by_employee_id"
                     name="handle_by_employee_id"
-                    label="Handle By Employee"
+                    label={t('uiLabel.Handle By Employee')}
                     onChange={formik.handleChange}
                     value={formik.values.handle_by_employee_id ?? ""}
                     className="bg-transparent"
@@ -618,8 +618,8 @@ const EditCustomerSupplier = () => {
               <BilingualInput
                 name="name"
                 kind="name"
-                placeholder="Enter Name"
-                label="Name"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Name') })}
+                label={t('uiLabel.Name')}
                 value={formik.values.name}
                 localValue={formik.values.name_local}
                 onLocalChange={(value) => formik.setFieldValue('name_local', value)}
@@ -645,7 +645,7 @@ const EditCustomerSupplier = () => {
                   id="bangla"
                   name="bangla"
                   placeholder="নাম লিখুন"
-                  label="Name (Bangla)"
+                  label={t('stockUi.customer.nameBangla')}
                   value={formik.values.bangla}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -672,8 +672,8 @@ const EditCustomerSupplier = () => {
                       localLabel={t('customerLocal.father')}
                       localValue={formik.values.father_local}
                       onLocalChange={(value) => formik.setFieldValue('father_local', value)}
-                      placeholder="Enter relation's name"
-                      label="Relation's Name"
+                      placeholder={t('stockUi.customer.enterField', { field: t("uiLabel.relation's name") })}
+                      label={t('stockUi.customer.relationName')}
                       value={formik.values.father}
                       onChange={formik.handleChange}
                       onBlur={formik.handleBlur}
@@ -692,8 +692,8 @@ const EditCustomerSupplier = () => {
                   localLabel={t('customerLocal.mother_name')}
                   localValue={formik.values.mother_name_local}
                   onLocalChange={(value) => formik.setFieldValue('mother_name_local', value)}
-                  placeholder="Enter Mother's Name"
-                  label="Mother's Name"
+                  placeholder={t('stockUi.customer.enterField', { field: t("uiLabel.Mother's Name") })}
+                  label={t("uiLabel.Mother's Name")}
                   value={formik.values.mother_name}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -709,7 +709,7 @@ const EditCustomerSupplier = () => {
                 <DropdownCommon
  id="sex"
  name="sex"
- label="Sex"
+ label={t('uiLabel.Sex')}
  onChange={formik.handleChange}
                   // Controlled, not defaultValue: the customer arrives after the
                   // first render, and an uncontrolled select would never catch up.
@@ -724,7 +724,7 @@ const EditCustomerSupplier = () => {
               <InputDatePicker
                 id="date_of_birth"
                 name="date_of_birth"
-                label="Date of Birth"
+                label={t('uiLabel.Date of Birth')}
                 setCurrentDate={(date) => formik.setFieldValue('date_of_birth', formatPickerDate(date))}
                 className="font-medium text-sm w-full h-[2.4rem]"
                 selectedDate={parsePickerDate(formik.values.date_of_birth)}
@@ -738,8 +738,8 @@ const EditCustomerSupplier = () => {
                 localLabel={t('customerLocal.occupation')}
                 localValue={formik.values.occupation_local}
                 onLocalChange={(value) => formik.setFieldValue('occupation_local', value)}
-                placeholder="Enter Occupation"
-                label="Occupation"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Occupation') })}
+                label={t('uiLabel.Occupation')}
                 value={formik.values.occupation}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -754,8 +754,8 @@ const EditCustomerSupplier = () => {
                   localLabel={t('customerLocal.contact_person')}
                   localValue={formik.values.contact_person_local}
                   onLocalChange={(value) => formik.setFieldValue('contact_person_local', value)}
-                  placeholder="Enter Contact Person"
-                  label="Contact Person"
+                  placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Contact Person') })}
+                  label={t('uiLabel.Contact Person')}
                   value={formik.values.contact_person}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
@@ -769,7 +769,7 @@ const EditCustomerSupplier = () => {
                 <InputElement
                   id="contact_number"
                   name="contact_number"
-                  placeholder="Enter Contact Number"
+                  placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Contact Number') })}
                   label={t('customerLocal.contact_number')}
                   value={formik.values.contact_number}
                   onChange={formik.handleChange}
@@ -787,8 +787,8 @@ const EditCustomerSupplier = () => {
                 id="national_id"
                 name="national_id"
                 value={formik.values.national_id}
-                placeholder="Enter National ID"
-                label="National ID"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.National ID') })}
+                label={t('uiLabel.National ID')}
                 onChange={formik.handleChange}
               />
             )}
@@ -797,7 +797,7 @@ const EditCustomerSupplier = () => {
               <InputElement
                 id="mobile"
                 name="mobile"
-                placeholder="Enter Mobile Number"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Mobile Number') })}
                 label={t('customerLocal.mobile')}
                 value={formik.values.mobile}
                 onChange={formik.handleChange}
@@ -814,8 +814,8 @@ const EditCustomerSupplier = () => {
               <BilingualInput
                 name="manual_address"
                 localLabel={t('customerLocal.manual_address')}
-                placeholder="Enter Present Address"
-                label="Present Address"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Present Address') })}
+                label={t('uiLabel.Present Address')}
                 value={formik.values.manual_address}
                 localValue={formik.values.address_local}
                 onLocalChange={(value) => formik.setFieldValue('address_local', value)}
@@ -838,8 +838,8 @@ const EditCustomerSupplier = () => {
                 localLabel={t('customerLocal.permanent_address')}
                 localValue={formik.values.permanent_address_local}
                 onLocalChange={(value) => formik.setFieldValue('permanent_address_local', value)}
-                placeholder="Enter Permanent Address"
-                label="Permanent Address"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Permanent Address') })}
+                label={t('uiLabel.Permanent Address')}
                 value={formik.values.permanent_address}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -850,8 +850,8 @@ const EditCustomerSupplier = () => {
               id="ledger_page"
               name="ledger_page"
               value={formik.values.ledger_page}
-              placeholder="Enter Ledger Page"
-              label="Ledger Page"
+              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Ledger Page') })}
+              label={t('uiLabel.Ledger Page')}
               onChange={formik.handleChange}
             />
 
@@ -866,8 +866,8 @@ const EditCustomerSupplier = () => {
                   type="number"
                   step="0.01"
                   value={formik.values.openingbalance}
-                  placeholder={openingLocked ? "" : "Enter Opening"}
-                  label="Opening Balance (Optional)"
+                  placeholder={openingLocked ? "" : t('stockUi.customer.enterField', { field: t('uiLabel.Opening') })}
+                  label={t('uiLabel.Opening Balance (Optional)')}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   disabled={openingLocked}
@@ -879,8 +879,8 @@ const EditCustomerSupplier = () => {
                 ) : (
                   <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {openingLocked
-                      ? "Already entered. It can only be changed by clearing the branch's opening."
-                      : "Entered once. Afterwards it can only be changed by clearing the branch's opening."}
+                      ? t('stockUi.customer.openingLockedNote')
+                      : t('stockUi.customer.openingOnceNote')}
                   </p>
                 )}
               </div>
@@ -891,8 +891,8 @@ const EditCustomerSupplier = () => {
                 id="idfr_code"
                 name="idfr_code"
                 value={formik.values.idfr_code}
-                placeholder="Enter Customer Number"
-                label="Customer Number"
+                placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Customer Number') })}
+                label={t('uiLabel.Customer Number')}
                 onChange={formik.handleChange}
               />
             )}
@@ -900,8 +900,8 @@ const EditCustomerSupplier = () => {
             <DropdownCommon
  id="customerLogin"
  name="customerLogin"
- label="Access Customer Login"
- selectOption="Access Customer Login"
+ label={t('uiLabel.Access Customer Login')}
+ selectOption={t('uiLabel.Access Customer Login')}
  onChange={formik.handleChange}
  value={formik.values.customerLogin.toString()}
  className="bg-transparent"
@@ -918,8 +918,8 @@ const EditCustomerSupplier = () => {
                     name="portalPassword"
                     type="password"
                     value={portalPassword}
-                    placeholder="Set / reset portal password"
-                    label="Portal Password"
+                    placeholder={t('uiLabel.Set / reset portal password')}
+                    label={t('uiLabel.Portal Password')}
                     onChange={(e: any) => setPortalPassword(e.target.value)}
                   />
                 </div>
@@ -927,14 +927,14 @@ const EditCustomerSupplier = () => {
                   type="button"
                   onClick={handleSavePortalPassword}
                   buttonLoading={savingPassword}
-                  label="Save Password"
+                  label={t('uiLabel.Save Password')}
                   className="whitespace-nowrap text-center pt-2 pb-2 h-[2.4rem]"
                   icon={<FiSave className="text-lg mr-2" />}
                 />
               </div>
               <p className="text-xs text-gray-500 self-end pb-2">
-                The customer logs in at <span className="font-medium">/customer/login</span> using their
-                mobile number and this password. Leave blank and it stays unchanged.
+                {t('moduleUi2.cCustSupForm.portalHelpBeforeEdit')} <span className="font-medium">/customer/login</span>{' '}
+                {t('moduleUi2.cCustSupForm.portalHelpAfterEdit')}
               </p>
               </>
             )}
@@ -943,7 +943,7 @@ const EditCustomerSupplier = () => {
               <PhotoInput
                 id="photo"
                 name="photo"
-                label="Photo"
+                label={t('uiLabel.Photo')}
                 value={formik.values.photo}
                 onChange={(photo) => formik.setFieldValue('photo', photo)}
               />
@@ -956,8 +956,8 @@ const EditCustomerSupplier = () => {
               {showDetailsTabs ? (
                 <div className={TAB_BAR.replace('mb-3 ', '')}>
                   {[
-                    { key: 'guarantor' as const, label: 'Guarantor Details', count: formik.values.guarantors.length },
-                    { key: 'nominee' as const, label: 'Nominee Details', count: formik.values.nominees.length },
+                    { key: 'guarantor' as const, label: t('uiLabel.Guarantor Details'), count: formik.values.guarantors.length },
+                    { key: 'nominee' as const, label: t('uiLabel.Nominee Details'), count: formik.values.nominees.length },
                   ].map((tab) => (
                     <button
                       key={tab.key}
@@ -971,7 +971,7 @@ const EditCustomerSupplier = () => {
                 </div>
               ) : (
                 <h3 className="mb-2 font-semibold">
-                  {guarantorEnabled ? 'Guarantor Details' : 'Nominee Details'}
+                  {guarantorEnabled ? t('uiLabel.Guarantor Details') : t('uiLabel.Nominee Details')}
                 </h3>
               )}
 
@@ -986,8 +986,8 @@ const EditCustomerSupplier = () => {
                           <div>
                             <InputElement
                               name={`guarantors.${index}.name`}
-                              label="Name"
-                              placeholder="Enter Name"
+                              label={t('uiLabel.Name')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Name') })}
                               value={g.name}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -997,8 +997,8 @@ const EditCustomerSupplier = () => {
                           <div>
                             <InputElement
                               name={`guarantors.${index}.father_name`}
-                              label="Father Name"
-                              placeholder="Enter Father Name"
+                              label={t('uiLabel.Father Name')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Father Name') })}
                               value={g.father_name}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1008,8 +1008,8 @@ const EditCustomerSupplier = () => {
                           <div>
                             <InputElement
                               name={`guarantors.${index}.mobile`}
-                              label="Mobile"
-                              placeholder="Enter Mobile Number"
+                              label={t('uiLabel.Mobile')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Mobile Number') })}
                               value={g.mobile}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1018,16 +1018,16 @@ const EditCustomerSupplier = () => {
                           </div>
                           <InputElement
                             name={`guarantors.${index}.national_id`}
-                            label="National ID"
-                            placeholder="Enter National ID"
+                            label={t('uiLabel.National ID')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.National ID') })}
                             value={g.national_id}
                             onChange={formik.handleChange}
                           />
                           <div>
                             <InputElement
                               name={`guarantors.${index}.address`}
-                              label="Address"
-                              placeholder="Enter Address"
+                              label={t('uiLabel.Address')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Address') })}
                               value={g.address}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1043,7 +1043,7 @@ const EditCustomerSupplier = () => {
                         >
                           <div className="flex">
                             <FiTrash2 />
-                            <span className="ml-2 -mt-1">Remove</span>
+                            <span className="ml-2 -mt-1">{t('uiLabel.Remove')}</span>
                           </div>
                         </Button>
                       </div>
@@ -1051,7 +1051,7 @@ const EditCustomerSupplier = () => {
 
                     <ButtonLoading
                       type="button"
-                      label="Add Guarantor"
+                      label={t('uiLabel.Add Guarantor')}
                       className="flex items-center gap-2 text-blue-600 mb-4 p-2"
                       onClick={() =>
                         push({
@@ -1079,8 +1079,8 @@ const EditCustomerSupplier = () => {
                           <div>
                             <InputElement
                               name={`nominees.${index}.name`}
-                              label="Name"
-                              placeholder="Enter Name"
+                              label={t('uiLabel.Name')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Name') })}
                               value={n.name}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1098,15 +1098,15 @@ const EditCustomerSupplier = () => {
                           />
                           <InputElement
                             name={`nominees.${index}.occupation`}
-                            label="Occupation"
-                            placeholder="Enter Occupation"
+                            label={t('uiLabel.Occupation')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Occupation') })}
                             value={n.occupation}
                             onChange={formik.handleChange}
                           />
                           <InputDatePicker
                             id={`nominees.${index}.date_of_birth`}
                             name={`nominees.${index}.date_of_birth`}
-                            label="Date of Birth"
+                            label={t('uiLabel.Date of Birth')}
                             setCurrentDate={(date) =>
                               formik.setFieldValue(`nominees.${index}.date_of_birth`, formatPickerDate(date))
                             }
@@ -1118,45 +1118,45 @@ const EditCustomerSupplier = () => {
                           />
                           <InputElement
                             name={`nominees.${index}.mother_name`}
-                            label="Mother Name"
-                            placeholder="Enter Mother Name"
+                            label={t('uiLabel.Mother Name')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Mother Name') })}
                             value={n.mother_name}
                             onChange={formik.handleChange}
                           />
                           <InputElement
                             name={`nominees.${index}.mobile`}
-                            label="Mobile"
-                            placeholder="Enter Mobile Number"
+                            label={t('uiLabel.Mobile')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Mobile Number') })}
                             value={n.mobile}
                             onChange={formik.handleChange}
                           />
                           <InputElement
                             name={`nominees.${index}.present_address`}
-                            label="Present Address"
-                            placeholder="Enter Present Address"
+                            label={t('uiLabel.Present Address')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Present Address') })}
                             value={n.present_address}
                             onChange={formik.handleChange}
                           />
                           <InputElement
                             name={`nominees.${index}.permanent_address`}
-                            label="Permanent Address"
-                            placeholder="Enter Permanent Address"
+                            label={t('uiLabel.Permanent Address')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Permanent Address') })}
                             value={n.permanent_address}
                             onChange={formik.handleChange}
                           />
                           <InputElement
                             name={`nominees.${index}.national_id`}
-                            label="National ID"
-                            placeholder="Enter National ID"
+                            label={t('uiLabel.National ID')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.National ID') })}
                             value={n.national_id}
                             onChange={formik.handleChange}
                           />
                           <div>
                             <InputElement
                               name={`nominees.${index}.share_percentage`}
-                              label="Share Percentage"
+                              label={t('uiLabel.Share Percentage')}
                               type="number"
-                              placeholder="Enter Share Percentage"
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Share Percentage') })}
                               value={n.share_percentage}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1166,9 +1166,9 @@ const EditCustomerSupplier = () => {
                           <div>
                             <InputElement
                               name={`nominees.${index}.priority_order`}
-                              label="Priority Order"
+                              label={t('uiLabel.Priority Order')}
                               type="number"
-                              placeholder="Enter Priority Order"
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Priority Order') })}
                               value={n.priority_order}
                               onChange={formik.handleChange}
                               onBlur={formik.handleBlur}
@@ -1178,32 +1178,32 @@ const EditCustomerSupplier = () => {
 
                           <InputElement
                             name={`nominees.${index}.guardian_name`}
-                            label="Guardian Name"
-                            placeholder="Enter Guardian Name"
+                            label={t('uiLabel.Guardian Name')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Guardian Name') })}
                             value={n.guardian_name}
                             onChange={formik.handleChange}
                           />
                           <InputElement
                             name={`nominees.${index}.guardian_mobile`}
-                            label="Guardian Mobile"
-                            placeholder="Enter Guardian Mobile"
+                            label={t('uiLabel.Guardian Mobile')}
+                            placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Guardian Mobile') })}
                             value={n.guardian_mobile}
                             onChange={formik.handleChange}
                           />
                           <DropdownCommon
  id={`nominees.${index}.status`}
  name={`nominees.${index}.status`}
- label="Status"
+ label={t('uiLabel.Status')}
  onChange={formik.handleChange}
  value={n.status || 'active'}
  className="bg-transparent"
- data={nomineeStatusOptions}
+ data={nomineeStatusOptions.map((o) => ({ ...o, name: t(`uiLabel.${o.name}`) }))}
                           />
                           {needNomineePhoto && (
                             <PhotoInput
                               id={`nominees.${index}.photo`}
                               name={`nominees.${index}.photo`}
-                              label="Photo"
+                              label={t('uiLabel.Photo')}
                               value={n.photo}
                               onChange={(photo) => formik.setFieldValue(`nominees.${index}.photo`, photo)}
                             />
@@ -1211,8 +1211,8 @@ const EditCustomerSupplier = () => {
                           <div className="md:col-span-3">
                             <InputElement
                               name={`nominees.${index}.remarks`}
-                              label="Remarks"
-                              placeholder="Enter Remarks"
+                              label={t('uiLabel.Remarks')}
+                              placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Remarks') })}
                               value={n.remarks}
                               onChange={formik.handleChange}
                             />
@@ -1226,7 +1226,7 @@ const EditCustomerSupplier = () => {
                         >
                           <div className="flex">
                             <FiTrash2 />
-                            <span className="ml-2 -mt-1">Remove</span>
+                            <span className="ml-2 -mt-1">{t('uiLabel.Remove')}</span>
                           </div>
                         </Button>
                       </div>
@@ -1234,7 +1234,7 @@ const EditCustomerSupplier = () => {
 
                     <ButtonLoading
                       type="button"
-                      label="Add Nominee"
+                      label={t('uiLabel.Add Nominee')}
                       className="flex items-center gap-2 text-blue-600 mb-4 p-2"
                       onClick={() =>
                         push({
@@ -1272,7 +1272,7 @@ const EditCustomerSupplier = () => {
               type="submit"
               disabled={updating}
               buttonLoading={updating}
-              label="Update (Ctrl + U)"
+              label={`${t('uiLabel.Update')} (Ctrl + U)`}
               className="whitespace-nowrap text-center pt-2 pb-2"
               icon={<FiSave className="text-lg mr-2" />}
             />
@@ -1281,7 +1281,7 @@ const EditCustomerSupplier = () => {
               type="button"
               onClick={handleResetForm}
               buttonLoading={false}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="whitespace-nowrap text-center pt-2 pb-2"
               icon={<FiRefreshCcw className="text-lg mr-2" />}
             />
@@ -1289,7 +1289,7 @@ const EditCustomerSupplier = () => {
               type="button"
               onClick={() => navigate(-1)}
               buttonLoading={false}
-              label="Back"
+              label={t('uiLabel.Back')}
               className="whitespace-nowrap text-center pt-2 pb-2"
               icon={<FiHome className="text-lg mr-2" />}
             />

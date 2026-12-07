@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { FiX } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
+import useEscapeClose from "../utils-functions/useEscapeClose";
 // import { ButtonLoading } from "../../pages/UiElements/CustomButtons";
 import { ButtonLoading, DeleteButton } from "../../../pages/UiElements/CustomButtons";
 
@@ -28,10 +30,10 @@ interface ConfirmModalProps {
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
   show,
-  title = "Confirm Action",
+  title,
   message,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   showCancelButton = true,
   loading = false,
   disabled = false,
@@ -39,6 +41,21 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const { t } = useTranslation();
+  const box = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // Escape is the same as Cancel -- except while the action is running.
+  useEscapeClose(show, () => {
+    if (!loading) onCancel();
+  });
+
+  // Focus lands on the first button (Cancel when there is one), so Enter or
+  // Space never confirms by accident and the keyboard starts inside the box.
+  useEffect(() => {
+    if (show) box.current?.querySelector<HTMLButtonElement>("button")?.focus();
+  }, [show]);
+
   if (!show) return null;
 
   return (
@@ -53,9 +70,15 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
     // blurred backdrop pushes the page away, and the divider under the title
     // gives the box a structure to be seen by.
     <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark">
-        <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
-          {title}
+      <div
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-[rgb(var(--c-text))] shadow-2xl dark:bg-graydark"
+      >
+        <h3 id={titleId} className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
+          {title ?? t("uiLabel.Confirm Action")}
         </h3>
 
         <div className="px-5 py-4">{message}</div>
@@ -64,7 +87,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           {showCancelButton ? (
             <ButtonLoading
               onClick={onCancel}
-              label={cancelLabel}
+              label={cancelLabel ?? t("common.cancel")}
               variant="outline"
               className="whitespace-nowrap"
               icon={<FiX className="text-lg mr-2" />}
@@ -73,7 +96,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
           ) : null}
 
           <DeleteButton
-            label={confirmLabel}
+            label={confirmLabel ?? t("uiLabel.Confirm")}
             onClick={onConfirm}
             loading={loading}
             disabled={loading || disabled}

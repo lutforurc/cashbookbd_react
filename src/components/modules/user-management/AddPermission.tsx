@@ -17,6 +17,7 @@ import {
 import { Button } from '../../../pages/UiElements/CustomButtons';
 import { Input } from '../../utils/fields/FormControls';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 
 interface PermissionItem {
   name: string;
@@ -32,6 +33,7 @@ const initialPermissionItem: PermissionItem = {
 const NEW_GROUP = "__new_group__";
 
 const AddPermission: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const userManagement = useSelector((state: any) => state.userManagement);
   const [formData, setFormData] = useState<PermissionItem>(initialPermissionItem);
@@ -68,9 +70,9 @@ const AddPermission: React.FC = () => {
   const groupSelectOptions = useMemo(
     () => [
       ...groupOptions.map((group) => ({ value: group, label: group })),
-      { value: NEW_GROUP, label: "＋ Add new group" },
+      { value: NEW_GROUP, label: `＋ ${t('adminUi.userMgmt.addNewGroup')}` },
     ],
-    [groupOptions]
+    [groupOptions, t]
   );
 
   const selectedGroupOption = useMemo(
@@ -113,7 +115,7 @@ const AddPermission: React.FC = () => {
   const saveEdit = () => {
     if (editingId == null) return;
     if (!editingName.trim()) {
-      toast.info("Permission name is required.");
+      toast.info(t('adminUi.userMgmt.permissionNameRequired'));
       return;
     }
 
@@ -128,16 +130,16 @@ const AddPermission: React.FC = () => {
       .unwrap()
       .then((data: any) => {
         if (data?.success === false) {
-          toast.error(data?.message || "Failed to update permission");
+          toast.error(data?.message || t('adminUi.userMgmt.updatePermissionFailed'));
           return;
         }
-        toast.success(data?.message || "Permission updated successfully");
+        toast.success(data?.message || t('adminUi.userMgmt.permissionUpdated'));
         cancelEdit();
         dispatch(getPermissions() as any);
         dispatch(getPermissionGroups() as any);
       })
       .catch((error: any) => {
-        toast.error(error?.message || "Failed to update permission");
+        toast.error(error?.message || t('adminUi.userMgmt.updatePermissionFailed'));
       })
       .finally(() => {
         setSavingEdit(false);
@@ -146,7 +148,7 @@ const AddPermission: React.FC = () => {
 
   const handleSave = () => {
     if (!formData.name.trim()) {
-      toast.info("Permission name is required.");
+      toast.info(t('adminUi.userMgmt.permissionNameRequired'));
       return;
     }
 
@@ -162,17 +164,17 @@ const AddPermission: React.FC = () => {
         // The API helpers return HTTP 200 even for handled failures
         // (duplicate name / not allowed), flagged via `success: false`.
         if (data?.success === false) {
-          toast.error(data?.message || "Failed to create permission");
+          toast.error(data?.message || t('adminUi.userMgmt.createPermissionFailed'));
           return;
         }
-        toast.success(data?.message || "Permission created successfully");
+        toast.success(data?.message || t('adminUi.userMgmt.permissionCreated'));
         setFormData(initialPermissionItem);
         setIsNewGroup(false);
         dispatch(getPermissionGroups() as any);
         dispatch(getPermissions() as any);
       })
       .catch((error: any) => {
-        toast.error(error?.message || "Failed to create permission");
+        toast.error(error?.message || t('adminUi.userMgmt.createPermissionFailed'));
       })
       .finally(() => {
         setLoading(false);
@@ -181,7 +183,7 @@ const AddPermission: React.FC = () => {
 
   return (
     <>
-      <HelmetTitle title="Add New Permission" />
+      <HelmetTitle title={t('uiLabel.Add New Permission')} />
       <div className="flex justify-center mt-6">
         <div className="flex flex-col w-full max-w-sm px-4">
           <div className="mb-4 text-left">
@@ -189,13 +191,13 @@ const AddPermission: React.FC = () => {
               id="name"
               name="name"
               value={formData.name}
-              label="Permission Name"
-              placeholder="e.g. voucher.approval"
+              label={t('uiLabel.Permission Name')}
+              placeholder={t('adminUi.userMgmt.permissionNamePlaceholder')}
               className=""
               onChange={handleOnChange}
             />
             <p className="mt-1 text-xs text-bodydark2">
-              Use a dotted key like <code>module.action</code> (e.g. <code>voucher.approval</code>).
+              {t('adminUi.userMgmt.permissionNameHint')}
             </p>
           </div>
 
@@ -204,21 +206,21 @@ const AddPermission: React.FC = () => {
               <>
                 <div className="flex items-center justify-between">
                   <label htmlFor="group_name" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                    Group Name
+                    {t('uiLabel.Group Name')}
                   </label>
                   <Button
                     type="button"
                     onClick={handleBackToList}
                     className="text-xs text-primary hover:underline"
                   >
-                    Choose from list
+                    {t('uiLabel.Choose from list')}
                   </Button>
                 </div>
                 <InputElement
                   id="group_name"
                   name="group_name"
                   value={formData.group_name}
-                  placeholder="e.g. Admin"
+                  placeholder={t('adminUi.userMgmt.groupNamePlaceholder')}
                   className=""
                   onChange={handleOnChange}
                 />
@@ -229,14 +231,14 @@ const AddPermission: React.FC = () => {
                   htmlFor="group_name"
                   className="text-left text-sm text-gray-900 dark:text-[rgb(var(--c-text))]"
                 >
-                  Group Name
+                  {t('uiLabel.Group Name')}
                 </label>
                 <Select
                   inputId="group_name"
                   value={selectedGroupOption}
                   onChange={handleGroupSelect}
                   options={groupSelectOptions}
-                  placeholder="Search or select group..."
+                  placeholder={t('adminUi.userMgmt.searchOrSelectGroup')}
                   isSearchable
                   isClearable
                   className="text-left text-sm"
@@ -265,7 +267,7 @@ const AddPermission: React.FC = () => {
               </>
             )}
             <p className="mt-1 text-xs text-bodydark2">
-              Pick an existing group to avoid duplicates, or choose “Add new group” to create one.
+              {t('adminUi.userMgmt.groupHint')}
             </p>
           </div>
 
@@ -274,7 +276,7 @@ const AddPermission: React.FC = () => {
               onClick={handleSave}
               buttonLoading={loading}
               className="p-2"
-              label="Save"
+              label={t('uiLabel.Save')}
               icon={<FiSave size={16} className="mr-2" />}
             />
           </div>
@@ -282,7 +284,7 @@ const AddPermission: React.FC = () => {
           {!isNewGroup && formData.group_name && (
             <div className="rounded-lg border border-[rgb(var(--c-border))] bg-gray-50 p-3 dark:bg-meta-4/40">
               <p className="mb-2 text-xs font-medium text-gray-700 dark:text-gray-200">
-                Permissions in “{formData.group_name}” ({permissionsInGroup.length})
+                {t('adminUi.userMgmt.permissionsInGroup', { group: formData.group_name, n: permissionsInGroup.length })}
               </p>
               {permissionsInGroup.length > 0 ? (
                 <ul className="flex flex-wrap gap-1.5">
@@ -306,7 +308,7 @@ const AddPermission: React.FC = () => {
                           type="button"
                           onClick={saveEdit}
                           disabled={savingEdit}
-                          title="Save"
+                          title={t('uiLabel.Save')}
                           className="text-green-600 hover:text-green-700 disabled:opacity-50"
                         >
                           <FiCheck size={13} />
@@ -314,7 +316,7 @@ const AddPermission: React.FC = () => {
                         <Button
                           type="button"
                           onClick={cancelEdit}
-                          title="Cancel"
+                          title={t('uiLabel.Cancel')}
                           className="text-red-500 hover:text-red-600"
                         >
                           <FiX size={13} />
@@ -334,7 +336,7 @@ const AddPermission: React.FC = () => {
                         <Button
                           type="button"
                           onClick={() => startEdit(perm)}
-                          title="Edit permission"
+                          title={t('uiLabel.Edit permission')}
                           className="text-gray-400 hover:text-primary"
                         >
                           <FiEdit2 size={11} />
@@ -344,7 +346,7 @@ const AddPermission: React.FC = () => {
                   )}
                 </ul>
               ) : (
-                <p className="text-xs text-bodydark2">No permissions in this group yet.</p>
+                <p className="text-xs text-bodydark2">{t('adminUi.userMgmt.noPermissionsInGroup')}</p>
               )}
             </div>
           )}

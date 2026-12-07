@@ -94,8 +94,8 @@ const ConnectedMember = (user: any) => {
 
   const branchOptions = branchDdlData?.protectedData?.data || [];
   const branchName = useMemo(
-    () => branchOptions.find((branch: any) => String(branch.id) === String(branchId))?.name || 'Selected Project',
-    [branchOptions, branchId],
+    () => branchOptions.find((branch: any) => String(branch.id) === String(branchId))?.name || t('reportUiA.connectedMember.selectedProject'),
+    [branchOptions, branchId, t],
   );
   const grandTotal = useMemo(
     () => summarizeRows(groups.flatMap((group) => group.rows)),
@@ -104,11 +104,11 @@ const ConnectedMember = (user: any) => {
 
   const handleLoad = async () => {
     if (!branchId) {
-      toast.info('Please select project.');
+      toast.info(t('reportUiA.connectedMember.selectProjectMsg'));
       return;
     }
     if (!startDate || !endDate) {
-      toast.info('Please select start and end date.');
+      toast.info(t('reportUiA.connectedMember.selectDatesMsg'));
       return;
     }
 
@@ -124,7 +124,7 @@ const ConnectedMember = (user: any) => {
       setExpandedGroups({});
     } catch (error: any) {
       setGroups([]);
-      toast.error(error?.response?.data?.message || 'Connected member data load failed.');
+      toast.error(error?.response?.data?.message || t('reportUiA.connectedMember.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -137,11 +137,13 @@ const ConnectedMember = (user: any) => {
     setEndDate(parsedDate);
     setGroups([]);
     setExpandedGroups({});
+    setRowsPerPage(0);
+    setFontSize(12);
   };
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Connected Member',
+    documentTitle: t('tabLabel.Connected Member'),
   });
 
   const toggleGroup = (employeeName: string) => {
@@ -153,7 +155,7 @@ const ConnectedMember = (user: any) => {
 
   return (
     <div className="">
-      <HelmetTitle title="Connected Member" />
+      <HelmetTitle title={t('tabLabel.Connected Member')} />
       <div className="py-3">
         {/* Laid out as Cash Book is (owner, 2026-09-23): the same branch
             dropdown, labels and date boxes, the buttons to their right, and
@@ -165,7 +167,7 @@ const ConnectedMember = (user: any) => {
           <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
           <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Project</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('reportUiA.connectedMember.selectProject')}</label>
               {branchDdlData?.isLoading ? <Loader /> : null}
               <BranchDropdown
                 defaultValue={user?.user?.branch_id ? String(user.user.branch_id) : undefined}
@@ -177,7 +179,7 @@ const ConnectedMember = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
               <InputDatePicker
                 setCurrentDate={setStartDate}
                 className="font-medium text-sm w-full"
@@ -187,7 +189,7 @@ const ConnectedMember = (user: any) => {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
               <InputDatePicker
                 setCurrentDate={setEndDate}
                 className="font-medium text-sm w-full"
@@ -200,8 +202,8 @@ const ConnectedMember = (user: any) => {
 
           {/* Wraps instead of scrolling, so Print stays in reach on a phone. */}
           <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
-            <ButtonLoading onClick={handleLoad} buttonLoading={loading} label="Apply" icon={<FiCheckSquare />} className="px-6" />
-            <ButtonLoading onClick={handleReset} buttonLoading={false} label="Reset" icon={<FiRefreshCcw />} className="px-4" />
+            <ButtonLoading onClick={handleLoad} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
+            <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRefreshCcw />} className="px-4" />
             <div>
               <PrintRowsInput
                 id="connected-member-rows"
@@ -224,7 +226,7 @@ const ConnectedMember = (user: any) => {
                 className="font-medium text-sm w-20! text-center"
               />
             </div>
-            <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={groups.length === 0} />
+            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={groups.length === 0} />
           </div>
         </div>
       </div>
@@ -238,15 +240,15 @@ const ConnectedMember = (user: any) => {
             <thead>
               <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
                 <th className="w-10 px-2 py-3 text-center">#</th>
-                <th className="px-3 py-3 text-left">Area</th>
-                <th className="w-32 px-3 py-3 text-center">Pay Member</th>
-                <th className="w-28 px-3 py-3 text-center">GT Member</th>
-                <th className="w-28 px-3 py-3 text-right">Collection</th>
-                <th className="w-28 px-3 py-3 text-right">DP (Coll)</th>
-                <th className="w-28 px-3 py-3 text-right">DP + Coll</th>
-                <th className="w-28 px-3 py-3 text-right">Salary</th>
-                <th className="w-32 px-3 py-3 text-right">Outstanding</th>
-                <th className="w-28 px-3 py-3 text-center">Overview</th>
+                <th className="px-3 py-3 text-left">{t('uiLabel.Area')}</th>
+                <th className="w-32 px-3 py-3 text-center">{t('uiLabel.Pay Member')}</th>
+                <th className="w-28 px-3 py-3 text-center">{t('uiLabel.GT Member')}</th>
+                <th className="w-28 px-3 py-3 text-right">{t('uiLabel.Collection')}</th>
+                <th className="w-28 px-3 py-3 text-right">{t('reportUiA.connectedMember.dpColl')}</th>
+                <th className="w-28 px-3 py-3 text-right">{t('uiLabel.DP + Coll')}</th>
+                <th className="w-28 px-3 py-3 text-right">{t('uiLabel.Salary')}</th>
+                <th className="w-32 px-3 py-3 text-right">{t('uiLabel.Outstanding')}</th>
+                <th className="w-28 px-3 py-3 text-center">{t('uiLabel.Overview')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[rgb(var(--c-border))] text-[rgb(var(--c-text))]">
@@ -308,14 +310,14 @@ const ConnectedMember = (user: any) => {
                 })
               ) : (
                 <tr>
-                  <td colSpan={10} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">No data found</td>
+                  <td colSpan={10} className="px-3 py-6 text-center text-[rgb(var(--c-text-muted))]">{t('uiLabel.No data found')}</td>
                 </tr>
               )}
             </tbody>
             {groups.length > 0 ? (
               <tfoot className={TABLE_FOOT}>
                 <tr>
-                  <td colSpan={2} className="px-3 py-3 text-right text-lg">Grand Total</td>
+                  <td colSpan={2} className="px-3 py-3 text-right text-lg">{t('uiLabel.Grand Total')}</td>
                   <td className="px-3 py-3 text-center">{grandTotal.connectedMember}</td>
                   <td className="px-3 py-3 text-center">{grandTotal.gtMember}</td>
                   <td className="px-3 py-3 text-right">{thousandSeparator(grandTotal.collection)}</td>

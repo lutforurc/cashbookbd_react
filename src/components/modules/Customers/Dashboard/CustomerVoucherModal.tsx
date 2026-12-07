@@ -2,6 +2,7 @@ import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import customerHttpService from '../../../services/customerHttpService';
 import { API_CUSTOMER_VOUCHER_URL } from '../../../services/apiRoutes';
@@ -54,6 +55,7 @@ const fmtDateTime = (iso?: string) => {
 };
 
 const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
+  const { t } = useTranslation();
   const mobileFormat = useMobileFormat();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -65,6 +67,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
     (invoice?.type === 'purchase' || invoice?.type === 'sales') && invoice?.data,
   );
   const invoiceTitle = invoice?.type === 'purchase' ? 'Purchase Invoice' : 'Sales Invoice';
+  const invoiceTitleLabel = t(`uiLabel.${invoiceTitle}`);
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: isInvoice
@@ -80,7 +83,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
     customerHttpService
       .get(`${API_CUSTOMER_VOUCHER_URL}${mtmId}`)
       .then((res) => setData(res.data?.data || null))
-      .catch((err) => setError(err?.response?.data?.message || 'Failed to load voucher'))
+      .catch((err) => setError(err?.response?.data?.message || t('stockUi.customerDash.loadVoucherFailed')))
       .finally(() => setLoading(false));
   }, [mtmId]);
 
@@ -96,7 +99,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
         {/* Toolbar (not printed) */}
         <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
           <h3 className="text-base font-semibold text-gray-800 dark:text-[rgb(var(--c-text))]">
-            {isInvoice ? invoiceTitle : 'Voucher'}
+            {isInvoice ? invoiceTitleLabel : t('uiLabel.Voucher')}
           </h3>
           <div className="flex items-center gap-2">
             <Button
@@ -105,7 +108,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
               variant="primary"
               className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50"
             >
-              <FiPrinter /> Print
+              <FiPrinter /> {t('uiLabel.Print')}
             </Button>
             <Button
               onClick={onClose}
@@ -117,7 +120,7 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
         </div>
 
         <div className="max-h-[80vh] overflow-y-auto p-3">
-          {loading && <p className="py-8 text-center text-gray-500">Loading…</p>}
+          {loading && <p className="py-8 text-center text-gray-500">{t('uiLabel.Loading...')}</p>}
           {error && <p className="py-8 text-center text-red-600">{error}</p>}
 
           {!loading && !error && isInvoice && (
@@ -154,8 +157,8 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
 
               <div className="mt-1 flex justify-between text-xs">
                 <div>
-                  <div><b>Branch:</b> {branch?.name}</div>
-                  <div><b>Address:</b> {branch?.address}</div>
+                  <div><b>{t('uiLabel.Branch')}:</b> {branch?.name}</div>
+                  <div><b>{t('uiLabel.Address')}:</b> {branch?.address}</div>
                 </div>
               </div>
 
@@ -163,16 +166,16 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
               <h2 className="my-4 text-center text-lg font-bold uppercase">{voucher.title}</h2>
 
               <div className="mb-3 flex justify-between">
-                <div><b>Voucher No:</b> {voucher.vr_no}</div>
-                <div><b>Date:</b> {formatAppDate(voucher.vr_date) || voucher.vr_date}</div>
+                <div><b>{t('uiLabel.Voucher No')}:</b> {voucher.vr_no}</div>
+                <div><b>{t('uiLabel.Date')}:</b> {formatAppDate(voucher.vr_date) || voucher.vr_date}</div>
               </div>
 
               {/* Head of account */}
               <table className="w-full border-collapse">
                 <thead>
                   <tr>
-                    <th className="border border-black px-2 py-1 text-left">Head of Account</th>
-                    <th className="w-40 border border-black px-2 py-1 text-right">Amount (Taka)</th>
+                    <th className="border border-black px-2 py-1 text-left">{t('uiLabel.Head of Account')}</th>
+                    <th className="w-40 border border-black px-2 py-1 text-right">{t('stockUi.customerDash.amountTaka')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -190,28 +193,28 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
                     <td className="border border-black px-2 text-right align-middle">{thousandSeparator(amount)}</td>
                   </tr>
                   <tr>
-                    <td className="border border-black px-2 py-1 text-right font-semibold">Total Amount (Taka)</td>
+                    <td className="border border-black px-2 py-1 text-right font-semibold">{t('stockUi.customerDash.totalAmountTaka')}</td>
                     <td className="border border-black px-2 py-1 text-right font-semibold">{thousandSeparator(amount)}</td>
                   </tr>
                 </tbody>
               </table>
 
               <div className="mt-3">
-                <b>Taka in Word:</b> {numberToWords(amount)}
+                <b>{t('stockUi.customerDash.takaInWord')}:</b> {numberToWords(amount)}
               </div>
 
               {/* Signatures */}
               <div className="mt-12 grid grid-cols-3 gap-6 text-xs">
                 <div>
-                  <div className="w-40 max-w-full border-t border-black pt-1 text-center">Received By</div>
+                  <div className="w-40 max-w-full border-t border-black pt-1 text-center">{t('uiLabel.Received By')}</div>
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Prepared by</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">{t('stockUi.customerDash.preparedBy')}</div>
                   {voucher.prepared_by && <div className="mt-1">{voucher.prepared_by}</div>}
                   {voucher.created_at && <div>{fmtDateTime(voucher.created_at)}</div>}
                 </div>
                 <div className="text-center">
-                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">Approved By</div>
+                  <div className="mx-auto w-40 max-w-full border-t border-black pt-1">{t('stockUi.customerDash.approvedBy')}</div>
                   {voucher.approved_by && <div className="mt-1">{voucher.approved_by}</div>}
                 </div>
               </div>
@@ -222,8 +225,8 @@ const CustomerVoucherModal: React.FC<Props> = ({ mtmId, onClose }) => {
                   draws its own footer and does not use PrintFooter, which is
                   why the line is written out here. */}
               <div className="mt-4 flex justify-between text-xs text-black">
-                <span>* This voucher is system generated.</span>
-                <span>Printed: {nowStamp()}</span>
+                <span>{t('stockUi.customerDash.systemGenerated')}</span>
+                <span>{t('stockUi.customerDash.printedAt', { time: nowStamp() })}</span>
               </div>
             </div>
           )}

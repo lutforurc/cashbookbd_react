@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FiCheckSquare, FiEdit2, FiPrinter, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import SearchInput from '../../utils/fields/SearchInput';
@@ -27,6 +28,7 @@ interface MaterialIssueListProps {
 }
 
 const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const materialIssue = useSelector((s: any) => s.materialIssue);
@@ -80,7 +82,7 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
       const response = await httpService.post(`${API_MATERIAL_ISSUE_DESTROY_URL}${id}`);
 
       if (response?.data?.success) {
-        toast.success(response.data.message || 'Material issue deleted.');
+        toast.success(response.data.message || t('stockUi.materialIssue.deleted'));
         // Anything opened against the row that has just gone would be reading a
         // challan no longer in the list.
         setPrintId(null);
@@ -91,11 +93,11 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
       // A refusal -- a closed year, another branch's voucher -- carries the
       // reason, and the reason is the whole point of showing it.
       toast.error(
-        response?.data?.message || response?.data?.error?.message || 'Could not delete this issue.',
+        response?.data?.message || response?.data?.error?.message || t('stockUi.materialIssue.deleteFailed'),
       );
     } catch (error: any) {
       toast.error(
-        error?.response?.data?.message || error?.message || 'Could not delete this issue.',
+        error?.response?.data?.message || error?.message || t('stockUi.materialIssue.deleteFailed'),
       );
     } finally {
       setDeletingId(null);
@@ -108,57 +110,57 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center w-16',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'issue_no',
-      header: 'Issue No',
+      header: t('stockUi.materialIssue.issueNo'),
       headerClass: 'w-32',
       cellClass: 'w-32',
       render: (row: any) => <span>{row?.issue_no || '-'}</span>,
     },
     {
       key: 'issue_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'w-32',
       cellClass: 'w-32',
       render: (row: any) => <span>{row?.issue_date && dayjs(row.issue_date).isValid() ? dayjs(row.issue_date).format(appDayjsFormat()) : '-'}</span>,
     },
     {
       key: 'project',
-      header: 'Project / Site',
+      header: t('uiLabel.Project / Site'),
       render: (row: any) => <span>{row?.project_name || '-'}</span>,
     },
     {
       key: 'warehouse',
-      header: 'Warehouse',
+      header: t('uiLabel.Warehouse'),
       render: (row: any) => <span>{row?.warehouse_name || '-'}</span>,
     },
     {
       key: 'received_by',
-      header: 'Received By',
+      header: t('uiLabel.Received By'),
       render: (row: any) => <span>{row?.received_by || '-'}</span>,
     },
     {
       key: 'item_count',
-      header: 'Items',
+      header: t('uiLabel.Items'),
       headerClass: 'text-right w-20',
       cellClass: 'text-right w-20',
       render: (row: any) => <span>{Number(row?.item_count || 0)}</span>,
     },
     {
       key: 'total_qty',
-      header: 'Total Qty',
+      header: t('stockUi.materialIssue.totalQty'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => <span>{thousandSeparator(Number(row?.total_qty || 0))}</span>,
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-28',
       cellClass: 'text-center w-28',
       render: (row: any) => (
@@ -169,7 +171,7 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
               onClick={() =>
                 navigate(ROUTES.material_issue, { state: { editIssueId: row?.id } })
               }
-              title="Edit this issue"
+              title={t('stockUi.materialIssue.editTip')}
               className="text-amber-500 hover:text-amber-700"
             >
               <FiEdit2 className="mx-auto cursor-pointer text-lg" />
@@ -186,7 +188,7 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
                   at: { top: rect.bottom + 10, left: rect.left + rect.width / 2 },
                 });
               }}
-              title="Delete this issue"
+              title={t('stockUi.materialIssue.deleteTip')}
               disabled={deletingId === row?.id}
               className="text-red-500 hover:text-red-700 disabled:opacity-40"
             >
@@ -196,7 +198,7 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
           <Button
             type="button"
             onClick={() => setPrintId(row?.id)}
-            title="Print"
+            title={t('uiLabel.Print')}
             className="text-primary hover:text-blue-700"
           >
             <FiPrinter className="mx-auto cursor-pointer text-lg" />
@@ -218,13 +220,13 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
             search={search}
             setSearchValue={setSearchValue}
             className="text-nowrap"
-            placeholder="Issue No, Product or Work Item"
+            placeholder={t('stockUi.materialIssue.searchPlaceholder')}
             onEnter={handleSearch}
           />
           <ButtonLoading
             onClick={handleSearch}
             buttonLoading={searchLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             className="whitespace-nowrap w-30 text-left"
             icon={<FiCheckSquare />}
           />
@@ -249,8 +251,8 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
         position={pendingDelete?.at ?? null}
         question={
           pendingDelete?.issueNo
-            ? `Delete ${pendingDelete.issueNo}?`
-            : 'Delete this issue?'
+            ? t('stockUi.transferList.deleteVrConfirm', { vrNo: pendingDelete.issueNo })
+            : t('stockUi.materialIssue.deleteConfirm')
         }
         tone="danger"
         onCancel={() => setPendingDelete(null)}

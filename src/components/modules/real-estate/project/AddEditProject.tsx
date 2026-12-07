@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 import { FiSave, FiRefreshCcw, FiArrowLeft } from 'react-icons/fi';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -22,6 +24,7 @@ import { projectStore, projectEdit, projectUpdate } from './projectSlice';
 import { toast } from 'react-toastify';
 
 const AddEditProject = (user: any) => {
+  const { t } = useTranslation();
     const navigate = useNavigate();
     const dispatch = useDispatch<any>();
     const { id, areaId } = useParams();
@@ -104,16 +107,16 @@ const AddEditProject = (user: any) => {
     };
 
     const handleSave = async () => {
-
+        if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
         setButtonLoading(true);
 
         if (id) {
             const resultAction = await dispatch(projectUpdate({ ...formData, id } as any));
             setButtonLoading(false);
             if (projectUpdate.fulfilled.match(resultAction)) {
-                toast.success("Project updated successfully");
+                toast.success(t('moduleUi2.reBProject.updated'));
             } else {
-                toast.error("Failed to update project");
+                toast.error(t('moduleUi2.reBProject.updateFailed'));
             }
             return;
         }
@@ -123,9 +126,9 @@ const AddEditProject = (user: any) => {
         setButtonLoading(false);
 
         if (projectStore.fulfilled.match(resultAction)) {
-            toast.success("Project created successfully");
+            toast.success(t('moduleUi2.reBProject.created'));
         } else {
-            toast.error("Failed to create project");
+            toast.error(t('moduleUi2.reBProject.createFailed'));
 
         }
     };
@@ -167,7 +170,7 @@ const AddEditProject = (user: any) => {
         setFormData((prev) => ({
             ...prev,
             sale_date: date
-                ? date.toISOString().split("T")[0]
+                ? dayjs(date).format("YYYY-MM-DD")
                 : "",
         }));
     };
@@ -176,7 +179,7 @@ const AddEditProject = (user: any) => {
         setFormData((prev) => ({
             ...prev,
             purchase_date: date
-                ? date.toISOString().split("T")[0]
+                ? dayjs(date).format("YYYY-MM-DD")
                 : "",
         }));
     };
@@ -184,7 +187,7 @@ const AddEditProject = (user: any) => {
 
     return (
         <>
-            <HelmetTitle title={id ? 'Edit Project' : 'Add New Project'} />
+            <HelmetTitle title={id ? t('moduleUi2.reBProject.editTitle') : t('moduleUi2.reBProject.addTitle')} />
 
             {/* {projectState.isLoading && <Loader />} */}
 
@@ -193,7 +196,7 @@ const AddEditProject = (user: any) => {
                 <div>
                     <div>
                         {' '}
-                        <label htmlFor="">Select Branch</label>
+                        <label htmlFor="">{t('uiLabel.Select Branch')}</label>
                     </div>
                     <div className="w-full">
                         {branchDdlData.isLoading == true ? <Loader /> : ''}
@@ -206,18 +209,18 @@ const AddEditProject = (user: any) => {
                     </div>
                 </div>
                 <div className="">
-                    <label htmlFor="">Select Location</label>
+                    <label htmlFor="">{t('moduleUi2.reBProject.selectLocation')}</label>
                     <ProjectAreaDropdown onSelect={handleAreaSelect} value={areaOption} />
                 </div>
                 <div className="">
-                    <label htmlFor="">Select Land Owner</label>
+                    <label htmlFor="">{t('moduleUi2.reBProject.selectLandOwner')}</label>
                     <DdlMultiline onSelect={selectedLedgerOptionHandler} acType={''} className='' value={landOwnerOption} />
                 </div>
                 <InputElement
                     id="name"
                     name="name"
-                    label="Project / Land Name"
-                    placeholder="Enter Project Name"
+                    label={t('uiLabel.Project / Land Name')}
+                    placeholder={t('uiLabel.Enter Project Name')}
                     value={formData.name}
                     onChange={handleOnChange}
                 />
@@ -225,16 +228,16 @@ const AddEditProject = (user: any) => {
                 <InputElement
                     id="location_details"
                     name="location_details"
-                    label="Location Details"
-                    placeholder="Detailed location info"
+                    label={t('uiLabel.Location Details')}
+                    placeholder={t('uiLabel.Detailed location info')}
                     value={formData.location_details}
                     onChange={handleOnChange}
                 />
                 <InputElement
                     id="area_sqft"
                     name="area_sqft"
-                    label="Area (Sq. Ft)"
-                    placeholder="Enter Area Size"
+                    label={t('moduleUi2.reBProject.areaSqft')}
+                    placeholder={t('uiLabel.Enter Area Size')}
                     value={formData.area_sqft}
                     onChange={handleOnChange}
                 />
@@ -246,7 +249,7 @@ const AddEditProject = (user: any) => {
                 <InputElement
                     id="purchase_price"
                     name="purchase_price"
-                    label="Purchase Price"
+                    label={t('uiLabel.Purchase Price')}
                     placeholder="0.00"
                     value={formData.purchase_price}
                     onChange={handleOnChange}
@@ -254,7 +257,7 @@ const AddEditProject = (user: any) => {
                 <InputElement
                     id="sale_price"
                     name="sale_price"
-                    label="Sale Price"
+                    label={t('uiLabel.Sale Price')}
                     placeholder="0.00"
                     value={formData.sale_price ?? ''}
                     onChange={handleOnChange}
@@ -262,8 +265,8 @@ const AddEditProject = (user: any) => {
                 <InputElement
                     id="notes"
                     name="notes"
-                    label="Notes"
-                    placeholder="Optional notes"
+                    label={t('uiLabel.Notes')}
+                    placeholder={t('uiLabel.Optional notes')}
                     value={formData.notes}
                     onChange={handleOnChange}
                 />
@@ -272,7 +275,7 @@ const AddEditProject = (user: any) => {
             {/* SALE INFO */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
                 <div className="w-full">
-                    <label htmlFor="">Purchase Date</label>
+                    <label htmlFor="">{t('uiLabel.Purchase Date')}</label>
                     <InputDatePicker
  setCurrentDate={handlePurchaseDate}
  className="font-medium text-sm w-full "
@@ -281,7 +284,7 @@ const AddEditProject = (user: any) => {
                     />
                 </div>
                 <div className="w-full">
-                    <label htmlFor="">Sales Date</label>
+                    <label htmlFor="">{t('uiLabel.Sales Date')}</label>
                     <InputDatePicker
  setCurrentDate={handleSalesDate}
  className="font-medium text-sm w-full "
@@ -292,7 +295,7 @@ const AddEditProject = (user: any) => {
                 <DropdownCommon
  id="status"
  name="status"
- label="Select Status"
+ label={t('reUi.selectStatus')}
  data={status}
  value={formData.status?.toString()}
  className="bg-transparent"
@@ -306,20 +309,20 @@ const AddEditProject = (user: any) => {
                 <ButtonLoading
                     onClick={handleSave}
                     buttonLoading={buttonLoading}
-                    label={id ? 'Update' : 'Save'}
+                    label={id ? t('uiLabel.Update') : t('uiLabel.Save')}
                     className=''
                     icon={<FiSave className="text-lg" />}
                 />
                 <ButtonLoading
                     onClick={handleReset}
                     buttonLoading={false}
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     icon={<FiRefreshCcw className="text-lg" />}
                 />
                 <ButtonLoading
                   onClick={() => navigate(`/real-estate/project-list`)}
                   buttonLoading={false}
-                  label="Back"
+                  label={t('uiLabel.Back')}
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiArrowLeft className="text-lg mr-2" />}
                 />

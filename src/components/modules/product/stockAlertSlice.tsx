@@ -5,6 +5,7 @@ import {
   API_PRODUCT_WAREHOUSE_DIFFERENCE_URL,
 } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 
 export type StockAlertType = 'negative' | 'slowMoving' | 'warehouseDifference';
 
@@ -71,7 +72,7 @@ export const fetchStockAlertProducts = createAsyncThunk<
         err?.response?.data?.message ||
         err?.response?.data?.error?.message ||
         err?.message ||
-        'Failed to fetch stock alert products',
+        i18n.t('stockUi.stockAlert.fetchFailed'),
     });
   }
 });
@@ -100,7 +101,7 @@ const stockAlertSlice = createSlice({
         const type = action.payload?.type ?? action.meta.arg.type;
         state[type].isLoading = false;
         state[type].data = { data: [] };
-        state[type].error = action.payload?.message || 'Failed to fetch stock alert products';
+        state[type].error = action.payload?.message || i18n.t('stockUi.stockAlert.fetchFailed');
       });
   },
 });

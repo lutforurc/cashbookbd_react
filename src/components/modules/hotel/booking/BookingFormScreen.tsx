@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiSave, FiSearch, FiX } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -73,23 +74,25 @@ import HallCards from './HallCards';
  * beds into a room rate.
  */
 
+// In these option lists `name` holds a translation key; t() is applied where
+// the list is drawn, so a change of language reaches it.
 const TYPE_OPTIONS: { id: BookingType; name: string }[] = [
-  { id: 'individual', name: 'Individual' },
-  { id: 'group', name: 'Group' },
+  { id: 'individual', name: 'hotelUi.bookingTypes.individual' },
+  { id: 'group', name: 'uiLabel.Group' },
   // The bill goes to a company and the money comes later (6.4), so it needs a
   // payer to point at. The server refuses a corporate booking that names none.
-  { id: 'corporate', name: 'Corporate' },
+  { id: 'corporate', name: 'hotelUi.bookingTypes.corporate' },
   // ⚠️ A sale with no room behind it -- somebody who walks in for a meal. It
   // takes no room, bed or hall, holds no inventory and is never checked in;
   // what it has is a folio and a bill, which is the whole reason it exists:
   // the restaurant's money lands where the room's does, under the same charge
   // types, on the same reports.
-  { id: 'walk_in', name: 'Walk-in (no room)' },
+  { id: 'walk_in', name: 'hotelUi.bookingTypes.walkInNoRoom' },
 ];
 
 const STATUS_OPTIONS = [
-  { id: 'confirmed', name: 'Confirmed' },
-  { id: 'hold', name: 'Tentative hold' },
+  { id: 'confirmed', name: 'uiLabel.Confirmed' },
+  { id: 'hold', name: 'hotelUi.bookingTypes.tentativeHold' },
 ];
 
 /**
@@ -105,10 +108,14 @@ const STATUS_OPTIONS = [
  * not hand rooms out for nothing. The server checks the same permission.
  */
 const STAY_KIND_OPTIONS: { id: StayKind; name: string }[] = [
-  { id: 'paid', name: 'Paid' },
-  { id: 'complimentary', name: 'Complimentary' },
-  { id: 'house_use', name: 'House use' },
+  { id: 'paid', name: 'uiLabel.Paid' },
+  { id: 'complimentary', name: 'hotelUi.bookingTypes.complimentary' },
+  { id: 'house_use', name: 'hotelUi.bookingTypes.houseUse' },
 ];
+
+/** An option list with its keys turned into words. */
+const translated = (options: { id: string; name: string }[], t: (key: string) => string) =>
+  options.map((one) => ({ ...one, name: t(one.name) }));
 
 const asDate = (value?: string | null) => localDate(value);
 
@@ -138,15 +145,15 @@ const tomorrow = () => {
  * rooms for as long as its own branch settings say, and a screen that names a
  * different number is a screen the desk will believe over the sweep.
  */
-const holdLength = (hours?: number): string => {
-  if (!hours || hours < 1) return 'a while';
-  if (hours === 1) return 'an hour';
-  if (hours < 24) return `${hours} hours`;
-  if (hours % 24 !== 0) return `${hours} hours`;
+const holdLength = (t: (key: string, options?: any) => string, hours?: number): string => {
+  if (!hours || hours < 1) return t('hotelUi.bookingForm.holdWhile');
+  if (hours === 1) return t('hotelUi.bookingForm.holdHour');
+  if (hours < 24) return t('hotelUi.bookingForm.holdHours', { n: hours });
+  if (hours % 24 !== 0) return t('hotelUi.bookingForm.holdHours', { n: hours });
 
   const days = hours / 24;
 
-  return days === 1 ? 'a day' : `${days} days`;
+  return days === 1 ? t('hotelUi.bookingForm.holdDay') : t('hotelUi.bookingForm.holdDays', { n: days });
 };
 
 const blankBooking = () => ({
@@ -170,10 +177,10 @@ const blankBooking = () => ({
 });
 
 const ADVANCE_METHOD_OPTIONS = [
-  { id: 'cash', name: 'Cash' },
-  { id: 'bank', name: 'Bank' },
-  { id: 'card', name: 'Card' },
-  { id: 'mobile', name: 'Mobile' },
+  { id: 'cash', name: 'uiLabel.Cash' },
+  { id: 'bank', name: 'uiLabel.Bank' },
+  { id: 'card', name: 'hotelUi.bookingForm.card' },
+  { id: 'mobile', name: 'uiLabel.Mobile' },
 ];
 
 /** Which accounts "Into which account" lists for each way of paying; null = all. */
@@ -185,6 +192,7 @@ const ADVANCE_SIDE: Record<string, 'cash' | 'bank' | null> = {
 };
 
 const BookingFormScreen = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -576,7 +584,9 @@ const BookingFormScreen = ({ user }: any) => {
         booking.billed_to_party_id
           ? {
             value: String(booking.billed_to_party_id),
-            label: booking.billed_to_party_name || `Party #${booking.billed_to_party_id}`,
+            label:
+              booking.billed_to_party_name ||
+              t('hotelUi.bookingForm.partyNo', { id: booking.billed_to_party_id }),
           }
           : null,
       );
@@ -642,7 +652,7 @@ const BookingFormScreen = ({ user }: any) => {
 
   const check = () => {
     if (!form?.check_in_date || !form?.check_out_date) {
-      toast.error('Give the dates first — arriving and leaving');
+      toast.error(t('hotelUi.bookingForm.giveDatesFirst'));
       return;
     }
 
@@ -688,7 +698,7 @@ const BookingFormScreen = ({ user }: any) => {
         ).unwrap();
 
         if (!result.free_count) {
-          toast.info('Nothing is free on those dates.');
+          toast.info(t('hotelUi.bookingForm.nothingFree'));
         }
 
         // ⚠️ AN EDIT KEEPS A ROOM SOMEBODY ELSE HAS LATER -- SHORT. The read
@@ -721,12 +731,11 @@ const BookingFormScreen = ({ user }: any) => {
 
             const names = [
               ...lost.map((room) => `${room.display_name}${room.taken_by ? ` (${room.taken_by})` : ''}`),
-              ...lostSeats.map(({ seat, room }) => `${room.display_name} bed ${seat.code}`),
+              ...lostSeats.map(({ seat, room }) =>
+                t('hotelUi.bookingForm.roomBed', { room: room.display_name, code: seat.code }),
+              ),
             ];
-            toast.warning(
-              `Taken on these dates, so taken off this booking: ${names.join(', ')}. ` +
-                'Pick another room, or shorten the stay.',
-            );
+            toast.warning(t('hotelUi.bookingForm.takenOff', { names: names.join(', ') }));
           }
         }
       } catch (error: any) {
@@ -1023,12 +1032,12 @@ const BookingFormScreen = ({ user }: any) => {
 
   const save = async () => {
     if (!anyPicked && !isWalkIn) {
-      toast.error('Pick at least one room, bed or sitting');
+      toast.error(t('hotelUi.bookingForm.pickOne'));
       return;
     }
 
     if (!form.booker_name?.trim()) {
-      toast.error('Who is booking?');
+      toast.error(t('hotelUi.bookingForm.whoIsBookingAsk'));
       return;
     }
 
@@ -1036,35 +1045,35 @@ const BookingFormScreen = ({ user }: any) => {
     // word. This one only saves the clerk a round trip that ends in a refusal
     // -- the reason for it is in the controller, beside the rule.
     if (!form.id && form.booking_type === 'corporate' && !String(form.bill_name ?? '').trim()) {
-      toast.error('Write the company name the bill is made out to.');
+      toast.error(t('hotelUi.bookingForm.writeCompanyName'));
       return;
     }
 
     // A free room needs a reason -- the server refuses one without, and a
     // sentence here saves the round trip.
     if (mayGiveRooms && form.stay_kind !== 'paid' && !String(form.stay_kind_reason ?? '').trim()) {
-      toast.error('Say why the room is not charged — who it is for, or on whose word.');
+      toast.error(t('hotelUi.bookingForm.sayWhyNotCharged'));
       return;
     }
 
     if (advance < 0) {
-      toast.error('The advance cannot be less than nothing.');
+      toast.error(t('hotelUi.bookingForm.advanceNegative'));
       return;
     }
 
     // In poisha, never as floats -- see paymentPurpose.
     if (advance > 0 && Math.round(advance * 100) > Math.round(total * 100)) {
-      toast.error(`The advance is more than the booking (${money(total)}).`);
+      toast.error(t('hotelUi.bookingForm.advanceMoreThanBooking', { total: money(total) }));
       return;
     }
 
     if (advance > 0 && !advanceTill) {
       toast.error(
         advanceSide === 'cash'
-          ? 'There is no cash account to take the advance into.'
+          ? t('hotelUi.bookingForm.noCashAccount')
           : advanceSide === 'bank'
-            ? 'There is no bank account to take the advance into — add one in the chart of accounts.'
-            : 'Which cash or bank account did the advance go into?',
+            ? t('hotelUi.bookingForm.noBankAccount')
+            : t('hotelUi.bookingForm.whichAccountAdvance'),
       );
       return;
     }
@@ -1173,23 +1182,36 @@ const BookingFormScreen = ({ user }: any) => {
    * number instead: "Book 2 rooms" on a booking that already exists reads as
    * taking a second one.
    */
+  /** "3 rooms", "1 bed" -- a count with its word, one or many. */
+  const counted = (n: number, one: string, many: string) => t(n === 1 ? one : many, { n });
+
   const saveLabel = form?.id
-    ? `Save ${form.booking_no ?? 'booking'}`
+    ? form.booking_no
+      ? t('hotelUi.bookingForm.saveNamed', { no: form.booking_no })
+      : t('hotelUi.bookingForm.saveBooking')
     : isWalkIn
-      ? 'Save walk-in sale'
+      ? t('hotelUi.bookingForm.saveWalkIn')
       : anyPicked
-        ? `Book ${[
-          picked.length ? `${picked.length} ${picked.length === 1 ? 'room' : 'rooms'}` : null,
-          pickedSeats.length
-            ? `${pickedSeats.length} ${pickedSeats.length === 1 ? 'bed' : 'beds'}`
-            : null,
-          pickedSittings.length
-            ? `${pickedSittings.length} ${pickedSittings.length === 1 ? 'sitting' : 'sittings'}`
-            : null,
-        ]
-          .filter(Boolean)
-          .join(' and ')}`
-        : 'Book';
+        ? t('hotelUi.bookingForm.bookWhat', {
+          what: [
+            picked.length
+              ? counted(picked.length, 'hotelUi.bookingForm.roomOne', 'hotelUi.bookingForm.roomMany')
+              : null,
+            pickedSeats.length
+              ? counted(pickedSeats.length, 'hotelUi.bookingForm.bedOne', 'hotelUi.bookingForm.bedMany')
+              : null,
+            pickedSittings.length
+              ? counted(
+                pickedSittings.length,
+                'hotelUi.bookingForm.sittingOne',
+                'hotelUi.bookingForm.sittingMany',
+              )
+              : null,
+          ]
+            .filter(Boolean)
+            .join(` ${t('hotelUi.bookingForm.and')} `),
+        })
+        : t('hotelUi.bookingForm.book');
 
   /**
    * Enter walks the form, the way it does on Cash Received, and ends on the Book
@@ -1219,7 +1241,9 @@ const BookingFormScreen = ({ user }: any) => {
 
   return (
     <div className="@container">
-      <HelmetTitle title={id ? 'Edit Booking' : 'New Booking'} />
+      <HelmetTitle
+        title={id ? t('hotelUi.bookingForm.editBooking') : t('hotelUi.bookingForm.newBooking')}
+      />
 
       <button
         type="button"
@@ -1227,7 +1251,7 @@ const BookingFormScreen = ({ user }: any) => {
         className="mb-3 -ml-1 flex items-center gap-2 rounded px-1 py-1 text-base font-semibold text-primary hover:underline dark:text-secondary"
       >
         <FiArrowLeft size={18} />
-        Back to bookings
+        {t('uiLabel.Back to bookings')}
       </button>
 
       <div className={`mb-4 rounded-sm ${CARD} shadow-default p-4`}>
@@ -1238,7 +1262,7 @@ const BookingFormScreen = ({ user }: any) => {
                 Booking" is already the page's title, directly above this box. */}
             {form?.id ? (
               <h2 className="text-lg font-semibold text-black dark:text-white">
-                Booking {form.booking_no ?? ''}
+                {t('hotelUi.bookingForm.bookingNo', { no: form.booking_no ?? '' })}
               </h2>
             ) : null}
 
@@ -1248,9 +1272,9 @@ const BookingFormScreen = ({ user }: any) => {
                 it is the pair the night count quietly depends on. */}
             {times ? (
               <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                Check in <span className="text-black dark:text-white">{clockTime(times.check_in)}</span>
+                {t('uiLabel.Check in')} <span className="text-black dark:text-white">{clockTime(times.check_in)}</span>
                 {' · '}
-                Check out <span className="text-black dark:text-white">{clockTime(times.check_out)}</span>
+                {t('uiLabel.Check out')} <span className="text-black dark:text-white">{clockTime(times.check_out)}</span>
               </p>
             ) : null}
           </div>
@@ -1260,7 +1284,7 @@ const BookingFormScreen = ({ user }: any) => {
               so a lone property is selected rather than merely assumed. */}
           {branches.length > 1 ? (
             <div className="w-64">
-              <label className="text-sm text-black dark:text-white">Property</label>
+              <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>
               <BranchDropdown
                 value={branchId ? String(branchId) : ''}
                 defaultValue={branchId ? String(branchId) : ''}
@@ -1300,8 +1324,8 @@ const BookingFormScreen = ({ user }: any) => {
                 <DropdownCommon
                   id="booking_type"
                   name="booking_type"
-                  label="Guest Type"
-                  data={TYPE_OPTIONS}
+                  label={t('uiLabel.Guest Type')}
+                  data={translated(TYPE_OPTIONS, t)}
                   value={form.booking_type}
                   onChange={chooseType}
                 />
@@ -1314,12 +1338,13 @@ const BookingFormScreen = ({ user }: any) => {
                   <DropdownCommon
                     id="stay_kind"
                     name="stay_kind"
-                    label="Payment Type"
-                    data={
+                    label={t('uiLabel.Payment Type')}
+                    data={translated(
                       mayGiveRooms
                         ? STAY_KIND_OPTIONS
-                        : STAY_KIND_OPTIONS.filter((one) => one.id === form.stay_kind)
-                    }
+                        : STAY_KIND_OPTIONS.filter((one) => one.id === form.stay_kind),
+                      t,
+                    )}
                     value={form.stay_kind || 'paid'}
                     onChange={set('stay_kind')}
                   />
@@ -1333,7 +1358,7 @@ const BookingFormScreen = ({ user }: any) => {
                   <InputDatePicker
                     id="walk_in_date"
                     name="check_in_date"
-                    label="Date"
+                    label={t('uiLabel.Date')}
                     selectedDate={asDate(form.check_in_date)}
                     setSelectedDate={setDate('check_in_date')}
                     setCurrentDate={setDate('check_in_date')}
@@ -1344,7 +1369,7 @@ const BookingFormScreen = ({ user }: any) => {
                     <InputDatePicker
                       id="check_in_date"
                       name="check_in_date"
-                      label="Arrival"
+                      label={t('uiLabel.Arrival')}
                       selectedDate={asDate(form.check_in_date)}
                       setSelectedDate={setDate('check_in_date')}
                       setCurrentDate={setDate('check_in_date')}
@@ -1353,7 +1378,7 @@ const BookingFormScreen = ({ user }: any) => {
                     <InputDatePicker
                       id="check_out_date"
                       name="check_out_date"
-                      label="Departure"
+                      label={t('uiLabel.Departure')}
                       selectedDate={asDate(form.check_out_date)}
                       setSelectedDate={setDate('check_out_date')}
                       setCurrentDate={setDate('check_out_date')}
@@ -1362,8 +1387,8 @@ const BookingFormScreen = ({ user }: any) => {
                     <DropdownCommon
                       id="booking_building"
                       name="booking_building"
-                      label="Building"
-                      data={[{ id: '', name: 'All' }, ...buildingChoices]}
+                      label={t('uiLabel.Building')}
+                      data={[{ id: '', name: t('uiLabel.All') }, ...buildingChoices]}
                       value={building}
                       onChange={(e: any) => {
                         setBuilding(e.target.value);
@@ -1377,7 +1402,7 @@ const BookingFormScreen = ({ user }: any) => {
                       <ButtonLoading
                         onClick={check}
                         buttonLoading={checking}
-                        label="Search"
+                        label={t('uiLabel.Search')}
                         variant="primary"
                         icon={<FiSearch size={16} />}
                       />
@@ -1406,9 +1431,9 @@ const BookingFormScreen = ({ user }: any) => {
           added on the bill, where every charge is added. */}
               {isWalkIn ? (
                 <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm text-gray-600 dark:text-gray-300">
-                  No room, bed or hall is held by a walk-in sale. Save it, then open its
-                  <span className="font-medium text-black dark:text-white"> Bill </span>
-                  and add what was sold — restaurant, catering, laundry.
+                  {t('hotelUi.bookingForm.walkInNoteA')}
+                  <span className="font-medium text-black dark:text-white"> {t('hotelUi.bookingForm.bill')} </span>
+                  {t('hotelUi.bookingForm.walkInNoteB')}
                 </div>
               ) : null}
 
@@ -1423,11 +1448,11 @@ const BookingFormScreen = ({ user }: any) => {
                   <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
                     <span className="text-lg font-semibold text-black dark:text-white">
-                      {availability.free_count} free
+                      {t('hotelUi.bookingForm.freeCount', { n: availability.free_count })}
                     </span>
                     <span className="text-sm text-gray-700 dark:text-gray-100">
                       {formatDate(availability.check_in_date)} → {formatDate(availability.check_out_date)},{' '}
-                      {nights} {nights === 1 ? 'night' : 'nights'}
+                      {counted(nights, 'hotelUi.bookingForm.nightOne', 'hotelUi.bookingForm.nightMany')}
                     </span>
                   </div>
 
@@ -1455,7 +1480,7 @@ const BookingFormScreen = ({ user }: any) => {
                     <DropdownCommon
                       id="booking_colour_mode"
                       name="booking_colour_mode"
-                      label="Colour by"
+                      label={t('uiLabel.Colour by')}
                       data={BOOKING_COLOUR_MODES}
                       value={mode}
                       onChange={(e: any) => setMode(e.target.value as ColourMode)}
@@ -1497,17 +1522,24 @@ const BookingFormScreen = ({ user }: any) => {
                           chosen.reduce((sum, room) => sum + Number(room.rent ?? 0) * nights, 0) +
                           bedsHere.reduce((sum, seat) => sum + Number(seat.rent ?? 0) * nights, 0);
 
-                        return `${[
-                          chosen.length ? `${chosen.length} ${chosen.length === 1 ? 'room' : 'rooms'}` : null,
-                          bedsHere.length ? `${bedsHere.length} ${bedsHere.length === 1 ? 'bed' : 'beds'}` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(' + ')} picked here · ${money(here)}`;
+                        return t('hotelUi.bookingForm.pickedHere', {
+                          what: [
+                            chosen.length
+                              ? counted(chosen.length, 'hotelUi.bookingForm.roomOne', 'hotelUi.bookingForm.roomMany')
+                              : null,
+                            bedsHere.length
+                              ? counted(bedsHere.length, 'hotelUi.bookingForm.bedOne', 'hotelUi.bookingForm.bedMany')
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' + '),
+                          amount: money(here),
+                        });
                       }}
                     />
                   ) : (
                     <p className="rounded border border-[rgb(var(--c-border))] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
-                      No rooms match. Try another building, or set the property up first.
+                      {t('hotelUi.bookingForm.noRoomsMatch')}
                     </p>
                   )}
 
@@ -1520,9 +1552,9 @@ const BookingFormScreen = ({ user }: any) => {
                     <div className="mt-3 rounded border border-primary/50 bg-primary/5 p-3">
                       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                         <span className="text-sm font-medium text-black dark:text-white">
-                          Beds in {openBeds.display_name}
+                          {t('hotelUi.bookingForm.bedsIn', { room: openBeds.display_name })}
                           <span className="ml-2 text-xs font-normal text-gray-500 dark:text-gray-400">
-                            sold by the bed — pick the ones you want
+                            {t('hotelUi.bookingForm.soldByBed')}
                           </span>
                         </span>
                         <button
@@ -1530,7 +1562,7 @@ const BookingFormScreen = ({ user }: any) => {
                           onClick={() => setOpenBeds(null)}
                           className="text-xs font-medium text-primary hover:underline dark:text-secondary"
                         >
-                          Close
+                          {t('uiLabel.Close')}
                         </button>
                       </div>
 
@@ -1556,16 +1588,22 @@ const BookingFormScreen = ({ user }: any) => {
                                 }`}
                             >
                               <div className="flex items-baseline justify-between gap-1">
-                                <span className="font-semibold">Bed {seat.code}</span>
+                                <span className="font-semibold">
+                                  {t('hotelUi.bookingForm.bedCode', { code: seat.code })}
+                                </span>
                                 <span className="text-[0.55rem] font-bold uppercase opacity-70">
-                                  {free ? (chosen ? 'TAKING' : 'FREE') : 'TAKEN'}
+                                  {free
+                                    ? chosen
+                                      ? t('hotelUi.bookingForm.taking')
+                                      : t('hotelUi.bookingForm.free')
+                                    : t('hotelUi.bookingForm.taken')}
                                 </span>
                               </div>
                               {/* Its own rent, never the room's divided by the
                           beds -- see the note at the top. */}
                               <div className="text-[0.65rem] opacity-80">
                                 {money(seat.rent)}
-                                <span className="opacity-70"> / night</span>
+                                <span className="opacity-70"> {t('hotelUi.bookingForm.perNight')}</span>
                               </div>
                               {seat.name ? (
                                 <div className="truncate text-[0.6rem] opacity-70">{seat.name}</div>
@@ -1579,8 +1617,7 @@ const BookingFormScreen = ({ user }: any) => {
                   </>
                   ) : (
                     <p className="mb-2 rounded border border-dashed border-[rgb(var(--c-border))] p-3 text-sm text-gray-500 dark:text-gray-400">
-                      Arriving and leaving on the same date — a day booking. Halls are shown below by
-                      shift; a room needs at least one night, so set Departure to a later date to book one.
+                      {t('hotelUi.bookingForm.dayBookingNote')}
                     </p>
                   )}
 
@@ -1598,10 +1635,10 @@ const BookingFormScreen = ({ user }: any) => {
                       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                         <div className="flex flex-wrap items-baseline gap-x-3">
                           <span className="text-lg font-semibold text-black dark:text-white">
-                            Halls and function spaces
+                            {t('uiLabel.Halls and function spaces')}
                           </span>
                           <span className="text-sm text-gray-700 dark:text-gray-100">
-                            sold by the sitting, not by the night
+                            {t('hotelUi.bookingForm.soldBySitting')}
                           </span>
                         </div>
 
@@ -1611,7 +1648,7 @@ const BookingFormScreen = ({ user }: any) => {
                             onClick={() => setPickedSittings([])}
                             className="text-xs font-medium text-primary hover:underline dark:text-secondary"
                           >
-                            Clear sittings
+                            {t('uiLabel.Clear sittings')}
                           </button>
                         ) : null}
                       </div>
@@ -1627,7 +1664,8 @@ const BookingFormScreen = ({ user }: any) => {
                 </div>
               ) : (
                 <p className="rounded border border-dashed border-[rgb(var(--c-border))] p-10 text-center text-sm text-gray-500 dark:text-gray-400">
-                  Choose the dates and press <strong>Search</strong> to see what is free.
+                  {t('hotelUi.bookingForm.chooseDatesA')} <strong>{t('uiLabel.Search')}</strong>{' '}
+                  {t('hotelUi.bookingForm.chooseDatesB')}
                 </p>
               )}
             </div>
@@ -1638,7 +1676,7 @@ const BookingFormScreen = ({ user }: any) => {
                 top-24 clears the sticky header. */}
             <aside className={`min-w-0 rounded-sm ${CARD} shadow-default @5xl:sticky @5xl:top-24 @5xl:flex @5xl:max-h-[calc(100vh-7.5rem)] @5xl:flex-col`}>
               <h3 className="border-b border-[rgb(var(--c-border))] px-4 py-3 text-base font-semibold text-black dark:text-white">
-                Booking summary
+                {t('uiLabel.Booking summary')}
               </h3>
 
               <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
@@ -1649,7 +1687,7 @@ const BookingFormScreen = ({ user }: any) => {
                   <>
                     {isWalkIn ? (
                       <p className="mb-3 text-sm text-gray-500 dark:text-gray-400">
-                        Nothing is held. The sale is priced on the bill.
+                        {t('hotelUi.bookingForm.nothingHeld')}
                       </p>
                     ) : (
                       <ul className="mb-3 divide-y divide-[rgb(var(--c-border))] text-sm">
@@ -1661,8 +1699,8 @@ const BookingFormScreen = ({ user }: any) => {
                                   this morning on -- see roomNights. */}
                               {roomNights(room) < nights && room.taken_from ? (
                                 <span className="block text-xs text-amber-700 dark:text-amber-300">
-                                  until {formatDate(room.taken_from)} · {roomNights(room)}{' '}
-                                  {roomNights(room) === 1 ? 'night' : 'nights'}
+                                  {t('hotelUi.bookingForm.until')} {formatDate(room.taken_from)} ·{' '}
+                                  {counted(roomNights(room), 'hotelUi.bookingForm.nightOne', 'hotelUi.bookingForm.nightMany')}
                                 </span>
                               ) : null}
                             </span>
@@ -1677,7 +1715,7 @@ const BookingFormScreen = ({ user }: any) => {
                         {pickedBeds.map(({ seat, room }) => (
                           <li key={`bed-${seat.id}`} className="flex items-baseline justify-between gap-3 py-1.5">
                             <span className="min-w-0 text-black dark:text-white">
-                              {room.display_name} bed {seat.code}
+                              {t('hotelUi.bookingForm.roomBed', { room: room.display_name, code: seat.code })}
                             </span>
                             <span className="shrink-0 text-gray-600 dark:text-gray-300">
                               {money(Number(seat.rent ?? 0) * nights)}
@@ -1708,9 +1746,9 @@ const BookingFormScreen = ({ user }: any) => {
                           id="booker_name"
                           onKeyDown={enterTo('booker_name')}
                           name="booker_name"
-                          label="Who is booking"
-                          placeholder="The name on the telephone"
-                          title="Not necessarily the guest, and not a customer account. A father booking beds for three students is neither — guests are recorded at check-in."
+                          label={t('uiLabel.Who is booking')}
+                          placeholder={t('hotelUi.bookingForm.whoPlaceholder')}
+                          title={t('hotelUi.bookingForm.whoTitle')}
                           value={form.booker_name}
                           onChange={set('booker_name')}
                         />
@@ -1720,7 +1758,7 @@ const BookingFormScreen = ({ user }: any) => {
                           id="booker_mobile"
                           onKeyDown={enterTo('booker_mobile')}
                           name="booker_mobile"
-                          label="Mobile"
+                          label={t('uiLabel.Mobile')}
                           placeholder="01711000000"
                           value={form.booker_mobile ?? ''}
                           onChange={set('booker_mobile')}
@@ -1734,21 +1772,27 @@ const BookingFormScreen = ({ user }: any) => {
                     visit is a regular, and the desk treats them as one. */}
                         {returning ? (
                           <p className="mt-1 text-xs leading-snug text-primary dark:text-secondary">
-                            Stayed here before — <strong>{returning.name}</strong>
-                            {returning.stays > 1 ? `, ${returning.stays} stays` : ''}
+                            {t('hotelUi.bookingForm.stayedBefore')} <strong>{returning.name}</strong>
+                            {returning.stays > 1 ? `, ${t('hotelUi.bookingForm.staysCount', { n: returning.stays })}` : ''}
                             {/* formatDate returns JSX, not text -- inside a template
                                 string it printed "last [object Object]". */}
-                            {returning.last_stay ? <>, last {formatDate(returning.last_stay)}</> : ''}.
+                            {returning.last_stay ? (
+                              <>, {t('hotelUi.bookingForm.last')} {formatDate(returning.last_stay)}</>
+                            ) : ''}.
                             {/* The two facts worth knowing before saying yes, said
                         in the same breath and not hidden in the history. */}
                             {Number(returning.no_shows) > 0 ? (
                               <strong className="ml-1 text-orange-700 dark:text-orange-300">
-                                {returning.no_shows} no-show{Number(returning.no_shows) === 1 ? '' : 's'}.
+                                {counted(
+                                  Number(returning.no_shows),
+                                  'hotelUi.bookingForm.noShowOne',
+                                  'hotelUi.bookingForm.noShowMany',
+                                )}
                               </strong>
                             ) : null}
                             {Number(returning.owed) > 0 ? (
                               <strong className="ml-1 text-danger dark:text-red-400">
-                                Owes {money(returning.owed)}.
+                                {t('hotelUi.bookingForm.owes', { amount: money(returning.owed) })}
                               </strong>
                             ) : null}
                             <button
@@ -1758,7 +1802,7 @@ const BookingFormScreen = ({ user }: any) => {
                               }
                               className="ml-1 underline"
                             >
-                              History
+                              {t('tabLabel.History')}
                             </button>
                           </p>
                         ) : null}
@@ -1767,10 +1811,10 @@ const BookingFormScreen = ({ user }: any) => {
                         id="stated_adults"
                         onKeyDown={enterTo('stated_adults')}
                         name="stated_adults"
-                        label="Adults"
+                        label={t('uiLabel.Adults')}
                         type="number"
                         min={0}
-                        title="What was stated on the telephone. Over capacity warns at the desk; it never blocks."
+                        title={t('hotelUi.bookingForm.adultsTitle')}
                         value={String(form.stated_adults ?? 0)}
                         onChange={set('stated_adults')}
                       />
@@ -1778,10 +1822,10 @@ const BookingFormScreen = ({ user }: any) => {
                         id="stated_children"
                         onKeyDown={enterTo('stated_children')}
                         name="stated_children"
-                        label="Children"
+                        label={t('uiLabel.Children')}
                         type="number"
                         min={0}
-                        title="Children count as guests for towels and soap. What counts as a child is a setting the client has not answered yet."
+                        title={t('hotelUi.bookingForm.childrenTitle')}
                         value={String(form.stated_children ?? 0)}
                         onChange={set('stated_children')}
                       />
@@ -1796,8 +1840,8 @@ const BookingFormScreen = ({ user }: any) => {
                     id="bill_name"
                     onKeyDown={enterTo('bill_name')}
                     name="bill_name"
-                    label="Company Name"
-                    placeholder="Company name for the bill"
+                    label={t('uiLabel.Company Name')}
+                    placeholder={t('hotelUi.bookingForm.companyPlaceholder')}
                     value={form.bill_name ?? ''}
                     onChange={(e: any) =>
                       setForm((prev: any) => ({ ...prev, bill_name: e.target.value }))
@@ -1813,14 +1857,9 @@ const BookingFormScreen = ({ user }: any) => {
                          -- worse than no control, because the clerk would believe the
                          bill had moved. Moving it IS a voucher (§6.4), which is why it
                          belongs at check-out and not on this form. */
-                      <>
-                        Set when the booking was made. To send the bill somewhere else, move it at
-                        check-out — that is a voucher, so the money follows it.
-                      </>
+                      <>{t('hotelUi.bookingForm.companySetNote')}</>
                     ) : (
-                      <>
-                        The bill and the other papers are made out in this name.
-                      </>
+                      <>{t('hotelUi.bookingForm.companyNewNote')}</>
                     )}
                   </p>
                 </div>
@@ -1832,16 +1871,18 @@ const BookingFormScreen = ({ user }: any) => {
                     id="stay_kind_reason"
                     onKeyDown={enterTo('stay_kind_reason')}
                     name="stay_kind_reason"
-                    label={`Why ${form.stay_kind === 'house_use' ? 'house use' : 'complimentary'}`}
-                    placeholder="Owner's guest, inspecting officer, night shift…"
+                    label={
+                      form.stay_kind === 'house_use'
+                        ? t('hotelUi.bookingForm.whyHouseUse')
+                        : t('hotelUi.bookingForm.whyComplimentary')
+                    }
+                    placeholder={t('hotelUi.bookingForm.reasonPlaceholder')}
                     value={form.stay_kind_reason ?? ''}
                     onChange={set('stay_kind_reason')}
                     disabled={!mayGiveRooms}
                   />
                   <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                    The rooms are held and occupied like any other stay, but their rent is never billed —
-                    no line, no voucher, no VAT. Meals and laundry still go on the bill. In occupancy, out of
-                    ADR and RevPAR.
+                    {t('hotelUi.bookingForm.notChargedNote')}
                   </p>
                 </div>
                       ) : null}
@@ -1856,11 +1897,13 @@ const BookingFormScreen = ({ user }: any) => {
                             id="booking_status"
                             onKeyDown={enterTo('booking_status')}
                             name="booking_status"
-                            label="Confirmed or held"
-                            data={STATUS_OPTIONS}
+                            label={t('uiLabel.Confirmed or held')}
+                            data={translated(STATUS_OPTIONS, t)}
                             value={form.status}
                             onChange={set('status')}
-                            description={`A hold keeps the rooms for ${holdLength(times?.hold_hours)}, then the beds go back on sale.`}
+                            description={t('hotelUi.bookingForm.holdDescription', {
+                              length: holdLength(t, times?.hold_hours),
+                            })}
                           />
                         </div>
                       ) : null}
@@ -1869,8 +1912,8 @@ const BookingFormScreen = ({ user }: any) => {
                           id="booking_notes"
                           onKeyDown={enterTo('booking_notes')}
                           name="notes"
-                          label="Notes"
-                          placeholder="Late arrival, sea-facing asked for…"
+                          label={t('uiLabel.Notes')}
+                          placeholder={t('hotelUi.bookingForm.notesPlaceholder')}
                           value={form.notes ?? ''}
                           onChange={set('notes')}
                         />
@@ -1881,13 +1924,13 @@ const BookingFormScreen = ({ user }: any) => {
                       {canTakeAdvance ? (
                         <>
                           <div className="col-span-2 mt-1 border-t border-[rgb(var(--c-border))] pt-3 text-sm font-medium text-black dark:text-white">
-                            Advance
+                            {t('uiLabel.Advance')}
                           </div>
                           <InputElement
                             id="advance_amount"
                             onKeyDown={enterTo('advance_amount')}
                             name="advance_amount"
-                            label="Amount"
+                            label={t('uiLabel.Amount')}
                             type="number"
                             min={0}
                             placeholder="0.00"
@@ -1898,8 +1941,8 @@ const BookingFormScreen = ({ user }: any) => {
                             id="advance_method"
                             onKeyDown={enterTo('advance_method')}
                             name="advance_method"
-                            label="How"
-                            data={ADVANCE_METHOD_OPTIONS}
+                            label={t('uiLabel.How')}
+                            data={translated(ADVANCE_METHOD_OPTIONS, t)}
                             value={form.advance_method || 'cash'}
                             // A new way of paying is a new list of accounts: the
                             // old choice is dropped, and the first of the new
@@ -1917,7 +1960,7 @@ const BookingFormScreen = ({ user }: any) => {
                               id="advance_coa4_id"
                               onKeyDown={enterTo('advance_coa4_id')}
                               name="advance_coa4_id"
-                              label="Into which account"
+                              label={t('uiLabel.Into which account')}
                               data={tillOptions}
                               value={advanceTill}
                               onChange={set('advance_coa4_id')}
@@ -1928,20 +1971,24 @@ const BookingFormScreen = ({ user }: any) => {
                               id="advance_reference"
                               onKeyDown={enterTo('advance_reference')}
                               name="advance_reference"
-                              label="Reference"
-                              placeholder="bKash TrxID, cheque no…"
+                              label={t('uiLabel.Reference')}
+                              placeholder={t('hotelUi.bookingForm.referencePlaceholder')}
                               value={form.advance_reference ?? ''}
                               onChange={set('advance_reference')}
                             />
                           </div>
                           {advance > 0 ? (
                             <p className="col-span-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                              Saved with the booking as an advance receipt (Cash/Bank Dr., Advance
-                              Against Booking Cr.) — money held, not income, until the nights are billed.
+                              {t('hotelUi.bookingForm.advanceNote')}
                               {form.status === 'hold' ? (
-                                <> The booking is saved <strong>confirmed</strong>, since money is on it.</>
+                                <>
+                                  {' '}
+                                  {t('hotelUi.bookingForm.savedConfirmedA')}{' '}
+                                  <strong>{t('hotelUi.bookingForm.confirmedWord')}</strong>
+                                  {t('hotelUi.bookingForm.savedConfirmedB')}
+                                </>
                               ) : null}{' '}
-                              The money receipt is printed from the Folio.
+                              {t('hotelUi.bookingForm.receiptFromFolio')}
                             </p>
                           ) : null}
                         </>
@@ -1949,13 +1996,12 @@ const BookingFormScreen = ({ user }: any) => {
                     </div>
 
                     <p className="mt-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                      Guest names, NIDs and beds are recorded on arrival. All the rooms are booked
-                      together: if one has gone in the meantime, none is booked and you are told which.
+                      {t('hotelUi.bookingForm.arrivalNote')}
                     </p>
                   </>
                 ) : (
                   <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-                    Rooms, beds and sittings you pick appear here.
+                    {t('hotelUi.bookingForm.pickedAppearHere')}
                   </p>
                 )}
               </div>
@@ -1965,13 +2011,13 @@ const BookingFormScreen = ({ user }: any) => {
               <div className="border-t border-[rgb(var(--c-border))] px-4 py-3">
                 {anyPicked && !isWalkIn ? (
                   <div className="mb-3 flex items-baseline justify-between gap-3">
-                    <span className="text-sm text-gray-600 dark:text-gray-300">Total</span>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">{t('uiLabel.Total')}</span>
                     {form.stay_kind && form.stay_kind !== 'paid' ? (
                       // The tariff, struck through, and the word beside it: what
                       // the rooms would have earned, and that they will not.
                       <span>
                         <span className="text-sm text-gray-400 line-through">{money(total)}</span>{' '}
-                        <span className="font-semibold text-amber-700 dark:text-amber-300">not charged</span>
+                        <span className="font-semibold text-amber-700 dark:text-amber-300">{t('hotelUi.bookingForm.notCharged')}</span>
                       </span>
                     ) : (
                       <span className="text-xl font-semibold text-black dark:text-white">{money(total)}</span>
@@ -1982,11 +2028,11 @@ const BookingFormScreen = ({ user }: any) => {
                 {advance > 0 ? (
                   <div className="-mt-2 mb-3 text-sm">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-gray-600 dark:text-gray-300">Advance</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('uiLabel.Advance')}</span>
                       <span className="text-gray-700 dark:text-gray-200">− {money(advance)}</span>
                     </div>
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-gray-600 dark:text-gray-300">Due</span>
+                      <span className="text-gray-600 dark:text-gray-300">{t('uiLabel.Due')}</span>
                       <span
                         className={
                           advance > total
@@ -2013,7 +2059,7 @@ const BookingFormScreen = ({ user }: any) => {
                   <ButtonLoading
                     onClick={() => navigate(backTo())}
                     buttonLoading={false}
-                    label="Cancel"
+                    label={t('uiLabel.Cancel')}
                     icon={<FiX size={16} />}
                     className="flex-1"
                   />
@@ -2036,9 +2082,9 @@ const BookingFormScreen = ({ user }: any) => {
           out. */}
       <ConfirmModal
         show={warning !== null}
-        title="These nights are already billed"
-        confirmLabel="Cannot be dropped"
-        cancelLabel="Close"
+        title={t('uiLabel.These nights are already billed')}
+        confirmLabel={t('hotelUi.bookingForm.cannotBeDropped')}
+        cancelLabel={t('uiLabel.Close')}
         disabled
         className="bg-primary hover:bg-primary/90"
         loading={saving}
@@ -2050,11 +2096,13 @@ const BookingFormScreen = ({ user }: any) => {
           <>
             <span className="block">
               <strong className="text-danger dark:text-red-400">
-                {warning?.billed_dropping} of the nights being dropped{' '}
-                {Number(warning?.billed_dropping) === 1 ? 'is' : 'are'} on the bill.
+                {counted(
+                  Number(warning?.billed_dropping),
+                  'hotelUi.bookingForm.billedDroppingOne',
+                  'hotelUi.bookingForm.billedDroppingMany',
+                )}
               </strong>{' '}
-              A billed night cannot be taken off a booking — the charge is posted to the
-              ledger with a voucher against it, and nothing here can unwrite that.
+              {t('hotelUi.bookingForm.billedNightNote')}
             </span>
 
             {(warning?.billed_lines ?? []).length ? (
@@ -2068,9 +2116,7 @@ const BookingFormScreen = ({ user }: any) => {
             {/* A refusal that only refuses teaches people to stop using the
                 screen. This is what is still open to them. */}
             <span className="mt-2 block text-xs text-gray-600 dark:text-gray-300">
-              Rooms and sittings may still be added, dates extended, and any night that
-              has not been billed dropped. A guest who is really leaving a room is
-              checked out of it, which keeps what was billed.
+              {t('hotelUi.bookingForm.stillOpenNote')}
             </span>
           </>
         }

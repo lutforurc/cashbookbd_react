@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { formatBdShortDate } from '../../utils/utils-functions/formatDate';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
@@ -59,10 +60,11 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
       showAll,
       rowsPerPage = 2,
       fontSize = 8,
-      title = 'Due Installments Report',
+      title,
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const mobileFormat = useMobileFormat();
 
     // Split into pages
@@ -112,15 +114,15 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="">
                 <PadPrinting />
                 <div>
-                  <h1 className="text-xl font-bold text-center">{title}</h1>
+                  <h1 className="text-xl font-bold text-center">{title ?? t('stockUi.installment.dueReportTitle')}</h1>
                   <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1">
                     <div>
-                      <span className="font-semibold">Date Range:</span>{' '}
+                      <span className="font-semibold">{t('uiLabel.Date Range')}:</span>{' '}
                       {startDate || '-'} — {endDate || '-'}
                     </div>
                     <div className="text-right">
-                      <span className="font-semibold">Status:</span>{' '}
-                      {statusLabel ?? (showAll ? 'All' : 'Due Only')}
+                      <span className="font-semibold">{t('uiLabel.Status')}:</span>{' '}
+                      {statusLabel ?? (showAll ? t('uiLabel.All') : t('stockUi.installment.dueOnly'))}
                     </div>
                   </div>
                 </div>
@@ -140,15 +142,15 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="text-left border border-gray-900 px-2 py-2"
                       >
-                        Customer Details
+                        {t('uiLabel.Customer Details')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-24"
                       >
-                        <span className="block">Inst. No</span>
+                        <span className="block">{t('uiLabel.Inst. No')}</span>
                         <span className="block border-t border-gray-900">
-                          Inst. Date
+                          {t('uiLabel.Inst. Date')}
                         </span>
                       </th>
                       <th
@@ -156,12 +158,12 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
                         className="border border-gray-900 px-2 py-2 w-39"
                       >
                         <div className="text-right">
-                          <span className="block">Inst. Amount</span>
+                          <span className="block">{t('stockUi.installment.instAmount')}</span>
                           <span className="block border-t border-gray-900">
-                            Rcv Amount
+                            {t('uiLabel.Rcv Amount')}
                           </span>
                           <span className="block border-t border-gray-900">
-                            Due Amount
+                            {t('uiLabel.Due Amount')}
                           </span>
                         </div>
                       </th>
@@ -231,7 +233,7 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
                           colSpan={4}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}
@@ -247,7 +249,7 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
                         className="border border-gray-900 px-2 py-2 text-right"
                         colSpan={3}
                       >
-                        Page {pIdx + 1} Total:
+                        {t('stockUi.installment.pageTotal', { n: pIdx + 1 })}
                       </td>
                       <td className="border border-gray-900 px-2 py-2 ">
                         <div className="text-right">
@@ -283,7 +285,7 @@ const DueInstallmentsPrint = React.forwardRef<HTMLDivElement, Props>(
                     colSpan={3}
                     className="border-l border-r border-b border-gray-900 px-2 py-2 text-right font-semibold"
                   >
-                    Grand Total:
+                    {t('uiLabel.Grand Total')}:
                   </td>
 
                   <td className="border-l border-r border-b border-gray-900 px-2 py-2 w-39">

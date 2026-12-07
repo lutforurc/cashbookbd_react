@@ -13,9 +13,11 @@ import Pagination from '../../../utils/utils-functions/Pagination';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 
 const ProjectsList = ({ user }: any) => {
+  const { t } = useTranslation();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const realEstateProjects = useSelector((state) => state.realEstateProjects);
   const settings = useSelector((state: any) => state.settings);
@@ -43,7 +45,7 @@ const ProjectsList = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
       if (settings?.data?.branch?.branch_types_id === 1) {
         setDropdownData([
-          { id: "", name: 'All Projects' },
+          { id: "", name: t('uiLabel.All Projects') },
           ...baseData,
         ]);
       } else {
@@ -92,13 +94,13 @@ const ProjectsList = ({ user }: any) => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center w-20',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Name of Project',
+      header: t('moduleUi2.reBProject.nameOfProject'),
       render: (row: any) => (
         <div>
           {row.name || ''}
@@ -107,16 +109,16 @@ const ProjectsList = ({ user }: any) => {
     },
     {
       key: 'area',
-      header: 'Area',
+      header: t('uiLabel.Area'),
       render: (row: any) => (
         <div>
-          {row.area_sqft || ''} Sft
+          {row.area_sqft || ''} {t('moduleUi2.reBUnit.sft')}
         </div>
       ),
     },
     {
       key: 'location',
-      header: 'Location',
+      header: t('tabLabel.Location'),
       render: (row: any) => (
         <div>
           {row.area.name || ''}
@@ -126,7 +128,7 @@ const ProjectsList = ({ user }: any) => {
 
     {
       key: 'branch',
-      header: 'Branch',
+      header: t('uiLabel.Branch'),
       render: (row: any) => (
         <div>
           {row.area.branch.name || ''}
@@ -135,7 +137,7 @@ const ProjectsList = ({ user }: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '90px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -162,7 +164,7 @@ const ProjectsList = ({ user }: any) => {
   const handleProjectDelete = async (id: number) => {
     try {
       const response = await dispatch(projectDelete(id)).unwrap();
-      toast.success(response?.message || 'Project deleted successfully');
+      toast.success(response?.message || t('moduleUi2.reBProject.deleted'));
       dispatch(
         projectList({
           page,
@@ -171,13 +173,13 @@ const ProjectsList = ({ user }: any) => {
         })
       );
     } catch (error: any) {
-      toast.error(error || 'Failed to delete project');
+      toast.error(error || t('moduleUi2.reBProject.deleteFailed'));
     }
   };
 
   return (
     <div className=''>
-      <HelmetTitle title={'List of Projects'} />
+      <HelmetTitle title={t('uiLabel.List of Projects')} />
       <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
         <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
           <SelectOption onChange={handleSelectChange} className='mr-2' />
@@ -195,7 +197,7 @@ const ProjectsList = ({ user }: any) => {
         className=''
           onClick={handleSearchButton}
           // buttonLoading={buttonLoading}
-          label="New Project"
+          label={t('uiLabel.New Project')}
           icon={<FiPlus size={18} />}
         />
         {/* <link rel="stylesheet" to="/real-estate/project-activities" /> */}

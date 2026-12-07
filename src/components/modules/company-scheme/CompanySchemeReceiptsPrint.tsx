@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -47,6 +48,7 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
  */
 const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ lines, total, startDate, endDate, rowsPerPage = 0, fontSize }, ref) => {
+    const { t } = useTranslation();
     const rows = Array.isArray(lines) ? lines : [];
     const pages = chunkRows(rows, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize! : 10;
@@ -61,9 +63,10 @@ const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
           <div key={pIdx} className="print-page">
             <PadPrinting />
             <div className="mb-2">
-              <h1 className="text-lg font-bold text-center">Company Scheme Receipts</h1>
+              <h1 className="text-lg font-bold text-center">{t('uiLabel.Company Scheme Receipts')}</h1>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Report Date:</span> {startDate || '-'} to {endDate || '-'}
+                <span className="font-semibold">{t('stockUi.scheme.reportDate')}</span>{' '}
+                {t('stockUi.scheme.fromTo', { from: startDate || '-', to: endDate || '-' })}
               </div>
             </div>
 
@@ -72,10 +75,10 @@ const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
                 <thead className="bg-gray-100">
                   <tr>
                     <th style={{ fontSize: fs }} className={`${head} w-8 text-center`}>#</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-28 text-center`}>Vr No</th>
-                    <th style={{ fontSize: fs }} className={`${head} text-left`}>Company</th>
-                    <th style={{ fontSize: fs }} className={`${head} text-left`}>Details</th>
-                    <th style={{ fontSize: fs }} className={`${head} w-28 text-right`}>Amount</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-28 text-center`}>{t('uiLabel.Vr No')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} text-left`}>{t('uiLabel.Company')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} text-left`}>{t('uiLabel.Details')}</th>
+                    <th style={{ fontSize: fs }} className={`${head} w-28 text-right`}>{t('uiLabel.Amount')}</th>
                   </tr>
                 </thead>
 
@@ -101,7 +104,7 @@ const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
                         <td style={{ fontSize: fs }} className={`${cell} leading-normal`}>
                           <div className="font-semibold break-all">{row.imei}</div>
                           {row.product_name ? <div>{row.product_name}</div> : null}
-                          {row.invoice_no ? <div>Invoice {row.invoice_no}</div> : null}
+                          {row.invoice_no ? <div>{t('uiLabel.Invoice')} {row.invoice_no}</div> : null}
                         </td>
                         <td style={{ fontSize: fs }} className={`${cell} text-right`}>
                           {thousandSeparator(Number(row.amount))}
@@ -111,7 +114,7 @@ const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
                   ) : (
                     <tr>
                       <td colSpan={5} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                        No receipt in this range.
+                        {t('stockUi.scheme.noReceiptInRange')}
                       </td>
                     </tr>
                   )}
@@ -120,7 +123,7 @@ const CompanySchemeReceiptsPrint = React.forwardRef<HTMLDivElement, Props>(
                   {pIdx === pages.length - 1 && rows.length > 0 ? (
                     <tr className="avoid-break font-semibold">
                       <td style={{ fontSize: fs }} colSpan={4} className={`${cell} text-right`}>
-                        Total
+                        {t('uiLabel.Total')}
                       </td>
                       <td style={{ fontSize: fs }} className={`${cell} text-right`}>
                         {thousandSeparator(Number(total))}

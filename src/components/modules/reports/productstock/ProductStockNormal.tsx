@@ -34,6 +34,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
 import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
 import { toProductStockDocumentData } from './productStockDocumentData';
+import { useTranslation } from 'react-i18next';
 
 // ======================
 // ✅ Category-wise helper
@@ -190,6 +191,7 @@ const ACTION_CELL =
   'flex min-w-0 grow flex-wrap items-end justify-end gap-2 sm:ml-auto sm:grow-0';
 
 const ProductStockNormal = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const categoryData = useSelector((state: any) => state.category);
@@ -278,7 +280,7 @@ const ProductStockNormal = ({ user }: any) => {
   // handlePrint below.
   const printBespoke = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Product Stock',
+    documentTitle: t('tabLabel.Product Stock'),
   });
 
   const printBranch = usePrintBranch();
@@ -294,7 +296,7 @@ const ProductStockNormal = ({ user }: any) => {
   const stockPrintRef = useRef<HTMLDivElement>(null);
   const printStockDoc = useReactToPrint({
     contentRef: stockPrintRef,
-    documentTitle: 'Product Stock',
+    documentTitle: t('tabLabel.Product Stock'),
     onAfterPrint: () => setStockDoc(null),
   });
 
@@ -499,7 +501,7 @@ const ProductStockNormal = ({ user }: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
@@ -507,10 +509,10 @@ const ProductStockNormal = ({ user }: any) => {
     },
     {
       key: 'product_name',
-      header: 'Product Name',
+      header: t('uiLabel.Product Name'),
       render: (row: any) => {
         if (isGrandTotalRow(row)) {
-          return <div className="font-bold py-1">Grand Total</div>;
+          return <div className="font-bold py-1">{t('uiLabel.Grand Total')}</div>;
         }
         if (isGroupRow(row)) {
           return (
@@ -535,7 +537,7 @@ const ProductStockNormal = ({ user }: any) => {
     },
     {
       key: 'opening',
-      header: 'Opening',
+      header: t('uiLabel.Opening'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -565,7 +567,7 @@ const ProductStockNormal = ({ user }: any) => {
     },
     {
       key: 'stock_in',
-      header: 'Stock In',
+      header: t('uiLabel.Stock In'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -588,7 +590,7 @@ const ProductStockNormal = ({ user }: any) => {
     },
     {
       key: 'stock_out',
-      header: 'Stock Out',
+      header: t('uiLabel.Stock Out'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -611,7 +613,7 @@ const ProductStockNormal = ({ user }: any) => {
     },
     {
       key: 'balance',
-      header: 'Balance',
+      header: t('uiLabel.Balance'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => {
@@ -680,8 +682,8 @@ const ProductStockNormal = ({ user }: any) => {
                 type="button"
                 onClick={() => setFilterOpen((prev) => !prev)}
                 className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                title="Open filters"
-                aria-label="Open filters"
+                title={t('uiLabel.Open filters')}
+                aria-label={t('uiLabel.Open filters')}
               >
                 <FiFilter size={16} />
               </Button>
@@ -707,7 +709,7 @@ const ProductStockNormal = ({ user }: any) => {
                 >
                   {useFilterMenuEnabled && (
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Show Rows</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Show Rows')}</label>
                       <PrintRowsInput
  id="perPage"
  name="perPage"
@@ -729,7 +731,7 @@ const ProductStockNormal = ({ user }: any) => {
                       the whole wait and nothing after it. Same reading as
                       areaSlice's, and as Stock Details'. */}
                   <div className={cell(FILTER_CELL)}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Brand</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Brand')}</label>
                     {brand.loaded ? (
                       <CategoryDropdown
                         onChange={handleBrandChange}
@@ -746,14 +748,14 @@ const ProductStockNormal = ({ user }: any) => {
                       and Category, before the search box. */}
                   {needProductGroup ? (
                     <div className={cell(FILTER_CELL)}>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Group</label>
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Group')}</label>
                       {productGroupData.loaded ? (
                         <CategoryDropdown
                           onChange={(opt: any) => setGroupId(String(opt?.value ?? ''))}
                           className="w-full font-medium text-sm"
                           categoryDdl={groupOptions}
                           value={groupId}
-                          placeholder="All Groups"
+                          placeholder={t('uiLabel.All Groups')}
                         />
                       ) : (
                         <FieldLoading />
@@ -762,7 +764,7 @@ const ProductStockNormal = ({ user }: any) => {
                   ) : null}
 
                   <div className={cell(FILTER_CELL)}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Category</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Category')}</label>
                     {categoryData.loaded ? (
                       <CategoryDropdown
                         onChange={handleCategoryChange}
@@ -785,7 +787,7 @@ const ProductStockNormal = ({ user }: any) => {
                       narrow enough for two cells a line. One width for both
                       keeps the columns square. */}
                   <div className={cell(FILTER_CELL)}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Product</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Product')}</label>
                     <ProductDropdown
                       onSelect={handleProductChange}
                       className="w-full font-medium text-sm"
@@ -801,8 +803,8 @@ const ProductStockNormal = ({ user }: any) => {
                   <div className={cell(SEARCH_CELL)} onKeyDown={handleSearchKeyDown}>
                     <SearchInput
                       id="productStockNormalSearch"
-                      label="Search"
-                      placeholder="Search product name or code..."
+                      label={t('uiLabel.Search')}
+                      placeholder={t('reportUiB.searchProductNameOrCode')}
                       search={search}
                       setSearchValue={setSearchValue}
                       className="text-nowrap w-full"
@@ -810,7 +812,7 @@ const ProductStockNormal = ({ user }: any) => {
                   </div>
 
                   <div className={cell(FILTER_CELL)}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                     <InputDatePicker
  setCurrentDate={handleStartDate}
  className="w-full font-medium text-sm "
@@ -820,7 +822,7 @@ const ProductStockNormal = ({ user }: any) => {
                   </div>
 
                   <div className={cell(FILTER_CELL)}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+                    <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
                     <InputDatePicker
  setCurrentDate={handleEndDate}
  className="w-full font-medium text-sm "
@@ -836,7 +838,7 @@ const ProductStockNormal = ({ user }: any) => {
                       <PrintRowsInput
                         id="perPage"
                         name="perPage"
-                        label="Rows"
+                        label={t('uiLabel.Rows')}
                         value={perPage.toString()}
                         onChange={handlePerPageChange}
                         type="text"
@@ -845,7 +847,7 @@ const ProductStockNormal = ({ user }: any) => {
                       <PrintFontInput
                         id="fontSize"
                         name="fontSize"
-                        label="Font"
+                        label={t('uiLabel.Font')}
                         value={fontSize.toString()}
                         onChange={handleFontSizeChange}
                         type="text"
@@ -862,19 +864,19 @@ const ProductStockNormal = ({ user }: any) => {
                     <ButtonLoading
                       onClick={handleActionButtonClick}
                       buttonLoading={false}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       icon={<FiCheckSquare />}
                       className="px-6"
                     />
                     <ButtonLoading
                       onClick={handleResetFilters}
                       buttonLoading={false}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       icon={<FiRotateCcw />}
                       className="px-4"
                     />
                     {!useFilterMenuEnabled && (
-                      <PrintButton onClick={handlePrint} label="Print" className="px-4 sm:px-6" />
+                      <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-4 sm:px-6" />
                     )}
                   </div>
 
@@ -888,7 +890,7 @@ const ProductStockNormal = ({ user }: any) => {
 
           {useFilterMenuEnabled && (
             <div className="hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300">
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
           )}
 
@@ -899,7 +901,7 @@ const ProductStockNormal = ({ user }: any) => {
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={handlePerPageChange}
                 type="text"
@@ -908,13 +910,13 @@ const ProductStockNormal = ({ user }: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={handleFontSizeChange}
                 type="text"
                 className="font-medium text-sm w-16! sm:w-20!"
               />
-              <PrintButton onClick={handlePrint} label="Print" className="px-4 sm:px-6" />
+              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-4 sm:px-6" />
             </div>
           )}
         </div>
@@ -931,7 +933,7 @@ const ProductStockNormal = ({ user }: any) => {
             rows={(tableData || []).filter((r: any) => !isGroupRow(r))} // ✅ group row print এ যাবে না
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Product Stock"
+            title={t('tabLabel.Product Stock')}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}
           />

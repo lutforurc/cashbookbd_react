@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import httpService from '../../services/httpService';
 import {
@@ -87,8 +88,8 @@ export function useProductTrackingSettings() {
         setLastPage(1);
         setError(
           e?.response?.status === 403
-            ? 'You are not allowed to view this screen (product.tracking.settings.view).'
-            : 'The list could not be loaded.',
+            ? i18n.t('stockUi.tracking.noSettingsPermission')
+            : i18n.t('stockUi.tracking.listLoadFailed'),
         );
       })
       .finally(() => setLoading(false));
@@ -118,7 +119,7 @@ export function useProductTrackingSettings() {
         load();
         return { ok: response?.data?.success === true, message: response?.data?.message ?? '' };
       } catch (e: any) {
-        return { ok: false, message: e?.response?.data?.message ?? 'Could not be added.' };
+        return { ok: false, message: e?.response?.data?.message ?? i18n.t('stockUi.tracking.couldNotAdd') };
       } finally {
         setSaving(false);
       }
@@ -134,7 +135,7 @@ export function useProductTrackingSettings() {
         load();
         return { ok: response?.data?.success === true, message: response?.data?.message ?? '' };
       } catch (e: any) {
-        return { ok: false, message: e?.response?.data?.message ?? 'Could not be saved.' };
+        return { ok: false, message: e?.response?.data?.message ?? i18n.t('stockUi.tracking.couldNotSave') };
       } finally {
         setSaving(false);
       }
@@ -152,7 +153,7 @@ export function useProductTrackingSettings() {
         load();
         return { ok: true, message: '' };
       } catch (e: any) {
-        return { ok: false, message: e?.response?.data?.message ?? 'Could not be changed.' };
+        return { ok: false, message: e?.response?.data?.message ?? i18n.t('stockUi.tracking.couldNotChange') };
       } finally {
         setSaving(false);
       }
@@ -182,7 +183,7 @@ export function useProductTrackingSettings() {
 
         return { ok: response?.data?.success === true, message: response?.data?.message ?? '' };
       } catch (e: any) {
-        return { ok: false, message: e?.response?.data?.message ?? 'Could not be deleted.' };
+        return { ok: false, message: e?.response?.data?.message ?? i18n.t('stockUi.tracking.couldNotDelete') };
       } finally {
         setSaving(false);
       }

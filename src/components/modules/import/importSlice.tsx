@@ -34,6 +34,7 @@ import {
   API_IMPORT_REPORT_URL,
 } from '../../services/apiRoutes';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 
 /**
  * Thunks for the Phase 1 import endpoints. There is no reducer: store.tsx is
@@ -48,7 +49,9 @@ import httpService from '../../services/httpService';
 // foundData() wraps the payload one level deeper: {success, data: {data: <payload>}}.
 const unwrap = (body: any) => body?.data?.data ?? body?.data ?? null;
 
-const call = async (request: () => Promise<any>, fallback: string, thunkAPI: any) => {
+// `fallbackKey` is a translation key, read at the moment the call fails.
+const call = async (request: () => Promise<any>, fallbackKey: string, thunkAPI: any) => {
+  const fallback = i18n.t(fallbackKey);
   try {
     const res = await request();
     const body = res?.data;
@@ -64,55 +67,55 @@ const call = async (request: () => Promise<any>, fallback: string, thunkAPI: any
 export const getImportFiles = createAsyncThunk<any[], Record<string, any>, { rejectValue: string }>(
   'importFile/list',
   (params, thunkAPI) =>
-    call(() => httpService.get(API_IMPORT_FILE_LIST_URL, { params }), 'Could not load import files', thunkAPI),
+    call(() => httpService.get(API_IMPORT_FILE_LIST_URL, { params }), 'stockUi.importMsg.loadFiles', thunkAPI),
 );
 
 export const getImportFileDetails = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importFile/details',
-  (id, thunkAPI) => call(() => httpService.get(`${API_IMPORT_FILE_DETAILS_URL}/${id}`), 'Could not load the file', thunkAPI),
+  (id, thunkAPI) => call(() => httpService.get(`${API_IMPORT_FILE_DETAILS_URL}/${id}`), 'stockUi.importMsg.loadFile', thunkAPI),
 );
 
 export const getImportNextNo = createAsyncThunk<any, void, { rejectValue: string }>(
   'importFile/nextNo',
-  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_FILE_NEXT_NO_URL), 'Could not read the next file number', thunkAPI),
+  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_FILE_NEXT_NO_URL), 'stockUi.importMsg.nextFileNo', thunkAPI),
 );
 
 export const storeImportFile = createAsyncThunk<any, Record<string, any>, { rejectValue: string }>(
   'importFile/store',
-  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_FILE_STORE_URL, payload), 'Could not save the file', thunkAPI),
+  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_FILE_STORE_URL, payload), 'stockUi.importMsg.saveFile', thunkAPI),
 );
 
 export const updateImportFile = createAsyncThunk<any, Record<string, any>, { rejectValue: string }>(
   'importFile/update',
-  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_FILE_UPDATE_URL, payload), 'Could not save the file', thunkAPI),
+  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_FILE_UPDATE_URL, payload), 'stockUi.importMsg.saveFile', thunkAPI),
 );
 
 export const saveImportItems = createAsyncThunk<any, { id: number | string; items: any[] }, { rejectValue: string }>(
   'importFile/items',
   ({ id, items }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_ITEMS_URL}/${id}`, { items }), 'Could not save the items', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_ITEMS_URL}/${id}`, { items }), 'stockUi.importMsg.saveItems', thunkAPI),
 );
 
 export const saveImportCosts = createAsyncThunk<any, { id: number | string; costs: any[] }, { rejectValue: string }>(
   'importFile/costs',
   ({ id, costs }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_COSTS_URL}/${id}`, { costs }), 'Could not save the costs', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_COSTS_URL}/${id}`, { costs }), 'stockUi.importMsg.saveCosts', thunkAPI),
 );
 
 export const changeImportStatus = createAsyncThunk<any, { id: number | string; status: string; note?: string }, { rejectValue: string }>(
   'importFile/status',
   ({ id, status, note }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_STATUS_URL}/${id}`, { status, note }), 'Could not change the status', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_STATUS_URL}/${id}`, { status, note }), 'stockUi.importMsg.changeStatus', thunkAPI),
 );
 
 export const cloneImportFile = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importFile/clone',
-  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_CLONE_URL}/${id}`), 'Could not clone the file', thunkAPI),
+  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_CLONE_URL}/${id}`), 'stockUi.importMsg.cloneFile', thunkAPI),
 );
 
 export const destroyImportFile = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importFile/destroy',
-  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DESTROY_URL}/${id}`), 'Could not delete the file', thunkAPI),
+  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DESTROY_URL}/${id}`), 'stockUi.importMsg.deleteFile', thunkAPI),
 );
 
 /* ---- Phase 2: shipments, documents, duty estimate, HS codes, dashboard ---- */
@@ -120,7 +123,7 @@ export const destroyImportFile = createAsyncThunk<any, number | string, { reject
 export const saveImportShipments = createAsyncThunk<any, { id: number | string; shipments: any[] }, { rejectValue: string }>(
   'importFile/shipments',
   ({ id, shipments }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_SHIPMENTS_URL}/${id}`, { shipments }), 'Could not save the shipments', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_SHIPMENTS_URL}/${id}`, { shipments }), 'stockUi.importMsg.saveShipments', thunkAPI),
 );
 
 export const uploadImportDocument = createAsyncThunk<any, { id: number | string; form: FormData }, { rejectValue: string }>(
@@ -128,14 +131,14 @@ export const uploadImportDocument = createAsyncThunk<any, { id: number | string;
   ({ id, form }, thunkAPI) =>
     call(
       () => httpService.post(`${API_IMPORT_FILE_DOCUMENTS_URL}/${id}`, form, { headers: { 'Content-Type': 'multipart/form-data' } }),
-      'Could not upload the document',
+      'stockUi.importMsg.uploadDocument',
       thunkAPI,
     ),
 );
 
 export const destroyImportDocument = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importFile/documentDestroy',
-  (docId, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DOCUMENT_DESTROY_URL}/${docId}`), 'Could not delete the document', thunkAPI),
+  (docId, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DOCUMENT_DESTROY_URL}/${docId}`), 'stockUi.importMsg.deleteDocument', thunkAPI),
 );
 
 /**
@@ -152,44 +155,44 @@ export const fetchImportDocument = async (docId: number | string): Promise<Blob>
   };
   try {
     const res = await httpService.get(`${API_IMPORT_FILE_DOCUMENT_URL}/${docId}/download`, { responseType: 'blob' });
-    if (String(res.data?.type || '').includes('json')) throw new Error((await readMessage(res.data)) || 'Could not open the document');
+    if (String(res.data?.type || '').includes('json')) throw new Error((await readMessage(res.data)) || i18n.t('stockUi.importMsg.openDocument'));
     return res.data;
   } catch (error: any) {
     if (error?.toastReported) throw '';
     const data = error?.response?.data;
-    throw (data instanceof Blob ? await readMessage(data) : '') || error?.message || 'Could not open the document';
+    throw (data instanceof Blob ? await readMessage(data) : '') || error?.message || i18n.t('stockUi.importMsg.openDocument');
   }
 };
 
 export const estimateImportDuty = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importFile/dutyEstimate',
-  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DUTY_ESTIMATE_URL}/${id}`), 'Could not estimate the duty', thunkAPI),
+  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_DUTY_ESTIMATE_URL}/${id}`), 'stockUi.importMsg.estimateDuty', thunkAPI),
 );
 
 export const getHsCodes = createAsyncThunk<any, { search?: string }, { rejectValue: string }>(
   'importHsCode/list',
-  (params, thunkAPI) => call(() => httpService.get(API_IMPORT_HS_CODE_LIST_URL, { params }), 'Could not load the HS codes', thunkAPI),
+  (params, thunkAPI) => call(() => httpService.get(API_IMPORT_HS_CODE_LIST_URL, { params }), 'stockUi.importMsg.loadHsCodes', thunkAPI),
 );
 
 export const saveHsCodes = createAsyncThunk<any, { rows: any[] }, { rejectValue: string }>(
   'importHsCode/save',
-  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_HS_CODE_SAVE_URL, payload), 'Could not save the HS codes', thunkAPI),
+  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_HS_CODE_SAVE_URL, payload), 'stockUi.importMsg.saveHsCodes', thunkAPI),
 );
 
 export const destroyHsCode = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importHsCode/destroy',
-  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_HS_CODE_DESTROY_URL}/${id}`), 'Could not delete the HS code', thunkAPI),
+  (id, thunkAPI) => call(() => httpService.post(`${API_IMPORT_HS_CODE_DESTROY_URL}/${id}`), 'stockUi.importMsg.deleteHsCode', thunkAPI),
 );
 
 export const suggestHsCode = createAsyncThunk<any, number | string, { rejectValue: string }>(
   'importHsCode/suggest',
   (productId, thunkAPI) =>
-    call(() => httpService.get(API_IMPORT_HS_CODE_SUGGEST_URL, { params: { product_id: productId } }), 'Could not suggest an HS code', thunkAPI),
+    call(() => httpService.get(API_IMPORT_HS_CODE_SUGGEST_URL, { params: { product_id: productId } }), 'stockUi.importMsg.suggestHsCode', thunkAPI),
 );
 
 export const getImportDashboard = createAsyncThunk<any, void, { rejectValue: string }>(
   'importDashboard/get',
-  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_DASHBOARD_URL), 'Could not load the import dashboard', thunkAPI),
+  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_DASHBOARD_URL), 'stockUi.importMsg.loadDashboard', thunkAPI),
 );
 
 /** The product dropdown's own search (code, name or barcode), for matching pasted rows. */
@@ -203,12 +206,12 @@ export const searchProducts = async (q: string): Promise<any[]> => {
 
 export const getImportSettings = createAsyncThunk<any, void, { rejectValue: string }>(
   'importSettings/get',
-  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_SETTINGS_URL), 'Could not load the import settings', thunkAPI),
+  (_, thunkAPI) => call(() => httpService.get(API_IMPORT_SETTINGS_URL), 'stockUi.importMsg.loadSettings', thunkAPI),
 );
 
 export const saveImportSettings = createAsyncThunk<any, { settings: { setting_key: string; coa4_id: any }[] }, { rejectValue: string }>(
   'importSettings/save',
-  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_SETTINGS_URL, payload), 'Could not save the import settings', thunkAPI),
+  (payload, thunkAPI) => call(() => httpService.post(API_IMPORT_SETTINGS_URL, payload), 'stockUi.importMsg.saveSettings', thunkAPI),
 );
 
 type WithId<T = {}> = { id: number | string } & T;
@@ -218,7 +221,7 @@ export const getImportPostPreview = createAsyncThunk<any, WithId<{ warehouse_id?
   ({ id, warehouse_id }, thunkAPI) =>
     call(
       () => httpService.get(`${API_IMPORT_FILE_POST_PREVIEW_URL}/${id}`, { params: warehouse_id ? { warehouse_id } : {} }),
-      'Could not prepare the post preview',
+      'stockUi.importMsg.postPreview',
       thunkAPI,
     ),
 );
@@ -226,28 +229,28 @@ export const getImportPostPreview = createAsyncThunk<any, WithId<{ warehouse_id?
 export const postImportFile = createAsyncThunk<any, WithId<{ warehouse_id?: string }>, { rejectValue: string }>(
   'importFile/post',
   ({ id, warehouse_id }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_POST_URL}/${id}`, warehouse_id ? { warehouse_id } : {}), 'Could not post the file', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_POST_URL}/${id}`, warehouse_id ? { warehouse_id } : {}), 'stockUi.importMsg.postFile', thunkAPI),
 );
 
 export const addImportLateCost = createAsyncThunk<any, WithId<{ cost: Record<string, any> }>, { rejectValue: string }>(
   'importFile/lateCost',
-  ({ id, cost }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_LATE_COST_URL}/${id}`, { cost }), 'Could not add the late cost', thunkAPI),
+  ({ id, cost }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_LATE_COST_URL}/${id}`, { cost }), 'stockUi.importMsg.addLateCost', thunkAPI),
 );
 
 export const unpostImportFile = createAsyncThunk<any, WithId<{ reason: string }>, { rejectValue: string }>(
   'importFile/unpost',
-  ({ id, reason }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_UNPOST_URL}/${id}`, { reason }), 'Could not unpost the file', thunkAPI),
+  ({ id, reason }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_UNPOST_URL}/${id}`, { reason }), 'stockUi.importMsg.unpostFile', thunkAPI),
 );
 
 export const closeImportFile = createAsyncThunk<any, WithId<{ note?: string }>, { rejectValue: string }>(
   'importFile/close',
-  ({ id, note }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_CLOSE_URL}/${id}`, { note }), 'Could not close the file', thunkAPI),
+  ({ id, note }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_CLOSE_URL}/${id}`, { note }), 'stockUi.importMsg.closeFile', thunkAPI),
 );
 
 export const updateImportSalesPrices = createAsyncThunk<any, WithId<{ items: { item_id: any; sales_price: any }[] }>, { rejectValue: string }>(
   'importFile/salesPrice',
   ({ id, items }, thunkAPI) =>
-    call(() => httpService.post(`${API_IMPORT_FILE_SALES_PRICE_URL}/${id}`, { items }), 'Could not update the sales prices', thunkAPI),
+    call(() => httpService.post(`${API_IMPORT_FILE_SALES_PRICE_URL}/${id}`, { items }), 'stockUi.importMsg.updateSalesPrices', thunkAPI),
 );
 
 /* ---- Phase 4: payments ---- */
@@ -255,17 +258,17 @@ export const updateImportSalesPrices = createAsyncThunk<any, WithId<{ items: { i
 export const getImportPaymentPreview = createAsyncThunk<any, WithId<Record<string, any>>, { rejectValue: string }>(
   'importFile/paymentPreview',
   ({ id, ...params }, thunkAPI) =>
-    call(() => httpService.get(`${API_IMPORT_FILE_PAYMENT_PREVIEW_URL}/${id}`, { params }), 'Could not prepare the payment preview', thunkAPI),
+    call(() => httpService.get(`${API_IMPORT_FILE_PAYMENT_PREVIEW_URL}/${id}`, { params }), 'stockUi.importMsg.paymentPreview', thunkAPI),
 );
 
 export const addImportPayment = createAsyncThunk<any, WithId<Record<string, any>>, { rejectValue: string }>(
   'importFile/paymentAdd',
-  ({ id, ...payload }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_PAYMENTS_URL}/${id}`, payload), 'Could not save the payment', thunkAPI),
+  ({ id, ...payload }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_FILE_PAYMENTS_URL}/${id}`, payload), 'stockUi.importMsg.savePayment', thunkAPI),
 );
 
 export const cancelImportPayment = createAsyncThunk<any, WithId<{ reason: string }>, { rejectValue: string }>(
   'importFile/paymentCancel',
-  ({ id, reason }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_PAYMENT_CANCEL_URL}/${id}`, { reason }), 'Could not cancel the payment', thunkAPI),
+  ({ id, reason }, thunkAPI) => call(() => httpService.post(`${API_IMPORT_PAYMENT_CANCEL_URL}/${id}`, { reason }), 'stockUi.importMsg.cancelPayment', thunkAPI),
 );
 
 /* ---- Phase 5: reports ---- */
@@ -274,5 +277,5 @@ export const cancelImportPayment = createAsyncThunk<any, WithId<{ reason: string
 export const getImportReport = createAsyncThunk<any, { path: string; params?: Record<string, any> }, { rejectValue: string }>(
   'importReport/get',
   ({ path, params }, thunkAPI) =>
-    call(() => httpService.get(`${API_IMPORT_REPORT_URL}/${path}`, { params }), 'Could not load the report', thunkAPI),
+    call(() => httpService.get(`${API_IMPORT_REPORT_URL}/${path}`, { params }), 'stockUi.importMsg.loadReport', thunkAPI),
 );

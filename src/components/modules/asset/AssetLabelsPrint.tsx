@@ -1,5 +1,6 @@
 import React from 'react';
 import { QRCode } from 'antd';
+import { useTranslation } from 'react-i18next';
 
 import PrintStyles from '../../utils/utils-functions/PrintStyles';
 
@@ -42,7 +43,10 @@ type Props = {
 const linkFor = (row: any) =>
   `${window.location.origin}/asset/setup?tab=register&q=${encodeURIComponent(row.code ?? '')}`;
 
-const AssetLabelsPrint = React.forwardRef<HTMLDivElement, Props>(({ rows, caption }, ref) => (
+const AssetLabelsPrint = React.forwardRef<HTMLDivElement, Props>(({ rows, caption }, ref) => {
+  const { t } = useTranslation();
+
+  return (
   <div ref={ref} className="print-container hidden print:block">
     <PrintStyles />
 
@@ -107,7 +111,7 @@ const AssetLabelsPrint = React.forwardRef<HTMLDivElement, Props>(({ rows, captio
 
     <div className="print-page">
       <div style={{ fontSize: '7pt', marginBottom: '2mm' }}>
-        Asset labels{caption ? ` — ${caption}` : ''} · {rows.length} label(s)
+        {t('stockUi.assetLabels.heading')}{caption ? ` — ${caption}` : ''} · {t('stockUi.assetLabels.count', { n: rows.length })}
       </div>
 
       <div className="asset-label-sheet">
@@ -131,7 +135,7 @@ const AssetLabelsPrint = React.forwardRef<HTMLDivElement, Props>(({ rows, captio
                 {row.location ? ` · ${row.location}` : ''}
               </div>
               {row.serial_no ? (
-                <div className="asset-label-foot">Sl. {row.serial_no}</div>
+                <div className="asset-label-foot">{t('stockUi.assetLabels.serial', { no: row.serial_no })}</div>
               ) : null}
             </div>
           </div>
@@ -139,7 +143,8 @@ const AssetLabelsPrint = React.forwardRef<HTMLDivElement, Props>(({ rows, captio
       </div>
     </div>
   </div>
-));
+  );
+});
 
 AssetLabelsPrint.displayName = 'AssetLabelsPrint';
 

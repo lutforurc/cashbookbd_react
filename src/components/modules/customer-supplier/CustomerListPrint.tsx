@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -68,7 +69,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
     {
       rows,
       filterLine,
-      title = 'Customer List',
+      title,
       fontSize = 10,
       rowsPerPage = 30,
       showNationalId = true,
@@ -77,6 +78,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = fontSize;
     const mobileFormat = useMobileFormat();
     const cell = 'border border-gray-900 px-2 py-1';
@@ -104,18 +106,18 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
     const sheetColumns: SheetColumn[] = [
       {
         key: 'serial',
-        header: 'SL',
+        header: t('uiLabel.SL'),
         width: 'w-10',
         align: 'text-center',
         valign: 'middle',
         value: (row) => row?.serial ?? '',
       },
-      { key: 'name', header: 'Name', width: 'w-36', value: (row) => row?.name || '-' },
+      { key: 'name', header: t('uiLabel.Name'), width: 'w-36', value: (row) => row?.name || '-' },
       ...(showNationalId
         ? [
             {
               key: 'national_id',
-              header: 'National ID',
+              header: t('uiLabel.National ID'),
               width: 'w-24',
               value: (row: any) =>
                 row?.national_id && row.national_id !== '0' ? row.national_id : '',
@@ -124,7 +126,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
         : []),
       {
         key: 'manual_address',
-        header: 'Address',
+        header: t('uiLabel.Address'),
         width: '',
         // ⚠️ Horizontal alignment stays LEFT (no `align`): only the vertical
         // position was asked for.
@@ -135,7 +137,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
         ? [
             {
               key: 'ledger_page',
-              header: 'Ledger Page',
+              header: t('uiLabel.Ledger Page'),
               width: 'w-20',
               align: 'text-center' as const,
               valign: 'middle' as const,
@@ -145,7 +147,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
         : []),
       {
         key: 'mobile',
-        header: 'Mobile',
+        header: t('uiLabel.Mobile'),
         width: 'w-28',
         align: 'text-center',
         valign: 'middle',
@@ -155,7 +157,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
         ? [
             {
               key: 'openingbalance',
-              header: 'Opening',
+              header: t('uiLabel.Opening'),
               width: 'w-20',
               align: 'text-right' as const,
               value: (row: any) => thousandSeparator(Number(row?.openingbalance ?? 0)),
@@ -166,7 +168,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
         : []),
       {
         key: 'balance',
-        header: 'Balance',
+        header: t('uiLabel.Balance'),
         width: 'w-24',
         align: 'text-right',
         valign: 'middle',
@@ -235,7 +237,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
             <PadPrinting />
 
             <div className="mb-4 mt-2 text-center">
-              <h2 className="text-xl font-bold">{title}</h2>
+              <h2 className="text-xl font-bold">{title ?? t('uiLabel.Customer List')}</h2>
               {filterLine ? <div className="mt-1 text-xs">{filterLine}</div> : null}
             </div>
 
@@ -276,7 +278,7 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
                       colSpan={sheetColumns.length}
                       className={`${cell} py-6 text-center text-gray-500`}
                     >
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
@@ -287,9 +289,9 @@ const CustomerListPrint = React.forwardRef<HTMLDivElement, Props>(
                   {/* Every sheet closes with its own figure, so a sheet read on
                       its own still adds up. The last sheet of a run, and a list
                       that fits on one, also close with the whole list's. */}
-                  {totalsRow(pageCount > 1 ? 'Page Total' : 'Grand Total', pageRows, 'page')}
+                  {totalsRow(pageCount > 1 ? t('uiLabel.Page Total') : t('uiLabel.Grand Total'), pageRows, 'page')}
                   {pageCount > 1 && pIdx === pageCount - 1
-                    ? totalsRow('Grand Total', allRows, 'grand')
+                    ? totalsRow(t('uiLabel.Grand Total'), allRows, 'grand')
                     : null}
                 </tfoot>
               ) : null}

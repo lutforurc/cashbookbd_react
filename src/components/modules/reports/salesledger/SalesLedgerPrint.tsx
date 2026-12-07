@@ -10,6 +10,8 @@ import SalesLedgerCalculator from "../../../utils/calculators/SalesLedgerCalcula
 import { getRelevantCoaName } from "../utils/ledgerNameResolver";
 import { ledgerProductLabel } from "../utils/ledgerProductLabel";
 import { formatDateUsdToBd, formatLongDateUsdToBd } from "../../../utils/utils-functions/formatDate";
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 type Props = {
   rows: any[];
@@ -61,6 +63,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const settings = useSelector((state: any) => state.settings);
     const stockReportType = settings?.data?.branch?.stock_report_type;
     // Branch > Invoice Setup > "Show Product Information in Ledger Details".
@@ -176,7 +179,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                 </h1>
                 <div className="mt-2 grid grid-cols-1 gap-1 text-xs">
                   <div>
-                    <span className="font-semibold">Report Date:</span>{" "}
+                    <span className="font-semibold">{rl('Report Date:')}</span>{" "}
                     {startText?.toString()} { formatLongDateUsdToBd(endText.toString()) ? `to ${ formatLongDateUsdToBd(endText.toString())}` : ""}
                   </div>
 
@@ -184,19 +187,19 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                     <div className="grid grid-cols-1 gap-1">
                       {branchName ? (
                         <div>
-                          <span className="font-semibold">Branch:</span>{" "}
+                          <span className="font-semibold">{t('uiLabel.Branch')}:</span>{" "}
                           {branchName}
                         </div>
                       ) : null}
                       {accountName ? (
                         <div>
-                          <span className="font-semibold">Account:</span>{" "}
+                          <span className="font-semibold">{t('uiLabel.Account')}:</span>{" "}
                           {accountName}
                         </div>
                       ) : null}
                       {productName ? (
                         <div>
-                          <span className="font-semibold">Product:</span>{" "}
+                          <span className="font-semibold">{t('uiLabel.Product')}:</span>{" "}
                           {productName}
                         </div>
                       ) : null}
@@ -213,55 +216,55 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-10 text-center"
                       >
-                        Sl
+                        {t('uiLabel.Sl')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-20 text-left"
                       >
-                        Chal. & Date
+                        {t('uiLabel.Chal. & Date')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 text-left"
                       >
-                        Product & Details
+                        {t('uiLabel.Product & Details')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-16 text-right"
                       >
-                        Qty
+                        {t('uiLabel.Qty')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-20 text-right"
                       >
-                        Rate
+                        {t('uiLabel.Rate')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-20 text-right"
                       >
-                        Total
+                        {t('uiLabel.Total')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-10 text-right"
                       >
-                        Disc.
+                        {t('uiLabel.Disc.')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-18 text-right"
                       >
-                        Received
+                        {t('uiLabel.Received')}
                       </th>
                       <th
                         style={{ fontSize: fs }}
                         className="border border-gray-900 px-2 py-2 w-14 text-right"
                       >
-                        Due
+                        {t('uiLabel.Due')}
                       </th>
                     </tr>
                   </thead>
@@ -518,7 +521,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                           colSpan={9}
                           className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                         >
-                          No data found
+                          {t('uiLabel.No data found')}
                         </td>
                       </tr>
                     )}
@@ -543,7 +546,7 @@ const SalesLedgerPrint = forwardRef<HTMLDivElement, Props>(
                             className="flex items-center justify-end gap-3 whitespace-nowrap font-bold"
                             style={{ fontSize: Math.max(fs - 2, 7) }}
                           >
-                            <div>Grand Total</div>
+                            <div>{t('uiLabel.Grand Total')}</div>
                             <div className="flex gap-3">
                               <div>
                                 Quantity: {thousandSeparator(totalQuantity)}

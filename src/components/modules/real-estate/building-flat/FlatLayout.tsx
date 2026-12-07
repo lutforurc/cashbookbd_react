@@ -1,6 +1,8 @@
 import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
-import { CARD } from '../../../../theme/surfaceStyles';
+import { CARD, TABLE_HEAD } from '../../../../theme/surfaceStyles';
+import { TAB_BAR, TabLabel, tabPill } from '../../../utils/others/RouteTabs';
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
@@ -46,11 +48,12 @@ const STATUS_DOT_MAP: Record<number, string> = {
   4: "bg-violet-500",
 };
 
+// Translation keys, read through t() where they are shown.
 const STATUS_LABELS: Record<number, string> = {
-  1: "Available",
-  2: "Under Dev",
-  3: "Completed",
-  4: "Sold",
+  1: "uiLabel.Available",
+  2: "reUi.underDev",
+  3: "reUi.completed",
+  4: "uiLabel.Sold",
 };
 
 interface UnitCustomer {
@@ -99,37 +102,37 @@ interface LayoutType {
 const summaryCards = [
   {
     key: "floors",
-    label: "Floors",
+    label: "reUi.floors",
     icon: FiLayers,
     className: "text-indigo-500",
   },
   {
     key: "units",
-    label: "Total Units",
+    label: "reUi.totalUnits",
     icon: FiGrid,
     className: "text-cyan-500",
   },
   {
     key: "available",
-    label: "Available",
+    label: "uiLabel.Available",
     icon: FiCheckCircle,
     className: "text-emerald-500",
   },
   {
     key: "sold",
-    label: "Sold",
+    label: "uiLabel.Sold",
     icon: FiXCircle,
     className: "text-rose-500",
   },
   {
     key: "underDev",
-    label: "Under Dev",
+    label: "reUi.underDev",
     icon: FiTool,
     className: "text-amber-500",
   },
   {
     key: "completed",
-    label: "Completed",
+    label: "reUi.completed",
     icon: FiHome,
     className: "text-sky-500",
   },
@@ -137,7 +140,11 @@ const summaryCards = [
 
 const statusLegend = [1, 4, 2, 3] as const;
 
+// The unit count beside a floor tab.
+const TAB_COUNT = "rounded-full bg-[rgb(var(--c-border))] px-1.5 text-xs text-[rgb(var(--c-text))]";
+
 const FlatLayout = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const storeLayout = useSelector((state: any) => state.flat?.flatLayout);
@@ -180,7 +187,7 @@ const FlatLayout = () => {
       })
       .catch(() => {
         setViewLayout(null);
-        setErrorMsg("No data found for this selection.");
+        setErrorMsg(t('moduleUi2.reBFlat.noDataSelection'));
       })
       .finally(() => setPageLoading(false));
   }, [buildingId, dispatch]);
@@ -493,11 +500,11 @@ const FlatLayout = () => {
   };
 
   const renderDetailValue = (label: string, value: React.ReactNode) => (
-    <div className="rounded-md bg-gray-50 px-3 py-2 dark:bg-gray-900/40">
-      <div className="text-[11px] font-medium uppercase text-gray-500 dark:text-gray-400">
+    <div className={`rounded-md px-3 py-2 ${TABLE_HEAD}`}>
+      <div className="text-[11px] font-medium uppercase text-[rgb(var(--c-text-muted))]">
         {label}
       </div>
-      <div className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
+      <div className="mt-1 text-sm font-semibold text-[rgb(var(--c-text))]">
         {value ?? "-"}
       </div>
     </div>
@@ -510,7 +517,7 @@ const FlatLayout = () => {
     ) ?? 0;
 
   const getUnitTypeSummary = (units: UnitItem[] = []) => {
-    if (!units.length) return "No units";
+    if (!units.length) return t('uiLabel.No units');
 
     const counts = units.reduce(
       (summary: Record<"unit" | "parking", number>, unit: UnitItem) => {
@@ -524,10 +531,10 @@ const FlatLayout = () => {
 
     const labels: string[] = [];
     if (counts.unit > 0) {
-      labels.push(`${counts.unit} Unit${counts.unit > 1 ? "s" : ""}`);
+      labels.push(t('reUi.unitCount', { count: counts.unit }));
     }
     if (counts.parking > 0) {
-      labels.push(`${counts.parking} Parking`);
+      labels.push(t('reUi.parkingCount', { count: counts.parking }));
     }
 
     return labels.join(", ");
@@ -567,28 +574,28 @@ const FlatLayout = () => {
     <div
       className="pointer-events-none absolute z-9999 hidden group-hover:block
       bottom-full left-1/2 -translate-x-1/2 mb-2
-      bg-gray-950 text-gray-100 dark:bg-gray-100 dark:text-gray-900
+      bg-[rgb(var(--c-text))] text-[rgb(var(--c-surface))]
       text-xs rounded-md px-3 py-2 shadow-xl ring-1 ring-black/10 min-w-max text-left"
     >
       <div className="flex flex-col gap-0.5">
         {unit.size_sqft && (
           <span>
-            <span className="font-semibold">Size:</span> {unit.size_sqft} sqft
+            <span className="font-semibold">{t('uiLabel.Size')}:</span> {t('reUi.sizeSqftValue', { size: unit.size_sqft })}
           </span>
         )}
         {unit?.customer?.name && (
           <span>
-            <span className="font-semibold">Customer:</span> {unit.customer.name}
+            <span className="font-semibold">{t('uiLabel.Customer')}:</span> {unit.customer.name}
           </span>
         )}
         {unit?.customer?.mobile && (
           <span>
-            <span className="font-semibold">Mobile:</span> {formatMobile(unit.customer.mobile, mobileFormat)}
+            <span className="font-semibold">{t('uiLabel.Mobile')}:</span> {formatMobile(unit.customer.mobile, mobileFormat)}
           </span>
         )}
         {STATUS_LABELS[Number(unit.status)] && (
           <span>
-            <span className="font-semibold">Status:</span> {STATUS_LABELS[Number(unit.status)]}
+            <span className="font-semibold">{t('uiLabel.Status')}:</span> {t(STATUS_LABELS[Number(unit.status)])}
           </span>
         )}
       </div>
@@ -602,17 +609,17 @@ const FlatLayout = () => {
     const floorTitle =
       !hasMultipleFlats && floor.flats?.[0]?.flat_name
         ? floor.flats[0].flat_name
-        : `Floor ${floor.floor_no}`;
+        : t('reUi.floorNo', { no: floor.floor_no });
 
     return (
       <div
         key={floor.floor_no}
         className={`relative rounded-lg ${CARD} shadow-sm`}
       >
-        <div className="border-b border-[rgb(var(--c-border))] bg-gray-50 px-4 py-3 dark:bg-gray-900/35">
+        <div className={`border-b border-[rgb(var(--c-border))] px-4 py-3 ${TABLE_HEAD}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+              <h3 className="text-sm font-semibold text-[rgb(var(--c-text))]">
                 {floorTitle}
               </h3>
               <p className="mt-1 inline-flex rounded bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-amber-300 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30">
@@ -627,9 +634,9 @@ const FlatLayout = () => {
                   className={`inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                     statusCounts[status] > 0
                       ? `${STATUS_DOT_MAP[status]} text-white`
-                      : "bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
+                      : "bg-[rgb(var(--c-border))] text-[rgb(var(--c-text-muted))]"
                   }`}
-                  title={STATUS_LABELS[status]}
+                  title={t(STATUS_LABELS[status])}
                 >
                   {statusCounts[status]}
                 </span>
@@ -644,10 +651,10 @@ const FlatLayout = () => {
               <div key={flat.id ?? `${floor.floor_no}-${flat.flat_name}`}>
                 {hasMultipleFlats && (
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="text-sm font-medium text-gray-800 dark:text-gray-100">
+                    <h4 className="text-sm font-medium text-[rgb(var(--c-text))]">
                       {flat.flat_name}
                     </h4>
-                    <span className="text-xs text-gray-500 dark:text-gray-300">
+                    <span className="text-xs text-[rgb(var(--c-text-muted))]">
                       {getUnitTypeSummary(flat.units)}
                     </span>
                   </div>
@@ -660,7 +667,7 @@ const FlatLayout = () => {
                         type="button"
                         key={unit.id ?? `${floor.floor_no}-${flat.flat_name}-${unit.unit_no}`}
                         onClick={(e) => handleUnitClick(unit, e)}
-                        className={`relative group isolate min-h-13 overflow-hidden rounded-md border px-3 py-2.5 text-center text-sm font-semibold text-white shadow-lg ring-1 transition-all hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-gray-800 ${
+                        className={`relative group isolate min-h-13 overflow-hidden rounded-md border px-3 py-2.5 text-center text-sm font-semibold text-white shadow-lg ring-1 transition-all hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[rgb(var(--c-surface))] ${
                           getUnitButtonClass(unit)
                         }`}
                       >
@@ -668,19 +675,19 @@ const FlatLayout = () => {
                           {unit.unit_no}
                         </span>
                         <span className="relative z-10 mt-0.5 block truncate text-[10px] font-semibold uppercase tracking-wide opacity-85">
-                          {STATUS_LABELS[Number(unit.status)] ?? "Unknown"}
+                          {t(STATUS_LABELS[Number(unit.status)] ?? 'reUi.unknown')}
                         </span>
                         {isParkingUnit(unit) && (
                           <span className="relative z-10 mt-1 inline-flex rounded bg-black/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white/90 ring-1 ring-white/25">
-                            Parking
+                            {t('uiLabel.Parking')}
                           </span>
                         )}
                         {renderUnitTooltip(unit)}
                       </Button>
                     ))
                   ) : (
-                    <div className="col-span-2 text-center text-gray-400 text-sm">
-                      No units
+                    <div className="col-span-2 text-center text-[rgb(var(--c-text-muted))] text-sm">
+                      {t('uiLabel.No units')}
                     </div>
                   )}
                 </div>
@@ -688,7 +695,7 @@ const FlatLayout = () => {
             ))}
           </div>
         ) : (
-          <div className="p-6 text-center text-gray-400 text-sm">No flats found</div>
+          <div className="p-6 text-center text-[rgb(var(--c-text-muted))] text-sm">{t('reUi.noFlatsFound')}</div>
         )}
       </div>
     );
@@ -701,7 +708,7 @@ const FlatLayout = () => {
     const floorTitle =
       !hasMultipleFlats && floor.flats?.[0]?.flat_name
         ? floor.flats[0].flat_name
-        : `Floor ${floor.floor_no}`;
+        : t('reUi.floorNo', { no: floor.floor_no });
 
     return (
       <div
@@ -718,7 +725,7 @@ const FlatLayout = () => {
             {floor.floor_no}
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-            {Number(floor.floor_no) === 1 ? "Ground" : "Floor"}
+            {Number(floor.floor_no) === 1 ? t('reUi.ground') : t('uiLabel.Floor')}
           </span>
           <div className="flex flex-wrap justify-center gap-1">
             {statusLegend.map((status) =>
@@ -726,7 +733,7 @@ const FlatLayout = () => {
                 <span
                   key={status}
                   className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white ${STATUS_DOT_MAP[status]}`}
-                  title={STATUS_LABELS[status]}
+                  title={t(STATUS_LABELS[status])}
                 >
                   {statusCounts[status]}
                 </span>
@@ -754,13 +761,13 @@ const FlatLayout = () => {
                   {unit.unit_no}
                 </span>
                 <span className="relative z-10 mt-0.5 block w-full truncate text-[8px] font-semibold uppercase tracking-wide opacity-90">
-                  {isParkingUnit(unit) ? "Parking" : STATUS_LABELS[Number(unit.status)] ?? ""}
+                  {isParkingUnit(unit) ? t('uiLabel.Parking') : STATUS_LABELS[Number(unit.status)] ? t(STATUS_LABELS[Number(unit.status)]) : ""}
                 </span>
                 {renderUnitTooltip(unit)}
               </Button>
             ))
           ) : (
-            <span className="self-center text-xs text-gray-400">No units</span>
+            <span className="self-center text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.No units')}</span>
           )}
         </div>
       </div>
@@ -769,7 +776,7 @@ const FlatLayout = () => {
 
   const renderBuildingView = () => {
     if (!floorsToShow.length) {
-      return <div className="text-center text-gray-500">No floors found.</div>;
+      return <div className="text-center text-[rgb(var(--c-text-muted))]">{t('reUi.noFloorsFound')}</div>;
     }
 
     const stackedFloors = [...floorsToShow].reverse();
@@ -779,7 +786,7 @@ const FlatLayout = () => {
         <div className="mx-auto w-full max-w-4xl">
           {/* Rooftop nameplate */}
           <div className="mx-auto mb-1 w-fit rounded-md bg-slate-800 px-4 py-1 text-center text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300 shadow-lg ring-1 ring-white/10">
-            {viewLayout?.building ?? "Building"}
+            {viewLayout?.building ?? t('uiLabel.Building')}
           </div>
 
           {/* Roof */}
@@ -796,7 +803,7 @@ const FlatLayout = () => {
           {/* Plinth + entrance */}
           <div className="mx-auto flex h-7 w-[101%] items-end justify-center rounded-b-md bg-slate-600 shadow-md dark:bg-slate-800">
             <span
-              title="Entrance"
+              title={t('uiLabel.Entrance')}
               className="h-5 w-10 rounded-t-md border border-white/15 bg-slate-900/40"
             />
           </div>
@@ -811,19 +818,19 @@ const FlatLayout = () => {
 
   return (
     <>
-      <HelmetTitle title={viewLayout?.building ?? "Building Layout"} />
+      <HelmetTitle title={viewLayout?.building ?? t('uiLabel.Building Layout')} />
 
       <div className={`mb-6 rounded-lg ${CARD} p-4 shadow-sm`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
-              Real Estate Layout
+              {t('uiLabel.Real Estate Layout')}
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-              {viewLayout?.building ?? "Building Layout"}
+            <h2 className="mt-1 text-xl font-semibold text-[rgb(var(--c-text))]">
+              {viewLayout?.building ?? t('uiLabel.Building Layout')}
             </h2>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Building-wise floor and unit availability overview
+            <p className="mt-1 text-sm text-[rgb(var(--c-text-muted))]">
+              {t('reUi.layoutHint')}
             </p>
           </div>
 
@@ -836,14 +843,14 @@ const FlatLayout = () => {
       {pageLoading && <Loader />}
 
       {!buildingId && !pageLoading && (
-        <div className="text-center text-gray-500">
-          Please select a building to view floors & units.
+        <div className="text-center text-[rgb(var(--c-text-muted))]">
+          {t('reUi.selectBuildingHint')}
         </div>
       )}
 
       {!pageLoading && buildingId && !viewLayout && (
-        <div className="text-center text-gray-500">
-          {errorMsg ?? "No data found."}
+        <div className="text-center text-[rgb(var(--c-text-muted))]">
+          {errorMsg ?? t('reUi.noDataFound')}
         </div>
       )}
 
@@ -863,14 +870,14 @@ const FlatLayout = () => {
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <div className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                            {card.label}
+                          <div className="text-xs font-medium text-[rgb(var(--c-text-muted))]">
+                            {t(card.label)}
                           </div>
                           <div className={`mt-1 text-2xl font-bold ${card.className}`}>
                             {value}
                           </div>
                         </div>
-                        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-lg dark:bg-gray-700">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[rgb(var(--c-table-head))] text-lg">
                           <Icon className={card.className} />
                         </span>
                       </div>
@@ -879,109 +886,69 @@ const FlatLayout = () => {
                 })}
               </div>
 
-              <div className="overflow-x-auto">
-                <div className={`inline-flex min-w-full gap-1 rounded-lg ${CARD} p-1.5 shadow-sm`}>
-                  <Button
+              <nav className={TAB_BAR}>
+                <Button
+                  type="button"
+                  onClick={() => changeActiveTab("previous")}
+                  disabled={activeTabIndex === 0}
+                  className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
+                  title={t('uiLabel.Previous tab')}
+                >
+                  <FiChevronLeft />
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setActiveFloor(null)}
+                  className={tabPill(activeFloor == null)}
+                >
+                  <TabLabel>{t('uiLabel.All Floors')}</TabLabel>
+                  <span className={TAB_COUNT}>{layoutSummary.units}</span>
+                </button>
+                {sortedFloors.map((floor: FlatLayoutFloor) => (
+                  <button
                     type="button"
-                    onClick={() => changeActiveTab("previous")}
-                    disabled={activeTabIndex === 0}
-                    className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
-                    title="Previous tab"
+                    key={floor.floor_no}
+                    onClick={() => setActiveFloor(Number(floor.floor_no))}
+                    className={tabPill(activeFloor === Number(floor.floor_no))}
                   >
-                    <FiChevronLeft />
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => setActiveFloor(null)}
-                    className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-                      activeFloor == null
-                        ? "bg-primary text-white shadow-sm"
-                        : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-white"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      All Floors
-                      <span
-                        className={`rounded px-1.5 py-0.5 text-xs ${
-                          activeFloor == null
-                            ? "bg-white/20 text-white"
-                            : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-200"
-                        }`}
-                      >
-                        {layoutSummary.units}
-                      </span>
-                    </span>
-                  </Button>
-                  {sortedFloors.map((floor: FlatLayoutFloor) => (
-                    <Button
-                      type="button"
-                      key={floor.floor_no}
-                      onClick={() => setActiveFloor(Number(floor.floor_no))}
-                      className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-                        activeFloor === Number(floor.floor_no)
-                          ? "bg-primary text-white shadow-sm"
-                          : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-200 dark:hover:bg-gray-700 dark:hover:text-white"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        Floor {floor.floor_no}
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-xs ${
-                            activeFloor === Number(floor.floor_no)
-                              ? "bg-white/20 text-white"
-                              : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-200"
-                          }`}
-                        >
-                          {getFloorUnitCount(floor)}
-                        </span>
-                      </span>
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    onClick={() => changeActiveTab("next")}
-                    disabled={activeTabIndex === sortedFloors.length}
-                    className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
-                    title="Next tab"
-                  >
-                    <FiChevronRight />
-                  </Button>
-                </div>
-              </div>
+                    <TabLabel>{t('reUi.floorNo', { no: floor.floor_no })}</TabLabel>
+                    <span className={TAB_COUNT}>{getFloorUnitCount(floor)}</span>
+                  </button>
+                ))}
+                <Button
+                  type="button"
+                  onClick={() => changeActiveTab("next")}
+                  disabled={activeTabIndex === sortedFloors.length}
+                  className={`${ICON_BUTTON_QUIET} rounded-md px-2.5`}
+                  title={t('uiLabel.Next tab')}
+                >
+                  <FiChevronRight />
+                </Button>
+              </nav>
             </div>
           ) : (
-            <div className="text-center text-gray-500 mb-6">
-              No floors found for this building.
+            <div className="mb-6 text-center text-[rgb(var(--c-text-muted))]">
+              {t('reUi.noFloorsForBuilding')}
             </div>
           )}
 
-          <div className="mb-4 flex items-center justify-end">
-            <div className={`inline-flex rounded-lg ${CARD} p-1 shadow-sm`}>
-              <Button
-                type="button"
-                onClick={() => setViewMode("building")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                  viewMode === "building"
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
-                }`}
-              >
-                <FiLayers />
-                Building
-              </Button>
-              <Button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                  viewMode === "grid"
-                    ? "bg-primary text-white shadow-sm"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
-                }`}
-              >
-                <FiGrid />
-                Grid
-              </Button>
-            </div>
+          <div className="mb-4 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setViewMode("building")}
+              className={tabPill(viewMode === "building")}
+            >
+              <FiLayers />
+              <TabLabel>{t('uiLabel.Building')}</TabLabel>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              className={tabPill(viewMode === "grid")}
+            >
+              <FiGrid />
+              <TabLabel>{t('uiLabel.Grid')}</TabLabel>
+            </button>
           </div>
 
           {viewMode === "building" ? (
@@ -991,8 +958,8 @@ const FlatLayout = () => {
               {floorsToShow.length ? (
                 floorsToShow.map((floor: FlatLayoutFloor) => renderFloorCard(floor))
               ) : (
-                <div className="col-span-full text-center text-gray-500">
-                  No floors found.
+                <div className="col-span-full text-center text-[rgb(var(--c-text-muted))]">
+                  {t('reUi.noFloorsFound')}
                 </div>
               )}
             </div>
@@ -1010,10 +977,10 @@ const FlatLayout = () => {
             <div className="flex items-start justify-between gap-4 border-b border-[rgb(var(--c-border))] px-5 py-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-cyan-600 dark:text-cyan-400">
-                  Unit Details
+                  {t('uiLabel.Unit Details')}
                 </p>
-                <h3 className="mt-1 text-lg font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-                  {selectedUnit.unit_no ?? "Unit"}
+                <h3 className="mt-1 text-lg font-semibold text-[rgb(var(--c-text))]">
+                  {selectedUnit.unit_no ?? t('uiLabel.Unit')}
                 </h3>
               </div>
 
@@ -1021,7 +988,7 @@ const FlatLayout = () => {
                 type="button"
                 onClick={closeUnitModal}
                 className={`${ICON_BUTTON_QUIET} rounded-md`}
-                title="Close"
+                title={t('uiLabel.Close')}
               >
                 <FiX />
               </Button>
@@ -1029,14 +996,14 @@ const FlatLayout = () => {
 
             <div className="space-y-5 px-5 py-5">
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {renderDetailValue("Status", STATUS_LABELS[Number(selectedUnit.status)] ?? "Unknown")}
-                {renderDetailValue("Type", selectedUnit.unit_type ?? "Unit")}
+                {renderDetailValue(t('uiLabel.Status'), t(STATUS_LABELS[Number(selectedUnit.status)] ?? 'reUi.unknown'))}
+                {renderDetailValue(t('uiLabel.Type'), selectedUnit.unit_type ?? t('uiLabel.Unit'))}
                 {renderDetailValue(
-                  "Size",
-                  selectedUnit.size_sqft ? `${formatNumber(selectedUnit.size_sqft)} sqft` : "-",
+                  t('uiLabel.Size'),
+                  selectedUnit.size_sqft ? t('reUi.sizeSqftValue', { size: formatNumber(selectedUnit.size_sqft) }) : "-",
                 )}
                 {renderDetailValue(
-                  "Total Price",
+                  t('reUi.totalPrice'),
                   getUnitTotalPrice(selectedUnit)
                     ? formatNumber(getUnitTotalPrice(selectedUnit))
                     : "-",
@@ -1045,20 +1012,20 @@ const FlatLayout = () => {
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="rounded-lg border border-[rgb(var(--c-border))] p-4">
-                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[rgb(var(--c-text))]">
                     <FiUser className="text-cyan-500" />
-                    Customer
+                    {t('uiLabel.Customer')}
                   </div>
-                  <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                  <div className="space-y-2 text-sm text-[rgb(var(--c-text-muted))]">
                     <div className="flex justify-between gap-3">
-                      <span>Name</span>
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                      <span>{t('uiLabel.Name')}</span>
+                      <span className="font-medium text-[rgb(var(--c-text))]">
                         {selectedUnit?.customer?.name ?? "-"}
                       </span>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <span>Mobile</span>
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                      <span>{t('uiLabel.Mobile')}</span>
+                      <span className="font-medium text-[rgb(var(--c-text))]">
                         {formatMobile(selectedUnit?.customer?.mobile, mobileFormat) || "-"}
                       </span>
                     </div>
@@ -1066,14 +1033,14 @@ const FlatLayout = () => {
                 </div>
 
                 <div className="rounded-lg border border-[rgb(var(--c-border))] p-4">
-                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[rgb(var(--c-text))]">
                     <FiDollarSign className="text-emerald-500" />
-                    Pricing
+                    {t('uiLabel.Pricing')}
                   </div>
-                  <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+                  <div className="space-y-2 text-sm text-[rgb(var(--c-text-muted))]">
                     <div className="flex justify-between gap-3">
-                      <span>Rate</span>
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                      <span>{t('uiLabel.Rate')}</span>
+                      <span className="font-medium text-[rgb(var(--c-text))]">
                         {formatNumber(
                           selectedUnit?.sale_price ??
                             selectedUnit?.rate ??
@@ -1082,18 +1049,18 @@ const FlatLayout = () => {
                       </span>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <span>Paid</span>
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                      <span>{t('uiLabel.Paid')}</span>
+                      <span className="font-medium text-[rgb(var(--c-text))]">
                         {unitPaymentLoading
-                          ? "Loading..."
+                          ? t('reUi.loading')
                           : formatNumber(getSelectedUnitPaidAmount())}
                       </span>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <span>Due</span>
-                      <span className="font-medium text-gray-900 dark:text-gray-100">
+                      <span>{t('uiLabel.Due')}</span>
+                      <span className="font-medium text-[rgb(var(--c-text))]">
                         {unitPaymentLoading
-                          ? "Loading..."
+                          ? t('reUi.loading')
                           : formatNumber(getSelectedUnitDueAmount())}
                       </span>
                     </div>
@@ -1110,7 +1077,7 @@ const FlatLayout = () => {
                     className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition"
                   >
                     <FiDollarSign />
-                    Sale / Booking
+                    {t('uiLabel.Sale / Booking')}
                   </Button>
                 )}
                 {Number(selectedUnit.status) === 4 && (
@@ -1121,7 +1088,7 @@ const FlatLayout = () => {
                     className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                   >
                     <FiCreditCard />
-                    Payment Entry
+                    {t('reUi.paymentEntry')}
                   </Button>
                 )}
                 <Button
@@ -1131,7 +1098,7 @@ const FlatLayout = () => {
                   className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                 >
                   <FiEdit2 />
-                  Edit Unit
+                  {t('uiLabel.Edit Unit')}
                 </Button>
                 <Button
                   type="button"
@@ -1140,7 +1107,7 @@ const FlatLayout = () => {
                   className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold"
                 >
                   <FiList />
-                  Unit List
+                  {t('uiLabel.Unit List')}
                 </Button>
               </div>
             </div>

@@ -1,11 +1,11 @@
 ﻿import React, { useEffect, useState } from "react";
 import ApexChart from '../../utils/interop/ApexChart';
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { getBranchChart, getHeadOfficePaymentChart } from "./chartSlice";
-import useLocalStorage from "../../../hooks/useLocalStorage";
 import Loader from "../../../common/Loader";
 import thousandSeparator from "../../utils/utils-functions/thousandSeparator";
-import { readToken, chartSeries } from '../../../theme/themeColors';
+import { useIsDark, readToken, chartSeries } from '../../../theme/themeColors';
 
 // Define types for the response data
 interface ChartData {
@@ -16,8 +16,10 @@ interface ChartData {
 const HeadOfficePaymentChart: React.FC = () => {
   const charts = useSelector((state) => state.charts);
   const dispatch = useDispatch();
-  const [colorMode, setColorMode] = useLocalStorage('color-theme', 'light');
-  const [titleColor, setTitleColor] = useState(readToken('chart-text'));
+  const { t } = useTranslation();
+  // Taken from the document, so switching the theme redraws the chart.
+  const isDark = useIsDark();
+  const titleColor = readToken('chart-text');
   
   const [chartData, setChartData] = useState<ChartData>({
     labels: [],
@@ -38,7 +40,6 @@ const HeadOfficePaymentChart: React.FC = () => {
   }, [charts?.headOfficePayment?.data?.data]);
 
 
-  const isDark = colorMode === 'dark';
   const axisColor = readToken('chart-text');
 
   const options: any = {
@@ -91,7 +92,7 @@ const HeadOfficePaymentChart: React.FC = () => {
 
     yaxis: {
       title: {
-        text: 'Payment',
+        text: t('uiLabel.Payment'),
         style: { color: axisColor, fontSize: '12px', fontWeight: 600 },
       },
       labels: {
@@ -101,7 +102,7 @@ const HeadOfficePaymentChart: React.FC = () => {
     },
 
     title: {
-      text: 'Payment from Head Office to Branch',
+      text: t('stockUi.dash.paymentHoToBranch'),
       align: 'center',
       style: { color: titleColor, fontSize: '15px', fontWeight: 700 },
     },

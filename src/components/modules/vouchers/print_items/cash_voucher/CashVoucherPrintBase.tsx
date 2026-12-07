@@ -243,7 +243,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
 
           <div className={`flex justify-between mb-3 ${config.textClass}`}>
             <div>
-              <b>Voucher No:</b> {data?.vr_no}
+              <b>{t('uiLabel.Voucher No')}:</b> {data?.vr_no}
               {/* The shop's own number, beside the system's -- never in place of
                   it. Tiles and Sanitary only. On a bank receipt it is the
                   bank's instrument number, and the paper says so. */}
@@ -257,14 +257,14 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                 </>
               )}
             </div>
-            <div><b>Date:</b> {formatAppDate(data?.vr_date) || data?.vr_date}</div>
+            <div><b>{t('uiLabel.Date')}:</b> {formatAppDate(data?.vr_date) || data?.vr_date}</div>
           </div>
 
           <table className={`w-full border-collapse ${config.textClass}`}>
             <thead>
               <tr>
                 <th className="border border-black px-2 py-1 text-left">
-                  <div className={variant.startsWith('half') ? '' : 'ml-3'}>Head of Account</div>
+                  <div className={variant.startsWith('half') ? '' : 'ml-3'}>{t('uiLabel.Head of Account')}</div>
                 </th>
                 <th className={`border border-black px-2 py-1 text-right ${config.amountWidth}`}>
                   <div className="mr-2">{variant.startsWith('half') ? 'Amount' : 'Amount (Taka)'}</div>
@@ -287,7 +287,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                       <>
                         <br />
                         {variant.startsWith('half') ? (
-                          <>Order No: {printData.orderNumber}</>
+                          <>{t('trxUi.orderNo')}: {printData.orderNumber}</>
                         ) : (
                           <span className="">
                             {printData.orderNumber}
@@ -309,7 +309,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                       The amount in the row above is the cash, not the bill. */}
                   <tr>
                     <td className="border border-black px-2 py-1 text-right font-semibold">
-                      <div className="mr-2">Total Amount{variant.startsWith('half') ? '' : ' (Taka)'}</div>
+                      <div className="mr-2">{t('uiLabel.Total Amount')}{variant.startsWith('half') ? '' : ' (Taka)'}</div>
                     </td>
                     <td className="border border-black px-2 py-1 text-right font-semibold">
                       <div className="mr-2">
@@ -319,7 +319,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
                   </tr>
                   <tr>
                     <td className="border border-black px-2 py-1 text-right font-semibold">
-                      <div className="mr-2">Less: Discount</div>
+                      <div className="mr-2">{t('invoiceUi2.lessDiscount')}</div>
                     </td>
                     <td className="border border-black px-2 py-1 text-right font-semibold">
                       <div className="mr-2">{thousandSeparator(printData.discount)}</div>
@@ -337,7 +337,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
               ) : (
                 <tr>
                   <td className="border border-black px-2 py-1 text-right font-semibold">
-                    <div className="mr-2">Total Amount{variant.startsWith('half') ? '' : ' (Taka)'}</div>
+                    <div className="mr-2">{t('uiLabel.Total Amount')}{variant.startsWith('half') ? '' : ' (Taka)'}</div>
                   </td>
                   <td className="border border-black px-2 py-1 text-right font-semibold">
                     <div className="mr-2">{thousandSeparator(printData.amount)}</div>
@@ -348,20 +348,20 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
           </table>
 
           <div className={`mt-3 ${config.textClass}`}>
-            <b>Taka in Word:</b> {numberToWords(printData.amount)}
+            <b>{t('invoiceUi2.takaInWord')}:</b> {numberToWords(printData.amount)}
           </div>
 
           <div className={`${config.signatureMt} grid grid-cols-3 gap-6 ${config.textClass}`}>
             <div>
-              <div className={`border-t border-black pt-1 text-center ${variant.startsWith('half') ? '' : 'w-40'}`}>Received By</div>
+              <div className={`border-t border-black pt-1 text-center ${variant.startsWith('half') ? '' : 'w-40'}`}>{t('uiLabel.Received By')}</div>
             </div>
             <div className="text-center">
-              <div className={`border-t border-black pt-1 ${variant.startsWith('half') ? '' : 'w-40 mx-auto'}`}>Prepared by</div>
+              <div className={`border-t border-black pt-1 ${variant.startsWith('half') ? '' : 'w-40 mx-auto'}`}>{t('invoiceUi2.preparedByLower')}</div>
               {printData.preparedBy && <div className={variant.startsWith('half') ? '' : 'mt-1'}>{printData.preparedBy}</div>}
               {data?.created_at && <div>{chartDateTime(data.created_at)}</div>}
             </div>
             <div className="text-center">
-              <div className={`border-t border-black pt-1 ${variant.startsWith('half') ? '' : 'w-40 mx-auto'}`}>Approved By</div>
+              <div className={`border-t border-black pt-1 ${variant.startsWith('half') ? '' : 'w-40 mx-auto'}`}>{t('invoiceUi2.approvedBy')}</div>
               {printData.approvedBy && <div className={variant.startsWith('half') ? '' : 'mt-1'}>{printData.approvedBy}</div>}
               {printData.approvedAt && <div>{chartDateTime(printData.approvedAt)}</div>}
             </div>
@@ -369,7 +369,7 @@ const CashVoucherPrintBase = React.forwardRef<HTMLDivElement, Props>(
 
           {!variant.startsWith('half') && (
             <div className="mt-4 text-xs text-gray-600">
-              * This voucher is system generated.
+             {t('invoiceUi2.systemGenerated')}
             </div>
           )}
         </div>

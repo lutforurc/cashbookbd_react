@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 
 import dayjs from 'dayjs';
@@ -33,6 +34,7 @@ import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobil
 
 
 const DueInstallment = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const mobileFormat = useMobileFormat();
@@ -127,25 +129,24 @@ const DueInstallment = (user: any) => {
       amount,
       remarks,
     };
-    // API call this section
-    dispatch(installmentReceived(payload))
+    // The modal stays open until the server has taken it, so a refusal can
+    // be corrected instead of retyped.
+    return dispatch(installmentReceived(payload))
       .unwrap()
       .then((response: any) => {
         const message =
-          response.message || 'Installment received successfully!';
+          response.message || t('stockUi.installment.receivedOk');
+        if (!response.success) {
+          toast.info(message);
+          return;
+        }
         dispatch(getFilterInstallment(payloads));
-        setTimeout(() => {
-          if (response.success) {
-            toast.success(message);
-          } else {
-            toast.info(message);
-          }
-        }, 100);
+        toast.success(message);
+        setShowModal(false);
       })
       .catch((error) => {
-        toast.error(error.message || 'Failed to receive installment');
+        toast.error(error.message || t('stockUi.installment.receiveFailed'));
       });
-    setShowModal(false);
   };
 
   const handleOnStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -200,7 +201,7 @@ const DueInstallment = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -208,7 +209,7 @@ const DueInstallment = (user: any) => {
     },
     {
       key: 'customer_name',
-      header: 'Customer Name',
+      header: t('uiLabel.Customer Name'),
       render: (row: any) => (
         <div className="">
           <span className="block">{row?.customer_name}</span>
@@ -221,7 +222,7 @@ const DueInstallment = (user: any) => {
     },
     {
       key: 'installment_no',
-      header: 'Inst No',
+      header: t('uiLabel.Inst No'),
       render: (row: any) => (
         <>
           {row.payments.length > 0 ? (
@@ -240,7 +241,7 @@ const DueInstallment = (user: any) => {
 
     {
       key: 'invoice_no',
-      header: 'Due Date',
+      header: t('uiLabel.Due Date'),
       render: (row: any) => (
         <div className="">
           <span className="block">{formatAppDate(row?.due_date) || row?.due_date}</span>
@@ -251,8 +252,8 @@ const DueInstallment = (user: any) => {
       key: 'amount',
       header: (
         <div className="text-right">
-          <span className="block">Inst. Amount</span>
-          <span className="block border-t border-t-red">Due Amount</span>
+          <span className="block">{t('stockUi.installment.instAmount')}</span>
+          <span className="block border-t border-t-red">{t('uiLabel.Due Amount')}</span>
         </div>
       ),
       width: '130px !important',
@@ -271,7 +272,7 @@ const DueInstallment = (user: any) => {
     },
     {
       key: 'paid_amount',
-      header: 'Rcv Amount',
+      header: t('uiLabel.Rcv Amount'),
       width: '150px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -283,7 +284,7 @@ const DueInstallment = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '150px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -293,7 +294,7 @@ const DueInstallment = (user: any) => {
             <ButtonLoading
               onClick={() => handleReceive(row.installment_id, row.due_amount)}
               buttonLoading={buttonLoading}
-              label="Receive"
+              label={t('uiLabel.Receive')}
               className="mt-0 pt-2 pb-2"
             />
           ) : (
@@ -306,7 +307,7 @@ const DueInstallment = (user: any) => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       width: '150px',
       render: (row: any) => (
         <div className="text-right">
@@ -328,7 +329,7 @@ const DueInstallment = (user: any) => {
   return (
     <>
       <div>
-        <HelmetTitle title="Due Installments" />
+        <HelmetTitle title={t('stockUi.installment.dueInstallments')} />
         {/* One wrapping row (owner, 2026-09-23): the fields stretch to fill it
             and the small boxes and Print follow the last field, so a screen
             that fits three fields per line gets Status beside the toolbar on
@@ -336,7 +337,7 @@ const DueInstallment = (user: any) => {
         <div className="py-3">
           <div className="flex flex-wrap items-end gap-3">
             <div className="min-w-[300px] flex-1">
-              <label className={filterLabel}>Select Branch</label>
+              <label className={filterLabel}>{t('uiLabel.Select Branch')}</label>
               {branchDdlData.isLoading && <Loader />}
               <BranchDropdown
                 defaultValue={user?.user?.branch_id}
@@ -347,7 +348,7 @@ const DueInstallment = (user: any) => {
             </div>
 
             <div className="min-w-[180px] flex-1">
-              <label className={filterLabel}>Start Date</label>
+              <label className={filterLabel}>{t('uiLabel.Start Date')}</label>
               <InputDatePicker
                 setCurrentDate={setStartDate}
                 className="font-medium text-sm w-full"
@@ -357,7 +358,7 @@ const DueInstallment = (user: any) => {
             </div>
 
             <div className="min-w-[180px] flex-1">
-              <label className={filterLabel}>End Date</label>
+              <label className={filterLabel}>{t('uiLabel.End Date')}</label>
               <InputDatePicker
                 setCurrentDate={setEndDate}
                 className="font-medium text-sm w-full"
@@ -368,7 +369,7 @@ const DueInstallment = (user: any) => {
 
             <div className="min-w-[180px] flex-1">
               {/* Its own label, so it sits like the three beside it. */}
-              <label htmlFor="business_type_id" className={filterLabel}>Select Status</label>
+              <label htmlFor="business_type_id" className={filterLabel}>{t('stockUi.installment.selectStatus')}</label>
               <DropdownCommon
                 id="business_type_id"
                 name={'business_type_id'}
@@ -381,19 +382,19 @@ const DueInstallment = (user: any) => {
 
             <div className="grid min-w-max grid-cols-[minmax(88px,0.45fr)_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
               <div>
-                <label htmlFor="upcoming_days" className={filterLabel}>Soon</label>
+                <label htmlFor="upcoming_days" className={filterLabel}>{t('uiLabel.Soon')}</label>
                 <InputElement
                   id="upcoming_days"
                   value={upComingDays?.toString() || ''}
                   name="upcoming_days"
-                  placeholder="Days"
+                  placeholder={t('uiLabel.Days')}
                   label=""
                   className="font-medium text-sm w-20! text-center"
                   onChange={handleUpcomingChange}
                 />
               </div>
               <div>
-                <label htmlFor="page_size" className={filterLabel}>Rows</label>
+                <label htmlFor="page_size" className={filterLabel}>{t('uiLabel.Rows')}</label>
                 <PrintRowsInput
                   id="page_size"
                   name="page_size"
@@ -405,7 +406,7 @@ const DueInstallment = (user: any) => {
                 />
               </div>
               <div>
-                <label htmlFor="fontSize" className={filterLabel}>Font</label>
+                <label htmlFor="fontSize" className={filterLabel}>{t('uiLabel.Font')}</label>
                 <PrintFontInput
                   id="fontSize"
                   name="fontSize"
@@ -416,9 +417,9 @@ const DueInstallment = (user: any) => {
                   className="font-medium text-sm w-20! text-center"
                 />
               </div>
-              <PrintButton onClick={handlePrint} label="Print" className="px-6" />
+              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" />
               <div className={`flex items-center ${FIELD_HEIGHT}`}>
-                <ToggleSwitch label="Show All" checked={!dueOnly} onChange={handleDueToggle} />
+                <ToggleSwitch label={t('uiLabel.Show All')} checked={!dueOnly} onChange={handleDueToggle} />
               </div>
             </div>
           </div>
@@ -430,7 +431,7 @@ const DueInstallment = (user: any) => {
             <div>
               <Table columns={columns} data={tableData || []} />
               <div className="text-right font-semibold mt-2">
-                Total {columnToSum.replace(/_/g, ' ')}:{' '}
+                {t('stockUi.installment.totalDueAmount')}:{' '}
                 {totalSum ? thousandSeparator(totalSum) : 0}
               </div>
 
@@ -441,7 +442,7 @@ const DueInstallment = (user: any) => {
                   rows={(tableData as InstallmentRow[]) || []}
                   startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
                   endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
-                  statusLabel={dueOnly ? 'Due Only' : 'All'}
+                  statusLabel={dueOnly ? t('stockUi.installment.dueOnly') : t('uiLabel.All')}
                   showAll={!dueOnly}
                   rowsPerPage={Number(pageSize)}
                   fontSize={Number(fontSize)}

@@ -16,8 +16,10 @@ import { fetchProductUnits } from './unitSlice';
 import { FiPlus, FiSearch, FiEdit2 } from 'react-icons/fi';
 import { displayName } from '../../../../i18n/displayName';
 import { useLanguage } from '../../../../i18n/useLanguage';
+import { useTranslation } from 'react-i18next';
 
 const ProductUnits = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const productUnit = useSelector((state: any) => state.productUnit);
@@ -42,9 +44,6 @@ const ProductUnits = () => {
 
 
 
-  console.log('====================================');
-  console.log("productUnit", productUnit);
-  console.log('====================================');
 
 
   useEffect(() => {
@@ -89,30 +88,30 @@ const ProductUnits = () => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center',
       cellClass: 'text-center',
     },
     {
       key: 'name',
-      header: 'Unit Name',
+      header: t('uiLabel.Unit Name'),
       // The Bangla name on a Bangla screen; English where there is none.
       render: (row: any) => displayName(row, 'name', languageCode),
     },
     {
       key: 'short_name',
-      header: 'Short Name',
+      header: t('uiLabel.Short Name'),
     },
     {
       key: 'description',
-      header: 'Description',
+      header: t('uiLabel.Description'),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       render: (row: any) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)} />
         </div>
       ),
     },
@@ -120,7 +119,7 @@ const ProductUnits = () => {
 
   return (
     <div>
-      <HelmetTitle title="Unit List" />
+      <HelmetTitle title={t('uiLabel.Unit List')} />
 
       <div className="flex overflow-x-auto justify-between mb-1">
         <div className="flex">
@@ -135,7 +134,7 @@ const ProductUnits = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="" />}
             className="whitespace-nowrap"
           />
@@ -143,7 +142,7 @@ const ProductUnits = () => {
 
         <ButtonLoading
           onClick={() => navigate(ROUTES.product_unit_create)}
-          label="New Unit"
+          label={t('uiLabel.New Unit')}
           size="sm"
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-white text-base ml-1 mr-1" />}

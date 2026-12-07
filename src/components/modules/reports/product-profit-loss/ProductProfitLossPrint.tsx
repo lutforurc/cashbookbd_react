@@ -5,6 +5,8 @@ import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 export type ProductProfitPrintRow = {
   sl?: number;
@@ -115,6 +117,7 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
     },
     ref
   ) => {
+    const { t } = useTranslation();
     const safeRows = Array.isArray(rows) ? rows : [];
     const fs = Number.isFinite(fontSize) ? Number(fontSize) : 10;
     const pages = chunkRows(safeRows, rowsPerPage);
@@ -151,7 +154,7 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
             <div className="mb-4">
               <h1 className="text-center text-2xl font-bold">{title}</h1>
               <div className="mt-1 text-xs">
-                <span className="font-semibold">Report Date:</span> {startDate || "-"} -{" "}
+                <span className="font-semibold">{rl('Report Date:')}</span> {startDate || "-"} -{" "}
                 {endDate || "-"}
               </div>
             </div>
@@ -173,37 +176,37 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
               <thead className="bg-gray-100">
                 <tr>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-center">
-                    SL
+                    {t('uiLabel.SL')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
-                    Product Name
+                    {t('uiLabel.Product Name')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
-                    Invoice
+                    {t('uiLabel.Invoice')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
-                    VR No
+                    {t('uiLabel.Vr No')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-left">
-                    VR Date
+                    {t('uiLabel.VR Date')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    Sold Qty
+                    {t('reportUiB.soldQty')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    U. Pur.
+                    {t('uiLabel.U. Pur.')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    P. Total
+                    {t('uiLabel.P. Total')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    U. Sale
+                    {t('uiLabel.U. Sale')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    S. Total
+                    {t('uiLabel.S. Total')}
                   </th>
                   <th style={{ fontSize: fs }} className="border border-gray-900 px-2 py-2 text-right">
-                    Effect
+                    {t('uiLabel.Effect')}
                   </th>
                 </tr>
               </thead>
@@ -251,7 +254,7 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td colSpan={11} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
@@ -263,7 +266,7 @@ const ProductProfitLossPrint = React.forwardRef<HTMLDivElement, Props>(
               <div className="mt-3 border border-gray-900 px-3 py-3">
                 <div className="flex flex-nowrap items-center justify-between gap-4 overflow-hidden text-sm">
                   <div style={{ fontSize: fs }} className="font-bold whitespace-nowrap">
-                    Summary
+                    {t('uiLabel.Summary')}
                   </div>
                   <div style={{ fontSize: fs }} className="text-right font-bold whitespace-nowrap">
                     Sold Qty: {thousandSeparator(summary.totalQty)}

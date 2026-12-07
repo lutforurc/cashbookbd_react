@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import {
   API_PRODUCTION_ALLOCATABLE_URL,
@@ -73,10 +74,10 @@ export const getProductionBatches = createAsyncThunk<
       return Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to load batches'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.production.loadBatchesFailed')));
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong'),
     );
   }
 });
@@ -96,10 +97,10 @@ export const getProductionAllocatable = createAsyncThunk<
       return Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to load expense lines'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.production.loadExpenseLinesFailed')));
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong'),
     );
   }
 });
@@ -119,10 +120,10 @@ export const getProductionStock = createAsyncThunk<
       return unwrap(responseData);
     }
 
-    return thunkAPI.rejectWithValue(pickError(responseData, 'Failed to load stock'));
+    return thunkAPI.rejectWithValue(pickError(responseData, i18n.t('stockUi.production.loadStockFailed')));
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Something went wrong',
+      err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong'),
     );
   }
 });
@@ -142,11 +143,11 @@ export const getProductionDetails = createAsyncThunk<
       return details;
     }
 
-    const message = pickError(responseData, 'Failed to load the batch');
+    const message = pickError(responseData, i18n.t('stockUi.production.loadBatchFailed'));
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -162,7 +163,7 @@ const postAction =
       const res = await httpService.post(urlFor(id), data || {});
       if (typeof callback === 'function') callback(res.data);
     } catch (err: any) {
-      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
       if (typeof callback === 'function') callback({ success: false, message });
     }
   };
@@ -172,7 +173,7 @@ export const storeProduction = (data: any, callback?: (response: any) => void) =
     const res = await httpService.post(API_PRODUCTION_STORE_URL, data);
     if (typeof callback === 'function') callback(res.data);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
   }
 };
@@ -182,7 +183,7 @@ export const updateProduction = (data: any, callback?: (response: any) => void) 
     const res = await httpService.post(API_PRODUCTION_UPDATE_URL, data);
     if (typeof callback === 'function') callback(res.data);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
   }
 };
@@ -198,7 +199,7 @@ export const storeProductionSalesReturn = (data: any, callback?: (response: any)
     const res = await httpService.post(API_PRODUCTION_SALES_RETURN_STORE_URL, data);
     if (typeof callback === 'function') callback(res.data);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
   }
 };
@@ -211,7 +212,7 @@ export const getProductionSalesReturnForEdit =
       const res = await httpService.post(API_PRODUCTION_SALES_RETURN_EDIT_URL, { invoiceNo });
       if (typeof callback === 'function') callback(res.data);
     } catch (err: any) {
-      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
       if (typeof callback === 'function') callback({ success: false, message });
     }
   };
@@ -221,7 +222,7 @@ export const updateProductionSalesReturn = (data: any, callback?: (response: any
     const res = await httpService.post(API_PRODUCTION_SALES_RETURN_UPDATE_URL, data);
     if (typeof callback === 'function') callback(res.data);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
   }
 };
@@ -235,7 +236,7 @@ const productionPost =
       const res = await httpService.post(url, data || {});
       if (typeof callback === 'function') callback(res.data);
     } catch (err: any) {
-      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
       if (typeof callback === 'function') callback({ success: false, message });
     }
   };
@@ -246,7 +247,7 @@ const productionGet =
       const res = await httpService.get(url, { params });
       if (typeof callback === 'function') callback(res.data);
     } catch (err: any) {
-      const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+      const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
       if (typeof callback === 'function') callback({ success: false, message });
     }
   };
@@ -283,11 +284,11 @@ const getProductionRegisterThunk = createAsyncThunk<
       return report;
     }
 
-    const message = pickError(responseData, 'Failed to load the register');
+    const message = pickError(responseData, i18n.t('stockUi.inOut.failedToLoadRegister'));
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -312,11 +313,11 @@ const getProductionCostingThunk = createAsyncThunk<
       return detail;
     }
 
-    const message = pickError(responseData, 'Failed to load the batch');
+    const message = pickError(responseData, i18n.t('stockUi.production.loadBatchFailed'));
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   } catch (err: any) {
-    const message = err?.response?.data?.message || err?.message || 'Something went wrong';
+    const message = err?.response?.data?.message || err?.message || i18n.t('stockUi.inOut.somethingWentWrong');
     if (typeof callback === 'function') callback({ success: false, message });
     return thunkAPI.rejectWithValue(message);
   }
@@ -343,7 +344,7 @@ const productionSlice = createSlice({
       })
       .addCase(getProductionBatches.rejected, (state, action) => {
         state.isLoading = false;
-        state.errors = action.payload || 'Failed to load batches';
+        state.errors = action.payload || i18n.t('stockUi.production.loadBatchesFailed');
       })
       .addCase(getProductionCostingThunk.fulfilled, (state, action) => {
         state.costing = action.payload;

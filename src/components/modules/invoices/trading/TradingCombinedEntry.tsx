@@ -51,6 +51,7 @@ import {
   getVoucherEditTarget,
 } from '../../../utils/utils-functions/voucherEditNavigation';
 import { Input } from '../../../utils/fields/FormControls';
+import { useTranslation } from 'react-i18next';
 
 dayjs.extend(utc);
 
@@ -103,9 +104,6 @@ const isSameOrderProduct = (
 type OrderProduct = { id: string; name: string };
 const ordersHaveCommonProduct = (first: OrderProduct[], second: OrderProduct[]) =>
   first.some((product) => second.some((other) => isSameOrderProduct(product, other)));
-
-const PRODUCT_MISMATCH_MESSAGE =
-  'Purchase Order and Sales Order are for different products. Change or clear one of the orders.';
 
 const toBooleanFlag = (value: unknown) => value == 1 || value === '1' || value === true;
 const hasPositiveAmount = (value: unknown) => {
@@ -166,6 +164,7 @@ const TradingCombinedEntry = () => {
   const dispatch = useDispatch<any>();
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   const [stockWarning, setStockWarning] = useState<StockShortage | null>(null);
@@ -215,14 +214,14 @@ const TradingCombinedEntry = () => {
         const editData = result?.data?.data || {};
 
         if (!result?.success || !editData?.combined_number) {
-          toast.error(result?.message || 'Combined entry not found.');
+          toast.error(result?.message || t('invoiceUi.combinedNotFound'));
           return;
         }
 
         const combinedOpenState = getCombinedVoucherOpenState(editData);
         if (combinedOpenState.hasApprovedVoucher) {
           if (!combinedOpenState.editableVoucherNo) {
-            toast.error('Approved voucher cannot be opened.');
+            toast.error(t('invoiceUi.approvedCannotOpen'));
             navigate(-1);
             return;
           }
@@ -231,11 +230,11 @@ const TradingCombinedEntry = () => {
           const editState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
           if (!editTarget || !editState) {
-            toast.error('Edit route not found for this voucher.');
+            toast.error(t('invoiceUi.editRouteNotFound'));
             return;
           }
 
-          toast.info('Approved voucher is locked. Opening the editable voucher.');
+          toast.info(t('invoiceUi.approvedLockedOpeningEditable'));
           navigate(editTarget.route, { state: editState, replace: true });
           return;
         }
@@ -275,7 +274,7 @@ const TradingCombinedEntry = () => {
         });
         resetProductEditor();
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || error?.message || 'Failed to load combined entry.');
+        toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.combinedLoadFailed'));
       }
     };
 
@@ -438,8 +437,8 @@ const TradingCombinedEntry = () => {
 
     toast.info(
       target === 'supplier'
-        ? 'Supplier comes from the selected Purchase Order. Change or clear the Purchase Order to use another name.'
-        : 'Customer comes from the selected Sales Order. Change or clear the Sales Order to use another name.',
+        ? t('invoiceUi.tradingSupplierFromOrder')
+        : t('invoiceUi.tradingCustomerFromOrder'),
     );
 
     // The dropdown shows whatever was clicked the moment it was clicked, and
@@ -546,7 +545,7 @@ const TradingCombinedEntry = () => {
       const purchase = formData.purchaseNotes.trim();
       const sales = formData.salesNotes.trim();
       if (purchase && sales && purchase !== sales) {
-        toast.info(`Kept the Purchase note; the Sales note ("${sales}") was dropped.`);
+        toast.info(t('invoiceUi.keptPurchaseNote', { sales }));
       }
       setFormData((prev) => ({
         ...prev,
@@ -911,7 +910,7 @@ const TradingCombinedEntry = () => {
     if (!purchase || !sales) return;
 
     if (!ordersHaveCommonProduct(purchase, sales)) {
-      toast.info(PRODUCT_MISMATCH_MESSAGE);
+      toast.info(t('invoiceUi.tradingProductMismatch'));
     }
   }, [orderProducts]);
 
@@ -968,19 +967,19 @@ const TradingCombinedEntry = () => {
 
   const addProduct = () => {
     if (!productData.product) {
-      toast.info('Please select a product.');
+      toast.info(t('invoiceUi.selectProduct'));
       return;
     }
     if (!(Number(productData.qty) > 0)) {
-      toast.info('Please enter a valid quantity.');
+      toast.info(t('invoiceUi.validQuantity'));
       return;
     }
     if (!(Number(productData.purchase_price) >= 0)) {
-      toast.info('Please enter a valid purchase price.');
+      toast.info(t('invoiceUi.validPurchasePrice'));
       return;
     }
     if (!(Number(productData.sales_price) >= 0)) {
-      toast.info('Please enter a valid sales price.');
+      toast.info(t('invoiceUi.validSalesPrice'));
       return;
     }
 
@@ -1077,15 +1076,16 @@ const TradingCombinedEntry = () => {
   // allowNegative is the operator's "Continue Save" on the stock-shortage
   // question: the same form sent again, with the branch's warning answered.
   const handleSave = async (allowNegative = false) => {
+    if (saveButtonLoading) return;
     const amount = Number(formData.amount || 0);
 
     if (!formData.supplierAccount) {
-      toast.info('Please select Supplier');
+      toast.info(t('invoiceUi.selectSupplier'));
       focusField('supplierAccount');
       return;
     }
     if (!formData.customerAccount) {
-      toast.info('Please select Customer');
+      toast.info(t('invoiceUi.selectCustomer'));
       focusField('customerAccount');
       return;
     }
@@ -1096,16 +1096,16 @@ const TradingCombinedEntry = () => {
       salesOrderProduct &&
       !ordersHaveCommonProduct(purchaseOrderProduct, salesOrderProduct)
     ) {
-      toast.info(PRODUCT_MISMATCH_MESSAGE);
+      toast.info(t('invoiceUi.tradingProductMismatch'));
       focusField('purchaseOrderNumber');
       return;
     }
     if (!Number.isFinite(amount) || amount < 0) {
-      toast.info('Please enter the trading amount.');
+      toast.info(t('invoiceUi.tradingEnterAmount'));
       return;
     }
     if (formData.products.length === 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       return;
     }
 
@@ -1158,7 +1158,7 @@ const TradingCombinedEntry = () => {
         setStockWarning({
           rows: Array.isArray(result?.shortage_rows) ? result.shortage_rows : [],
           shortages: Array.isArray(result?.shortages) ? result.shortages : [],
-          message: result?.message || 'Not enough stock.',
+          message: result?.message || t('invoiceUi.notEnoughStock'),
           blocked: Boolean(result?.stock_blocked),
         });
         return;
@@ -1166,9 +1166,9 @@ const TradingCombinedEntry = () => {
 
       if (result?.success) {
         const data = result?.data?.data || {};
-        const purchaseVr = data?.purchase_vr_no ? `Purchase: ${data.purchase_vr_no}` : '';
-        const salesVr = data?.sales_vr_no ? `Sales: ${data.sales_vr_no}` : '';
-        toast.success([purchaseVr, salesVr].filter(Boolean).join(' | ') || result?.message || 'Saved successfully.');
+        const purchaseVr = data?.purchase_vr_no ? t('invoiceUi.purchaseVrNo', { vrNo: data.purchase_vr_no }) : '';
+        const salesVr = data?.sales_vr_no ? t('invoiceUi.salesVrNo', { vrNo: data.sales_vr_no }) : '';
+        toast.success([purchaseVr, salesVr].filter(Boolean).join(' | ') || result?.message || t('invoiceUi.savedSuccessfully'));
         resetForm({
           keepParties: true,
           keepProduct: true,
@@ -1177,10 +1177,10 @@ const TradingCombinedEntry = () => {
         });
         focusField('product');
       } else {
-        toast.error(result?.message || 'Failed to save combined trading entry.');
+        toast.error(result?.message || t('invoiceUi.tradingCombinedSaveFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to save combined trading entry.');
+      toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.tradingCombinedSaveFailed'));
     } finally {
       setSaveButtonLoading(false);
     }
@@ -1198,12 +1198,12 @@ const TradingCombinedEntry = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <div>
-                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Supplier</label>
+                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('uiLabel.Select Supplier')}</label>
                 <DdlMultiline
                   id="supplierAccount"
                   className=""
                   onSelect={supplierAccountHandler}
-                  actionOptionLabel="+ Add New Supplier"
+                  actionOptionLabel={t('invoiceUi.addNewSupplier')}
                   onActionSelect={(typedName: string) => openPartyModal('supplier', typedName)}
                   value={
                     selectedSupplierOption ||
@@ -1218,12 +1218,12 @@ const TradingCombinedEntry = () => {
                 />
               </div>
               <div>
-                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Customer</label>
+                <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('uiLabel.Select Customer')}</label>
                 <DdlMultiline
                   id="customerAccount"
                   className=""
                   onSelect={customerAccountHandler}
-                  actionOptionLabel="+ Add New Customer"
+                  actionOptionLabel={t('invoiceUi.addNewCustomer')}
                   onActionSelect={(typedName: string) => openPartyModal('customer', typedName)}
                   value={
                     selectedCustomerOption ||
@@ -1243,8 +1243,8 @@ const TradingCombinedEntry = () => {
                   id="vehicleNumber"
                   value={formData.vehicleNumber}
                   name="vehicleNumber"
-                  placeholder="Vehicle Number"
-                  label="Vehicle Number"
+                  placeholder={t('uiLabel.Vehicle Number')}
+                  label={t('uiLabel.Vehicle Number')}
                   className="py-1 "
                   list="combined-vehicle-suggestions"
                   autoComplete="off"
@@ -1262,7 +1262,7 @@ const TradingCombinedEntry = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className="relative">
                 <div>
-                  <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Purchase Order</label>
+                  <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('invoiceUi.selectPurchaseOrder')}</label>
                   <OrderDropdown
                     id="purchaseOrderNumber"
                     name="purchaseOrderNumber"
@@ -1279,7 +1279,7 @@ const TradingCombinedEntry = () => {
               </div>
               <div className="relative">
                 <div>
-                  <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Select Sales Order</label>
+                  <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('invoiceUi.selectSalesOrder')}</label>
                   <OrderDropdown
                     id="salesOrderNumber"
                     name="salesOrderNumber"
@@ -1303,15 +1303,15 @@ const TradingCombinedEntry = () => {
             <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1.25fr] gap-2 items-end">
               <div>
                 <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                  <label htmlFor="amount" className='whitespace-nowrap text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>Amount Tk.</label>
+                  <label htmlFor="amount" className='whitespace-nowrap text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>{t('uiLabel.Amount Tk.')}</label>
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="text-xs font-medium text-gray-700 dark:text-gray-200">
-                      <span className='font-semibold'> {formData.onlySalesPosting ? 'Sales' : 'Both'}</span>
+                      <span className='font-semibold'> {formData.onlySalesPosting ? t('invoiceUi.sales') : t('uiLabel.Both')}</span>
                     </span>
                     <label
                       htmlFor="onlySalesPosting"
                       className="relative inline-flex cursor-pointer items-center"
-                      title="It helps to identify whether the transaction amount is for sales only or includes both purchase and sales."
+                      title={t('invoiceUi.tradingAmountScopeHint')}
                     >
                       <Input
                         id="onlySalesPosting"
@@ -1338,7 +1338,7 @@ const TradingCombinedEntry = () => {
                   value={String(formData.amount ?? '')}
                   name="amount"
                   type="number"
-                  placeholder="Transaction Amount"
+                  placeholder={t('uiLabel.Transaction Amount')}
                   label=""
                   className="py-1"
                   onChange={handleFormChange}
@@ -1350,8 +1350,8 @@ const TradingCombinedEntry = () => {
                 value={String(formData.salesDiscountAmt ?? '')}
                 name="salesDiscountAmt"
                 type="number"
-                placeholder="Discount Amount"
-                label="Discount Amount"
+                placeholder={t('uiLabel.Discount Amount')}
+                label={t('uiLabel.Discount Amount')}
                 className="py-1"
                 onChange={handleFormChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
@@ -1361,7 +1361,7 @@ const TradingCombinedEntry = () => {
                     so label and strip share the line in a third of the form. */}
                 <div className="@container mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <label htmlFor="notes" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                    Notes
+                    {t('uiLabel.Notes')}
                   </label>
 
                   {showCombinedInvoiceNote && (
@@ -1376,14 +1376,14 @@ const TradingCombinedEntry = () => {
                       value={`P: ${formData.purchaseNotes || '-'} | S: ${formData.salesNotes || '-'}`}
                       name="notes"
                       readOnly
-                      title={`Purchase: ${formData.purchaseNotes || '-'}\nSales: ${formData.salesNotes || '-'}`}
+                      title={`${t('invoiceUi.purchase')}: ${formData.purchaseNotes || '-'}\n${t('invoiceUi.sales')}: ${formData.salesNotes || '-'}`}
                       onFocus={() => setShowNotesModal(true)}
                       onKeyDown={(e) => handleInputKeyDown(e, 'product')}
                       className={fieldClass(undefined, 'w-full cursor-pointer pr-9')}
                     />
                     <IconButton
                       icon={<FiEdit2 className="h-4 w-4" />}
-                      title="Edit the two notes"
+                      title={t('uiLabel.Edit the two notes')}
                       tone="primary"
                       onClick={() => setShowNotesModal(true)}
                       className="absolute right-2 top-1/2 -translate-y-1/2"
@@ -1394,7 +1394,7 @@ const TradingCombinedEntry = () => {
                     id="notes"
                     value={formData.notes}
                     name="notes"
-                    placeholder="Notes"
+                    placeholder={t('uiLabel.Notes')}
                     list="combined-notes-suggestions"
                     autoComplete="off"
                     onChange={handleFormChange}
@@ -1413,18 +1413,18 @@ const TradingCombinedEntry = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mt-0">
               <div className="mt-4">
                 <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">
-                  Purchase Tk. {thousandSeparator(purchaseTotal)}
+                  {t('invoiceUi.purchaseTk')} {thousandSeparator(purchaseTotal)}
                 </p>
               </div>
               <div className="mt-4">
                 <p className="text-sm font-bold dark:text-[rgb(var(--c-text))]">
-                  Sales Tk. {thousandSeparator(salesTotal)}
+                  {t('invoiceUi.salesTk')} {thousandSeparator(salesTotal)}
                 </p>
               </div>
 
               <div className="mt-4">
                 <p className={`text-sm font-bold ${profitAmount >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                  {profitAmount > 0 ? 'Profit Tk.' : profitAmount < 0 ? 'Loss Tk.' : ''} {thousandSeparator(Math.abs(profitAmount))}
+                  {profitAmount > 0 ? t('invoiceUi.profitTk') : profitAmount < 0 ? t('invoiceUi.lossTk') : ''} {thousandSeparator(Math.abs(profitAmount))}
                 </p>
               </div>
             </div>
@@ -1452,7 +1452,7 @@ const TradingCombinedEntry = () => {
             <div className="grid grid-cols-1 gap-2">
               <div>
                 <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>
-                  Select Product
+                  {t('uiLabel.Select Product')}
                 </label>
                 <ProductDropdown
                   id="product"
@@ -1479,8 +1479,8 @@ const TradingCombinedEntry = () => {
                 value={productData.bag || ''}
                 name="bag"
                 type="number"
-                placeholder="Bag Number"
-                label="Bag Number"
+                placeholder={t('uiLabel.Bag Number')}
+                label={t('uiLabel.Bag Number')}
                 className="py-1"
                 onChange={handleProductChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'qty')}
@@ -1490,8 +1490,8 @@ const TradingCombinedEntry = () => {
                 value={productData.variance || ''}
                 name="variance"
                 type="number"
-                placeholder="Weight Variance"
-                label="Weight Variance"
+                placeholder={t('uiLabel.Weight Variance')}
+                label={t('uiLabel.Weight Variance')}
                 className="py-1"
                 disabled={!productData.variance_type || productData.variance_type === 'Not Applicable'}
                 onChange={handleProductChange}
@@ -1499,13 +1499,13 @@ const TradingCombinedEntry = () => {
               />
               <div>
                 <label htmlFor="" className='text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]'>
-                  Variance Type
+                  {t('uiLabel.Variance Type')}
                 </label>
                 <SelectWeightVariance
                   value={productData.variance_type}
                   onChange={handleVarianceTypeChange}
                   defaultValue={productData?.variance_type || ''}
-                  className="w-full h-8.5"
+                  className="w-full"
                 />
               </div>
             </div>
@@ -1517,13 +1517,13 @@ const TradingCombinedEntry = () => {
                   value={productData.qty || ''}
                   name="qty"
                   type="number"
-                  placeholder="Quantity"
-                  label="Quantity"
+                  placeholder={t('uiLabel.Quantity')}
+                  label={t('uiLabel.Quantity')}
                   className="py-1"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'purchase_price')}
+                  suffix={productData.unit || ''}
                 />
-                <span className="absolute right-3 top-8 z-50 text-xs">{productData.unit || ''}</span>
               </div>
               <div className="relative">
                 <InputElement
@@ -1531,15 +1531,13 @@ const TradingCombinedEntry = () => {
                   value={productData.purchase_price || ''}
                   name="purchase_price"
                   type="number"
-                  placeholder="Enter Purchase Rate"
-                  label="Purchase Rate"
+                  placeholder={t('invoiceUi.enterPurchaseRate')}
+                  label={t('uiLabel.Purchase Rate')}
                   className="py-1"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'sales_price')}
+                  suffix={thousandSeparator(purchaseLineTotal)}
                 />
-                <span className="absolute right-3 top-8 z-50 text-xs">
-                  {thousandSeparator(purchaseLineTotal)}
-                </span>
               </div>
               <div className="relative">
                 <InputElement
@@ -1547,15 +1545,13 @@ const TradingCombinedEntry = () => {
                   value={productData.sales_price || ''}
                   name="sales_price"
                   type="number"
-                  placeholder="Sales Rate"
-                  label="Sales Rate"
+                  placeholder={t('uiLabel.Sales Rate')}
+                  label={t('uiLabel.Sales Rate')}
                   className="py-1"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
+                  suffix={thousandSeparator(salesLineTotal)}
                 />
-                <span className="absolute right-3 top-8 z-50 text-xs">
-                  {thousandSeparator(salesLineTotal)}
-                </span>
               </div>
             </div>
 
@@ -1567,7 +1563,7 @@ const TradingCombinedEntry = () => {
                 id="addProduct"
                 onClick={addProduct}
                 buttonLoading={buttonLoading}
-                label={editingProductId ? 'Update Item' : 'Add New'}
+                label={editingProductId ? t('uiLabel.Update Item') : t('uiLabel.Add New')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0 py-1.5"
                 icon={
@@ -1581,7 +1577,7 @@ const TradingCombinedEntry = () => {
               <ButtonLoading
                 onClick={() => handleSave()}
                 buttonLoading={saveButtonLoading}
-                label={saveButtonLoading ? 'Saving...' : editingCombinedNumber ? 'Update' : 'Save'}
+                label={saveButtonLoading ? t('uiLabel.Saving...') : editingCombinedNumber ? t('uiLabel.Update') : t('uiLabel.Save')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiSave className="text-lg mr-2" />}
@@ -1590,7 +1586,7 @@ const TradingCombinedEntry = () => {
               <ButtonLoading
                 onClick={resetForm}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -1598,7 +1594,7 @@ const TradingCombinedEntry = () => {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -1615,15 +1611,15 @@ const TradingCombinedEntry = () => {
           <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
             <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
               <tr>
-                <th className="px-2 py-2 text-center">SL. NO.</th>
-                <th className="px-2 py-2">PRODUCT NAME</th>
-                <th className="px-2 py-2 text-right">WEIGHT VARIANCE</th>
-                <th className="px-2 py-2 text-right">QUANTITY</th>
-                <th className="px-2 py-2 text-right">PURCHASE RATE</th>
-                <th className="px-2 py-2 text-right">PURCHASE</th>
-                <th className="px-2 py-2 text-right">SALES RATE</th>
-                <th className="px-2 py-2 text-right">TOTAL</th>
-                <th className="px-2 py-2 text-center">ACTION</th>
+                <th className="px-2 py-2 text-center">{t('uiLabel.SL. NO.')}</th>
+                <th className="px-2 py-2">{t('uiLabel.PRODUCT NAME')}</th>
+                <th className="px-2 py-2 text-right">{t('invoiceUi.weightVarianceColumn')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.QUANTITY')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.PURCHASE RATE')}</th>
+                <th className="px-2 py-2 text-right">{t('invoiceUi.purchaseColumn')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.SALES RATE')}</th>
+                <th className="px-2 py-2 text-right">{t('uiLabel.TOTAL')}</th>
+                <th className="px-2 py-2 text-center">{t('uiLabel.ACTION')}</th>
               </tr>
             </thead>
             <tbody>
@@ -1670,7 +1666,7 @@ const TradingCombinedEntry = () => {
                           onClick={() => handleEdit(row)}
                           className="px-1.5 text-blue-500"
                           type="button"
-                          title="Edit"
+                          title={t('uiLabel.Edit')}
                         >
                           <FiEdit2 className="h-6 w-6" />
                         </Button>
@@ -1678,7 +1674,7 @@ const TradingCombinedEntry = () => {
                           onClick={() => handleDelete(row.id)}
                           className="px-1.5 text-danger"
                           type="button"
-                          title="Delete"
+                          title={t('uiLabel.Delete')}
                         >
                           <FiTrash2 className="h-6 w-6" />
                         </Button>

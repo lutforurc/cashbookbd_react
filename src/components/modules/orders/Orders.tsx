@@ -1,4 +1,6 @@
 import { CARD, SURFACE, TABLE_HEAD } from '../../../theme/surfaceStyles';
+import { FIELD_LABEL } from '../../../theme/fieldStyles';
+import { useTranslation } from 'react-i18next';
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatAppDate } from '../../utils/utils-functions/appDate';
@@ -448,6 +450,7 @@ const orderDocumentData = (order: any): DocumentData => {
 };
 
 const Orders = () => {
+  const { t } = useTranslation('common');
   const orders = useSelector((state) => state.orders);
   const settings = useSelector((state: any) => state.settings);
   const dispatch = useDispatch();
@@ -1030,7 +1033,7 @@ const Orders = () => {
       }
     } catch (error) {
       console.error(error);
-      toast.error('Order print data load failed.');
+      toast.error(t('trxUi.orderPrintLoadFailed'));
     } finally {
       setPrintingOrderId(null);
     }
@@ -1162,7 +1165,7 @@ const Orders = () => {
       }, 0);
     } catch (error) {
       console.error(error);
-      toast.error('Orders print data load.');
+      toast.error(t('trxUi.ordersPrintLoadFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -1431,7 +1434,7 @@ const Orders = () => {
 
   return (
     <div>
-      <HelmetTitle title={'Order List'} />
+      <HelmetTitle title={t('uiLabel.Order List')} />
       <div className="mb-2">
         <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-end gap-2' : 'flex flex-col'}`}>
           <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[320px] flex-1'}>
@@ -1466,32 +1469,32 @@ const Orders = () => {
                 >
                   {useFilterMenuEnabled && (
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Show Rows
+                      <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                        {t('uiLabel.Show Rows')}
                       </label>
-                      <SelectOption onChange={handleSelectChange} className="h-9 w-full" />
+                      <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-full" />
                     </div>
                   )}
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Order Type
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Order Type')}
                     </label>
                     <OrderTypes
                       onChange={handleOrderChange}
                       value={orderType}
-                      className="h-9 w-full"
+                      className="w-full"
                     />
                   </div>
                   <div>
-                    {/* <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Order Status
+                    {/* <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Order Status')}
                     </label> */}
                     {/* <OrderTypes onChange={handleOrderChange} className="h-9 w-full" /> */}
                     <DropdownCommon
  id="status"
  name={'status'}
- label="Order Status"
+ label={t('uiLabel.Order Status')}
  onChange={handleOrderStatus}
  className="bg-transparent"
  value={orderStatus}
@@ -1500,8 +1503,8 @@ const Orders = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Account
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Account')}
                     </label>
                     <DdlMultiline
  onSelect={handleLedgerSelect}
@@ -1512,8 +1515,8 @@ const Orders = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Product
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Product')}
                     </label>
                     <ProductDropdown
  onSelect={selectedProduct}
@@ -1523,14 +1526,14 @@ const Orders = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Order Start Date
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Order Start Date')}
                     </label>
                     <InputDatePicker
  id="order_start_date"
  name="order_start_date"
  setCurrentDate={handleStartDate}
- placeholder="Order Start Date"
+ placeholder={t('uiLabel.Order Start Date')}
  className="font-medium text-sm w-full "
  selectedDate={startDate ? new Date(startDate) : null}
  setSelectedDate={(date) => setStartDate(formatDateValue(date))}
@@ -1538,14 +1541,14 @@ const Orders = () => {
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Order End Date
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Order End Date')}
                     </label>
                     <InputDatePicker
  id="order_end_date"
  name="order_end_date"
  setCurrentDate={handleEndDate}
- placeholder="Order End Date"
+ placeholder={t('uiLabel.Order End Date')}
  className="font-medium text-sm w-full "
  selectedDate={endDate ? new Date(endDate) : null}
  setSelectedDate={(date) => setEndDate(formatDateValue(date))}
@@ -1553,8 +1556,8 @@ const Orders = () => {
                   </div>
 
                   <div className={useFilterMenuEnabled ? '' : 'xl:hidden'}>
-                    <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                      Search
+                    <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                      {t('uiLabel.Search')}
                     </label>
                     <SearchInput
  search={search}
@@ -1571,14 +1574,14 @@ const Orders = () => {
                     <ButtonLoading
                       onClick={handleSearchButton}
                       buttonLoading={false}
-                      label="Apply"
+                      label={t('uiLabel.Apply')}
                       className="whitespace-nowrap"
                        icon={<FiCheckSquare />}
                     />
                     <ButtonLoading
                       onClick={handleResetFilters}
                       buttonLoading={resetButtonLoading}
-                      label="Reset"
+                      label={t('uiLabel.Reset')}
                       className="whitespace-nowrap"
                       icon={<FiRefreshCw />}
                     />
@@ -1590,14 +1593,14 @@ const Orders = () => {
 
           <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm dark:text-[rgb(var(--c-text))] text-slate-900 md:block dark:text-slate-300f' : 'hidden'}`}>
             {searchFilter || orderType || selectedLedger?.value || selectedProductOption?.value || startDate || endDate
-              ? 'Filters applied' : 'Use the filter'}
+              ? t('trxUi.filtersApplied') : t('uiLabel.Use the filter')}
           </div>
 
           <div className={useFilterMenuEnabled ? 'hidden' : 'flex flex-wrap items-end justify-between gap-3'}>
             <div className="flex flex-wrap items-end gap-2">
               <div className="hidden xl:block xl:min-w-[300px]">
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  Search
+                <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
+                  {t('uiLabel.Search')}
                 </label>
                 <SearchInput
  search={search}
@@ -1608,7 +1611,7 @@ const Orders = () => {
               <ButtonLoading
                 onClick={handleSearchButton}
                 buttonLoading={false}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 className="whitespace-nowrap"
                  icon={<FiCheckSquare />}
                  />
@@ -1616,7 +1619,7 @@ const Orders = () => {
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={resetButtonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 className="whitespace-nowrap"
                 icon={<FiRefreshCw />}
               />
@@ -1624,7 +1627,7 @@ const Orders = () => {
             </div>
             <div className="flex flex-wrap items-end gap-2">
               <div className="shrink-0">
-                <SelectOption onChange={handleSelectChange} value={String(perPage)} className="h-9 w-24!" />
+                <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24!" />
               </div>
               <div className="shrink-0">
                 <PrintRowsInput
@@ -1650,14 +1653,14 @@ const Orders = () => {
               </div>
               <PrintButton
                 onClick={() => void handleListPrint()}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="shrink-0 whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
               />
               <div className="shrink-0">
                 <ButtonLoading
                   onClick={() => navigate('/orders/add-order')}
                   buttonLoading={false}
-                  label="New Order"
+                  label={t('uiLabel.New Order')}
                   className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />
@@ -1669,7 +1672,7 @@ const Orders = () => {
             <>
               <div className="flex shrink-0 items-end gap-2">
                 <div className="shrink-0">
-                  <SelectOption onChange={handleSelectChange} value={String(perPage)} className="h-9 w-24!" />
+                  <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24!" />
                 </div>
                 <div className="shrink-0">
                   <PrintRowsInput
@@ -1695,7 +1698,7 @@ const Orders = () => {
                 </div>
                 <PrintButton
                   onClick={() => void handleListPrint()}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   className="shrink-0 whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
                 />
               </div>
@@ -1703,7 +1706,7 @@ const Orders = () => {
                 <ButtonLoading
                   onClick={() => navigate('/orders/add-order')}
                   buttonLoading={false}
-                  label="New Order"
+                  label={t('uiLabel.New Order')}
                   className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />

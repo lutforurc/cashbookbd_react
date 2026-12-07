@@ -1,6 +1,8 @@
 import { iconButtonQuiet } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 
 import { FIELD_LABEL } from '../../../theme/fieldStyles';
@@ -39,9 +41,10 @@ import { API_HOTEL_AMENITY_KIT_URL, API_HOTEL_ITEM_STOCK_URL } from '../../servi
  * screen to show it.
  */
 
+/** `name` is a translation key, translated where the list is drawn. */
 const BASIS_OPTIONS = [
-  { id: 'room', name: 'Per room' },
-  { id: 'guest', name: 'Per guest' },
+  { id: 'room', name: 'hotelUi.amenityKits.perRoom' },
+  { id: 'guest', name: 'hotelUi.amenityKits.perGuest' },
 ];
 
 type KitLine = {
@@ -69,12 +72,13 @@ const blankKit = () => ({
 });
 
 /** "Soap 2 per guest" -- what a line says in one line of a table. */
-const lineWords = (line: any) =>
-  `${line.item_name ?? (line.item_id ? '#' + line.item_id : 'Old product — pick again')} ${Number(line.quantity)}${
+const lineWords = (line: any, t: TFunction) =>
+  `${line.item_name ?? (line.item_id ? '#' + line.item_id : t('hotelUi.amenityKits.oldProduct'))} ${Number(line.quantity)}${
     line.unit_name ? ' ' + line.unit_name : ''
-  } ${line.basis === 'guest' ? 'per guest' : 'per room'}`;
+  } ${line.basis === 'guest' ? t('hotelUi.amenityKits.perGuestLower') : t('hotelUi.amenityKits.perRoomLower')}`;
 
 const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
+  const { t } = useTranslation();
   const [rows, setRows] = useState<any[]>([]);
   const [roomTypes, setRoomTypes] = useState<any[]>([]);
   const [note, setNote] = useState('');
@@ -114,7 +118,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
       setNote(data.note ?? '');
     } catch (error: any) {
       setRows([]);
-      toast.error(error?.response?.data?.message || 'Could not read the kits');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityKits.errReadKits'));
     } finally {
       setLoading(false);
     }
@@ -139,15 +143,15 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
     return [
       // Without this the box would show the first room type while the form
       // still holds nothing, and Save would refuse a choice the user can see.
-      { id: '', name: 'Choose a room type' },
+      { id: '', name: t('hotelUi.amenityKits.chooseRoomType') },
       ...roomTypes
         .filter((type: any) => !type.has_kit || type.id === current)
         .map((type: any) => ({
           id: type.id,
-          name: `${type.name} — holds ${type.capacity}`,
+          name: t('hotelUi.amenityKits.holdsName', { name: type.name, n: type.capacity }),
         })),
     ];
-  }, [roomTypes, form?.room_type_id]);
+  }, [roomTypes, form?.room_type_id, t]);
 
   const openNew = () => {
     setDropped(0);
@@ -185,12 +189,12 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
 
   const addLine = () => {
     if (!line.item_id) {
-      toast.error('Pick an item first');
+      toast.error(t('hotelUi.amenityIssueForm.pickItem'));
       return;
     }
 
     if (!Number(line.quantity)) {
-      toast.error('How many of them?');
+      toast.error(t('hotelUi.amenityIssueForm.howMany'));
       return;
     }
 
@@ -198,7 +202,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
     // guest -- is not a richer standard; it is two expectations added together
     // that nobody can read apart. The server refuses it too.
     if (lines.some((row) => Number(row.item_id) === Number(line.item_id))) {
-      toast.error('That item is already on this kit');
+      toast.error(t('hotelUi.amenityKits.alreadyOnKit'));
       return;
     }
 
@@ -208,12 +212,12 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
 
   const save = async () => {
     if (!form?.room_type_id) {
-      toast.error('Which room type is this the kit for?');
+      toast.error(t('hotelUi.amenityKits.whichRoomType'));
       return;
     }
 
     if (!form?.name?.trim()) {
-      toast.error('The kit needs a name');
+      toast.error(t('hotelUi.amenityKits.needsName'));
       return;
     }
 
@@ -233,12 +237,12 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
         })),
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('uiLabel.Saved'));
       setForm(null);
       setLines([]);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save the kit');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityKits.errSaveKit'));
     } finally {
       setSaving(false);
     }
@@ -249,10 +253,10 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
       const res = await httpService.post(`${API_HOTEL_AMENITY_KIT_URL}/delete/${id}`, {
         branch_id: branchId,
       });
-      toast.success(res?.data?.message || 'Removed');
+      toast.success(res?.data?.message || t('hotelUi.amenityKits.removed'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not remove it');
+      toast.error(error?.response?.data?.message || t('hotelUi.amenityKits.errRemove'));
     }
   };
 
@@ -260,13 +264,13 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
     () => [
       {
         key: 'room_type_name',
-        header: 'Room type',
+        header: t('uiLabel.Room type'),
         render: (row: any) => row.room_type_name ?? `#${row.room_type_id}`,
       },
-      { key: 'name', header: 'Kit' },
+      { key: 'name', header: t('hotelUi.amenityKits.kit') },
       {
         key: 'items',
-        header: 'What goes in',
+        header: t('hotelUi.amenityKits.whatGoesIn'),
         render: (row: any) =>
           row.items?.length ? (
             <div className="flex flex-wrap gap-1">
@@ -279,7 +283,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                       : 'bg-gray-100 text-gray-700 dark:bg-gray-700/50 dark:text-gray-200'
                   }`}
                 >
-                  {lineWords(item)}
+                  {lineWords(item, t)}
                 </span>
               ))}
             </div>
@@ -287,12 +291,12 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
             // Not the same as "expects nothing" -- an empty kit is a standard
             // nobody has written yet, and the report names it rather than
             // reading it as a zero.
-            <span className="text-amber-700 dark:text-amber-300">Nothing listed yet</span>
+            <span className="text-amber-700 dark:text-amber-300">{t('hotelUi.amenityKits.nothingListed')}</span>
           ),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -309,12 +313,12 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
         ),
       },
     ],
-    [confirmId],
+    [confirmId, t],
   );
 
   return (
     <SetupShell
-      noun="Kit"
+      noun={t('hotelUi.amenityKits.kit')}
       note={note}
       formOpen={form !== null}
       editing={!!form?.id}
@@ -334,49 +338,49 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                 <InputElement
                   id="kit_room_type_locked"
                   name="room_type_locked"
-                  label="Room type"
+                  label={t('uiLabel.Room type')}
                   value={
                     roomTypes.find((type: any) => type.id === Number(form.room_type_id))?.name ??
                     `#${form.room_type_id}`
                   }
                   disabled
                   onChange={() => {}}
-                  title="A kit belongs to its room type. Remove it and make another one to move it."
+                  title={t('hotelUi.amenityKits.roomTypeLockedTitle')}
                 />
               ) : (
                 <DropdownCommon
                   id="kit_room_type"
                   name="room_type_id"
-                  label="Room type"
+                  label={t('uiLabel.Room type')}
                   data={roomTypeOptions}
                   value={String(form.room_type_id ?? '')}
                   onChange={set('room_type_id')}
-                  description="Room types that already have a kit are not listed."
+                  description={t('hotelUi.amenityKits.roomTypeHelp')}
                 />
               )}
               <InputElement
                 id="kit_name"
                 name="name"
-                label="Kit name"
-                placeholder="Deluxe daily make-up"
+                label={t('uiLabel.Kit name')}
+                placeholder={t('hotelUi.amenityKits.kitNamePh')}
                 value={form.name}
                 onChange={set('name')}
               />
               <InputElement
                 id="kit_notes"
                 name="notes"
-                label="Note"
-                placeholder="Optional"
+                label={t('uiLabel.Note')}
+                placeholder={t('uiLabel.Optional')}
                 value={form.notes ?? ''}
                 onChange={set('notes')}
               />
               <DropdownCommon
                 id="kit_status"
                 name="status"
-                label="Status"
+                label={t('uiLabel.Status')}
                 data={[
-                  { id: 1, name: 'Active' },
-                  { id: 0, name: 'Inactive' },
+                  { id: 1, name: t('uiLabel.Active') },
+                  { id: 0, name: t('uiLabel.Inactive') },
                 ]}
                 value={String(form.status ?? 1)}
                 onChange={set('status')}
@@ -393,9 +397,9 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                   <label
                     htmlFor="kitProduct"
                     className={`${FIELD_LABEL} cursor-help text-left text-sm decoration-dotted underline-offset-2 hover:underline`}
-                    title="An expense item from Fixed Assets → Items. Only the items a kit names are measured by the variance report — anything else that leaves the store is somebody else's material."
+                    title={t('hotelUi.amenityKits.itemTitle')}
                   >
-                    Item
+                    {t('uiLabel.Item')}
                   </label>
                   <ExpenseItemSelect
                     id="kitProduct"
@@ -417,7 +421,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                     name="quantity"
                     type="number"
                     min={0}
-                    label="How many"
+                    label={t('uiLabel.How many')}
                     placeholder="1"
                     value={line.quantity}
                     onChange={(e: any) =>
@@ -433,14 +437,14 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                   <label
                     htmlFor="kit_basis"
                     className={`${FIELD_LABEL} cursor-help text-left text-sm decoration-dotted underline-offset-2 hover:underline`}
-                    title="Per room counts once however many people are in it. Per guest counts for each person in the room that night."
+                    title={t('hotelUi.amenityKits.basisTitle')}
                   >
-                    Counted
+                    {t('uiLabel.Counted')}
                   </label>
                   <DropdownCommon
                     id="kit_basis"
                     name="basis"
-                    data={BASIS_OPTIONS}
+                    data={BASIS_OPTIONS.map((option) => ({ ...option, name: t(option.name) }))}
                     value={line.basis}
                     onChange={(e: any) => setLine((prev) => ({ ...prev, basis: e.target.value }))}
                   />
@@ -448,7 +452,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                 <div className="md:col-span-2">
                   <ButtonLoading
                     onClick={addLine}
-                    label="Add to kit"
+                    label={t('uiLabel.Add to kit')}
                     variant="primary"
                     icon={<FiPlus size={16} />}
                   />
@@ -457,10 +461,9 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
 
               {dropped ? (
                 <p className="mt-2 text-xs leading-snug text-warning">
-                  {dropped} {dropped === 1 ? 'line' : 'lines'} of this kit {dropped === 1 ? 'is' : 'are'} on
-                  an old product and {dropped === 1 ? 'is' : 'are'} not listed below. Saving removes{' '}
-                  {dropped === 1 ? 'it' : 'them'} — pick the item again first, or close the form to keep
-                  the kit as it is.
+                  {dropped === 1
+                    ? t('hotelUi.amenityKits.droppedOne')
+                    : t('hotelUi.amenityKits.droppedMany', { n: dropped })}
                 </p>
               ) : null}
 
@@ -469,10 +472,10 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-[rgb(var(--c-border))] text-left">
-                        <th className="py-1 pr-2">Item</th>
-                        <th className="py-1 pr-2 text-right">How many</th>
-                        <th className="py-1 pr-2">Counted</th>
-                        <th className="w-16 py-1 text-center">Out</th>
+                        <th className="py-1 pr-2">{t('uiLabel.Item')}</th>
+                        <th className="py-1 pr-2 text-right">{t('uiLabel.How many')}</th>
+                        <th className="py-1 pr-2">{t('uiLabel.Counted')}</th>
+                        <th className="w-16 py-1 text-center">{t('hotelUi.amenityIssueForm.colOut')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -483,7 +486,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                             {Number(row.quantity)} {row.unit_name ?? ''}
                           </td>
                           <td className="py-1 pr-2">
-                            {row.basis === 'guest' ? 'Per guest' : 'Per room'}
+                            {row.basis === 'guest' ? t('hotelUi.amenityKits.perGuest') : t('hotelUi.amenityKits.perRoom')}
                           </td>
                           <td className="py-1 text-center">
                             <button
@@ -492,7 +495,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                               onClick={() =>
                                 setLines((prev) => prev.filter((_, i) => i !== index))
                               }
-                              title="Take this line out of the kit"
+                              title={t('hotelUi.amenityKits.removeLine')}
                             >
                               <FiTrash2 size={15} />
                             </button>
@@ -511,9 +514,9 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
                       new kit being typed. */}
                   <span
                     className="cursor-help decoration-dotted underline underline-offset-2"
-                    title="A kit with no lines expects nothing, and the variance report names it rather than reading it as a zero."
+                    title={t('hotelUi.amenityKits.emptyTitle')}
                   >
-                    Nothing in the kit yet.
+                    {t('hotelUi.amenityKits.emptyKit')}
                   </span>
                 </p>
               )}
@@ -524,7 +527,7 @@ const AmenityKitsTab = ({ branchId }: { branchId: number }) => {
       columns={columns}
       rows={rows}
       loading={loading}
-      emptyMessage="No kits yet. A kit is what a room of one type should be made up with — the number the store's issues are measured against."
+      emptyMessage={t('hotelUi.amenityKits.emptyMessage')}
       page={1}
       totalPages={1}
       onPageChange={() => {}}

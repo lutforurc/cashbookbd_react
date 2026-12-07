@@ -1,3 +1,4 @@
+import i18n from '../../../i18n';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import httpService from '../../services/httpService';
 import {
@@ -99,7 +100,7 @@ export const labourCategoryList = createAsyncThunk(
       const response = await httpService.get(API_LABOUR_CATEGORY_LIST_URL, { params });
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not load labour categories'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.loadCategoriesFailed')));
     }
   },
 );
@@ -111,7 +112,7 @@ export const labourCategoryDdl = createAsyncThunk(
       const response = await httpService.get(API_LABOUR_CATEGORY_DDL_URL);
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not load labour categories'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.loadCategoriesFailed')));
     }
   },
 );
@@ -132,7 +133,7 @@ export const labourCategorySave = createAsyncThunk(
 
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not save the labour category'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.saveCategoryFailed')));
     }
   },
 );
@@ -144,7 +145,7 @@ export const labourCategoryDelete = createAsyncThunk(
       const response = await httpService.post(`${API_LABOUR_CATEGORY_DELETE_URL}/${id}`);
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not delete the labour category'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.deleteCategoryFailed')));
     }
   },
 );
@@ -158,7 +159,7 @@ export const labourCategoryStatus = createAsyncThunk(
       });
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not change the status'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.statusChangeFailed')));
     }
   },
 );
@@ -172,7 +173,7 @@ export const labourItemList = createAsyncThunk(
       const response = await httpService.get(API_LABOUR_ITEM_LIST_URL, { params });
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not load labour items'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.loadItemsFailed')));
     }
   },
 );
@@ -207,7 +208,7 @@ export const labourItemSave = createAsyncThunk(
 
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not save the labour item'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.saveItemFailed')));
     }
   },
 );
@@ -219,7 +220,7 @@ export const labourItemDelete = createAsyncThunk(
       const response = await httpService.post(`${API_LABOUR_ITEM_DELETE_URL}/${id}`);
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not delete the labour item'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.deleteItemFailed')));
     }
   },
 );
@@ -233,7 +234,7 @@ export const labourItemStatus = createAsyncThunk(
       });
       return response.data;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(readError(error, 'Could not change the status'));
+      return thunkAPI.rejectWithValue(readError(error, i18n.t('stockUi.labour.statusChangeFailed')));
     }
   },
 );
@@ -269,7 +270,7 @@ const labourSetupSlice = createSlice({
       })
       .addCase(labourCategoryList.rejected, (state, action) => {
         state.loading = false;
-        state.error = String(action.payload ?? 'Could not load labour categories');
+        state.error = String(action.payload ?? i18n.t('stockUi.labour.loadCategoriesFailed'));
       })
 
       .addCase(labourCategoryDdl.fulfilled, (state, action: any) => {
@@ -287,7 +288,7 @@ const labourSetupSlice = createSlice({
       })
       .addCase(labourItemList.rejected, (state, action) => {
         state.loading = false;
-        state.error = String(action.payload ?? 'Could not load labour items');
+        state.error = String(action.payload ?? i18n.t('stockUi.labour.loadItemsFailed'));
       });
 
     // Every save and delete shares one saving flag, so the buttons on both
@@ -303,7 +304,7 @@ const labourSetupSlice = createSlice({
         })
         .addCase(thunk.rejected, (state, action) => {
           state.saving = false;
-          state.error = String(action.payload ?? 'Save failed');
+          state.error = String(action.payload ?? i18n.t('stockUi.inOut.saveFailed'));
         });
     });
   },

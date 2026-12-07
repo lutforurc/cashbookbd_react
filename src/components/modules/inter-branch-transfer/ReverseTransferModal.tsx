@@ -4,6 +4,7 @@ import { buttonClass, ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useState } from 'react';
 import { FiRotateCcw, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import httpService from '../../services/httpService';
 import { API_INTERBRANCH_TRANSFER_REVERSE_URL } from '../../services/apiRoutes';
@@ -43,17 +44,18 @@ type Props = {
  * journals and keeps the originals for the audit.
  */
 const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }: Props) => {
+  const { t } = useTranslation();
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
 
   if (!transfer) return null;
 
   const isReceipt = scope === 'receipt';
-  const actionLabel = isReceipt ? 'Reverse Receipt' : 'Reverse Transfer';
+  const actionLabel = isReceipt ? t('uiLabel.Reverse Receipt') : t('uiLabel.Reverse Transfer');
 
   const handleConfirm = async () => {
     if (reason.trim().length < 3) {
-      toast.error('Enter a reason for the reversal.');
+      toast.error(t('stockUi.interBranch.enterReason'));
       return;
     }
 
@@ -69,17 +71,17 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
       if (result?.success) {
         toast.success(
           isReceipt
-            ? `Receipt for ${transfer.reference} reversed. It is pending receive again.`
-            : `Transfer ${transfer.reference} reversed.`,
+            ? t('stockUi.interBranch.receiptReversedToast', { ref: transfer.reference })
+            : t('stockUi.interBranch.transferReversedToast', { ref: transfer.reference }),
         );
         onReversed(result?.data?.data);
         onClose();
         return;
       }
 
-      toast.error(result?.message || 'The transfer could not be reversed.');
+      toast.error(result?.message || t('stockUi.interBranch.reverseFailed'));
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'The transfer could not be reversed.');
+      toast.error(err?.response?.data?.message || err?.message || t('stockUi.interBranch.reverseFailed'));
     } finally {
       setSaving(false);
     }
@@ -98,44 +100,44 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
         <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Reference</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Reference')}</p>
               <p className="font-semibold">{transfer.reference}</p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Amount</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Amount')}</p>
               <p className="font-semibold">{thousandSeparator(Number(transfer.amount) || 0)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">From → To</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.From → To')}</p>
               <p className="font-semibold">
                 {transfer.from_branch_name} → {transfer.to_branch_name}
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Received</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">{t('uiLabel.Received')}</p>
               <p className="font-semibold">
                 {formatDayMonthYear(transfer.receipt_date)}
-                {transfer.received_by_name ? ` by ${transfer.received_by_name}` : ''}
+                {transfer.received_by_name ? ` ${t('stockUi.interBranch.byUser', { name: transfer.received_by_name })}` : ''}
               </p>
             </div>
           </div>
 
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
             {isReceipt
-              ? "This reverses only your branch's receipt. The sender's payment stands and the transfer returns to Pending Receive, so it can be received again."
-              : "This reverses both sides: the sender's payment portion and the destination's receipt. The transfer becomes Reversed and is not reopened; enter a new payment to correct it."}
+              ? t('stockUi.interBranch.reverseReceiptHelp')
+              : t('stockUi.interBranch.reverseTransferHelp')}
           </p>
 
           <div className="mt-4">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Reason <span className="text-rose-500">*</span>
+              {t('uiLabel.Reason')} <span className="text-rose-500">*</span>
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               maxLength={255}
-              placeholder="Why is this transfer being reversed?"
+              placeholder={t('stockUi.interBranch.reasonPlaceholder')}
               className={`${FIELD_TEXTAREA} w-full px-3 py-2 text-sm`}
             />
           </div>
@@ -147,7 +149,7 @@ const ReverseTransferModal = ({ transfer, scope = 'full', onClose, onReversed }:
             onClick={onClose}
             className={buttonClass('outline', 'px-4 text-sm')}
           >
-            Cancel
+            {t('uiLabel.Cancel')}
           </button>
           <ButtonLoading
             type="button"

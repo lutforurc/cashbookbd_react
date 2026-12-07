@@ -288,6 +288,7 @@ import { ATTENDANCE_REPORT_TABS, ATTENDANCE_SETTINGS_TABS, ATTENDANCE_TABS, DESI
 import { branchFormVariant, branchInvoiceVariant, separateEntriesShown, unifiedEntryShown } from '../utils/userFeatureSettings';
 import { useSelector } from 'react-redux';
 import { useMenuLabel } from '../../i18n/menuLabel';
+import { useTranslation } from 'react-i18next';
 import { getCurrentLanguage } from '../../i18n/currentLanguage';
 import './Sidebar.css';
 import routes from '../services/appRoutes';
@@ -345,6 +346,7 @@ interface SidebarProps {
 const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps) => {
   const location = useLocation();
   const { pathname } = location;
+  const { t } = useTranslation();
   const isTopbar = mode === 'topbar';
   // Menu names follow the screen's language; English reads back unchanged.
   const ml = useMenuLabel();
@@ -469,6 +471,15 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
     if (isTopbar) {
       setOpenMenu(null);
     }
+  }, [isTopbar, pathname]);
+
+  // Below lg the sidebar is an overlay over the page: once a menu entry has
+  // taken the user somewhere, get it out of the way. From lg up it is docked
+  // beside the page and stays as it is.
+  useEffect(() => {
+    if (isTopbar) return;
+    if (window.matchMedia('(max-width: 1023.98px)').matches) setSidebarOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isTopbar, pathname]);
 
   // Handler to toggle menu
@@ -695,8 +706,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
               setOpenMenu(null);
             }}
             className={`hidden w-9 items-center justify-center rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] text-slate-600 shadow-sm transition hover:bg-gray-100 hover:text-slate-900 dark:border-white/20 dark:bg-white/10 dark:text-white dark:shadow-none dark:hover:border-white/40 dark:hover:bg-white/20 dark:hover:text-white lg:flex ${sidebarCollapsed ?'lg: lg:w-8 lg:flex-none':''}`}
-            title={sidebarCollapsed ? 'Show menu labels' : 'Show icons only'}
-            aria-label={sidebarCollapsed ? 'Show menu labels' : 'Show icons only'}
+            title={sidebarCollapsed ? t('shellUi.showMenuLabels') : t('shellUi.showIconsOnly')}
+            aria-label={sidebarCollapsed ? t('shellUi.showMenuLabels') : t('shellUi.showIconsOnly')}
           >
             {sidebarCollapsed ? <FiChevronRight size={18} /> : <FiChevronLeft size={18} />}
           </Button>

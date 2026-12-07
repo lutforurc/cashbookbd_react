@@ -90,7 +90,7 @@
     "video": "",
     "intro": "একটি ইউনিট বা পার্কিং স্পেসের সাইজ, খরচ, দর ও অবস্থা লেখা হয়।",
     "sections": [
-      { "heading": "ফর্ম", "menu": "Real Estate → Setup → Units → New Unit", "steps": ["Select Floor নির্বাচন করুন।", "Unit No ও Size (sqft) দিন।", "Allocated Cost ও Unite Rate লিখুন।", "Sale Date, Notes, Select Unit Type (Unit/Parking) ও Select Status দিন।", "Save চাপুন; বদলাতে Update।"] },
+      { "heading": "ফর্ম", "menu": "Real Estate → Setup → Units → New Unit", "steps": ["Select Floor নির্বাচন করুন।", "Unit No ও Size (sqft) দিন।", "Allocated Cost ও Unit Rate লিখুন।", "Sale Date, Notes, Select Unit Type (Unit/Parking) ও Select Status দিন।", "Save চাপুন; বদলাতে Update।"] },
       { "heading": "সতর্কতা", "warning": "Select Unit Type ভুল হলে পার্কিং ইউনিট হিসেবে বা উল্টোভাবে হিসাব হবে।" }
     ]
   },

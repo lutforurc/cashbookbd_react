@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 
@@ -84,28 +84,31 @@ import {
  * which is the honest picture — and the number is never rewritten to fix that.
  */
 
+// label/help hold translation keys; translated where drawn.
 const MISMATCH_TYPES: Record<string, { label: string; help: string }> = {
   company_missing: {
-    label: 'No Company',
-    help: 'Voucher belongs to no company — Profit & Loss counts it, Balance Sheet does not',
+    label: 'adminUi.vrSettings.typeNoCompany',
+    help: 'adminUi.vrSettings.typeNoCompanyHelp',
   },
   unbalanced: {
-    label: 'Unbalanced',
-    help: 'Debit and credit are not equal — every report is off by this amount. Fix is offered for a walk-in sale whose Sales line was credited the net instead of the invoice total, and for a cash voucher whose cash line also holds the money of other vouchers with the same number',
+    label: 'adminUi.vrSettings.typeUnbalanced',
+    help: 'adminUi.vrSettings.typeUnbalancedHelp',
   },
 };
 
-const typeLabel = (row: any) => MISMATCH_TYPES[row?.type]?.label ?? row?.type;
+const typeLabel = (row: any, t: (k: string) => string) =>
+  MISMATCH_TYPES[row?.type] ? t(MISMATCH_TYPES[row.type].label) : row?.type;
 
 /** Which repair a fixable row gets; the API names it in `fix_kind`. */
 const isSplitNumberCash = (row: any) => row?.fix_kind === 'split_number_cash';
 
+/** Returns a translation key. */
 const fixTitle = (row: any) => {
-  if (row?.type !== 'unbalanced') return 'Put this voucher under the company its branch belongs to';
+  if (row?.type !== 'unbalanced') return 'adminUi.vrSettings.fixTitleCompany';
 
   return isSplitNumberCash(row)
-    ? "Set the cash line to this voucher's own lines so it balances"
-    : 'Credit Sales with the invoice total so this voucher balances';
+    ? 'adminUi.vrSettings.fixTitleCash'
+    : 'adminUi.vrSettings.fixTitleSales';
 };
 
 /**
@@ -135,11 +138,11 @@ const ReportMismatch = () => {
 
       setRows(Array.isArray(payload) ? payload : []);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not load the mismatch list');
+      toast.error(error?.response?.data?.message || t('adminUi.vrSettings.loadMismatchFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -156,14 +159,14 @@ const ReportMismatch = () => {
       const res = await httpService.post(API_REPORT_MISMATCH_FIX_URL, { id: row.id, type: row.type });
 
       if (res?.data?.success === false) {
-        toast.error(res?.data?.error?.message || res?.data?.message || 'Could not be fixed');
+        toast.error(res?.data?.error?.message || res?.data?.message || t('adminUi.vrSettings.fixFailed'));
       } else {
-        toast.success(`${row.vr_no} has been fixed`);
+        toast.success(t('adminUi.vrSettings.fixed', { voucher: row.vr_no }));
       }
 
       await load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not be fixed');
+      toast.error(error?.response?.data?.message || t('adminUi.vrSettings.fixFailed'));
     } finally {
       setFixingId(null);
       setConfirmRow(null);
@@ -218,46 +221,46 @@ const ReportMismatch = () => {
   const columns = [
     {
       key: 'serial_number',
-      header: 'Sl. No.',
+      header: t('adminUi.vrSettings.slNo'),
       width: '60px',
       render: (row: any) => <div className="text-center">{row.serial_number}</div>,
     },
     {
       key: 'type',
-      header: 'Type',
+      header: t('uiLabel.Type'),
       width: '150px',
       render: (row: any) => (
-        <div title={MISMATCH_TYPES[row.type]?.help}>{typeLabel(row)}</div>
+        <div title={MISMATCH_TYPES[row.type] ? t(MISMATCH_TYPES[row.type].help) : undefined}>{typeLabel(row, t)}</div>
       ),
     },
     {
       key: 'vr_no',
-      header: 'Voucher No',
+      header: t('uiLabel.Voucher No'),
       width: '130px',
       render: (row: any) => <div>{row.vr_no}</div>,
     },
     {
       key: 'vr_date',
-      header: 'Voucher Date',
+      header: t('uiLabel.Voucher Date'),
       width: '110px',
       render: (row: any) => <div>{formatDate(row.vr_date)}</div>,
     },
     {
       key: 'detail',
-      header: 'Details',
+      header: t('uiLabel.Details'),
       render: (row: any) => (
         <div className="text-xs text-body dark:text-bodydark">{row.detail}</div>
       ),
     },
     {
       key: 'branch_name',
-      header: 'Branch',
+      header: t('uiLabel.Branch'),
       width: '150px',
       render: (row: any) => <div>{row.branch_name}</div>,
     },
     {
       key: 'amount',
-      header: 'Amount (Tk)',
+      header: t('adminUi.vrSettings.amountTk'),
       is_number: true,
       width: '130px',
       headerClass: 'text-right',
@@ -268,29 +271,29 @@ const ReportMismatch = () => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       width: '110px',
       render: (row: any) => (
         <div>
           {Number(row.status) === 1 ? (
-            'Active'
+            t('uiLabel.Active')
           ) : (
-            <span className="text-bodydark2">Recycled</span>
+            <span className="text-bodydark2">{t('adminUi.vrSettings.recycled')}</span>
           )}
         </div>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '150px',
       render: (row: any) =>
         row.type === 'company_missing' || (row.type === 'unbalanced' && row.fixable) ? (
           <ButtonLoading
             size="sm"
             variant="primary"
-            label="Fix"
-            title={fixTitle(row)}
+            label={t('adminUi.vrSettings.fix')}
+            title={t(fixTitle(row))}
             buttonLoading={fixingId === row.id}
             disabled={fixingId !== null}
             onClick={() => setConfirmRow(row)}
@@ -315,9 +318,9 @@ const ReportMismatch = () => {
           // button.
           <span
             className="text-xs text-bodydark2"
-            title={MISMATCH_TYPES[row.type]?.help}
+            title={MISMATCH_TYPES[row.type] ? t(MISMATCH_TYPES[row.type].help) : undefined}
           >
-            Cannot be fixed here
+            {t('adminUi.vrSettings.cannotFixHere')}
           </span>
         ),
     },
@@ -325,23 +328,15 @@ const ReportMismatch = () => {
 
   return (
     <div>
-      <HelmetTitle title="Report Mismatch" />
+      <HelmetTitle title={t('adminUi.vrSettings.reportMismatch')} />
 
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-lg font-semibold text-black dark:text-white">
-            Report Mismatch
+            {t('adminUi.vrSettings.reportMismatch')}
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-body dark:text-bodydark">
-            Two causes of a <span className="font-medium">Difference</span> in the Balance Sheet.{' '}
-            <span className="font-medium">No Company</span> — Profit &amp; Loss counts the voucher,
-            the Balance Sheet does not. <span className="font-medium">Unbalanced</span> — debit and
-            credit are not equal, so every report is off by that amount.{' '}
-            <span className="font-medium">Fix</span> is offered where no judgement call is needed: a
-            voucher with no company; a walk-in sale whose Sales line was credited the net instead
-            of the invoice total; and a cash voucher whose cash line also holds the money of other
-            vouchers with the same number. The first changes only the company; the other two
-            change only one amount on the voucher. No date or voucher number is touched.
+            <Trans i18nKey="adminUi.vrSettings.mismatchIntro" components={{ b: <span className="font-medium" /> }} />
           </p>
           <p className="mt-1 max-w-3xl text-sm text-body dark:text-bodydark">
             {t('reportMismatch.adjustIntro')}
@@ -349,7 +344,7 @@ const ReportMismatch = () => {
         </div>
 
         <ButtonLoading
-          label="Refresh"
+          label={t('uiLabel.Refresh')}
           icon={<FiRefreshCcw size={16} />}
           buttonLoading={loading}
           onClick={load}
@@ -363,11 +358,12 @@ const ReportMismatch = () => {
         <>
           {rows.length > 0 && (
             <p className="mb-2 text-sm text-body dark:text-bodydark">
-              {rows.length} voucher{rows.length === 1 ? '' : 's'} in total —{' '}
-              {Object.entries(MISMATCH_TYPES)
-                .map(([type, meta]) => `${meta.label} ${counts[type] ?? 0}`)
-                .join(', ')}
-              .
+              {t('adminUi.vrSettings.mismatchTotal', {
+                count: rows.length,
+                list: Object.entries(MISMATCH_TYPES)
+                  .map(([type, meta]) => `${t(meta.label)} ${counts[type] ?? 0}`)
+                  .join(', '),
+              })}
             </p>
           )}
 
@@ -378,7 +374,7 @@ const ReportMismatch = () => {
               // A voucher can trip two checks at once, so the type has to be in
               // the key — the id alone is not unique across the two kinds.
               getRowKey={(row: any) => `${row.type}-${row.id}`}
-              noDataMessage="No mismatch found — no voucher is company-less or unbalanced."
+              noDataMessage={t('adminUi.vrSettings.noMismatch')}
             />
           </div>
         </>
@@ -388,9 +384,9 @@ const ReportMismatch = () => {
           looks and behaves the same wherever it is met. */}
       <ConfirmModal
         show={Boolean(confirmRow)}
-        title="This voucher will be fixed"
-        confirmLabel="Fix"
-        cancelLabel="Cancel"
+        title={t('adminUi.vrSettings.willBeFixed')}
+        confirmLabel={t('adminUi.vrSettings.fix')}
+        cancelLabel={t('uiLabel.Cancel')}
         className="bg-primary hover:bg-primary/90"
         loading={fixingId !== null}
         onCancel={() => setConfirmRow(null)}
@@ -399,21 +395,21 @@ const ReportMismatch = () => {
           <div className="text-base leading-7 text-slate-700 dark:text-slate-200">
             <div>
               {confirmRow?.type !== 'unbalanced'
-                ? 'This voucher will be put under the company its branch belongs to:'
+                ? t('adminUi.vrSettings.confirmCompany')
                 : isSplitNumberCash(confirmRow)
-                  ? "The cash line of this voucher will be set to the total of its own lines, so the voucher balances:"
-                  : 'The Sales line of this voucher will be credited with the invoice total, so the voucher balances:'}
+                  ? t('adminUi.vrSettings.confirmCash')
+                  : t('adminUi.vrSettings.confirmSales')}
             </div>
             <div className="mt-2 border border-[rgb(var(--c-border))] px-3 py-2 text-sm">
               <div>
-                Voucher: <span className="font-bold">{confirmRow?.vr_no}</span>
+                {t('reportMismatch.voucher')}: <span className="font-bold">{confirmRow?.vr_no}</span>
               </div>
-              <div>Date: {formatDate(confirmRow?.vr_date)}</div>
-              <div>Branch: {confirmRow?.branch_name}</div>
-              <div>Amount: {thousandSeparator(confirmRow?.amount, 0)}</div>
+              <div>{t('reportMismatch.date')}: {formatDate(confirmRow?.vr_date)}</div>
+              <div>{t('uiLabel.Branch')}: {confirmRow?.branch_name}</div>
+              <div>{t('uiLabel.Amount')}: {thousandSeparator(confirmRow?.amount, 0)}</div>
               {confirmRow?.type === 'unbalanced' && (
                 <div>
-                  {isSplitNumberCash(confirmRow) ? 'Cash' : 'Sales credit'}:{' '}
+                  {isSplitNumberCash(confirmRow) ? t('uiLabel.Cash') : t('adminUi.vrSettings.salesCredit')}:{' '}
                   {thousandSeparator(confirmRow?.fix_from, 2)} →{' '}
                   <span className="font-bold">{thousandSeparator(confirmRow?.fix_to, 2)}</span>
                 </div>
@@ -421,10 +417,10 @@ const ReportMismatch = () => {
             </div>
             <div className="mt-2 text-sm">
               {confirmRow?.type !== 'unbalanced'
-                ? 'No amount, date, voucher number or posting line changes. The voucher simply stops belonging to no company.'
+                ? t('adminUi.vrSettings.noteCompany')
                 : isSplitNumberCash(confirmRow)
-                  ? 'Only that one cash amount changes. The party lines, the other vouchers with this number, the date and the voucher number stay as they are.'
-                  : 'Only that one Sales amount changes. The cash taken, the discount, the date and the voucher number stay as they are.'}
+                  ? t('adminUi.vrSettings.noteCash')
+                  : t('adminUi.vrSettings.noteSales')}
             </div>
           </div>
         }

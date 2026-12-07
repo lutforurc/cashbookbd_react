@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaRegHandshake } from 'react-icons/fa';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { CARD_FOOT, CardTitle } from './dashboardKit';
@@ -67,13 +68,19 @@ const severityFor = (index: number) => SEVERITY[Math.min(index, SEVERITY.length 
 const DueAgingCard: React.FC<DueAgingCardProps> = ({
   aging,
   isLoading,
-  title = 'Receivable Ageing',
-  overdueLabel = 'to chase',
-  advanceLabel = 'Advance received',
+  title: titleProp,
+  overdueLabel: overdueProp,
+  advanceLabel: advanceProp,
   href,
 }) => {
+  const { t } = useTranslation();
+  const title = titleProp ?? t('stockUi.dash.receivableAgeing');
+  const overdueLabel = overdueProp ?? t('stockUi.dash.toChase');
+  const advanceLabel = advanceProp ?? t('stockUi.dash.advanceReceived');
+  const parties = (n: number) =>
+    n === 1 ? t('stockUi.dash.oneParty', { n }) : t('stockUi.dash.nParties', { n });
   if (isLoading && !aging) {
-    return <div className="h-56 animate-pulse bg-slate-100 dark:bg-gray-800" />;
+    return <div className="h-56 animate-pulse bg-[rgb(var(--c-border))]" />;
   }
 
   if (!aging) return null;
@@ -107,7 +114,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
 
       <div className="px-4 pt-3">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-          Outstanding
+          {t('stockUi.dash.outstanding')}
         </p>
 
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -118,13 +125,13 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
               something to read. */}
           {overdue > 0 && (
             <span className="rounded-full bg-[rgb(var(--c-age-overdue))]/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[rgb(var(--c-age-overdue))]">
-              {overdueShare.toFixed(0)}% over 60 days
+              {t('stockUi.dash.pctOver60Days', { pct: overdueShare.toFixed(0) })}
             </span>
           )}
         </div>
 
         <p className="text-[11px] text-slate-400">
-          across {aging.parties} {aging.parties === 1 ? 'party' : 'parties'}
+          {t('stockUi.dash.acrossParties', { parties: parties(aging.parties) })}
         </p>
       </div>
 
@@ -142,7 +149,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
                 key={`stack-${bucket.label}`}
                 className={`h-full ${severityFor(index).bar}`}
                 style={{ width: `${width}%` }}
-                title={`${bucket.label} days — ${width.toFixed(0)}%`}
+                title={`${t('stockUi.dash.bucketDays', { label: bucket.label })} — ${width.toFixed(0)}%`}
               />
             );
           })}
@@ -162,7 +169,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-300">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${severity.bar}`} />
-                  {bucket.label} days
+                  {t('stockUi.dash.bucketDays', { label: bucket.label })}
                 </span>
                 <span
                   className={`tabular-nums font-bold ${
@@ -176,7 +183,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
               </div>
 
               <div className="mt-1 flex items-center gap-2">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-gray-700">
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[rgb(var(--c-border))]">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${severity.bar}`}
                     style={{ width: `${Math.max(width, amount > 0 ? 2 : 0)}%` }}
@@ -186,7 +193,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
                   {width >= 1 ? `${width.toFixed(0)}%` : amount > 0 ? '<1%' : '—'}
                 </span>
                 <span className="w-16 shrink-0 text-right tabular-nums text-slate-400">
-                  {bucket.parties} {bucket.parties === 1 ? 'party' : 'parties'}
+                  {parties(bucket.parties)}
                 </span>
               </div>
             </li>
@@ -207,7 +214,7 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
           all, rather than an empty one. */}
       {(overdue > 0 || Number(aging.advance) > 0) && (
         <div
-          className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-slate-50 dark:bg-gray-700/50`}
+          className={`${CARD_FOOT} justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]`}
         >
           <span
             className={`min-w-0 truncate font-semibold ${
@@ -218,8 +225,8 @@ const DueAgingCard: React.FC<DueAgingCardProps> = ({
           </span>
           <span className="shrink-0 tabular-nums text-slate-400">
             {Number(aging.advance) > 0
-              ? `${overdueParties > 0 ? `${overdueParties} parties · ` : ''}${advanceLabel} ${thousandSeparator(Math.round(Number(aging.advance)))}`
-              : `${overdueParties} ${overdueParties === 1 ? 'party' : 'parties'} over 60 days`}
+              ? `${overdueParties > 0 ? `${parties(overdueParties)} · ` : ''}${advanceLabel} ${thousandSeparator(Math.round(Number(aging.advance)))}`
+              : t('stockUi.dash.partiesOver60Days', { parties: parties(overdueParties) })}
           </span>
         </div>
       )}

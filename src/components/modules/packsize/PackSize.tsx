@@ -13,6 +13,7 @@ import { deletePackSize, getPackSize, storePackSize } from './packSizeSlice';
 import Table from '../../utils/others/Table';
 import InputElement from '../../utils/fields/InputElement';
 import { toast } from 'react-toastify';
+import { Trans, useTranslation } from 'react-i18next';
 
 const emptyEditForm = { id: '', pack_size_name: '', description: '' };
 
@@ -24,6 +25,7 @@ const emptyEditForm = { id: '', pack_size_name: '', description: '' };
  * company-wide, so there is no branch scoping here.
  */
 const PackSize = () => {
+  const { t } = useTranslation();
   const packSize = useSelector((state: any) => state.packSize);
   const dispatch = useDispatch<any>();
 
@@ -116,11 +118,11 @@ const PackSize = () => {
 
   const handleEditSave = () => {
     if (!editForm.pack_size_name.trim()) {
-      toast.info('Pack size is required');
+      toast.info(t('adminUi.packSize.nameRequired'));
       return;
     }
     if (!editForm.description.trim()) {
-      toast.info('Description is required');
+      toast.info(t('adminUi.packSize.descriptionRequired'));
       return;
     }
 
@@ -133,7 +135,7 @@ const PackSize = () => {
           closeEdit();
           dispatch(getPackSize({ page, perPage, search }));
         } else {
-          toast.error(typeof message === 'string' ? message : 'Failed to save pack size');
+          toast.error(typeof message === 'string' ? message : t('adminUi.packSize.saveFailed'));
         }
       }),
     );
@@ -152,7 +154,7 @@ const PackSize = () => {
           dispatch(getPackSize({ page, perPage, search }));
         } else {
           // e.g. "This pack size has 5 product(s), so it cannot be deleted."
-          toast.error(typeof message === 'string' ? message : 'Unable to delete pack size');
+          toast.error(typeof message === 'string' ? message : t('adminUi.packSize.deleteFailed'));
           setDeleteRow(null);
         }
       }),
@@ -162,28 +164,28 @@ const PackSize = () => {
   const columns = [
     {
       key: 'serial',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => (currentPage - 1) * perPage + index + 1,
     },
     {
       key: 'name',
-      header: 'Pack Size',
+      header: t('adminUi.packSize.packSize'),
     },
     {
       key: 'description',
-      header: 'Description',
+      header: t('uiLabel.Description'),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
-          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => openEdit(data)} />
-          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(data)} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title={t('uiLabel.Edit')} onClick={() => openEdit(data)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title={t('uiLabel.Delete')} onClick={() => setDeleteRow(data)} />
         </div>
       ),
     },
@@ -191,7 +193,7 @@ const PackSize = () => {
 
   return (
     <div>
-      <HelmetTitle title={'Pack Size'} />
+      <HelmetTitle title={t('adminUi.packSize.packSize')} />
 
       <div className="flex overflow-x-auto justify-between mb-1">
         <div className="flex">
@@ -209,7 +211,7 @@ const PackSize = () => {
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={buttonLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="" />}
             className="whitespace-nowrap"
           />
@@ -217,7 +219,7 @@ const PackSize = () => {
 
         <ButtonLoading
           onClick={openNew}
-          label="New Pack Size"
+          label={t('uiLabel.New Pack Size')}
           size="sm"
           className="whitespace-nowrap text-center mr-0"
           icon={<FiPlus className="text-white text-base ml-1 mr-1" />}
@@ -245,13 +247,13 @@ const PackSize = () => {
           <div className="w-full max-w-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
             <div className="flex items-center justify-between border-b border-[rgb(var(--c-border))] px-5 py-3">
               <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-                {editForm.id ? 'Edit Pack Size' : 'New Pack Size'}
+                {editForm.id ? t('uiLabel.Edit Pack Size') : t('uiLabel.New Pack Size')}
               </h3>
               <Button
                 type="button"
                 onClick={closeEdit}
                 className={ICON_BUTTON_QUIET}
-                aria-label="Close"
+                aria-label={t('uiLabel.Close')}
               >
                 <FiX />
               </Button>
@@ -262,8 +264,8 @@ const PackSize = () => {
                 <InputElement
                   id="pack_size_name"
                   name="pack_size_name"
-                  label="Pack Size"
-                  placeholder="e.g. 12Kg"
+                  label={t('adminUi.packSize.packSize')}
+                  placeholder={t('adminUi.packSize.placeholder')}
                   value={editForm.pack_size_name}
                   onChange={handleEditChange}
                 />
@@ -272,8 +274,8 @@ const PackSize = () => {
                 <InputElement
                   id="description"
                   name="description"
-                  label="Description"
-                  placeholder="Description"
+                  label={t('uiLabel.Description')}
+                  placeholder={t('uiLabel.Description')}
                   value={editForm.description}
                   onChange={handleEditChange}
                 />
@@ -286,14 +288,14 @@ const PackSize = () => {
                 onClick={closeEdit}
                 className={buttonClass('outline', 'px-4 text-sm')}
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleEditSave}
                 buttonLoading={editLoading}
                 disabled={editLoading}
-                label={editForm.id ? 'Update' : 'Save'}
+                label={editForm.id ? t('uiLabel.Update') : t('uiLabel.Save')}
                 className="px-6"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
               />
@@ -309,14 +311,17 @@ const PackSize = () => {
               <span className="flex h-9 w-9 items-center justify-center rounded-md bg-red-500/10 text-red-500">
                 <FiTrash2 />
               </span>
-              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Delete Pack Size</h3>
+              <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('adminUi.packSize.deleteTitle')}</h3>
             </div>
 
             <div className="px-5 py-4 text-sm text-slate-600 dark:text-[rgb(var(--c-text-muted))]">
-              Are you sure you want to delete
-              <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]"> {deleteRow.name}</span>?
+              <Trans
+                i18nKey="adminUi.packSize.deleteConfirm"
+                values={{ name: deleteRow.name }}
+                components={{ b: <span className="font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]" /> }}
+              />
               <p className="mt-1 text-xs text-slate-400">
-                If any product uses this pack size, it cannot be deleted.
+                {t('adminUi.packSize.deleteHint')}
               </p>
             </div>
 
@@ -326,14 +331,15 @@ const PackSize = () => {
                 onClick={() => setDeleteRow(null)}
                 className={buttonClass('outline', 'px-4 text-sm')}
               >
-                Cancel
+                {t('uiLabel.Cancel')}
               </Button>
               <ButtonLoading
                 type="button"
                 onClick={handleDeleteConfirm}
                 buttonLoading={deleteLoading}
                 disabled={deleteLoading}
-                label="Delete"
+                label={t('uiLabel.Delete')}
+
                 icon={<FiTrash2 className="mr-2" />}
                 variant="danger"
                 className="px-6"

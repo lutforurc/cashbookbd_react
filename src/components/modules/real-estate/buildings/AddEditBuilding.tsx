@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
+import dayjs from "dayjs";
 import { FiSave, FiRefreshCcw, FiArrowLeft } from "react-icons/fi";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,6 +27,7 @@ import { toast } from "react-toastify";
 // } from "./buildingSlice";  
 
 const AddEditBuilding = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch<any>();
   const { id, projectId } = useParams();
@@ -80,6 +83,7 @@ const AddEditBuilding = () => {
   };
 
   const handleSave = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
 
     const action = id
@@ -92,9 +96,9 @@ const AddEditBuilding = () => {
       buildingStore.fulfilled.match(action) ||
       buildingUpdate.fulfilled.match(action)
     ) {
-      toast.success(id ? "Building updated successfully" : "Building created successfully");
+      toast.success(id ? t('moduleUi2.reBBuilding.updated') : t('moduleUi2.reBBuilding.created'));
     } else {
-      toast.error("Failed to save building");
+      toast.error(t('moduleUi2.reBBuilding.saveFailed'));
     }
   };
 
@@ -117,7 +121,7 @@ const AddEditBuilding = () => {
       setter(date);
       setFormData((prev) => ({
         ...prev,
-        [field]: date ? date.toISOString().split("T")[0] : "",
+        [field]: date ? dayjs(date).format("YYYY-MM-DD") : "",
       }));
     };
 
@@ -134,21 +138,21 @@ const AddEditBuilding = () => {
 
   return (
     <>
-      <HelmetTitle title={id ? "Edit Building" : "Add Building"} />
+      <HelmetTitle title={id ? t('moduleUi2.reBBuilding.editTitle') : t('moduleUi2.reBBuilding.addTitle')} />
 
       {/* {buildingState.loading && <Loader />} */}
 
       {/* BASIC INFO */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="">
-          <label htmlFor="">Select Project</label>
+          <label htmlFor="">{t('moduleUi2.reBBuilding.selectProject')}</label>
           <ProjectDropdown onSelect={handleProjectSelect} value={projectOption} className="" />
         </div>
         <InputElement
  id="name"
  name="name"
- label="Building Name"
- placeholder="Enter Building Name"
+ label={t('moduleUi2.reBFlat.buildingName')}
+ placeholder={t('moduleUi2.reBBuilding.enterName')}
  className=""
  value={formData.name}
  onChange={handleOnChange}
@@ -157,7 +161,7 @@ const AddEditBuilding = () => {
         <InputElement
  id="floors_count"
  name="floors_count"
- label="Total Floors"
+ label={t('moduleUi2.reBBuilding.totalFloors')}
  className=""
  placeholder="0"
  value={formData.floors_count}
@@ -172,7 +176,7 @@ const AddEditBuilding = () => {
         <InputElement
           id="construction_cost"
           name="construction_cost"
-          label="Construction Cost"
+          label={t('uiLabel.Construction Cost')}
           placeholder="0.00"
           value={formData.construction_cost}
           onChange={handleOnChange}
@@ -181,7 +185,7 @@ const AddEditBuilding = () => {
         <InputElement
           id="total_cost"
           name="total_cost"
-          label="Total Cost"
+          label={t('uiLabel.Total Cost')}
           placeholder="0.00"
           value={formData.total_cost}
           onChange={handleOnChange}
@@ -190,7 +194,7 @@ const AddEditBuilding = () => {
         <InputElement
           id="sale_price"
           name="sale_price"
-          label="Sale Price"
+          label={t('uiLabel.Sale Price')}
           placeholder="0.00"
           value={formData.sale_price ?? ""}
           onChange={handleOnChange}
@@ -200,7 +204,7 @@ const AddEditBuilding = () => {
       {/* DATES */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div className="w-full">
-          <label>Start Date</label>
+          <label>{t('uiLabel.Start Date')}</label>
           <InputDatePicker
  selectedDate={startDate}
  setSelectedDate={setStartDate}
@@ -210,7 +214,7 @@ const AddEditBuilding = () => {
         </div>
 
         <div>
-          <label>Completion Date</label>
+          <label>{t('uiLabel.Completion Date')}</label>
           <InputDatePicker
  selectedDate={completionDate}
  setSelectedDate={setCompletionDate}
@@ -223,7 +227,7 @@ const AddEditBuilding = () => {
         </div>
 
         <div>
-          <label>Sale Date</label>
+          <label>{t('uiLabel.Sale Date')}</label>
           <InputDatePicker
  selectedDate={saleDate}
  setSelectedDate={setSaleDate}
@@ -247,8 +251,8 @@ const AddEditBuilding = () => {
           <InputElement
             id="notes"
             name="notes"
-            label="Notes"
-            placeholder="Optional notes"
+            label={t('uiLabel.Notes')}
+            placeholder={t('uiLabel.Optional notes')}
             value={formData.notes ?? ""}
             onChange={handleOnChange}
           />
@@ -257,7 +261,7 @@ const AddEditBuilding = () => {
           <DropdownCommon
  id="status"
  name="status"
- label="Select Status"
+ label={t('reUi.selectStatus')}
  data={status}
  className=""
  value={formData.status?.toString()}
@@ -271,21 +275,21 @@ const AddEditBuilding = () => {
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={buttonLoading}
-          label={id ? "Update" : "Save"}
+          label={id ? t('uiLabel.Update') : t('uiLabel.Save')}
           icon={<FiSave className="text-lg" />}
         />
 
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           icon={<FiRefreshCcw className="text-lg" />}
         />
 
         <ButtonLoading
           onClick={() => navigate(`/real-estate/building/list`)}
           buttonLoading={false}
-          label="Back"
+          label={t('uiLabel.Back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

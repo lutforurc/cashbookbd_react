@@ -285,7 +285,7 @@ const ProductProfitLoss = (user: any) => {
       const payload = response?.data;
 
       if (!payload?.success) {
-        throw new Error(payload?.message || "Product profit loss load failed");
+        throw new Error(payload?.message || t('reportUiB.reportLoadFailed'));
       }
 
       const reportData = payload?.data?.data ?? payload?.data ?? {};
@@ -331,7 +331,7 @@ const ProductProfitLoss = (user: any) => {
       setError(
         err?.response?.data?.message ||
           err?.message ||
-          "Product profit loss load failed"
+          t('reportUiB.reportLoadFailed')
       );
     } finally {
       setButtonLoading(false);
@@ -339,12 +339,24 @@ const ProductProfitLoss = (user: any) => {
   };
 
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    const trxDate = branchDdlData?.protectedData?.transactionDate;
+    if (trxDate) {
+      const [day, month, year] = trxDate.split("/").map((str: string) => Number(str.trim()));
+      if (Number.isFinite(year) && year >= 1900 && year <= 2100) {
+        setStartDate(new Date(year, month - 1, 1));
+        setEndDate(new Date(year, month - 1, day));
+      }
+    }
+    setError(null);
+    setRowsPerPage(0);
+    setFontSize(12);
     setFilterOpen(false);
   };
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Product Profit Loss",
+    documentTitle: t('tabLabel.Product Profit Loss'),
   });
 
   const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -360,21 +372,21 @@ const ProductProfitLoss = (user: any) => {
   const columns = [
     {
       key: "sl",
-      header: "SL",
+      header: t('uiLabel.SL'),
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: ProductProfitRow) => <div>{row?.sl ?? "-"}</div>,
     },
     {
       key: "product_name",
-      header: "Product Name",
+      header: t('uiLabel.Product Name'),
       render: (row: ProductProfitRow) => (
         <div className="font-medium">{row?.product_name || "-"}</div>
       ),
     },
     {
       key: "purchase_invoice",
-      header: "Pur. Invoice",
+      header: t('reportUiB.purInvoice'),
       render: (row: ProductProfitRow) => {
         const purchaseInvoiceEntries = getPurchaseInvoiceEntries(row);
 
@@ -406,7 +418,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "vr_no",
-      header: "Sal. Invoice",
+      header: t('reportUiB.salInvoice'),
       render: (row: ProductProfitRow) => (
         <div
           className={row?.vr_no ? "cursor-pointer hover:underline" : undefined}
@@ -425,14 +437,14 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "vr_date",
-      header: "VR Date",
+      header: t('uiLabel.VR Date'),
       render: (row: ProductProfitRow) => (
         <div>{formatVoucherDate(row?.vr_date)}</div>
       ),
     },
     {
       key: "sold_qty",
-      header: "Sold Qty",
+      header: t('reportUiB.soldQty'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -441,7 +453,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "unit_purchase_rate",
-      header: "Unit Purchase",
+      header: t('reportUiB.unitPurchase'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -450,7 +462,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "purchase_total",
-      header: "Purchase Total",
+      header: t('reportUiB.purchaseTotal'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -459,7 +471,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "unit_sale_rate",
-      header: "Unit Sale",
+      header: t('uiLabel.Unit Sale'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -468,7 +480,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "sale_total",
-      header: "Sale Total",
+      header: t('reportUiB.saleTotal'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -477,7 +489,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "profit",
-      header: "Effect",
+      header: t('uiLabel.Effect'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: ProductProfitRow) => (
@@ -486,7 +498,7 @@ const ProductProfitLoss = (user: any) => {
     },
     {
       key: "warning",
-      header: "Remarks",
+      header: t('uiLabel.Remarks'),
       render: () => <div>-</div>,
     },
   ].filter((column) => column.key !== "warning");
@@ -495,7 +507,7 @@ const ProductProfitLoss = (user: any) => {
     ? [
         [
           {
-            label: "Summary",
+            label: t('uiLabel.Summary'),
             colSpan: 5,
             className: "text-left",
           },
@@ -530,7 +542,7 @@ const ProductProfitLoss = (user: any) => {
 
   return (
     <>
-      <HelmetTitle title="Product Profit Loss" />
+      <HelmetTitle title={t('tabLabel.Product Profit Loss')} />
 
       <div className="space-y-3">
         <div className="pl-0 pr-1 py-3">
@@ -541,8 +553,8 @@ const ProductProfitLoss = (user: any) => {
                   type="button"
                   onClick={() => setFilterOpen((prev) => !prev)}
                   className={buttonClass(filterOpen ? 'default' : 'outline', 'w-10 rounded text-sm')}
-                  title="Open filters"
-                  aria-label="Open filters"
+                  title={t('uiLabel.Open filters')}
+                  aria-label={t('uiLabel.Open filters')}
                 >
                   <FiFilter size={16} />
                 </Button>
@@ -564,8 +576,8 @@ const ProductProfitLoss = (user: any) => {
                   }
                 >
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Select Branch
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Select Branch')}
                       </label>
                       <BranchDropdown
  branchDdl={dropdownData}
@@ -576,8 +588,8 @@ const ProductProfitLoss = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        Start Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.Start Date')}
                       </label>
                       <InputDatePicker
  selectedDate={startDate}
@@ -588,8 +600,8 @@ const ProductProfitLoss = (user: any) => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                        End Date
+                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                        {t('uiLabel.End Date')}
                       </label>
                       <InputDatePicker
  selectedDate={endDate}
@@ -607,14 +619,14 @@ const ProductProfitLoss = (user: any) => {
                       } ${useFilterMenuEnabled ? "" : "md:col-span-2 xl:col-span-1"}`}
                     >
                       <ButtonLoading
-                        label="Apply"
+                        label={t('uiLabel.Apply')}
                         onClick={handleRunReport}
                         buttonLoading={buttonLoading}
                         className="px-6"
                         icon={<FiCheckSquare />}
                       />
                       <ButtonLoading
-                        label="Reset"
+                        label={t('uiLabel.Reset')}
                         onClick={handleResetFilters}
                         buttonLoading={false}
                         icon={<FiRotateCcw />}
@@ -633,7 +645,7 @@ const ProductProfitLoss = (user: any) => {
                   : "hidden"
               }`}
             >
-              Use the filter
+              {t('uiLabel.Use the filter')}
             </div>
 
             {useFilterMenuEnabled ? (
@@ -660,7 +672,7 @@ const ProductProfitLoss = (user: any) => {
 
                 <PrintButton
                   onClick={handlePrint}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   className="px-6"
                   disabled={tableData.length === 0}
                 />
@@ -669,14 +681,14 @@ const ProductProfitLoss = (user: any) => {
               <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
-                    label="Apply"
+                    label={t('uiLabel.Apply')}
                     onClick={handleRunReport}
                     buttonLoading={buttonLoading}
                     icon={<FiCheckSquare />}
                     className="px-6"
                   />
                   <ButtonLoading
-                    label="Reset"
+                    label={t('uiLabel.Reset')}
                     onClick={handleResetFilters}
                     buttonLoading={false} 
                     icon={<FiRotateCcw />}
@@ -707,7 +719,7 @@ const ProductProfitLoss = (user: any) => {
 
                   <PrintButton
                     onClick={handlePrint}
-                    label="Print"
+                    label={t('uiLabel.Print')}
                     className="px-6"
                     disabled={tableData.length === 0}
                   />
@@ -727,7 +739,7 @@ const ProductProfitLoss = (user: any) => {
           <div className="grid grid-cols-2 gap-3 border-b border-[rgb(var(--c-border))] pb-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-                Qty.
+                {t('uiLabel.Qty.')}
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalQty)}
@@ -736,7 +748,7 @@ const ProductProfitLoss = (user: any) => {
 
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-                Purchase
+                {t('reportLabel.Purchase')}
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalPurchase)}
@@ -745,7 +757,7 @@ const ProductProfitLoss = (user: any) => {
 
             <div className="rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-3 py-3 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-300">
-                Sales
+                {t('reportLabel.Sales')}
               </p>
               <p className="mt-2 text-lg font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {thousandSeparator(summary.totalSales)}
@@ -768,7 +780,7 @@ const ProductProfitLoss = (user: any) => {
               columns={columns}
               data={tableData || []}
               footerRows={footerRows}
-              noDataMessage="No report data found. Select branch and date range, then click Run."
+              noDataMessage={t('reportUiB.noDataRun')}
             />
           </div>
         </div>
@@ -779,7 +791,7 @@ const ProductProfitLoss = (user: any) => {
             rows={tableData || []}
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Product Wise Profit Loss"
+            title={t('uiLabel.Product Wise Profit Loss')}
             rowsPerPage={Number(rowsPerPage)}
             fontSize={Number(fontSize)}
           />

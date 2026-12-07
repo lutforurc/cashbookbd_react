@@ -52,7 +52,7 @@ const CustomerCell: React.FC<{ customer: SalesSummaryCustomer }> = ({ customer }
   <>
     <div className="font-medium">{customer.customer_name || "-"}</div>
     {customer.customer_mobile ? (
-      <div className="text-xs text-gray-500 dark:text-gray-400">{formatMobile(customer.customer_mobile, mobileFormat)}</div>
+      <div className="text-xs text-[rgb(var(--c-text-muted))]">{formatMobile(customer.customer_mobile, mobileFormat)}</div>
     ) : null}
     {customer.units.map((unit) => (
       <div key={unit.sale_id} className="mt-1 text-xs text-gray-600 dark:text-gray-400">
@@ -137,7 +137,7 @@ const PaymentLedgerPopup: React.FC<{ customer: SalesSummaryCustomer; onClose: ()
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
             <IconButton icon={<FiX className="h-4 w-4" />} className="h-8 w-8 rounded-md border border-white/30 text-white! hover:bg-white/15" title={t('uiLabel.Close')} onClick={onClose} />
-            <span className={`rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold ${Number(customer.due_amount) > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+            <span className={`rounded-full bg-[rgb(var(--c-surface))] px-2.5 py-0.5 text-xs font-semibold ${Number(customer.due_amount) > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
               {t('uiLabel.Due')} {money(customer.due_amount)}
             </span>
           </div>
@@ -206,9 +206,9 @@ const SalesSummaryReport: React.FC = () => {
     ...(Array.isArray(items) ? items.map((i: any) => ({ id: i.value, name: i.label })) : []),
   ];
 
-  const areaOptions = useMemo(() => toOptions(areaDdl, "All Locations"), [areaDdl]);
-  const projectOptions = useMemo(() => toOptions(projectDdl, "All Projects"), [projectDdl]);
-  const buildingOptions = useMemo(() => toOptions(buildingDdl, "All Buildings"), [buildingDdl]);
+  const areaOptions = useMemo(() => toOptions(areaDdl, t('uiLabel.All Locations')), [areaDdl, t]);
+  const projectOptions = useMemo(() => toOptions(projectDdl, t('uiLabel.All Projects')), [projectDdl, t]);
+  const buildingOptions = useMemo(() => toOptions(buildingDdl, t('uiLabel.All Buildings')), [buildingDdl, t]);
 
   // ⚠️ FROM THE API TOTALS, WHICH COVER EVERY ROW THE FILTERS MATCHED -- not
   // from the rows currently on screen. The two agree while the whole report is
@@ -248,7 +248,7 @@ const SalesSummaryReport: React.FC = () => {
 
     dispatch(fetchSalesSummary(params))
       .unwrap()
-      .catch((message: string) => toast.info(message || "Failed to load sales summary"));
+      .catch((message: string) => toast.info(message || t('reportUiB.reportLoadFailed')));
   };
 
   useEffect(() => {
@@ -268,7 +268,7 @@ const SalesSummaryReport: React.FC = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Sales Summary Report",
+    documentTitle: t('uiLabel.Sales Summary Report'),
   });
 
   /**
@@ -293,42 +293,42 @@ const SalesSummaryReport: React.FC = () => {
   // What the sheet says it is showing, in the same words the filter row above
   // it uses -- a printed copy filed away has to carry its own filters.
   const filterLine = [
-    `Location: ${nameOf(areaId, areaOptions) || "All Locations"}`,
-    `Project: ${nameOf(projectId, projectOptions) || "All Projects"}`,
-    `Building: ${nameOf(buildingId, buildingOptions) || "All Buildings"}`,
+    `${t('tabLabel.Location')}: ${nameOf(areaId, areaOptions) || t('uiLabel.All Locations')}`,
+    `${t('uiLabel.Project')}: ${nameOf(projectId, projectOptions) || t('uiLabel.All Projects')}`,
+    `${t('uiLabel.Building')}: ${nameOf(buildingId, buildingOptions) || t('uiLabel.All Buildings')}`,
   ].join("  |  ");
 
   return (
     <>
-      <HelmetTitle title="Sales Summary Report" />
+      <HelmetTitle title={t('uiLabel.Sales Summary Report')} />
       {loading ? <Loader /> : null}
 
       <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
         <DropdownCommon
           id="area_id"
           name="area_id"
-          label="Location"
+          label={t('tabLabel.Location')}
           value={areaId}
           onChange={(e: any) => setAreaId(e.target.value)}
-          className="mt-1 h-[2.1rem] bg-transparent"
+          className="mt-1 bg-transparent"
           data={areaOptions}
         />
         <DropdownCommon
           id="project_id"
           name="project_id"
-          label="Project"
+          label={t('uiLabel.Project')}
           value={projectId}
           onChange={(e: any) => setProjectId(e.target.value)}
-          className="mt-1 h-[2.1rem] bg-transparent"
+          className="mt-1 bg-transparent"
           data={projectOptions}
         />
         <DropdownCommon
           id="building_id"
           name="building_id"
-          label="Building"
+          label={t('uiLabel.Building')}
           value={buildingId}
           onChange={(e: any) => setBuildingId(e.target.value)}
-          className="mt-1 h-[2.1rem] bg-transparent"
+          className="mt-1 bg-transparent"
           data={buildingOptions}
         />
 
@@ -336,20 +336,20 @@ const SalesSummaryReport: React.FC = () => {
           <ButtonLoading
             onClick={() => loadData()}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
           <ButtonLoading
             onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRotateCcw />}
             className="px-4"
           />
           <PrintButton
             onClick={handlePrint}
-            label="Print"
+            label={t('uiLabel.Print')}
             className="px-6"
             disabled={!customers.length}
           />
@@ -357,15 +357,15 @@ const SalesSummaryReport: React.FC = () => {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
+        <table className="min-w-full border-collapse text-left text-sm text-[rgb(var(--c-text))]">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-800 dark:text-gray-300">
             <tr>
-              <th className={`${cell} w-20 text-center`}>Sl. No</th>
-              <th className={cell}>Customer Name</th>
-              <th className={`${cell} w-40 text-right`}>Sales Amount</th>
-              <th className={`${cell} w-40 text-right`}>Received Amt</th>
-              <th className={`${cell} w-40 text-right`}>Due Amt</th>
-              <th className={`${cell} w-32 text-center`}>Action</th>
+              <th className={`${cell} w-20 text-center`}>{t('uiLabel.Sl. No')}</th>
+              <th className={cell}>{t('uiLabel.Customer Name')}</th>
+              <th className={`${cell} w-40 text-right`}>{t('uiLabel.Sales Amount')}</th>
+              <th className={`${cell} w-40 text-right`}>{t('uiLabel.Received Amt')}</th>
+              <th className={`${cell} w-40 text-right`}>{t('uiLabel.Due Amt')}</th>
+              <th className={`${cell} w-32 text-center`}>{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody className="bg-[rgb(var(--c-table-body))]">
@@ -400,8 +400,8 @@ const SalesSummaryReport: React.FC = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="py-4 text-center text-gray-500 dark:text-gray-400">
-                  No data found
+                <td colSpan={6} className="py-4 text-center text-[rgb(var(--c-text-muted))]">
+                  {t('uiLabel.No data found')}
                 </td>
               </tr>
             )}
@@ -410,7 +410,7 @@ const SalesSummaryReport: React.FC = () => {
             <tfoot className={TABLE_FOOT}>
               <tr>
                 <td className={`${cell} text-right`} colSpan={2}>
-                  Grand Total
+                  {t('uiLabel.Grand Total')}
                 </td>
                 <td className={`${cell} text-right`}>{money(totals.total)}</td>
                 <td className={`${cell} text-right`}>{money(totals.received)}</td>

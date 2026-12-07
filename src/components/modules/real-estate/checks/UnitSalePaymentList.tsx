@@ -460,7 +460,7 @@ export default function UnitSalePaymentList() {
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-2">
         <SelectOption
-          className="h-8.5 bg-transparent "
+          className="bg-transparent"
           onChange={onPerPageChange}
           value={perPage}
         />
@@ -468,7 +468,7 @@ export default function UnitSalePaymentList() {
         <ButtonLoading
           onClick={handleSearch}
           buttonLoading={false}
-          label="Search"
+          label={t('uiLabel.Search')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiSearch className="text-lg mr-2" />}
         />
@@ -476,7 +476,7 @@ export default function UnitSalePaymentList() {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -486,7 +486,7 @@ export default function UnitSalePaymentList() {
           <ButtonLoading
             onClick={handleAddNew}
             buttonLoading={false}
-            label="Add New"
+            label={t('uiLabel.Add New')}
             className="whitespace-nowrap text-center mr-0 w-full"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -494,7 +494,7 @@ export default function UnitSalePaymentList() {
           <ButtonLoading
             onClick={handleHome}
             buttonLoading={false}
-            label="Home"
+            label={t('uiLabel.Home')}
             className="whitespace-nowrap text-center mr-0 w-full"
             icon={<FiArrowLeft className="text-lg mr-2" />}
           />

@@ -36,8 +36,9 @@ import { hasPermission } from '../../../utils/permissionChecker';
 import { chartDate, formatDateUsdToBd, formatLongDateUsdToBd } from '../../../utils/utils-functions/formatDate';
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import SingleEmployeeAttendance from './SingleEmployeeAttendance';
+import { localDate } from '../localDate';
 
-const today = new Date().toISOString().slice(0, 10);
+const today = () => localDate();
 
 const iconButtonClass = buttonClass('primary', 'h-8! w-8 rounded-md');
 const iconSuccessClass = buttonClass('success', 'h-8! w-8 rounded-md');
@@ -61,30 +62,30 @@ const dateToString = (date: Date | null) => {
 };
 
 const statusOptions = [
-  { id: 'present', name: 'Present' },
-  { id: 'absent', name: 'Absent' },
-  { id: 'half_day', name: 'Half Day' },
-  { id: 'leave', name: 'Leave' },
-  { id: 'holiday', name: 'Holiday' },
-  { id: 'weekly_holiday', name: 'Weekly Holiday' },
-  { id: 'late', name: 'Late' },
-  { id: 'early_out', name: 'Early Out' },
-  { id: 'pending', name: 'Pending' },
+  { id: 'present', name: 'hrmAttReport.status_present' },
+  { id: 'absent', name: 'hrmAttReport.status_absent' },
+  { id: 'half_day', name: 'hrmAttReport.status_half_day' },
+  { id: 'leave', name: 'hrmAttReport.status_leave' },
+  { id: 'holiday', name: 'hrmAttReport.status_holiday' },
+  { id: 'weekly_holiday', name: 'hrmAttReport.status_weekly_holiday' },
+  { id: 'late', name: 'hrmAttReport.status_late' },
+  { id: 'early_out', name: 'hrmAttReport.status_early_out' },
+  { id: 'pending', name: 'hrmAttReport.status_pending' },
 ];
 
 const employmentTypeOptions = [
-  { id: 'monthly', name: 'Monthly Employee' },
-  { id: 'daily', name: 'Daily Labour' },
-  { id: 'shifting', name: 'Shift Based Employee' },
+  { id: 'monthly', name: 'hrmSetup.monthlyEmployee' },
+  { id: 'daily', name: 'hrmSetup.dailyLabour' },
+  { id: 'shifting', name: 'hrmSetup.shiftEmployee' },
 ];
 
-const initialForm = {
+const initialForm = () => ({
   id: '',
   employee_id: '',
   employee_name: '',
   branch_id: '',
   shift_id: '',
-  attendance_date: today,
+  attendance_date: today(),
   in_time: '',
   out_time: '',
   status: 'present',
@@ -96,7 +97,7 @@ const initialForm = {
   daily_wage: '',
   ot_rate: '',
   standard_work_minutes: '',
-};
+});
 
 const timeOnly = (value: any) => {
   if (!value) return '';
@@ -205,6 +206,7 @@ const attendanceShiftFilterParams = (shiftId: any, shifts: any[]) => {
 };
 
 const AttendanceEntries = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const location = useLocation();
   const attendance = useSelector((state: any) => state.attendance);
@@ -216,7 +218,7 @@ const AttendanceEntries = ({ user }: any) => {
   // The list can be narrowed to one department; '' keeps everyone.
   const [departmentId, setDepartmentId] = useState<string>('');
   const departmentOptions = [
-    { id: '', name: 'All Department' },
+    { id: '', name: t('uiLabel.All Department') },
     ...(Array.isArray(employeeSettings?.data?.data?.departments) ? employeeSettings.data.data.departments : []),
   ];
   const branches = branchDdlData?.protectedData?.data || [];
@@ -224,8 +226,8 @@ const AttendanceEntries = ({ user }: any) => {
   const entries = Array.isArray(attendance.entries) ? attendance.entries : [];
   const userBranchId = user?.branch_id ? String(user.branch_id) : '';
 
-  const [form, setForm] = useState<any>({ ...initialForm, branch_id: userBranchId });
-  const [filters, setFilters] = useState<any>({ date_from: today, date_to: today, branch_id: userBranchId });
+  const [form, setForm] = useState<any>({ ...initialForm(), branch_id: userBranchId });
+  const [filters, setFilters] = useState<any>({ date_from: today(), date_to: today(), branch_id: userBranchId });
   const [buttonLoading, setButtonLoading] = useState(false);
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkApproveLoading, setBulkApproveLoading] = useState(false);
@@ -237,7 +239,6 @@ const AttendanceEntries = ({ user }: any) => {
   const [pendingRows, setPendingRows] = useState<Record<string, any>>({});
   const [employeeMeta, setEmployeeMeta] = useState<any>(null);
   const [rosterMessage, setRosterMessage] = useState('');
-  const { t } = useTranslation();
   // Drafts the API refused with entry_exists: the day already has an entry,
   // and it is only replaced when the clerk says so here.
   const [replaceConfirm, setReplaceConfirm] = useState<{ draft: any; existing: any }[]>([]);
@@ -269,7 +270,7 @@ const AttendanceEntries = ({ user }: any) => {
   }, [dispatch]);
 
   useEffect(() => {
-    const nextFilters = { date_from: today, date_to: today, branch_id: userBranchId };
+    const nextFilters = { date_from: today(), date_to: today(), branch_id: userBranchId };
 
     setForm((prev: any) => ({
       ...prev,
@@ -285,7 +286,7 @@ const AttendanceEntries = ({ user }: any) => {
   useEffect(() => {
     if (!manualAttendanceEdit) return;
 
-    const editDate = String(manualAttendanceEdit.attendance_date || today).slice(0, 10);
+    const editDate = String(manualAttendanceEdit.attendance_date || today()).slice(0, 10);
     const nextFilters = {
       date_from: editDate,
       date_to: editDate,
@@ -306,7 +307,7 @@ const AttendanceEntries = ({ user }: any) => {
 
   const openEdit = (row: any) => {
     setForm({
-      ...initialForm,
+      ...initialForm(),
       ...row,
       employee_name: row.employee_name,
       in_time: timeOnly(row.in_time),
@@ -387,13 +388,13 @@ const AttendanceEntries = ({ user }: any) => {
           shift_id: roster.shift_id,
           branch_id: roster.branch_id || prev.branch_id,
         }));
-        setRosterMessage(`Roster shift loaded${roster.shift_name ? `: ${roster.shift_name}` : ''}`);
+        setRosterMessage(`${t('hrmUi.ae_rosterLoaded')}${roster.shift_name ? `: ${roster.shift_name}` : ''}`);
         return;
       }
 
-      setRosterMessage('No roster found for this shifting employee on selected date');
+      setRosterMessage(t('hrmUi.ae_noRoster'));
     } catch (error: any) {
-      setRosterMessage(error || 'Roster lookup failed');
+      setRosterMessage(error || t('hrmUi.ae_rosterLookupFailed'));
     }
   };
 
@@ -530,7 +531,7 @@ const AttendanceEntries = ({ user }: any) => {
   });
 
   const reset = () => {
-    setForm({ ...initialForm, branch_id: userBranchId });
+    setForm({ ...initialForm(), branch_id: userBranchId });
     setBulkLoadedKey('');
     setPendingRows({});
     setEmployeeMeta(null);
@@ -539,7 +540,7 @@ const AttendanceEntries = ({ user }: any) => {
 
   const handleBulkLoad = () => {
     if (!form.attendance_date) {
-      toast.error('Please select attendance date');
+      toast.error(t('hrmUi.ae_selectDate'));
       return;
     }
 
@@ -558,11 +559,11 @@ const AttendanceEntries = ({ user }: any) => {
       return;
     }
     if (!form.employee_id) {
-      toast.error('Select an employee for single entry; use Bulk Entry for all employees');
+      toast.error(t('hrmUi.ae_singleNeedsEmployee'));
       return;
     }
     if (form.employment_type === 'shifting' && !form.shift_id) {
-      toast.error('Shift based employee attendance requires a roster/default shift');
+      toast.error(t('hrmUi.ae_shiftNeedsRoster'));
       return;
     }
     setButtonLoading(true);
@@ -572,15 +573,15 @@ const AttendanceEntries = ({ user }: any) => {
         ...prev,
         [draftKey]: {
           ...form,
-          attendance_date: String(form.attendance_date || today).slice(0, 10),
+          attendance_date: String(form.attendance_date || today()).slice(0, 10),
           in_time: form.in_time,
           out_time: form.out_time,
           __pending: true,
         },
       }));
-      toast.success('Attendance updated in list. Click Bulk Entry or Bulk Approve to save.');
+      toast.success(t('hrmUi.ae_updatedInList'));
       setForm((prev: any) => ({
-        ...initialForm,
+        ...initialForm(),
         branch_id: prev.branch_id,
         shift_id: prev.shift_id,
         attendance_date: prev.attendance_date,
@@ -590,7 +591,7 @@ const AttendanceEntries = ({ user }: any) => {
         remarks: prev.remarks,
       }));
     } catch (error: any) {
-      toast.error(error || 'Failed to update attendance list');
+      toast.error(error || t('hrmUi.ae_listUpdateFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -598,11 +599,11 @@ const AttendanceEntries = ({ user }: any) => {
 
   const handleBulkSubmit = async () => {
     if (!form.attendance_date) {
-      toast.error('Please select attendance date');
+      toast.error(t('hrmUi.ae_selectDate'));
       return;
     }
     if (bulkLoadedKey !== bulkLoadKey()) {
-      toast.error('Please load attendance list before Bulk Entry');
+      toast.error(t('hrmUi.ae_loadBeforeBulk'));
       return;
     }
 
@@ -612,11 +613,11 @@ const AttendanceEntries = ({ user }: any) => {
       if (drafts.length > 0) {
         const result = await commitPendingRows();
         if (result.saved > 0) {
-          toast.success(`Pending attendance saved. Updated: ${result.saved}${result.failed ? `, Failed: ${result.failed}` : ''}`);
+          toast.success(`${t('hrmUi.ae_pendingSavedUpdated', { count: result.saved })}${result.failed ? t('hrmUi.ae_failedSuffix', { count: result.failed }) : ''}`);
           setPendingRows({});
           loadEntries(filters.include_employee_list ? filters : loadedListParams());
         } else if (!result.conflicts) {
-          toast.error('Pending attendance save failed');
+          toast.error(t('hrmUi.ae_pendingSaveFailed'));
         }
         return;
       }
@@ -634,7 +635,7 @@ const AttendanceEntries = ({ user }: any) => {
         update_existing: true,
       }))).unwrap();
       const result = response?.data?.data || response?.data || {};
-      toast.success(response?.message || `Bulk attendance saved. Created: ${result.created || 0}, Updated: ${result.updated || 0}, Skipped: ${result.skipped || 0}`);
+      toast.success(response?.message || t('hrmUi.ae_bulkSaved', { created: result.created || 0, updated: result.updated || 0, skipped: result.skipped || 0 }));
       setFilters((prev: any) => ({
         ...prev,
         branch_id: form.branch_id || prev.branch_id,
@@ -643,7 +644,7 @@ const AttendanceEntries = ({ user }: any) => {
       }));
       loadEntries(loadedListParams());
     } catch (error: any) {
-      toast.error(error || 'Bulk attendance failed');
+      toast.error(error || t('hrmUi.ae_bulkFailed'));
     } finally {
       setBulkLoading(false);
     }
@@ -663,11 +664,11 @@ const AttendanceEntries = ({ user }: any) => {
   // says how far to go.
   const handleRangeSubmit = async () => {
     if (!form.attendance_date || !rangeTo) {
-      toast.error('Select the first and the last day of the range');
+      toast.error(t('hrmUi.ae_selectRange'));
       return;
     }
     if (rangeTo < form.attendance_date) {
-      toast.error('The last day cannot be before the first');
+      toast.error(t('hrmUi.ae_rangeBackwards'));
       return;
     }
 
@@ -688,11 +689,11 @@ const AttendanceEntries = ({ user }: any) => {
         update_existing: false,
       }))).unwrap();
       const result = response?.data?.data || response?.data || {};
-      toast.success(response?.message || `Range filled. Created: ${result.created || 0}, Skipped: ${result.skipped || 0}`);
+      toast.success(response?.message || t('hrmUi.ae_rangeFilled', { created: result.created || 0, skipped: result.skipped || 0 }));
       setRangeConfirm(false);
       loadEntries(loadedListParams());
     } catch (error: any) {
-      toast.error(error || 'Range fill failed');
+      toast.error(error || t('hrmUi.ae_rangeFillFailed'));
     } finally {
       setBulkLoading(false);
     }
@@ -717,7 +718,7 @@ const AttendanceEntries = ({ user }: any) => {
             approveAttendanceEntry({
               id: row.id,
               approval_status: 'approved',
-              remarks: 'Bulk approved from attendance list',
+              remarks: t('hrmUi.ae_remarkBulkApproved'),
             }),
           ).unwrap(),
         ),
@@ -756,21 +757,21 @@ const AttendanceEntries = ({ user }: any) => {
   // and approve what came back still pending.
   const handleRangeApprove = async () => {
     if (!form.attendance_date || !rangeTo) {
-      toast.error('Select the first and the last day of the range');
+      toast.error(t('hrmUi.ae_selectRange'));
       return;
     }
     if (rangeTo < form.attendance_date) {
-      toast.error('The last day cannot be before the first');
+      toast.error(t('hrmUi.ae_rangeBackwards'));
       return;
     }
 
     const days = rangeDays(form.attendance_date, rangeTo);
     if (days.length === 0) {
-      toast.error('Select the first and the last day of the range');
+      toast.error(t('hrmUi.ae_selectRange'));
       return;
     }
     if (days.length > 31) {
-      toast.error('The range can cover at most 31 days');
+      toast.error(t('hrmUi.ae_rangeMax31'));
       return;
     }
 
@@ -778,7 +779,7 @@ const AttendanceEntries = ({ user }: any) => {
     try {
       const pendingResult = await commitPendingRows();
       if (pendingResult.failed > 0) {
-        toast.error(`Pending attendance save failed. Failed: ${pendingResult.failed}`);
+        toast.error(t('hrmUi.ae_pendingSaveFailedCount', { count: pendingResult.failed }));
         return;
       }
 
@@ -815,7 +816,7 @@ const AttendanceEntries = ({ user }: any) => {
       }
 
       if (approvableEntries.length === 0) {
-        toast.info('No pending attendance found in this range');
+        toast.info(t('hrmUi.ae_noPendingInRange'));
         setRangeApproveConfirm(false);
         return;
       }
@@ -845,18 +846,18 @@ const AttendanceEntries = ({ user }: any) => {
       setFilters((prev: any) => ({ ...prev, ...reloadParams }));
       loadEntries(reloadParams);
 
-      const savedText = pendingResult.saved ? ` Saved: ${pendingResult.saved}.` : '';
+      const savedText = pendingResult.saved ? ` ${t('hrmUi.ae_savedCount', { count: pendingResult.saved })}` : '';
       if (approvedCount > 0) {
         toast.success(
-          `Range approval completed.${savedText} Approved: ${approvedCount}${stillPending ? `, Still pending: ${stillPending}` : ''}`,
+          `${t('hrmUi.ae_rangeApprovalDone')}${savedText} ${t('hrmUi.ae_approvedCount', { count: approvedCount })}${stillPending ? t('hrmUi.ae_stillPendingSuffix', { count: stillPending }) : ''}`,
         );
       } else {
         toast.error(
-          outcome.message || `The server accepted ${approvableEntries.length} requests but none of the entries turned approved`,
+          outcome.message || t('hrmUi.ae_noneApproved', { count: approvableEntries.length }),
         );
       }
     } catch (error: any) {
-      toast.error(error || 'Range approval failed');
+      toast.error(error || t('hrmUi.ae_rangeApproveFailed'));
     } finally {
       setBulkApproveLoading(false);
     }
@@ -864,7 +865,7 @@ const AttendanceEntries = ({ user }: any) => {
 
   const handleApproval = async (row: any, approval_status: 'approved' | 'rejected', remarks?: string) => {
     if (row.__pending) {
-      toast.info('Please click Bulk Entry or Bulk Approve to save pending changes first');
+      toast.info(t('hrmUi.ae_savePendingFirst'));
       return;
     }
 
@@ -873,29 +874,29 @@ const AttendanceEntries = ({ user }: any) => {
         approveAttendanceEntry({
           id: row.id,
           approval_status,
-          remarks: remarks || (approval_status === 'approved' ? 'Approved from attendance list' : 'Rejected from attendance list'),
+          remarks: remarks || (approval_status === 'approved' ? t('hrmUi.ae_remarkApproved') : t('hrmUi.ae_remarkRejected')),
         }),
       ).unwrap();
-      toast.success(response?.message || 'Approval updated');
+      toast.success(response?.message || t('hrmUi.ae_approvalUpdated'));
       loadEntries();
     } catch (error: any) {
-      toast.error(error || 'Approval failed');
+      toast.error(error || t('hrmUi.ae_approvalFailed'));
     }
   };
 
   const handleDelete = (row: any) => {
     if (row.__pending) {
-      toast.info('Pending attendance can be removed before save by resetting the list');
+      toast.info(t('hrmUi.ae_pendingRemoveByReset'));
       return;
     }
 
     if (!row?.id) {
-      toast.error('Attendance row not found');
+      toast.error(t('hrmUi.ae_rowNotFound'));
       return;
     }
 
     if (row.approval_status === 'approved') {
-      toast.error('Please cancel approval before deleting attendance');
+      toast.error(t('hrmUi.ae_cancelApprovalFirst'));
       return;
     }
 
@@ -908,11 +909,11 @@ const AttendanceEntries = ({ user }: any) => {
     setDeletingAttendanceId(deleteConfirmRow.id);
     try {
       const response = await dispatch(deleteAttendanceEntry({ id: deleteConfirmRow.id })).unwrap();
-      toast.success(response?.message || 'Attendance deleted successfully');
+      toast.success(response?.message || t('hrmUi.ae_deleted'));
       setDeleteConfirmRow(null);
       loadEntries();
     } catch (error: any) {
-      toast.error(error || 'Attendance delete failed');
+      toast.error(error || t('hrmUi.ae_deleteFailed'));
     } finally {
       setDeletingAttendanceId(null);
     }
@@ -921,7 +922,7 @@ const AttendanceEntries = ({ user }: any) => {
     const approvableEntries = displayEntries.filter((row: any) => row?.id && row?.approval_status !== 'approved');
 
     if (approvableEntries.length === 0 && pendingRowsList().length === 0) {
-      toast.info('No pending attendance found for approval');
+      toast.info(t('hrmUi.ae_noPendingForApproval'));
       return;
     }
 
@@ -929,7 +930,7 @@ const AttendanceEntries = ({ user }: any) => {
     try {
       const pendingResult = await commitPendingRows();
       if (pendingResult.failed > 0) {
-        toast.error(`Pending attendance save failed. Failed: ${pendingResult.failed}`);
+        toast.error(t('hrmUi.ae_pendingSaveFailedCount', { count: pendingResult.failed }));
         return;
       }
 
@@ -939,7 +940,7 @@ const AttendanceEntries = ({ user }: any) => {
             approveAttendanceEntry({
               id: row.id,
               approval_status: 'approved',
-              remarks: 'Bulk approved from attendance list',
+              remarks: t('hrmUi.ae_remarkBulkApproved'),
             }),
           ).unwrap(),
         ),
@@ -947,14 +948,14 @@ const AttendanceEntries = ({ user }: any) => {
 
       const approvedCount = results.filter((result) => result.status === 'fulfilled').length;
       const failedCount = results.length - approvedCount;
-      const savedText = pendingResult.saved ? ` Saved: ${pendingResult.saved}.` : '';
+      const savedText = pendingResult.saved ? ` ${t('hrmUi.ae_savedCount', { count: pendingResult.saved })}` : '';
 
       if (approvedCount > 0) {
-        toast.success(`Bulk approval completed.${savedText} Approved: ${approvedCount}${failedCount ? `, Failed: ${failedCount}` : ''}`);
+        toast.success(`${t('hrmUi.ae_bulkApprovalDone')}${savedText} ${t('hrmUi.ae_approvedCount', { count: approvedCount })}${failedCount ? t('hrmUi.ae_failedSuffix', { count: failedCount }) : ''}`);
       } else if (pendingResult.saved > 0) {
-        toast.success(`Pending attendance saved. Saved: ${pendingResult.saved}`);
+        toast.success(t('hrmUi.ae_pendingSavedCount', { count: pendingResult.saved }));
       } else {
-        toast.error('Bulk approval failed');
+        toast.error(t('hrmUi.ae_bulkApprovalFailed'));
       }
 
       setPendingRows({});
@@ -968,7 +969,7 @@ const AttendanceEntries = ({ user }: any) => {
 
   const openBulkClearConfirm = () => {
     if (approvedEntriesForClear.length === 0) {
-      toast.info('No approved attendance found to clear');
+      toast.info(t('hrmUi.ae_noApprovedToClear'));
       return;
     }
 
@@ -979,7 +980,7 @@ const AttendanceEntries = ({ user }: any) => {
     const approvedEntries = displayEntries.filter((row: any) => row?.id && row?.approval_status === 'approved');
 
     if (approvedEntries.length === 0) {
-      toast.info('No approved attendance found to clear');
+      toast.info(t('hrmUi.ae_noApprovedToClear'));
       setShowBulkClearConfirm(false);
       return;
     }
@@ -989,15 +990,15 @@ const AttendanceEntries = ({ user }: any) => {
       const response = await dispatch(
         bulkClearAttendanceEntries({
           entry_ids: approvedEntries.map((row: any) => row.id),
-          remarks: 'Bulk attendance cleared',
+          remarks: t('hrmUi.ae_remarkBulkCleared'),
         }),
       ).unwrap();
       const result = response?.data?.data || response?.data || {};
-      toast.success(response?.message || `Bulk clear completed. Cleared: ${result.cleared || 0}, Skipped: ${result.skipped || 0}`);
+      toast.success(response?.message || t('hrmUi.ae_bulkCleared', { cleared: result.cleared || 0, skipped: result.skipped || 0 }));
       setShowBulkClearConfirm(false);
       loadEntries();
     } catch (error: any) {
-      toast.error(error || 'Bulk clear failed');
+      toast.error(error || t('hrmUi.ae_bulkClearFailed'));
     } finally {
       setBulkClearLoading(false);
     }
@@ -1006,18 +1007,18 @@ const AttendanceEntries = ({ user }: any) => {
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('uiLabel.Sl. No.'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'attendance_date', header: 'Date', render: (row: any) => chartDate(row.attendance_date) },
-    { key: 'employee_name', header: 'Employee' },
-    { key: 'employment_type', header: 'Type', render: (row: any) => row.employment_type || '-' },
-    { key: 'shift_name', header: 'Shift', render: (row: any) => row.shift_name || '-' },
+    { key: 'attendance_date', header: t('uiLabel.Date'), render: (row: any) => chartDate(row.attendance_date) },
+    { key: 'employee_name', header: t('uiLabel.Employee') },
+    { key: 'employment_type', header: t('uiLabel.Type'), render: (row: any) => row.employment_type || '-' },
+    { key: 'shift_name', header: t('uiLabel.Shift'), render: (row: any) => row.shift_name || '-' },
     {
       key: 'attendance_source',
-      header: 'Source',
+      header: t('uiLabel.Source'),
       /**
        * ⚠️ WHERE THE ROW CAME FROM, not just that there is one. A face terminal
        * files rows here on its own, and a day the office corrected by hand looks
@@ -1049,16 +1050,16 @@ const AttendanceEntries = ({ user }: any) => {
         );
       },
     },
-    { key: 'in_time', header: 'In', render: (row: any) => timeOnly(row.in_time) || '-' },
-    { key: 'out_time', header: 'Out', render: (row: any) => timeOnly(row.out_time) || '-' },
+    { key: 'in_time', header: t('uiLabel.In'), render: (row: any) => timeOnly(row.in_time) || '-' },
+    { key: 'out_time', header: t('uiLabel.Out'), render: (row: any) => timeOnly(row.out_time) || '-' },
     {
       key: 'overtime_minutes',
-      header: 'OT Hr.',
+      header: t('uiLabel.OT Hr.'),
       render: (row: any) => formatOtHours(row.overtime_minutes || attendanceOvertimeMinutes(row, shifts) || 0),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       render: (row: any) => {
         const value = displayStatus(row);
         return (
@@ -1072,7 +1073,7 @@ const AttendanceEntries = ({ user }: any) => {
     },
     {
       key: 'approval_status',
-      header: 'Approval',
+      header: t('uiLabel.Approval'),
       render: (row: any) => {
         const value = row.__pending ? 'pending save' : row.approval_status;
         const label = row.__pending
@@ -1085,14 +1086,14 @@ const AttendanceEntries = ({ user }: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
         <div className="flex flex-nowrap items-center justify-center gap-2">
           {row.is_leave_day ? (
-            <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || 'Approved leave'}</span>
+            <span className="text-xs text-slate-500 dark:text-slate-300">{row.remarks || t('hrmUi.ae_approvedLeave')}</span>
           ) : (
             <>
               <Button
@@ -1111,26 +1112,26 @@ const AttendanceEntries = ({ user }: any) => {
                 <FiEdit2 />
               </Button>
               {canApprove && row.id && row.status === 'rejected' && (
-                <Button type="button" title="Cancel rejected" onClick={() => handleApproval(row, 'approved', 'Rejected attendance restored')} className={iconNeutralClass}>
+                <Button type="button" title={t('uiLabel.Cancel rejected')} onClick={() => handleApproval(row, 'approved', t('hrmUi.ae_remarkRestored'))} className={iconNeutralClass}>
                   <FiRefreshCcw />
                 </Button>
               )}
               {canApprove && row.id && row.approval_status !== 'approved' && row.status !== 'rejected' && (
-                <Button type="button" title="Approve" onClick={() => handleApproval(row, 'approved')} className={iconSuccessClass}>
+                <Button type="button" title={t('uiLabel.Approve')} onClick={() => handleApproval(row, 'approved')} className={iconSuccessClass}>
                   <FiCheck />
                 </Button>
               )}
               {canApprove && row.id && row.approval_status !== 'rejected' && (
                 <Button
                   type="button"
-                  title={row.approval_status === 'approved' ? 'Cancel approval' : 'Reject'}
+                  title={row.approval_status === 'approved' ? t('hrmUi.ae_cancelApproval') : t('uiLabel.Reject')}
                   onClick={() =>
                     handleApproval(
                       row,
                       'rejected',
                       row.approval_status === 'approved'
-                        ? 'Attendance approval cancelled'
-                        : 'Attendance rejected from list',
+                        ? t('hrmUi.ae_remarkApprovalCancelled')
+                        : t('hrmUi.ae_remarkRejectedFromList'),
                     )
                   }
                   className={iconDangerClass}
@@ -1139,7 +1140,7 @@ const AttendanceEntries = ({ user }: any) => {
                 </Button>
               )}
               {row.id && row.approval_status === 'rejected' && (
-                <Button type="button" title="Delete attendance" onClick={() => handleDelete(row)} className={iconDangerClass}>
+                <Button type="button" title={t('uiLabel.Delete attendance')} onClick={() => handleDelete(row)} className={iconDangerClass}>
                   <FiTrash2 />
                 </Button>
               )}
@@ -1157,7 +1158,7 @@ const AttendanceEntries = ({ user }: any) => {
       {/* The walkthrough sits beside the heading, as it does on every other
           screen that has one, and only where the branch asked for them. */}
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Attendance Register" screen="attendance-entry" />
+        <HelmetTitle title={t('tabLabel.Attendance Register')} screen="attendance-entry" />
       </div>
 
       <div className={TAB_BAR}>
@@ -1177,16 +1178,16 @@ const AttendanceEntries = ({ user }: any) => {
       <div className={tab === 'single' ? 'hidden' : ''}>
       {attendance.loading && <Loader />}
 
-      <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title="Attendance Entry">
+      <SideDrawer open={entryOpen} onClose={() => setEntryOpen(false)} title={t('uiLabel.Attendance Entry')}>
         <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div>
-            <label className={sectionLabelClass}>Employee</label>
+            <label className={sectionLabelClass}>{t('uiLabel.Employee')}</label>
             <EmployeeDropdownSearch
               id="employee_id"
               name="employee_id"
-              placeholder="Search Employee"
-              value={form.employee_id ? { value: form.employee_id, label: form.employee_name || `Employee #${form.employee_id}` } : null}
+              placeholder={t('hrmSetup.searchEmployee')}
+              value={form.employee_id ? { value: form.employee_id, label: form.employee_name || t('hrmUi.ae_employeeNo', { id: form.employee_id }) } : null}
               onSelect={handleEmployeeSelect}
               searchParams={{
                 for_manual_attendance: 1,
@@ -1199,7 +1200,7 @@ const AttendanceEntries = ({ user }: any) => {
             />
           </div>
           <div>
-            <label className={sectionLabelClass}>Branch</label>
+            <label className={sectionLabelClass}>{t('uiLabel.Branch')}</label>
             <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
@@ -1209,33 +1210,33 @@ const AttendanceEntries = ({ user }: any) => {
  className="w-full"
             />
           </div>
-          <DropdownCommon id="shift_id" name="shift_id" label="Shift" value={form.shift_id?.toString()} data={[{ id: '', name: 'Select Shift' }, ...shifts]} onChange={handleShiftChange} className="" />
+          <DropdownCommon id="shift_id" name="shift_id" label={t('uiLabel.Shift')} value={form.shift_id?.toString()} data={[{ id: '', name: t('hrmSetup.selectShift') }, ...shifts]} onChange={handleShiftChange} className="" />
           {/* Attendance Type sits with Shift rather than down among the times:
               the two decide each other -- picking a type reloads the shifts --
               and both have to be settled before a time means anything. */}
-          <DropdownCommon id="employment_type" name="employment_type" label="Attendance Type" value={form.employment_type} data={employmentTypeOptions} onChange={handleEmploymentTypeChange} className="" />
+          <DropdownCommon id="employment_type" name="employment_type" label={t('uiLabel.Attendance Type')} value={form.employment_type} data={employmentTypeOptions.map((o) => ({ ...o, name: t(o.name) }))} onChange={handleEmploymentTypeChange} className="" />
 
           {/* When. The fields run on from here without a gap -- the grid fills
               itself, so tabbing from one lands on the next. */}
           <InputDatePicker
             id="attendance_date"
             name="attendance_date"
-            label="Date"
+            label={t('uiLabel.Date')}
             selectedDate={dateFromString(form.attendance_date)}
             setSelectedDate={(date) => setForm((prev: any) => ({ ...prev, attendance_date: dateToString(date) }))}
             setCurrentDate={(date) => setForm((prev: any) => ({ ...prev, attendance_date: dateToString(date) }))}
             className="w-full"
           />
-          <InputTimePicker name="in_time" label="In Time" value={form.in_time || ''} onChange={handleChange(setForm)} />
-          <InputTimePicker name="out_time" label="Out Time" value={form.out_time || ''} onChange={handleChange(setForm)} />
+          <InputTimePicker name="in_time" label={t('uiLabel.In Time')} value={form.in_time || ''} onChange={handleChange(setForm)} />
+          <InputTimePicker name="out_time" label={t('uiLabel.Out Time')} value={form.out_time || ''} onChange={handleChange(setForm)} />
 
           {/* What came of it. */}
-          <DropdownCommon id="status" name="status" label="Status" value={form.status} data={statusOptions} onChange={handleChange(setForm)} className="" />
-          <InputElement name="remarks" label="Remarks" value={form.remarks || ''} onChange={handleChange(setForm)} />
-          <InputElement name="overtime_minutes" label="OT Hr." type="number" value={formatOtHours(overtimeMinutes)} onChange={() => {}} disabled />
+          <DropdownCommon id="status" name="status" label={t('uiLabel.Status')} value={form.status} data={statusOptions.map((o) => ({ ...o, name: t(o.name) }))} onChange={handleChange(setForm)} className="" />
+          <InputElement name="remarks" label={t('uiLabel.Remarks')} value={form.remarks || ''} onChange={handleChange(setForm)} />
+          <InputElement name="overtime_minutes" label={t('uiLabel.OT Hr.')} type="number" value={formatOtHours(overtimeMinutes)} onChange={() => {}} disabled />
         </div>
         {rosterMessage && (
-          <div className={`mt-2 text-sm ${rosterMessage.startsWith('Roster shift loaded') ? 'text-emerald-600' : 'text-amber-600'}`}>
+          <div className={`mt-2 text-sm ${rosterMessage.startsWith(t('hrmUi.ae_rosterLoaded')) ? 'text-emerald-600' : 'text-amber-600'}`}>
             {rosterMessage}
           </div>
         )}
@@ -1244,7 +1245,7 @@ const AttendanceEntries = ({ user }: any) => {
             type="submit"
             buttonLoading={buttonLoading}
             disabled={form.id && form.approval_status === 'approved' && !form.confirm_approved}
-            label={form.employee_id ? 'Update Single' : 'Save Single'}
+            label={form.employee_id ? t('hrmUi.ae_updateSingle') : t('hrmUi.ae_saveSingle')}
             // className={commandButtonClass}
             className =""
             icon={<FiSave className="mr-2" />}
@@ -1253,21 +1254,21 @@ const AttendanceEntries = ({ user }: any) => {
             type="button"
             onClick={handleBulkSubmit}
             buttonLoading={bulkLoading}
-            label="Bulk Entry"
+            label={t('uiLabel.Bulk Entry')}
             className =""
             icon={<FiUsers className="mr-2" />}
           />
           <ButtonLoading
             type="button"
             onClick={reset}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             className =""
             icon={<FiRefreshCcw className="mr-2" />}
           />
           <ButtonLoading
             type="button"
             onClick={handleBulkLoad}
-            label="Load"
+            label={t('uiLabel.Load')}
             className ="w-30"
             icon={<FiSearch className="mr-2" />}
           />
@@ -1278,15 +1279,15 @@ const AttendanceEntries = ({ user }: any) => {
       {/* A whole range in one go. It writes the same entry the Attendance
           Entry drawer holds (type, shift, times, status), so those settings
           come from there; this only says how far that entry should reach. */}
-      <SideDrawer open={advancedOpen} onClose={() => setAdvancedOpen(false)} title="Advanced">
-        <h3 className="mb-2 text-base font-semibold">Fill Date Range</h3>
+      <SideDrawer open={advancedOpen} onClose={() => setAdvancedOpen(false)} title={t('uiLabel.Advanced')}>
+        <h3 className="mb-2 text-base font-semibold">{t('hrmUi.ae_fillDateRange')}</h3>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {/* The same date the day above runs on -- one value in two boxes, so
               the sheet on screen and the first day of the fill cannot differ. */}
           <InputDatePicker
             id="range_from"
             name="range_from"
-            label="Fill From"
+            label={t('uiLabel.Fill From')}
             selectedDate={dateFromString(form.attendance_date)}
             setSelectedDate={(date) => setForm((prev: any) => ({ ...prev, attendance_date: dateToString(date) }))}
             setCurrentDate={(date) => setForm((prev: any) => ({ ...prev, attendance_date: dateToString(date) }))}
@@ -1295,7 +1296,7 @@ const AttendanceEntries = ({ user }: any) => {
           <InputDatePicker
             id="range_to"
             name="range_to"
-            label="Fill To"
+            label={t('uiLabel.Fill To')}
             selectedDate={dateFromString(rangeTo)}
             setSelectedDate={(date) => setRangeTo(dateToString(date))}
             setCurrentDate={(date) => setRangeTo(dateToString(date))}
@@ -1311,7 +1312,7 @@ const AttendanceEntries = ({ user }: any) => {
                 setRangeConfirm(true);
               }}
               buttonLoading={bulkLoading}
-              label="Fill Range"
+              label={t('uiLabel.Fill Range')}
               className=""
               icon={<FiCheck className="mr-2" />}
             />
@@ -1323,14 +1324,12 @@ const AttendanceEntries = ({ user }: any) => {
               }}
               buttonLoading={bulkApproveLoading}
               disabled={bulkApproveLoading || !rangeTo}
-              label="Approve Range"
+              label={t('uiLabel.Approve Range')}
               icon={<FiCheck className="mr-2" />}
             />}
           </div>
           <p className="text-xs text-bodydark2 sm:col-span-2">
-            Every day from the first to the last, at most 31 days and never past today. Holidays are written as
-            holidays, and a day that already has an entry keeps it. Employee type, shift, times and status come
-            from the Attendance Entry drawer.
+            {t('hrmUi.ae_rangeDrawerNote')}
           </p>
         </div>
       </SideDrawer>
@@ -1350,7 +1349,7 @@ const AttendanceEntries = ({ user }: any) => {
         <InputDatePicker
           id="date_from"
           name="date_from"
-          label="From"
+          label={t('uiLabel.From')}
           selectedDate={dateFromString(filters.date_from)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) }))}
@@ -1359,14 +1358,14 @@ const AttendanceEntries = ({ user }: any) => {
         <InputDatePicker
           id="date_to"
           name="date_to"
-          label="To"
+          label={t('uiLabel.To')}
           selectedDate={dateFromString(filters.date_to)}
           setSelectedDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           setCurrentDate={(date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) }))}
           className="w-full"
         />
         <div>
-          <label className={sectionLabelClass}>Branch</label>
+          <label className={sectionLabelClass}>{t('uiLabel.Branch')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
@@ -1380,7 +1379,7 @@ const AttendanceEntries = ({ user }: any) => {
           <ButtonLoading
             type="button"
             onClick={() => loadEntries()}
-            label="Load"
+            label={t('uiLabel.Load')}
             className ="min-w-[92px] whitespace-nowrap px-4"
             icon={<FiSearch className="mr-2" />}
           />
@@ -1391,7 +1390,7 @@ const AttendanceEntries = ({ user }: any) => {
             onClick={handleBulkApprove}
             buttonLoading={bulkApproveLoading}
             disabled={bulkApproveLoading || (pendingRowsList().length === 0 && entries.every((row: any) => row?.approval_status === 'approved'))}
-            label="Bulk Approve"
+            label={t('uiLabel.Bulk Approve')}
             className ="min-w-[135px] whitespace-nowrap px-4"
             icon={<FiCheck className="mr-2" />}
           />}
@@ -1400,7 +1399,7 @@ const AttendanceEntries = ({ user }: any) => {
             onClick={openBulkClearConfirm}
             buttonLoading={bulkClearLoading}
             disabled={bulkClearLoading || approvedEntriesForClear.length === 0}
-            label="Bulk Clear"
+            label={t('uiLabel.Bulk Clear')}
             className ="min-w-[120px] whitespace-nowrap px-4"
             icon={<FiTrash2 className="mr-2" />}
           />
@@ -1415,7 +1414,7 @@ const AttendanceEntries = ({ user }: any) => {
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-primary/10 text-primary">
               <FiUsers className="h-5 w-5" />
             </span>
-            <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Attendance List</h3>
+            <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Attendance List')}</h3>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="w-48">
@@ -1432,7 +1431,7 @@ const AttendanceEntries = ({ user }: any) => {
               />
             </div>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              {displayEntries.length} entries
+              {t('hrmUi.ae_entriesCount', { count: displayEntries.length })}
             </span>
             <ButtonLoading
               type="button"
@@ -1440,7 +1439,7 @@ const AttendanceEntries = ({ user }: any) => {
                 setEntryOpen(false);
                 setAdvancedOpen(true);
               }}
-              label="Advanced"
+              label={t('uiLabel.Advanced')}
               className=""
               icon={<FiCheck className="mr-2" />}
             />
@@ -1450,7 +1449,7 @@ const AttendanceEntries = ({ user }: any) => {
                 setAdvancedOpen(false);
                 setEntryOpen(true);
               }}
-              label="Attendance Entry"
+              label={t('uiLabel.Attendance Entry')}
               className=""
               icon={<FiEdit2 className="mr-2" />}
             />
@@ -1463,22 +1462,21 @@ const AttendanceEntries = ({ user }: any) => {
           so it says which days and how many before it starts. */}
       <ConfirmModal
         show={rangeConfirm}
-        title="Confirm Range Fill"
+        title={t('uiLabel.Confirm Range Fill')}
         message={
           <>
-            Fill attendance for
+            {t('hrmUi.ae_fillFor')}
             <span className="mt-1 block font-bold">
-              {chartDate(form.attendance_date)} to {chartDate(rangeTo)} — {rangeDayCount(form.attendance_date, rangeTo)} days
+              {t('hrmUi.ae_rangeSpan', { from: chartDate(form.attendance_date), to: chartDate(rangeTo), count: rangeDayCount(form.attendance_date, rangeTo) })}
             </span>
             <span className="mt-1 block">
-              Days the holiday calendar or the weekly policy keeps off are written as holidays, and a day that
-              already has an entry is left exactly as it is.
+              {t('hrmUi.ae_rangeFillNote')}
             </span>
           </>
         }
         loading={bulkLoading}
-        cancelLabel="Cancel"
-        confirmLabel="Fill Range"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Fill Range')}
         onCancel={() => setRangeConfirm(false)}
         onConfirm={handleRangeSubmit}
         className="bg-primary hover:bg-primary/90"
@@ -1488,21 +1486,21 @@ const AttendanceEntries = ({ user }: any) => {
           entries in the range, and nothing already approved is touched. */}
       <ConfirmModal
         show={rangeApproveConfirm}
-        title="Confirm Range Approval"
+        title={t('uiLabel.Confirm Range Approval')}
         message={
           <>
-            Approve every pending attendance entry from
+            {t('hrmUi.ae_approveRangeFrom')}
             <span className="mt-1 block font-bold">
-              {chartDate(form.attendance_date)} to {chartDate(rangeTo)} — {rangeDayCount(form.attendance_date, rangeTo)} days
+              {t('hrmUi.ae_rangeSpan', { from: chartDate(form.attendance_date), to: chartDate(rangeTo), count: rangeDayCount(form.attendance_date, rangeTo) })}
             </span>
             <span className="mt-1 block">
-              Entries already approved are left as they are. Rejected entries in the range will be approved too.
+              {t('hrmUi.ae_rangeApproveNote')}
             </span>
           </>
         }
         loading={bulkApproveLoading}
-        cancelLabel="Cancel"
-        confirmLabel="Approve Range"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Approve Range')}
         onCancel={() => setRangeApproveConfirm(false)}
         onConfirm={handleRangeApprove}
         className="bg-primary hover:bg-primary/90"
@@ -1510,39 +1508,39 @@ const AttendanceEntries = ({ user }: any) => {
 
       <ConfirmModal
         show={showBulkClearConfirm}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to clear attendance entries
+            {t('hrmUi.ae_clearConfirm')}
             <span className="mt-1 block font-bold">
-              {approvedEntriesForClear.length} approved entries ?
+              {t('hrmUi.ae_approvedEntriesQ', { count: approvedEntriesForClear.length })}
             </span>
           </>
         }
         loading={bulkClearLoading}
-        cancelLabel="Cancel"
-        confirmLabel="Confirm"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Confirm')}
         onCancel={() => setShowBulkClearConfirm(false)}
         onConfirm={handleBulkClearApprovedEntries}
         className="bg-danger hover:bg-danger/90"
       />
       <ConfirmModal
         show={Boolean(deleteConfirmRow)}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Delete attendance for
+            {t('hrmUi.ae_deleteFor')}
             <span className="mt-1 block font-bold">
-              {deleteConfirmRow?.employee_name || 'this employee'}
+              {deleteConfirmRow?.employee_name || t('hrmUi.ae_thisEmployee')}
             </span>
             <span className="mt-1 block">
-              on {deleteConfirmRow?.attendance_date ? chartDate(deleteConfirmRow.attendance_date) : 'this date'} ?
+              {t('hrmUi.ae_onDateQ', { date: deleteConfirmRow?.attendance_date ? chartDate(deleteConfirmRow.attendance_date) : t('hrmUi.ae_thisDate') })}
             </span>
           </>
         }
         loading={deletingAttendanceId === deleteConfirmRow?.id}
-        cancelLabel="Cancel"
-        confirmLabel="Confirm"
+        cancelLabel={t('uiLabel.Cancel')}
+        confirmLabel={t('uiLabel.Confirm')}
         onCancel={() => setDeleteConfirmRow(null)}
         onConfirm={handleDeleteConfirmed}
         className="bg-danger hover:bg-danger/90"

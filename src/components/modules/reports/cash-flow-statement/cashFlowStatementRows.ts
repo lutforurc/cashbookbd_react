@@ -1,3 +1,8 @@
+import i18n from "../../../../i18n";
+
+const tr = (key: string, options?: Record<string, unknown>) =>
+  i18n.t(`reportUiA.cashFlowStatement.${key}`, options) as string;
+
 export type CashFlowRow = {
   key: string;
   label: string;
@@ -7,11 +12,11 @@ export type CashFlowRow = {
 
 /** "Add" when the amount grows the figure, "Deduct" when it reduces it. */
 const addDeduct = (amount: number, label: string) =>
-  `${amount < 0 ? "Deduct" : "Add"}: ${label}`;
+  tr(amount < 0 ? "deductLabel" : "addLabel", { label });
 
 /** "Less" when the amount reduces the figure, "Add" when it is a reversal. */
 const lessAdd = (amount: number, label: string) =>
-  `${amount < 0 ? "Less" : "Add"}: ${label}`;
+  tr(amount < 0 ? "lessLabel" : "addLabel", { label });
 
 /**
  * The one direction word that applies to a working-capital line.
@@ -26,14 +31,14 @@ const workingCapitalLabel = (line: any) => {
   const group = String(line.group || "");
 
   if (Math.abs(amount) < 0.005) {
-    return `Increase / (Decrease) in ${group}`;
+    return tr("increaseDecreaseIn", { group });
   }
 
   if (line.type === "liability") {
-    return `${amount > 0 ? "Increase" : "Decrease"} in ${group}`;
+    return tr(amount > 0 ? "increaseIn" : "decreaseIn", { group });
   }
 
-  return `${amount > 0 ? "Decrease" : "Increase"} in ${group}`;
+  return tr(amount > 0 ? "decreaseIn" : "increaseIn", { group });
 };
 
 export const cashFlowRows = (data: any): CashFlowRow[] => {
@@ -41,15 +46,15 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
 
   const rows: CashFlowRow[] = [];
 
-  rows.push({ key: "op-head", label: "Operating Activities", amount: null, kind: "section" });
+  rows.push({ key: "op-head", label: tr("operatingActivities"), amount: null, kind: "section" });
 
   const netProfit = Number(data.operating?.net_profit || 0);
   rows.push({
     key: "net-profit",
     label:
       netProfit < 0
-        ? "Net loss for the period"
-        : "Net profit for the period",
+        ? tr("netLoss")
+        : tr("netProfit"),
     amount: netProfit,
     kind: "line",
   });
@@ -63,7 +68,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
   if (data.basis?.depreciation_supported || otherExpense !== 0 || nonCashIncome !== 0) {
     rows.push({
       key: "noncash-head",
-      label: "Non-cash adjustments",
+      label: tr("nonCashHead"),
       amount: null,
       kind: "note",
     });
@@ -71,7 +76,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
     if (data.basis?.depreciation_supported) {
       rows.push({
         key: "depreciation",
-        label: addDeduct(depreciation, "Depreciation (non-cash)"),
+        label: addDeduct(depreciation, tr("depreciation")),
         amount: depreciation,
         kind: "line",
       });
@@ -82,7 +87,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
         key: "other-noncash-expense",
         label: addDeduct(
           otherExpense,
-          "Non-cash purchases & expenses (settled outside cash)",
+          tr("nonCashExpense"),
         ),
         amount: otherExpense,
         kind: "line",
@@ -93,7 +98,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
       const incomeAmount = -nonCashIncome;
       rows.push({
         key: "noncash-income",
-        label: lessAdd(incomeAmount, "Non-cash sales & income (settled outside cash)"),
+        label: lessAdd(incomeAmount, tr("nonCashIncome")),
         amount: incomeAmount,
         kind: "line",
       });
@@ -105,7 +110,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
     : [];
 
   if (workingCapital.length > 0) {
-    rows.push({ key: "wc-head", label: "Working capital adjustments", amount: null, kind: "note" });
+    rows.push({ key: "wc-head", label: tr("workingCapitalHead"), amount: null, kind: "note" });
     workingCapital.forEach((line: any, index: number) => {
       rows.push({
         key: `wc-${line.key || index}`,
@@ -118,12 +123,12 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
 
   rows.push({
     key: "op-total",
-    label: "Net cash from operating activities",
+    label: tr("operatingTotal"),
     amount: Number(data.operating?.total || 0),
     kind: "subtotal",
   });
 
-  rows.push({ key: "inv-head", label: "Investing Activities", amount: null, kind: "section" });
+  rows.push({ key: "inv-head", label: tr("investingActivities"), amount: null, kind: "section" });
   (Array.isArray(data.investing?.lines) ? data.investing.lines : []).forEach(
     (line: any, index: number) => {
       rows.push({
@@ -136,12 +141,12 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
   );
   rows.push({
     key: "inv-total",
-    label: "Net cash from investing activities",
+    label: tr("investingTotal"),
     amount: Number(data.investing?.total || 0),
     kind: "subtotal",
   });
 
-  rows.push({ key: "fin-head", label: "Financing Activities", amount: null, kind: "section" });
+  rows.push({ key: "fin-head", label: tr("financingActivities"), amount: null, kind: "section" });
   (Array.isArray(data.financing?.lines) ? data.financing.lines : []).forEach(
     (line: any, index: number) => {
       rows.push({
@@ -154,7 +159,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
   );
   rows.push({
     key: "fin-total",
-    label: "Net cash from financing activities",
+    label: tr("financingTotal"),
     amount: Number(data.financing?.total || 0),
     kind: "subtotal",
   });
@@ -166,7 +171,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
   if (unclassified.length > 0) {
     rows.push({
       key: "unc-head",
-      label: "Other movements not classified",
+      label: tr("unclassifiedHead"),
       amount: null,
       kind: "section",
     });
@@ -180,7 +185,7 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
     });
     rows.push({
       key: "unc-total",
-      label: "Net other movements",
+      label: tr("unclassifiedTotal"),
       amount: Number(data.unclassified?.total || 0),
       kind: "subtotal",
     });
@@ -191,22 +196,22 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
     key: "net-increase",
     label:
       netIncrease < 0
-        ? "Net decrease in cash and cash equivalents"
+        ? tr("netDecreaseCash")
         : netIncrease > 0
-          ? "Net increase in cash and cash equivalents"
-          : "Net increase / (decrease) in cash and cash equivalents",
+          ? tr("netIncreaseCash")
+          : tr("netIncreaseDecreaseCash"),
     amount: netIncrease,
     kind: "total",
   });
   rows.push({
     key: "opening-cash",
-    label: "Cash and cash equivalents at the beginning of the period",
+    label: tr("openingCash"),
     amount: Number(data.reconciliation?.opening_cash || 0),
     kind: "line",
   });
   rows.push({
     key: "closing-cash",
-    label: "Cash and cash equivalents at the end of the period",
+    label: tr("closingCash"),
     amount: Number(data.reconciliation?.closing_cash || 0),
     kind: "total",
   });
@@ -214,13 +219,13 @@ export const cashFlowRows = (data: any): CashFlowRow[] => {
   if (!data.reconciliation?.reconciles) {
     rows.push({
       key: "difference",
-      label: "Unreconciled difference against the ledger",
+      label: tr("difference"),
       amount: Number(data.reconciliation?.difference || 0),
       kind: "note",
     });
     rows.push({
       key: "ledger-closing",
-      label: "Cash and cash equivalents per the ledger",
+      label: tr("ledgerClosingCash"),
       amount: Number(data.reconciliation?.ledger_closing_cash || 0),
       kind: "note",
     });

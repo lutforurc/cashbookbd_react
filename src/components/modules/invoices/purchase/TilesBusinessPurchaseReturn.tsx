@@ -1,5 +1,6 @@
 import { CARD } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 import InputElement from '../../../utils/fields/InputElement';
@@ -93,6 +94,7 @@ const normalizeSuggestionItems = (items: any) =>
  * redraws its invoice does not thereby redraw what it sends goods back on.
  */
 const TilesBusinessPurchaseReturn = () => {
+  const { t } = useTranslation();
   const warehouse = useSelector((s: any) => s.activeWarehouse);
   const settings = useSelector((s: any) => s.settings);
   const { showWarehouse, defaultWarehouseId, branchWarehouseIds } = useTilesWarehouseField();
@@ -326,7 +328,7 @@ const TilesBusinessPurchaseReturn = () => {
     if (!validateProductData(productData)) return;
 
     if (isProductAlreadyAdded()) {
-      toast.info('This product is already added.');
+      toast.info(t('invoiceUi.productAlreadyAdded'));
       return;
     }
 
@@ -349,7 +351,7 @@ const TilesBusinessPurchaseReturn = () => {
     if (!validateProductData(productData)) return;
 
     if (isProductAlreadyAdded(updateId)) {
-      toast.info('This product is already added.');
+      toast.info(t('invoiceUi.productAlreadyAdded'));
       return;
     }
 
@@ -414,7 +416,7 @@ const TilesBusinessPurchaseReturn = () => {
     const invoiceNo = typeof searchValue === 'string' ? searchValue.trim() : search.trim();
 
     if (!invoiceNo) {
-      toast.info('Please enter a Vr. No.');
+      toast.info(t('invoiceUi.enterVrNo'));
       return;
     }
 
@@ -465,10 +467,10 @@ const TilesBusinessPurchaseReturn = () => {
         // it posted is not part of what we owed before it.
         void loadPreviousBalance(payload.account, payload.mtmId || '');
 
-        toast.success(`${payload.vr_no} loaded`);
+        toast.success(t('invoiceUi.vrNoLoaded', { vrNo: payload.vr_no }));
       })
       .catch((error: any) =>
-        toast.error(error?.response?.data?.message || error?.message || 'Failed to load purchase return'),
+        toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.purchaseReturnLoadFailed')),
       );
   };
 
@@ -565,35 +567,36 @@ const TilesBusinessPurchaseReturn = () => {
       return false;
     }
     if (formData.products.length === 0) {
-      toast.info('Please add some products.');
+      toast.info(t('invoiceUi.addSomeProducts'));
       return false;
     }
     return true;
   };
 
   const handleSave = async () => {
-    if (!validate()) return;
+    // Enter and Ctrl+S reach this too, so a save in flight is refused here.
+    if (saveButtonLoading || !validate()) return;
 
     setSaveButtonLoading(true);
     try {
       const response = await httpService.post(API_PURCHASE_RETURN_STORE_URL, buildPayload());
       if (response?.data?.success) {
-        toast.success(response?.data?.message || 'Purchase return saved successfully.');
+        toast.success(response?.data?.message || t('invoiceUi.purchaseReturnSaved'));
         setLastVrNo(response?.data?.data?.data?.vr_no || '');
         setSavedVoucher(response?.data?.data?.data ?? null);
         resetProducts();
       } else {
-        toast.error(response?.data?.message || 'Failed to save purchase return');
+        toast.error(response?.data?.message || t('invoiceUi.purchaseReturnSaveFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to save purchase return');
+      toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.purchaseReturnSaveFailed'));
     } finally {
       setSaveButtonLoading(false);
     }
   };
 
   const handleUpdate = async () => {
-    if (!validate()) return;
+    if (updateButtonLoading || !validate()) return;
 
     setUpdateButtonLoading(true);
     try {
@@ -605,24 +608,24 @@ const TilesBusinessPurchaseReturn = () => {
       });
 
       if (response?.data?.success) {
-        toast.success(response?.data?.message || 'Purchase return updated successfully.');
+        toast.success(response?.data?.message || t('invoiceUi.purchaseReturnUpdated'));
         resetProducts();
       } else {
-        toast.error(response?.data?.message || 'Failed to update purchase return');
+        toast.error(response?.data?.message || t('invoiceUi.purchaseReturnUpdateFailed'));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Failed to update purchase return');
+      toast.error(error?.response?.data?.message || error?.message || t('invoiceUi.purchaseReturnUpdateFailed'));
     } finally {
       setUpdateButtonLoading(false);
     }
   };
 
-  useCtrlS(formData.mtmId ? handleUpdate : handleSave);
+  useCtrlS(formData.mtmId ? () => {} : handleSave);
 
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Purchase Return" screen="purchase-return.tiles"  helpTopic="purchase-return-tiles" />
+        <HelmetTitle title={t('uiLabel.Purchase Return')} screen="purchase-return.tiles"  helpTopic="purchase-return-tiles" />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {buttonLoading ? <Loader /> : null}
@@ -630,12 +633,12 @@ const TilesBusinessPurchaseReturn = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 items-end">
               <div>
-                <label htmlFor="">Select Supplier</label>
+                <label htmlFor="">{t('uiLabel.Select Supplier')}</label>
                 <div className="mt-1 flex items-start gap-1">
                   <div className="min-w-0 flex-1">
                     <DdlMultiline
                       onSelect={supplierAccountHandler}
-                      placeholder="Select Supplier"
+                      placeholder={t('uiLabel.Select Supplier')}
                       actionOptionLabel="+ Add New Supplier"
                       onActionSelect={openCustomerModal}
                       value={
@@ -661,8 +664,8 @@ const TilesBusinessPurchaseReturn = () => {
                 id="invoice_no"
                 value={formData.invoice_no}
                 name="invoice_no"
-                placeholder="Purchase Invoice Number"
-                label="Purchase Invoice Number"
+                placeholder={t('uiLabel.Purchase Invoice Number')}
+                label={t('uiLabel.Purchase Invoice Number')}
                 className="py-1 w-full"
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'invoice_date')}
@@ -673,7 +676,7 @@ const TilesBusinessPurchaseReturn = () => {
               <InputDatePicker
                 id="invoice_date"
                 name="invoice_date"
-                label="Purchase Invoice Date"
+                label={t('uiLabel.Purchase Invoice Date')}
                 className="font-medium text-sm w-full"
                 selectedDate={asDate(formData.invoice_date)}
                 setSelectedDate={handleInvoiceDate}
@@ -684,8 +687,8 @@ const TilesBusinessPurchaseReturn = () => {
                 id="paymentAmt"
                 value={formData.paymentAmt ?? ''}
                 name="paymentAmt"
-                placeholder="Received Amount"
-                label="Received Amount"
+                placeholder={t('uiLabel.Received Amount')}
+                label={t('uiLabel.Received Amount')}
                 // 17 is the Cash head. A cash return is settled in full by
                 // definition, so the box is shut and the effect above keeps it
                 // on the receipt.
@@ -701,8 +704,8 @@ const TilesBusinessPurchaseReturn = () => {
                 id="discountAmt"
                 value={formData.discountAmt ?? ''}
                 name="discountAmt"
-                placeholder="Discount Amount"
-                label="Discount Amount"
+                placeholder={t('uiLabel.Discount Amount')}
+                label={t('uiLabel.Discount Amount')}
                 className="py-1 text-right w-full"
                 onChange={handleOnChange}
                 onKeyDown={(e) => handleInputKeyDown(e, 'notes')}
@@ -711,8 +714,8 @@ const TilesBusinessPurchaseReturn = () => {
                 id="notes"
                 value={formData.notes ?? ''}
                 name="notes"
-                placeholder="Notes"
-                label="Notes"
+                placeholder={t('uiLabel.Notes')}
+                label={t('uiLabel.Notes')}
                 className="py-1 w-full"
                 list="purchase-return-notes-suggestions"
                 autoComplete="off"
@@ -791,7 +794,7 @@ const TilesBusinessPurchaseReturn = () => {
           <div className="grid grid-cols-1 gap-y-1">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <div className={showWarehouse ? undefined : 'md:col-span-2'}>
-                <label htmlFor="">Select Product</label>
+                <label htmlFor="">{t('uiLabel.Select Product')}</label>
                 <ProductDropdown
                   id="product"
                   name="product"
@@ -811,7 +814,7 @@ const TilesBusinessPurchaseReturn = () => {
                       decides nothing today. Kept so the line matches the invoice
                       the desk already knows; wire it to the detail table when a
                       return must come back out of the store it left. */}
-                  <label htmlFor="">Select Warehouse</label>
+                  <label htmlFor="">{t('invoiceUi.selectWarehouse')}</label>
                   {warehouse.isLoading === true ? <Loader /> : ''}
                   <WarehouseDropdown
                     id="warehouse"
@@ -831,27 +834,27 @@ const TilesBusinessPurchaseReturn = () => {
                   id="qty"
                   value={productData.qty || ''}
                   name="qty"
-                  placeholder="Enter Quantity"
-                  label="Quantity"
+                  placeholder={t('uiLabel.Enter Quantity')}
+                  label={t('uiLabel.Quantity')}
                   type="number"
                   className="py-1 w-full"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'price')}
+                  suffix={unit}
                 />
-                <span className="absolute top-8 right-3 z-50">{unit}</span>
               </div>
               <div className="block relative">
                 <InputElement
                   id="price"
                   value={productData.price || ''}
                   name="price"
-                  placeholder="Enter Price"
-                  label="Enter Price"
+                  placeholder={t('uiLabel.Enter Price')}
+                  label={t('uiLabel.Enter Price')}
                   className="py-1 w-full"
                   onChange={handleProductChange}
                   onKeyDown={(e) => handleInputKeyDown(e, 'addProduct')}
+                  suffix={lineTotal}
                 />
-                <span className="absolute top-8 right-3 z-50">{lineTotal}</span>
               </div>
             </div>
 
@@ -860,7 +863,7 @@ const TilesBusinessPurchaseReturn = () => {
                 <ButtonLoading
                   onClick={editProduct}
                   buttonLoading={buttonLoading}
-                  label="Update"
+                  label={t('uiLabel.Update')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiEdit2 className="text-lg mr-2" />}
@@ -870,7 +873,7 @@ const TilesBusinessPurchaseReturn = () => {
                   id="addProduct"
                   onClick={addProduct}
                   buttonLoading={buttonLoading}
-                  label="Add New"
+                  label={t('uiLabel.Add New')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0 py-1.5"
                   icon={<FiPlus className="text-lg mr-2" />}
@@ -890,7 +893,7 @@ const TilesBusinessPurchaseReturn = () => {
                 <ButtonLoading
                   onClick={handleUpdate}
                   buttonLoading={updateButtonLoading}
-                  label={updateButtonLoading ? 'Updating...' : 'Update'}
+                  label={updateButtonLoading ? t('invoiceUi.updating') : t('uiLabel.Update')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiEdit className="text-lg mr-2" />}
@@ -900,7 +903,7 @@ const TilesBusinessPurchaseReturn = () => {
                 <ButtonLoading
                   onClick={handleSave}
                   buttonLoading={saveButtonLoading}
-                  label={saveButtonLoading ? 'Saving...' : 'Save'}
+                  label={saveButtonLoading ? t('uiLabel.Saving…') : t('uiLabel.Save')}
                   responsiveLabel="xl"
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiSave className="text-lg mr-2" />}
@@ -911,7 +914,7 @@ const TilesBusinessPurchaseReturn = () => {
               <ButtonLoading
                 onClick={resetProducts}
                 buttonLoading={buttonLoading}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiRefreshCcw className="text-lg mr-2" />}
@@ -920,7 +923,7 @@ const TilesBusinessPurchaseReturn = () => {
               <ButtonLoading
                 onClick={() => navigate('/dashboard')}
                 buttonLoading={false}
-                label="Home"
+                label={t('uiLabel.Home')}
                 responsiveLabel="xl"
                 className="whitespace-nowrap text-center mr-0"
                 icon={<FiHome className="text-lg mr-2" />}
@@ -929,7 +932,7 @@ const TilesBusinessPurchaseReturn = () => {
               <div className="flex shrink-0 ml-auto">
                 <PrintButton
                   onClick={() => handleVoucherPrint({ vr_no: lastVrNo })}
-                  label="Print"
+                  label={t('uiLabel.Print')}
                   responsiveLabel="xl"
                   disabled={!lastVrNo}
                 />
@@ -968,7 +971,7 @@ const TilesBusinessPurchaseReturn = () => {
               ))}
               <div className="my-1 border-t border-gray-400" />
               <div className="flex justify-between gap-4 text-base font-bold">
-                <span>Total Tk.</span>
+                <span>{t('uiLabel.Total Tk.')}</span>
                 <span>{money(totalTkAmount)}</span>
               </div>
             </div>
@@ -980,12 +983,12 @@ const TilesBusinessPurchaseReturn = () => {
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr className="bg-black-700">
-              <th scope="col" className="px-2 py-2 text-center">Sl. No.</th>
-              <th scope="col" className="px-2 py-2">Product Name</th>
-              <th scope="col" className="px-2 py-2 text-right">Quantity</th>
-              <th scope="col" className="px-2 py-2 text-right">Rate</th>
-              <th scope="col" className="px-2 py-2 text-right">Total</th>
-              <th scope="col" className="px-2 py-2 text-center w-20">Action</th>
+              <th scope="col" className="px-2 py-2 text-center">{t('uiLabel.Sl. No.')}</th>
+              <th scope="col" className="px-2 py-2">{t('uiLabel.Product Name')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Total')}</th>
+              <th scope="col" className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>

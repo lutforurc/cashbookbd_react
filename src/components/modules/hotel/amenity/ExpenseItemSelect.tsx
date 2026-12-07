@@ -1,4 +1,5 @@
 import Select, { StylesConfig } from 'react-select';
+import { useTranslation } from 'react-i18next';
 import useLocalStorage from '../../../../hooks/useLocalStorage';
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../../theme/fieldStyles';
 import { matchesWords } from '../../../utils/utils-functions/searchText';
@@ -31,6 +32,7 @@ type Props = {
 };
 
 const ExpenseItemSelect = ({ id, items, value, onSelect, showOnHand, placeholder }: Props) => {
+  const { t } = useTranslation();
   const [themeMode] = useLocalStorage('color-theme', 'light');
   const dark = themeMode === 'dark';
 
@@ -77,7 +79,7 @@ const ExpenseItemSelect = ({ id, items, value, onSelect, showOnHand, placeholder
       options={options}
       value={selected}
       isClearable
-      placeholder={placeholder ?? 'Select item'}
+      placeholder={placeholder ?? t('hotelUi.expenseItem.selectItem')}
       onChange={(option: any) => onSelect(option?.item ?? null)}
       // Name, code and head all match what is typed.
       filterOption={(option: any, input: string) => {

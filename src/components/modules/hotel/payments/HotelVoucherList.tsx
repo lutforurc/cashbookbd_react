@@ -2,6 +2,7 @@ import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { FiPrinter, FiX } from 'react-icons/fi';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import Table from '../../../utils/others/Table';
@@ -30,10 +31,11 @@ interface Props {
   onPrint: (row: HotelVoucherRow) => void;
 }
 
+// Translation keys under hotelUi.voucherList, read at render.
 const HEADING: Record<HotelVoucherKind, string> = {
-  payment: 'Payment vouchers',
-  received: 'Received vouchers',
-  asset: 'Asset purchase vouchers',
+  payment: 'headingPayment',
+  received: 'headingReceived',
+  asset: 'headingAsset',
 };
 
 /**
@@ -48,6 +50,7 @@ const HEADING: Record<HotelVoucherKind, string> = {
  * that failed shows the server's sentence instead, never an empty table.
  */
 const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
+  const { t } = useTranslation();
   const [month, setMonth] = useState(dayjs().format('YYYY-MM'));
   const [rows, setRows] = useState<HotelVoucherRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -70,7 +73,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
       if (!body?.success) {
         setRows([]);
         setTotal(0);
-        setFailed(body?.message || 'Could not read the vouchers.');
+        setFailed(body?.message || t('hotelUi.voucherList.readFailed'));
         return;
       }
 
@@ -80,11 +83,11 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     } catch (error: any) {
       setRows([]);
       setTotal(0);
-      setFailed(error?.response?.data?.message || 'Could not read the vouchers.');
+      setFailed(error?.response?.data?.message || t('hotelUi.voucherList.readFailed'));
     } finally {
       setLoading(false);
     }
-  }, [kind, month]);
+  }, [kind, month, t]);
 
   useEffect(() => {
     load();
@@ -93,7 +96,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
   const columns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       // ⚠️ Fixed widths on every column but Particulars. Without them the
       // table is laid out by content, the head names push it wider than the
       // panel, and Amount and Print -- the two columns the list is for --
@@ -103,7 +106,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     },
     {
       key: 'vr_no',
-      header: 'Voucher No',
+      header: t('uiLabel.Voucher No'),
       width: 150,
       render: (row: HotelVoucherRow) => (
         <span>
@@ -118,13 +121,13 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     },
     {
       key: 'particulars',
-      header: 'Particulars',
+      header: t('uiLabel.Particulars'),
       // Cut to the column, the whole of it on hover.
       render: (row: HotelVoucherRow) => <span title={row.particulars}>{row.particulars}</span>,
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       width: 120,
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -132,7 +135,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     },
     {
       key: 'action',
-      header: 'Print',
+      header: t('uiLabel.Print'),
       width: 70,
       headerClass: 'text-center w-20',
       cellClass: 'text-center',
@@ -140,7 +143,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
         <button
           type="button"
           onClick={() => onPrint(row)}
-          title={`Print ${row.vr_no}`}
+          title={t('hotelUi.voucherList.printVoucher', { no: row.vr_no })}
           className={`${ICON_BUTTON_QUIET} rounded border border-[rgb(var(--c-border))]`}
         >
           <FiPrinter size={14} />
@@ -153,10 +156,10 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
     <div className="mb-3 rounded border border-[rgb(var(--c-border))] p-3">
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-wrap items-end gap-3">
-          <h2 className="text-base font-semibold text-black dark:text-white">{HEADING[kind]}</h2>
+          <h2 className="text-base font-semibold text-black dark:text-white">{t(`hotelUi.voucherList.${HEADING[kind]}`)}</h2>
           <div className="w-40">
             <label htmlFor={`voucher_list_month_${kind}`} className={FIELD_LABEL}>
-              Month
+              {t('uiLabel.Month')}
             </label>
             <input
               id={`voucher_list_month_${kind}`}
@@ -170,7 +173,7 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
 
         <ButtonLoading
           onClick={onClose}
-          label="Close list"
+          label={t('uiLabel.Close list')}
           variant="default"
           icon={<FiX size={16} />}
         />
@@ -190,13 +193,15 @@ const HotelVoucherList = ({ kind, onClose, onPrint }: Props) => {
           // The panel's width exactly, so the column widths above are obeyed
           // and Particulars takes what is left rather than all it wants.
           tableClassName="w-full"
-          noDataMessage={failed ? 'Could not read the vouchers.' : 'No vouchers in that month.'}
+          noDataMessage={failed ? t('hotelUi.voucherList.readFailed') : t('hotelUi.voucherList.noData')}
         />
       </div>
 
       {rows.length ? (
         <p className="mt-2 text-right text-sm text-gray-600 dark:text-gray-300">
-          {rows.length} {rows.length === 1 ? 'voucher' : 'vouchers'}, total{' '}
+          {rows.length === 1
+            ? t('hotelUi.voucherList.countOne', { n: rows.length })
+            : t('hotelUi.voucherList.countMany', { n: rows.length })}{' '}
           <strong className="text-black dark:text-white">{thousandSeparator(total)}</strong>
         </p>
       ) : null}

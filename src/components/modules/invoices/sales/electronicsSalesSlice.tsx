@@ -1,3 +1,4 @@
+import i18n from '../../../../i18n';
 import {  SALES_ELECTRONICS_STORE_ERROR, SALES_ELECTRONICS_STORE_PENDING, SALES_ELECTRONICS_STORE_SUCCESS, SALES_TRADING_UPDATE_ERROR, SALES_TRADING_UPDATE_PENDING, SALES_TRADING_UPDATE_SUCCESS, SALES_ELECTRONICS_EDIT_PENDING, SALES_ELECTRONICS_EDIT_SUCCESS, SALES_ELECTRONICS_EDIT_ERROR, SALES_ELECTRONICS_UPDATE_PENDING, SALES_ELECTRONICS_UPDATE_SUCCESS, SALES_ELECTRONICS_UPDATE_ERROR, SALES_ELECTRONICS_INVOICE_PRINT_PENDING, SALES_ELECTRONICS_INVOICE_PRINT_SUCCESS, SALES_ELECTRONICS_INVOICE_PRINT_ERROR } from '../../../constant/constant/constant';
 import httpService from '../../../services/httpService';
 import { API_ELECTRONICS_SALES_EDIT_URL, API_ELECTRONICS_SALES_INVOICE_PRINT_URL, API_ELECTRONICS_SALES_STORE_URL, API_ELECTRONICS_SALES_UPDATE_URL } from '../../../services/apiRoutes';
@@ -62,7 +63,7 @@ export const electronicsSalesStore = (data: formData, callback?: (message: strin
       } else {
         dispatch({
           type: SALES_ELECTRONICS_STORE_ERROR,
-          payload: _data?.error?.message ?? _data?.message ?? 'Something went wrong.',
+          payload: _data?.error?.message ?? _data?.message ?? i18n.t('invoiceUi.somethingWentWrong'),
         });
         if ('function' == typeof callback) {
           callback(_data.message, _data);
@@ -72,7 +73,7 @@ export const electronicsSalesStore = (data: formData, callback?: (message: strin
     .catch((err) => {
       dispatch({
         type: SALES_ELECTRONICS_STORE_ERROR,
-        payload: 'Something went wrong.',
+        payload: i18n.t('invoiceUi.somethingWentWrong'),
       });
       if ('function' == typeof callback) {
         callback(err.message);
@@ -87,7 +88,9 @@ export const electronicsSalesStore = (data: formData, callback?: (message: strin
 // to be told its new number -- the box is still holding the old one.
 // The third carries a refused update's whole answer, so a stock shortage can be
 // put as the same question the save asks.
-export const electronicsSalesUpdate = (data: formData, callback?: (message: string, saved?: any, refused?: any) => void) => (dispatch: any) => {
+// The fourth says whether it saved: a refusal and a network failure both come
+// back without it, so the screen keeps the form only on those.
+export const electronicsSalesUpdate = (data: formData, callback?: (message: string, saved?: any, refused?: any, ok?: boolean) => void) => (dispatch: any) => {
   dispatch({ type: SALES_ELECTRONICS_UPDATE_PENDING });
   httpService.post(API_ELECTRONICS_SALES_UPDATE_URL, data)
     .then((res) => {
@@ -98,7 +101,7 @@ export const electronicsSalesUpdate = (data: formData, callback?: (message: stri
           payload: _data.data.data,
         });
         if ('function' == typeof callback) {
-          callback(_data.message, _data.data?.data);
+          callback(_data.message, _data.data?.data, undefined, true);
         }
       } else {
         dispatch({
@@ -106,7 +109,7 @@ export const electronicsSalesUpdate = (data: formData, callback?: (message: stri
           payload: _data.message,
         });
         if ('function' == typeof callback) {
-          callback(_data.message, undefined, _data);
+          callback(_data.message, undefined, _data, false);
         }
       }
     })

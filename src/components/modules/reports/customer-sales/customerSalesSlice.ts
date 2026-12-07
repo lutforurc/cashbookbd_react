@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import httpService from '../../../services/httpService';
+import i18n from '../../../../i18n';
 import { API_REPORT_CUSTOMER_SALES_URL } from '../../../services/apiRoutes';
 
 /* ================= TYPES ================= */
@@ -84,7 +85,7 @@ export const getCustomerSales = createAsyncThunk<
     const payload = response?.data;
 
     if (payload?.success === false) {
-      return rejectWithValue(payload?.message || 'Customer sales report load failed');
+      return rejectWithValue(payload?.message || i18n.t('reportUiA.customerSales.loadFailed'));
     }
 
     const rows = payload?.data?.data ?? payload?.data ?? [];
@@ -92,7 +93,7 @@ export const getCustomerSales = createAsyncThunk<
     return Array.isArray(rows) ? rows : [];
   } catch (error: any) {
     return rejectWithValue(
-      error?.response?.data?.message || error?.message || 'Something went wrong',
+      error?.response?.data?.message || error?.message || i18n.t('reportUiA.customerSales.somethingWrong'),
     );
   }
 });
@@ -124,7 +125,7 @@ const customerSalesSlice = createSlice({
         // Cleared rather than left standing: a failed read must not leave the
         // previous filter's lines on screen under a new heading.
         state.data = [];
-        state.error = (action.payload as string) || 'Something went wrong';
+        state.error = (action.payload as string) || i18n.t('reportUiA.customerSales.somethingWrong');
       });
   },
 });

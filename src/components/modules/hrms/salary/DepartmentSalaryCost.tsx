@@ -53,7 +53,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: 'Department Salary Cost' });
+  const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: rl('Department Salary Cost') });
 
   useEffect(() => {
     dispatch(getDdlProtectedBranch());
@@ -129,7 +129,7 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
             id="month_id"
             name="month_id"
             value={monthId}
-            className="h-[2.3rem] w-full bg-transparent"
+            className="w-full bg-transparent"
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setMonthId(e.target.value)}
           />
         </div>

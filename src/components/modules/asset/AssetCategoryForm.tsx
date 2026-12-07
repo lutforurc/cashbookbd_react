@@ -1,4 +1,5 @@
 import { FiSave } from 'react-icons/fi';
+import { useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
@@ -51,8 +52,8 @@ interface HeadOption {
  * of the accounts — so the box says what leaving it empty will do. It came
  * across with the form because it is a label, not data.
  */
-const headOptions = (heads: any[]): HeadOption[] => [
-  { value: '', label: 'Made on save' },
+const headOptions = (heads: any[], madeOnSave: string): HeadOption[] => [
+  { value: '', label: madeOnSave },
   ...heads.map((head: any) => ({
     value: String(head.id),
     label: `${head.name} — ${head.group_name}`,
@@ -64,8 +65,8 @@ const headOptions = (heads: any[]): HeadOption[] => [
  * it opened — so "searching" is a filter over it, not a round trip. Wrapped in
  * a promise only because the dropdown's fetcher is written for one.
  */
-const searchHeads = (heads: any[]) => {
-  const options = headOptions(heads);
+const searchHeads = (heads: any[], madeOnSave: string) => {
+  const options = headOptions(heads, madeOnSave);
   return (typed: string) => {
     return Promise.resolve(options.filter((option) => matchesWords(option.label, typed)));
   };
@@ -86,7 +87,9 @@ interface HeadPickerProps {
  * A chart of a few hundred heads is no longer a list to scroll.
  */
 const HeadPicker = ({ id, label, heads, value, onPick, description }: HeadPickerProps) => {
-  const chosen = headOptions(heads).find((option) => option.value === String(value ?? '')) ?? null;
+  const { t } = useTranslation();
+  const madeOnSave = t('stockUi.assetCategory.madeOnSave');
+  const chosen = headOptions(heads, madeOnSave).find((option) => option.value === String(value ?? '')) ?? null;
 
   return (
     <div className="w-full">
@@ -101,11 +104,11 @@ const HeadPicker = ({ id, label, heads, value, onPick, description }: HeadPicker
         key={heads.length}
         id={id}
         name={id}
-        fetchOptions={searchHeads(heads)}
+        fetchOptions={searchHeads(heads, madeOnSave)}
         defaultOptions
         value={chosen}
         onSelect={(option: any) => onPick(option?.value ?? '')}
-        placeholder="Made on save"
+        placeholder={madeOnSave}
       />
       <p className={FIELD_HELP}>{description}</p>
     </div>
@@ -120,6 +123,7 @@ const AssetCategoryForm = ({
   balanceSheetHeads,
   expenseHeads,
 }: AssetCategoryFormProps) => {
+  const { t } = useTranslation();
   /** One field of the draft, leaving the rest alone. */
   const set = (field: string) => (event: any) =>
     onChange({ ...form, [field]: event.target.value });
@@ -133,41 +137,41 @@ const AssetCategoryForm = ({
         <InputElement
           id="asset_category_name"
           name="name"
-          label="Category"
-          placeholder="Vehicles"
+          label={t('uiLabel.Category')}
+          placeholder={t('uiLabel.Vehicles')}
           value={form.name}
           onChange={set('name')}
         />
         <InputElement
           id="asset_category_code"
           name="code"
-          label="Code"
+          label={t('uiLabel.Code')}
           placeholder="VEH"
           value={form.code ?? ''}
           onChange={set('code')}
-          description="Optional. Handy on a sticker."
+          description={t('stockUi.assetCategory.codeHelp')}
         />
         <InputElement
           id="asset_category_rate"
           name="rate"
-          label="Rate %"
+          label={t('uiLabel.Rate %')}
           type="number"
           min={0}
           max={100}
           placeholder="20"
           value={String(form.rate ?? '')}
           onChange={set('rate')}
-          description="A year, of what the asset is still worth."
+          description={t('stockUi.assetCategory.rateHelp')}
         />
         <InputElement
           id="asset_category_residual"
           name="residual_value"
-          label="Stops at"
+          label={t('stockUi.assetCategory.colStopsAt')}
           type="number"
           min={0}
           value={String(form.residual_value ?? 1)}
           onChange={set('residual_value')}
-          description="One taka, so the asset never vanishes off the books."
+          description={t('stockUi.assetCategory.stopsAtHelp')}
         />
       </div>
 
@@ -183,27 +187,27 @@ const AssetCategoryForm = ({
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <HeadPicker
           id="asset_coa4_id"
-          label="Asset head"
+          label={t('stockUi.assetCategory.assetHead')}
           heads={balanceSheetHeads}
           value={form.asset_coa4_id}
           onPick={pick('asset_coa4_id')}
-          description="Where what it cost sits. Balance sheet."
+          description={t('stockUi.assetCategory.assetHeadHelp')}
         />
         <HeadPicker
           id="accum_dep_coa4_id"
-          label="Accumulated depreciation"
+          label={t('uiLabel.Accumulated depreciation')}
           heads={balanceSheetHeads}
           value={form.accum_dep_coa4_id}
           onPick={pick('accum_dep_coa4_id')}
-          description="Grows underneath the asset. Balance sheet."
+          description={t('stockUi.assetCategory.accumHelp')}
         />
         <HeadPicker
           id="dep_expense_coa4_id"
-          label="Depreciation charge"
+          label={t('stockUi.assetCategory.depCharge')}
           heads={expenseHeads}
           value={form.dep_expense_coa4_id}
           onPick={pick('dep_expense_coa4_id')}
-          description="This year’s expense. Profit and loss."
+          description={t('stockUi.assetCategory.depChargeHelp')}
         />
         {/* ⚠️ THE FOURTH HEAD, AND IT ARRIVED LATE. The first three are what
             depreciation needs; this one is what SELLING needs, and a category
@@ -213,18 +217,16 @@ const AssetCategoryForm = ({
             message pointing at a box that did not exist. */}
         <HeadPicker
           id="disposal_coa4_id"
-          label="Gain or loss on sale"
+          label={t('stockUi.assetCategory.disposalHead')}
           heads={expenseHeads}
           value={form.disposal_coa4_id}
           onPick={pick('disposal_coa4_id')}
-          description="Only needed to sell or write one off. Profit and loss."
+          description={t('stockUi.assetCategory.disposalHelp')}
         />
         </div>
       ) : (
         <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-          The four ledger heads are made for you when you save — the category’s own two
-          under Fixed Assets, and the two the whole company shares. Open a saved category
-          to see them or choose your own.
+          {t('stockUi.assetCategory.headsMadeOnSave')}
         </p>
       )}
 
@@ -232,8 +234,8 @@ const AssetCategoryForm = ({
         <InputElement
           id="asset_category_notes"
           name="notes"
-          label="Note"
-          placeholder="Optional — where the rate came from"
+          label={t('uiLabel.Note')}
+          placeholder={t('stockUi.assetCategory.notePlaceholder')}
           value={form.notes ?? ''}
           onChange={set('notes')}
         />
@@ -243,9 +245,7 @@ const AssetCategoryForm = ({
           obvious from the form: the charge falls every year rather than
           staying flat, and a rate changed later does not reach back. */}
       <p className="mt-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        Reducing balance: 20% of 100,000 is 20,000 in the first full year and 16,000 in the next,
-        because the second year is charged on 80,000. Changing a rate here reaches the next run —
-        every year already charged keeps the rate it was charged at.
+        {t('stockUi.assetCategory.reducingHelp')}
       </p>
 
       {/* ⚠️ "Update" on an edit, because the two are different acts and the
@@ -256,7 +256,7 @@ const AssetCategoryForm = ({
           onClick={onSave}
           buttonLoading={saving}
           icon={<FiSave className="h-5 w-5" />}
-          label={form.id ? 'Update' : 'Save'}
+          label={form.id ? t('uiLabel.Update') : t('uiLabel.Save')}
           variant="primary"
         />
       </div>

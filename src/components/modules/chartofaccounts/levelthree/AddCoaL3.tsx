@@ -82,7 +82,7 @@ const AddCoaL3 = () => {
         const data = normalizePayloadData(res);
 
         if (!res?.data?.success || !data) {
-          toast.error(res?.data?.message || 'COA L3 data not found.');
+          toast.error(res?.data?.message || t('stockUi.coa.l3NotFound'));
           navigate(routes.coal3_list);
           return;
         }
@@ -91,7 +91,7 @@ const AddCoaL3 = () => {
         // still typeable; the save would be refused server-side anyway, so say
         // why here rather than after a filled-in form.
         if (data?.is_global || !data?.company_id) {
-          toast.info('This is a shared account and cannot be edited.');
+          toast.info(t('stockUi.coa.sharedCannotEdit'));
           navigate(routes.coal3_list);
           return;
         }
@@ -103,7 +103,7 @@ const AddCoaL3 = () => {
           name_local: data?.name_local || '',
         });
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || error?.message || 'Unable to load COA L3.');
+        toast.error(error?.response?.data?.message || error?.message || t('stockUi.coa.l3LoadFailed'));
         navigate(routes.coal3_list);
       } finally {
         setIsEditLoading(false);
@@ -141,17 +141,17 @@ const AddCoaL3 = () => {
     e.preventDefault();
 
     if (!formData.coal2_id) {
-      toast.error('Chart of Accounts (Level-2) is required.');
+      toast.error(t('stockUi.coa.l2Required'));
       return;
     }
 
     if (!formData.name.trim()) {
-      toast.error('Accounts Group Head is required.');
+      toast.error(t('stockUi.coa.groupHeadNameRequired'));
       return;
     }
     // "Enable Bangla" on: the Bangla name is required too.
     if (localCode && !formData.name_local.trim()) {
-      toast.error(t('data.localRequired', { field: 'Accounts Group Head', language: localName }));
+      toast.error(t('data.localRequired', { field: t('uiLabel.Accounts Group Head'), language: localName }));
       return;
     }
 
@@ -175,14 +175,14 @@ const AddCoaL3 = () => {
       const data = res?.data;
 
       if (data?.success) {
-        toast.success(data?.message || `COA L3 ${isEditMode ? 'updated' : 'created'} successfully.`);
+        toast.success(data?.message || t(isEditMode ? 'stockUi.coa.l3Updated' : 'stockUi.coa.l3Created'));
         navigate(routes.coal3_list);
         return;
       }
 
-      toast.info(data?.message || data?.error?.message || 'Unable to save COA L3.');
+      toast.info(data?.message || data?.error?.message || t('stockUi.coa.l3SaveFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Save failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('stockUi.coa.saveFailed'));
     } finally {
       setButtonLoading(false);
     }
@@ -190,11 +190,11 @@ const AddCoaL3 = () => {
 
   return (
     <div>
-      <HelmetTitle title={isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'} />
+      <HelmetTitle title={isEditMode ? t('stockUi.coa.editL3') : t('stockUi.coa.newL3')} />
 
       <div className="mx-auto max-w-4xl rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
         <h1 className="mb-4 text-sm font-medium text-gray-700 dark:text-gray-100">
-          {isEditMode ? 'Edit Chart of Accounts (L-3)' : 'New Chart of Accounts (L-3)'}
+          {isEditMode ? t('stockUi.coa.editL3') : t('stockUi.coa.newL3')}
         </h1>
 
         {isEditLoading ? <Loader /> : null}
@@ -202,7 +202,7 @@ const AddCoaL3 = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="coal2_id" className={fieldLabelClass}>
-              Chart of Accounts (Level-2)<span className="text-red-500">*</span>
+              {t('stockUi.coa.l2Label')}<span className="text-red-500">*</span>
             </label>
             <Select
               id="coal2_id"
@@ -211,7 +211,7 @@ const AddCoaL3 = () => {
               onChange={handleSelectChange('coal2_id')}
               className={`${FIELD_SELECT} w-full p-1 text-sm`}
             >
-              <option value="">Select COA L2</option>
+              <option value="">{t('stockUi.coa.selectCoaL2')}</option>
               {coaL2Options.map((item) => (
                 <option key={item.id} value={item.id}>
                   {displayName(item, 'name', code)}
@@ -223,7 +223,7 @@ const AddCoaL3 = () => {
           {sourceOptions.length > 0 ? (
             <div>
               <label htmlFor="source_id" className={fieldLabelClass}>
-                Source
+                {t('uiLabel.Source')}
               </label>
               <Select
                 id="source_id"
@@ -246,7 +246,7 @@ const AddCoaL3 = () => {
             kind="name"
             label={
               <span className={fieldLabelClass}>
-                Accounts Group Head
+                {t('uiLabel.Accounts Group Head')}
                 <span className="text-red-500">*</span>
               </span>
             }
@@ -254,19 +254,19 @@ const AddCoaL3 = () => {
             localValue={formData.name_local}
             onChange={handleInputChange('name')}
             onLocalChange={(value) => setFormData((prev) => ({ ...prev, name_local: value }))}
-            placeholder="Accounts Group Head"
+            placeholder={t('uiLabel.Accounts Group Head')}
           />
 
           <div className="flex items-center gap-1 pt-2">
             <ButtonLoading
               type="submit"
-              label={isEditMode ? 'UPDATE' : 'SAVE'}
+              label={isEditMode ? t('uiLabel.Update') : t('uiLabel.Save')}
               buttonLoading={buttonLoading}
               className="min-w-30 px-4"
             />
             <ButtonLoading
               type="button"
-              label="Back"
+              label={t('uiLabel.Back')}
               onClick={() => navigate(-1)}
               className="min-w-30 px-4"
               icon={<FiArrowLeft className="text-sm" />}

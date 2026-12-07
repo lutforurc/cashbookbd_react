@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiCheckCircle, FiEdit2, FiPrinter, FiRotateCcw, FiSearch, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FIELD_SELECT } from '../../../theme/fieldStyles';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
@@ -33,6 +34,7 @@ interface ProductInListProps {
  * The stock is already on the shelf; approving is only the sign-off.
  */
 const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const settings = useSelector((s: any) => s.settings);
@@ -122,6 +124,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
     if (!approvalAsk) return;
     const { row, action } = approvalAsk;
     const verb = action === 'approve' ? 'Approve' : 'Take the approval back off';
+    const verbLabel = action === 'approve' ? t('uiLabel.Approve') : t('uiLabel.Take the approval back off');
 
     setBusyId(row.id);
     try {
@@ -131,10 +134,10 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
         ids: [Number(row.main_trx_id)],
         remarks: `${verb} from the product in list`,
       });
-      toast.success(response?.data?.message || `${verb} done`);
+      toast.success(response?.data?.message || t('stockUi.inOut.actionDone', { action: verbLabel }));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || `${verb} failed`);
+      toast.error(error?.response?.data?.message || error?.message || t('stockUi.inOut.actionFailed', { action: verbLabel }));
     } finally {
       setBusyId(null);
       setApprovalAsk(null);
@@ -155,10 +158,10 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
     dispatch(
       destroyProductIn(row.id, (response: any) => {
         if (response?.success) {
-          toast.success(response?.message || 'Deleted');
+          toast.success(response?.message || t('stockUi.inOut.deleted'));
           load();
         } else {
-          toast.error(response?.message || 'Delete failed');
+          toast.error(response?.message || t('stockUi.inOut.deleteFailed'));
         }
         setBusyId(null);
         setDeleteRow(null);
@@ -172,57 +175,57 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl',
+      header: t('uiLabel.Sl'),
       headerClass: 'text-center w-16',
       cellClass: 'text-center w-16',
       render: (_row: any, index: number) => <span>{index + 1}</span>,
     },
     {
       key: 'in_no',
-      header: 'In No',
+      header: t('stockUi.productIn.inNo'),
       headerClass: 'w-40',
       cellClass: 'w-40',
       render: (row: any) => <span>{row?.in_no || '-'}</span>,
     },
     {
       key: 'in_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       headerClass: 'w-28',
       cellClass: 'w-28',
       render: (row: any) => <span>{row?.in_date || '-'}</span>,
     },
     {
       key: 'reason',
-      header: 'Reason',
+      header: t('uiLabel.Reason'),
       render: (row: any) => <span>{row?.reason_name || '-'}</span>,
     },
     {
       key: 'warehouse',
-      header: 'Warehouse',
+      header: t('uiLabel.Warehouse'),
       render: (row: any) => <span>{row?.warehouse_name || '-'}</span>,
     },
     {
       key: 'party',
-      header: 'Came From',
+      header: t('uiLabel.Came from'),
       render: (row: any) => <span>{row?.party_name || '-'}</span>,
     },
     {
       key: 'item_count',
-      header: 'Items',
+      header: t('uiLabel.Items'),
       headerClass: 'text-right w-20',
       cellClass: 'text-right w-20',
       render: (row: any) => <span>{Number(row?.item_count || 0)}</span>,
     },
     {
       key: 'total_qty',
-      header: 'Total Qty',
+      header: t('stockUi.inOut.totalQty'),
       headerClass: 'text-right w-28',
       cellClass: 'text-right w-28',
       render: (row: any) => <span>{thousandSeparator(Number(row?.total_qty || 0))}</span>,
     },
     {
       key: 'total_value',
-      header: 'Value',
+      header: t('uiLabel.Value'),
       headerClass: 'text-right w-32',
       cellClass: 'text-right w-32',
       // ⚠️ A receipt worth nothing is worth pointing at. ৳0 stock raises the
@@ -234,7 +237,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
               ? 'font-semibold text-amber-600 dark:text-amber-400'
               : ''
           }
-          title={Number(row?.total_value || 0) <= 0 ? 'Went in at ৳0' : undefined}
+          title={Number(row?.total_value || 0) <= 0 ? t('stockUi.productIn.wentInAtZero') : undefined}
         >
           {thousandSeparator(Number(row?.total_value || 0))}
         </span>
@@ -242,7 +245,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
     },
     {
       key: 'status',
-      header: 'Approval',
+      header: t('uiLabel.Approval'),
       headerClass: 'text-center w-32',
       cellClass: 'text-center w-32',
       render: (row: any) => (
@@ -253,13 +256,13 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
               : 'rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900 dark:text-amber-200'
           }
         >
-          {row?.is_approved ? 'Approved' : 'Pending'}
+          {row?.is_approved ? t('uiLabel.Approved') : t('uiLabel.Pending')}
         </span>
       ),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'text-center w-40',
       cellClass: 'text-center w-40',
       render: (row: any) => (
@@ -267,7 +270,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
           <Button
             type="button"
             onClick={() => setPrintId(row?.id)}
-            title="Print"
+            title={t('uiLabel.Print')}
             className="text-primary hover:text-blue-700"
           >
             <FiPrinter className="cursor-pointer text-lg" />
@@ -279,7 +282,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
                 type="button"
                 disabled={busyId === row?.id}
                 onClick={() => runApproval(row, 'remove')}
-                title="Take the approval back off"
+                title={t('uiLabel.Take the approval back off')}
                 className="text-amber-600 hover:text-amber-800 disabled:opacity-40"
               >
                 <FiRotateCcw className="cursor-pointer text-lg" />
@@ -289,7 +292,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
                 type="button"
                 disabled={busyId === row?.id}
                 onClick={() => runApproval(row, 'approve')}
-                title="Approve"
+                title={t('uiLabel.Approve')}
                 className="text-green-600 hover:text-green-800 disabled:opacity-40"
               >
                 <FiCheckCircle className="cursor-pointer text-lg" />
@@ -303,7 +306,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
               type="button"
               disabled={busyId === row?.id}
               onClick={() => onEdit(row.id)}
-              title="Edit"
+              title={t('uiLabel.Edit')}
               className="text-green-600 hover:text-green-800 disabled:opacity-40"
             >
               <FiEdit2 className="cursor-pointer text-lg" />
@@ -315,7 +318,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
               type="button"
               disabled={busyId === row?.id}
               onClick={() => handleDelete(row)}
-              title="Delete"
+              title={t('uiLabel.Delete')}
               className="text-red-500 hover:text-red-700 disabled:opacity-40"
             >
               <FiTrash2 className="cursor-pointer text-lg" />
@@ -329,7 +332,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
   return (
     <div className="mt-6">
       <h3 className="text-lg font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))] mb-2">
-        Receipt List
+        {t('uiLabel.Receipt List')}
       </h3>
 
       <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -341,16 +344,16 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
           onChange={handleFilterChange('approval')}
           className={`${FIELD_SELECT} block p-2 text-sm`}
         >
-          <option value="all">All</option>
-          <option value="pending">Pending only</option>
-          <option value="approved">Approved only</option>
+          <option value="all">{t('uiLabel.All')}</option>
+          <option value="pending">{t('uiLabel.Pending only')}</option>
+          <option value="approved">{t('uiLabel.Approved only')}</option>
         </select>
         <select
           value={reasonId}
           onChange={handleFilterChange('reasonId')}
           className={`${FIELD_SELECT} block p-2 text-sm`}
         >
-          <option value="">Every reason</option>
+          <option value="">{t('uiLabel.Every reason')}</option>
           {reasons.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
@@ -361,7 +364,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
         <ButtonLoading
           onClick={handleSearch}
           buttonLoading={searchLoading}
-          label="Search"
+          label={t('uiLabel.Search')}
           className="whitespace-nowrap w-30 text-left"
           icon={<FiSearch />}
         />
@@ -385,19 +388,19 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
 
       <ConfirmModal
         show={approvalAsk !== null}
-        title={approvalAsk?.action === 'remove' ? 'Remove Approval' : 'Confirm Approval'}
+        title={approvalAsk?.action === 'remove' ? t('uiLabel.Remove Approval') : t('uiLabel.Confirm Approval')}
         message={
           <>
             {approvalAsk?.action === 'remove'
-              ? 'Take the approval back off receipt'
-              : 'Are you sure you want to approve receipt'}
+              ? t('stockUi.productIn.removeApprovalAsk')
+              : t('stockUi.productIn.approveAsk')}
             <span className="block font-bold mt-1">{approvalAsk?.row?.in_no} ?</span>
             <span className="mt-2 block text-sm text-gray-500 dark:text-gray-400">
-              The stock went on the shelf at save; this does not change it.
+              {t('stockUi.productIn.approvalNoStockChange')}
             </span>
           </>
         }
-        confirmLabel={approvalAsk?.action === 'remove' ? 'Remove Approval' : 'Approve'}
+        confirmLabel={approvalAsk?.action === 'remove' ? t('uiLabel.Remove Approval') : t('uiLabel.Approve')}
         loading={approvalAsk !== null && busyId === approvalAsk?.row?.id}
         onCancel={() => setApprovalAsk(null)}
         onConfirm={handleApprovalConfirmed}
@@ -411,10 +414,10 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
       {/* The same dialog the Voucher Delete screen asks with. */}
       <ConfirmModal
         show={deleteRow !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to delete receipt
+            {t('stockUi.productIn.deleteAsk')}
             <span className="block font-bold mt-1">{deleteRow?.in_no} ?</span>
           </>
         }

@@ -28,6 +28,7 @@ import { getProductionRecipe, getProductionRecipes } from './productionRecipeSli
 import { branchTodayIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import { useTranslation } from 'react-i18next';
+import { TabLabel, tabPill } from '../../utils/others/RouteTabs';
 
 type Option = { value: string; label: string; label_2?: string; label_3?: string; label_5?: string };
 
@@ -1084,13 +1085,9 @@ const ProductionEntry = () => {
           role="tab"
           aria-selected={tab === 'batches'}
           onClick={() => setTab('batches')}
-          className={`ml-auto self-center rounded px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))] ${
-            tab === 'batches'
-              ? 'text-[rgb(var(--c-primary))] underline underline-offset-4'
-              : 'text-[rgb(var(--c-text-muted))] hover:text-[rgb(var(--c-primary))]'
-          }`}
+          className={`ml-auto self-center ${tabPill(tab === 'batches')}`}
         >
-          {t('production.entry.recentBatchesCount', { count: batches.length })}
+          <TabLabel>{t('production.entry.recentBatchesCount', { count: batches.length })}</TabLabel>
         </button>
       </nav>
 

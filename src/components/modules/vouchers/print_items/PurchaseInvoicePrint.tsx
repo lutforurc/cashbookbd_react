@@ -20,7 +20,7 @@ type Props = {
 const PurchaseInvoicePrint = React.forwardRef<HTMLDivElement, Props>(
   ({ data }, ref) => {
     if (!data?.purchase_master) {
-      return <div ref={ref}>No purchase invoice data found</div>;
+      return <div ref={ref}>{t('invoiceUi2.noPurchaseInvoiceData')}</div>;
     }
 
     const documentData = toPurchaseInvoiceDocumentData(data);

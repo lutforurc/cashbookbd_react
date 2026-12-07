@@ -1,6 +1,7 @@
 import { FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as XLSX from 'xlsx';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -190,6 +191,7 @@ const hasImportOrderNumber = (orderNumber: string) => {
 };
 
 const TradingPurchaseImport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const purchase = useSelector((state: any) => state.tradingPurchase);
   const [rawText, setRawText] = useState('');
@@ -277,7 +279,7 @@ const TradingPurchaseImport = () => {
     const rows = parseImportRows(rawText);
 
     if (rows.length === 0) {
-      toast.info('Please paste Excel rows with header first.');
+      toast.info(t('invoiceUi.pasteRowsWithHeaderFirst'));
       setPreview(null);
       return;
     }
@@ -340,7 +342,7 @@ const TradingPurchaseImport = () => {
         errors,
       });
     } catch (error) {
-      toast.error('Import preview failed.');
+      toast.error(t('invoiceUi.importPreviewFailed'));
       setPreview(null);
     } finally {
       setIsPreviewLoading(false);
@@ -395,8 +397,9 @@ const TradingPurchaseImport = () => {
   };
 
   const saveImportedPurchase = async () => {
+    if (isSaveLoading) return;
     if (!preview) {
-      toast.info('Please preview the import first.');
+      toast.info(t('invoiceUi.previewImportFirst'));
       return;
     }
 
@@ -406,11 +409,16 @@ const TradingPurchaseImport = () => {
     ];
 
     if (allErrors.length > 0) {
-      toast.error('Please fix import errors before saving.');
+      toast.error(t('invoiceUi.fixImportErrorsFirst'));
       return;
     }
 
     setIsSaveLoading(true);
+
+    // Each row is its own invoice and the server can refuse any of them, so
+    // the tally is taken from what it answered, not from how many were sent.
+    const failedRows: PreviewRow[] = [];
+    const failMessages: string[] = [];
 
     try {
       for (const [index, row] of preview.rows.entries()) {
@@ -446,16 +454,34 @@ const TradingPurchaseImport = () => {
 
         await new Promise<void>((resolve) => {
           dispatch(
-            purchaseStore(payload, () => {
+            purchaseStore(payload, (message, success) => {
+              if (!success) {
+                failedRows.push(row);
+                if (message) failMessages.push(message);
+              }
               resolve();
             }),
           );
         });
       }
 
-      toast.success(`${preview.rows.length} purchase invoices imported successfully.`);
-      setPreview(null);
-      setRawText('');
+      const saved = preview.rows.length - failedRows.length;
+      if (failedRows.length === 0) {
+        toast.success(t('invoiceUi.purchaseImportAllSaved', { count: saved }));
+        setPreview(null);
+        setRawText('');
+      } else {
+        // Only the refused rows stay on screen, so a second Save cannot post
+        // the ones that already went through again.
+        toast.error(
+          t('invoiceUi.purchaseImportPartlySaved', {
+            saved,
+            failed: failedRows.length,
+            reason: failMessages[0] || '',
+          }),
+        );
+        setPreview({ ...preview, rows: failedRows });
+      }
     } finally {
       setIsSaveLoading(false);
     }
@@ -470,9 +496,9 @@ const TradingPurchaseImport = () => {
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-        <HelmetTitle title="Trading Purchase Invoice Import" screen="purchase-import.trading"  helpTopic="purchase-import-trading" />
+        <HelmetTitle title={t('uiLabel.Trading Purchase Invoice Import')} screen="purchase-import.trading"  helpTopic="purchase-import-trading" />
       </div>
-      {purchase.isLoading ? <div className="mb-2 text-sm dark:text-[rgb(var(--c-text))]">Saving...</div> : null}
+      {purchase.isLoading ? <div className="mb-2 text-sm dark:text-[rgb(var(--c-text))]">{t('uiLabel.Saving…')}</div> : null}
       <div className="grid grid-cols-1 gap-4">
         {!preview && (
           <div>
@@ -481,13 +507,13 @@ const TradingPurchaseImport = () => {
                 <ButtonLoading
                   onClick={downloadExcelFormat}
                   buttonLoading={false}
-                  label="Download Format"
+                  label={t('uiLabel.Download Format')}
                   className="px-4 py-2"
                   icon={<FiDownload className="" />}
                 />
                 <label className={buttonClass('primary', 'cursor-pointer gap-2 rounded px-3 text-sm')}>
                   <FiUpload />
-                  Upload
+                  {t('uiLabel.Upload')}
                   <Input
                     type="file"
                     accept=".xlsx,.csv,.txt,.tsv"
@@ -498,7 +524,7 @@ const TradingPurchaseImport = () => {
                 <ButtonLoading
                   onClick={() => setShowPasteBox((current) => !current)}
                   buttonLoading={false}
-                  label={showPasteBox ? 'Hide Paste Box' : 'Paste Rows'}
+                  label={showPasteBox ? t('uiLabel.Hide Paste Box') : t('uiLabel.Paste Rows')}
                   className="px-4 py-2"
                   icon={<FiEdit2 className="" />}
                 />
@@ -535,7 +561,7 @@ const TradingPurchaseImport = () => {
                     ) : (
                       <tr>
                         <td className="px-3 py-4 text-center text-gray-500 dark:text-gray-400" colSpan={importColumns.length}>
-                          Paste or upload Excel rows to preview imported data here.
+                          {t('invoiceUi.importPreviewEmpty')}
                         </td>
                       </tr>
                     )}
@@ -549,7 +575,7 @@ const TradingPurchaseImport = () => {
                     setRawText(e.target.value);
                     setPreview(null);
                   }}
-                  placeholder="Paste Excel rows here"
+                  placeholder={t('uiLabel.Paste Excel rows here')}
                   className={`${FIELD_TEXTAREA} h-40 w-full p-3 text-sm`}
                 />
               )}
@@ -557,7 +583,7 @@ const TradingPurchaseImport = () => {
                 <ButtonLoading
                   onClick={buildPreview}
                   buttonLoading={isPreviewLoading}
-                  label={isPreviewLoading ? 'Checking...' : 'Check with Software'}
+                  label={isPreviewLoading ? t('invoiceUi.checking') : t('invoiceUi.checkWithSoftware')}
                   className="py-2"
                   icon={<FiSearch className="" />}
                 />
@@ -567,7 +593,7 @@ const TradingPurchaseImport = () => {
                     setPreview(null);
                   }}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   className="py-2"
                   icon={<FiRefreshCcw className="" />}
                 />
@@ -583,24 +609,24 @@ const TradingPurchaseImport = () => {
               <InputElement
                 name="invoiceCount"
                 value={String(preview?.rows.length ?? 0)}
-                label="Invoices"
-                placeholder="Invoices"
+                label={t('uiLabel.Invoices')}
+                placeholder={t('uiLabel.Invoices')}
                 disabled
                 className="py-1"
               />
               <InputElement
                 name="total"
                 value={thousandSeparator(totalAmount)}
-                label="Invoice Total"
-                placeholder="Invoice Total"
+                label={t('uiLabel.Invoice Total')}
+                placeholder={t('uiLabel.Invoice Total')}
                 disabled
                 className="py-1"
               />
               <InputElement
                 name="payment"
                 value={thousandSeparator(totalPayment)}
-                label="Payment Total"
-                placeholder="Payment Total"
+                label={t('uiLabel.Payment Total')}
+                placeholder={t('uiLabel.Payment Total')}
                 disabled
                 className="py-1"
               />
@@ -616,18 +642,18 @@ const TradingPurchaseImport = () => {
               <table className="w-full text-left text-sm text-gray-500 dark:text-gray-400">
                 <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
                   <tr>
-                    <th className="px-2 py-2">Sl</th>
-                    <th className="px-2 py-2">Supplier</th>
-                    <th className="px-2 py-2">Product</th>
-                    <th className="px-2 py-2 text-right">Qty</th>
-                    <th className="px-2 py-2 text-right">Weight Variance</th>
-                    <th className="px-2 py-2 text-right">Rate</th>
-                    <th className="px-2 py-2 text-right">Total</th>
-                    <th className="px-2 py-2 text-right">Payment</th>
-                    <th className="px-2 py-2">Truck Number</th>
-                    <th className="px-2 py-2">Order</th>
-                    <th className="px-2 py-2">Notes</th>
-                    <th className="px-2 py-2">Status</th>
+                    <th className="px-2 py-2">{t('uiLabel.Sl')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Supplier')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Weight Variance')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Total')}</th>
+                    <th className="px-2 py-2 text-right">{t('uiLabel.Payment')}</th>
+                    <th className="px-2 py-2">{t('invoiceUi.truckNumber')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Order')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Notes')}</th>
+                    <th className="px-2 py-2">{t('uiLabel.Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -672,7 +698,7 @@ const TradingPurchaseImport = () => {
                   <ButtonLoading
                     onClick={() => setPreview(null)}
                     buttonLoading={false}
-                    label="Back"
+                    label={t('uiLabel.Back')}
                     className="px-5 py-2"
                     icon={<FiArrowLeft className="" />}
                   />
@@ -680,7 +706,7 @@ const TradingPurchaseImport = () => {
                 <ButtonLoading
                   onClick={saveImportedPurchase}
                   buttonLoading={isSaveLoading}
-                  label={isSaveLoading ? 'Saving...' : 'Save Invoices'}
+                  label={isSaveLoading ? t('uiLabel.Saving…') : t('invoiceUi.saveInvoices')}
                   className="px-5 py-2"
                   icon={<FiCheck className="" />}
                   disabled={!preview || isSaveLoading}

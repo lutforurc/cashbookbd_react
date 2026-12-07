@@ -1,4 +1,6 @@
 import { formatAppDate } from '../../utils/utils-functions/appDate';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -28,6 +30,7 @@ import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobil
 
 
 const StaffWiseDueInstallment = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const mobileFormat = useMobileFormat();
@@ -136,16 +139,22 @@ const StaffWiseDueInstallment = (user: any) => {
       amount,
       remarks,
     };
-    // API call this section
-    dispatch(installmentReceived(payload))
+    // The modal stays open until the server has taken it.
+    return dispatch(installmentReceived(payload))
       .unwrap()
-      .then(() => {
+      .then((response: any) => {
+        const message = response?.message || t('stockUi.installment.receivedOk');
+        if (response && response.success === false) {
+          toast.info(message);
+          return;
+        }
         dispatch(getEmployeeWiseInstallment(payloads));
+        toast.success(message);
+        setShowModal(false);
       })
       .catch((error) => {
-        console.error('Error receiving installment:', error);
+        toast.error(error?.message || t('stockUi.installment.receiveFailed'));
       });
-    setShowModal(false);
   };
 
   const handleOnStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -171,7 +180,7 @@ const StaffWiseDueInstallment = (user: any) => {
   const columns = [
     {
       key: 'sl_number',
-      header: 'Sl. No',
+      header: t('uiLabel.Sl. No'),
       width: '50px !important',
       headerClass: 'text-center',
       cellClass: 'text-center',
@@ -179,7 +188,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'customer_name',
-      header: 'Customer Name',
+      header: t('uiLabel.Customer Name'),
       render: (row: any) => (
         <div className="">
           <span className="block">{row?.customer_name}</span>
@@ -192,7 +201,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'installment_no',
-      header: 'Inst No',
+      header: t('uiLabel.Inst No'),
       render: (row: any) => (
         <>
           {row.payments.length > 0 ? (
@@ -209,7 +218,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'invoice_no',
-      header: 'Due Date',
+      header: t('uiLabel.Due Date'),
       render: (row: any) => (
         <div className="">
           <span className="block">{formatAppDate(row?.due_date) || row?.due_date}</span>
@@ -220,8 +229,8 @@ const StaffWiseDueInstallment = (user: any) => {
       key: 'amount',
       header: (
         <div className="text-right">
-          <span className="block">Inst. Amount</span>
-          <span className="block border-t border-t-red">Due Amount</span>
+          <span className="block">{t('stockUi.installment.instAmount')}</span>
+          <span className="block border-t border-t-red">{t('uiLabel.Due Amount')}</span>
         </div>
       ),
       width: '150px !important',
@@ -240,7 +249,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'paid_amount',
-      header: 'Rcv Amount',
+      header: t('uiLabel.Rcv Amount'),
       width: '100px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -252,7 +261,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '150px',
       headerClass: 'text-right',
       cellClass: 'text-right',
@@ -262,7 +271,7 @@ const StaffWiseDueInstallment = (user: any) => {
             <ButtonLoading
               onClick={() => handleReceive(row.installment_id, row.due_amount)}
               buttonLoading={buttonLoading}
-              label="Receive"
+              label={t('uiLabel.Receive')}
               className="mt-0 pt-2 pb-2"
             />
           ) : (
@@ -275,7 +284,7 @@ const StaffWiseDueInstallment = (user: any) => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       width: '150px',
       render: (row: any) => (
         <div className="text-right">
@@ -293,11 +302,11 @@ const StaffWiseDueInstallment = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Employee Wise Installments" />
+      <HelmetTitle title={t('uiLabel.Employee Wise Installments')} />
       <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-2 mb-3">
         <div>
           {branchDdlData.isLoading && <Loader />}
-          <label>Select Branch</label>
+          <label>{t('uiLabel.Select Branch')}</label>
           <BranchDropdown
             defaultValue={user?.user?.branch_id}
             onChange={handleBranchChange}
@@ -306,7 +315,7 @@ const StaffWiseDueInstallment = (user: any) => {
           />
         </div>
         <div>
-          <label>Start Date</label>
+          <label>{t('uiLabel.Start Date')}</label>
           <InputDatePicker
  setCurrentDate={setStartDate}
  className="font-medium text-sm w-full "
@@ -315,7 +324,7 @@ const StaffWiseDueInstallment = (user: any) => {
           />
         </div>
         <div>
-          <label>End Date</label>
+          <label>{t('uiLabel.End Date')}</label>
           <InputDatePicker
  setCurrentDate={setEndDate}
  className="font-medium text-sm w-full "
@@ -329,8 +338,8 @@ const StaffWiseDueInstallment = (user: any) => {
           <DropdownCommon
             id="employee_id"
             name={'employee_id'}
-            selectOption='Select All'
-            label="Select Field Officer"
+            selectOption={t('stockUi.installment.selectAll')}
+            label={t('uiLabel.Select Field Officer')}
             onChange={handleEmployeeChange}
             defaultValue={''}
             data={fieldOfficers}
@@ -341,7 +350,7 @@ const StaffWiseDueInstallment = (user: any) => {
           <DropdownCommon
             id="business_type_id"
             name={'business_type_id'}
-            label="Select Status"
+            label={t('stockUi.installment.selectStatus')}
             onChange={handleOnStatusChange}
             defaultValue={''}
             className="w-full font-medium text-sm p-[3px]" 
@@ -351,7 +360,7 @@ const StaffWiseDueInstallment = (user: any) => {
 
         <div className="flex flex-col justify-center md:mt-6">
           <ToggleSwitch
-            label="Show All"
+            label={t('uiLabel.Show All')}
             checked={!dueOnly}
             onChange={handleDueToggle}
           />
@@ -364,7 +373,7 @@ const StaffWiseDueInstallment = (user: any) => {
           <>
             <Table columns={columns} data={tableData || []} />
             <div className="text-right font-semibold mt-2">
-              Total {columnToSum.replace(/_/g, ' ')}:{' '}
+              {t('stockUi.installment.totalDueAmount')}:{' '}
               {totalSum ? thousandSeparator(totalSum) : 0}
             </div>
           </>

@@ -82,7 +82,7 @@
     "intro": "এক শাখা থেকে আরেক শাখায় চালান দিয়ে স্টক পাঠানোর এন্ট্রি।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ branch.issue.create permission থাকলে।"] },
-      { "heading": "চালান", "menu": "Branch Transfer → Transfer → Branch Issue", "steps": ["From Branch, To Branch, Challan Date ও Challan Number দিন।", "Receiver Name, Receiver Mobile, Driver Name, Driver Mobile ও Note দিন।", "Select Product, Quantity, Damaged Qty, Short Qty ও Rate দিয়ে Add Item করুন; Save চাপুন।"] },
+      { "heading": "চালান", "menu": "Branch Transfer → Transfer → Branch Issue", "steps": ["From Branch, To Branch, Challan Date ও Challan Number দিন।", "Receiver Name, Receiver Mobile, Driver Name, Driver Mobile ও Note দিন।", "Select Product, Quantity, Damaged Qty ও Short Qty দিয়ে Add Item করুন; Save চাপুন।", "Est. Rate ও Est. Amount শুধু দেখার জন্য — বদলানো যায় না। পণ্যের আসল খরচ উৎস শাখার স্টক থেকে ধরা হয়।"] },
       { "heading": "সতর্কতা", "warning": "উৎস শাখায় স্টক কম থাকলে Not Enough Stock জানালা আসবে — Available ও Requested দেখে Cancel করুন বা Continue Save। Receive করার সময় দায়িত্ব নেওয়া হয়, তাই চালান মিলিয়ে নিন।" }
     ]
   },

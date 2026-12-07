@@ -31,6 +31,7 @@ import {
   API_PRODUCT_UPDATE_URL,
 } from '../../services/apiRoutes';
 import { getToken } from '../../../features/authReducer';
+import i18n from '../../../i18n';
 
 interface productParam {
   page: number;
@@ -106,7 +107,7 @@ export const getProduct =
             // table said nothing at all about why it was empty.
             dispatch({
               type: PRODUCT_LIST_ERROR,
-              payload: _data?.error?.message || _data?.message || 'No product found.',
+              payload: _data?.error?.message || _data?.message || i18n.t('stockUi.product.noProductFound'),
             });
           }
         })
@@ -114,7 +115,7 @@ export const getProduct =
           if (requestId !== latestListRequest) return;
           dispatch({
             type: PRODUCT_LIST_ERROR,
-            payload: 'Something went wrongs!',
+            payload: i18n.t('stockUi.product.somethingWrong'),
           });
         });
     };
@@ -186,7 +187,7 @@ export const deleteProductOpening =
       return {
         success: false,
         message:
-          error?.response?.data?.message || 'Opening stock could not be deleted.',
+          error?.response?.data?.message || i18n.t('stockUi.product.openingDeleteFailed'),
       };
     }
   };
@@ -230,7 +231,7 @@ export const storeProduct =
         } else {
           dispatch({
             type: PRODUCT_STORE_ERROR,
-            payload: _data?.error?.message || _data?.message || 'Store failed',
+            payload: _data?.error?.message || _data?.message || i18n.t('stockUi.product.saveFailed'),
           });
         }
 
@@ -245,7 +246,7 @@ export const storeProduct =
           payload:
             err?.response?.data?.message ||
             err?.message ||
-            'Something went wrong.',
+            i18n.t('stockUi.product.somethingWrong'),
         });
 
         const fallback = {
@@ -253,7 +254,7 @@ export const storeProduct =
           message:
             err?.response?.data?.message ||
             err?.message ||
-            'Something went wrong.',
+            i18n.t('stockUi.product.somethingWrong'),
         };
 
         if (typeof callback === 'function') {
@@ -287,7 +288,7 @@ export const updateProduct = (data: any, callback: any) => (dispatch: any) => {
       }
     })
     .catch((er) => {
-      const message = er?.response?.data?.message || 'Something went wrong.';
+      const message = er?.response?.data?.message || i18n.t('stockUi.product.somethingWrong');
       dispatch({
         type: PRODUCT_UPDATE_ERROR,
         payload: message,
@@ -316,7 +317,7 @@ export const deleteProduct = (productId: string, callback: any) => () => {
         callback({
           success: false,
           message:
-            er?.response?.data?.message || 'Product could not be deleted.',
+            er?.response?.data?.message || i18n.t('stockUi.product.deleteFailed'),
         });
       }
     });
@@ -339,7 +340,7 @@ export const deleteProductWithPurchase = (productId: string, callback: any) => (
           success: false,
           message:
             er?.response?.data?.message ||
-            'Product and its opening invoice could not be deleted.',
+            i18n.t('stockUi.product.deleteWithPurchaseFailed'),
         });
       }
     });
@@ -366,10 +367,14 @@ export const editProduct = (id: number) => (dispatch: any) => {
     .catch((err) => {
       dispatch({
         type: PRODUCT_EDIT_ERROR,
-        payload: 'Something went wrong',
+        payload: i18n.t('stockUi.product.somethingWrong'),
       });
     });
 };
+
+// The create route clears what the last edit left behind.
+const PRODUCT_EDIT_CLEAR = 'PRODUCT/edit/clear';
+export const clearProductEditData = () => ({ type: PRODUCT_EDIT_CLEAR });
 
 const initialState = {
   errors: null,
@@ -384,6 +389,8 @@ const initialState = {
 
 const productReducer = (state = initialState, action: any) => {
   switch (action.type) {
+    case PRODUCT_EDIT_CLEAR:
+      return { ...state, editData: null };
     case PRODUCT_UPDATE_PENDING:
     case PRODUCT_EDIT_PENDING:
     case PRODUCT_UPDATE_PENDING:
@@ -414,6 +421,8 @@ const productReducer = (state = initialState, action: any) => {
         isLoading: false,
         isUpdate: false,
         updateData: action.payload,
+        // The saved product must not refill the next Add Product form.
+        editData: null,
       };
 
     case PRODUCT_LIST_PENDING:

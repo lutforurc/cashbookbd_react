@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
 import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -48,7 +50,7 @@ const CASH_COA4_ID = 17;
 
 const payloadOf = (response: any) => response?.data?.data?.data;
 const refusedWith = (response: any) =>
-  response?.data?.success ? null : response?.data?.message || 'The server refused that.';
+  response?.data?.success ? null : response?.data?.message || i18n.t('hotelUi.payment.serverRefused');
 
 const SELECT_CLASS = `${FIELD_SELECT} ${FIELD_SIZE.md} w-full`;
 
@@ -69,6 +71,7 @@ const SELECT_CLASS = `${FIELD_SELECT} ${FIELD_SIZE.md} w-full`;
  * building be asked what it has cost.
  */
 const ProjectPurchase = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const [projects, setProjects] = useState<Option[]>([]);
@@ -233,17 +236,17 @@ const ProjectPurchase = () => {
 
   const handleAdd = () => {
     if (!draft.projectId) {
-      toast.error('Choose the project this material is for.');
+      toast.error(t('moduleUi2.reAVoucher.chooseProjectMaterial'));
       return;
     }
 
     if (!draft.product) {
-      toast.error('Choose a product.');
+      toast.error(t('moduleUi2.reAVoucher.chooseProduct'));
       return;
     }
 
     if (!draft.qty || Number(draft.qty) <= 0) {
-      toast.error('Enter a quantity greater than zero.');
+      toast.error(t('moduleUi2.reAVoucher.quantityGtZero'));
       return;
     }
 
@@ -353,20 +356,21 @@ const ProjectPurchase = () => {
   });
 
   const handleSave = async () => {
+    if (saving) return;
     if (!supplier.id) {
-      toast.error('Choose a supplier.');
+      toast.error(t('moduleUi2.reAVoucher.chooseSupplier'));
       return;
     }
 
     if (rows.length === 0) {
-      toast.error('Add at least one product before saving.');
+      toast.error(t('moduleUi2.reAVoucher.addProductFirst'));
       return;
     }
 
     // What is in the form has not been written back to its row yet. Saving now
     // would quietly discard the correction being made.
     if (editingRowKey) {
-      toast.error('Finish the line you are editing first — Save Line, or Cancel.');
+      toast.error(t('moduleUi2.reAVoucher.finishLineFirst'));
       return;
     }
 
@@ -387,11 +391,11 @@ const ProjectPurchase = () => {
         return;
       }
 
-      toast.success(response?.data?.message || 'Saved');
+      toast.success(response?.data?.message || t('uiLabel.Saved'));
       resetAll();
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+        toast.error(error?.response?.data?.message || error?.message || t('hotelUi.payment.couldNotSave'));
       }
     } finally {
       setSaving(false);
@@ -403,7 +407,7 @@ const ProjectPurchase = () => {
     const vrNo = (typeof fromLink === 'string' ? fromLink : search).trim();
 
     if (!vrNo) {
-      toast.error('Enter a voucher number to look up.');
+      toast.error(t('moduleUi2.reAVoucher.enterVoucherToLookUp'));
       return;
     }
 
@@ -460,10 +464,10 @@ const ProjectPurchase = () => {
 
       setEditingRowKey(null);
       setEditing({ mtmId: data.mtm_id, vrNo: data.vr_no });
-      toast.info(`Voucher ${data.vr_no} loaded`);
+      toast.info(t('moduleUi2.reAVoucher.voucherLoaded', { no: data.vr_no }));
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || 'Could not find that invoice');
+        toast.error(error?.response?.data?.message || t('moduleUi2.reAVoucher.couldNotFindInvoice'));
       }
     } finally {
       setSearching(false);
@@ -486,7 +490,7 @@ const ProjectPurchase = () => {
 
   return (
     <>
-      <HelmetTitle title="Project Purchase" />
+      <HelmetTitle title={t('tabLabel.Project Purchase')} />
 
 
 
@@ -503,7 +507,7 @@ const ProjectPurchase = () => {
             payment and notes; the running balance below. */}
         <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-6">
           <div className="sm:col-span-3">
-            <label htmlFor="supplier">Select Supplier</label>
+            <label htmlFor="supplier">{t('uiLabel.Select Supplier')}</label>
             <DdlMultiline
               id="supplier"
               name="supplier"
@@ -517,7 +521,7 @@ const ProjectPurchase = () => {
           </div>
 
           <div className="sm:col-span-3">
-            <label htmlFor="purchaseOrderNumber">Select Purchase Order</label>
+            <label htmlFor="purchaseOrderNumber">{t('invoiceUi.selectPurchaseOrder')}</label>
             <OrderDropdown
               id="purchaseOrderNumber"
               name="purchaseOrderNumber"
@@ -531,8 +535,8 @@ const ProjectPurchase = () => {
             <InputElement
               id="invoice_no"
               name="invoice_no"
-              label="Invoice Number"
-              placeholder="Enter Invoice Number"
+              label={t('uiLabel.Invoice Number')}
+              placeholder={t('invoiceUi.enterInvoiceNumber')}
               className=""
               value={invoiceNo}
               onChange={(e) => setInvoiceNo(e.target.value)}
@@ -541,7 +545,7 @@ const ProjectPurchase = () => {
 
           <div className="text-left flex flex-col sm:col-span-2">
             <label htmlFor="invoice_date" className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Invoice Date
+              {t('uiLabel.Invoice Date')}
             </label>
             <InputDatePicker
               id="invoice_date"
@@ -557,8 +561,8 @@ const ProjectPurchase = () => {
             <InputElement
               id="vehicle_no"
               name="vehicle_no"
-              label="Vehicle Number"
-              placeholder="Vehicle Number"
+              label={t('uiLabel.Vehicle Number')}
+              placeholder={t('uiLabel.Vehicle Number')}
               className=""
               value={vehicleNo}
               onChange={(e) => setVehicleNo(e.target.value)}
@@ -570,8 +574,8 @@ const ProjectPurchase = () => {
               id="service_charge"
               name="service_charge"
               type="number"
-              label="Service Charge"
-              placeholder="Service Charge"
+              label={t('uiLabel.Service Charge')}
+              placeholder={t('uiLabel.Service Charge')}
               className="text-right"
               value={serviceCharge}
               onChange={(e) => setServiceCharge(e.target.value)}
@@ -583,8 +587,8 @@ const ProjectPurchase = () => {
               id="transportation"
               name="transportation"
               type="number"
-              label="Transportation"
-              placeholder="Transportation"
+              label={t('uiLabel.Transportation')}
+              placeholder={t('uiLabel.Transportation')}
               className="text-right"
               value={transportation}
               onChange={(e) => setTransportation(e.target.value)}
@@ -596,8 +600,8 @@ const ProjectPurchase = () => {
               id="tds"
               name="tds"
               type="number"
-              label="TDS / VAT"
-              placeholder="TDS / VAT"
+              label={t('uiLabel.TDS / VAT')}
+              placeholder={t('uiLabel.TDS / VAT')}
               className="text-right"
               value={tds}
               onChange={(e) => setTds(e.target.value)}
@@ -609,8 +613,8 @@ const ProjectPurchase = () => {
               id="discount"
               name="discount"
               type="number"
-              label="Discount Amount"
-              placeholder="Discount Amount"
+              label={t('uiLabel.Discount Amount')}
+              placeholder={t('uiLabel.Discount Amount')}
               className="text-right"
               value={discount}
               onChange={(e) => setDiscount(e.target.value)}
@@ -622,13 +626,13 @@ const ProjectPurchase = () => {
               id="paid"
               name="paid"
               type="number"
-              label="Payment Amount"
-              placeholder="Payment Amount"
+              label={t('uiLabel.Payment Amount')}
+              placeholder={t('uiLabel.Payment Amount')}
               className="text-right"
               disabled={isCashSupplier}
               value={paid}
               onChange={(e) => setPaid(e.target.value)}
-              description={isCashSupplier ? 'A cash purchase is paid in full.' : undefined}
+              description={isCashSupplier ? t('moduleUi2.reAVoucher.cashPurchasePaidInFull') : undefined}
             />
           </div>
 
@@ -636,8 +640,8 @@ const ProjectPurchase = () => {
             <InputElement
               id="notes"
               name="notes"
-              label="Notes"
-              placeholder="Notes"
+              label={t('uiLabel.Notes')}
+              placeholder={t('uiLabel.Notes')}
               className=""
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -664,7 +668,7 @@ const ProjectPurchase = () => {
           {/* Beside the balance: the summary already gives the total due. */}
           <div className="sm:col-span-4">
             <label htmlFor="search" className="sr-only">
-              Search Invoice
+              {t('invoiceUi.searchInvoice')}
             </label>
             <div className="flex items-end">
               <div className="min-w-0 flex-1">
@@ -672,7 +676,7 @@ const ProjectPurchase = () => {
  id="search"
  name="search"
  value={search}
- placeholder="Voucher number"
+ placeholder={t('uiLabel.Voucher number')}
  label=""
  className="w-full py-1"
  onChange={(e: any) => setSearch(e.target.value)}
@@ -684,7 +688,7 @@ const ProjectPurchase = () => {
                 onClick={handleSearch}
                 buttonLoading={searching}
                 label=" "
-                title="Search invoice"
+                title={t('invoiceUi.searchInvoice')}
                 className="-ml-px w-12 shrink-0 border border-gray-600 text-center hover:border-blue-500 sm:w-20"
                 icon={<FiSearch className="text-lg" />}
               />
@@ -696,7 +700,7 @@ const ProjectPurchase = () => {
         {/* ------------------------------------------------- the product row */}
         <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-2">
           <div>
-            <label htmlFor="project_id">Select Project</label>
+            <label htmlFor="project_id">{t('reportUiA.connectedMember.selectProject')}</label>
             <Select
               id="project_id"
               name="project_id"
@@ -704,7 +708,7 @@ const ProjectPurchase = () => {
               value={draft.projectId}
               onChange={(e) => handleProjectChange(e.target.value)}
             >
-              <option value="">Select project</option>
+              <option value="">{t('uiLabel.Select project')}</option>
               {projects.map((project) => (
                 <option key={project.value} value={project.value}>
                   {project.label}
@@ -714,7 +718,7 @@ const ProjectPurchase = () => {
           </div>
 
           <div>
-            <label htmlFor="building_id">Select Building</label>
+            <label htmlFor="building_id">{t('moduleUi2.reAVoucher.selectBuilding')}</label>
             <Select
               id="building_id"
               name="building_id"
@@ -723,7 +727,7 @@ const ProjectPurchase = () => {
               disabled={!draft.projectId}
               onChange={(e) => handleBuildingChange(e.target.value)}
             >
-              <option value="">Whole project (no single building)</option>
+              <option value="">{t('uiLabel.Whole project (no single building)')}</option>
               {buildings.map((building) => (
                 <option key={building.value} value={building.value}>
                   {building.label}
@@ -733,7 +737,7 @@ const ProjectPurchase = () => {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="product">Select Product</label>
+            <label htmlFor="product">{t('uiLabel.Select Product')}</label>
             <ProductDropdown
  id="product"
  name="product"
@@ -757,8 +761,8 @@ const ProjectPurchase = () => {
  id="qty"
  name="qty"
  type="number"
- label="Quantity"
- placeholder="Enter Quantity"
+ label={t('uiLabel.Quantity')}
+ placeholder={t('uiLabel.Enter Quantity')}
  className=""
  value={draft.qty}
  onChange={(e) => setDraft((prev) => ({ ...prev, qty: e.target.value }))}
@@ -768,7 +772,7 @@ const ProjectPurchase = () => {
  id="price"
  name="price"
  type="number"
- label="Price"
+ label={t('uiLabel.Price')}
  placeholder="0"
  className=""
  value={draft.price}
@@ -786,7 +790,7 @@ const ProjectPurchase = () => {
                 or a correction silently becomes a duplicate line. */}
             <ButtonLoading
               onClick={handleAdd}
-              label={editingRowKey ? 'Save Line' : 'Add New'}
+              label={editingRowKey ? t('uiLabel.Save Line') : t('uiLabel.Add New')}
               className="mr-0 whitespace-nowrap text-center"
               icon={
                 editingRowKey ? (
@@ -799,7 +803,7 @@ const ProjectPurchase = () => {
             {editingRowKey ? (
               <ButtonLoading
                 onClick={handleCancelRowEdit}
-                label="Cancel"
+                label={t('uiLabel.Cancel')}
                 className="mr-0 whitespace-nowrap text-center"
                 icon={<FiX className="mr-2 h-6 text-lg" />}
               />
@@ -808,20 +812,20 @@ const ProjectPurchase = () => {
                 disabled={saving}
                 onClick={handleSave}
                 buttonLoading={saving}
-                label={saving ? 'Saving...' : editing ? 'Update' : 'Save'}
+                label={saving ? t('uiLabel.Saving...') : editing ? t('uiLabel.Update') : t('uiLabel.Save')}
                 className="mr-0 whitespace-nowrap text-center"
                 icon={<FiSave className="mr-2 h-6 text-lg" />}
               />
             )}
             <ButtonLoading
               onClick={resetAll}
-              label="Reset"
+              label={t('uiLabel.Reset')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiRefreshCw className="mr-2 h-6 text-lg" />}
             />
             <ButtonLoading
               onClick={() => navigate('/dashboard')}
-              label="Home"
+              label={t('uiLabel.Home')}
               className="mr-0 whitespace-nowrap p-2 text-center"
               icon={<FiHome className="mr-2 h-6 text-lg" />}
             />
@@ -834,13 +838,13 @@ const ProjectPurchase = () => {
         <table className="min-w-[760px] w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">
             <tr>
-              <th scope="col" className="w-16 px-2 py-2">SL No.</th>
-              <th scope="col" className="px-2 py-2">Product Name</th>
-              <th scope="col" className="px-2 py-2">Project / Building</th>
-              <th scope="col" className="px-2 py-2 text-right">Quantity</th>
-              <th scope="col" className="px-2 py-2 text-right">Rate</th>
-              <th scope="col" className="px-2 py-2 text-right">Total</th>
-              <th scope="col" className="w-16 px-2 py-2 text-center">Action</th>
+              <th scope="col" className="w-16 px-2 py-2">{t('appVersion.slNo')}</th>
+              <th scope="col" className="px-2 py-2">{t('uiLabel.Product Name')}</th>
+              <th scope="col" className="px-2 py-2">{t('uiLabel.Project / Building')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+              <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Total')}</th>
+              <th scope="col" className="w-16 px-2 py-2 text-center">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -861,7 +865,7 @@ const ProjectPurchase = () => {
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {row.projectName || '—'}
                   <span className="block text-xs text-gray-500 dark:text-gray-400">
-                    {row.buildingName || 'Whole project'}
+                    {row.buildingName || t('uiLabel.Whole project')}
                   </span>
                 </td>
                 <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">{row.qty}</td>
@@ -873,8 +877,8 @@ const ProjectPurchase = () => {
                   <div className="flex items-center justify-center gap-3">
                     <Button
                       type="button"
-                      aria-label="Edit line"
-                      title="Edit this line"
+                      aria-label={t('uiLabel.Edit line')}
+                      title={t('uiLabel.Edit this line')}
                       onClick={() => handleEditRow(row.key)}
                       className={iconButtonQuiet('edit')}
                     >
@@ -882,8 +886,8 @@ const ProjectPurchase = () => {
                     </Button>
                     <Button
                       type="button"
-                      aria-label="Remove line"
-                      title="Remove this line"
+                      aria-label={t('uiLabel.Remove line')}
+                      title={t('uiLabel.Remove this line')}
                       onClick={() => handleRemove(row.key)}
                       className={iconButtonQuiet('danger')}
                     >
@@ -897,7 +901,7 @@ const ProjectPurchase = () => {
           <tfoot>
             <tr className={TABLE_FOOT}>
               <td className="px-2 py-2" colSpan={5}>
-                Invoice Total
+                {t('uiLabel.Invoice Total')}
               </td>
               <td className="px-2 py-2 text-right">{thousandSeparator(total)}</td>
               <td />

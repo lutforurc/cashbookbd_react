@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiCheckSquare, FiRotateCcw } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -109,6 +110,7 @@ const parseUrlDate = (said: string | null): Date | null => {
  * the browser last, which is the rule the single-column book follows.
  */
 const CashBookTwoColumn = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   // ⚠️ The settings are the fallback for whose branch this is. The `user` prop
@@ -221,12 +223,12 @@ const CashBookTwoColumn = ({ user }: any) => {
     const bank = asked?.bankAccountId ?? bankAccountId;
 
     if (!branch) {
-      toast.info('Choose a branch first.');
+      toast.info(t('reportUiA.cashBookTwoColumn.chooseBranch'));
       return;
     }
 
     if (!from || !to) {
-      toast.info('Choose a date range first.');
+      toast.info(t('reportUiA.cashBookTwoColumn.chooseDateRange'));
       return;
     }
 
@@ -275,7 +277,7 @@ const CashBookTwoColumn = ({ user }: any) => {
 
       setReport(response?.data?.data?.data ?? response?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read the cash book.');
+      toast.error(error?.response?.data?.message || t('reportUiA.cashBookTwoColumn.loadFailed'));
       setReport(null);
     } finally {
       setLoading(false);
@@ -293,7 +295,10 @@ const CashBookTwoColumn = ({ user }: any) => {
       setEndDate(onDate);
     }
 
+    setBranchId(user?.user?.branch_id ?? settings?.data?.branch?.id ?? null);
     setBankAccountId('');
+    setRowsPerPage(0);
+    setFontSize(10);
     setReport(null);
     setParams({}, { replace: true });
   };
@@ -310,14 +315,14 @@ const CashBookTwoColumn = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Cash & Bank Book',
+    documentTitle: t('tabLabel.Cash & Bank Book'),
   });
 
   const handleApproveVoucher = async (row: any) => {
     const voucherId = getVoucherId(row);
 
     if (!voucherId) {
-      toast.error('Approval id not found.');
+      toast.error(t('reportUiA.cashBookTwoColumn.approvalIdNotFound'));
       return;
     }
 
@@ -327,7 +332,7 @@ const CashBookTwoColumn = ({ user }: any) => {
       const result = response?.data;
 
       if (result === '1' || result?.success) {
-        toast.success('Voucher approved successfully.');
+        toast.success(t('reportUiA.cashBookTwoColumn.voucherApproved'));
         // The book is read again rather than patched in place: an approval
         // changes what the row's own buttons may do next.
         void load();
@@ -335,13 +340,13 @@ const CashBookTwoColumn = ({ user }: any) => {
       }
 
       if (result === '2') {
-        toast.error('Voucher not found.');
+        toast.error(t('reportUiA.cashBookTwoColumn.voucherNotFound'));
         return;
       }
 
-      toast.error(typeof result === 'string' ? result : 'Voucher approval failed.');
+      toast.error(typeof result === 'string' ? result : t('reportUiA.cashBookTwoColumn.approvalFailed'));
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || error?.message || 'Voucher approval failed.');
+      toast.error(error?.response?.data?.message || error?.message || t('reportUiA.cashBookTwoColumn.approvalFailed'));
     } finally {
       setApprovingId(null);
     }
@@ -362,7 +367,7 @@ const CashBookTwoColumn = ({ user }: any) => {
 
       if (combinedOpenState.hasApprovedVoucher) {
         if (!combinedOpenState.editableVoucherNo) {
-          toast.error('Approved voucher cannot be opened.');
+          toast.error(t('reportUiA.cashBookTwoColumn.approvedCannotOpen'));
           return;
         }
 
@@ -370,7 +375,7 @@ const CashBookTwoColumn = ({ user }: any) => {
         const approvedEditState = buildVoucherAutoEditState(combinedOpenState.editableVoucherNo);
 
         if (!approvedEditTarget || !approvedEditState) {
-          toast.error('Edit route not found for this voucher.');
+          toast.error(t('reportUiA.cashBookTwoColumn.editRouteNotFound'));
           return;
         }
 
@@ -398,7 +403,7 @@ const CashBookTwoColumn = ({ user }: any) => {
     const editState = buildVoucherAutoEditStateForRow(row, { bank: openOnBankScreen });
 
     if (!voucherNo || !editTarget || !editState) {
-      toast.error('Edit route not found for this voucher.');
+      toast.error(t('reportUiA.cashBookTwoColumn.editRouteNotFound'));
       return;
     }
 
@@ -422,7 +427,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           mtm_id: '__opening',
           is_opening: true,
           vr_date: report.from,
-          description: 'Balance B/D',
+          description: t('uiLabel.Balance B/D'),
           debit_cash: report.opening?.cash_debit,
           debit_bank: report.opening?.bank_debit,
           credit_cash: report.opening?.cash_credit,
@@ -475,13 +480,13 @@ const CashBookTwoColumn = ({ user }: any) => {
   const columns = [
     {
       key: 'vr_date',
-      header: 'Date',
+      header: t('uiLabel.Date'),
       cellClass: 'w-28 whitespace-nowrap',
       render: (row: any) => (row.vr_date ? dayjs(row.vr_date).format(appDayjsFormat()) : ''),
     },
     {
       key: 'vr_no',
-      header: 'Voucher#',
+      header: t('uiLabel.Voucher#'),
       cellClass: 'w-32 whitespace-nowrap',
       render: (row: any) =>
         row.vr_no ? (
@@ -495,7 +500,7 @@ const CashBookTwoColumn = ({ user }: any) => {
     },
     {
       key: 'description',
-      header: 'Description',
+      header: t('uiLabel.Description'),
       render: (row: any) => (
         <div className="w-full whitespace-normal">
           <div>
@@ -506,7 +511,7 @@ const CashBookTwoColumn = ({ user }: any) => {
                 accounts each passed through. A contra already names both heads
                 in its description, so it is not named twice. */}
             {row.bank_name && !row.is_contra ? (
-              <span className="ml-1 text-sm text-gray-500 dark:text-gray-400">
+              <span className="ml-1 text-sm text-[rgb(var(--c-text-muted))]">
                 → ({row.bank_name})
               </span>
             ) : null}
@@ -518,7 +523,7 @@ const CashBookTwoColumn = ({ user }: any) => {
             ) : null}
           </div>
           {row.note && !row.is_contra ? (
-            <div className="wrap-break-word whitespace-normal text-sm text-gray-500 dark:text-gray-400">
+            <div className="wrap-break-word whitespace-normal text-sm text-[rgb(var(--c-text-muted))]">
               ({row.note})
             </div>
           ) : null}
@@ -527,31 +532,31 @@ const CashBookTwoColumn = ({ user }: any) => {
     },
     {
       key: 'debit_cash',
-      header: 'Cash',
+      header: t('uiLabel.Cash'),
       cellClass: moneyCol,
       render: (row: any) => money(row.debit_cash),
     },
     {
       key: 'debit_bank',
-      header: 'Bank',
+      header: t('uiLabel.Bank'),
       cellClass: moneyCol,
       render: (row: any) => money(row.debit_bank),
     },
     {
       key: 'credit_cash',
-      header: 'Cash',
+      header: t('uiLabel.Cash'),
       cellClass: moneyCol,
       render: (row: any) => money(row.credit_cash),
     },
     {
       key: 'credit_bank',
-      header: 'Bank',
+      header: t('uiLabel.Bank'),
       cellClass: moneyColLast,
       render: (row: any) => money(row.credit_bank),
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       cellClass: 'w-28 text-center',
       render: (row: any) => {
         // Balance b/d is not a voucher: there is nothing to open, approve or
@@ -589,23 +594,23 @@ const CashBookTwoColumn = ({ user }: any) => {
   // columns is what makes a reader stop and work out which is which.
   const headerRows = [
     [
-      { label: 'Date', rowSpan: 2 },
-      { label: 'Voucher#', rowSpan: 2 },
-      { label: 'Description', rowSpan: 2 },
+      { label: t('uiLabel.Date'), rowSpan: 2 },
+      { label: t('uiLabel.Voucher#'), rowSpan: 2 },
+      { label: t('uiLabel.Description'), rowSpan: 2 },
       // ⚠️ NO RULE THROUGH THE MIDDLE OF THESE. Receive covers Cash and Bank
       // together, and a line splitting the band would claim the heading belongs
       // to one of them. The Cash|Bank rule begins on the row below, where the
       // two columns are first named -- which is how the band is read: one
       // heading over two columns, not two headings.
-      { label: 'Receive', colSpan: 2, className: `text-center border-b border-l ${RULE}` },
-      { label: 'Payment', colSpan: 2, className: `text-center border-b border-x ${RULE}` },
-      { label: 'Action', rowSpan: 2, className: 'text-center' },
+      { label: t('uiLabel.Receive'), colSpan: 2, className: `text-center border-b border-l ${RULE}` },
+      { label: t('uiLabel.Payment'), colSpan: 2, className: `text-center border-b border-x ${RULE}` },
+      { label: t('uiLabel.Action'), rowSpan: 2, className: 'text-center' },
     ],
     [
-      { label: 'Cash', className: moneyHead },
-      { label: 'Bank', className: moneyHead },
-      { label: 'Cash', className: moneyHead },
-      { label: 'Bank', className: moneyHeadLast },
+      { label: t('uiLabel.Cash'), className: moneyHead },
+      { label: t('uiLabel.Bank'), className: moneyHead },
+      { label: t('uiLabel.Cash'), className: moneyHead },
+      { label: t('uiLabel.Bank'), className: moneyHeadLast },
     ],
   ];
 
@@ -619,7 +624,7 @@ const CashBookTwoColumn = ({ user }: any) => {
   const footerRows = report
     ? [
         [
-          { label: 'Balance C/D', colSpan: 3, className: 'text-right' },
+          { label: t('uiLabel.Balance C/D'), colSpan: 3, className: 'text-right' },
           { label: money(report.closing?.cash_debit), className: moneyHead },
           { label: money(report.closing?.bank_debit), className: moneyHead },
           { label: money(report.closing?.cash_credit), className: moneyHead },
@@ -629,7 +634,7 @@ const CashBookTwoColumn = ({ user }: any) => {
         // The whole account, balances included, which is why the two sides of
         // each come to the same figure.
         [
-          { label: 'Total', colSpan: 3, className: `text-right ${footRuleClose}` },
+          { label: t('uiLabel.Total'), colSpan: 3, className: `text-right ${footRuleClose}` },
           { label: money(report.totals?.debit_cash), className: `${moneyHead} ${footRuleClose}` },
           { label: money(report.totals?.debit_bank), className: `${moneyHead} ${footRuleClose}` },
           { label: money(report.totals?.credit_cash), className: `${moneyHead} ${footRuleClose}` },
@@ -643,7 +648,7 @@ const CashBookTwoColumn = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Cash & Bank Book" />
+      <HelmetTitle title={t('tabLabel.Cash & Bank Book')} />
 
 
 
@@ -654,8 +659,8 @@ const CashBookTwoColumn = ({ user }: any) => {
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Select Branch')}
             </label>
             <BranchDropdown
               defaultValue={user?.user?.branch_id}
@@ -667,8 +672,8 @@ const CashBookTwoColumn = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Start Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Start Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -679,8 +684,8 @@ const CashBookTwoColumn = ({ user }: any) => {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              End Date
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.End Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -695,15 +700,15 @@ const CashBookTwoColumn = ({ user }: any) => {
               here -- and that is the point of the filter: one bank's book,
               beside the cash it was fed from. */}
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Bank Account
+            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('uiLabel.Bank Account')}
             </label>
             <Select
               className={`${FIELD_SELECT} w-full px-2 text-sm font-medium`}
               value={bankAccountId}
               onChange={(event) => setBankAccountId(event.target.value)}
             >
-              <option value="">Every bank account</option>
+              <option value="">{t('uiLabel.Every bank account')}</option>
               {banks.map((bank: any) => (
                 <option key={bank.id} value={bank.id}>
                   {bank.name}
@@ -717,7 +722,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           <ButtonLoading
             onClick={() => load()}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
@@ -725,7 +730,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           <ButtonLoading
             onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRotateCcw />}
             className="px-4"
           />
@@ -756,7 +761,7 @@ const CashBookTwoColumn = ({ user }: any) => {
 
           <PrintButton
             onClick={handlePrint}
-            label="Print"
+            label={t('uiLabel.Print')}
             className="px-6"
             disabled={!report}
           />
@@ -776,23 +781,23 @@ const CashBookTwoColumn = ({ user }: any) => {
           footerRows={footerRows}
           getRowKey={(row: any) => row.row_key ?? row.mtm_id}
           rowClassName={(row: any) => (row.is_opening ? 'font-semibold' : 'align-top')}
-          noDataMessage="Choose a period and press Apply."
+          noDataMessage={t('reportUiA.cashBookTwoColumn.choosePeriod')}
         />
 
         {report && !rows.length ? (
-          <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
-            No cash or bank movement in that period.
+          <p className="mt-3 text-center text-sm text-[rgb(var(--c-text-muted))]">
+            {t('reportUiA.cashBookTwoColumn.noMovement')}
           </p>
         ) : null}
       </div>
 
       {report && (report.balanced?.cash === false || report.balanced?.bank === false) ? (
         <div className="mt-3 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200">
-          This book does not foot: the debit and credit totals of the{' '}
-          {report.balanced?.cash === false ? 'cash' : ''}
-          {report.balanced?.cash === false && report.balanced?.bank === false ? ' and ' : ''}
-          {report.balanced?.bank === false ? 'bank' : ''} column disagree. Report it rather than
-          working from these figures.
+          {report.balanced?.cash === false && report.balanced?.bank === false
+            ? t('reportUiA.cashBookTwoColumn.notFootBoth')
+            : report.balanced?.cash === false
+              ? t('reportUiA.cashBookTwoColumn.notFootCash')
+              : t('reportUiA.cashBookTwoColumn.notFootBank')}
         </div>
       ) : null}
 

@@ -1,4 +1,5 @@
 import type { DocumentData } from '../../utils/print-designer/DocumentPrint';
+import i18n from '../../../i18n';
 import { formatDayMonthYear } from '../../utils/utils-functions/formatDate';
 
 /**
@@ -31,7 +32,7 @@ export const toReceivableDocumentData = ({
 
   return {
     basic: {
-      company_name: companyName || 'All companies',
+      company_name: companyName || i18n.t('uiLabel.All companies'),
       status_label: statusLabel,
       as_on_date: asOf,
       imei_count: totals?.count ?? list.length,
@@ -80,8 +81,8 @@ export const toReceiptsDocumentData = ({
 
   return {
     basic: {
-      report_period: `${startDate} to ${endDate}`,
-      company_name: companyName || 'All companies',
+      report_period: i18n.t('stockUi.scheme.fromTo', { from: startDate, to: endDate }),
+      company_name: companyName || i18n.t('uiLabel.All companies'),
       voucher_count: list.filter((line) => line?.first).length,
       imei_count: list.length,
       branch_name: branchName ?? '',

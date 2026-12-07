@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import httpService from "../../../services/httpService";
 import { API_REPORT_GENERAL_LEDGER_URL } from "../../../services/apiRoutes";
+import i18n from "../../../../i18n";
 
 export interface GeneralLedgerRequest {
   branch_id?: number;
@@ -46,11 +47,11 @@ export const fetchGeneralLedger = createAsyncThunk<
     }
 
     return thunkAPI.rejectWithValue(
-      res.data?.message || "Failed to load the General Ledger",
+      res.data?.message || i18n.t("reportUiA.generalLedger.loadFailed"),
     );
   } catch (error: any) {
     return thunkAPI.rejectWithValue(
-      error?.response?.data?.message || error.message || "Request failed",
+      error?.response?.data?.message || error.message || i18n.t("reportUiA.generalLedger.loadFailed"),
     );
   }
 });
@@ -89,7 +90,7 @@ const generalLedgerSlice = createSlice({
       })
       .addCase(fetchGeneralLedger.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload || "Failed to load the General Ledger";
+        state.error = action.payload || i18n.t("reportUiA.generalLedger.loadFailed");
         state.progress = 0;
       });
   },

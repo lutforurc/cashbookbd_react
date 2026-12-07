@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import ReceiveList from '../../warehouse-received/ReceiveList';
 
@@ -8,11 +9,14 @@ import ReceiveList from '../../warehouse-received/ReceiveList';
  * ReceiveList is rendered as it stands rather than copied, so the compare panel
  * and the challan print keep working and keep being fixed in one place.
  */
-const BranchReceiveListReport = () => (
+const BranchReceiveListReport = () => {
+  const { t } = useTranslation();
+  return (
   <div>
-    <HelmetTitle title="Receive List" />
+    <HelmetTitle title={t('tabLabel.Receive List')} />
     <ReceiveList />
   </div>
-);
+  );
+};
 
 export default BranchReceiveListReport;

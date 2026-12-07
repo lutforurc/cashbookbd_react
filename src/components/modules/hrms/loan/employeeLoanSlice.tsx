@@ -158,7 +158,7 @@ export const employeeLoan = createAsyncThunk<
     const message =
       error?.response?.data?.message ||
       error?.message ||
-      'Failed to fetch COA L4 DDL';
+      i18n.t('hrmUi.Failed to fetch COA L4 DDL');
     return thunkAPI.rejectWithValue(message);
   }
 });
@@ -351,7 +351,7 @@ const employeeLoanSlice = createSlice({name: 'employeeLoan',initialState,reducer
       .addCase(employeeLoan.rejected, (state, action) => {
         state.loading = false;
         state.ddl = [];
-        state.error = (action.payload as string) || 'Failed to fetch data';
+        state.error = (action.payload as string) || i18n.t('hrmUi.Failed to fetch data');
       })
 
       // ===== LoanDisbursement =====

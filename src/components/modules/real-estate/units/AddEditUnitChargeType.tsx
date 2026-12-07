@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
 import { FiSave, FiRefreshCcw, FiArrowLeft, FiEdit2 } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
@@ -26,6 +27,7 @@ interface ChargeTypeForm {
 /* ================= COMPONENT ================= */
 
 const AddEditUnitChargeType = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
   const { id } = useParams(); // charge type id
@@ -70,6 +72,7 @@ const AddEditUnitChargeType = () => {
   };
 
   const handleSave = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
 
     const action = isEdit ? await dispatch(updateUnitChargeType(form)) : await dispatch(storeUnitChargeType(form));
@@ -78,11 +81,11 @@ const AddEditUnitChargeType = () => {
 
     if (action.type.endsWith("/fulfilled")) {
       toast.success(
-        isEdit ? "Charge type updated" : "Charge type created"
+        isEdit ? t('moduleUi2.reBChargeType.updated') : t('moduleUi2.reBChargeType.created')
       );
       navigate((routes as any).real_estate_unit_types_list);
     } else {
-      toast.error("Failed to save charge type");
+      toast.error(t('moduleUi2.reBChargeType.saveFailed'));
     }
   };
 
@@ -100,11 +103,11 @@ const AddEditUnitChargeType = () => {
 
   return (
     <>
-      <HelmetTitle title={isEdit ? "Edit Charge Type" : "Add Charge Type"} />
+      <HelmetTitle title={isEdit ? t('moduleUi2.reBChargeType.editTitle') : t('moduleUi2.reBChargeType.addTitle')} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
         <InputElement
- label="Charge Type Name"
+ label={t('uiLabel.Charge Type Name')}
  name="name"
  className=""
  value={form.name}
@@ -112,11 +115,11 @@ const AddEditUnitChargeType = () => {
         />
 
         <DropdownCommon
- label="Effect"
+ label={t('uiLabel.Effect')}
  name="effect"
  data={[
-            { id: "+", name: "(+) Add" },
-            { id: "-", name: "(-) Subtract" },
+            { id: "+", name: t('moduleUi2.reBChargeType.add') },
+            { id: "-", name: t('moduleUi2.reBChargeType.subtract') },
           ]}
  className=""
  value={form.effect}
@@ -126,7 +129,7 @@ const AddEditUnitChargeType = () => {
 
       <div className="grid grid-cols-1 gap-2 mb-3">
        <InputElement
- label="Notes"
+ label={t('uiLabel.Notes')}
  name="notes"
  value={form.notes ?? ""}
  onChange={handleChange}
@@ -135,7 +138,7 @@ const AddEditUnitChargeType = () => {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
         <InputElement
- label="Sort Order"
+ label={t('uiLabel.Sort Order')}
  name="sort_order"
  type="number"
  value={form.sort_order}
@@ -143,11 +146,11 @@ const AddEditUnitChargeType = () => {
  className=""
         />
         <DropdownCommon
- label="Status"
+ label={t('uiLabel.Status')}
  name="is_active"
  data={[
-            { id: 1, name: "Active" },
-            { id: 0, name: "Inactive" },
+            { id: 1, name: t('uiLabel.Active') },
+            { id: 0, name: t('uiLabel.Inactive') },
           ]}
  value={form.is_active}
  onChange={handleChange}
@@ -160,7 +163,7 @@ const AddEditUnitChargeType = () => {
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={buttonLoading}
-          label={isEdit ? "Update" : "Save"}
+          label={isEdit ? t('uiLabel.Update') : t('uiLabel.Save')}
           className="p-2"
           icon={isEdit ? <FiEdit2 className="mr-2! text-lg" /> : <FiSave className="mr-2! text-lg" />}
         />
@@ -168,7 +171,7 @@ const AddEditUnitChargeType = () => {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           icon={<FiRefreshCcw className="mr-2! text-lg" />}
           className="p-2"
         />
@@ -176,7 +179,7 @@ const AddEditUnitChargeType = () => {
         <ButtonLoading
           onClick={() => navigate((routes as any).real_estate_unit_types_list)}
           buttonLoading={false}
-          label="Back"
+          label={t('uiLabel.Back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

@@ -193,6 +193,11 @@ interface SubscriptionState {
   updatingAdminPayment: boolean;
   initialized: boolean;
   error: string | null;
+  // The current-subscription fetch keeps its own error so a failed plans or
+  // payments call cannot lock the whole app out (RequireSubscription reads
+  // only these two). Transient = network / 5xx: not proof of "no subscription".
+  currentError: string | null;
+  currentErrorTransient: boolean;
   submitSuccessMessage: string | null;
   adminOverview: AdminSubscriptionOverview | null;
   adminTenants: AdminTenantSubscription[];
@@ -217,6 +222,8 @@ const initialState: SubscriptionState = {
   updatingAdminPayment: false,
   initialized: false,
   error: null,
+  currentError: null,
+  currentErrorTransient: false,
   submitSuccessMessage: null,
   adminOverview: null,
   adminTenants: [],
@@ -284,13 +291,34 @@ export const fetchSubscriptionPlans = createAsyncThunk<
 export const fetchCurrentSubscription = createAsyncThunk<
   CurrentSubscription | null,
   void,
-  { rejectValue: string }
+  { rejectValue: { message: string; transient: boolean } }
 >('subscription/current', async (_, thunkAPI) => {
-  try {
+  const load = async () => {
     const res = await httpService.get(API_SUBSCRIPTION_CURRENT_URL);
     return extractObject<CurrentSubscription>(res.data);
+  };
+  const isTransient = (error: any) => {
+    const status = error?.response?.status;
+    return !status || status >= 500;
+  };
+  try {
+    return await load();
   } catch (error: any) {
-    return thunkAPI.rejectWithValue(getErrorMessage(error, 'Failed to load subscription'));
+    if (!isTransient(error)) {
+      return thunkAPI.rejectWithValue({
+        message: getErrorMessage(error, 'Failed to load subscription'),
+        transient: false,
+      });
+    }
+    // One quiet retry for a dropped connection or a server hiccup.
+    try {
+      return await load();
+    } catch (retryError: any) {
+      return thunkAPI.rejectWithValue({
+        message: getErrorMessage(retryError, 'Failed to load subscription'),
+        transient: isTransient(retryError),
+      });
+    }
   }
 });
 
@@ -528,12 +556,20 @@ const subscriptionSlice = createSlice({
         state.loadingCurrent = false;
         state.initialized = true;
         state.current = action.payload;
+        state.currentError = null;
+        state.currentErrorTransient = false;
       })
       .addCase(fetchCurrentSubscription.rejected, (state, action) => {
         state.loadingCurrent = false;
         state.initialized = true;
-        state.current = null;
-        state.error = action.payload || 'Failed to load subscription';
+        const message = action.payload?.message || 'Failed to load subscription';
+        // A real refusal (4xx) still means no usable subscription. A network or
+        // 5xx failure keeps whatever was known: the API enforces the rule anyway.
+        const transient = action.payload ? action.payload.transient : true;
+        if (!transient) state.current = null;
+        state.currentError = message;
+        state.currentErrorTransient = transient;
+        state.error = message;
       })
       .addCase(fetchSubscriptionPayments.pending, (state) => {
         state.loadingPayments = true;

@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from "../../../utils/utils-functions/PrintFooter";
@@ -75,7 +76,8 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
 };
 
 const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ rows, endDate, clientType = '', employee = '', summary, title = "Due List", rowsPerPage = 20, fontSize = 10, showAgeing = false }, ref) => {
+  ({ rows, endDate, clientType = '', employee = '', summary, title, rowsPerPage = 20, fontSize = 10, showAgeing = false }, ref) => {
+    const { t } = useTranslation();
     const rowsArr = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
     const fs = fontSize;
@@ -109,25 +111,25 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
 
             {/* Header */}
             <div className="mb-4 text-center">
-              <h1 className="text-2xl font-bold">{title}</h1>
+              <h1 className="text-2xl font-bold">{title || t('tabLabel.Due List')}</h1>
               {/* ⚠️ The sheet says which list it is. A page of names and
                   figures with no filters on it reads as the whole branch --
                   and this report is read by somebody who may never have seen
                   the screen it came from. */}
               <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2 text-xs">
                 <span>
-                  <span className="font-semibold">As On:</span> {endDate || "-"}
+                  <span className="font-semibold">{t('reportUiA.duelist.asOn')}:</span> {endDate || "-"}
                 </span>
                 <span aria-hidden>|</span>
                 <span>
-                  <span className="font-semibold">Client Type:</span>{' '}
-                  {clientType || 'All Types'}
+                  <span className="font-semibold">{t('uiLabel.Client Type')}:</span>{' '}
+                  {clientType || t('reportUiA.duelist.allTypes')}
                 </span>
                 {employee ? (
                   <>
                     <span aria-hidden>|</span>
                     <span>
-                      <span className="font-semibold">Employee:</span> {employee}
+                      <span className="font-semibold">{t('uiLabel.Employee')}:</span> {employee}
                     </span>
                   </>
                 ) : null}
@@ -139,7 +141,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                   read by somebody who never saw the screen. */}
               {showAgeing ? (
                 <div className="text-xs mt-1">
-                  Ageing from voucher date, oldest unpaid amount settled first.
+                  {t('reportUiA.duelist.ageingRule')}
                 </div>
               ) : null}
             </div>
@@ -148,15 +150,15 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
             <table className="w-full table-fixed border-collapse">
               <thead className="bg-gray-100">
                 <tr>
-                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[5%]" : "w-12"}`}>Sl</th>
-                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 text-left">Member Info</th>
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[5%]" : "w-12"}`}>{t('uiLabel.Sl')}</th>
+                  <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 text-left">{t('uiLabel.Member Info')}</th>
                   {showArea ? (
-                    <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[7%]" : "w-20"}`}>Area</th>
+                    <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-center ${showAgeing ? "w-[7%]" : "w-20"}`}>{t('uiLabel.Area')}</th>
                   ) : null}
-                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>Debit</th>
-                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>Credit</th>
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>{t('uiLabel.Debit')}</th>
+                  <th style={{ fontSize: fs }} className={`border border-gray-900 py-2 px-2 text-right ${showAgeing ? "w-[9%]" : "w-24"}`}>{t('uiLabel.Credit')}</th>
                   {showAgeing ? (
-                    <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-[10%] text-center">Last Paid</th>
+                    <th style={{ fontSize: fs }} className="border border-gray-900 py-2 px-2 w-[10%] text-center">{t('uiLabel.Last Paid')}</th>
                   ) : null}
                   {showAgeing
                     ? BUCKETS.map((label) => (
@@ -165,7 +167,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                           style={{ fontSize: fs }}
                           className="border border-gray-900 py-2 px-2 w-[8%] text-right"
                         >
-                          {label === '90+' ? '90+ d' : label}
+                          {label === '90+' ? t('reportUiA.duelist.days90PlusShort') : label}
                         </th>
                       ))
                     : null}
@@ -234,7 +236,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                               </div>
                             </>
                           ) : (
-                            'never'
+                            t('reportUiA.duelist.never')
                           )}
                         </td>
                       ) : null}
@@ -266,7 +268,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                       colSpan={(showAgeing ? 10 : 5) - (showArea ? 0 : 1)}
                       className="border border-gray-900 px-3 py-6 text-center text-gray-500"
                     >
-                      No data found
+                      {t('uiLabel.No data found')}
                     </td>
                   </tr>
                 )}
@@ -289,7 +291,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                       style={{ fontSize: fs }}
                       className="border border-gray-900 px-2 py-1 text-right"
                     >
-                      Grand Total
+                      {t('uiLabel.Grand Total')}
                     </td>
                     <td style={{ fontSize: fs }} className="border border-gray-900 px-2 py-1 text-right">
                       {money(summary.debit)}
@@ -321,7 +323,7 @@ const DueListPrint = React.forwardRef<HTMLDivElement, Props>(
                 party, and nothing adds it up with them again. */}
             {pIdx === pages.length - 1 ? (
               <div className="mt-2 text-right" style={{ fontSize: fs }}>
-                <span className="font-semibold">Balance (Debit − Credit): </span>
+                <span className="font-semibold">{t('reportUiA.duelist.balanceDebitMinusCredit')}: </span>
                 <span className="font-bold">{money(summary.balance)}</span>
               </div>
             ) : null}

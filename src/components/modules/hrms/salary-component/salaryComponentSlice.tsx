@@ -8,6 +8,7 @@ import {
   API_HRMS_SALARY_COMPONENT_STORE_URL,
   API_HRMS_SALARY_COMPONENT_UPDATE_URL,
 } from '../../../services/apiRoutes';
+import i18n from '../../../../i18n';
 
 const unwrapApiData = (payload: any) => payload?.data?.data ?? payload?.data ?? payload;
 
@@ -60,7 +61,7 @@ export const fetchSalaryComponents = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary components',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary components'),
     );
   }
 });
@@ -75,7 +76,7 @@ export const fetchSalaryComponentDdl = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary component list',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary component list'),
     );
   }
 });
@@ -90,7 +91,7 @@ export const editSalaryComponent = createAsyncThunk<
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to fetch salary component',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to fetch salary component'),
     );
   }
 });
@@ -103,12 +104,12 @@ export const saveSalaryComponent = createAsyncThunk<
   try {
     const res = await httpService.post(API_HRMS_SALARY_COMPONENT_STORE_URL, payload);
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to save salary component');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to save salary component'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to save salary component',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to save salary component'),
     );
   }
 });
@@ -124,12 +125,12 @@ export const updateSalaryComponent = createAsyncThunk<
       payload,
     );
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to update salary component');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to update salary component'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to update salary component',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to update salary component'),
     );
   }
 });
@@ -148,12 +149,12 @@ export const setSalaryComponentStatus = createAsyncThunk<
   try {
     const res = await httpService.post(`${API_HRMS_SALARY_COMPONENT_STATUS_URL}/${id}`, { status });
     if (res.data?.success === false) {
-      return thunkAPI.rejectWithValue(res.data?.message || 'Failed to change status');
+      return thunkAPI.rejectWithValue(res.data?.message || i18n.t('hrmUi.Failed to change status'));
     }
     return unwrapApiData(res.data);
   } catch (err: any) {
     return thunkAPI.rejectWithValue(
-      err?.response?.data?.message || err?.message || 'Failed to change status',
+      err?.response?.data?.message || err?.message || i18n.t('hrmUi.Failed to change status'),
     );
   }
 });
@@ -181,13 +182,13 @@ const salaryComponentSlice = createSlice({
       })
       .addCase(fetchSalaryComponents.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch salary components';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary components');
       })
       .addCase(fetchSalaryComponentDdl.fulfilled, (state, action: PayloadAction<SalaryComponentItem[]>) => {
         state.ddl = action.payload;
       })
       .addCase(fetchSalaryComponentDdl.rejected, (state, action) => {
-        state.error = action.payload || 'Failed to fetch salary component list';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary component list');
       })
       .addCase(editSalaryComponent.pending, (state) => {
         state.isLoading = true;
@@ -199,7 +200,7 @@ const salaryComponentSlice = createSlice({
       })
       .addCase(editSalaryComponent.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to fetch salary component';
+        state.error = action.payload || i18n.t('hrmUi.Failed to fetch salary component');
       })
       .addCase(saveSalaryComponent.pending, (state) => {
         state.isLoading = true;
@@ -210,7 +211,7 @@ const salaryComponentSlice = createSlice({
       })
       .addCase(saveSalaryComponent.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to save salary component';
+        state.error = action.payload || i18n.t('hrmUi.Failed to save salary component');
       })
       .addCase(updateSalaryComponent.pending, (state) => {
         state.isLoading = true;
@@ -222,7 +223,7 @@ const salaryComponentSlice = createSlice({
       })
       .addCase(updateSalaryComponent.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to update salary component';
+        state.error = action.payload || i18n.t('hrmUi.Failed to update salary component');
       })
       .addCase(setSalaryComponentStatus.pending, (state) => {
         state.isLoading = true;
@@ -233,7 +234,7 @@ const salaryComponentSlice = createSlice({
       })
       .addCase(setSalaryComponentStatus.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload || 'Failed to change status';
+        state.error = action.payload || i18n.t('hrmUi.Failed to change status');
       });
   },
 });

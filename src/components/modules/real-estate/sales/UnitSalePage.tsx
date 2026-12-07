@@ -1,4 +1,5 @@
-import { SURFACE, TABLE_HEAD, TABLE_BODY } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
+import { SURFACE, TABLE_HEAD, TABLE_BODY, TABLE_FOOT } from '../../../../theme/surfaceStyles';
 import LogoLoader from '../../../../common/Loader/LogoLoader';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FIELD_CHECKBOX } from '../../../../theme/fieldStyles';
@@ -156,6 +157,7 @@ const parseDate = (value?: string | null) => {
  * below it.
  */
 export default function UnitSalePage() {
+  const { t } = useTranslation();
   const { loading } = useSelector((state: any) => state.unitSale ?? { loading: false });
   const mobileFormat = useMobileFormat();
 
@@ -769,44 +771,16 @@ export default function UnitSalePage() {
       <div className="mb-2 flex justify-between">
         <div>
           <h1 className="text-md font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-            {isEdit ? "Edit Unit Sale" : "Unit Sales Pricing Builder"}
+            {isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')}
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {isEdit
-              ? `Charges, parking and date${guards?.vr_no ? ` · Vr. No. ${guards.vr_no}` : ""
+              ? `${t('unitSalePage.editSubtitle')}${guards?.vr_no ? ` · ${t('unitSalePage.vrNo', { no: guards.vr_no })}` : ""
               }`
-              : "Unit & Parking with others calculation"}
+              : t('unitSalePage.subtitle')}
           </p>
         </div>
 
-        <div className="text-right space-y-1 text-sm">
-          <div className="text-gray-900 dark:text-[rgb(var(--c-text))]">
-            <span className="text-gray-700 dark:text-gray-200">Grand Total:</span>{" "}
-            <span className="font-semibold text-gray-900 dark:text-gray-100">
-              {formatAmount(total)}
-            </span>
-          </div>
-
-          <div className="flex justify-end gap-4">
-            {/* On an edit the money is history, not something being typed: what
-                matters is what has come in and what is still owed on the
-                corrected figure. */}
-            <div className="text-gray-700 dark:text-gray-200">
-              {isEdit ? "Received: " : "Booking: "}
-              <span className="font-semibold">
-                {formatAmount(isEdit ? guards?.received ?? 0 : bookingAmt)}
-              </span>
-            </div>
-            <div className="text-gray-700 dark:text-gray-200">
-              Due:{" "}
-              <span className="font-semibold">
-                {formatAmount(
-                  isEdit ? Math.max(total - (guards?.received ?? 0), 0) : due,
-                )}
-              </span>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -1180,7 +1154,7 @@ export default function UnitSalePage() {
                   isEdit ? routes.real_estate_sold_units : "../real-estate/unit/list",
                 )
               }
-              label="Back"
+              label={t('uiLabel.Back')}
               icon={<FiArrowLeft className="mr-3" />}
               className="mt-2 p-2 flex-1"
             />
@@ -1192,10 +1166,10 @@ export default function UnitSalePage() {
           <table className={`w-full text-sm ${TABLE_BODY}`}>
             <thead className={TABLE_HEAD}>
               <tr>
-                <th className="p-2 text-left">Item</th>
-                <th className="p-2 text-left">Linked</th>
-                <th className="p-2 text-right">Amount</th>
-                <th className="p-2 text-center w-24">Action</th>
+                <th className="p-2 text-left">{t('uiLabel.Item')}</th>
+                <th className="p-2 text-left">{t('uiLabel.Linked')}</th>
+                <th className="p-2 text-right">{t('uiLabel.Amount')}</th>
+                <th className="p-2 text-center w-24">{t('uiLabel.Action')}</th>
               </tr>
             </thead>
 
@@ -1235,9 +1209,9 @@ export default function UnitSalePage() {
                         {it.type === "PARKING" && (
                           <FiTrash2
                             className="cursor-pointer text-red-500"
-                            title="Remove Parking"
+                            title={t('unitSalePage.removeParking')}
                             onClick={() => {
-                              if (confirm("Remove parking from this sale?")) {
+                              if (confirm(t('unitSalePage.removeParkingConfirm'))) {
                                 removeParking();
                               }
                             }}
@@ -1267,12 +1241,35 @@ export default function UnitSalePage() {
                     colSpan={4}
                   >
                     {saleLoading
-                      ? "Loading this sale…"
-                      : "No pricing items yet. Select Unit to start."}
+                      ? t('unitSalePage.loading')
+                      : t('unitSalePage.empty')}
                   </td>
                 </tr>
               )}
             </tbody>
+
+            {/* The totals sit under the lines they add up, not in the page corner. */}
+            <tfoot className={TABLE_FOOT}>
+              {/* One line: the total, then on an edit what has come in (the money
+                  is history there) and otherwise the booking being typed, then due. */}
+              <tr>
+                <td className="p-2" colSpan={4}>
+                  <div className="flex flex-wrap justify-end gap-x-8 gap-y-1">
+                    <span>
+                      {t('uiLabel.Grand Total')}: {formatAmount(total)}
+                    </span>
+                    <span>
+                      {isEdit ? t('uiLabel.Received') : t('uiLabel.Booking')}:{' '}
+                      {formatAmount(isEdit ? guards?.received ?? 0 : bookingAmt)}
+                    </span>
+                    <span>
+                      {t('uiLabel.Due')}:{' '}
+                      {formatAmount(isEdit ? Math.max(total - (guards?.received ?? 0), 0) : due)}
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>

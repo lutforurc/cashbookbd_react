@@ -1,4 +1,6 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { LayoutRoom } from './types';
 import { ColourMode, lookOf } from './layoutPalette';
 import { useTooltip } from '../../utils/others/useTooltip';
@@ -62,7 +64,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
  * alongside them -- a number that travels separately is one that eventually
  * disagrees with the dates printed beside it.
  */
-const nightsBetween = (from?: string | null, to?: string | null): string => {
+const nightsBetween = (t: TFunction, from?: string | null, to?: string | null): string => {
   const a = asDate(from);
   const b = asDate(to);
 
@@ -70,7 +72,9 @@ const nightsBetween = (from?: string | null, to?: string | null): string => {
 
   const nights = Math.round((b.getTime() - a.getTime()) / 86400000);
 
-  return nights > 0 ? ` · ${nights} night${nights === 1 ? '' : 's'}` : '';
+  return nights > 0
+    ? ` · ${nights === 1 ? t('hotelUi.roomTile.nightOne', { n: nights }) : t('hotelUi.roomTile.nightMany', { n: nights })}`
+    : '';
 };
 
 const asDate = (value?: string | null): Date | null => {
@@ -88,6 +92,7 @@ const shortDate = (value?: string | null): string => {
 };
 
 const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, disabled, stretch, onSelect }) => {
+  const { t } = useTranslation();
   const look = lookOf(room, mode, typeIndex);
 
   const active = room.active_beds ?? 0;
@@ -134,7 +139,7 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
   // the two dates rather than sent, so it can never disagree with them.
   const stay =
     room.stay_from && room.stay_to
-      ? `${shortDate(room.stay_from)} → ${shortDate(room.stay_to)}${nightsBetween(room.stay_from, room.stay_to)}`
+      ? `${shortDate(room.stay_from)} → ${shortDate(room.stay_to)}${nightsBetween(t, room.stay_from, room.stay_to)}`
       : '';
 
   const guests = room.guests ?? [];
@@ -159,29 +164,35 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
     // screen, where it simply does not appear.
     room.blocked_reason,
     room.taken_by,
-    backOn ? `free from ${backOn}` : null,
+    backOn ? t('hotelUi.roomTile.freeFrom', { date: backOn }) : null,
 
     // ⚠️ A hall is not "sold whole" either -- it is let by the sitting, and
     // "whole" is the answer to a question about beds that a hall never asks.
     taken
       ? null
       : isHall
-        ? 'let by the shift'
+        ? t('hotelUi.roomTile.letByShift')
         : room.sale_mode === 'seat'
-          ? 'sold by the seat'
+          ? t('hotelUi.roomTile.soldBySeat')
           : room.sale_mode === 'both'
-            ? 'sold whole or by the seat'
-            : 'sold whole',
+            ? t('hotelUi.roomTile.soldWholeOrSeat')
+            : t('hotelUi.roomTile.soldWhole'),
     taken
       ? null
       : isHall
-        ? (seats ? `${seats} seat${seats === 1 ? '' : 's'}` : 'no seating set')
-        : `${active} bed${active === 1 ? '' : 's'}`,
-    taken || isHall ? null : switchedOff ? `${switchedOff} switched off` : null,
+        ? seats
+          ? seats === 1
+            ? t('hotelUi.roomTile.seatOne', { n: seats })
+            : t('hotelUi.roomTile.seatMany', { n: seats })
+          : t('hotelUi.roomTile.noSeatingSet')
+        : active === 1
+          ? t('hotelUi.roomTile.bedOne', { n: active })
+          : t('hotelUi.roomTile.bedMany', { n: active }),
+    taken || isHall ? null : switchedOff ? t('hotelUi.roomTile.switchedOff', { n: switchedOff }) : null,
 
     // Kept whatever the state: a room let out while switched off is a thing
     // somebody has to know about.
-    Number(room.status) !== 1 ? 'inactive' : null,
+    Number(room.status) !== 1 ? t('hotelUi.roomTile.inactive') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -225,7 +236,7 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
         <div className="font-normal text-slate-400 dark:text-slate-500">
           {sittings.length
             ? sittings.map((one: any) => one.name).join(', ')
-            : 'no shifts set — cannot be let'}
+            : t('hotelUi.roomTile.noShiftsCannotLet')}
         </div>
       ) : null}
 
@@ -319,19 +330,23 @@ const RoomTile: React.FC<RoomTileProps> = ({ room, mode, typeIndex, selected, di
             hundred of those is a number rather than a row of marks. */}
         {isHall ? (
           <span className="text-[0.65rem] leading-none opacity-75">
-            {seats ? `${seats} seats` : 'no seating'}
+            {seats ? t('hotelUi.roomTile.seatMany', { n: seats }) : t('hotelUi.roomTile.noSeating')}
             {sittings.length
-              ? ` · ${sittings.length} ${sittings.length === 1 ? 'shift' : 'shifts'}`
-              : ' · no shifts'}
+              ? ` · ${
+                  sittings.length === 1
+                    ? t('hotelUi.roomTile.shiftOne', { n: sittings.length })
+                    : t('hotelUi.roomTile.shiftMany', { n: sittings.length })
+                }`
+              : ` · ${t('hotelUi.roomTile.noShifts')}`}
           </span>
         ) : backOn ? (
           // ⚠️ INSTEAD OF THE PIPS, not beside them. The tile holds three things
           // and the bed count is the one that can go: on a room nobody can take,
           // how many beds it has is not the fact being looked for. It comes back
           // the moment the room is free again.
-          <span className="text-[0.55rem] font-semibold leading-none">free {backOn}</span>
+          <span className="text-[0.55rem] font-semibold leading-none">{t('hotelUi.roomTile.freeShort', { date: backOn })}</span>
         ) : active > MAX_PIPS ? (
-          <span className="text-[0.55rem] leading-none opacity-75">{active} beds</span>
+          <span className="text-[0.55rem] leading-none opacity-75">{t('hotelUi.roomTile.bedMany', { n: active })}</span>
         ) : (
           <>
             {Array.from({ length: active }).map((_, i) => (

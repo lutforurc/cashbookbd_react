@@ -11,19 +11,18 @@ import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
 
 import dayjs from 'dayjs';
-import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { getLedger } from '../ledger/ledgerSlice';
 import { getMitchMatch } from './mitchMatchSlice';
 import {formatDate} from '../../../utils/utils-functions/formatDate';
-import { render } from 'react-dom';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 
 const MitchMatch = (user: any) => {
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const branchDdlData = useSelector((state) => state.branchDdl);
     const mitchMatch = useSelector((state) => state.mitchMatch);
     const [dropdownData, setDropdownData] = useState<any[]>([]);
-    const [buttonLoading, setButtonLoading] = useState(false);
     const [tableData, setTableData] = useState<any[]>([]); // Initialize as an empty array
 
     const [branchId, setBranchId] = useState<number | null>(null);
@@ -64,25 +63,25 @@ const MitchMatch = (user: any) => {
     const columns = [
         {
             key: 'serial_number',
-            header: 'Sl. No.', 
+            header: t('uiLabel.Sl. No.'),
             render: (row:any) => <div className="text-center">{row.serial_number}</div>,
             width: '20px',
         },
         {
             key: 'vr_no',
-            header: 'Vr No.',
+            header: t('uiLabel.Vr. No.'),
             render: (row:any) => <div className="w-25">{row.vr_no}</div>,
             width: '100px',
         },
         {
             key: 'vr_date',
-            header: 'Vr No.',
+            header: t('uiLabel.VR Date'),
             render: (row:any) => <div className="w-25 text-left">{ formatDate(row.vr_date)}</div>,
             width: '100px',
         },
         {
             key: 'total_debit',
-            header: 'Debit (Tk)',
+            header: t('reportUiB.debitTk'),
             is_number: true,
             width: '100px',
             headerClass: 'text-right',
@@ -91,7 +90,7 @@ const MitchMatch = (user: any) => {
         },
         {
             key: 'total_credit',
-            header: 'Credit (Tk)',
+            header: t('reportUiB.creditTk'),
             is_number: true,
             width: '100px',
             headerClass: 'text-right',
@@ -100,7 +99,7 @@ const MitchMatch = (user: any) => {
         },
         {
             key: 'difference',
-            header: 'Difference',
+            header: t('uiLabel.Difference'),
             is_number: true,
             width: '100px',
             headerClass: 'text-right',
@@ -111,18 +110,19 @@ const MitchMatch = (user: any) => {
 
     return (
         <div className="">
-            <HelmetTitle title={'Mitch Match Report'} />
+            <HelmetTitle title={t('uiLabel.Mitch Match Report')} />
             <div className="mb-2">
                 <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-5 md:gap-x-4">
                     <div className=''>
                         <div>
                             {' '}
-                            <label htmlFor="">Select Branch</label>
+                            <label htmlFor="">{t('uiLabel.Select Branch')}</label>
                         </div>
                         <div>
                             {branchDdlData.isLoading == true ? <Loader /> : ''}
                             <BranchDropdown
                                 onChange={handleBranchChange}
+                                value={branchId == null ? '' : String(branchId)}
                                 className="w-full font-medium text-sm p-2"
                                 branchDdl={dropdownData}
                             />
@@ -131,8 +131,8 @@ const MitchMatch = (user: any) => {
                     <div className='mt-2 md:mt-0'>
                         <ButtonLoading
                             onClick={handleActionButtonClick}
-                            buttonLoading={buttonLoading}
-                            label="Run"
+                            buttonLoading={Boolean(mitchMatch.isLoading)}
+                            label={t('uiLabel.Run')}
                             className="mt-0 md:mt-6 pt-2 pb-2.5 w-full"
                         />
                     </div>

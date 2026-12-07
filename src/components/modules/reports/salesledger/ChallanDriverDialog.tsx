@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FiTruck, FiX } from 'react-icons/fi';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputElement from '../../../utils/fields/InputElement';
+import { useTranslation } from 'react-i18next';
 
 /** What the dialog collects, and what the sale is updated with. */
 export type ChallanDetails = {
@@ -55,6 +56,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
   onCancel,
   onConfirm,
 }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [account, setAccount] = useState('');
@@ -120,14 +122,14 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
     >
       <div className={`w-full max-w-md overflow-hidden rounded-lg ${CARD} text-[rgb(var(--c-text))] shadow-2xl`}>
         <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
-          Delivery Challan
+          {t('uiLabel.Delivery Challan')}
         </h3>
 
         <div className="space-y-3 px-5 py-4">
           {/* Which paper this is. Without it the dialog is two unlabelled boxes
               over a table of many rows, and the wrong row is easy to be on. */}
           {(challanNo || vehicleNo) && (
-            <div className="text-sm text-gray-500 dark:text-gray-400">
+            <div className="text-sm text-[rgb(var(--c-text-muted))]">
               {challanNo ? (
                 <span className="mr-4">
                   Challan: <span className="font-semibold">{challanNo}</span>
@@ -145,9 +147,9 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
             <InputElement
               id="challan_driver_name"
               name="driver_name"
-              label="Driver Name"
-              placeholder="Who is driving"
-              description="Leave it empty if nobody knows yet -- the challan prints without a driver."
+              label={t('uiLabel.Driver Name')}
+              placeholder={t('uiLabel.Who is driving')}
+              description={t('reportUiB.driverEmptyHint')}
               value={name}
               onChange={(event) => setName(event.target.value)}
               className=""
@@ -157,8 +159,8 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
           <InputElement
             id="challan_driver_mobile"
             name="driver_mobile"
-            label="Driver Mobile"
-            placeholder="Number to reach the driver on"
+            label={t('uiLabel.Driver Mobile')}
+            placeholder={t('reportUiB.driverNumberHint')}
             value={mobile}
             inputMode="tel"
             onChange={(event) => setMobile(event.target.value)}
@@ -173,8 +175,8 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
           <InputElement
             id="challan_acc_name"
             name="acc_name"
-            label="Account (A/C)"
-            placeholder="Which account the goods are billed to"
+            label={t('reportUiB.accountAc')}
+            placeholder={t('uiLabel.Which account the goods are billed to')}
             description="Leave it empty if the invoice's own customer is the account."
             value={account}
             onChange={(event) => setAccount(event.target.value)}
@@ -184,9 +186,9 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
           <InputElement
             id="challan_truck_fare"
             name="truck_fare"
-            label="Truck Fare"
-            placeholder="What the lorry is paid"
-            description="Leave it empty if no fare was agreed — the challan then prints a blank line to write on."
+            label={t('uiLabel.Truck Fare')}
+            placeholder={t('uiLabel.What the lorry is paid')}
+            description={t('reportUiB.fareEmptyHint')}
             value={fare}
             type="number"
             min={0}
@@ -200,7 +202,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
         <div className="flex justify-center gap-3 border-t border-[rgb(var(--c-border))] px-5 py-4">
           <ButtonLoading
             onClick={onCancel}
-            label="Cancel"
+            label={t('uiLabel.Cancel')}
             variant="ghost"
             className="whitespace-nowrap"
             icon={<FiX className="mr-2 text-lg" />}
@@ -221,7 +223,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
               of leaving one emerald button behind. */}
           <ButtonLoading
             onClick={submit}
-            label="Print Challan"
+            label={t('uiLabel.Print Challan')}
             variant="primary"
             className="whitespace-nowrap"
             icon={<FiTruck className="mr-2 text-lg" />}

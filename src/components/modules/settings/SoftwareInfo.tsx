@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { FiSave } from 'react-icons/fi';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import Loader from '../../../common/Loader';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
@@ -31,6 +32,7 @@ const emptyForm: SoftwareInfoForm = {
 
 const SoftwareInfo = () => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
 
   const [formData, setFormData] = useState<SoftwareInfoForm>(emptyForm);
   const [loading, setLoading] = useState(false);
@@ -52,7 +54,7 @@ const SoftwareInfo = () => {
           });
         }
       } catch (error: any) {
-        toast.error(error?.response?.data?.message || 'Failed to load software information.');
+        toast.error(error?.response?.data?.message || t('adminUi.softwareInfo.loadFailed'));
       } finally {
         setLoading(false);
       }
@@ -69,18 +71,18 @@ const SoftwareInfo = () => {
     event.preventDefault();
 
     if (!formData.name.trim() && !formData.mobile.trim()) {
-      toast.error('Please enter at least the software company name or mobile.');
+      toast.error(t('adminUi.softwareInfo.nameOrMobileRequired'));
       return;
     }
 
     setSaving(true);
     try {
       await httpService.post(API_SOFTWARE_INFO_UPDATE_URL, formData);
-      toast.success('Software information updated successfully.');
+      toast.success(t('adminUi.softwareInfo.updated'));
       // Refresh redux settings so report footers update immediately.
       dispatch(getSettings());
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Software information update failed.');
+      toast.error(error?.response?.data?.message || t('adminUi.softwareInfo.updateFailed'));
     } finally {
       setSaving(false);
     }
@@ -88,7 +90,7 @@ const SoftwareInfo = () => {
 
   const optionalLabel = (text: string) => (
     <>
-      {text} <span className="text-gray-400">(optional)</span>
+      {text} <span className="text-gray-400">({t('adminUi.softwareInfo.optional')})</span>
     </>
   );
 
@@ -97,9 +99,9 @@ const SoftwareInfo = () => {
       {/* The heading is HelmetTitle's alone -- a second one below it said the
           same words twice. What is worth keeping is the line explaining where
           these details end up. */}
-      <HelmetTitle title="Software Information" />
+      <HelmetTitle title={t('adminUi.softwareInfo.title')} />
       <p className="mb-3 text-center text-sm text-gray-500 dark:text-gray-400">
-        This name and mobile number appear in the footer of all reports.
+        {t('adminUi.softwareInfo.footerHint')}
       </p>
 
       {loading ? <Loader /> : null}
@@ -109,8 +111,8 @@ const SoftwareInfo = () => {
           <InputElement
             id="name"
             name="name"
-            label="Software Company Name"
-            placeholder="e.g. ABC Software Ltd."
+            label={t('uiLabel.Software Company Name')}
+            placeholder={t('adminUi.softwareInfo.namePlaceholder')}
             value={formData.name}
             className=""
             onChange={(event) => handleChange('name', event.target.value)}
@@ -118,8 +120,8 @@ const SoftwareInfo = () => {
           <InputElement
             id="mobile"
             name="mobile"
-            label="Mobile Number"
-            placeholder="e.g. 01700000000"
+            label={t('uiLabel.Mobile Number')}
+            placeholder={t('adminUi.softwareInfo.mobilePlaceholder')}
             value={formData.mobile}
             className=""
             onChange={(event) => handleChange('mobile', event.target.value)}
@@ -127,8 +129,8 @@ const SoftwareInfo = () => {
           <InputElement
             id="email"
             name="email"
-            label={optionalLabel('Email')}
-            placeholder="Enter email"
+            label={optionalLabel(t('uiLabel.Email'))}
+            placeholder={t('adminUi.softwareInfo.enterEmail')}
             value={formData.email}
             className=""
             onChange={(event) => handleChange('email', event.target.value)}
@@ -136,8 +138,8 @@ const SoftwareInfo = () => {
           <InputElement
             id="website"
             name="website"
-            label={optionalLabel('Website')}
-            placeholder="Enter website"
+            label={optionalLabel(t('adminUi.softwareInfo.website'))}
+            placeholder={t('uiLabel.Enter website')}
             value={formData.website}
             className=""
             onChange={(event) => handleChange('website', event.target.value)}
@@ -149,8 +151,8 @@ const SoftwareInfo = () => {
             <InputElement
               id="address"
               name="address"
-              label={optionalLabel('Address')}
-              placeholder="Enter address"
+              label={optionalLabel(t('uiLabel.Address'))}
+              placeholder={t('adminUi.softwareInfo.enterAddress')}
               value={formData.address}
               className=""
               onChange={(event) => handleChange('address', event.target.value)}
@@ -161,7 +163,7 @@ const SoftwareInfo = () => {
         <div className="flex mt-4 justify-center items-center">
           <ButtonLoading
             buttonLoading={saving}
-            label="Update"
+            label={t('uiLabel.Update')}
             icon={<FiSave className="text-lg mr-2" />}
             type="submit"
             className="whitespace-nowrap py-1.5"

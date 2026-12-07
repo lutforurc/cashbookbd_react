@@ -1,6 +1,7 @@
 import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useEffect, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiX } from 'react-icons/fi';
 
 import ItemPurchasePrint from '../vouchers/print_items/ItemPurchasePrint';
@@ -25,6 +26,7 @@ type Props = {
 };
 
 const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
+  const { t } = useTranslation();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState('');
   const paperRef = useRef<HTMLDivElement>(null);
@@ -38,9 +40,9 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
         if (!alive) return;
         const body = res?.data;
         if (body?.success) setData(body?.data?.data ?? null);
-        else setError(body?.message || 'Could not read the bill.');
+        else setError(body?.message || t('stockUi.purchaseAdvance.billReadFailed'));
       })
-      .catch(() => alive && setError('Could not read the bill.'));
+      .catch(() => alive && setError(t('stockUi.purchaseAdvance.billReadFailed')));
 
     return () => {
       alive = false;
@@ -54,7 +56,7 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const print = useReactToPrint({ contentRef: paperRef, documentTitle: `Purchase ${vrNo}` });
+  const print = useReactToPrint({ contentRef: paperRef, documentTitle: t('stockUi.purchaseAdvance.purchaseVr', { vrNo }) });
 
   return (
     <div
@@ -62,23 +64,23 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`Purchase ${vrNo}`}
+      aria-label={t('stockUi.purchaseAdvance.purchaseVr', { vrNo })}
     >
       <div
         className="my-6 w-full max-w-3xl rounded bg-[rgb(var(--c-surface))] shadow-lg"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2 border-b border-[rgb(var(--c-border))] px-4 py-2">
-          <h3 className="text-base font-semibold text-black dark:text-white">Purchase {vrNo}</h3>
+          <h3 className="text-base font-semibold text-[rgb(var(--c-text))]">{t('stockUi.purchaseAdvance.purchaseVr', { vrNo })}</h3>
           <div className="flex items-center gap-2">
             <ButtonLoading
               onClick={() => print()}
               disabled={!data}
-              label="Print"
+              label={t('uiLabel.Print')}
               className="whitespace-nowrap text-center mr-0 py-2"
               icon={<FiPrinter className="text-lg" />}
             />
-            <button type="button" onClick={onClose} aria-label="Close" className={ICON_BUTTON_QUIET}>
+            <button type="button" onClick={onClose} aria-label={t('uiLabel.Close')} className={ICON_BUTTON_QUIET}>
               <FiX size={20} />
             </button>
           </div>
@@ -90,7 +92,7 @@ const PurchaseBillView = ({ mainTrxId, vrNo, onClose }: Props) => {
           ) : data ? (
             <ItemPurchasePrint ref={paperRef} data={data} />
           ) : (
-            <p className="py-6 text-center text-sm text-gray-500">Loading...</p>
+            <p className="py-6 text-center text-sm text-gray-500">{t('stockUi.purchaseAdvance.loading')}</p>
           )}
         </div>
       </div>

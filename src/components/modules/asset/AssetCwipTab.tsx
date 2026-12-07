@@ -2,6 +2,7 @@ import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useCallback, useEffect, useState } from 'react';
 import { useAssetTabActive, useAssetTabLoaded } from './assetTabActive';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import { FiCheckCircle, FiList, FiPlus, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 
 import InputElement from '../../utils/fields/InputElement';
@@ -76,6 +77,7 @@ const blank = () => ({
 const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
   // False while this tab sits behind another one -- see assetTabActive.
   const active = useAssetTabActive();
+  const { t } = useTranslation();
 
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -102,7 +104,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       setData(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read what is being built');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -116,7 +118,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
   const save = async () => {
     if (!form?.code?.trim() || !form?.name?.trim()) {
-      toast.error('It needs a code and a name.');
+      toast.error(t('stockUi.assetCwip.needCodeName'));
       return;
     }
 
@@ -137,11 +139,11 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
         notes: form.notes || null,
       });
 
-      toast.success(res?.data?.message || 'Saved');
+      toast.success(res?.data?.message || t('uiLabel.Saved'));
       setForm(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not save it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -150,10 +152,10 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
   const remove = async (row: any) => {
     try {
       const res = await httpService.post(`${API_ASSET_CWIP_URL}/delete/${row.id}`, {});
-      toast.success(res?.data?.message || 'Removed');
+      toast.success(res?.data?.message || t('stockUi.assetCwip.removed'));
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not remove it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.removeFailed'));
     }
   };
 
@@ -164,13 +166,13 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       setHeap({ work: row, rows: body.rows ?? [], total: body.total ?? 0 });
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not read what has gone into it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.heapFailed'));
     }
   };
 
   const addLine = async () => {
     if (!line.description.trim() || !Number(line.amount)) {
-      toast.error('What was it, and how much?');
+      toast.error(t('stockUi.assetCwip.lineNeeded'));
       return;
     }
 
@@ -184,12 +186,12 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
         amount: line.amount,
       });
 
-      toast.success(res?.data?.message || 'Written down', { autoClose: 6000 });
+      toast.success(res?.data?.message || t('stockUi.assetCwip.writtenDown'), { autoClose: 6000 });
       setLine({ on_date: today(), description: '', vendor: '', amount: '' });
       openHeap(heap.work);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not write it down');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.writeFailed'));
     } finally {
       setSaving(false);
     }
@@ -201,7 +203,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
       openHeap(heap.work);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not take it out');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.takeOutFailed'));
     }
   };
 
@@ -229,14 +231,14 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       setPlan(res?.data?.data?.data ?? res?.data?.data ?? null);
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not work it out');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.planFailed'));
       setFinishing(null);
     }
   };
 
   const finish = async () => {
     if (!finishing?.asset_code?.trim()) {
-      toast.error('Give the finished thing a code — it goes on the sticker.');
+      toast.error(t('stockUi.assetCwip.needAssetCode'));
       return;
     }
 
@@ -253,19 +255,19 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
       // Held longer than a toast usually is: it says when depreciation starts,
       // which is the thing somebody wants to write down.
-      toast.success(res?.data?.message || 'Done', { autoClose: 10000 });
+      toast.success(res?.data?.message || t('uiLabel.Done'), { autoClose: 10000 });
       setFinishing(null);
       setPlan(null);
       load();
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Could not finish it');
+      toast.error(error?.response?.data?.message || t('stockUi.assetCwip.finishFailed'));
     } finally {
       setSaving(false);
     }
   };
 
   const headOptions = [
-    { id: '', name: 'Not chosen' },
+    { id: '', name: t('stockUi.assetCwip.notChosen') },
     ...(data?.balance_sheet_heads ?? []).map((one: any) => ({
       id: one.id,
       name: `${one.name} (${one.group_name})`,
@@ -273,44 +275,44 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
   ];
 
   const categoryOptions = [
-    { id: '', name: 'Not chosen' },
+    { id: '', name: t('stockUi.assetCwip.notChosen') },
     ...(data?.categories ?? []).map((one: any) => ({
       id: one.id,
-      name: `${one.name} — ${Number(one.rate)}%${one.has_head ? '' : ' (no asset head yet)'}`,
+      name: `${one.name} — ${Number(one.rate)}%${one.has_head ? '' : t('stockUi.assetCwip.noAssetHeadYet')}`,
     })),
   ];
 
   const columns = [
     {
       key: 'name',
-      header: 'Being built',
+      header: t('stockUi.assetCwip.colBeingBuilt'),
       render: (row: any) => (
         <div>
-          <div className="text-black dark:text-white">{row.name}</div>
+          <div className="text-[rgb(var(--c-text))]">{row.name}</div>
           <div className="font-mono text-xs text-gray-500 dark:text-gray-400">
             {row.code}
-            {row.started_on ? ` · started ${onTheDay(String(row.started_on).slice(0, 10))}` : ''}
+            {row.started_on ? t('stockUi.assetCwip.startedOn', { date: onTheDay(String(row.started_on).slice(0, 10)) }) : ''}
           </div>
         </div>
       ),
     },
     {
       key: 'cwip_head_name',
-      header: 'Cost sits in',
+      header: t('stockUi.assetCwip.colCostSitsIn'),
       render: (row: any) => (
         <div>
-          <div className="text-sm text-black dark:text-white">
-            {row.cwip_head_name ?? <span className="text-danger">not chosen</span>}
+          <div className="text-sm text-[rgb(var(--c-text))]">
+            {row.cwip_head_name ?? <span className="text-danger">{t('stockUi.assetCwip.notChosenLower')}</span>}
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            becomes {row.category_name ?? 'nothing chosen'}
+            {t('stockUi.assetCwip.becomes', { name: row.category_name ?? t('stockUi.assetCwip.nothingChosen') })}
           </div>
         </div>
       ),
     },
     {
       key: 'total',
-      header: 'Spent so far',
+      header: t('stockUi.assetCwip.colSpentSoFar'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -318,32 +320,32 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
           type="button"
           onClick={() => openHeap(row)}
           className="text-right"
-          title="What the cost is made of"
+          title={t('stockUi.assetCwip.costMadeOf')}
         >
-          <div className="font-medium text-black dark:text-white">{money(row.total)}</div>
+          <div className="font-medium text-[rgb(var(--c-text))]">{money(row.total)}</div>
           <div className="text-xs text-gray-500 underline dark:text-gray-400">
-            {row.lines} line(s)
+            {t('stockUi.assetCwip.lineCount', { n: row.lines })}
           </div>
         </button>
       ),
     },
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) =>
         row.status === 'capitalised' ? (
           <span className="text-xs text-success dark:text-emerald-400">
-            Finished {onTheDay(String(row.capitalised_on).slice(0, 10))}
+            {t('stockUi.assetCwip.finishedOn', { date: onTheDay(String(row.capitalised_on).slice(0, 10)) })}
           </span>
         ) : (
-          <span className="text-xs text-gray-500 dark:text-gray-400">Being built</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{t('stockUi.assetCwip.colBeingBuilt')}</span>
         ),
     },
     {
       key: 'actions',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       headerClass: 'w-40 text-center',
       cellClass: 'text-center',
       render: (row: any) => (
@@ -351,8 +353,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
           <button
             type="button"
             onClick={() => openHeap(row)}
-            aria-label="What has gone into it"
-            title="What has gone into it"
+            aria-label={t('stockUi.assetCwip.whatHasGoneIn')}
+            title={t('stockUi.assetCwip.whatHasGoneIn')}
             className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
           >
             <FiList className="text-lg text-primary dark:text-secondary" />
@@ -378,7 +380,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 }
                 className="text-xs text-gray-500 underline dark:text-gray-400"
               >
-                Edit
+                {t('uiLabel.Edit')}
               </button>
 
               {/* ⚠️ Only where a head and a category are chosen: the entry
@@ -388,11 +390,11 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 type="button"
                 onClick={() => askFinish(row)}
                 disabled={!row.ready}
-                aria-label="Finished — bring it into use"
+                aria-label={t('stockUi.assetCwip.finishedBringIntoUse')}
                 title={
                   row.ready
-                    ? 'Finished — bring it into use as an asset'
-                    : 'Choose the head its cost sits in and what it becomes first'
+                    ? t('stockUi.assetCwip.finishedBringAsAsset')
+                    : t('stockUi.assetCwip.chooseHeadFirst')
                 }
                 className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
               >
@@ -403,8 +405,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 <button
                   type="button"
                   onClick={() => remove(row)}
-                  aria-label="Remove"
-                  title="Remove — nothing has been spent on it yet"
+                  aria-label={t('uiLabel.Remove')}
+                  title={t('stockUi.assetCwip.removeNothingSpent')}
                   className={`${ICON_BUTTON_QUIET} h-5 w-5 cursor-pointer p-0!`}
                 >
                   <FiTrash2 className="text-lg text-red-600" />
@@ -422,18 +424,15 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
   return (
     <div>
       <p className="mb-3 rounded border border-[rgb(var(--c-border))] p-2 text-xs leading-snug text-gray-500 dark:text-gray-400">
-        A thing being built is not an asset yet — it wears out from the day it is finished, not from
-        the day the first brick was paid for. Its cost gathers in a balance sheet head of its own,
-        and the day it is finished the whole heap becomes one asset and starts to be depreciated.{' '}
-        <strong className="text-black dark:text-white">Nothing on this list is posted.</strong> The
-        bills went through ordinary vouchers coded to that head; this is the record of what the cost
-        is made of.
+        {t('stockUi.assetCwip.introA')}{' '}
+        <strong className="text-[rgb(var(--c-text))]">{t('stockUi.assetCwip.introStrong')}</strong>{' '}
+        {t('stockUi.assetCwip.introB')}
       </p>
 
       <div className="mb-2">
         <ButtonLoading
           onClick={() => setForm(form ? null : blank())}
-          label={form ? 'Close' : 'Something new is being built'}
+          label={form ? t('uiLabel.Close') : t('stockUi.assetCwip.newBeingBuilt')}
           icon={form ? <FiX size={16} /> : <FiPlus size={16} />}
         />
       </div>
@@ -444,7 +443,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
             <InputElement
               id="cwip_code"
               name="code"
-              label="Code"
+              label={t('uiLabel.Code')}
               placeholder="CWIP-WH-01"
               value={form.code}
               onChange={(e: any) => setForm({ ...form, code: e.target.value })}
@@ -453,8 +452,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <InputElement
                 id="cwip_name"
                 name="name"
-                label="What is being built"
-                placeholder="Warehouse extension, Savar"
+                label={t('stockUi.assetCwip.lblWhatBeingBuilt')}
+                placeholder={t('stockUi.assetCwip.phName')}
                 value={form.name}
                 onChange={(e: any) => setForm({ ...form, name: e.target.value })}
               />
@@ -462,11 +461,11 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
             <DropdownCommon
               id="cwip_head"
               name="cwip_coa4_id"
-              label="Its cost sits in"
+              label={t('stockUi.assetCwip.lblCostSitsIn')}
               data={headOptions}
               value={form.cwip_coa4_id}
               onChange={(e: any) => setForm({ ...form, cwip_coa4_id: e.target.value })}
-              description="A balance sheet head — not this year's expense."
+              description={t('stockUi.assetCwip.descHead')}
             />
           </div>
 
@@ -474,17 +473,17 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
             <DropdownCommon
               id="cwip_category"
               name="category_id"
-              label="What it becomes"
+              label={t('stockUi.assetCwip.lblWhatItBecomes')}
               data={categoryOptions}
               value={form.category_id}
               onChange={(e: any) => setForm({ ...form, category_id: e.target.value })}
-              description="The rate it will then wear out at."
+              description={t('stockUi.assetCwip.descCategory')}
             />
 
             <InputDatePicker
               id="cwip_started"
               name="started_on"
-              label="Started"
+              label={t('uiLabel.Started')}
               selectedDate={asDate(form.started_on)}
               setSelectedDate={(date: Date | null) => setForm({ ...form, started_on: asText(date) })}
               setCurrentDate={() => undefined}
@@ -495,7 +494,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <InputDatePicker
                 id="cwip_expected"
                 name="expected_on"
-                label="Expected to finish"
+                label={t('stockUi.assetCwip.lblExpected')}
                 selectedDate={asDate(form.expected_on)}
                 setSelectedDate={(date: Date | null) =>
                   setForm({ ...form, expected_on: asText(date) })
@@ -504,7 +503,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 className="w-full"
               />
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Shown, never enforced.
+                {t('stockUi.assetCwip.shownNeverEnforced')}
               </p>
             </div>
 
@@ -514,20 +513,20 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <DropdownCommon
                 id="cwip_project"
                 name="project_id"
-                label="On which project"
+                label={t('stockUi.assetCwip.lblOnProject')}
                 data={[
-                  { id: '', name: 'None' },
+                  { id: '', name: t('uiLabel.None') },
                   ...(data.projects ?? []).map((one: any) => ({ id: one.id, name: one.name })),
                 ]}
                 value={form.project_id}
                 onChange={(e: any) => setForm({ ...form, project_id: e.target.value })}
-                description="Optional."
+                description={t('uiLabel.Optional')}
               />
             ) : (
               <InputElement
                 id="cwip_notes"
                 name="notes"
-                label="Note"
+                label={t('uiLabel.Note')}
                 value={form.notes ?? ''}
                 onChange={(e: any) => setForm({ ...form, notes: e.target.value })}
               />
@@ -539,7 +538,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               onClick={save}
               buttonLoading={saving}
               icon={<FiSave className="h-5 w-5" />}
-              label="Save"
+              label={t('uiLabel.Save')}
               variant="primary"
             />
           </div>
@@ -550,15 +549,15 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
       {heap ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <div className="text-sm font-medium text-black dark:text-white">
-              {heap.work.name} — what has gone into it
+            <div className="text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('stockUi.assetCwip.heapTitle', { name: heap.work.name })}
             </div>
             <button
               type="button"
               onClick={() => setHeap(null)}
               className="text-xs text-gray-500 underline dark:text-gray-400"
             >
-              Close
+              {t('uiLabel.Close')}
             </button>
           </div>
 
@@ -567,7 +566,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <InputDatePicker
                 id="cwip_line_on"
                 name="on_date"
-                label="On"
+                label={t('stockUi.assetCwip.lblOn')}
                 selectedDate={asDate(line.on_date)}
                 setSelectedDate={(date: Date | null) => setLine({ ...line, on_date: asText(date) })}
                 setCurrentDate={() => undefined}
@@ -577,8 +576,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 <InputElement
                   id="cwip_line_what"
                   name="description"
-                  label="What was it"
-                  placeholder="Foundation and piling"
+                  label={t('stockUi.assetCwip.lblWhatWasIt')}
+                  placeholder={t('stockUi.assetCwip.phWhat')}
                   value={line.description}
                   onChange={(e: any) => setLine({ ...line, description: e.target.value })}
                 />
@@ -586,20 +585,20 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <InputElement
                 id="cwip_line_vendor"
                 name="vendor"
-                label="By whom"
-                placeholder="Rahman Construction"
+                label={t('stockUi.assetCwip.lblByWhom')}
+                placeholder={t('stockUi.assetCwip.phVendor')}
                 value={line.vendor}
                 onChange={(e: any) => setLine({ ...line, vendor: e.target.value })}
               />
               <InputElement
                 id="cwip_line_amount"
                 name="amount"
-                label="How much"
+                label={t('stockUi.assetCwip.lblHowMuch')}
                 type="number"
                 min={0}
                 value={String(line.amount ?? '')}
                 onChange={(e: any) => setLine({ ...line, amount: e.target.value })}
-                description="Recorded, not posted."
+                description={t('stockUi.assetCwip.recordedNotPosted')}
               />
             </div>
           ) : null}
@@ -610,7 +609,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 onClick={addLine}
                 buttonLoading={saving}
                 icon={<FiPlus className="h-5 w-5" />}
-                label="Write it down"
+                label={t('stockUi.assetCwip.writeItDown')}
                 variant="primary"
               />
             </div>
@@ -628,15 +627,15 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                     {row.vendor ? <span className="text-gray-400"> · {row.vendor}</span> : null}
                   </span>
                   <span className="flex items-center gap-3">
-                    <span className="text-black dark:text-white">{money(row.amount)}</span>
+                    <span className="text-[rgb(var(--c-text))]">{money(row.amount)}</span>
                     {heap.work.status === 'open' ? (
                       <button
                         type="button"
                         onClick={() => removeLine(row)}
                         className="text-gray-400 underline"
-                        title="Take this line out"
+                        title={t('stockUi.assetCwip.takeLineOut')}
                       >
-                        remove
+                        {t('stockUi.assetCwip.removeLower')}
                       </button>
                     ) : null}
                   </span>
@@ -644,13 +643,13 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               ))
             ) : (
               <p className="py-1 text-xs text-gray-500 dark:text-gray-400">
-                Nothing written down yet.
+                {t('stockUi.assetCwip.nothingYet')}
               </p>
             )}
 
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-              <span className="text-black dark:text-white">The heap so far</span>
-              <span className="text-black dark:text-white">{money(heap.total)}</span>
+              <span className="text-[rgb(var(--c-text))]">{t('stockUi.assetCwip.heapSoFar')}</span>
+              <span className="text-[rgb(var(--c-text))]">{money(heap.total)}</span>
             </div>
           </div>
         </div>
@@ -660,8 +659,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
       {finishing ? (
         <div className="mb-4 rounded border border-[rgb(var(--c-border))] p-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <div className="text-sm font-medium text-black dark:text-white">
-              Finished — bring {finishing.name} into use
+            <div className="text-sm font-medium text-[rgb(var(--c-text))]">
+              {t('stockUi.assetCwip.finishTitle', { name: finishing.name })}
             </div>
             <button
               type="button"
@@ -671,7 +670,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               }}
               className="text-xs text-gray-500 underline dark:text-gray-400"
             >
-              Close
+              {t('uiLabel.Close')}
             </button>
           </div>
 
@@ -680,7 +679,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               <InputDatePicker
                 id="cwip_finished_on"
                 name="capitalised_on"
-                label="Finished on"
+                label={t('stockUi.assetCwip.lblFinishedOn')}
                 selectedDate={asDate(finishing.capitalised_on)}
                 setSelectedDate={(date: Date | null) =>
                   setFinishing({ ...finishing, capitalised_on: asText(date) })
@@ -689,24 +688,24 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                 className="w-full"
               />
               <p className="mt-1 text-xs leading-snug text-gray-500 dark:text-gray-400">
-                Depreciation starts from this day.
+                {t('stockUi.assetCwip.depStartsFromDay')}
               </p>
             </div>
 
             <InputElement
               id="cwip_asset_code"
               name="asset_code"
-              label="The asset's code"
+              label={t('stockUi.assetCwip.lblAssetCode')}
               placeholder="BLD-SAVAR-01"
               value={finishing.asset_code}
               onChange={(e: any) => setFinishing({ ...finishing, asset_code: e.target.value })}
-              description="What goes on the sticker."
+              description={t('stockUi.assetCwip.descSticker')}
             />
 
             <InputElement
               id="cwip_asset_name"
               name="asset_name"
-              label="The asset's name"
+              label={t('stockUi.assetCwip.lblAssetName')}
               value={finishing.asset_name}
               onChange={(e: any) => setFinishing({ ...finishing, asset_name: e.target.value })}
             />
@@ -714,8 +713,8 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
             <InputElement
               id="cwip_asset_location"
               name="location"
-              label="Where it stands"
-              placeholder="Savar plant"
+              label={t('stockUi.assetCwip.lblWhereStands')}
+              placeholder={t('stockUi.assetCwip.phLocation')}
               value={finishing.location}
               onChange={(e: any) => setFinishing({ ...finishing, location: e.target.value })}
             />
@@ -724,9 +723,9 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
           {plan ? (
             <div className="mt-3 rounded border border-[rgb(var(--c-border))] p-3 text-sm">
               <div className="mb-2 text-xs text-gray-500 dark:text-gray-400">
-                {plan.lines} line(s) of cost ·{' '}
-                <strong className="text-black dark:text-white">{money(plan.total)}</strong> becomes
-                the cost of one asset
+                {t('stockUi.assetCwip.planLines', { n: plan.lines })}{' '}
+                <strong className="text-[rgb(var(--c-text))]">{money(plan.total)}</strong>{' '}
+                {t('stockUi.assetCwip.planBecomes')}
               </div>
 
               {(plan.legs ?? []).map((leg: any, index: number) => (
@@ -738,7 +737,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
                     {leg.head ?? leg.coa4_id}{' '}
                     <span className="text-gray-400">{leg.note ? `· ${leg.note}` : ''}</span>
                   </span>
-                  <span className="font-medium text-black dark:text-white">
+                  <span className="font-medium text-[rgb(var(--c-text))]">
                     {Number(leg.debit) ? `Dr ${money(leg.debit)}` : `Cr ${money(leg.credit)}`}
                   </span>
                 </div>
@@ -746,8 +745,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
 
               {!plan.ready ? (
                 <p className="mt-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs leading-snug text-amber-900 dark:border-amber-400/60 dark:bg-amber-500/15 dark:text-amber-50">
-                  Not ready yet — it needs a work-in-progress head, a category to become, and at
-                  least one line of cost.
+                  {t('stockUi.assetCwip.notReady')}
                 </p>
               ) : null}
             </div>
@@ -758,7 +756,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
               onClick={finish}
               buttonLoading={saving}
               icon={<FiCheckCircle className="h-5 w-5" />}
-              label="Bring it into use"
+              label={t('stockUi.assetCwip.bringIntoUse')}
               variant="primary"
               disabled={!plan?.ready}
             />
@@ -769,7 +767,7 @@ const AssetCwipTab = ({ branchId }: { branchId?: number | null }) => {
       <Table
         columns={columns}
         data={data?.rows ?? []}
-        noDataMessage="Nothing being built. Add one when a building, a fit-out or a machine starts costing money before it can be used."
+        noDataMessage={t('stockUi.assetCwip.noData')}
       />
     </div>
   );

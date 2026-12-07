@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { FiCheckCircle, FiCheckSquare, FiInbox, FiRotateCcw, FiSend } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import httpService from '../../services/httpService';
 import {
@@ -25,16 +26,16 @@ import ReverseTransferModal, { ReversibleTransfer } from './ReverseTransferModal
 type Tab = 'incoming' | 'outgoing';
 
 const STATUS_OPTIONS = [
-  { value: '', label: 'All' },
-  { value: '1', label: 'Pending Receive' },
-  { value: '2', label: 'Received' },
+  { value: '', label: 'uiLabel.All' },
+  { value: '1', label: 'stockUi.interBranch.pendingReceive' },
+  { value: '2', label: 'uiLabel.Received' },
 ];
 
 const STATUS_LABELS: Record<number, string> = {
-  1: 'Pending Receive',
-  2: 'Received',
-  3: 'Cancelled',
-  4: 'Reversed',
+  1: 'stockUi.interBranch.pendingReceive',
+  2: 'uiLabel.Received',
+  3: 'uiLabel.Cancelled',
+  4: 'uiLabel.Reversed',
 };
 
 const STATUS_STYLES: Record<number, string> = {
@@ -43,15 +44,18 @@ const STATUS_STYLES: Record<number, string> = {
   4: 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
 };
 
-const StatusBadge = ({ status, label }: { status: number; label?: string }) => (
+const StatusBadge = ({ status, label }: { status: number; label?: string }) => {
+  const { t } = useTranslation();
+  return (
   <span
     className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
       STATUS_STYLES[status] ?? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
     }`}
   >
-    {label || STATUS_LABELS[status] || '-'}
+    {label || (STATUS_LABELS[status] ? t(STATUS_LABELS[status]) : '-')}
   </span>
-);
+  );
+};
 
 /**
  * Incoming and Outgoing inter-branch money transfers.
@@ -62,6 +66,7 @@ const StatusBadge = ({ status, label }: { status: number; label?: string }) => (
  * receives it.
  */
 const InterBranchTransfers = ({ user }: any) => {
+  const { t } = useTranslation();
   const settings = useSelector((state: any) => state.settings);
   const permissions = settings?.data?.permissions ?? [];
   const canReceive = hasPermission(permissions, 'interbranch.transfer.receive');
@@ -105,7 +110,7 @@ const InterBranchTransfers = ({ user }: any) => {
       })
       .catch((err) => {
         setRows([]);
-        toast.error(err?.response?.data?.message || err?.message || 'Could not load transfers.');
+        toast.error(err?.response?.data?.message || err?.message || t('stockUi.interBranch.loadFailed'));
       })
       .finally(() => setLoading(false));
   }, [url, page, perPage, status, reference, fromDate, toDate]);
@@ -129,7 +134,7 @@ const InterBranchTransfers = ({ user }: any) => {
   const columns = [
     {
       key: 'branch',
-      header: tab === 'incoming' ? 'Sending Branch' : 'Destination Branch',
+      header: tab === 'incoming' ? t('stockUi.interBranch.sendingBranch') : t('stockUi.interBranch.destinationBranch'),
       render: (row: any) => (
         <span className="font-medium">
           {tab === 'incoming' ? row.from_branch_name : row.to_branch_name}
@@ -138,17 +143,17 @@ const InterBranchTransfers = ({ user }: any) => {
     },
     {
       key: 'reference',
-      header: 'Transfer Ref.',
+      header: t('stockUi.interBranch.transferRef'),
       render: (row: any) => <span className="font-mono text-xs">{row.reference}</span>,
     },
     {
       key: 'payment_date',
-      header: 'Payment Date',
+      header: t('uiLabel.Payment Date'),
       render: (row: any) => formatDayMonthYear(row.payment_date),
     },
     {
       key: 'amount',
-      header: 'Amount',
+      header: t('uiLabel.Amount'),
       headerClass: 'text-right',
       cellClass: 'text-right',
       render: (row: any) => (
@@ -157,7 +162,7 @@ const InterBranchTransfers = ({ user }: any) => {
     },
     {
       key: 'note',
-      header: 'Note',
+      header: t('uiLabel.Note'),
       render: (row: any) => (
         <span className="text-xs text-slate-500 dark:text-slate-400">{row.note || '-'}</span>
       ),
@@ -166,20 +171,20 @@ const InterBranchTransfers = ({ user }: any) => {
       ? [
           {
             key: 'received_by',
-            header: 'Received By',
+            header: t('uiLabel.Received By'),
             render: (row: any) => row.received_by_name || '-',
           },
           {
             key: 'received_at',
-            header: 'Received Date/Time',
+            header: t('stockUi.interBranch.receivedDateTime'),
             render: (row: any) => (row.received_at ? chartDateTime(row.received_at) : '-'),
           },
           {
             key: 'vouchers',
-            header: 'Vouchers',
+            header: t('uiLabel.Vouchers'),
             render: (row: any) => (
               <span className="text-xs">
-                {row.payment_vr_no ? <span title="Payment voucher">{row.payment_vr_no}</span> : '-'}
+                {row.payment_vr_no ? <span title={t('uiLabel.Payment Voucher')}>{row.payment_vr_no}</span> : '-'}
                 {row.receipt_vr_no ? <span className="ml-1 text-emerald-600">→ {row.receipt_vr_no}</span> : null}
               </span>
             ),
@@ -188,7 +193,7 @@ const InterBranchTransfers = ({ user }: any) => {
       : []),
     {
       key: 'status',
-      header: 'Status',
+      header: t('uiLabel.Status'),
       render: (row: any) => (
         <div>
           <StatusBadge status={row.status} label={row.status_label} />
@@ -201,8 +206,8 @@ const InterBranchTransfers = ({ user }: any) => {
           ) : null}
           {Number(row.status) === 1 && row.last_event?.event === 'receipt_reversed' ? (
             <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-              Receipt reversed {formatDayMonthYear(row.last_event.at)}
-              {row.last_event.user_name ? ` by ${row.last_event.user_name}` : ''}
+              {t('stockUi.interBranch.receiptReversed', { date: formatDayMonthYear(row.last_event.at) })}
+              {row.last_event.user_name ? ` ${t('stockUi.interBranch.byUser', { name: row.last_event.user_name })}` : ''}
               {row.last_event.branch_name ? ` (${row.last_event.branch_name})` : ''}
               {row.last_event.reason ? ` — ${row.last_event.reason}` : ''}
             </p>
@@ -212,7 +217,7 @@ const InterBranchTransfers = ({ user }: any) => {
     },
     {
       key: 'action',
-      header: 'Action',
+      header: t('uiLabel.Action'),
       width: '170px',
       render: (row: any) => {
         const isPending = Number(row.status) === 1;
@@ -235,10 +240,10 @@ const InterBranchTransfers = ({ user }: any) => {
           <div className="flex items-center gap-2">
             {showApproved ? (
               <span
-                title="Approved voucher — cannot be reversed"
+                title={t('stockUi.interBranch.approvedNoReverse')}
                 className="inline-flex items-center gap-1 rounded-sm bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
               >
-                <FiCheckCircle className="text-sm" /> Approved
+                <FiCheckCircle className="text-sm" /> {t('uiLabel.Approved')}
               </span>
             ) : null}
             {showReceive ? (
@@ -257,7 +262,7 @@ const InterBranchTransfers = ({ user }: any) => {
                 }
                 className={rowActionClass('primary', 'gap-1')}
               >
-                <FiCheckSquare className="text-sm" /> Receive
+                <FiCheckSquare className="text-sm" /> {t('uiLabel.Receive')}
               </button>
             ) : null}
             {showReverse ? (
@@ -280,7 +285,7 @@ const InterBranchTransfers = ({ user }: any) => {
                 }
                 className={rowActionClass('outline', 'gap-1 text-danger! border-danger!')}
               >
-                <FiRotateCcw className="text-sm" /> {tab === 'outgoing' ? 'Reverse Transfer' : 'Reverse Receipt'}
+                <FiRotateCcw className="text-sm" /> {tab === 'outgoing' ? t('uiLabel.Reverse Transfer') : t('uiLabel.Reverse Receipt')}
               </button>
             ) : null}
           </div>
@@ -294,22 +299,22 @@ const InterBranchTransfers = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title={'Inter-Branch Transfers'} />
+      <HelmetTitle title={t('menuLabel.Inter-Branch Transfers')} />
 
       <div className={TAB_BAR}>
         <button type="button" className={tabClass('incoming')} onClick={() => setTab('incoming')}>
           <FiInbox />
-          <TabLabel>Incoming</TabLabel>
+          <TabLabel>{t('stockUi.interBranch.incoming')}</TabLabel>
         </button>
         <button type="button" className={tabClass('outgoing')} onClick={() => setTab('outgoing')}>
           <FiSend />
-          <TabLabel>Outgoing</TabLabel>
+          <TabLabel>{t('stockUi.interBranch.outgoing')}</TabLabel>
         </button>
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Status</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Status')}</label>
           <select
             value={status}
             onChange={(e) => {
@@ -320,14 +325,14 @@ const InterBranchTransfers = ({ user }: any) => {
           >
             {STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Reference</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Reference')}</label>
           <input
             type="text"
             value={reference}
@@ -341,7 +346,7 @@ const InterBranchTransfers = ({ user }: any) => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">From</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From')}</label>
           <InputDatePicker
             className="w-full text-sm"
             selectedDate={fromDate}
@@ -353,7 +358,7 @@ const InterBranchTransfers = ({ user }: any) => {
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">To</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.To')}</label>
           <InputDatePicker
             className="w-full text-sm"
             selectedDate={toDate}
@@ -369,14 +374,14 @@ const InterBranchTransfers = ({ user }: any) => {
           onClick={load}
           className={buttonClass('default', 'gap-1 px-4 text-sm')}
         >
-          <FiCheckSquare /> Apply
+          <FiCheckSquare /> {t('uiLabel.Apply')}
         </button>
         <button
           type="button"
           onClick={resetFilters}
           className={buttonClass('outline', 'gap-1 px-4 text-sm')}
         >
-          <FiRotateCcw /> Reset
+          <FiRotateCcw /> {t('uiLabel.Reset')}
         </button>
       </div>
 
@@ -388,8 +393,8 @@ const InterBranchTransfers = ({ user }: any) => {
           perPage={rows.length || perPage}
           noDataMessage={
             tab === 'incoming'
-              ? 'No incoming inter-branch transfers. When another branch sends money to yours, it appears here.'
-              : 'No outgoing inter-branch transfers. Pay a branch through its Inter-Branch account head on the Cash/Bank Payment screen and it appears here.'
+              ? t('stockUi.interBranch.noIncoming')
+              : t('stockUi.interBranch.noOutgoing')
           }
         />
 

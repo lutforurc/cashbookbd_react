@@ -171,13 +171,13 @@
   "labour-invoice": {
     "title": "শ্রমিক বিল",
     "module": "Invoices",
-    "updated": "06/11/2026",
+    "updated": "07/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "সরবরাহকারীর শ্রমিকের কাজের বিল — আইটেম, পরিমাণ, দর, পেমেন্ট ও ডিসকাউন্ট।",
     "sections": [
       { "heading": "বিল", "menu": "Invoices → Labour Invoice", "steps": ["Select Supplier, Bill Number, Bill Date ও Select Invoice Type দিন।", "Select Labour Item, Quantity ও Price দিয়ে Update / Add New চাপুন।", "Payment Amount, Discount Amount ও Notes দিন।", "Sl. No., Item Name, Quantity, Rate ও Total মিলিয়ে Save চাপুন।"] },
-      { "heading": "সতর্কতা", "warning": "একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন।" }
+      { "heading": "সতর্কতা", "warning": "একই বিল নম্বর দুবার দিলে হিসাব দ্বিগুণ হবে; Search Invoice দিয়ে আগে দেখে নিন। বিল বদলাতে সারির Edit ব্যবহার করুন। Save বা Update ফিরিয়ে দিলে যা লিখেছেন সব স্ক্রিনে থেকে যায় — দেখানো সমস্যা ঠিক করে আবার চাপুন। সেভ চলার সময় বোতাম বন্ধ থাকে; Ctrl+S চাপলে সেভ, Ctrl+U চাপলে আপডেট আর Ctrl+P চাপলে প্রিন্ট হয়; এডিট করার সময় Ctrl+S কিছু করে না।" }
     ]
   },
   "purchase-import": {

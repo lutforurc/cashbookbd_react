@@ -1,4 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from "react";
+import dayjs from "dayjs";
 import { FiSave, FiRefreshCcw, FiArrowLeft } from "react-icons/fi";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -23,6 +25,7 @@ import { getInitialFlat } from "./getInitialFloor";
 import { toast } from "react-toastify";
 
 const AddEditFlat = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id, buildingId } = useParams();
@@ -79,7 +82,7 @@ const AddEditFlat = () => {
       setter(date);
       setFormData((prev) => ({
         ...prev,
-        [field]: date ? date.toISOString().split("T")[0] : null,
+        [field]: date ? dayjs(date).format("YYYY-MM-DD") : null,
       }));
     };
 
@@ -92,6 +95,7 @@ const AddEditFlat = () => {
   };
 
   const handleSave = async () => {
+    if (buttonLoading) return; // already saving: Enter or a second click must not send it twice
     setButtonLoading(true);
 
     const action = id
@@ -104,9 +108,9 @@ const AddEditFlat = () => {
       flatStore.fulfilled.match(action) ||
       flatUpdate.fulfilled.match(action)
     ) {
-      toast.success(id ? "Flat updated successfully" : "Flat created successfully");
+      toast.success(id ? t('moduleUi2.reBFlat.updated') : t('moduleUi2.reBFlat.created'));
     } else {
-      toast.error("Failed to save flat");
+      toast.error(t('moduleUi2.reBFlat.saveFailed'));
     }
   };
 
@@ -119,20 +123,20 @@ const AddEditFlat = () => {
 
   return (
     <>
-      <HelmetTitle title={id ? "Edit Flat" : "Add Flat"} />
+      <HelmetTitle title={id ? t('moduleUi2.reBFlat.editTitle') : t('moduleUi2.reBFlat.addTitle')} />
 
       {/* BASIC INFO */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div>
-          <label>Select Building</label>
+          <label>{t('moduleUi2.reBFlat.selectBuilding')}</label>
           <BuildingDropdown onSelect={handleBuildingSelect} value={buildingOption} />
         </div>
 
         <InputElement
           id="flat_name"
           name="flat_name"
-          label="Flat Name"
-          placeholder="Floor # 01 / First Floor"
+          label={t('uiLabel.Flat Name')}
+          placeholder={t('moduleUi2.reBFlat.flatNamePh')}
           value={formData.flat_name}
           onChange={handleOnChange}
         />
@@ -140,7 +144,7 @@ const AddEditFlat = () => {
         <InputElement
           id="floor_no"
           name="floor_no"
-          label="Floor No"
+          label={t('moduleUi2.reBFlat.floorNo')}
           placeholder="0"
           value={formData.floor_no}
           onChange={handleOnChange}
@@ -152,7 +156,7 @@ const AddEditFlat = () => {
         <InputElement
           id="total_units"
           name="total_units"
-          label="Total Units"
+          label={t('reUi.totalUnits')}
           placeholder="1"
           value={formData.total_units}
           onChange={handleOnChange}
@@ -161,7 +165,7 @@ const AddEditFlat = () => {
         <InputElement
           id="allocated_cost"
           name="allocated_cost"
-          label="Allocated Cost"
+          label={t('uiLabel.Allocated Cost')}
           placeholder="0.00"
           value={formData.allocated_cost}
           onChange={handleOnChange}
@@ -170,7 +174,7 @@ const AddEditFlat = () => {
         <InputElement
           id="sale_price"
           name="sale_price"
-          label="Sale Price"
+          label={t('uiLabel.Sale Price')}
           placeholder="0.00"
           value={formData.sale_price ?? ""}
           onChange={handleOnChange}
@@ -180,7 +184,7 @@ const AddEditFlat = () => {
       {/* SALE DATE */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
         <div>
-          <label>Sale Date</label>
+          <label>{t('uiLabel.Sale Date')}</label>
           <InputDatePicker
  selectedDate={saleDate}
  setSelectedDate={setSaleDate}
@@ -193,15 +197,15 @@ const AddEditFlat = () => {
         <InputElement
           id="notes"
           name="notes"
-          label="Notes"
-          placeholder="Optional notes"
+          label={t('uiLabel.Notes')}
+          placeholder={t('uiLabel.Optional notes')}
           value={formData.notes ?? ""}
           onChange={handleOnChange}
         />
         <DropdownCommon
  id="status"
  name="status"
- label="Select Status"
+ label={t('reUi.selectStatus')}
  data={status}
  className=""
  value={formData.status.toString()}
@@ -215,21 +219,21 @@ const AddEditFlat = () => {
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={buttonLoading}
-          label={id ? "Update" : "Save"}
+          label={id ? t('uiLabel.Update') : t('uiLabel.Save')}
           icon={<FiSave className="text-lg" />}
         />
 
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           icon={<FiRefreshCcw className="text-lg" />}
         />
 
         <ButtonLoading
           onClick={() => navigate(`/real-estate/building/floor/list`)}
           buttonLoading={false}
-          label="Back"
+          label={t('uiLabel.Back')}
           className="whitespace-nowrap text-center mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />

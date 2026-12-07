@@ -162,9 +162,9 @@ const statusClassName = (code?: string) => {
  * here, so their days there belong on this sheet; naming the site is what
  * stops the reader taking them for days worked at home.
  */
-const elsewhereBranchName = (entry?: any): string => {
+const elsewhereBranchName = (entry: any, fallback: string): string => {
   if (!entry?.is_other_branch) return '';
-  return entry.attendance_branch_name || entry.branch_name || 'another branch';
+  return entry.attendance_branch_name || entry.branch_name || fallback;
 };
 
 const statusGlyph = (code?: string): React.ReactNode => {
@@ -260,7 +260,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const days = Array.from({ length: daysInMonth }, (_, index) => index + 1);
 
-  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name }));
+  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name: t(`uiLabel.${name}`) }));
+  const monthName = t(`uiLabel.${monthNames[monthIndex]}`);
   const yearOptions = Array.from({ length: 5 }, (_, index) => {
     const optionYear = now.getFullYear() - index;
     return { id: String(optionYear), name: String(optionYear) };
@@ -337,7 +338,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           ? weeklyHolidayDates.includes(dateKey)
           : weeklyHolidayWeekdays.includes(new Date(year, monthIndex, day).getDay())) {
           employee.dates[dateKey] = 'W';
-          employee.holidayNames[dateKey] = 'Weekly holiday';
+          employee.holidayNames[dateKey] = t('hrmAttReport.status_weekly_holiday');
         }
       }
     });
@@ -348,7 +349,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       if (!Number.isNaN(serialA) && !Number.isNaN(serialB)) return serialA - serialB;
       return String(a.employee_name || '').localeCompare(String(b.employee_name || ''));
     });
-  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayDates, weeklyHolidayWeekdays, year]);
+  }, [daysInMonth, holidayDates, leaveApplications, monthIndex, rows, weeklyHolidayDates, weeklyHolidayWeekdays, year, t]);
 
   const dayTotals = useMemo(
     () =>
@@ -379,21 +380,21 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   );
 
   const summaryColumns: Column[] = useMemo(() => [
-    { key: 'sl', header: 'Sl.', headerClass: 'w-12 text-center', cellClass: 'w-12 text-center', render: (_row, index) => index + 1 },
-    { key: 'employee_name', header: 'Employee', headerClass: 'w-56', cellClass: 'w-56', render: (row) => row.employee_name || '-' },
-    { key: 'present_days', header: 'Present', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.present_days) },
-    { key: 'paid_leave_days', header: 'Paid Leave', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.paid_leave_days) },
-    { key: 'unpaid_leave_days', header: 'Unpaid Leave', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.unpaid_leave_days) },
-    { key: 'absent_days', header: 'Absent', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.absent_days) },
-    { key: 'late_count', header: 'Late', headerClass: 'w-20 text-center', cellClass: 'w-20 text-center', render: (row) => summaryNumber(row.late_count) },
-    { key: 'early_out_count', header: 'Early Out', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.early_out_count) },
-    { key: 'half_days', header: 'Half Day', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.half_days) },
-    { key: 'payable_days', header: 'Payable', headerClass: 'w-24 text-center', cellClass: 'w-24 text-center font-semibold', render: (row) => summaryNumber(row.payable_days) },
+    { key: 'sl', header: t('uiLabel.Sl.'), headerClass: 'w-12 text-center', cellClass: 'w-12 text-center', render: (_row, index) => index + 1 },
+    { key: 'employee_name', header: t('uiLabel.Employee'), headerClass: 'w-56', cellClass: 'w-56', render: (row) => row.employee_name || '-' },
+    { key: 'present_days', header: t('hrmAttReport.status_present'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.present_days) },
+    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.paid_leave_days) },
+    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.unpaid_leave_days) },
+    { key: 'absent_days', header: t('hrmAttReport.status_absent'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.absent_days) },
+    { key: 'late_count', header: t('hrmAttReport.status_late'), headerClass: 'w-20 text-center', cellClass: 'w-20 text-center', render: (row) => summaryNumber(row.late_count) },
+    { key: 'early_out_count', header: t('hrmAttReport.status_early_out'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.early_out_count) },
+    { key: 'half_days', header: t('hrmAttReport.status_half_day'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center', render: (row) => summaryNumber(row.half_days) },
+    { key: 'payable_days', header: t('uiLabel.Payable'), headerClass: 'w-24 text-center', cellClass: 'w-24 text-center font-semibold', render: (row) => summaryNumber(row.payable_days) },
     // Red is for a deduction that exists. Painting the dash red too would make
     // a column of nothing look like a column of trouble.
     {
       key: 'deduction_days',
-      header: 'Deduction',
+      header: t('hrmAttReport.deduction'),
       headerClass: 'w-24 text-center',
       cellClass: 'w-24 text-center',
       render: (row) => (
@@ -408,12 +409,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         </span>
       ),
     },
-  ], []);
+  ], [t]);
 
   const summaryFooterRows: TableFooterCell[][] = useMemo(() => (
     summaryRows.length > 0
       ? [[
-        { label: 'Total', colSpan: 2, className: 'text-center' },
+        { label: t('uiLabel.Total'), colSpan: 2, className: 'text-center' },
         { label: summaryNumber(summaryTotals.present_days), className: 'text-center' },
         { label: summaryNumber(summaryTotals.paid_leave_days), className: 'text-center' },
         { label: summaryNumber(summaryTotals.unpaid_leave_days), className: 'text-center' },
@@ -428,11 +429,11 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         },
       ]]
       : []
-  ), [summaryRows.length, summaryTotals]);
+  ), [summaryRows.length, summaryTotals, t]);
 
   const matrixColumns: Column[] = useMemo(() => [
-    { key: 'sl', header: 'Sl. No.', headerClass: 'serial-cell w-16 text-center', cellClass: 'serial-cell w-16 text-center', render: (_row, index) => index + 1 },
-    { key: 'employee_name', header: 'Name', headerClass: 'name-cell w-64 text-left', cellClass: 'name-cell w-64 text-left', render: (employee) => employee.employee_name || '-' },
+    { key: 'sl', header: t('uiLabel.Sl. No.'), headerClass: 'serial-cell w-16 text-center', cellClass: 'serial-cell w-16 text-center', render: (_row, index) => index + 1 },
+    { key: 'employee_name', header: t('uiLabel.Name'), headerClass: 'name-cell w-64 text-left', cellClass: 'name-cell w-64 text-left', render: (employee) => employee.employee_name || '-' },
     ...days.map((day) => ({
       key: `day_${day}`,
       header: day,
@@ -445,7 +446,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         const isEditable = !!entry && entry.approval_status !== 'approved';
         // Marked at another site. The day counts here all the same — this
         // branch pays for it — so it is flagged rather than hidden.
-        const elsewhere = elsewhereBranchName(entry);
+        const elsewhere = elsewhereBranchName(entry, t('hrmUi.amr_anotherBranch'));
 
         // A holiday nobody worked has no attendance behind it, so there is
         // nothing to open -- the mark is there to be read, not clicked.
@@ -457,13 +458,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             type="button"
             title={
               isMarkedHoliday
-                ? holidayName || 'Holiday'
+                ? holidayName || t('uiLabel.Holiday')
                 : elsewhere
-                ? `Attendance given at ${elsewhere}`
+                ? t('hrmUi.amr_givenAt', { branch: elsewhere })
                 : entry?.approval_status === 'approved'
-                ? 'Approved attendance cannot be changed'
+                ? t('hrmUi.amr_approvedLocked')
                 : code
-                ? 'Click to update manual attendance'
+                ? t('hrmUi.amr_clickToUpdate')
                 : ''
             }
             onClick={() => openManualAttendance(employee, dateKey, code)}
@@ -483,7 +484,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
     })),
     {
       key: 'total',
-      header: 'Total',
+      header: t('uiLabel.Total'),
       headerClass: 'w-16 text-center',
       cellClass: 'w-16 text-center font-semibold text-slate-800 dark:text-slate-100',
       // The server's own figure, not a sum of what happens to be on screen.
@@ -507,17 +508,17 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         }, 0));
       },
     },
-  ], [days, monthIndex, payableDaysByEmployee, year]);
+  ], [days, monthIndex, payableDaysByEmployee, year, t]);
 
   const matrixFooterRows: TableFooterCell[][] = useMemo(() => (
     reportRows.length > 0
       ? [[
-        { label: 'Total', colSpan: 2, className: 'text-center font-semibold' },
+        { label: t('uiLabel.Total'), colSpan: 2, className: 'text-center font-semibold' },
         ...dayTotals.map((dayTotal) => ({ label: formatTotal(dayTotal), className: 'day-cell text-center font-semibold' })),
         { label: formatTotal(grandTotal), className: 'text-center font-semibold' },
       ]]
       : []
-  ), [dayTotals, grandTotal, reportRows.length]);
+  ), [dayTotals, grandTotal, reportRows.length, t]);
 
   const loadReport = (currentFilters = filters) => {
     const currentMonthIndex = Math.max(0, Number(currentFilters.month || 1) - 1);
@@ -569,7 +570,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `Monthly Attendance ${monthNames[monthIndex]} ${year}`,
+    documentTitle: t('hrmUi.amr_printTitle', { month: monthName, year }),
   });
 
   // The tab on screen is the one downloaded: the summary as its numbers, the
@@ -577,14 +578,14 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
   const handleExcel = () => {
     const branchName = filters.branch_id
       ? branches.find((branch: any) => String(branch.id) === String(filters.branch_id))?.name || '-'
-      : 'All Branches';
-    const period = `${monthNames[monthIndex]} ${year}`;
+      : t('uiLabel.All Branches');
+    const period = `${monthName} ${year}`;
     const num = (value: any) => Number(value || 0);
 
     if (activeTab === 'summary') {
       exportExcel(`monthly-attendance-summary-${year}-${pad(monthIndex + 1)}`, {
-        titleLines: [`Monthly Attendance Summary — ${period}`, `Branch: ${branchName}`],
-        headers: ['Sl.', 'Employee', 'Present', 'Paid Leave', 'Unpaid Leave', 'Absent', 'Late', 'Early Out', 'Half Day', 'Payable', 'Deduction'],
+        titleLines: [`${t('uiLabel.Monthly Attendance Summary')} — ${period}`, t('hrmUi.amr_branchLine', { branch: branchName })],
+        headers: summaryColumns.map((column) => String(column.header)),
         rows: summaryRows.map((row: any, index: number) => [
           index + 1,
           row.employee_name || '-',
@@ -599,22 +600,22 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           num(row.deduction_days),
         ]),
         footer: summaryRows.length
-          ? ['', 'Total', num(summaryTotals.present_days), num(summaryTotals.paid_leave_days), num(summaryTotals.unpaid_leave_days),
+          ? ['', t('uiLabel.Total'), num(summaryTotals.present_days), num(summaryTotals.paid_leave_days), num(summaryTotals.unpaid_leave_days),
             num(summaryTotals.absent_days), num(summaryTotals.late_count), num(summaryTotals.early_out_count),
             num(summaryTotals.half_days), num(summaryTotals.payable_days), num(summaryTotals.deduction_days)]
           : undefined,
-        sheetName: 'Summary',
+        sheetName: t('uiLabel.Summary'),
       });
       return;
     }
 
     exportExcel(`monthly-attendance-matrix-${year}-${pad(monthIndex + 1)}`, {
       titleLines: [
-        `Monthly Attendance — ${period}`,
-        `Branch: ${branchName}`,
-        '✓ Present   ! Late   ✕ Absent   ½ Half Day   L Leave   H Holiday   W Weekly Holiday',
+        t('hrmUi.amr_excelTitle', { period }),
+        t('hrmUi.amr_branchLine', { branch: branchName }),
+        t('hrmUi.amr_excelLegend'),
       ],
-      headers: ['Sl. No.', 'Name', ...days.map(String), 'Total'],
+      headers: [t('uiLabel.Sl. No.'), t('uiLabel.Name'), ...days.map(String), t('uiLabel.Total')],
       rows: reportRows.map((employee, index) => {
         const payable = payableDaysByEmployee[String(employee.employee_id)];
         const total = payable !== undefined
@@ -627,8 +628,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           total,
         ];
       }),
-      footer: reportRows.length ? ['', 'Total', ...dayTotals, grandTotal] : undefined,
-      sheetName: 'Matrix',
+      footer: reportRows.length ? ['', t('uiLabel.Total'), ...dayTotals, grandTotal] : undefined,
+      sheetName: t('hrmUi.amr_matrixSheet'),
     });
   };
 
@@ -639,12 +640,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
     const entry = employee?.dateRows?.[dateKey];
     if (!entry) {
-      toast.info('Manual attendance entry not found for this cell');
+      toast.info(t('hrmUi.amr_entryNotFound'));
       return;
     }
 
     if (entry.approval_status === 'approved') {
-      toast.error('Approved attendance cannot be changed');
+      toast.error(t('hrmUi.amr_approvedLocked'));
       return;
     }
 
@@ -662,13 +663,13 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Monthly Attendance Report" />
+      <HelmetTitle title={t('uiLabel.Monthly Attendance Report')} />
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
@@ -679,20 +680,20 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           />
         </div>
         <div className="min-w-60">
-          <DropdownCommon id="month" name="month" label="Month" value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
+          <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
         </div>
         <div className="min-w-60">
-          <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
+          <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
         <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}
-            label="Load"
+            label={t('uiLabel.Load')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
-          <PrintButton label="Print A4" onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <PrintButton label={t('uiLabel.Print A4')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
           <ButtonLoading
             label={t('uiLabel.Excel')}
             onClick={handleExcel}
@@ -709,23 +710,23 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className={TAB_BAR}>
           <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            <TabLabel>Attendance for the Month of {monthNames[monthIndex]} {year}</TabLabel>
+            <TabLabel>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</TabLabel>
           </button>
           <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            <TabLabel>Monthly Attendance Summary</TabLabel>
+            <TabLabel>{t('uiLabel.Monthly Attendance Summary')}</TabLabel>
           </button>
         </div>
       </div>
 
       <div className={`mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm ${activeTab === 'summary' ? '' : 'hidden'}`}>
         <div className="border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
-          Monthly Attendance Summary
+          {t('uiLabel.Monthly Attendance Summary')}
         </div>
         <Table
           columns={summaryColumns}
           data={summaryRows}
-          noDataMessage="No summary data found"
+          noDataMessage={t('hrmUi.amr_noSummary')}
           footerRows={summaryFooterRows}
           getRowKey={(row: any) => row.employee_id || row.employee_name}
           className="shadow-none"
@@ -970,12 +971,12 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
           `}
         </style>
         <div className="report-heading flex w-full items-center justify-center gap-3 border-b border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-100">
-          <div>Attendance for the Month of <span>{monthNames[monthIndex]} {year}</span></div>
+          <div>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</div>
         </div>
         <Table
           columns={matrixColumns}
           data={reportRows}
-          noDataMessage="No attendance data found"
+          noDataMessage={t('uiLabel.No attendance data found')}
           footerRows={matrixFooterRows}
           getRowKey={(row: any) => row.employee_id || row.employee_name}
           className="shadow-none"
@@ -983,17 +984,17 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         />
 
         <div className="print-legend flex flex-wrap items-center border-t border-[rgb(var(--c-border))] bg-slate-50 px-3 py-2.5 text-xs font-medium text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
-          <span className="legend-chip"><span className="legend-mark status-present">{statusGlyph('✓')}</span> Present</span>
-          <span className="legend-chip"><span className="legend-mark status-late">{statusGlyph('!')}</span> Late</span>
-          <span className="legend-chip"><span className="legend-mark status-weekly">W</span> Weekly holiday</span>
-          <span className="legend-chip"><span className="legend-mark status-holiday">H</span> Holiday</span>
-          <span className="legend-chip"><span className="legend-mark status-absent">{statusGlyph('✕')}</span> Absent</span>
-          <span className="legend-chip"><span className="legend-mark status-leave">L</span> Leave</span>
-          <span className="legend-chip"><span className="legend-mark status-half-day">½</span> Half Day</span>
-          <span className="legend-chip"><span className="legend-mark legend-total">T</span> Present days</span>
+          <span className="legend-chip"><span className="legend-mark status-present">{statusGlyph('✓')}</span> {t('hrmAttReport.status_present')}</span>
+          <span className="legend-chip"><span className="legend-mark status-late">{statusGlyph('!')}</span> {t('hrmAttReport.status_late')}</span>
+          <span className="legend-chip"><span className="legend-mark status-weekly">W</span> {t('hrmAttReport.status_weekly_holiday')}</span>
+          <span className="legend-chip"><span className="legend-mark status-holiday">H</span> {t('hrmAttReport.status_holiday')}</span>
+          <span className="legend-chip"><span className="legend-mark status-absent">{statusGlyph('✕')}</span> {t('hrmAttReport.status_absent')}</span>
+          <span className="legend-chip"><span className="legend-mark status-leave">L</span> {t('hrmAttReport.status_leave')}</span>
+          <span className="legend-chip"><span className="legend-mark status-half-day">½</span> {t('hrmAttReport.status_half_day')}</span>
+          <span className="legend-chip"><span className="legend-mark legend-total">T</span> {t('uiLabel.Present Days')}</span>
           <span className="legend-chip">
             <span className="legend-mark status-present mark-other-branch">{statusGlyph('✓')}</span>
-            Another branch — hover to see which
+            {t('hrmUi.amr_anotherBranchLegend')}
           </span>
         </div>
       </div>
@@ -1001,7 +1002,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
       <div className="fixed left-[-10000px] top-0">
         <AttendanceMonthlyMatrixPrint
           ref={printRef}
-          monthName={monthNames[monthIndex]}
+          monthName={monthName}
           year={year}
           monthIndex={monthIndex}
           days={days}

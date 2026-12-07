@@ -109,6 +109,20 @@ const FestivalBonusGenerate = ({ user }: any) => {
   const handleMonthChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setMonthId(event.target.value);
     setMonthText(event.target.selectedOptions[0]?.text || "");
+    setEmployees([]);
+  };
+
+  // The server recalculates every row from the header percent, so keep the rows in step.
+  const handlePercentChange = (value: string) => {
+    setBonusPercent(value);
+    const percent = Number(value) || 0;
+    setEmployees((prev) =>
+      prev.map((row) => ({
+        ...row,
+        bonus_percent: percent,
+        bonus_amount: Math.ceil(((Number(row.basic_salary) || 0) * percent) / 100 / 10) * 10,
+      }))
+    );
   };
 
   const handleSearch = async () => {
@@ -325,7 +339,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
                   <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Bonus % of Basic')}</label>
                   <InputElement
                     value={bonusPercent}
-                    onChange={(e) => setBonusPercent(e.target.value)}
+                    onChange={(e) => handlePercentChange(e.target.value)}
                     type="number"
                     inputMode="decimal"
                     className="w-full"
@@ -378,8 +392,9 @@ const FestivalBonusGenerate = ({ user }: any) => {
                 onChange={(e: any) => {
                   const value = e.target.value;
                   setBranchId(value === "" ? "" : Number(value));
+                  setEmployees([]);
                 }}
-                className="w-full font-medium text-sm p-2 h-9"
+                className="w-full font-medium text-sm p-2"
                 branchDdl={dropdownData}
               />
             </div>
@@ -400,7 +415,10 @@ const FestivalBonusGenerate = ({ user }: any) => {
                 id="bonus_title"
                 name="bonus_title"
                 label={t('uiLabel.Bonus Title')}
-                onChange={(e) => setBonusTitle(e.target.value)}
+                onChange={(e) => {
+                  setBonusTitle(e.target.value);
+                  setEmployees([]);
+                }}
                 value={bonusTitle}
                 className="bg-transparent"
                 data={bonusTitleOptions}
@@ -431,7 +449,7 @@ const FestivalBonusGenerate = ({ user }: any) => {
           {bonusTitle === "Other" && (
             <div className="rounded-sm border-[rgb(var(--c-border))]">
               <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-[rgb(var(--c-text))]">{t('uiLabel.Custom Bonus Title')}</label>
-              <InputElement value={customBonusTitle} onChange={(e) => setCustomBonusTitle(e.target.value)} className="w-full" />
+              <InputElement value={customBonusTitle} onChange={(e) => { setCustomBonusTitle(e.target.value); setEmployees([]); }} className="w-full" />
             </div>
           )}
 

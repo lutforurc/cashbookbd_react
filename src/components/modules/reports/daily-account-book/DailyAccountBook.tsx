@@ -1,4 +1,5 @@
 import { TABLE_HEAD, TABLE_LINE } from '../../../../theme/surfaceStyles';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
@@ -75,6 +76,7 @@ const parseUrlDate = (said: string | null): Date | null => {
  * better a row nobody can click than a row that lies about what it is.
  */
 const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) => void }) => {
+  const { t } = useTranslation();
   const said = String(row?.description ?? '');
   const vrNo = String(row?.vr_no ?? '');
   const tail = vrNo ? ` - ${vrNo}` : '';
@@ -91,7 +93,7 @@ const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) =>
       <button
         type="button"
         onClick={() => onPrint(row)}
-        title={`Print ${vrNo}`}
+        title={t('reportUiA.dailyAccountBook.printVoucher', { no: vrNo })}
         className="cursor-pointer font-medium text-primary hover:underline dark:text-[rgb(var(--c-text))]"
       >
         {vrNo}
@@ -101,6 +103,7 @@ const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) =>
 };
 
 const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) => void }) => {
+  const { t } = useTranslation();
   const rows: any[] = section?.rows ?? [];
 
   // ⚠️ A SECTION WITH NO ENTRIES IS NOT DRAWN AT ALL -- its heading, column
@@ -110,7 +113,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
 
   return (
     <div className="mb-4">
-      <div className="border-b border-[rgb(var(--c-border-strong))] bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+      <div className={`border-b border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-2 py-1 text-xs font-bold tracking-wide`}>
         {section.title}
       </div>
 
@@ -118,9 +121,9 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
         <table className="w-full border-collapse text-xs md:text-sm">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>SL</th>
-              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Description</th>
-              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>Amount</th>
+              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Description')}</th>
+              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>{t('uiLabel.Amount')}</th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +144,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
             ) : (
               <tr>
                 <td colSpan={3} className={`border ${TABLE_LINE} px-2 py-1 text-center text-slate-400 dark:text-slate-300`}>
-                  No entry
+                  {t('uiLabel.No entry')}
                 </td>
               </tr>
             )}
@@ -149,7 +152,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
           <tfoot>
             <tr className="font-bold">
               <td colSpan={2} className={`border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
-                Total
+                {t('uiLabel.Total')}
               </td>
               <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
                 {money(section.total)}
@@ -163,6 +166,7 @@ const SectionTable = ({ section, onPrint }: { section: any; onPrint: (row: any) 
 };
 
 const BalanceTable = ({ title, table }: { title: string; table: any }) => {
+  const { t } = useTranslation();
   const rows: any[] = table?.rows ?? [];
 
   // ⚠️ AN ACCOUNT TABLE WITH NO ACCOUNTS IS NOT PRINTED AT ALL -- title,
@@ -172,7 +176,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
 
   return (
     <div className="mb-4">
-      <div className="border-b border-[rgb(var(--c-border-strong))] bg-slate-100 px-2 py-1 text-xs font-bold tracking-wide text-slate-700 dark:bg-slate-800 dark:text-slate-100">
+      <div className={`border-b border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-2 py-1 text-xs font-bold tracking-wide`}>
         {title}
       </div>
 
@@ -180,11 +184,11 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
         <table className="w-full border-collapse text-xs md:text-sm">
           <thead>
             <tr className={TABLE_HEAD}>
-              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>SL</th>
-              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Account Name</th>
-              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Account Number</th>
-              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>Details</th>
-              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>Balance</th>
+              <th className={`w-10 border ${TABLE_LINE} px-2 py-1 text-center`}>{t('uiLabel.SL')}</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Account Name')}</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('reportUiA.dailyAccountBook.accountNumber')}</th>
+              <th className={`border ${TABLE_LINE} px-2 py-1 text-left`}>{t('uiLabel.Details')}</th>
+              <th className={`w-28 border ${TABLE_LINE} px-2 py-1 text-right`}>{t('uiLabel.Balance')}</th>
             </tr>
           </thead>
           <tbody>
@@ -203,7 +207,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
           <tfoot>
             <tr className="font-bold">
               <td colSpan={4} className={`border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
-                Total
+                {t('uiLabel.Total')}
               </td>
               <td className={`whitespace-nowrap border ${TABLE_LINE} px-2 py-1 text-right dark:text-slate-300`}>
                 {money(table?.total)}
@@ -217,6 +221,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
 };
 
 const DailyAccountBook = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -299,12 +304,12 @@ const DailyAccountBook = ({ user }: any) => {
     const cash = asked?.cashAccountId ?? cashAccountId;
 
     if (!branch) {
-      toast.info('Choose a branch first.');
+      toast.info(t('reportUiA.dailyAccountBook.chooseBranch'));
       return;
     }
 
     if (!from || !to) {
-      toast.info('Choose a date range first.');
+      toast.info(t('reportUiA.dailyAccountBook.chooseDates'));
       return;
     }
 
@@ -340,7 +345,7 @@ const DailyAccountBook = ({ user }: any) => {
 
       setReport(response?.data?.data?.data ?? response?.data?.data ?? null);
     } catch (caught: any) {
-      const said = caught?.response?.data?.message || 'Could not read the daily account book.';
+      const said = caught?.response?.data?.message || t('reportUiA.dailyAccountBook.loadFailed');
       setError(said);
       setReport(null);
       toast.error(said);
@@ -360,7 +365,10 @@ const DailyAccountBook = ({ user }: any) => {
       setEndDate(onDate);
     }
 
+    setBranchId(user?.user?.branch_id ?? settings?.data?.branch?.id ?? null);
     setCashAccountId('');
+    setRowsPerPage(0);
+    setFontSize(10);
     setReport(null);
     setError('');
     setParams({}, { replace: true });
@@ -378,7 +386,7 @@ const DailyAccountBook = ({ user }: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Daily Account Book',
+    documentTitle: t('tabLabel.Daily Account Book'),
   });
 
   const cashAccounts: any[] = report?.cash_accounts ?? [];
@@ -401,7 +409,7 @@ const DailyAccountBook = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Daily Account Book" />
+      <HelmetTitle title={t('tabLabel.Daily Account Book')} />
 
       {/* The same bar as the cash books beside it: the four questions the book
           answers on the left -- the branch, the two dates, then the till -- and
@@ -417,7 +425,7 @@ const DailyAccountBook = ({ user }: any) => {
         <div className="grid w-full min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:flex-1">
           <div className="min-w-0">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Select Branch
+              {t('uiLabel.Select Branch')}
             </label>
             <BranchDropdown
               defaultValue={user?.user?.branch_id}
@@ -430,7 +438,7 @@ const DailyAccountBook = ({ user }: any) => {
 
           <div className="min-w-0">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Start Date
+              {t('uiLabel.Start Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -442,7 +450,7 @@ const DailyAccountBook = ({ user }: any) => {
 
           <div className="min-w-0">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              End Date
+              {t('uiLabel.End Date')}
             </label>
             <InputDatePicker
               className="w-full text-sm font-medium"
@@ -456,14 +464,14 @@ const DailyAccountBook = ({ user }: any) => {
               leaves this on "Every cash account" and sees no change. */}
           <div className="min-w-0">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-              Cash Account
+              {t('uiLabel.Cash Account')}
             </label>
             <Select
               className={`${FIELD_SELECT} w-full px-3 text-sm font-medium`}
               value={cashAccountId}
               onChange={(event) => setCashAccountId(event.target.value)}
             >
-              <option value="">Every cash account</option>
+              <option value="">{t('uiLabel.Every cash account')}</option>
               {cashAccounts.map((account: any) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
@@ -477,7 +485,7 @@ const DailyAccountBook = ({ user }: any) => {
           <ButtonLoading
             onClick={() => load()}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
@@ -485,7 +493,7 @@ const DailyAccountBook = ({ user }: any) => {
           <ButtonLoading
             onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRotateCcw />}
             className="px-4"
           />
@@ -514,7 +522,7 @@ const DailyAccountBook = ({ user }: any) => {
             />
           </div>
 
-          <PrintButton onClick={handlePrint} label="Print" className="px-6" disabled={!report} />
+          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>
 
@@ -528,9 +536,9 @@ const DailyAccountBook = ({ user }: any) => {
 
       {report ? (
         <>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
-            <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Opening Balance</span>
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.opening)}</span>
+          <div className={`mb-3 flex flex-wrap items-center justify-between gap-2 border border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-3 py-2`}>
+            <span className="text-sm font-bold">{t('uiLabel.Opening Balance')}</span>
+            <span className="text-sm font-bold">{money(report.opening)}</span>
           </div>
 
           {/* ⚠️ TWO SIDES, STACKED ON A NARROW SCREEN. Held side by side on a
@@ -545,7 +553,7 @@ const DailyAccountBook = ({ user }: any) => {
               {showReceipt ? (
                 <div>
                   <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
-                    RECEIPT
+                    {t('uiLabel.RECEIPT')}
                   </div>
                   {receiptSections.map((section: any) => (
                     <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
@@ -556,7 +564,7 @@ const DailyAccountBook = ({ user }: any) => {
               {showPayment ? (
                 <div>
                   <div className={`mb-2 ${TABLE_HEAD} py-1 text-center text-sm font-bold tracking-wide`}>
-                    PAYMENT
+                    {t('reportUiA.dailyAccountBook.paymentCaps')}
                   </div>
                   {paymentSections.map((section: any) => (
                     <SectionTable key={section.key} section={section} onPrint={handleVoucherPrint} />
@@ -567,36 +575,36 @@ const DailyAccountBook = ({ user }: any) => {
           ) : null}
 
           <div className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
-              <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Receipt Amount</span>
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.receipt)}</span>
+            <div className={`flex items-center justify-between border border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-3 py-2`}>
+              <span className="text-sm font-bold">{t('reportUiA.dailyAccountBook.totalReceiptAmount')}</span>
+              <span className="text-sm font-bold">{money(report.totals?.receipt)}</span>
             </div>
-            <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] bg-slate-100 px-3 py-2 dark:bg-slate-800">
-              <span className="text-sm font-bold text-slate-700 dark:text-slate-100">Total Payment Amount</span>
-              <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.totals?.payment)}</span>
+            <div className={`flex items-center justify-between border border-[rgb(var(--c-border-strong))] ${TABLE_HEAD} px-3 py-2`}>
+              <span className="text-sm font-bold">{t('reportUiA.dailyAccountBook.totalPaymentAmount')}</span>
+              <span className="text-sm font-bold">{money(report.totals?.payment)}</span>
             </div>
           </div>
 
           {!hasAnyRow && !loading ? (
             <p className="mb-3 text-center text-sm text-gray-500 dark:text-gray-400">
-              No cash movement in that period.
+              {t('reportUiA.dailyAccountBook.noMovement')}
             </p>
           ) : null}
 
-          <BalanceTable title="Closing Bank Balance" table={report.banks} />
-          <BalanceTable title="Mobile Bank Balance" table={report.mobiles} />
+          <BalanceTable title={t('uiLabel.Closing Bank Balance')} table={report.banks} />
+          <BalanceTable title={t('uiLabel.Mobile Bank Balance')} table={report.mobiles} />
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Receivable Amount</span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('reportUiA.dailyAccountBook.closingReceivable')}</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_receivable)}</span>
             </div>
             <div className="flex items-center justify-between border border-[rgb(var(--c-border-strong))] px-3 py-2">
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Closing Payable Amount</span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t('reportUiA.dailyAccountBook.closingPayable')}</span>
               <span className="text-sm font-bold text-slate-900 dark:text-slate-50">{money(report.closing_payable)}</span>
             </div>
             <div className="flex items-center justify-between border border-emerald-400 bg-emerald-50 px-3 py-2 dark:border-emerald-600 dark:bg-emerald-900/30">
-              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">Closing Balance</span>
+              <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-200">{t('uiLabel.Closing Balance')}</span>
               <span className="text-sm font-bold text-emerald-900 dark:text-emerald-100">{money(report.closing)}</span>
             </div>
           </div>

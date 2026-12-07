@@ -6,6 +6,8 @@ import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { FiCheckSquare, FiRefreshCcw } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useReactToPrint } from 'react-to-print';
+import { useTranslation } from 'react-i18next';
+import { rl } from '../../../../i18n/reportLabel';
 
 import Loader from '../../../../common/Loader';
 import {
@@ -43,9 +45,10 @@ type BankInformationRow = {
   cr_bal?: number | string;
 };
 
+// Names are translation keys, read through t() at render.
 const reportTypes = [
-  { id: '1', name: 'Bank Balance' },
-  { id: '2', name: 'Bank Loan' },
+  { id: '1', name: 'uiLabel.Bank Balance' },
+  { id: '2', name: 'reportUiA.bankInformation.bankLoan' },
 ];
 
 const getRowsFromResponse = (response: any): BankInformationRow[] => {
@@ -88,6 +91,7 @@ const parseTransactionDate = (value?: string | null) => {
 
 const BankInformation = ({ user }: any) => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const printRef = useRef<HTMLDivElement>(null);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -128,7 +132,7 @@ const BankInformation = ({ user }: any) => {
   // has no other branch to add up.
   const dropdownData =
     settings?.data?.branch?.branch_types_id === 1
-      ? [{ id: '', name: 'All Branch' }, ...(branchDdlData?.protectedData?.data ?? [])]
+      ? [{ id: '', name: t('uiLabel.All Branch') }, ...(branchDdlData?.protectedData?.data ?? [])]
       : [...(branchDdlData?.protectedData?.data ?? [])];
 
   const handleBranchChange = (event: ChangeEvent<HTMLSelectElement>) => {
@@ -136,7 +140,9 @@ const BankInformation = ({ user }: any) => {
     setBranchId(val === '' ? null : Number(val));
   };
 
-  const selectedReportType = reportTypes.find((item) => item.id === reportTypeId)?.name || 'Bank Balance';
+  const translatedReportTypes = reportTypes.map((item) => ({ ...item, name: t(item.name) }));
+  const selectedReportType =
+    translatedReportTypes.find((item) => item.id === reportTypeId)?.name || t('uiLabel.Bank Balance');
 
   // Footed from the rows on screen rather than read off the payload, so the
   // foot of the report can never disagree with the column above it.
@@ -149,12 +155,12 @@ const BankInformation = ({ user }: any) => {
 
   const handleLoad = async () => {
     if (!startDate || !endDate) {
-      toast.info('Please select the start and end date.');
+      toast.info(t('reportUiA.bankInformation.selectDates'));
       return;
     }
 
     if (dayjs(startDate).isAfter(dayjs(endDate), 'day')) {
-      toast.info('The start date cannot be after the end date.');
+      toast.info(t('reportUiA.bankInformation.startAfterEnd'));
       return;
     }
 
@@ -172,7 +178,7 @@ const BankInformation = ({ user }: any) => {
       setRows(getRowsFromResponse(data));
     } catch (error: any) {
       setRows([]);
-      toast.error(error?.response?.data?.message || 'Bank information data load failed.');
+      toast.error(error?.response?.data?.message || t('reportUiA.bankInformation.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -184,12 +190,14 @@ const BankInformation = ({ user }: any) => {
     const asOf = parseTransactionDate(branchDdlData?.protectedData?.transactionDate);
     setEndDate(asOf);
     setStartDate(dayjs(asOf).startOf('month').toDate());
+    setRowsPerPage(0);
+    setFontSize(10);
     setRows([]);
   };
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Bank Information',
+    documentTitle: t('tabLabel.Bank Information'),
   });
 
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
@@ -202,11 +210,11 @@ const BankInformation = ({ user }: any) => {
 
   return (
     <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
-      <HelmetTitle title="Bank Information" />
+      <HelmetTitle title={t('tabLabel.Bank Information')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
           <div>
-            <label className={labelClass}>Select Branch</label>
+            <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchDdlData.isLoading == true ? <Loader /> : ''}
             <BranchDropdown
               defaultValue={user?.user?.branch_id}
@@ -223,11 +231,11 @@ const BankInformation = ({ user }: any) => {
             <DropdownCommon
               id="report_type_id"
               name="report_type_id"
-              label="Report Type"
+              label={t('uiLabel.Report Type')}
               onChange={(event) => setReportTypeId(event.target.value)}
               value={reportTypeId}
               className="bg-transparent"
-              data={reportTypes}
+              data={translatedReportTypes}
             />
           </div>
 
@@ -235,7 +243,7 @@ const BankInformation = ({ user }: any) => {
               border or weight of this screen's own, so it stands level with
               the two dropdowns beside it. */}
           <div>
-            <label className={labelClass}>Start Date</label>
+            <label className={labelClass}>{t('uiLabel.Start Date')}</label>
             <InputDatePicker
               setCurrentDate={setStartDate}
               className="font-medium text-sm w-full "
@@ -245,7 +253,7 @@ const BankInformation = ({ user }: any) => {
           </div>
 
           <div>
-            <label className={labelClass}>End Date</label>
+            <label className={labelClass}>{t('uiLabel.End Date')}</label>
             <InputDatePicker
               setCurrentDate={setEndDate}
               className="font-medium text-sm w-full "
@@ -259,19 +267,19 @@ const BankInformation = ({ user }: any) => {
           <ButtonLoading
           onClick={handleLoad}
             buttonLoading={loading}
-            label="Apply"
+            label={t('uiLabel.Apply')}
             icon={<FiCheckSquare />}
             className="px-6"
           />
           <ButtonLoading
           onClick={handleReset}
             buttonLoading={false}
-            label="Reset"
+            label={t('uiLabel.Reset')}
             icon={<FiRefreshCcw />}
             className="px-5"
           />
           <div>
-            <label htmlFor="bank-info-rows" className={labelClass}>Rows</label>
+            <label htmlFor="bank-info-rows" className={labelClass}>{t('uiLabel.Rows')}</label>
             <PrintRowsInput
               id="bank-info-rows"
               name="bank-info-rows"
@@ -283,7 +291,7 @@ const BankInformation = ({ user }: any) => {
             />
           </div>
           <div>
-            <label htmlFor="bank-info-font" className={labelClass}>Font</label>
+            <label htmlFor="bank-info-font" className={labelClass}>{t('uiLabel.Font')}</label>
             <PrintFontInput
               id="bank-info-font"
               name="bank-info-font"
@@ -296,7 +304,7 @@ const BankInformation = ({ user }: any) => {
           </div>
           <PrintButton
             onClick={handlePrint}
-            label="Print"
+            label={t('uiLabel.Print')}
             className="px-6"
             disabled={rows.length === 0}
           />
@@ -330,17 +338,17 @@ const BankInformation = ({ user }: any) => {
                 that gets read off against the wrong heading. */}
             <thead>
               <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
-                <th rowSpan={2} className={`${headCell} align-middle`}>Sl. No.</th>
-                <th rowSpan={2} className={`${headCell} text-left align-middle`}>Bank Name</th>
-                <th colSpan={2} className={headCell}>Opening</th>
-                <th colSpan={2} className={headCell}>Movement</th>
-                <th colSpan={2} className={headCell}>Closing</th>
+                <th rowSpan={2} className={`${headCell} align-middle`}>{rl('Sl. No.')}</th>
+                <th rowSpan={2} className={`${headCell} text-left align-middle`}>{t('uiLabel.Bank Name')}</th>
+                <th colSpan={2} className={headCell}>{t('uiLabel.Opening')}</th>
+                <th colSpan={2} className={headCell}>{t('uiLabel.Movement')}</th>
+                <th colSpan={2} className={headCell}>{t('uiLabel.Closing')}</th>
               </tr>
               <tr className={`${TABLE_HEAD} text-xs font-bold uppercase`}>
                 <th className={headCell}>{balanceHeads.debit}</th>
                 <th className={headCell}>{balanceHeads.credit}</th>
-                <th className={headCell}>Received</th>
-                <th className={headCell}>Payment</th>
+                <th className={headCell}>{t('uiLabel.Received')}</th>
+                <th className={headCell}>{t('uiLabel.Payment')}</th>
                 <th className={headCell}>{balanceHeads.debit}</th>
                 <th className={headCell}>{balanceHeads.credit}</th>
               </tr>
@@ -368,14 +376,14 @@ const BankInformation = ({ user }: any) => {
               ) : (
                 <tr>
                   <td colSpan={8} className={`${bodyCell} py-6 text-center text-slate-500 dark:text-slate-300`}>
-                    No {selectedReportType.toLowerCase()} data found
+                    {t('reportUiA.bankInformation.noDataFor', { type: selectedReportType })}
                   </td>
                 </tr>
               )}
             </tbody>
             <tfoot className={TABLE_FOOT}>
               <tr className="font-bold">
-                <td colSpan={2} className={`${bodyCell} text-right`}>Total</td>
+                <td colSpan={2} className={`${bodyCell} text-right`}>{t('uiLabel.Total')}</td>
                 <td className={`${bodyCell} text-right`}>{money(totals.openingDebit, 'debit')}</td>
                 <td className={`${bodyCell} text-right`}>{money(totals.openingCredit, 'credit')}</td>
                 <td className={`${bodyCell} text-right`}>{money(totals.movementDebit, 'debit')}</td>

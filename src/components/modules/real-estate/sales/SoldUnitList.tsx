@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
 import { CARD, TABLE_HEAD, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
 import { useDispatch, useSelector } from "react-redux";
@@ -67,6 +68,7 @@ const MAX_DOCUMENT_BYTES = 1.5 * 1024 * 1024;
 const CUSTOMERS_PER_PAGE = 5;
 
 const SoldUnitList: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const navigate = useNavigate();
 
@@ -665,7 +667,7 @@ const SoldUnitList: React.FC = () => {
           <InputElement
             id="q"
             name="q"
-            label="Search"
+            label={t('uiLabel.Search')}
             placeholder="Type customer name, mobile or unit no"
             className=""
             value={q}
@@ -713,7 +715,7 @@ const SoldUnitList: React.FC = () => {
             loadData();
           }}
           buttonLoading={false}
-          label="Search"
+          label={t('uiLabel.Search')}
           className="mr-0 whitespace-nowrap text-center"
           icon={<FiSearch className="mr-2 text-lg" />}
         />
@@ -721,7 +723,7 @@ const SoldUnitList: React.FC = () => {
         <ButtonLoading
           onClick={handleReset}
           buttonLoading={false}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           className="mr-0 whitespace-nowrap text-center"
           icon={<FiRefreshCcw className="mr-2 text-lg" />}
         />
@@ -729,7 +731,7 @@ const SoldUnitList: React.FC = () => {
         <ButtonLoading
           onClick={handlePrint}
           buttonLoading={false}
-          label="Print"
+          label={t('uiLabel.Print')}
           className="mr-0 whitespace-nowrap text-center"
           icon={<FiPrinter className="mr-2 text-lg" />}
         />

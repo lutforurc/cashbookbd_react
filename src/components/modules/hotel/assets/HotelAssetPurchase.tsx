@@ -2,6 +2,7 @@ import { TABLE_HEAD } from '../../../../theme/surfaceStyles';
 import { buttonClass, ICON_BUTTON_QUIET, iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import {
   FiCreditCard,
   FiDollarSign,
@@ -130,6 +131,7 @@ const fromItem = (item: AssetItem | undefined) => ({
 });
 
 const HotelAssetPurchase = () => {
+  const { t } = useTranslation();
 
   // Assets -> Category -> List, but the value kept here is the ledger's: each
   // category nominates an asset head (`asset_coa4_id`), and that is what the
@@ -162,7 +164,7 @@ const HotelAssetPurchase = () => {
       .then((res: any) => {
         const body = res?.data;
         if (!body?.success) {
-          toast.error(body?.message || 'Could not read the purchase advances.');
+          toast.error(body?.message || t('hotelUi.assetPurchase.advanceReadFailed'));
           return;
         }
         setAdvanceStaff(body?.data?.data?.employees ?? []);
@@ -295,24 +297,24 @@ const HotelAssetPurchase = () => {
 
   const addLine = () => {
     if (!line.itemId) {
-      toast.error('Pick an item.');
+      toast.error(t('hotelUi.assetPurchase.pickItem'));
       return;
     }
 
     if (!(Number(line.quantity) > 0)) {
-      toast.error('How many?');
+      toast.error(t('hotelUi.assetPurchase.howMany'));
       return;
     }
 
     // The register gets one row per asset, so an asset is counted whole;
     // 2.5 kg of meat is a fine quantity for an expense item.
     if (line.kind === 'asset' && !Number.isInteger(Number(line.quantity))) {
-      toast.error(`${line.itemName} is an asset and is counted in whole units.`);
+      toast.error(t('hotelUi.assetPurchase.wholeUnits', { name: line.itemName }));
       return;
     }
 
     if (!Number(line.rate)) {
-      toast.error('At what rate? A line worth nothing cannot be saved.');
+      toast.error(t('hotelUi.assetPurchase.whatRate'));
       return;
     }
 
@@ -372,32 +374,32 @@ const HotelAssetPurchase = () => {
 
   const save = async () => {
     if (!accountHead) {
-      toast.error('Choose the head this is being bought against.');
+      toast.error(t('hotelUi.assetPurchase.chooseHead'));
       return;
     }
 
     if (!rows.length) {
-      toast.error('Add at least one line before saving.');
+      toast.error(t('hotelUi.assetPurchase.addLine'));
       return;
     }
 
     if (editingId !== null) {
-      toast.error('Finish the line you are correcting first — Save item, or cancel.');
+      toast.error(t('hotelUi.assetPurchase.finishLine'));
       return;
     }
 
     if (mode === BANK_MODE && !bankAccount) {
-      toast.error('Which bank account was it paid from?');
+      toast.error(t('hotelUi.assetPurchase.whichBank'));
       return;
     }
 
     if (mode === CREDIT_MODE && !supplier?.value) {
-      toast.error('Bought on credit from whom? Choose the supplier.');
+      toast.error(t('hotelUi.assetPurchase.chooseSupplier'));
       return;
     }
 
     if (mode === ADVANCE_MODE && !advanceEmployee) {
-      toast.error('Bought by which employee? Choose who was given the advance.');
+      toast.error(t('hotelUi.assetPurchase.chooseEmployee'));
       return;
     }
 
@@ -430,7 +432,7 @@ const HotelAssetPurchase = () => {
       const body = res?.data;
 
       if (!body?.success) {
-        toast.error(body?.message || 'The server refused that.');
+        toast.error(body?.message || t('hotelUi.payment.serverRefused'));
         return;
       }
 
@@ -442,19 +444,19 @@ const HotelAssetPurchase = () => {
       setLastVoucher(String(saved?.vr_no ?? ''));
       setLastVoucherId(Number(saved?.main_trx_id) || null);
       setSavedMode(mode);
-      toast.success(`Voucher ${saved?.vr_no} saved`);
+      toast.success(t('hotelUi.payment.voucherSaved', { no: saved?.vr_no }));
 
       if (mode === ADVANCE_MODE) {
         const left = Number(saved?.advance_balance ?? 0);
         // Below zero the bill ran past the advance: the company owes him.
         if (left < 0) {
-          toast.info(`The bill ran ${money(Math.abs(left))} over the advance — pay it from Purchase Advance.`);
+          toast.info(t('hotelUi.assetPurchase.overAdvance', { amount: money(Math.abs(left)) }));
         }
         loadAdvanceStaff();
       }
     } catch (error: any) {
       if (!error?.toastReported) {
-        toast.error(error?.response?.data?.message || error?.message || 'Could not save');
+        toast.error(error?.response?.data?.message || error?.message || t('hotelUi.payment.couldNotSave'));
       }
     } finally {
       setSaving(false);
@@ -463,18 +465,18 @@ const HotelAssetPurchase = () => {
 
   return (
     <div>
-      <HelmetTitle title="Asset & Inventory Purchase" />
+      <HelmetTitle title={t('hotelUi.assetPurchase.title')} />
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Asset &amp; Inventory
+            {t('hotelUi.assetPurchase.subtitle')}
           </p>
         </div>
 
         <div className="flex gap-2">
           <ButtonLoading
             onClick={() => setListOpen((open) => !open)}
-            label={listOpen ? 'Hide list' : 'List'}
+            label={listOpen ? t('hotelUi.payment.hideList') : t('uiLabel.List')}
             variant="ghost"
             className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiList size={16} />}
@@ -488,7 +490,7 @@ const HotelAssetPurchase = () => {
                   })
                 : setListOpen(true)
             }
-            label={lastVoucher ? `Print ${lastVoucher}` : 'Print'}
+            label={lastVoucher ? t('hotelUi.payment.printNo', { no: lastVoucher }) : t('uiLabel.Print')}
             variant="ghost"
             className="border border-[rgb(var(--c-border))] px-3"
             icon={<FiPrinter size={16} />}
@@ -510,19 +512,19 @@ const HotelAssetPurchase = () => {
       {savedVoucher ? (
         <div className="mb-3 flex items-center justify-between gap-3 rounded border border-success bg-success/10 px-3 py-2">
           <span className="text-sm font-medium text-black dark:text-white">
-            Saved — voucher <strong>{savedVoucher}</strong>.{' '}
+            {t('hotelUi.assetPurchase.savedVoucher')} <strong>{savedVoucher}</strong>.{' '}
             {savedMode === ADVANCE_MODE
-              ? "It came off the employee's advance — see Purchase Advance."
+              ? t('hotelUi.assetPurchase.savedAdvance')
               : savedMode === CREDIT_MODE
-              ? "It is owed to the supplier — see the Supplier Ledger."
+              ? t('hotelUi.assetPurchase.savedCredit')
               : savedMode === BANK_MODE
-                ? 'It is in the bank book and the ledger like any other payment.'
-                : 'It is in the cash book and the ledger like any other payment.'}
+                ? t('hotelUi.assetPurchase.savedBank')
+                : t('hotelUi.assetPurchase.savedCash')}
           </span>
           <button
             type="button"
             onClick={() => setSavedVoucher('')}
-            aria-label="Dismiss"
+            aria-label={t('uiLabel.Dismiss')}
             className={ICON_BUTTON_QUIET}
           >
             <FiX size={16} />
@@ -536,8 +538,8 @@ const HotelAssetPurchase = () => {
         <DropdownCommon
           id="accountHead"
           name="accountHead"
-          label="Accounts Head *"
-          data={[{ id: '', name: 'Select a head' }, ...categories]}
+          label={`${t('uiLabel.Accounts Head')} *`}
+          data={[{ id: '', name: t('hotelUi.assetPurchase.selectHead') }, ...categories]}
           value={accountHead}
           onChange={(e: any) => setAccountHead(e.target.value)}
           // description="Assets → Category → List. The voucher debits the head that category nominates — nothing here moves a product's quantity."
@@ -550,9 +552,9 @@ const HotelAssetPurchase = () => {
         <InputElement
           id="voucherNo"
           name="voucherNo"
-          label="Voucher No"
+          label={t('uiLabel.Voucher No')}
           value={savedVoucher}
-          placeholder="Auto-generated"
+          placeholder={t('hotelUi.assetPurchase.autoGenerated')}
           disabled
           onChange={() => undefined}
         />
@@ -565,17 +567,17 @@ const HotelAssetPurchase = () => {
             <DropdownCommon
               id="itemId"
               name="itemId"
-              label="Select Item *"
+              label={`${t('hotelUi.assetPurchase.selectItem')} *`}
               data={[
                 {
                   id: '',
                   name: !accountHead
-                    ? 'Choose an Accounts Head first'
+                    ? t('hotelUi.assetPurchase.chooseHeadFirst')
                     : itemsLoading
-                      ? 'Loading…'
+                      ? t('hotelUi.assetPurchase.loading')
                       : items.length
-                        ? 'Select an item'
-                        : 'No items yet — add them in Fixed Assets → Items',
+                        ? t('hotelUi.assetPurchase.selectAnItem')
+                        : t('hotelUi.assetPurchase.noItemsYet'),
                 },
                 ...items.map((item) => ({
                   id: item.id,
@@ -607,7 +609,7 @@ const HotelAssetPurchase = () => {
               type="number"
               min={0}
               step="any"
-              label="Quantity"
+              label={t('uiLabel.Quantity')}
               placeholder="0"
               value={line.quantity}
               onChange={(e: any) => setLine((prev) => ({ ...prev, quantity: e.target.value }))}
@@ -620,7 +622,7 @@ const HotelAssetPurchase = () => {
               name="rate"
               type="number"
               min={0}
-              label="Rate (Tk.)"
+              label={t('hotelUi.assetPurchase.rateTk')}
               placeholder="0.00"
               value={line.rate}
               onChange={(e: any) => setLine((prev) => ({ ...prev, rate: e.target.value }))}
@@ -630,7 +632,7 @@ const HotelAssetPurchase = () => {
           <div className="flex gap-2 md:col-span-3">
             <ButtonLoading
               onClick={addLine}
-              label={editingId !== null ? 'Save Item' : 'Add Item'}
+              label={editingId !== null ? t('hotelUi.assetPurchase.saveItem') : t('uiLabel.Add Item')}
               variant="primary"
               className="flex-1 whitespace-nowrap"
               icon={editingId !== null ? <FiEdit2 size={16} /> : <FiPlus size={16} />}
@@ -648,12 +650,12 @@ const HotelAssetPurchase = () => {
           <table className="w-full text-sm">
             <thead className={`${TABLE_HEAD} text-xs uppercase`}>
               <tr>
-                <th scope="col" className="w-14 px-2 py-2 text-left">SL</th>
-                <th scope="col" className="px-2 py-2 text-left">Item</th>
-                <th scope="col" className="px-2 py-2 text-right">Quantity</th>
-                <th scope="col" className="px-2 py-2 text-right">Rate (Tk.)</th>
-                <th scope="col" className="px-2 py-2 text-right">Total (Tk.)</th>
-                <th scope="col" className="w-20 px-2 py-2 text-center">Action</th>
+                <th scope="col" className="w-14 px-2 py-2 text-left">{t('uiLabel.SL')}</th>
+                <th scope="col" className="px-2 py-2 text-left">{t('uiLabel.Item')}</th>
+                <th scope="col" className="px-2 py-2 text-right">{t('uiLabel.Quantity')}</th>
+                <th scope="col" className="px-2 py-2 text-right">{t('hotelUi.assetPurchase.rateTk')}</th>
+                <th scope="col" className="px-2 py-2 text-right">{t('hotelUi.assetPurchase.totalTk')}</th>
+                <th scope="col" className="w-20 px-2 py-2 text-center">{t('uiLabel.Action')}</th>
               </tr>
             </thead>
             <tbody>
@@ -674,7 +676,7 @@ const HotelAssetPurchase = () => {
                         or is simply spent -- information, not a choice. */}
                     <div className="text-xs text-gray-500 dark:text-gray-400">
                       {row.headName}
-                      {row.kind === 'expense' ? ' · Expense' : ' · Asset'}
+                      {' · '}{row.kind === 'expense' ? t('uiLabel.Expense') : t('uiLabel.Asset')}
                     </div>
                   </td>
                   <td className="px-2 py-2 text-right">
@@ -689,8 +691,8 @@ const HotelAssetPurchase = () => {
                     <div className="flex items-center justify-center gap-3">
                       <button
                         type="button"
-                        aria-label="Edit item"
-                        title="Change this line"
+                        aria-label={t('uiLabel.Edit item')}
+                        title={t('hotelUi.assetPurchase.changeLine')}
                         onClick={() => editLine(row)}
                         className={iconButtonQuiet('edit')}
                       >
@@ -698,8 +700,8 @@ const HotelAssetPurchase = () => {
                       </button>
                       <button
                         type="button"
-                        aria-label="Remove item"
-                        title="Take this line off"
+                        aria-label={t('uiLabel.Remove item')}
+                        title={t('hotelUi.assetPurchase.removeLine')}
                         onClick={() => {
                           setRows((prev) => prev.filter((item) => item.id !== row.id));
                           if (editingId === row.id) cancelEdit();
@@ -719,7 +721,7 @@ const HotelAssetPurchase = () => {
                     colSpan={6}
                     className="px-2 py-3 text-center text-xs text-gray-500 dark:text-gray-400"
                   >
-                    Nothing added yet — pick an item above and press Add Item.
+                    {t('hotelUi.assetPurchase.nothingAdded')}
                   </td>
                 </tr>
               ) : null}
@@ -732,21 +734,21 @@ const HotelAssetPurchase = () => {
         {/* Where the money came from, and who it went to. */}
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
-            Payment Details
+            {t('uiLabel.Payment Details')}
           </h2>
 
           {/* ⚠️ Three vouchers, not three payment methods: each button decides
               the voucher the server writes -- see the note at the top. */}
           <div
             role="radiogroup"
-            aria-label="Payment mode"
+            aria-label={t('hotelUi.payment.paymentMode')}
             className="mb-2 grid grid-cols-2 overflow-hidden rounded border border-[rgb(var(--c-border))] sm:grid-cols-4"
           >
             {[
-              { value: CASH_MODE, label: 'Cash', icon: <FiDollarSign size={16} /> },
-              { value: BANK_MODE, label: 'Bank', icon: <FaUniversity size={15} /> },
-              { value: CREDIT_MODE, label: 'Credit', icon: <FiCreditCard size={16} /> },
-              { value: ADVANCE_MODE, label: 'Advance', icon: <FiUser size={16} /> },
+              { value: CASH_MODE, label: t('uiLabel.Cash'), icon: <FiDollarSign size={16} /> },
+              { value: BANK_MODE, label: t('uiLabel.Bank'), icon: <FaUniversity size={15} /> },
+              { value: CREDIT_MODE, label: t('uiLabel.Credit'), icon: <FiCreditCard size={16} /> },
+              { value: ADVANCE_MODE, label: t('uiLabel.Advance'), icon: <FiUser size={16} /> },
             ].map((item) => (
               <button
                 key={item.value}
@@ -764,12 +766,12 @@ const HotelAssetPurchase = () => {
 
           <p className="mb-3 text-xs leading-snug text-gray-500 dark:text-gray-400">
             {mode === ADVANCE_MODE
-              ? 'Bought by an employee out of his purchase advance. Nothing leaves the till now; the bill comes off what he holds.'
+              ? t('hotelUi.assetPurchase.modeAdvanceHelp')
               : mode === CREDIT_MODE
-              ? 'Nothing paid now — the whole bill is owed to the supplier and is settled later from the payment screens.'
+              ? t('hotelUi.assetPurchase.modeCreditHelp')
               : mode === BANK_MODE
-                ? 'Paid in full from the bank account below.'
-                : 'Paid out of cash, in full.'}
+                ? t('hotelUi.assetPurchase.modeBankHelp')
+                : t('hotelUi.assetPurchase.modeCashHelp')}
           </p>
 
           <div className="grid grid-cols-1 gap-3">
@@ -778,16 +780,16 @@ const HotelAssetPurchase = () => {
                 <DropdownCommon
                   id="bankAccount"
                   name="bankAccount"
-                  label="Bank Account *"
-                  data={[{ id: '', name: 'Select a bank account' }, ...bankList]}
+                  label={`${t('uiLabel.Bank Account')} *`}
+                  data={[{ id: '', name: t('hotelUi.payment.selectBankAccount') }, ...bankList]}
                   value={bankAccount}
                   onChange={(e: any) => setBankAccount(e.target.value)}
                 />
                 <InputElement
                   id="chequeNo"
                   name="chequeNo"
-                  label="Cheque No"
-                  placeholder="Optional"
+                  label={t('uiLabel.Cheque No')}
+                  placeholder={t('uiLabel.Optional')}
                   value={chequeNo}
                   onChange={(e: any) => setChequeNo(e.target.value)}
                 />
@@ -797,12 +799,12 @@ const HotelAssetPurchase = () => {
             {mode === CREDIT_MODE ? (
               <div>
                 <label htmlFor="supplier" className={FIELD_LABEL}>
-                  Supplier *
+                  {t('uiLabel.Supplier')} *
                 </label>
                 <DdlMultiline
                   id="supplier"
                   name="supplier"
-                  placeholder="Select Supplier"
+                  placeholder={t('uiLabel.Select Supplier')}
                   acType={'3'}
                   value={supplier}
                   onSelect={(option: any) =>
@@ -820,12 +822,12 @@ const HotelAssetPurchase = () => {
                   <DropdownCommon
                     id="advanceEmployee"
                     name="advanceEmployee"
-                    label="Employee *"
+                    label={`${t('uiLabel.Employee')} *`}
                     data={[
-                      { id: '', name: 'Select the employee' },
+                      { id: '', name: t('hotelUi.assetPurchase.selectEmployee') },
                       ...advanceStaff.map((one) => ({
                         id: one.id,
-                        name: `${one.name} — holds ${money(Number(one.balance))}`,
+                        name: t('hotelUi.assetPurchase.employeeHolds', { name: one.name, amount: money(Number(one.balance)) }),
                       })),
                     ]}
                     value={advanceEmployee}
@@ -833,16 +835,15 @@ const HotelAssetPurchase = () => {
                   />
                   {advanceHeld !== null && netTotal > Number(advanceHeld) ? (
                     <p className="mt-1 text-xs text-warning">
-                      This bill is {money(round2(netTotal - Number(advanceHeld)))} more than he holds; the
-                      difference will be owed to him.
+                      {t('hotelUi.assetPurchase.billOverAdvance', { amount: money(round2(netTotal - Number(advanceHeld))) })}
                     </p>
                   ) : null}
                 </div>
                 <InputElement
                   id="boughtFrom"
                   name="boughtFrom"
-                  label="Bought from"
-                  placeholder="The shop's name (optional)"
+                  label={t('uiLabel.Bought from')}
+                  placeholder={t('hotelUi.assetPurchase.shopName')}
                   value={boughtFrom}
                   onChange={(e: any) => setBoughtFrom(e.target.value)}
                 />
@@ -852,22 +853,22 @@ const HotelAssetPurchase = () => {
             <InputElement
               id="paidAmount"
               name="paidAmount"
-              label="Payment Amount (Tk.)"
+              label={t('hotelUi.assetPurchase.paymentAmountTk')}
               value={money(paidAmount)}
               disabled
               onChange={() => undefined}
               description={
                 mode === ADVANCE_MODE
-                  ? "The whole of it, out of the employee's advance."
+                  ? t('hotelUi.assetPurchase.paidAdvanceHelp')
                   : mode === CREDIT_MODE
-                  ? 'Nothing now. Part payment is not built yet.'
-                  : 'The whole of it. Part payment is not built yet.'
+                  ? t('hotelUi.assetPurchase.paidCreditHelp')
+                  : t('hotelUi.assetPurchase.paidFullHelp')
               }
             />
 
             <div>
               <label htmlFor="notes" className={FIELD_LABEL}>
-                Notes
+                {t('uiLabel.Notes')}
               </label>
               <textarea
                 id="notes"
@@ -875,7 +876,7 @@ const HotelAssetPurchase = () => {
                 rows={3}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional note for the whole voucher"
+                placeholder={t('hotelUi.assetPurchase.notePlaceholder')}
                 className={`${FIELD_TEXTAREA} w-full px-3 py-2`}
               />
             </div>
@@ -885,11 +886,11 @@ const HotelAssetPurchase = () => {
         {/* What it adds up to. */}
         <div className="rounded border border-[rgb(var(--c-border))] p-3">
           <h2 className="mb-2 text-base font-semibold text-black dark:text-white">
-            Transaction Totals
+            {t('uiLabel.Transaction Totals')}
           </h2>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Subtotal (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.assetPurchase.subtotalTk')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {money(subtotal)}
             </span>
@@ -899,9 +900,9 @@ const HotelAssetPurchase = () => {
               third ledger leg, and where it goes is a bookkeeping decision
               nobody has made. Zero, and not typeable, until it is. */}
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Discount Amount (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.assetPurchase.discountTk')}</span>
             <span className="text-sm text-gray-400 dark:text-gray-500">
-              0 — not built yet
+              {t('hotelUi.assetPurchase.discountNotBuilt')}
             </span>
           </div>
 
@@ -909,7 +910,7 @@ const HotelAssetPurchase = () => {
 
           <div className="flex items-center justify-between py-1.5">
             <span className="text-base font-semibold text-black dark:text-white">
-              Net Total (Tk.)
+              {t('hotelUi.assetPurchase.netTotalTk')}
             </span>
             <span className="text-lg font-semibold text-black dark:text-white">
               {money(netTotal)}
@@ -917,14 +918,14 @@ const HotelAssetPurchase = () => {
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Paid Amount (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.assetPurchase.paidAmountTk')}</span>
             <span className="font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
               {money(paidAmount)}
             </span>
           </div>
 
           <div className="flex items-center justify-between py-1.5">
-            <span className="text-sm text-gray-500 dark:text-gray-400">Due Amount (Tk.)</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400">{t('hotelUi.assetPurchase.dueAmountTk')}</span>
             <span className="font-semibold text-amber-600 dark:text-amber-400">
               {money(dueAmount)}
             </span>
@@ -935,7 +936,7 @@ const HotelAssetPurchase = () => {
       <div className="mt-3 flex justify-end gap-2">
         <ButtonLoading
           onClick={reset}
-          label="Reset"
+          label={t('uiLabel.Reset')}
           variant="ghost"
           className="border border-[rgb(var(--c-border))] px-3"
           icon={<FiRefreshCcw size={16} />}
@@ -943,7 +944,7 @@ const HotelAssetPurchase = () => {
         <ButtonLoading
           onClick={save}
           buttonLoading={saving}
-          label={saving ? 'Saving...' : 'Save Transaction'}
+          label={saving ? t('hotelUi.payment.saving') : t('hotelUi.assetPurchase.saveTransaction')}
           variant="primary"
           disabled={saving}
           className="px-4"

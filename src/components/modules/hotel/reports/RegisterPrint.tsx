@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -53,16 +54,17 @@ type Props = {
   fontSize?: number;
 };
 
+// Translation keys under hotelUi.registerPrint, read at render.
 const HEADINGS: Record<string, string> = {
-  in_house: 'Guest Register',
-  arrivals: 'Arrivals',
-  departures: 'Departures',
+  in_house: 'headingInHouse',
+  arrivals: 'headingArrivals',
+  departures: 'headingDepartures',
 };
 
 const SUBTITLES: Record<string, string> = {
-  in_house: 'Guests in the building on the night of',
-  arrivals: 'Expected to arrive on',
-  departures: 'Leaving on the morning of',
+  in_house: 'subtitleInHouse',
+  arrivals: 'subtitleArrivals',
+  departures: 'subtitleDepartures',
 };
 
 /**
@@ -84,6 +86,7 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
 
 const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ rows, date, mode, branch, rowsPerPage = 22, fontSize = 10 }, ref) => {
+    const { t } = useTranslation();
     const list = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(list, rowsPerPage);
 
@@ -101,7 +104,7 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
             <PadPrinting branch={branch ?? undefined} />
 
             <div className="mb-3 text-center">
-              <h1 className="text-xl font-bold">{HEADINGS[mode] ?? 'Guest Register'}</h1>
+              <h1 className="text-xl font-bold">{t(`hotelUi.registerPrint.${HEADINGS[mode] ?? 'headingInHouse'}`)}</h1>
 
               {branch?.name ? (
                 <div className="text-xs">
@@ -111,9 +114,9 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
               ) : null}
 
               <div className="mt-1 text-xs">
-                <span className="font-semibold">{SUBTITLES[mode] ?? 'On'}:</span>{' '}
+                <span className="font-semibold">{t(`hotelUi.registerPrint.${SUBTITLES[mode] ?? 'subtitleOn'}`)}:</span>{' '}
                 {formatDayMonthYear(date)}
-                <span className="ml-3 font-semibold">Persons:</span> {list.length}
+                <span className="ml-3 font-semibold">{t('hotelUi.registerPrint.persons')}:</span> {list.length}
               </div>
             </div>
 
@@ -124,22 +127,22 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
                     #
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-left" style={{ width: '22%' }}>
-                    Name
+                    {t('uiLabel.Name')}
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-left" style={{ width: '10%' }}>
-                    Room
+                    {t('uiLabel.Room')}
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-left" style={{ width: '13%' }}>
-                    Mobile
+                    {t('uiLabel.Mobile')}
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-left" style={{ width: '16%' }}>
-                    NID
+                    {t('uiLabel.NID')}
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-left" style={{ width: '19%' }}>
-                    Address
+                    {t('uiLabel.Address')}
                   </th>
                   <th className="border border-gray-400 px-1 py-1 text-center" style={{ width: '15%' }}>
-                    Stay
+                    {t('uiLabel.Stay')}
                   </th>
                 </tr>
               </thead>
@@ -156,7 +159,7 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
                           would be wrong about its only fact — and on paper
                           nobody can hover over anything to find out. */}
                       {row.named === false ? (
-                        <span className="ml-1 text-[0.85em] italic">(booker — nobody named)</span>
+                        <span className="ml-1 text-[0.85em] italic">({t('hotelUi.registerPrint.bookerNobodyNamed')})</span>
                       ) : null}
                     </td>
                     <td className="border border-gray-400 px-1 py-1">{row.room || '—'}</td>
@@ -172,7 +175,7 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
                 {pageRows.length === 0 ? (
                   <tr>
                     <td className="border border-gray-400 px-1 py-3 text-center" colSpan={7}>
-                      Nobody on this list.
+                      {t('hotelUi.registerPrint.nobodyOnList')}
                     </td>
                   </tr>
                 ) : null}
@@ -184,7 +187,7 @@ const RegisterPrint = React.forwardRef<HTMLDivElement, Props>(
             {pageIndex === pages.length - 1 ? (
               <div className="mt-10 flex justify-end">
                 <div className="w-56 border-t border-gray-500 pt-1 text-center text-xs">
-                  For the Hotel
+                  {t('hotelUi.registerPrint.forTheHotel')}
                 </div>
               </div>
             ) : null}

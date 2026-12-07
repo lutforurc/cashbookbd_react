@@ -1,6 +1,7 @@
 import { formatAppDate } from '../../utils/utils-functions/appDate';
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { FaArrowDown, FaArrowUp, FaRegCalendarAlt, FaRegClock, FaWallet } from 'react-icons/fa';
 
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -25,6 +26,7 @@ const BalanceSummaryCard = ({
   /** The Cash Book report for this day, where these three figures come from. */
   href?: string;
 }) => {
+  const { t } = useTranslation();
   const dashboard = useSelector((state: any) => state.dashboard);
   const settings = useSelector((s: any) => s.settings);
   const summaryData = useSelector((s: any) => s.dashboard?.summary?.data);
@@ -40,12 +42,12 @@ const BalanceSummaryCard = ({
 
       <div className="divide-y divide-slate-100 dark:divide-gray-700">
         <div className={`flex items-center gap-3 ${rowClass}`}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500 dark:bg-gray-700 dark:text-slate-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[rgb(var(--c-page))] text-slate-500 dark:text-slate-300">
             <FaRegCalendarAlt className="text-sm" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              Trx Date
+              {t('stockUi.dash.trxDate')}
             </p>
             <p className="text-sm font-bold text-slate-700 dark:text-slate-100">
               {formatAppDate(settings?.data?.trx_dt) || settings?.data?.trx_dt}
@@ -59,7 +61,7 @@ const BalanceSummaryCard = ({
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              Today Received
+              {t('stockUi.dash.w.todayReceived')}
             </p>
             <p className="text-base font-bold text-emerald-600 dark:text-emerald-400">
               {dashboard?.data?.todayReceived?.debit > 0
@@ -73,7 +75,7 @@ const BalanceSummaryCard = ({
             values={summaryData?.kpis?.received?.spark ?? []}
             stroke={token('emerald-500')}
             className="h-16 min-w-0 flex-1"
-            ariaLabel="Received over the last 14 days"
+            ariaLabel={t('stockUi.dash.receivedOverLast14')}
           />
         </div>
 
@@ -83,7 +85,7 @@ const BalanceSummaryCard = ({
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              Today Payment
+              {t('stockUi.dash.w.todayPayment')}
             </p>
             <p className="text-base font-bold text-rose-600 dark:text-rose-400">
               {dashboard?.data?.todayReceived?.credit > 0
@@ -95,7 +97,7 @@ const BalanceSummaryCard = ({
             values={summaryData?.kpis?.payment?.spark ?? []}
             stroke={token('rose-500')}
             className="h-16 min-w-0 flex-1"
-            ariaLabel="Payment over the last 14 days"
+            ariaLabel={t('stockUi.dash.paymentOverLast14')}
           />
         </div>
 
@@ -111,9 +113,9 @@ const BalanceSummaryCard = ({
                 today's, which is a different figure entirely. */}
             <p
               className="text-[11px] font-medium uppercase tracking-wide text-slate-400"
-              title="Cash book balance — everything through the cash head since the branch opened"
+              title={t('stockUi.dash.bookBalanceHint')}
             >
-              Book Balance
+              {t('stockUi.dash.bookBalance')}
             </p>
             <p className="text-base font-bold text-indigo-600 dark:text-indigo-300">
               {thousandSeparator(
@@ -126,7 +128,7 @@ const BalanceSummaryCard = ({
             values={summaryData?.kpis?.balance?.spark ?? []}
             stroke={token('indigo-500')}
             className="h-16 min-w-0 flex-1"
-            ariaLabel="Balance over the last 14 days"
+            ariaLabel={t('stockUi.dash.balanceOverLast14')}
           />
         </div>
       </div>
@@ -134,9 +136,9 @@ const BalanceSummaryCard = ({
       {/* ⚠️ THE CARD'S OWN NAME IS THE BRANCH'S, so this is the foot the owner
           compares the other cards' feet against — it is the shared CARD_FOOT
           height like every other card on the page. */}
-      <div className={`${CARD_FOOT} gap-1.5 border-t border-[rgb(var(--c-border))] bg-slate-50 text-slate-400 dark:bg-gray-700/50 dark:text-slate-400`}>
+      <div className={`${CARD_FOOT} gap-1.5 border-t border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))] text-slate-400 dark:text-slate-400`}>
         <FaRegClock className="shrink-0 text-[11px]" />
-        <span className="min-w-0 truncate">Last updated: {dashboard?.data?.last_update}</span>
+        <span className="min-w-0 truncate">{t('stockUi.dash.lastUpdated', { time: dashboard?.data?.last_update })}</span>
       </div>
     </div>
   );

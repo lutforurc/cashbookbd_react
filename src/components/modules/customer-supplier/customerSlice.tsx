@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import httpService from '../../services/httpService';
+import i18n from '../../../i18n';
 import {
   API_CONTACT_DETAILS_LIST_URL,
   API_CONTACT_DELETE_URL,
@@ -140,7 +141,7 @@ export const getCustomer = createAsyncThunk<PaginatedCustomerResponse, CustomerR
     return data.data; // Laravel wraps actual data under `.data`
   } catch (error) {
     return rejectWithValue({
-      message: 'Failed to fetch installments',
+      message: i18n.t('stockUi.installment.fetchFailed'),
     });
   }
 });
@@ -161,13 +162,13 @@ export const storeCustomer = createAsyncThunk<any, StoreCustomerPayload, { rejec
     // while no customer had been saved.
     if (data?.success === false) {
       return rejectWithValue({
-        message: data?.error?.message || data?.message || 'Failed to store customer',
+        message: data?.error?.message || data?.message || i18n.t('stockUi.customer.storeFailed'),
       } as ErrorResponse);
     }
 
     return data;
   } catch (error) {
-    return rejectWithValue({ message: 'Failed to store customer' });
+    return rejectWithValue({ message: i18n.t('stockUi.customer.storeFailed') });
   }
 });
 export const getCustomerForEdit = createAsyncThunk<any,number,{ rejectValue: ErrorResponse }>("customer/getCustomerForEdit", async (id, { rejectWithValue }) => {
@@ -179,7 +180,7 @@ export const getCustomerForEdit = createAsyncThunk<any,number,{ rejectValue: Err
       return data.data;
     } catch (error) {
       return rejectWithValue({
-        message: "Failed to load customer",
+        message: i18n.t('stockUi.customer.loadFailed'),
       });
     }
   }
@@ -204,7 +205,7 @@ export const updateCustomerFromEdit = createAsyncThunk<
       return rejectWithValue({
         message:
           error.response?.data?.message ||
-          "Failed to update customer",
+          i18n.t('stockUi.customer.updateFailed'),
       });
     }
   }
@@ -220,7 +221,7 @@ export const updateCustomerFromUI = createAsyncThunk<{ message: string }, { id: 
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to update employee"
+        i18n.t('stockUi.customer.updateFailed')
       );
     }
   }
@@ -238,7 +239,7 @@ export const deleteCustomerOpening = createAsyncThunk<any, number, { rejectValue
       // -- an approved voucher, another branch -- has to be read off the body.
       if (response.data?.success === false) {
         return thunkAPI.rejectWithValue(
-          response.data?.message || "Opening balance could not be deleted"
+          response.data?.message || i18n.t('stockUi.customer.openingDeleteFailed')
         );
       }
 
@@ -247,7 +248,7 @@ export const deleteCustomerOpening = createAsyncThunk<any, number, { rejectValue
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Opening balance could not be deleted"
+        i18n.t('stockUi.customer.openingDeleteFailed')
       );
     }
   }
@@ -271,7 +272,7 @@ export const setCustomerPortalPassword = createAsyncThunk<
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Failed to set portal password"
+        i18n.t('stockUi.customer.portalPasswordFailed')
       );
     }
   }
@@ -283,7 +284,7 @@ export const deleteCustomer = createAsyncThunk<any, number, { rejectValue: strin
     try {
       const response = await httpService.post(`${API_CONTACT_DELETE_URL}${id}`);
       if (response.data?.success === false) {
-        return thunkAPI.rejectWithValue(response.data?.message || "Customer delete failed");
+        return thunkAPI.rejectWithValue(response.data?.message || i18n.t('stockUi.customer.deleteFailed'));
       }
 
       return response.data;
@@ -291,7 +292,7 @@ export const deleteCustomer = createAsyncThunk<any, number, { rejectValue: strin
       return thunkAPI.rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Customer delete failed"
+        i18n.t('stockUi.customer.deleteFailed')
       );
     }
   }
@@ -327,7 +328,7 @@ const customerSlice = createSlice({
         if (state.activeRequestId !== action.meta.requestId) return;
 
         state.loading = false;
-        state.error = action.payload?.message || 'Something went wrong!';
+        state.error = action.payload?.message || i18n.t('stockUi.installment.somethingWrong');
       })
 
       .addCase(storeCustomer.pending, (state) => {
@@ -339,7 +340,7 @@ const customerSlice = createSlice({
       })
       .addCase(storeCustomer.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload?.message || 'Store failed!';
+        state.error = action.payload?.message || i18n.t('stockUi.customer.storeFailed');
       })
 
       /* ================= EDIT LOAD ================= */
@@ -353,7 +354,7 @@ const customerSlice = createSlice({
       })
       .addCase(getCustomerForEdit.rejected, (state, action) => {
         state.editLoading = false;
-        state.error = action.payload?.message || "Failed to load customer";
+        state.error = action.payload?.message || i18n.t('stockUi.customer.loadFailed');
       })
 
       /* ================= EDIT UPDATE ================= */
@@ -365,7 +366,7 @@ const customerSlice = createSlice({
       })
       .addCase(updateCustomerFromEdit.rejected, (state, action) => {
         state.updating = false;
-        state.error = action.payload?.message || "Update failed";
+        state.error = action.payload?.message || i18n.t('stockUi.customer.updateFailed');
       })
   },
 });

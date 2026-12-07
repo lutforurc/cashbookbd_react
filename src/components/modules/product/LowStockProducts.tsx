@@ -18,6 +18,8 @@ import { getCategoryDdl } from '../category/categorySlice';
 import { fetchBrandDdl } from './brand/brandSlice';
 import { fetchLowStockProducts } from './lowStockSlice';
 import StockAlertPrint from './StockAlertPrint';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 const toNumber = (value: any) => {
   const parsed = Number(value);
@@ -58,26 +60,27 @@ const getPagination = (payload: any, perPage: number) => {
   };
 };
 
-const getStatusBadge = (status: string) => {
+const getStatusBadge = (status: string, t: TFunction) => {
   const normalized = String(status || '').toLowerCase();
 
   if (normalized === 'out_of_stock') {
     return (
       <span className="inline-flex rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-200">
-        Out of Stock
+        {t('uiLabel.Out of Stock')}
       </span>
     );
   }
 
   return (
     <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-200">
-      Low Stock
+      {t('stockUi.lowStock.statusLow')}
     </span>
   );
 };
 
 const LowStockProducts = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const lowStock = useSelector((state: any) => state.lowStock);
   const categoryData = useSelector((state: any) => state.category);
   const brand = useSelector((state: any) => state.brand);
@@ -130,10 +133,10 @@ const LowStockProducts = () => {
 
   const categoryOptions = useMemo(
     () => [
-      { id: '', name: 'All Categories' },
+      { id: '', name: t('uiLabel.All Categories') },
       ...(categoryData?.ddlData?.data?.category || []),
     ],
-    [categoryData?.ddlData?.data?.category],
+    [categoryData?.ddlData?.data?.category, t],
   );
 
   const brandOptions = useMemo(() => {
@@ -142,13 +145,13 @@ const LowStockProducts = () => {
       : brand?.brandDdl?.data || [];
 
     return [
-      { id: '', name: 'All Brand' },
+      { id: '', name: t('uiLabel.All Brands') },
       ...brandList.map((item: any) => ({
         id: item.id ?? item.value,
         name: item.name ?? item.label,
       })),
     ];
-  }, [brand?.brandDdl]);
+  }, [brand?.brandDdl, t]);
 
   const handleSearchButton = () => {
     setAppliedSearch(search);
@@ -166,7 +169,7 @@ const LowStockProducts = () => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: 'Low Stock Products',
+    documentTitle: t('uiLabel.Low Stock Products'),
   });
 
   const handlePrintRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -183,14 +186,14 @@ const LowStockProducts = () => {
     () => [
       {
         key: 'serial',
-        header: 'SL',
+        header: t('uiLabel.SL'),
         headerClass: 'text-center w-16',
         cellClass: 'text-center',
         render: (_row: any, index: number) => (page - 1) * perPage + index + 1,
       },
       {
         key: 'name',
-        header: 'Product',
+        header: t('uiLabel.Product'),
         render: (row: any) => (
           <div className="min-w-0">
             <div className="truncate font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
@@ -201,69 +204,69 @@ const LowStockProducts = () => {
       },
       {
         key: 'category',
-        header: 'Category',
+        header: t('uiLabel.Category'),
         render: (row: any) => getDisplayValue(row?.category?.name ?? row?.category),
       },
       {
         key: 'brand',
-        header: 'Brand',
+        header: t('uiLabel.Brand'),
         render: (row: any) => getDisplayValue(row?.brand?.name ?? row?.brand),
       },
       {
         key: 'unit',
-        header: 'Unit',
+        header: t('uiLabel.Unit'),
         render: (row: any) => getDisplayValue(row?.unit?.name ?? row?.unit),
       },
       {
         key: 'order_level',
-        header: 'Minimum Stock',
+        header: t('stockUi.lowStock.colMinimumStock'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => thousandSeparator(row?.order_level ?? 0),
       },
       {
         key: 'stock_in',
-        header: 'Stock In',
+        header: t('uiLabel.Stock In'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => thousandSeparator(row?.stock_in ?? 0),
       },
       {
         key: 'stock_out',
-        header: 'Stock Out',
+        header: t('uiLabel.Stock Out'),
         headerClass: 'text-right',
         cellClass: 'text-right',
         render: (row: any) => thousandSeparator(row?.stock_out ?? 0),
       },
       {
         key: 'current_stock',
-        header: 'Current Stock',
+        header: t('uiLabel.Current Stock'),
         headerClass: 'text-right',
         cellClass: 'text-right font-semibold',
         render: (row: any) => formatQuantity(row?.current_stock ?? row?.balance ?? 0, true),
       },
       {
         key: 'stock_status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
-        render: (row: any) => getStatusBadge(row?.stock_status),
+        render: (row: any) => getStatusBadge(row?.stock_status, t),
       },
     ],
-    [page, perPage],
+    [page, perPage, t],
   );
 
   return (
     <div>
-      <HelmetTitle title="Low Stock Products" />
+      <HelmetTitle title={t('uiLabel.Low Stock Products')} />
 
       <div className="mb-3 flex flex-col gap-3">
         <div>
           <h1 className="text-xl font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
-            Low Stock Products
+            {t('uiLabel.Low Stock Products')}
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Products that reached minimum stock level or are fully out of stock.
+            {t('stockUi.lowStock.description')}
           </p>
         </div>
 
@@ -297,7 +300,7 @@ const LowStockProducts = () => {
           <div className="w-full sm:w-40">
             <SelectOption
               key={`per-page-${perPage}`}
-              className="w-full! h-9"
+              className="w-full!"
               onChange={(e: any) => {
                 const value = e.target.value === '' ? 0 : Number(e.target.value) || 10;
                 setPerPage(value);
@@ -316,13 +319,13 @@ const LowStockProducts = () => {
 
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <ButtonLoading
-              label="Search"
+              label={t('uiLabel.Search')}
               icon={<FiSearch className="text-gray-500" />}
               onClick={handleSearchButton}
               className="flex-1 sm:flex-none"
             />
             <ButtonLoading
-              label="Reset"
+              label={t('uiLabel.Reset')}
               icon={<FiRefreshCcw className="text-gray-500" />}
               onClick={handleReset}
               className="flex-1 sm:flex-none"
@@ -331,7 +334,7 @@ const LowStockProducts = () => {
  id="low-stock-print-rows"
  name="low-stock-print-rows"
  label=""
- title="Print rows per page"
+ title={t('uiLabel.Print rows per page')}
  value={printRowsPerPage}
  onChange={handlePrintRowsPerPageChange}
  type="number"
@@ -341,14 +344,14 @@ const LowStockProducts = () => {
  id="low-stock-print-font"
  name="low-stock-print-font"
  label=""
- title="Print font size"
+ title={t('uiLabel.Print font size')}
  value={printFontSize}
  onChange={handlePrintFontSizeChange}
  type="number"
  className="w-16! text-center"
             />
             <PrintButton
-              label="Print"
+              label={t('uiLabel.Print')}
               onClick={handlePrint}
               className="flex-1 sm:flex-none"
               disabled={rows.length === 0}
@@ -370,7 +373,7 @@ const LowStockProducts = () => {
           <Table
             columns={columns}
             data={rows}
-            noDataMessage="No low stock product found"
+            noDataMessage={t('stockUi.lowStock.empty')}
             rowClassName={(row: any) =>
               toNumber(row?.current_stock) === 0
                 ? 'bg-red-50 hover:bg-red-100 dark:bg-red-950/30 dark:hover:bg-red-950/50'
@@ -393,44 +396,44 @@ const LowStockProducts = () => {
                   <div className="mb-2 flex items-start justify-between gap-3">
                     <div>
                       <div className="text-xs text-gray-500">
-                        SL {(page - 1) * perPage + index + 1}
+                        {t('uiLabel.SL')} {(page - 1) * perPage + index + 1}
                       </div>
                       <div className="font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                         {getDisplayValue(row?.name)}
                       </div>
                     </div>
-                    {getStatusBadge(row?.stock_status)}
+                    {getStatusBadge(row?.stock_status, t)}
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div>
-                      <span className="text-gray-500">Category</span>
+                      <span className="text-gray-500">{t('uiLabel.Category')}</span>
                       <div>{getDisplayValue(row?.category?.name ?? row?.category)}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Brand</span>
+                      <span className="text-gray-500">{t('uiLabel.Brand')}</span>
                       <div>{getDisplayValue(row?.brand?.name ?? row?.brand)}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Unit</span>
+                      <span className="text-gray-500">{t('uiLabel.Unit')}</span>
                       <div>{getDisplayValue(row?.unit?.name ?? row?.unit)}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Minimum Stock</span>
+                      <span className="text-gray-500">{t('stockUi.lowStock.colMinimumStock')}</span>
                       <div>{thousandSeparator(row?.order_level ?? 0)}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Stock In</span>
+                      <span className="text-gray-500">{t('uiLabel.Stock In')}</span>
                       <div>{thousandSeparator(row?.stock_in ?? 0)}</div>
                     </div>
                     <div>
-                      <span className="text-gray-500">Stock Out</span>
+                      <span className="text-gray-500">{t('uiLabel.Stock Out')}</span>
                       <div>{thousandSeparator(row?.stock_out ?? 0)}</div>
                     </div>
-                    <div className="col-span-2 rounded-sm bg-gray-100 px-3 py-2 dark:bg-gray-700">
+                    <div className="col-span-2 rounded-sm bg-[rgb(var(--c-table-head))] px-3 py-2">
                       <div className="flex items-center justify-between">
                         <span className="inline-flex items-center gap-2 text-gray-500">
                           <FiAlertTriangle />
-                          Current Stock
+                          {t('uiLabel.Current Stock')}
                         </span>
                         <span className="font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">
                           {formatQuantity(row?.current_stock ?? row?.balance ?? 0, true)}
@@ -443,7 +446,7 @@ const LowStockProducts = () => {
             })
           ) : (
             <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
-              No low stock product found
+              {t('stockUi.lowStock.empty')}
             </div>
           )}
         </div>
@@ -460,9 +463,9 @@ const LowStockProducts = () => {
           <StockAlertPrint
             ref={printRef}
             rows={rows}
-            title="Low Stock Products"
+            title={t('uiLabel.Low Stock Products')}
             type="lowStock"
-            emptyMessage="No low stock product found"
+            emptyMessage={t('stockUi.lowStock.empty')}
             startSerial={(page - 1) * perPage + 1}
             rowsPerPage={printRowsPerPage}
             fontSize={printFontSize}

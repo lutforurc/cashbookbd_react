@@ -23,6 +23,8 @@ import ProfitLossDateWisePrint from "./ProfitLossDateWisePrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { useLanguage } from "../../../../i18n/useLanguage";
 import { useLocalDigits } from "../../../../i18n/useLocalDigits";
+import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 
 const ZERO_TOTALS = { purchase: 0, sales: 0, profit: 0, loss: 0 };
 
@@ -50,6 +52,7 @@ const ProfitLossDateWise = (user: any) => {
   const [filterOpen, setFilterOpen] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
   const { code: languageCode } = useLanguage();
   const digitsRef = useRef<HTMLDivElement>(null);
   // Bangla digits on the figures while the screen is in Bangla, the way the
@@ -63,6 +66,20 @@ const ProfitLossDateWise = (user: any) => {
 
   // The month so far: its first day to the branch's transaction date, since a
   // run may not span more than 31 days.
+  // Reset returns to these same dates.
+  const applyDefaultDates = (transactionDate?: string) => {
+    if (!transactionDate) return;
+    const [day, month, year] = transactionDate
+      .split("/")
+      .map((str: string) => Number(str.trim()));
+
+    // An unreadable date leaves the pickers empty for the reader to set.
+    if (isNaN(year) || year < 1900 || year > 2100) return;
+
+    setStartDate(new Date(year, month - 1, 1));
+    setEndDate(new Date(year, month - 1, day));
+  };
+
   useEffect(() => {
     const protectedData = branchDdlData?.protectedData;
     if (!protectedData) return;
@@ -70,27 +87,14 @@ const ProfitLossDateWise = (user: any) => {
     const { data: ddl, transactionDate } = protectedData;
     if (ddl) setDropdownData(ddl);
 
-    if (transactionDate) {
-      try {
-        const [day, month, year] = transactionDate
-          .split("/")
-          .map((str: string) => Number(str.trim()));
-
-        if (isNaN(year) || year < 1900 || year > 2100) return;
-
-        setStartDate(new Date(year, month - 1, 1));
-        setEndDate(new Date(year, month - 1, day));
-      } catch {
-        /* an unreadable date leaves the pickers empty for the reader to set. */
-      }
-    }
+    applyDefaultDates(transactionDate);
   }, [branchDdlData?.protectedData?.data, branchDdlData?.protectedData?.transactionDate]);
 
   const handleRun = () => {
-    if (!branchId) return alert("Branch select করুন");
-    if (!startDate || !endDate) return alert("Start/End Date দিন");
+    if (!branchId) return void toast.info(t('reportUiB.selectBranch'));
+    if (!startDate || !endDate) return void toast.info(t('reportUiB.selectDates'));
     const rangeError = dateRangeError(startDate, endDate);
-    if (rangeError) return alert(rangeError);
+    if (rangeError) return void toast.info(rangeError);
 
     dispatch(
       fetchProfitLossDateWise({
@@ -104,6 +108,10 @@ const ProfitLossDateWise = (user: any) => {
   };
 
   const handleResetFilters = () => {
+    setBranchId(Number(user?.user?.branch_id) || null);
+    applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
+    setPerPage(0);
+    setFontSize(12);
     setFilterOpen(false);
   };
 
@@ -115,14 +123,14 @@ const ProfitLossDateWise = (user: any) => {
   const columns = [
     {
       key: "sl_no",
-      header: "Sl No",
+      header: t('reportUiB.slNo'),
       headerClass: "text-center",
       cellClass: "text-center",
       width: "70px",
     },
     {
       key: "date_display",
-      header: "Date",
+      header: t('uiLabel.Date'),
       headerClass: "text-center",
       cellClass: "text-center",
       width: "140px",
@@ -130,14 +138,14 @@ const ProfitLossDateWise = (user: any) => {
     },
     {
       key: "purchase",
-      header: "Total Purchase",
+      header: t('reportUiB.totalPurchase'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => (Number(row.purchase) !== 0 ? thousandSeparator(row.purchase) : "-"),
     },
     {
       key: "sales",
-      header: "Total Sales",
+      header: t('reportUiB.totalSales'),
       headerClass: "text-right",
       cellClass: "text-right",
       // `!== 0`: a day with only a sales return has negative net sales.
@@ -145,7 +153,7 @@ const ProfitLossDateWise = (user: any) => {
     },
     {
       key: "profit",
-      header: "Profit or Loss",
+      header: t('uiLabel.Profit or Loss'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) =>
@@ -165,7 +173,7 @@ const ProfitLossDateWise = (user: any) => {
   const adjustmentRow = adjustment
     ? [
         [
-          { label: "Adjustment (to P&L Gross Profit)", colSpan: 2, className: "text-right" },
+          { label: t('reportUiB.adjustmentToGrossProfit'), colSpan: 2, className: "text-right" },
           { label: Number(adjustment.purchase) ? thousandSeparator(adjustment.purchase) : "-", className: "text-right" },
           { label: Number(adjustment.sales) ? thousandSeparator(adjustment.sales) : "-", className: "text-right" },
           {
@@ -184,7 +192,7 @@ const ProfitLossDateWise = (user: any) => {
     ? [
         ...adjustmentRow,
         [
-          { label: "Total", colSpan: 2, className: "text-right" },
+          { label: t('uiLabel.Total'), colSpan: 2, className: "text-right" },
           { label: thousandSeparator(totals.purchase || 0), className: "text-right" },
           { label: thousandSeparator(totals.sales || 0), className: "text-right" },
           {
@@ -201,14 +209,14 @@ const ProfitLossDateWise = (user: any) => {
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Profit & Loss (Date Wise)",
+    documentTitle: t('uiLabel.Profit & Loss (Date Wise)'),
   });
 
   // The three filter fields, drawn inline or inside the filter menu.
   const filterFields = (
     <>
       <div className="min-w-[260px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
         {branchDdlData?.isLoading ? <Loader /> : null}
         <BranchDropdown
           defaultValue={user?.user?.branch_id}
@@ -220,7 +228,7 @@ const ProfitLossDateWise = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Start Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
         <InputDatePicker
           selectedDate={startDate}
           setSelectedDate={setStartDate}
@@ -230,7 +238,7 @@ const ProfitLossDateWise = (user: any) => {
       </div>
 
       <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">End Date</label>
+        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
         <InputDatePicker
           selectedDate={endDate}
           setSelectedDate={setEndDate}
@@ -243,7 +251,7 @@ const ProfitLossDateWise = (user: any) => {
 
   return (
     <div>
-      <HelmetTitle title={"Profit & Loss (Date Wise)"} />
+      <HelmetTitle title={t('uiLabel.Profit & Loss (Date Wise)')} />
 
       <div className="px-0 py-3">
         <div className="flex flex-wrap items-end gap-3">
@@ -259,14 +267,14 @@ const ProfitLossDateWise = (user: any) => {
                 <ButtonLoading
                   onClick={handleRun}
                   buttonLoading={profitLossDateWise?.isLoading}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   icon={<FiCheckSquare />}
                   className="px-6"
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   icon={<FiRotateCcw />}
                   className="px-4"
                 />
@@ -281,7 +289,7 @@ const ProfitLossDateWise = (user: any) => {
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -290,7 +298,7 @@ const ProfitLossDateWise = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -298,7 +306,7 @@ const ProfitLossDateWise = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReport}
               />
@@ -308,21 +316,21 @@ const ProfitLossDateWise = (user: any) => {
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={profitLossDateWise?.isLoading}
-                label="Apply"
+                label={t('uiLabel.Apply')}
                 icon={<FiCheckSquare />}
                 className="px-6"
               />
               <ButtonLoading
                 onClick={handleResetFilters}
                 buttonLoading={false}
-                label="Reset"
+                label={t('uiLabel.Reset')}
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
-                label="Rows"
+                label={t('uiLabel.Rows')}
                 value={perPage.toString()}
                 onChange={(e) => setPerPage(Number(e.target.value))}
                 type="text"
@@ -331,7 +339,7 @@ const ProfitLossDateWise = (user: any) => {
               <PrintFontInput
                 id="fontSize"
                 name="fontSize"
-                label="Font"
+                label={t('uiLabel.Font')}
                 value={fontSize.toString()}
                 onChange={(e) => setFontSize(Number(e.target.value))}
                 type="text"
@@ -339,7 +347,7 @@ const ProfitLossDateWise = (user: any) => {
               />
               <PrintButton
                 onClick={handlePrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReport}
               />
@@ -356,7 +364,7 @@ const ProfitLossDateWise = (user: any) => {
           data={rows}
           perPage={perPage}
           footerRows={footerRows}
-          noDataMessage="Click Apply to view the report. Dates with no purchase or sale are not listed."
+          noDataMessage={t('reportUiB.dateWiseNoData')}
         />
       </div>
 
@@ -371,7 +379,7 @@ const ProfitLossDateWise = (user: any) => {
           endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ""}
           rowsPerPage={perPage}
           fontSize={fontSize}
-          title="Profit & Loss (Date Wise)"
+          title={t('uiLabel.Profit & Loss (Date Wise)')}
         />
       </div>
     </div>

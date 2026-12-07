@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ApexChart from "react-apexcharts";
 import { useDispatch, useSelector } from "react-redux";
+import { useTranslation } from 'react-i18next';
 import { getMonthlyPurchaseSales } from "./chartSlice";
 import thousandSeparator from "../../utils/utils-functions/thousandSeparator";
 import ChartCard from "./ChartCard";
@@ -10,6 +11,7 @@ import { useIsDark, useThemeTokens } from '../../../theme/themeColors';
 
 const DailyPurchaseChart = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const { purchaseSales, loading } = useSelector((state) => state.charts);
 
   // Taken from the document, so switching the theme redraws the chart.
@@ -57,7 +59,7 @@ const DailyPurchaseChart = () => {
       ...theme.yaxis,
       title: {
         ...theme.yaxis.title,
-        text: 'Purchase',
+        text: t('stockUi.dash.seriesPurchase'),
       },
       labels: {
         ...theme.yaxis.labels,
@@ -72,12 +74,12 @@ const DailyPurchaseChart = () => {
   const { dailyFrom, dailyTo } = purchaseSales?.data?.data ?? {};
   const title =
     dailyFrom && dailyTo
-      ? `Daily Purchase (${chartDate(dailyFrom)} – ${chartDate(dailyTo)})`
-      : 'Daily Purchase (Last 1 Month)';
+      ? t('stockUi.dash.dailyPurchaseRange', { from: chartDate(dailyFrom), to: chartDate(dailyTo) })
+      : t('stockUi.dash.dailyPurchaseLastMonth');
 
   return (
     <ChartCard title={title}>
-      <ApexChart options={options} series={chartData.series} type="area" height={260} />
+      <ApexChart options={options} series={chartData.series.map((s) => ({ ...s, name: t(`stockUi.dash.series${s.name}`) }))} type="area" height={260} />
     </ChartCard>
   );
 };

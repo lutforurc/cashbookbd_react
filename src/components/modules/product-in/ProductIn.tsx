@@ -3,6 +3,7 @@ import { FIELD_SELECT } from '../../../theme/fieldStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { FiEdit2, FiPlus, FiRefreshCcw, FiSave, FiTrash2 } from 'react-icons/fi';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
@@ -72,6 +73,7 @@ const emptyLine = {
  * which the server reads itself.
  */
 const ProductIn = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -113,7 +115,7 @@ const ProductIn = () => {
     dispatch(
       getProductInDetails(id, async (response: any) => {
         if (!response?.success) {
-          toast.error(response?.message || 'Could not open the receipt');
+          toast.error(response?.message || t('stockUi.inOut.couldNotOpenReceipt'));
           return;
         }
 
@@ -121,7 +123,7 @@ const ProductIn = () => {
         const details: any[] = Array.isArray(response.data?.details) ? response.data.details : [];
 
         if (master.is_approved) {
-          toast.error(`${master.in_no} is approved. Take the approval off first, then change it.`);
+          toast.error(t('stockUi.inOut.approvedTakeOffFirst', { no: master.in_no }));
           return;
         }
 
@@ -304,17 +306,17 @@ const ProductIn = () => {
 
   const validateLineItem = () => {
     if (!lineItem.productId) {
-      toast.error('Please select product');
+      toast.error(t('stockUi.inOut.pleaseSelectProduct'));
       return false;
     }
     if (!lineItem.quantity || Number(lineItem.quantity) <= 0) {
-      toast.error('Please enter valid quantity');
+      toast.error(t('stockUi.inOut.pleaseEnterValidQuantity'));
       return false;
     }
     // Added before the lookup answered, the line showed ৳0 and was flagged as
     // unpriced while the server went on to price it from the books.
     if (lineItem.rateSource === '') {
-      toast.error('Wait for the rate to load');
+      toast.error(t('stockUi.productIn.waitForRate'));
       return false;
     }
     // A typed rate has to be a number, and not a negative one. Blank is a real
@@ -322,7 +324,7 @@ const ProductIn = () => {
     if (rateIsEditable(lineItem.rateSource) && lineItem.rate !== '') {
       const typed = Number(lineItem.rate);
       if (Number.isNaN(typed) || typed < 0) {
-        toast.error('The rate has to be a number, and not a negative one');
+        toast.error(t('stockUi.productIn.rateNotNegative'));
         return false;
       }
     }
@@ -335,7 +337,7 @@ const ProductIn = () => {
       );
       if (other && (Number(other.rate) || 0) !== (Number(lineItem.rate) || 0)) {
         toast.error(
-          `${lineItem.productName} is already on this receipt at ৳${Number(other.rate) || 0}. Use the same rate.`,
+          t('stockUi.productIn.sameRate', { name: lineItem.productName, rate: Number(other.rate) || 0 }),
         );
         return false;
       }
@@ -421,15 +423,15 @@ const ProductIn = () => {
 
   const handleSave = () => {
     if (!formData.reasonId) {
-      toast.error('Please pick a reason');
+      toast.error(t('stockUi.inOut.pleasePickReason'));
       return;
     }
     if (needsParty && !party) {
-      toast.error('This reason has to say who it came from');
+      toast.error(t('stockUi.productIn.reasonNeedsParty'));
       return;
     }
     if (!formData.items.length) {
-      toast.error('Please add at least one product');
+      toast.error(t('stockUi.inOut.addAtLeastOneProduct'));
       return;
     }
 
@@ -450,7 +452,7 @@ const ProductIn = () => {
     dispatch(
       send((response: any) => {
         if (response?.success) {
-          toast.success(response?.message || (editing ? 'Receipt updated' : 'Receipt saved'));
+          toast.success(response?.message || (editing ? t('stockUi.productIn.receiptUpdated') : t('stockUi.productIn.receiptSaved')));
 
           // ⚠️ data.data: foundData() wraps the payload one level deeper than it
           // looks. Read at data.unpriced, the list was never found and the ৳0
@@ -465,7 +467,7 @@ const ProductIn = () => {
             // the quantity and not the value, and will read as pure profit when
             // it is later sold.
             toast.warn(
-              `${unpriced.length} line(s) went in at ৳0 -- no purchase price on the books: ` +
+              t('stockUi.productIn.zeroRatedLines', { n: unpriced.length }) +
                 unpriced.map((id) => nameOf[String(id)] || `#${id}`).join(', '),
               { autoClose: 8000 },
             );
@@ -474,7 +476,7 @@ const ProductIn = () => {
           resetForm();
           setListRefreshKey((prev) => prev + 1);
         } else {
-          toast.error(response?.message || 'Failed to save receipt');
+          toast.error(response?.message || t('stockUi.productIn.failedToSaveReceipt'));
         }
         setSaveButtonLoading(false);
       }),
@@ -482,31 +484,31 @@ const ProductIn = () => {
   };
 
   const rateHint = (source: RateSource) => {
-    if (source === '') return rateLoading ? 'Looking up the rate…' : '';
-    if (source === 'none') return 'No purchase price on the books — type one, or leave blank for ৳0';
-    if (source === 'master') return 'Product catalogue price';
-    return 'Last purchase rate';
+    if (source === '') return rateLoading ? t('stockUi.productIn.lookingUpRate') : '';
+    if (source === 'none') return t('stockUi.productIn.noBookRate');
+    if (source === 'master') return t('stockUi.productIn.catalogueRate');
+    return t('stockUi.productIn.lastPurchaseRate');
   };
 
   return (
     <div>
-      <HelmetTitle title="Product In" />
+      <HelmetTitle title={t('menuLabel.Product In')} />
 
       {/* Said out loud, so a change is never mistaken for a new receipt. */}
       {editing && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-700/50 dark:bg-amber-500/10 dark:text-amber-300">
           <span>
-            Editing <strong>{editing.inNo}</strong> — Update saves the change and moves the stock with it.
+            {t('stockUi.inOut.editingPrefix')} <strong>{editing.inNo}</strong> {t('stockUi.inOut.editingSuffix')}
           </span>
           <button type="button" onClick={resetForm} className="font-medium underline">
-            Cancel edit
+            {t('uiLabel.Cancel edit')}
           </button>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-2 mb-4">
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Reason</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Reason')}</label>
           <Select
             id="reasonId"
             name="reasonId"
@@ -516,7 +518,7 @@ const ProductIn = () => {
             }
             className={`${FIELD_SELECT} block w-full p-2 text-sm`}
           >
-            <option value="">Where did it come from?</option>
+            <option value="">{t('uiLabel.Where did it come from?')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -525,7 +527,7 @@ const ProductIn = () => {
           </Select>
         </div>
         <div>
-          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">To Warehouse</label>
+          <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.To Warehouse')}</label>
           <WarehouseDropdown
             id="warehouseId"
             name="warehouseId"
@@ -543,7 +545,7 @@ const ProductIn = () => {
         {needsParty && (
           <div>
             <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
-              Came from
+              {t('uiLabel.Came from')}
             </label>
             <DdlMultiline
               id="partyId"
@@ -552,7 +554,7 @@ const ProductIn = () => {
               defaultOptions={false}
               value={party}
               onSelect={(chosen: any) => setParty(chosen)}
-              placeholder="Search a customer by name, mobile or code"
+              placeholder={t('uiLabel.Search a customer by name, mobile or code')}
             />
           </div>
         )}
@@ -560,8 +562,8 @@ const ProductIn = () => {
         <InputElement
           id="note"
           name="note"
-          label="Note"
-          placeholder="Anything worth writing down"
+          label={t('uiLabel.Note')}
+          placeholder={t('uiLabel.Anything worth writing down')}
           value={formData.note}
           onChange={handleFormInput}
           className="w-full "
@@ -570,7 +572,7 @@ const ProductIn = () => {
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-start">
             <div className="md:col-span-5">
-              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Product</label>
+              <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               <RequisitionItemsDropdown
                 id="inProduct"
                 name="inProduct"
@@ -589,7 +591,7 @@ const ProductIn = () => {
                 name="quantity"
                 className=""
                 type="number"
-                label={`Quantity ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
+                label={`${t('uiLabel.Quantity')} ${lineItem.unit ? `(${lineItem.unit})` : ''}`}
                 value={lineItem.quantity}
                 placeholder="0"
                 onChange={handleLineItemChange}
@@ -604,7 +606,7 @@ const ProductIn = () => {
                 name="rate"
                 className=""
                 type="number"
-                label="Rate"
+                label={t('uiLabel.Rate')}
                 value={lineItem.rate}
                 placeholder={rateIsEditable(lineItem.rateSource) ? '0' : ''}
                 disabled={!rateIsEditable(lineItem.rateSource)}
@@ -617,9 +619,9 @@ const ProductIn = () => {
                 id="lineNote"
                 name="note"
                 className=""
-                label="Line Note"
+                label={t('uiLabel.Line Note')}
                 value={lineItem.note}
-                placeholder="Optional"
+                placeholder={t('uiLabel.Optional')}
                 onChange={handleLineItemChange}
               />
             </div>
@@ -632,7 +634,7 @@ const ProductIn = () => {
           <ButtonLoading
             onClick={handleUpdateProduct}
             buttonLoading={false}
-            label="Update Item"
+            label={t('uiLabel.Update Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiEdit2 className="text-lg mr-2" />}
           />
@@ -640,7 +642,7 @@ const ProductIn = () => {
           <ButtonLoading
             onClick={handleAddProduct}
             buttonLoading={false}
-            label="Add Item"
+            label={t('uiLabel.Add Item')}
             className="whitespace-nowrap text-center mr-0 py-2"
             icon={<FiPlus className="text-lg mr-2" />}
           />
@@ -648,21 +650,21 @@ const ProductIn = () => {
         <ButtonLoading
           onClick={clearLineForm}
           buttonLoading={false}
-          label="Clear Item"
+          label={t('uiLabel.Clear Item')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={handleSave}
           buttonLoading={saveButtonLoading}
-          label={saveButtonLoading ? 'Saving...' : editing ? 'Update' : 'Save'}
+          label={saveButtonLoading ? t('uiLabel.Saving...') : editing ? t('uiLabel.Update') : t('uiLabel.Save')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiSave className="text-lg mr-2" />}
         />
         <ButtonLoading
           onClick={resetForm}
           buttonLoading={false}
-          label={editing ? 'Cancel Edit' : 'Reset All'}
+          label={editing ? t('uiLabel.Cancel edit') : t('uiLabel.Reset All')}
           className="whitespace-nowrap text-center mr-0 py-2"
           icon={<FiRefreshCcw className="text-lg mr-2" />}
         />
@@ -672,13 +674,13 @@ const ProductIn = () => {
         <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
           <thead className="text-xs text-gray-700 uppercase bg-[rgb(var(--c-table-head))] dark:text-gray-200">
             <tr>
-              <th className="px-2 py-2 text-center">Sl</th>
-              <th className="px-2 py-2">Product</th>
-              <th className="px-2 py-2 text-right">Qty</th>
-              <th className="px-2 py-2 text-right">Rate</th>
-              <th className="px-2 py-2 text-right">Value</th>
-              <th className="px-2 py-2">Note</th>
-              <th className="px-2 py-2 text-center w-20">Action</th>
+              <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Product')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Rate')}</th>
+              <th className="px-2 py-2 text-right">{t('uiLabel.Value')}</th>
+              <th className="px-2 py-2">{t('uiLabel.Note')}</th>
+              <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
             </tr>
           </thead>
           <tbody>
@@ -707,7 +709,7 @@ const ProductIn = () => {
                     className={`px-2 py-2 text-right ${
                       zeroRated ? 'font-semibold text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-[rgb(var(--c-text))]'
                     }`}
-                    title={zeroRated ? 'No rate on this line — it adds quantity and no value' : undefined}
+                    title={zeroRated ? t('stockUi.productIn.zeroRatedLineTip') : undefined}
                   >
                     {thousandSeparator(lineValue(row))}
                   </td>
@@ -728,7 +730,7 @@ const ProductIn = () => {
             {formData.items.length === 0 && (
               <tr className="bg-[rgb(var(--c-table-body))] border-b border-[rgb(var(--c-border))]">
                 <td colSpan={7} className="px-2 py-3 text-center text-gray-500 dark:text-gray-300">
-                  No product added
+                  {t('uiLabel.No product added')}
                 </td>
               </tr>
             )}

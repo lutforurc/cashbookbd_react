@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import InputElement from '../../utils/fields/InputElement';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -35,6 +36,7 @@ import { STATUS_OPTIONS, blankSlot } from './setupHelpers';
  */
 const SlotsTab = ({ branchId }: { branchId: number }) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const { slots, loading, saving } = useSelector((state: any) => state.hotelSetup);
 
   const [page, setPage] = useState(1);
@@ -69,17 +71,17 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
     if (!form) return;
 
     if (!form.code?.trim()) {
-      toast.error('The slot needs a short code — morning, evening');
+      toast.error(t('hotelUi.slots.needsCode'));
       return;
     }
 
     if (!form.name?.trim()) {
-      toast.error('The slot needs a name the desk will recognise');
+      toast.error(t('hotelUi.slots.needsName'));
       return;
     }
 
     if (!form.start_time || !form.end_time) {
-      toast.error('A shift needs a start and an end');
+      toast.error(t('hotelUi.slots.needsTimes'));
       return;
     }
 
@@ -108,17 +110,17 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
   const columns = useMemo(
     () => [
       { key: 'serial_no', header: '#', headerClass: 'w-14 text-center', cellClass: 'text-center' },
-      { key: 'name', header: 'Shift' },
+      { key: 'name', header: t('uiLabel.Shift') },
       {
         key: 'code',
-        header: 'Code',
+        header: t('uiLabel.Code'),
         render: (row: any) => (
           <span className="text-gray-500 dark:text-gray-400">{row.code}</span>
         ),
       },
       {
         key: 'hours',
-        header: 'Hours',
+        header: t('hotelUi.slots.colHours'),
         render: (row: any) => (
           <span className="text-black dark:text-white">
             {String(row.start_time ?? '').slice(0, 5)}–{String(row.end_time ?? '').slice(0, 5)}
@@ -126,33 +128,33 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
                 starts, and the reader has to be told rather than left to
                 work it out from two times. */}
             {Number(row.ends_next_day) === 1 ? (
-              <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">next day</span>
+              <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">{t('hotelUi.slots.nextDay')}</span>
             ) : null}
           </span>
         ),
       },
       {
         key: 'sort_order',
-        header: 'Order',
+        header: t('uiLabel.Order'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => row.sort_order ?? 0,
       },
       {
         key: 'status',
-        header: 'Status',
+        header: t('uiLabel.Status'),
         headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) =>
           Number(row.status) === 1 ? (
-            <span className="text-success">Active</span>
+            <span className="text-success">{t('uiLabel.Active')}</span>
           ) : (
-            <span className="text-gray-400">Inactive</span>
+            <span className="text-gray-400">{t('uiLabel.Inactive')}</span>
           ),
       },
       {
         key: 'action',
-        header: 'Action',
+        header: t('uiLabel.Action'),
         width: '90px',
         headerClass: 'text-center',
         cellClass: 'text-center',
@@ -177,12 +179,12 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
         ),
       },
     ],
-    [confirmId],
+    [confirmId, t],
   );
 
   return (
     <SetupShell
-      noun="Shift"
+      noun={t('uiLabel.Shift')}
       // note="Only halls and community centres use these — rooms are sold by the night. Two sittings may not share an hour, or one hall could hold two events at once."
       note=""
       toolbar={
@@ -190,8 +192,8 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
           <DropdownCommon
             id="slot_status_filter"
             name="slot_status_filter"
-            label="Status"
-            data={[{ id: '', name: 'All' }, ...STATUS_OPTIONS]}
+            label={t('uiLabel.Status')}
+            data={[{ id: '', name: t('uiLabel.All') }, ...STATUS_OPTIONS]}
             value={statusFilter}
             onChange={(e: any) => {
               setStatusFilter(e.target.value);
@@ -212,15 +214,15 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
       page={slots?.current_page ?? page}
       totalPages={Math.ceil((slots?.total ?? 0) / (slots?.per_page || 10))}
       onPageChange={setPage}
-      emptyMessage="No shifts yet. A property that lets a hall needs at least one — an evening, usually."
+      emptyMessage={t('hotelUi.slots.empty')}
       form={
         form ? (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
             <InputElement
               id="slot_name"
               name="name"
-              label="Shift"
-              placeholder="Evening"
+              label={t('uiLabel.Shift')}
+              placeholder={t('hotelUi.slots.namePlaceholder')}
               value={form.name}
               onChange={set('name')}
             />
@@ -228,7 +230,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <InputElement
               id="slot_code"
               name="code"
-              label="Code"
+              label={t('uiLabel.Code')}
               placeholder="evening"
               value={form.code}
               onChange={set('code')}
@@ -237,7 +239,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <InputElement
               id="slot_start"
               name="start_time"
-              label="Starts"
+              label={t('uiLabel.Starts')}
               type="time"
               value={form.start_time}
               onChange={set('start_time')}
@@ -246,7 +248,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <InputElement
               id="slot_end"
               name="end_time"
-              label="Ends"
+              label={t('uiLabel.Ends')}
               type="time"
               value={form.end_time}
               onChange={set('end_time')}
@@ -257,10 +259,10 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <DropdownCommon
               id="slot_ends_next_day"
               name="ends_next_day"
-              label="Ends"
+              label={t('uiLabel.Ends')}
               data={[
-                { id: 0, name: 'Same day' },
-                { id: 1, name: 'After midnight' },
+                { id: 0, name: t('hotelUi.slots.sameDay') },
+                { id: 1, name: t('hotelUi.slots.afterMidnight') },
               ]}
               value={form.ends_next_day ? 1 : 0}
               onChange={(e: any) =>
@@ -271,7 +273,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <InputElement
               id="slot_sort_order"
               name="sort_order"
-              label="Order"
+              label={t('uiLabel.Order')}
               type="number"
               value={form.sort_order}
               onChange={set('sort_order')}
@@ -280,7 +282,7 @@ const SlotsTab = ({ branchId }: { branchId: number }) => {
             <DropdownCommon
               id="slot_status"
               name="status"
-              label="Status"
+              label={t('uiLabel.Status')}
               data={STATUS_OPTIONS}
               value={form.status}
               onChange={set('status')}

@@ -243,6 +243,7 @@ import MyTasks from './components/modules/user/my-tasks/MyTasks';
 import SoldUnitList from './components/modules/real-estate/sales/SoldUnitList';
 import RequirePermission from "./components/auth/RequirePermission";
 import NoAccess from './components/modules/pages/NoAccess';
+import NotFound from './components/modules/pages/NotFound';
 import LoanLedger from './components/modules/hrms/loan/LoanLedger';
 import LoanBalance from './components/modules/hrms/loan/LoanBalance';
 import UnitSalePaymentList from './components/modules/real-estate/checks/UnitSalePaymentList';
@@ -2052,6 +2053,8 @@ function App() {
               </Route>
             </Route>
 
+            {/* Anything no route claims: a page that says so, inside the layout. */}
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           {/* Public Routes */}

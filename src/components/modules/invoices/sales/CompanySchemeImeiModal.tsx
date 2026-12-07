@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SURFACE } from '../../../../theme/surfaceStyles';
 import { FiAlertCircle, FiSave } from 'react-icons/fi';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -21,6 +22,7 @@ type Props = {
  * questions a sale can put read alike.
  */
 const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinue }: Props) => {
+  const { t } = useTranslation('common');
   if (!conflicts?.length) return null;
 
   return (
@@ -28,16 +30,16 @@ const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinu
       <div className={`w-full max-w-lg rounded-sm ${SURFACE} shadow-xl`}>
         <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-900/20">
           <FiAlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
-          <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">IMEI Already Sold</h3>
+          <h3 className="text-base font-semibold text-amber-800 dark:text-amber-100">{t('invoiceUi.imeiAlreadySold')}</h3>
         </div>
 
         <div className="px-4 py-4 text-sm text-gray-700 dark:text-gray-200">
-          <p>Already on another Company Scheme invoice:</p>
+          <p>{t('invoiceUi.imeiOnAnotherInvoice')}</p>
           <ol className="mt-1 list-decimal space-y-0.5 pl-6">
             {conflicts.map((c, i) => (
               <li key={`${c.imei}-${c.vr_no}`}>
                 <span className="font-medium">{c.imei}</span>
-                {' — invoice '}
+                {t('invoiceUi.dashInvoice')}
                 <span className="font-semibold text-warning">{c.vr_no}</span>
                 {` (${formatDayMonthYear(c.vr_date)})`}
                 {i === conflicts.length - 1 ? '.' : ';'}
@@ -45,8 +47,7 @@ const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinu
             ))}
           </ol>
           <p className="mt-3">
-            Saving again makes the brand owe for the same phone twice. Continue only if it came back and is
-            being sold again.
+            {t('invoiceUi.imeiSaveWarning')}
           </p>
         </div>
 
@@ -57,13 +58,13 @@ const CompanySchemeImeiModal = ({ conflicts, saving = false, onCancel, onContinu
             variant="outline"
             className="rounded-sm px-4 py-2 text-sm font-medium"
           >
-            Cancel
+            {t('uiLabel.Cancel')}
           </Button>
           <ButtonLoading
             type="button"
             onClick={onContinue}
             buttonLoading={saving}
-            label="Continue Save"
+            label={t('uiLabel.Continue Save')}
             className="whitespace-nowrap px-4 py-2"
             icon={<FiSave className="text-lg mr-2" />}
             disabled={saving}

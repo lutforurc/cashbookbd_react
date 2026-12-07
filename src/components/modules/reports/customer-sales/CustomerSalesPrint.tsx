@@ -1,5 +1,6 @@
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
@@ -43,9 +44,10 @@ const chunk = <T,>(data: T[], size: number): T[][] => {
  */
 const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
   (
-    { rows, totalQuantity, totalAmount, filterLine, fontSize = 10, rowsPerPage = 0, title = 'Customer Sales Report' },
+    { rows, totalQuantity, totalAmount, filterLine, fontSize = 10, rowsPerPage = 0, title },
     ref,
   ) => {
+    const { t } = useTranslation();
     const fs = fontSize;
     const cell = 'border border-gray-900 px-2 py-1';
     const allRows = Array.isArray(rows) ? rows : [];
@@ -64,21 +66,21 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
               <PadPrinting />
 
               <div className="mb-4 mt-2 text-center">
-                <h2 className="text-xl font-bold">{title}</h2>
+                <h2 className="text-xl font-bold">{title || t('uiLabel.Customer Sales Report')}</h2>
                 {filterLine ? <div className="mt-1 text-xs">{filterLine}</div> : null}
               </div>
 
               <table className="w-full table-fixed border-collapse">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th style={{ fontSize: fs }} className={`${cell} w-8 text-center`}>SL</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>Brand</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>Group</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>Category</th>
-                    <th style={{ fontSize: fs }} className={cell}>Product</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-14 text-right`}>Qty</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-14 text-right`}>Rate</th>
-                    <th style={{ fontSize: fs }} className={`${cell} w-20 text-right`}>Amount</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-8 text-center`}>{t('uiLabel.SL')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Brand')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Group')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-20`}>{t('uiLabel.Category')}</th>
+                    <th style={{ fontSize: fs }} className={cell}>{t('uiLabel.Product')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-14 text-right`}>{t('uiLabel.Qty')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-14 text-right`}>{t('uiLabel.Rate')}</th>
+                    <th style={{ fontSize: fs }} className={`${cell} w-20 text-right`}>{t('uiLabel.Amount')}</th>
                   </tr>
                 </thead>
 
@@ -96,7 +98,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
                               <div className="flex items-center justify-between gap-4">
                                 <span>{row.customer_name}</span>
                                 <span className="whitespace-nowrap">
-                                  Qty: {thousandSeparator(row.quantity)} | Amount: {thousandSeparator(row.amount)}
+                                  {t('reportUiA.customerSales.qtyAmount', { qty: thousandSeparator(row.quantity), amount: thousandSeparator(row.amount) })}
                                 </span>
                               </div>
                             </td>
@@ -116,23 +118,23 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
                             >
                               <div className="flex items-center justify-between gap-4">
                                 <span className="whitespace-nowrap">
-                                  <span className="font-semibold">Invoices: {row.invoice_no}</span>
+                                  <span className="font-semibold">{t('reportUiA.customerSales.invoiceNo', { no: row.invoice_no })}</span>
 
                                   {row.invoice_date && row.invoice_date !== '-' ? (
-                                    <span className="ml-3">Date: {formatAppDate(row.invoice_date) || row.invoice_date}</span>
+                                    <span className="ml-3">{t('reportUiA.customerSales.dateValue', { date: formatAppDate(row.invoice_date) || row.invoice_date })}</span>
                                   ) : null}
 
                                   {row.manual_voucher_no ? (
-                                    <span className="ml-3">Memo No.: {row.manual_voucher_no}</span>
+                                    <span className="ml-3">{t('reportUiA.customerSales.memoNo', { no: row.manual_voucher_no })}</span>
                                   ) : null}
 
                                   {row.manual_challan_no ? (
-                                    <span className="ml-3">Challan No.: {row.manual_challan_no}</span>
+                                    <span className="ml-3">{t('reportUiA.customerSales.challanNo', { no: row.manual_challan_no })}</span>
                                   ) : null}
 
                                 </span>
                                 <span className="whitespace-nowrap">
-                                  Qty: {thousandSeparator(row.quantity)} | Amount: {thousandSeparator(row.amount)}
+                                  {t('reportUiA.customerSales.qtyAmount', { qty: thousandSeparator(row.quantity), amount: thousandSeparator(row.amount) })}
                                 </span>
                               </div>
                             </td>
@@ -166,7 +168,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
                         colSpan={COLUMN_COUNT}
                         className={`${cell} py-6 text-center text-gray-500`}
                       >
-                        No data found
+                        {t('uiLabel.No data found')}
                       </td>
                     </tr>
                   )}
@@ -177,7 +179,7 @@ const CustomerSalesPrint = React.forwardRef<HTMLDivElement, Props>(
                   <tfoot>
                     <tr className="bg-gray-300 font-bold">
                       <td style={{ fontSize: fs }} className={`${cell} text-right`} colSpan={5}>
-                        Grand Total
+                        {t('uiLabel.Grand Total')}
                       </td>
                       <td style={{ fontSize: fs }} className={`${cell} text-right`}>{thousandSeparator(totalQuantity)}</td>
                       <td style={{ fontSize: fs }} className={cell} />

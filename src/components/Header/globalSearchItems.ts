@@ -159,7 +159,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'LPG Cylinders', path: routes.lpg_cylinders, group: 'LPG Business', keywords: ['gas', 'brand', 'size'], permissions: ['lpg.setup'] },
   { title: 'LPG Exchange Settings', path: routes.lpg_exchange_settings, group: 'LPG Business', keywords: ['cylinder'], permissions: ['lpg.setup'] },
   { title: 'LPG Opening Stock', path: routes.lpg_opening_stock, group: 'LPG Business', keywords: ['cylinder'], permissions: ['lpg.setup'] },
-  { title: 'LPG Owed Opening', path: routes.lpg_owed_opening, group: 'LPG Business', keywords: ['cylinder'], permissions: ['lpg.setup'] },
+  { title: 'LPG Owed Opening', path: routes.lpg_owed_opening, group: 'LPG Business', keywords: ['cylinder'], permissions: ['lpg.adjust'] },
   { title: 'LPG Cylinder Stock', path: routes.lpg_report_stock, group: 'LPG Business', keywords: ['gas', 'cylinder'], permissions: ['lpg.report'] },
   { title: 'LPG Other-Brand Empties', path: routes.lpg_report_other_brand_empties, group: 'LPG Business', keywords: ['cylinder'], permissions: ['lpg.report'] },
   { title: 'LPG Customer Owed', path: routes.lpg_report_customer_owed, group: 'LPG Business', keywords: ['cylinder', 'due'], permissions: ['lpg.report'] },

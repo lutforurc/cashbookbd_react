@@ -19,6 +19,7 @@ import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import routes from '../../../services/appRoutes';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 type DdlOption = {
     id: string | number;
@@ -31,6 +32,7 @@ const CoaL4 = () => {
     const coal1 = useSelector((state: any) => state.coal1);
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const { code } = useLanguage();
     const [search, setSearchValue] = useState('');
     const [missingLocal, setMissingLocal] = useState(false);
@@ -175,18 +177,18 @@ const CoaL4 = () => {
     const columns = [
         {
             key: 'serial',
-            header: 'Sl. No.', 
+            header: t('stockUi.coa.slNo'),
             headerClass: 'text-center w-20',
             cellClass: 'text-center',
         },
         {
             key: 'name',
-            header: 'Accounts Head', 
+            header: t('uiLabel.Accounts Head'),
             render: (row: any) => displayName(row, 'name', code),
         },
         {
             key: 'l3_name',
-            header: 'Group Head', 
+            header: t('stockUi.coa.groupHead'),
             render: (row: any) => displayName(row, 'l3_name', code),
         },
         // {
@@ -196,7 +198,7 @@ const CoaL4 = () => {
 
         {
             key: 'action',
-            header: 'Action',
+            header: t('uiLabel.Action'),
             width: '140px',
             headerClass: 'text-center',
             cellClass: 'text-center',
@@ -209,7 +211,7 @@ const CoaL4 = () => {
                 return (
                     <div className="flex flex-nowrap items-center justify-center gap-2">
                         <IconButton
-                            title="Ledger"
+                            title={t('uiLabel.Ledger')}
                             tone="primary"
                             className={ROW_ICON_CHIP}
                             icon={<FiBook className="h-4 w-4" />}
@@ -217,7 +219,7 @@ const CoaL4 = () => {
                         />
                         {!isShared ? (
                             <IconButton
-                                title="Edit"
+                                title={t('uiLabel.Edit')}
                                 tone="warning"
                                 className={ROW_ICON_CHIP}
                                 icon={<FiEdit2 className="h-4 w-4" />}
@@ -226,7 +228,7 @@ const CoaL4 = () => {
                         ) : null}
                         {!isShared ? (
                             <IconButton
-                                title="Delete"
+                                title={t('uiLabel.Delete')}
                                 tone="danger"
                                 className={ROW_ICON_CHIP}
                                 icon={<FiTrash2 className="h-4 w-4" />}
@@ -241,7 +243,7 @@ const CoaL4 = () => {
 
     return (
         <div>
-            <HelmetTitle title={'Accounts Head List'} />
+            <HelmetTitle title={t('stockUi.coa.accountsHeadList')} />
             <div className="flex overflow-x-auto justify-between mb-1">
                 <div className="flex">
                     <Select
@@ -250,14 +252,14 @@ const CoaL4 = () => {
                         value={coal1Id}
                         onChange={handleCoal1Change}
                         disabled={coal1?.isLoading === true}
-                        title="Filter by Chart of Accounts L1"
-                        aria-label="Filter by Chart of Accounts L1"
+                        title={t('uiLabel.Filter by Chart of Accounts L1')}
+                        aria-label={t('uiLabel.Filter by Chart of Accounts L1')}
                         className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
                     >
-                        <option value="">All Chart of Accounts L1</option>
+                        <option value="">{t('uiLabel.All Chart of Accounts L1')}</option>
                         {coal1?.isLoading === true ? (
                             <option value="__loading__" disabled>
-                                Loading Chart of Accounts L1...
+                                {t('stockUi.coa.loadingL1')}
                             </option>
                         ) : null}
                         {coal1Rows.map((item: any) => (
@@ -275,16 +277,16 @@ const CoaL4 = () => {
                         value={coal2Id}
                         onChange={handleCoal2Change}
                         disabled={!coal1Id || coal2Loading}
-                        title="Chart of Accounts Level 2"
-                        aria-label="Chart of Accounts Level 2"
+                        title={t('uiLabel.Chart of Accounts Level 2')}
+                        aria-label={t('uiLabel.Chart of Accounts Level 2')}
                         className={`${FIELD_SELECT} block p-2 text-sm mr-1 md:mr-2 w-56`}
                     >
                         <option value="">
                             {!coal1Id
-                                ? 'Select Chart of Accounts L1 first'
+                                ? t('stockUi.coa.selectL1First')
                                 : coal2Loading
-                                    ? 'Loading Chart of Accounts L2...'
-                                    : 'All Chart of Accounts L2'}
+                                    ? t('stockUi.coa.loadingL2')
+                                    : t('stockUi.coa.allL2')}
                         </option>
                         {coal2Options.map((item) => (
                             <option key={item.id} value={item.id}>
@@ -310,7 +312,7 @@ const CoaL4 = () => {
                     <ButtonLoading
                         onClick={handleSearchButton}
                         buttonLoading={buttonLoading}
-                        label="Search"
+                        label={t('uiLabel.Search')}
                         className="whitespace-nowrap"
                         icon={<FiSearch size={15} />}
                     />
@@ -318,7 +320,7 @@ const CoaL4 = () => {
                 <ButtonLoading
                   onClick={() => navigate(routes.coal4_add)}
                   buttonLoading={false}
-                  label="New Head Entry"
+                  label={t('uiLabel.New Head Entry')}
                   className="whitespace-nowrap text-center mr-0"
                   icon={<FiPlus className="text-lg mr-2" />}
                 />
@@ -331,9 +333,9 @@ const CoaL4 = () => {
                     className=""
                     noDataMessage={
                         coal2Id
-                            ? 'No Chart of Accounts L4 found for the selected Chart of Accounts L2.'
+                            ? t('stockUi.coa.noL4ForL2')
                             : coal1Id
-                                ? 'No Chart of Accounts L4 found for the selected Chart of Accounts L1.'
+                                ? t('stockUi.coa.noL4ForL1')
                                 : undefined
                     }
                 />
