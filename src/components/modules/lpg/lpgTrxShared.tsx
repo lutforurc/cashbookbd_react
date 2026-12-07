@@ -182,7 +182,7 @@ export const CylinderSelect = ({
       borderColor: dark ? 'rgb(var(--c-bodydark2))' : 'rgb(var(--c-black-2))',
     }),
     menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-    placeholder: (base) => ({ ...base, color: 'rgb(var(--c-gray-400))' }),
+    placeholder: (base) => ({ ...base, color: 'rgb(var(--c-placeholder))' }),
     singleValue: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
     input: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
   };

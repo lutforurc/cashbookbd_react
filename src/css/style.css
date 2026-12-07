@@ -553,7 +553,7 @@
   }
 
   & .cash-react-select__placeholder {
-    @apply text-gray-600 dark:text-gray-200;
+    color: rgb(var(--c-placeholder));
   }
 
   & .cash-react-select__single-value {
@@ -645,7 +645,7 @@
 
 .cash-react-select__placeholder {
   .cash-react-select-container & {
-    @apply text-gray-600 dark:text-gray-200;
+    color: rgb(var(--c-placeholder));
   }
 }
 
@@ -833,6 +833,13 @@
 }
 
 @layer base {
+  /* Every native field's hint, one colour (--c-placeholder in tokens.css). */
+  input::placeholder,
+  textarea::placeholder {
+    color: rgb(var(--c-placeholder));
+    opacity: 1;
+  }
+
   body {
     @apply font-satoshi font-normal text-base relative z-1;
     /* The text colour, one variable for both modes -- see --c-text in

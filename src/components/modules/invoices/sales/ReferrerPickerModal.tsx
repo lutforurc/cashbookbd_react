@@ -154,7 +154,7 @@ const ReferrerPickerModal: React.FC<ReferrerPickerModalProps> = ({
     indicatorsContainer: (base) => ({ ...base, height: FIELD_HEIGHT_REM }),
     singleValue: (base) => ({ ...base, color: isDark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
     input: (base) => ({ ...base, color: isDark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))', margin: 0, padding: 0 }),
-    placeholder: (base) => ({ ...base, color: 'rgb(var(--c-gray-400))' }),
+    placeholder: (base) => ({ ...base, color: 'rgb(var(--c-placeholder))' }),
     menu: (base) => ({
       ...base,
       zIndex: 1000,

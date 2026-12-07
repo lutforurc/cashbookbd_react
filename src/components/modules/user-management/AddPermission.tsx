@@ -251,7 +251,7 @@ const AddPermission: React.FC = () => {
                       `bg-white! border-gray-300! rounded-xs! dark:bg-boxdark! dark:border-gray-600! ${
                         state.isFocused ? "border-blue-500! dark:border-blue-400!" : ""
                       }`,
-                    placeholder: () => `text-gray-400 dark:text-gray-500 text-sm`,
+                    placeholder: () => `text-[rgb(var(--c-placeholder))] text-sm`,
                     input: () => `text-gray-900 dark:text-[rgb(var(--c-text))] text-sm`,
                     menu: () =>
                       `rounded-xs! border border-gray-300 ${SURFACE} dark:border-gray-600 z-20`,

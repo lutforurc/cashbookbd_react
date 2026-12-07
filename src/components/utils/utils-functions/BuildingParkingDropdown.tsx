@@ -123,7 +123,7 @@ const BuildingParkingDropdown: React.FC<DropdownProps> = ({
     }),
     placeholder: (base) => ({
       ...base,
-      color: 'rgb(var(--c-text-muted))',
+      color: 'rgb(var(--c-placeholder))',
     }),
     singleValue: (base) => ({
       ...base,

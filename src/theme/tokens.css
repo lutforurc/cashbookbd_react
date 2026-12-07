@@ -104,6 +104,10 @@
      darkening their headings rarely wants the captions to follow. */
   --c-text-muted: var(--c-body);
 
+  /* Placeholder text in fields and dropdowns: lighter than muted, so a hint
+     never reads as a value already typed (owner, 2026-12-08). */
+  --c-placeholder: 160 168 179;      /* #A0A8B3 */
+
   /* What a printed report's table headings are inked in. Black on paper unless
      a user says otherwise. */
   --c-print-accent: var(--c-black-2);
@@ -512,6 +516,7 @@ html.dark,
   --c-border-strong: var(--c-gray-600);
   --c-text: var(--c-white);
   --c-text-muted: var(--c-bodydark);
+  --c-placeholder: 112 122 136;      /* #707A88 */
 
   /* Pure white text on a dark page bleeds at the edges -- the effect people
      describe as "my eyes hurt after a few hours". Softening it here reaches all
@@ -584,6 +589,7 @@ html {
   --root-border-strong: var(--c-border-strong);
   --root-text: var(--c-text);
   --root-text-muted: var(--c-text-muted);
+  --root-placeholder: var(--c-placeholder);
   --root-white: var(--c-white);
   --root-gray-400: var(--c-gray-400);
   --root-slate-400: var(--c-slate-400);
@@ -614,6 +620,7 @@ html {
   --c-border-strong: var(--root-border-strong);
   --c-text: var(--root-text);
   --c-text-muted: var(--root-text-muted);
+  --c-placeholder: var(--root-placeholder);
   --c-white: var(--root-white);
   --c-gray-400: var(--root-gray-400);
   --c-slate-400: var(--root-slate-400);

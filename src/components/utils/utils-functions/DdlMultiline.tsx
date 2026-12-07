@@ -343,7 +343,7 @@ const DdlMultiline: React.FC<DropdownProps> = ({
     }),
     placeholder: (base) => ({
       ...base,
-      color: 'rgb(var(--c-text-muted))',
+      color: 'rgb(var(--c-placeholder))',
       marginTop: 0,
       marginBottom: 0,
       lineHeight: controlHeight,

@@ -45,7 +45,7 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
       filterOption={wordFilterOption}
       placeholder="Select Category..."
       isSearchable
-      className={`block text-sm bg-transparent outline-none dark:bg-boxdark dark:border-gray-600 dark:placeholder-gray-400 dark:text-[rgb(var(--c-text))] dark:focus:ring-blue-500 dark:focus:border-blue-500 ${className}`}
+      className={`block text-sm bg-transparent outline-none dark:bg-boxdark dark:border-gray-600 dark:text-[rgb(var(--c-text))] dark:focus:ring-blue-500 dark:focus:border-blue-500 ${className}`}
       styles={withFieldHeight({
         // The one height, in the units react-select understands.
         control: (base) => ({ ...base, minHeight: FIELD_HEIGHT_REM }),
@@ -57,7 +57,7 @@ const COAL4ByCOAL3: React.FC<COAL4ByCOAL3Props> = ({
               ? "dark:border-blue-500! dark:ring-blue-500!"
               : "dark:border-gray-600!"
           }`,
-        placeholder: () => `dark:text-gray-400 text-gray-500 text-sm`,
+        placeholder: () => `text-[rgb(var(--c-placeholder))] text-sm`,
         input: () => `dark:text-[rgb(var(--c-text))] text-gray-900 text-sm`,
         menu: () => `bg-[rgb(var(--c-surface))] border border-gray-300 rounded-none!`,
         option: (state) =>

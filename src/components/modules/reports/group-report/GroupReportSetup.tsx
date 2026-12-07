@@ -203,7 +203,7 @@ const GroupReportSetup = () => {
                 valueContainer: () => 'px-3! py-0!',
                 input: () => 'text-[rgb(var(--c-text))]!',
                 singleValue: () => 'text-[rgb(var(--c-text))]!',
-                placeholder: () => 'text-[rgb(var(--c-text-muted))]!',
+                placeholder: () => 'text-[rgb(var(--c-placeholder))]!',
                 menu: () => 'z-50! rounded-none! border! border-[rgb(var(--c-border))]! bg-[rgb(var(--c-surface))]!',
                 option: (state) =>
                   `cursor-pointer! text-sm! ${

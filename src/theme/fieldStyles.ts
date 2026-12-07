@@ -102,7 +102,6 @@ export const withFieldHeight = (
   };
 
   const text = 'rgb(var(--c-text))';
-  const muted = 'rgb(var(--c-text-muted))';
   const surface = 'rgb(var(--c-surface))';
 
   return {
@@ -140,7 +139,7 @@ export const withFieldHeight = (
       };
     },
     singleValue: fill('singleValue', { color: text }),
-    placeholder: fill('placeholder', { color: muted }),
+    placeholder: fill('placeholder', { color: 'rgb(var(--c-placeholder))' }),
     control: (base: any, state: any) => ({
       ...run('control')(base, state),
       minHeight: height,
@@ -194,8 +193,8 @@ const FIELD_SURFACE = [
   // The edge reads from --c-border-strong rather than naming a grey per mode:
   // one line for both, and it follows the border colour a user chooses.
   `${FIELD_RADIUS} border border-[rgb(var(--c-border-strong))] outline-none transition`,
-  'bg-white text-gray-700 placeholder-gray-400',
-  'dark:bg-boxdark dark:text-white dark:placeholder-gray-500',
+  'bg-white text-gray-700 placeholder:text-[rgb(var(--c-placeholder))]',
+  'dark:bg-boxdark dark:text-white',
   'focus:outline-none focus:border-focus',
   'disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500',
   'dark:disabled:bg-form-input dark:disabled:text-bodydark2',
