@@ -7217,8 +7217,6 @@
   "unitSalePage": {
     "title": "Unit Sales Pricing Builder",
     "editTitle": "Edit Unit Sale",
-    "subtitle": "Unit & Parking with others calculation",
-    "editSubtitle": "Charges, parking and date",
     "customerLabel": "Customer",
     "unitLabel": "Unit",
     "vrNo": "Vr. No. {{no}}",

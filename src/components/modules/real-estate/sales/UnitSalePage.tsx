@@ -795,21 +795,21 @@ export default function UnitSalePage() {
     // A container, so the columns answer to the room this screen really has --
     // the sidebar takes 290px the viewport breakpoints know nothing about.
     <div className="@container mx-auto max-w-[85rem]">
-      <HelmetTitle title={isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')} />
+      {/* Breathing room under the title (owner); HelmetTitle is shared, so it is
+          spaced here rather than in it. */}
+      <div className="mb-4">
+        <HelmetTitle title={isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')} />
+      </div>
 
-      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="text-lg font-semibold leading-7 text-[rgb(var(--c-text))]">
-          {isEdit ? t('unitSalePage.editTitle') : t('unitSalePage.title')}
-        </h1>
-        <p className="text-sm text-[rgb(var(--c-text-muted))]">
-          {isEdit ? t('unitSalePage.editSubtitle') : t('unitSalePage.subtitle')}
-        </p>
-        {isEdit && guards?.vr_no ? (
-          <span className="ml-auto rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[rgb(var(--c-text))]">
+      {/* No heading line: the bar above already names the screen (owner). An
+          edit still says which voucher it is. */}
+      {isEdit && guards?.vr_no ? (
+        <div className="mb-3 flex justify-end">
+          <span className="rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[rgb(var(--c-text))]">
             {t('unitSalePage.vrNo', { no: guards.vr_no })}
           </span>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {/* Two zones. Left: what is being sold -- who and which flat, the extra
           charges, and the lines they add up to. Right: the money -- what is
