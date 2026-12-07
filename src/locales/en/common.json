@@ -6585,6 +6585,8 @@
     "localIp": "Local IP (optional)",
     "commKey": "Comm Key (optional)",
     "commKeyPh": "Only if the device has one",
+    "allowedIps": "Allowed public IP (optional)",
+    "allowedIpsPh": "Office internet IP, e.g. 103.4.5.6 — others are refused",
     "saveDevice": "Save Device",
     "codePh": "The id typed on the terminal",
     "searchEmployee": "Search employee",

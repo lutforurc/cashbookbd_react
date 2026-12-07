@@ -84,6 +84,7 @@ const emptyForm = {
   branch_id: '',
   ip_address: '',
   comm_key: '',
+  allowed_ips: '',
   status: 1,
 };
 
@@ -320,6 +321,7 @@ const AttendanceDevices = ({ user }: any) => {
       branch_id: device.branch_id ?? '',
       ip_address: device.ip_address || '',
       comm_key: device.comm_key || '',
+      allowed_ips: device.allowed_ips || '',
       status: Number(device.status) === 1 ? 1 : 0,
     });
     setFormOpen(true);
@@ -350,6 +352,7 @@ const AttendanceDevices = ({ user }: any) => {
         branch_id: form.branch_id || null,
         ip_address: form.ip_address || null,
         comm_key: form.comm_key || null,
+        allowed_ips: form.allowed_ips || null,
         status: Number(form.status) === 1 ? 1 : 0,
       };
 
@@ -1231,6 +1234,16 @@ const AttendanceDevices = ({ user }: any) => {
               value={form.comm_key}
               onChange={handleChange}
               placeholder={t('hrmDevices.commKeyPh')}
+              className="w-full"
+            />
+            {/* The office's public IP(s) the terminal calls from; the serial alone is printed on the device. */}
+            <InputElement
+              id="allowed_ips"
+              name="allowed_ips"
+              label={t('hrmDevices.allowedIps')}
+              value={form.allowed_ips}
+              onChange={handleChange}
+              placeholder={t('hrmDevices.allowedIpsPh')}
               className="w-full"
             />
             <DropdownCommon
