@@ -723,6 +723,7 @@ const HOTEL_VAT_MODES = [
 ];
 
 const AddBranch = () => {
+  const { t } = useTranslation('common');
   const navigate = useNavigate();
   const branchEditData = useSelector((state: any) => state.branchList);
   const settings = useSelector((state: any) => state.settings);
@@ -1388,7 +1389,6 @@ const AddBranch = () => {
   const [salaryEngineOn, setSalaryEngineOn] = useState(false);
   const [salaryEngineSaving, setSalaryEngineSaving] = useState(false);
   const { localCode, localName } = useLanguage();
-  const { t } = useTranslation('common');
 
   /** "Enable Bangla" on: the Bangla branch name is required too. */
   const localNameMissing = () => {

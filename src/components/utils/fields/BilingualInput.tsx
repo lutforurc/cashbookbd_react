@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../i18n/useLanguage';
-import { FIELD_HEIGHT } from '../../../theme/fieldStyles';
+import { FIELD_HEIGHT, FIELD_HELP } from '../../../theme/fieldStyles';
 import InputElement from './InputElement';
 import { Textarea } from './FormControls';
 
@@ -71,7 +71,7 @@ const BilingualInput = ({
       onKeyDown={onKeyDown}
       autoComplete={autoComplete}
       description={description}
-      className={localCode ? 'pr-32' : ''}
+      className={localCode ? 'pr-22' : ''}
     />
   );
 
@@ -102,7 +102,7 @@ const BilingualInput = ({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`relative rounded-md px-2.5 text-xs font-semibold ${
+      className={`relative rounded-md px-1.5 text-[11px] font-semibold leading-none ${
         active
           ? 'bg-primary text-white shadow-sm'
           : 'text-[rgb(var(--c-gray-700))] dark:text-[rgb(var(--c-gray-300))]'
@@ -110,7 +110,7 @@ const BilingualInput = ({
     >
       {text}
       {filled && !active && (
-        <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-primary" />
+        <span className="absolute right-px top-px h-1 w-1 rounded-full bg-primary" />
       )}
     </button>
   );
@@ -132,7 +132,7 @@ const BilingualInput = ({
       className="flex h-full rounded-lg bg-gray-2 p-0.5 dark:bg-meta-4"
       dir="ltr"
     >
-      {tab(!showLocal, Boolean(value), 'ENG', () => setShowLocal(false))}
+      {tab(!showLocal, Boolean(value), 'EN', () => setShowLocal(false))}
       {tab(showLocal, Boolean(localValue), localShort, () => setShowLocal(true))}
     </div>
   );
@@ -159,7 +159,7 @@ const BilingualInput = ({
               showLocal ? onLocalChange(event.target.value) : onChange(event as any)
             }
             placeholder={showLocal ? '' : placeholder}
-            className={`${textareaClassName} pr-32`}
+            className={`${textareaClassName} pr-22`}
           />
           <div className="absolute right-1 top-1 h-7">{switcher}</div>
         </div>
@@ -168,7 +168,11 @@ const BilingualInput = ({
   }
 
   // The switch sits inside the box, at its right end; the box keeps room for it.
+  // The help line is drawn here, under the box, not by InputElement: the switch
+  // is pinned to the bottom of this wrapper, and a help line inside it pushed
+  // the switch down onto the text.
   return (
+    <div>
     <div className="relative">
       <div
         dir={showLocal && localInfo?.direction === 'rtl' ? 'rtl' : 'ltr'}
@@ -194,11 +198,10 @@ const BilingualInput = ({
             onChange={(event) => onLocalChange(event.target.value)}
             onKeyDown={onKeyDown}
             autoComplete="off"
-            description={description}
-            className="pr-32"
+            className="pr-22"
           />
         ) : (
-          english
+          React.cloneElement(english, { description: undefined })
         )}
       </div>
       <div className={`absolute bottom-0 right-1 flex items-center ${FIELD_HEIGHT}`} dir="ltr">
@@ -207,10 +210,12 @@ const BilingualInput = ({
           aria-label={t('data.switchLanguage')}
           className="flex h-[calc(100%-8px)] rounded-lg bg-gray-2 p-0.5 dark:bg-meta-4"
         >
-          {tab(!showLocal, Boolean(value), 'ENG', () => setShowLocal(false))}
+          {tab(!showLocal, Boolean(value), 'EN', () => setShowLocal(false))}
           {tab(showLocal, Boolean(localValue), localShort, () => setShowLocal(true))}
         </div>
       </div>
+    </div>
+      {description ? <p className={FIELD_HELP}>{description}</p> : null}
     </div>
   );
 };
