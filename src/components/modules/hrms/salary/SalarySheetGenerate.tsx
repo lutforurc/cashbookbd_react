@@ -26,6 +26,7 @@ import {
 import { fetchPayrollEngine } from '../payroll/payrollSlice';
 import ComponentSalaryGenerate from '../payroll/ComponentSalaryGenerate';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
+import { useTranslation } from 'react-i18next';
 
 /* ================= TYPES ================= */
 interface SalaryRow {
@@ -76,11 +77,6 @@ type AttendanceSalarySummary = {
   overtime_minutes: number;
   overtime_amount: number;
 };
-
-const salarySheetTypeOptions = [
-  { id: "monthly", name: "Monthly Salary" },
-  { id: "overtime", name: "Overtime Salary" },
-];
 
 const pad = (value: number) => String(value).padStart(2, "0");
 const toDateString = (year: number, monthIndex: number, day: number) => `${year}-${pad(monthIndex + 1)}-${pad(day)}`;
@@ -313,7 +309,12 @@ const buildAttendanceSummaryMapFromAttendanceRows = (attendanceRows: any[], leav
 
 /* ================= COMPONENT ================= */
 const SalarySheetGenerate = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch<any>();
+  const salarySheetTypeOptions = [
+    { id: "monthly", name: t('reportLabel.Monthly Salary') },
+    { id: "overtime", name: t('reportLabel.Overtime Salary') },
+  ];
   const location = useLocation();
 
   const { loading } = useSelector((state: any) => state.salary);
@@ -404,7 +405,7 @@ const SalarySheetGenerate = ({ user }: any) => {
 
   // Departments come with the employee settings (empty before the patch).
   const departmentOptions = [
-    { id: '', name: 'All Department' },
+    { id: '', name: t('uiLabel.All Department') },
     ...(Array.isArray(employeeSettings?.employeeSettings?.data?.data?.departments)
       ? employeeSettings.employeeSettings.data.data.departments
       : []),
@@ -490,7 +491,7 @@ const SalarySheetGenerate = ({ user }: any) => {
   /* ================= FETCH DATA ================= */
   const handleSearchButton = async () => {
     if (!monthId) {
-      toast.info("Please select month");
+      toast.info(t('hrmSalaryForm.selectMonth'));
       return;
     }
 
@@ -516,7 +517,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       try {
         attendanceSummary = await fetchAttendanceSalarySummary();
       } catch (attendanceError: any) {
-        toast.info(attendanceError?.response?.data?.message || "Attendance working day not found, month days used.");
+        toast.info(attendanceError?.response?.data?.message || t('hrmSalaryForm.attendanceNotFound'));
       }
 
       // ✅ IMPORTANT: API shape -> SalaryRow shape
@@ -565,9 +566,9 @@ const SalarySheetGenerate = ({ user }: any) => {
       setEmployees(withSequence(sheetRows));
 
       if (sheetRows.length > 0) {
-        toast.success(response.message || "Salary data fetched successfully");
+        toast.success(response.message || t('hrmSalaryForm.dataFetched'));
       } else {
-        toast.info("No salary data found");
+        toast.info(t('hrmSalaryForm.noData'));
       }
     } catch (error: any) {
       toast.info(error);
@@ -610,7 +611,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     const removed = rowToRemove;
     setEmployees((prev) => withSequence(prev.filter((emp) => emp.id !== removed.id)));
     setRowToRemove(null);
-    toast.info(`${removed.name} removed from this sheet`);
+    toast.info(t('hrmSalaryForm.removedFromSheet', { name: removed.name }));
   };
 
   /* ================= CALCULATIONS ================= */
@@ -704,7 +705,7 @@ const SalarySheetGenerate = ({ user }: any) => {
   const columns = [
     {
       key: "serial_no",
-      header: "Sl",
+      header: t('uiLabel.Sl'),
       headerClass: "text-center w-20",
       cellClass: "text-center font-semibold",
       render: (row: SalaryRow) => (
@@ -716,7 +717,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "name",
-      header: "Name of Employee",
+      header: t('reportLabel.Name of Employee'),
       headerClass: "",
       render: (row: SalaryRow) => (
         <>
@@ -729,7 +730,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "month_days",
-      header: "Month Days",
+      header: t('reportLabel.Month Days'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
       render: (row: SalaryRow) => (
@@ -743,7 +744,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "days",
-      header: "Working Day",
+      header: t('reportLabel.Working Day'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
       render: (row: SalaryRow) => (
@@ -758,7 +759,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "monthly_basic_salary",
-      header: "Monthly Basic",
+      header: t('hrmSalaryForm.monthlyBasic'),
       headerClass: "text-right w-35",
       cellClass: "text-right",
       render: (row: SalaryRow) => (
@@ -775,7 +776,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     },
     {
       key: "basic_salary",
-      header: "Basic",
+      header: t('uiLabel.Basic'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
       render: (row: SalaryRow) => (
@@ -792,7 +793,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     ...(includeMobileBill
       ? [{
           key: "others_allowance",
-          header: "Mobile Bill",
+          header: t('uiLabel.Mobile Bill'),
           headerClass: "text-right w-30",
           cellClass: "text-right",
           render: (row: SalaryRow) => (
@@ -810,7 +811,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       ? [
         {
           key: "ot_rate",
-          header: "OT Rate",
+          header: t('uiLabel.OT Rate'),
           headerClass: "text-right w-28",
           cellClass: "text-right",
           render: (row: SalaryRow) => (
@@ -825,20 +826,20 @@ const SalarySheetGenerate = ({ user }: any) => {
         },
         {
           key: "overtime_amount",
-          header: "OT",
+          header: t('hrmSalaryForm.ot'),
           headerClass: "text-right w-28",
           cellClass: "text-right font-semibold text-cyan-700 dark:text-cyan-300",
           render: (row: SalaryRow) => (
-            <div title={`OT Hr.: ${formatOtHours(row.overtime_minutes || 0)}`}>
+            <div title={t('hrmSalaryForm.otHrTitle', { hours: formatOtHours(row.overtime_minutes || 0) })}>
               <div>{thousandSeparator(Number(row.overtime_amount || 0))}</div>
-              <div className="text-[11px] font-normal text-slate-400">{formatOtHours(row.overtime_minutes || 0)} hr</div>
+              <div className="text-[11px] font-normal text-slate-400">{t('hrmSalaryForm.hoursShort', { hours: formatOtHours(row.overtime_minutes || 0) })}</div>
             </div>
           ),
         }]
       : []),
     {
       key: "total",
-      header: "Total",
+      header: t('uiLabel.Total'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-semibold text-green-700 dark:text-green-400 w-30",
       render: (row: SalaryRow) =>
@@ -848,7 +849,7 @@ const SalarySheetGenerate = ({ user }: any) => {
     // ✅ Loan Ded. input এখন loan_balance edit করবে
     {
       key: "loan_balance",
-      header: "Loan Ded.",
+      header: t('hrmSalaryForm.loanDed'),
       headerClass: "text-right w-30",
       cellClass: "text-right",
       render: (row: SalaryRow) => (
@@ -862,11 +863,11 @@ const SalarySheetGenerate = ({ user }: any) => {
 
     {
       key: "attendance_deduction_amount",
-      header: "Att. Ded",
+      header: t('hrmSalaryForm.attDed'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-semibold text-red-700 dark:text-red-400",
       render: (row: SalaryRow) => (
-        <span title={`Absent: ${row.attendance_absent_days || 0}, Unpaid: ${row.attendance_unpaid_leave_days || 0}, Half: ${row.attendance_half_days || 0}, Late: ${row.attendance_late_count || 0} (${row.attendance_late_deduction_days || 0} day), Early: ${row.attendance_early_out_count || 0} (${row.attendance_early_out_deduction_days || 0} day)`}>
+        <span title={t('hrmSalaryForm.attDedTitle', { absent: row.attendance_absent_days || 0, unpaid: row.attendance_unpaid_leave_days || 0, half: row.attendance_half_days || 0, late: row.attendance_late_count || 0, lateDays: row.attendance_late_deduction_days || 0, early: row.attendance_early_out_count || 0, earlyDays: row.attendance_early_out_deduction_days || 0 })}>
           {isDailyLabour(row.employment_type) ? "-" : thousandSeparator(attendanceDeduction(row))}
         </span>
       ),
@@ -875,20 +876,20 @@ const SalarySheetGenerate = ({ user }: any) => {
     // ✅ Net Salary = Total - loan_balance - attendance deduction
     {
       key: "net_salary",
-      header: "Net Salary",
+      header: t('uiLabel.Net Salary'),
       headerClass: "text-right w-30",
       cellClass: "text-right font-bold text-green-700 dark:text-green-400",
       render: (row: SalaryRow) => thousandSeparator(netSalary(row)),
     },
     {
       key: "actions",
-      header: "Action",
+      header: t('uiLabel.Action'),
       headerClass: "text-center max-w-10",
       cellClass: "text-center",
       render: (row: SalaryRow) => (
         <Button
           type="button"
-          title={`Remove ${row.name} from this sheet`}
+          title={t('hrmSalaryForm.removeRowTitle', { name: row.name })}
           onClick={() => setRowToRemove(row)}
           className="text-red-600 hover:text-red-800"
         >
@@ -948,14 +949,14 @@ const SalarySheetGenerate = ({ user }: any) => {
       ).unwrap();
 
       if (response.success) {
-        toast.success(response.message || "Salary generated successfully");
+        toast.success(response.message || t('hrmSalaryForm.generated'));
         setEmployees([]);
         setSearched(false);
       } else {
-        toast.error(response.message || "Something went wrong");
+        toast.error(response.message || t('hrmSalaryForm.somethingWrong'));
       }
     } catch (error: any) {
-      toast.error(error?.message || "Failed to generate salary");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmSalaryForm.generateFailed'));
     } finally {
       setSaveButtonLoading(false);
       setShowConfirm(false);
@@ -968,7 +969,7 @@ const SalarySheetGenerate = ({ user }: any) => {
       const baseData = branchDdlData.protectedData.data;
 
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: "", name: "All Projects" }, ...baseData]);
+        setDropdownData([{ id: "", name: t('uiLabel.All Projects') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -1034,7 +1035,7 @@ const SalarySheetGenerate = ({ user }: any) => {
   if (payrollEngine === 'components') {
     return (
       <div>
-        <HelmetTitle title="Salary Generate" />
+        <HelmetTitle title={t('reportLabel.Salary Generate')} />
         <ComponentSalaryGenerate
           user={user}
           branchId={branchId}
@@ -1066,7 +1067,7 @@ const SalarySheetGenerate = ({ user }: any) => {
 
   return (
     <div>
-      <HelmetTitle title="Salary Generate" />
+      <HelmetTitle title={t('reportLabel.Salary Generate')} />
 
       {/* ===== Top Bar ===== */}
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
@@ -1131,7 +1132,7 @@ const SalarySheetGenerate = ({ user }: any) => {
             onClick={handleSearchButton}
             buttonLoading={searchLoading}
             disabled={searchLoading}
-            label="Search"
+            label={t('uiLabel.Search')}
             icon={<FiSearch className="mr-2" />}
             className="whitespace-nowrap p-2 ml-2 mr-2"
           />
@@ -1142,13 +1143,13 @@ const SalarySheetGenerate = ({ user }: any) => {
             <ButtonLoading
               onClick={() => {
                 if (!branchId || !monthId) {
-                  toast.info(!branchId ? "Please select branch" : "Please select month");
+                  toast.info(!branchId ? t('hrmSalaryForm.selectBranch') : t('hrmSalaryForm.selectMonth'));
                   return;
                 }
                 setShowConfirm(true);
               }}
               buttonLoading={saveButtonLoading}
-              label="Salary Generate"
+              label={t('reportLabel.Salary Generate')}
               className="whitespace-nowrap"
               icon={<FiCheckSquare className="mr-2" />}
             />
@@ -1192,30 +1193,30 @@ const SalarySheetGenerate = ({ user }: any) => {
       {/* ===== FOOTER ===== */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[rgb(var(--c-border))] bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
         <div>
-          Total Employees: <span className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{employees.length}</span>
+          {t('hrmSalaryForm.totalEmployees')}: <span className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{employees.length}</span>
         </div>
 
         <div className="flex flex-wrap justify-end gap-x-6 gap-y-1">
           <div>
-            Total Salary:{" "}
+            {t('hrmSalaryForm.totalSalary')}:{" "}
             <span className="font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">{thousandSeparator(grandTotals.total_salary)}</span>
           </div>
           {includeOvertime && (
             <div>
-              OT:{" "}
+              {t('hrmSalaryForm.ot')}:{" "}
               <span className="font-semibold text-cyan-600 dark:text-cyan-400">{thousandSeparator(grandTotals.overtime_amount)}</span>
             </div>
           )}
           <div>
-            Loan Deduction:{" "}
+            {t('hrmSalaryForm.loanDeduction')}:{" "}
             <span className="font-semibold text-rose-600 dark:text-rose-400">{thousandSeparator(grandTotals?.loan_deduction)}</span>
           </div>
           <div>
-            Att. Deduction:{" "}
+            {t('hrmSalaryForm.attDeduction')}:{" "}
             <span className="font-semibold text-rose-600 dark:text-rose-400">{thousandSeparator(grandTotals.attendance_deduction)}</span>
           </div>
           <div className="font-bold text-emerald-600 dark:text-emerald-400">
-            Net Total: {thousandSeparator(grandTotals.net_salary)}
+            {t('hrmSalaryForm.netTotal')}: {thousandSeparator(grandTotals.net_salary)}
           </div>
         </div>
       </div>
@@ -1223,10 +1224,10 @@ const SalarySheetGenerate = ({ user }: any) => {
 
       <ConfirmModal
         show={showConfirm}
-        title="Confirm Salary Generation"
+        title={t('hrmSalaryForm.confirmGenerateTitle')}
         message={
           <>
-            Proceed with salary for <span className="font-bold mt-1">{monthText}</span>
+            {t('hrmSalaryForm.confirmGenerateMsg')} <span className="font-bold mt-1">{monthText}</span>
           </>
         }
         loading={saveButtonLoading}
@@ -1240,14 +1241,13 @@ const SalarySheetGenerate = ({ user }: any) => {
           the voucher delete uses. */}
       <ConfirmModal
         show={rowToRemove !== null}
-        title="Confirm Deletion"
+        title={t('uiLabel.Confirm Deletion')}
         message={
           <>
-            Are you sure you want to remove
+            {t('hrmSalaryForm.removeAsk')}
             <span className="mt-1 block font-bold">{rowToRemove?.name} ?</span>
             <span className="mt-2 block text-sm text-[rgb(var(--c-text-muted))] dark:text-[rgb(var(--c-text-muted))]">
-              This only takes the employee off this sheet. Nothing is deleted
-              until the sheet is generated.
+              {t('hrmSalaryForm.removeNote')}
             </span>
           </>
         }

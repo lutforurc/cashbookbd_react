@@ -519,7 +519,8 @@ const RoomsTab = ({ branchId, branchName }: { branchId: number; branchName?: str
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'text-center w-28',
+        width: '90px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons

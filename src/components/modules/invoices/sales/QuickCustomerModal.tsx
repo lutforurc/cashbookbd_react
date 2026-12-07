@@ -39,6 +39,8 @@ interface QuickCustomerModalProps {
   entityLabel?: string;
   defaultTypeId?: string;
   initialName?: string;
+  initialMobile?: string;
+  initialAddress?: string;
 }
 
 const createInitialFormData = (defaultTypeId = '1'): QuickCustomerFormData => ({
@@ -58,6 +60,8 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
   entityLabel = 'Customer',
   defaultTypeId = '1',
   initialName = '',
+  initialMobile = '',
+  initialAddress = '',
 }) => {
   const dispatch = useDispatch<any>();
   const area = useSelector((s: any) => s.area);
@@ -83,9 +87,11 @@ const QuickCustomerModal: React.FC<QuickCustomerModalProps> = ({
     setFormData({
       ...createInitialFormData(defaultTypeId),
       name: initialName,
+      mobile: initialMobile,
+      manual_address: initialAddress,
     });
     setErrors({});
-  }, [defaultTypeId, dispatch, initialName, isOpen]);
+  }, [defaultTypeId, dispatch, initialName, initialMobile, initialAddress, isOpen]);
 
   useEffect(() => {
     if (!isOpen || !needHandleByEmployee) return;

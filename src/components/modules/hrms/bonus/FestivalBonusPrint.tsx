@@ -4,6 +4,8 @@ import PadPrinting from "../../../utils/utils-functions/PadPrinting";
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { formatDate, formatPaymentMonth } from "../../../utils/utils-functions/formatDate";
+import { useTranslation } from "react-i18next";
+import { rl } from "../../../../i18n/reportLabel";
 
 type BonusHistory = {
   serial_no?: number;
@@ -68,7 +70,8 @@ const getMeta = (meta?: string | any) => {
 const sum = (arr: number[]) => arr.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0);
 
 const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ rows, meta, title = "Bonus Sheet", rowsPerPage = 18, fontSize = 10, vr_no, vr_date }, ref) => {
+  ({ rows, meta, title, rowsPerPage = 18, fontSize = 10, vr_no, vr_date }, ref) => {
+    const { t } = useTranslation();
     const safeRows = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(safeRows, rowsPerPage);
     const fs = fontSize;
@@ -104,33 +107,33 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
               <PadPrinting />
               <div className="grid grid-cols-3 items-center">
                 <div className="text-xs">
-                  <span className="font-semibold text-[11px]">Vr. No. & Date:</span> {vr_no || "-"},{" "}{vr_date ? formatDate(vr_date) : "-"}
+                  <span className="font-semibold text-[11px]">{rl('Vr. No. & Date:')}</span> {vr_no || "-"},{" "}{vr_date ? formatDate(vr_date) : "-"}
                 </div>
-                <h1 className="text-center text-xl font-bold">{title}</h1>
+                <h1 className="text-center text-xl font-bold">{title ?? t('uiLabel.Bonus Sheet')}</h1>
                 <div />
               </div>
 
               <div className="mt-2 flex justify-between text-sm">
                 <div>
-                  <span className="font-semibold">Bonus Title:</span> {metaInfo.bonus_title || "-"}
+                  <span className="font-semibold">{t('hrmBonus.bonusTitleColon')}</span> {metaInfo.bonus_title || "-"}
                 </div>
                 <div>
-                  <span className="font-semibold">Bonus Month:</span> {formatPaymentMonth(metaInfo.month_id)}
+                  <span className="font-semibold">{t('hrmBonus.bonusMonthColon')}</span> {formatPaymentMonth(metaInfo.month_id)}
                 </div>
               </div>
 
               <table className="mt-3">
                 <thead>
                   <tr>
-                    <th style={{ fontSize: fs }}>SL</th>
-                    <th style={{ fontSize: fs }} className="text-left">Employee</th>
-                    <th style={{ fontSize: fs }}>Basic Salary</th>
-                    <th style={{ fontSize: fs }}>Bonus %</th>
-                    <th style={{ fontSize: fs }}>Bonus</th>
-                    <th style={{ fontSize: fs }}>Paid</th>
-                    <th style={{ fontSize: fs }}>Due</th>
-                    <th style={{ fontSize: fs }}>Payment Vr.</th>
-                    <th style={{ fontSize: fs }}>Signature</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.SL')}</th>
+                    <th style={{ fontSize: fs }} className="text-left">{t('uiLabel.Employee')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Basic Salary')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Bonus %')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Bonus')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Paid')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Due')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Payment Vr.')}</th>
+                    <th style={{ fontSize: fs }}>{t('uiLabel.Signature')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -177,7 +180,7 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th colSpan={2} style={{ fontSize: fs, textAlign: "right" }}>Page Total</th>
+                    <th colSpan={2} style={{ fontSize: fs, textAlign: "right" }}>{t('uiLabel.Page Total')}</th>
                     <th style={{ fontSize: fs, textAlign: "right" }}>{thousandSeparator(pageBasic)}</th>
                     <th />
                     <th style={{ fontSize: fs, textAlign: "right" }}>{thousandSeparator(pageBonus)}</th>
@@ -189,7 +192,7 @@ const FestivalBonusPrint = React.forwardRef<HTMLDivElement, Props>(
                   </tr>
                   {pageIndex === pages.length - 1 && (
                     <tr>
-                      <th colSpan={2} style={{ fontSize: fs, textAlign: "right" }}>Grand Total</th>
+                      <th colSpan={2} style={{ fontSize: fs, textAlign: "right" }}>{t('uiLabel.Grand Total')}</th>
                       <th style={{ fontSize: fs, textAlign: "right" }}>{thousandSeparator(grandBasic)}</th>
                       <th />
                       <th style={{ fontSize: fs, textAlign: "right" }}>{thousandSeparator(grandBonus)}</th>

@@ -3,6 +3,7 @@ import { CARD } from '../../../../theme/surfaceStyles';
 import { buttonClass } from '../../../../theme/buttonStyles';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -146,6 +147,7 @@ const rowNoteText = (row: any) =>
   '';
 
 const SalesLedger = (user: any) => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const highlightRules = useHighlightRules();
   const navigate = useNavigate();
@@ -378,7 +380,27 @@ const SalesLedger = (user: any) => {
   useEffect(() => {
     if (!ledgerData.isLoading) {
       if (Array.isArray(ledgerData?.data)) {
-        setTableData(ledgerData.data);
+        // A Credit Note row (Cancel Undelivered Quantity) is worded here, where
+        // the words can be translated: its note names the invoice it credits,
+        // and the screen, the print and the designer all print the note.
+        setTableData(
+          ledgerData.data.map((row: any) =>
+            row?.is_credit_note
+              ? {
+                  ...row,
+                  sales_master: {
+                    ...row.sales_master,
+                    notes: [
+                      `${t('delivery.cancelRemaining.creditNote')}: ${row.credit_note_invoice_no ?? ''}`,
+                      row.credit_note_reason,
+                    ]
+                      .filter(Boolean)
+                      .join(' - '),
+                  },
+                }
+              : row,
+          ),
+        );
       } else {
         setTableData([]); // 🔥 CLEAR OLD DATA
       }
@@ -1090,6 +1112,7 @@ const SalesLedger = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '150px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
@@ -1116,8 +1139,8 @@ const SalesLedger = (user: any) => {
             canShowApproveAction={canShowApproveAction}
             canShowRemoveApprovalAction={canShowRemoveApprovalAction}
             canShowPrintAction={canEditVoucher}
-            canShowChallanAction={canPrintChallan}
-            canShowEditAction={canEditVoucher && !isApproved}
+            canShowChallanAction={canPrintChallan && !row?.is_credit_note}
+            canShowEditAction={canEditVoucher && !isApproved && !row?.is_credit_note}
             canEditVoucher={canEditVoucher}
             stopPropagation
             printTitle="Print Invoice"

@@ -16,6 +16,23 @@
  * which is a separate mode and not this one.
  */
 
+import {
+  ALL_LPG_LINE_FIELDS,
+  LPG_INFO_FIELDS,
+  LPG_PAPER_LIST,
+  isLpgDocType,
+  lpgLineFields,
+  lpgPaper,
+  lpgPresets,
+  type LpgDocType,
+} from './papers/lpgPapers';
+import {
+  DELIVERY_REPORT_INFO_FIELDS,
+  DELIVERY_REPORT_LINE_FIELDS,
+  DELIVERY_REPORT_PRESETS,
+  deliveryReportPaper,
+} from './papers/deliveryReportPapers';
+
 /**
  * Which paper. One renderer draws all of them; what differs is the field
  * catalogue each may draw from and the layout it starts out with.
@@ -36,7 +53,27 @@
  * against PrintTemplateController::DOC_TYPES. A new one needs a row in both
  * lists, and renaming one orphans every layout saved under the old name.
  */
+import {
+  QUOTATION_CONVERSION_INFO_FIELDS,
+  QUOTATION_CONVERSION_LINE_FIELDS,
+  QUOTATION_CONVERSION_PRESETS,
+  QUOTATION_EXPIRING_INFO_FIELDS,
+  QUOTATION_EXPIRING_LINE_FIELDS,
+  QUOTATION_EXPIRING_PRESETS,
+  QUOTATION_REGISTER_INFO_FIELDS,
+  QUOTATION_REGISTER_LINE_FIELDS,
+  QUOTATION_REGISTER_PRESETS,
+  QUOTATION_REPORT_INFO_FIELDS,
+  QUOTATION_REPORT_LINE_FIELDS,
+  quotationConversionPaper,
+  quotationExpiringPaper,
+  quotationRegisterPaper,
+} from './papers/quotationReportPapers';
+
 export type DocType =
+  | 'quotation_register'
+  | 'quotation_expiring'
+  | 'quotation_conversion'
   | 'sales_challan'
   | 'sales_order'
   | 'hotel_money_receipt'
@@ -55,7 +92,10 @@ export type DocType =
   | 'company_scheme_receipts'
   | 'product_stock'
   | 'stock_details'
-  | 'salary_sheet';
+  | 'salary_sheet'
+  | 'quotation'
+  | 'delivery_report'
+  | LpgDocType;
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -159,6 +199,34 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'stock_details',
     name: 'Stock Details',
     hint: 'The same stocktake with each product’s rate and value beside it.',
+  },
+  {
+    id: 'quotation',
+    name: 'Quotation',
+    hint: 'The price offer a customer gets before the sale: products, rates, VAT, validity and terms.',
+  },
+  {
+    id: 'quotation_register',
+    name: 'Quotation Register',
+    hint: 'The report: every quotation in a period, its status, total and the invoices made from it.',
+  },
+  {
+    id: 'quotation_expiring',
+    name: 'Quotations Expiring Soon',
+    hint: 'The report: open quotations running out soon, and those already past their date.',
+  },
+  {
+    id: 'quotation_conversion',
+    name: 'Quotation Conversion Summary',
+    hint: 'The report: how many quotations became sales in a period, and by whom.',
+  },
+  // The six LPG reports -- see papers/lpgPapers.ts.
+  ...LPG_PAPER_LIST,
+  // See papers/deliveryReportPapers.ts.
+  {
+    id: 'delivery_report',
+    name: 'Delivery Report',
+    hint: 'Which invoices are fully delivered, which partly, and which not yet.',
   },
 ];
 
@@ -913,8 +981,9 @@ export type FieldDef = {
    *   date     DD/MM/YYYY, the way the desk reads a date
    *   words    the figure at `from`, spelled out
    *   percent  a rate as somebody says it -- "15%", "7.5%"
+   *   count    a figure like money, but a whole count drops its ".00" (LPG cylinders)
    */
-  format?: 'money' | 'money2' | 'date' | 'words' | 'percent';
+  format?: 'money' | 'money2' | 'date' | 'words' | 'percent' | 'count';
   /** For `format: 'words'` -- which key holds the figure to spell. */
   from?: string;
 };
@@ -1411,6 +1480,8 @@ export const SALES_INVOICE_FIELD_CATALOG: FieldDef[] = [
   { key: 'vr_no', name: 'Invoice No', group: 'voucher' },
   { key: 'vr_date', name: 'Invoice Date', group: 'voucher', format: 'date' },
   { key: 'order_number', name: 'Order Number', group: 'voucher' },
+  // "Ref: QT-2612-00001" when the invoice came from a quotation, else blank.
+  { key: 'quotation_ref', name: 'Quotation Ref', group: 'voucher' },
   { key: 'delivery_location', name: 'Delivery Location', group: 'voucher' },
   { key: 'vehicle_no', name: 'Vehicle No', group: 'transport' },
   // The figures a Tiles and Sanitary shop writes beside the system's own --
@@ -1524,6 +1595,60 @@ export const SALES_INVOICE_LINE_FIELDS: FieldDef[] = [
   { key: 'packaging_text', name: 'Packaging', group: 'line' },
   { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
   { key: 'amount', name: 'Amount', group: 'line', numeric: true, format: 'money' },
+];
+
+/**
+ * The Quotation -- a price offer, not a voucher. Nothing on it is posted.
+ *
+ * Party, branch, discount and total keys reuse the sales invoice's names
+ * (same facts); the rest are the quotation's own. The keys are what
+ * quotationDocument.ts fills from GET quotation/show/{id}. `net_amount` is the
+ * quotation's total, so `amount_words` spells it with no rule of its own.
+ */
+export const QUOTATION_FIELD_CATALOG: FieldDef[] = [
+  { key: 'party_name', name: 'Customer / Prospect Name', group: 'party' },
+  { key: 'mobile', name: 'Mobile', group: 'party' },
+  { key: 'manual_address', name: 'Address', group: 'party' },
+
+  { key: 'quotation_no', name: 'Quotation No', group: 'voucher' },
+  { key: 'revision', name: 'Revision', group: 'voucher' },
+  { key: 'quotation_date', name: 'Quotation Date', group: 'voucher', format: 'date' },
+  { key: 'valid_until', name: 'Valid Until', group: 'voucher', format: 'date' },
+  { key: 'status_label', name: 'Status', group: 'voucher' },
+  { key: 'terms', name: 'Terms & Conditions', group: 'voucher' },
+  { key: 'notes', name: 'Notes', group: 'voucher' },
+  { key: 'created_by', name: 'Prepared By', group: 'voucher' },
+  { key: 'printed_by', name: 'Printed By (signed in user)', group: 'voucher' },
+  { key: 'branch_name', name: 'Branch', group: 'voucher' },
+  { key: 'branch_address', name: 'Branch Address', group: 'voucher' },
+  { key: 'printed_at', name: 'Print Time', group: 'voucher' },
+
+  { key: 'blank', name: 'Blank line', group: 'manual' },
+  { key: 'rule', name: 'Line', group: 'rule' },
+
+  { key: 'subtotal', name: 'Subtotal', group: 'total', numeric: true, format: 'money' },
+  { key: 'discount_amount', name: 'Discount', group: 'total', numeric: true, format: 'money' },
+  { key: 'vat_amount', name: 'TDS / VAT', group: 'total', numeric: true, format: 'money' },
+  // "(5%)" when the VAT / discount was typed as a percent, blank when Fixed --
+  // a token in a totals label: "TDS / VAT {vat_percent_text} Tk.".
+  { key: 'vat_percent_text', name: 'VAT %', group: 'total' },
+  { key: 'discount_percent_text', name: 'Discount %', group: 'total' },
+  { key: 'net_amount', name: 'Total', group: 'total', numeric: true, format: 'money' },
+  { key: 'amount_words', name: 'Amount In Words', group: 'total', format: 'words', from: 'net_amount' },
+  { key: 'line_count', name: 'Number of Items', group: 'total', numeric: true },
+];
+
+/** One product line of a quotation. VAT and discount are one amount each on the whole quote, not per line. */
+export const QUOTATION_LINE_FIELDS: FieldDef[] = [
+  { key: 'sl', name: 'Sl. No.', group: 'line' },
+  { key: 'product_name', name: 'Product Name', group: 'line' },
+  { key: 'code', name: 'Code', group: 'line' },
+  { key: 'description', name: 'Description', group: 'line' },
+  { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
+  { key: 'unit', name: 'Unit', group: 'line' },
+  { key: 'qty_unit', name: 'Quantity + Unit', group: 'line' },
+  { key: 'price', name: 'Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'amount', name: 'Line Total', group: 'line', numeric: true, format: 'money' },
 ];
 
 /**
@@ -2367,6 +2492,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   // keys on top, because most of the challan's keys resolve on this report to a
   // nought that reads as a figure. See the note on LEDGER_DETAILS_INFO_FIELDS.
   if (docType === 'ledger_details') return LEDGER_DETAILS_INFO_FIELDS;
+  if (isLpgDocType(docType)) return LPG_INFO_FIELDS;
   // Its own catalogue for the same reason Ledger Details has one: most of the
   // challan's keys resolve on this report to a nought that reads as a figure.
   if (docType === 'ledger') return LEDGER_REPORT_INFO_FIELDS;
@@ -2376,6 +2502,11 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_INFO_FIELDS;
+  if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_INFO_FIELDS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_INFO_FIELDS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_INFO_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_FIELDS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_FIELDS;
   if (docType === 'sales_invoice') return SALES_INVOICE_FIELD_CATALOG;
@@ -2419,6 +2550,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'stock_details') return STOCK_DETAILS_LINE_FIELDS;
   if (isLedger(docType)) return LEDGER_LINE_FIELDS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_LINE_FIELDS;
+  if (isLpgDocType(docType)) return lpgLineFields(docType);
   if (docType === 'ledger') return LEDGER_REPORT_LINE_FIELDS;
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
@@ -2426,6 +2558,11 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_LINE_FIELDS;
+  if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_LINE_FIELDS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_LINE_FIELDS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_LINE_FIELDS;
   if (docType === 'hotel_bill') return HOTEL_BILL_LINE_FIELDS;
   // A money receipt has none: it is one payment, and a table on it would be the
   // bill -- which is precisely the document a receipt must not become.
@@ -2495,6 +2632,14 @@ const byKey = (list: FieldDef[]) =>
  * asks them without knowing which document it is drawing.
  */
 const ALL_INFO_BY_KEY = byKey([
+  // The three Quotation reports: own qt_* keys, shared ones renamed by whatever follows.
+  ...QUOTATION_REPORT_INFO_FIELDS,
+  // Delivery Report first: its own keys, and the shared ones it names are renamed by those below.
+  ...DELIVERY_REPORT_INFO_FIELDS,
+  // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
+  ...LPG_INFO_FIELDS,
+  // First: it shares its keys with the sales invoice and renames none of them.
+  ...QUOTATION_FIELD_CATALOG,
   // ⚠️ FIRST, not last, and it shares every key it has with a catalogue below --
   // debit, credit, balance, and the voucher/party words all mean here what they
   // mean everywhere. First, it names nothing and renames nothing; anything it
@@ -2529,6 +2674,10 @@ const ALL_INFO_BY_KEY = byKey([
 ]);
 
 const ALL_LINE_BY_KEY = byKey([
+  ...QUOTATION_REPORT_LINE_FIELDS,
+  ...DELIVERY_REPORT_LINE_FIELDS,
+  ...ALL_LPG_LINE_FIELDS,
+  ...QUOTATION_LINE_FIELDS,
   // First for the reason the info map above is: every key it has is shared --
   // product, qty, rate, debit, credit, the balance -- so it adds nothing and
   // renames nothing.
@@ -3473,6 +3622,117 @@ const salesInvoice = (): PrintTemplate => ({
       show: true,
       space: 50,
       items: [{ label: 'Authorized Signature', field: 'printed_by' }],
+    }),
+  ],
+});
+
+/**
+ * The Quotation's built-in layout: pad, title, who and which quote, the lines,
+ * the figures, the terms, and two signatures.
+ */
+const quotationPaper = (): PrintTemplate => ({
+  version: 1,
+  docType: 'quotation',
+  orientation: 'portrait',
+  pageSize: 'a4',
+  fontSize: 13,
+  rowsPerPage: 0,
+  marginLeft: MARGIN_LEFT,
+  marginRight: MARGIN_RIGHT,
+  showFooter: true,
+  bands: [
+    band<HeaderBand>({ id: 'header', type: 'header', show: true }),
+    band<TitleBand>({
+      id: 'title',
+      type: 'title',
+      show: true,
+      text: 'Quotation',
+      align: 'center',
+      scale: 1.5,
+      underline: false,
+    }),
+    band<InfoBand>({
+      id: 'info',
+      type: 'info',
+      show: true,
+      columns: 2,
+      layout: 'rows',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'party_name', label: 'Name' },
+        { field: 'quotation_no', label: 'Quotation No' },
+        { field: 'mobile', label: 'Mobile', hideIfEmpty: true },
+        { field: 'quotation_date', label: 'Date' },
+        { field: 'manual_address', label: 'Address', hideIfEmpty: true },
+        { field: 'valid_until', label: 'Valid Until', hideIfEmpty: true },
+        { field: 'revision', label: 'Revision', hideIfEmpty: true },
+      ],
+    }),
+    band<TableBand>({
+      id: 'table',
+      type: 'table',
+      show: true,
+      bordered: true,
+      repeatHeader: true,
+      fillerRows: 0,
+      totalRow: false,
+      totalRowLabel: 'Total',
+      columns: [
+        { field: 'sl', label: '#', width: 5, align: 'center' },
+        { field: 'product_name', label: 'Product', width: 56, align: 'left', subField: 'description' },
+        { field: 'qty_unit', label: 'Qty', width: 11, align: 'center' },
+        { field: 'price', label: 'Rate', width: 12, align: 'right' },
+        { field: 'amount', label: 'Total', width: 16, align: 'right' },
+      ],
+    }),
+    band<TotalsBand>({
+      id: 'totals',
+      type: 'totals',
+      show: true,
+      align: 'right',
+      layout: 'rows',
+      items: [
+        { field: 'subtotal', label: 'Subtotal Tk.' },
+        { field: 'vat_amount', label: 'TDS / VAT {vat_percent_text} Tk.', hideIfEmpty: true },
+        { field: 'discount_amount', label: 'Discount {discount_percent_text} Tk.', hideIfEmpty: true },
+        { field: 'net_amount', label: 'Total Tk.', ruleAbove: true },
+      ],
+    }),
+    band<InfoBand>({
+      id: 'amount-words',
+      type: 'info',
+      show: true,
+      columns: 1,
+      layout: 'inline',
+      boxed: false,
+      labelWidth: DEFAULT_LABEL_WIDTH,
+      rowPadding: DEFAULT_ROW_PADDING,
+      rowGap: DEFAULT_ROW_GAP,
+      items: [
+        { field: 'amount_words', label: 'In Words', hideIfEmpty: true },
+        { field: 'notes', label: 'Notes', hideIfEmpty: true },
+      ],
+    }),
+    band<NotesBand>({
+      id: 'terms',
+      type: 'notes',
+      show: true,
+      text: '{terms}',
+      align: 'left',
+      boxed: true,
+    }),
+    band<SignatureBand>({
+      id: 'signature',
+      type: 'signature',
+      show: true,
+      space: 50,
+      items: [
+        { label: 'Prepared by', field: 'created_by' },
+        { label: 'Authorised signature' },
+      ],
     }),
   ],
 });
@@ -4580,7 +4840,7 @@ const salarySheetPaperBangla = (): PrintTemplate => {
       ...(one.text !== undefined ? { text: bn(one.text) } : {}),
       ...(one.totalRowLabel !== undefined ? { totalRowLabel: bn(one.totalRowLabel) } : {}),
       ...(one.items ? { items: one.items.map((item: any) => ({ ...item, label: bn(item.label) })) } : {}),
-      ...(one.columns
+      ...(Array.isArray(one.columns)
         ? { columns: one.columns.map((column: any) => ({ ...column, label: bn(column.label), group: bn(column.group) })) }
         : {}),
     })),
@@ -4701,6 +4961,15 @@ export const ORDER_PRESETS: PresetDef[] = [
   },
 ];
 
+export const QUOTATION_PRESETS: PresetDef[] = [
+  {
+    id: 'standard',
+    name: 'Standard Quotation',
+    hint: 'Pad, the offered lines with VAT, the total in words, terms and two signatures.',
+    build: quotationPaper,
+  },
+];
+
 /**
  * The hotel's papers ship with one layout each rather than a shelf of them.
  *
@@ -4732,6 +5001,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'sales_ledger') return SALES_LEDGER_PRESETS;
   if (docType === 'purchase_ledger') return PURCHASE_LEDGER_PRESETS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_PRESETS;
+  if (isLpgDocType(docType)) return lpgPresets(docType);
   if (docType === 'ledger') return LEDGER_REPORT_PRESETS;
   if (docType === 'due_list') return DUE_LIST_PRESETS;
   if (docType === 'product_stock') return PRODUCT_STOCK_PRESETS;
@@ -4741,6 +5011,11 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'salary_sheet') return SALARY_SHEET_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
+  if (docType === 'delivery_report') return DELIVERY_REPORT_PRESETS;
+  if (docType === 'quotation') return QUOTATION_PRESETS;
+  if (docType === 'quotation_register') return QUOTATION_REGISTER_PRESETS;
+  if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_PRESETS;
+  if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_PRESETS;
   if (docType === 'hotel_bill') return HOTEL_BILL_PRESETS;
   if (docType === 'hotel_money_receipt') return HOTEL_RECEIPT_PRESETS;
   return CHALLAN_PRESETS;
@@ -4750,6 +5025,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'sales_ledger') return ledgerHeading('sales_ledger', 'Sales Ledger');
   if (docType === 'purchase_ledger') return ledgerHeading('purchase_ledger', 'Purchase Ledger');
   if (docType === 'ledger_details') return ledgerStatement();
+  if (isLpgDocType(docType)) return lpgPaper(docType);
   if (docType === 'ledger') return ledgerReport();
   if (docType === 'due_list') return dueListPaper();
   if (docType === 'product_stock') return productStockPaper();
@@ -4759,6 +5035,11 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'salary_sheet') return salarySheetPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
+  if (docType === 'delivery_report') return deliveryReportPaper();
+  if (docType === 'quotation') return quotationPaper();
+  if (docType === 'quotation_register') return quotationRegisterPaper();
+  if (docType === 'quotation_expiring') return quotationExpiringPaper();
+  if (docType === 'quotation_conversion') return quotationConversionPaper();
   if (docType === 'hotel_bill') return hotelBill();
   if (docType === 'hotel_money_receipt') return hotelReceipt();
   if (docType === 'sales_invoice') return salesInvoice();

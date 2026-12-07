@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { FiCheckSquare, FiRefreshCcw, FiSearch, FiTrash2, FiX } from "react-icons/fi";
@@ -34,6 +35,7 @@ import { Button } from '../../../../pages/UiElements/CustomButtons';
  * holds rather than a copy that can drift away from it.
  */
 const AccountOpeningBalance = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const settings = useSelector((state: any) => state.settings);
@@ -257,10 +259,11 @@ const AccountOpeningBalance = () => {
       header: '',
       headerClass: 'text-right',
       // The table lays out fixed, so a column left without a width takes an
-      // equal share of what is going -- which left the buttons stranded in the
-      // middle of a quarter-page column. Held to what the three buttons need,
-      // the account names get the rest.
-      cellClass: 'text-right w-72',
+      // equal share of what is going. Icon alone, the word kept as a tooltip --
+      // the Customer and Product opening lists write this same trio that way --
+      // so the account names get the rest.
+      width: '140px',
+      cellClass: 'text-right',
       render: (row: OpeningAccount) => (
         <div className="flex justify-end">
           {/* Three slots of equal width, always three. Delete comes and goes as
@@ -271,7 +274,8 @@ const AccountOpeningBalance = () => {
             <ButtonLoading
               className={ROW_ACTION_BUTTON_CLASS}
               size="sm"
-              label="Save"
+              label=""
+              title="Save"
               type="button"
               icon={<FiCheckSquare size={14} />}
               buttonLoading={savingId === row.id}
@@ -282,7 +286,8 @@ const AccountOpeningBalance = () => {
               icon={<FiX size={14} />}
               className={ROW_ACTION_BUTTON_CLASS}
               size="sm"
-              label="Cancel"
+              label=""
+              title="Cancel"
               type="button"
               disabled={editedRows[row.id] === undefined}
               onClick={() => clearDraft(row.id)}
@@ -298,7 +303,8 @@ const AccountOpeningBalance = () => {
                   variant="danger"
                   className={ROW_ACTION_BUTTON_CLASS}
                   size="sm"
-                  label="Delete"
+                  label=""
+                  title="Delete"
                   type="button"
                   buttonLoading={deletingId === row.id}
                   disabled={deletingId === row.id}
@@ -317,8 +323,7 @@ const AccountOpeningBalance = () => {
       <>
         <HelmetTitle title="Account Opening Balance" />
         <div className="rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 text-center text-slate-600 shadow-default dark:text-slate-300">
-          Opening balances are switched off for this branch. Turn them on in the
-          branch settings to record what cash and the bank accounts started with.
+          {t('openingOff.accounts')}
         </div>
       </>
     );

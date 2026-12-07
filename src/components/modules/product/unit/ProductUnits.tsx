@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import Loader from '../../../../common/Loader';
-import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import SearchInput from '../../../utils/fields/SearchInput';
 import Table from '../../../utils/others/Table';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -110,14 +111,9 @@ const ProductUnits = () => {
       key: 'action',
       header: 'Action',
       render: (row: any) => (
-        <ButtonLoading
-          onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)}
-          buttonLoading={false}
-          label="Edit"
-          size="sm"
-          className="h-7! whitespace-nowrap text-center mr-0"
-          icon={<FiEdit2 className="text-lg mr-2" />}
-        />
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => navigate(`/product-unit/unit-edit/${row.id}`)} />
+        </div>
       ),
     },
   ];

@@ -84,6 +84,7 @@ const CoaL1 = () => {
         {
             key: 'action',
             header: 'Action',
+            width: '180px',
             headerClass: 'text-center',
             cellClass: 'text-center',
             render: (data: any) => (

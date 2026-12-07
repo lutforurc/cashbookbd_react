@@ -172,7 +172,8 @@ const RoomTypesTab = ({ branchId }: { branchId: number }) => {
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'text-center w-28',
+        width: '90px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons

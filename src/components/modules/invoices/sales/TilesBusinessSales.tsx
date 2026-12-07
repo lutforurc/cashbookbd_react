@@ -53,6 +53,10 @@ import StockShortageModal, {
   StockShortage,
 } from '../../../utils/components/StockShortageModal';
 import { INVOICE_WORKFLOW_TILES } from '../shared/invoiceWorkflow';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import useQuotationPrefill from '../../quotation/useQuotationPrefill';
+import QuotationCustomerConfirm from '../../quotation/QuotationCustomerConfirm';
 
 /**
  * The two dates this screen holds are 'YYYY-MM-DD' strings -- the shape the API
@@ -141,7 +145,7 @@ const TilesBusinessSales = () => {
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   // The invoice waiting on an answer, held with the question so Continue can
   // send exactly what was refused rather than whatever the form holds by then.
-  const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any }) | null>(null);
+  const [stockWarning, setStockWarning] = useState<(StockShortage & { payload: any; isUpdate?: boolean }) | null>(null);
   const [warehouseDdlData, setWarehouseDdlData] = useState<any[]>([]);
   const [salesType, setSalesType] = useState('1');
   const [unit, setUnit] = useState<string | null>(null);
@@ -165,6 +169,17 @@ const TilesBusinessSales = () => {
   // What the chosen party already owed this branch before the bill being
   // written. Zero means nothing owing, or a cash sale -- see loadPreviousBalance.
   const [previousBalance, setPreviousBalance] = useState(0);
+
+  // A quotation being turned into this invoice (?quotation=<id>). The customer
+  // has to be confirmed before the save goes through -- see handleInvoiceSave.
+  const { t } = useTranslation('common');
+  const navigate = useNavigate();
+  const quotation = useQuotationPrefill();
+  const quotationAppliedRef = useRef<number | null>(null);
+  const [quotationCustomerOk, setQuotationCustomerOk] = useState(false);
+  const [showQuotationCustomer, setShowQuotationCustomer] = useState(false);
+  const [customerDraftContact, setCustomerDraftContact] = useState({ mobile: '', address: '' });
+  const [savedQuotationId, setSavedQuotationId] = useState('');
 
   useEffect(() => {
     dispatch(userCurrentBranch());
@@ -234,6 +249,8 @@ const TilesBusinessSales = () => {
     // asked for the reference to be kept from them. It shows in the popup and
     // nowhere else.
     referrer_id: string;
+    // The quotation this invoice converts, '' when none. Sent only when set.
+    quotation_id: string;
   }
 
   const initialFormData = {
@@ -256,6 +273,7 @@ const TilesBusinessSales = () => {
     invoice_deducts_stock: '1',
     delivery_locked: false,
     referrer_id: '',
+    quotation_id: '',
   };
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
@@ -399,6 +417,8 @@ const TilesBusinessSales = () => {
     const isCashCustomer = Number(option?.value) === 17;
 
     setIsReceivedAmtManuallyEdited(false);
+    // Picking a customer on purpose is the confirmation a quotation asks for.
+    setQuotationCustomerOk(true);
     setFormData({
       ...formData,
       [key]: option.value,
@@ -472,6 +492,7 @@ const TilesBusinessSales = () => {
 
   const openCustomerModal = (typedName = '') => {
     setCustomerDraftName(typedName);
+    setCustomerDraftContact({ mobile: '', address: '' });
     setShowCustomerModal(true);
   };
 
@@ -594,6 +615,10 @@ const TilesBusinessSales = () => {
         // Read from the response's own key, not from the voucher model: the
         // link lives on its own table, so nothing about it is on the voucher.
         referrer_id: sales.data.referrer_id ? String(sales.data.referrer_id) : '',
+        // Kept on an update, so the quotation link survives the edit.
+        quotation_id: String(
+          sales.data.quotation_id ?? sales.data.transaction?.sales_master?.quotation_id ?? '',
+        ),
       };
       setFormData(updatedFormData);
       setIsReceivedAmtManuallyEdited(false);
@@ -621,6 +646,50 @@ const TilesBusinessSales = () => {
       transportationAmt: '',
     }));
   }, []);
+
+  /**
+   * The quotation's remaining lines land on the table as if typed: same row
+   * shape as addProduct, the branch's own godown on each line. Like this
+   * invoice, the quote has no per-line discount: its one discount amount and
+   * its one VAT amount land on Discount and TDS / VAT (the server sends both
+   * only before the first invoice), so the invoice total matches the quote.
+   */
+  useEffect(() => {
+    const q = quotation.data;
+    if (!q || quotationAppliedRef.current === q.quotation_id) return;
+    // ponytail: waits for the branch godown; a branch with none never fills.
+    if (!defaultWarehouseId) return;
+    quotationAppliedRef.current = q.quotation_id;
+
+    const products: Product[] = (q.items || []).map((item, index) => {
+      const qty = Number(item.qty) || 0;
+      const rate = Number(item.rate) || 0;
+      return {
+        id: Date.now() + index,
+        product: Number(item.product_id),
+        product_name: item.product_name || '',
+        product_code: item.product_code || '',
+        serial_no: '',
+        unit: item.unit_name || '',
+        qty,
+        price: rate,
+        warehouse: defaultWarehouseId,
+      };
+    });
+    const totalDiscount = Number(q.discount) || 0;
+    const quoteVat = Number(q.vat) || 0;
+
+    setFormData((prev) => ({
+      ...prev,
+      quotation_id: String(q.quotation_id),
+      products,
+      discountAmt: totalDiscount || '',
+      ...(quoteVat > 0 ? { tdsAmount: quoteVat } : {}),
+      notes: q.notes || prev.notes,
+    }));
+    setQuotationCustomerOk(false);
+    setShowQuotationCustomer(true);
+  }, [quotation.data, defaultWarehouseId]);
 
 
 
@@ -867,6 +936,11 @@ const TilesBusinessSales = () => {
   });
 
   const handleInvoiceSave = async () => {
+    if (formData.quotation_id && !quotationCustomerOk) {
+      toast.info(t('quotationConvert.confirmFirst'));
+      setShowQuotationCustomer(true);
+      return;
+    }
     setSaveButtonLoading(true);
     const validationMessages = validateForm(formData, invoiceMessage);
     if (validationMessages) {
@@ -887,6 +961,8 @@ const TilesBusinessSales = () => {
       ...formData,
       ...chargePayload(),
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
+      // undefined drops the key: no quotation, nothing sent.
+      quotation_id: formData.quotation_id || undefined,
       // Stored on the voucher so a report's Edit button can reopen this form
       // even when the branch also has the order-driven one. The number cannot
       // say it: both workflows print "3-".
@@ -928,6 +1004,10 @@ const TilesBusinessSales = () => {
             toast.error(message);
           }
 
+          if (response?.success && payload.quotation_id) {
+            setSavedQuotationId(String(payload.quotation_id));
+          }
+
           setTimeout(() => {
             setSaveButtonLoading(false);
             resetProducts();
@@ -957,11 +1037,36 @@ const TilesBusinessSales = () => {
       ...formData,
       ...chargePayload(),
       receivedAmt: formData.receivedAmt === '' ? '0' : formData.receivedAmt,
+      // Absent = the server keeps whatever link the invoice already has.
+      quotation_id: formData.quotation_id || undefined,
       invoice_workflow: INVOICE_WORKFLOW_TILES,
     };
-    // try{
+    sendUpdate(payload);
+  };
+
+  /**
+   * The update itself, apart from the validation so the shortage question can
+   * send the same edit again with allow_negative, as the save does.
+   */
+  const sendUpdate = (payload: any, allowNegative = false) => {
+    const finalPayload = allowNegative ? { ...payload, allow_negative: true } : payload;
+
     dispatch(
-      electronicsSalesUpdate(payload, (message, saved) => {
+      electronicsSalesUpdate(finalPayload, (message, saved, refused) => {
+        // Not enough stock: nothing saved. Hold the invoice on screen and put
+        // the question instead of clearing the form.
+        if (refused?.stock_shortage) {
+          setStockWarning({
+            rows: Array.isArray(refused?.shortage_rows) ? refused.shortage_rows : [],
+            shortages: Array.isArray(refused?.shortages) ? refused.shortages : [],
+            message: refused?.message || 'Not enough stock.',
+            blocked: Boolean(refused?.stock_blocked),
+            payload,
+            isUpdate: true,
+          });
+          return;
+        }
+
         if (message) {
           toast.info(message);
         }
@@ -973,14 +1078,14 @@ const TilesBusinessSales = () => {
           setSearch(saved.vr_no);
           setFormData((prevState: any) => ({ ...prevState, searchInvoice: saved.vr_no }));
         }
+
+        setTimeout(() => {
+          resetProducts();
+          setUpdateButtonLoading(false);
+          setIsUpdateButton(false);
+        }, 2000);
       }),
     );
-    setTimeout(() => {
-      resetProducts();
-      setUpdateButtonLoading(false);
-      setIsUpdateButton(false);
-    }, 2000);
-
 
     setIsUpdating(false);
   };
@@ -1091,6 +1196,60 @@ const TilesBusinessSales = () => {
       <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
         <HelmetTitle title="Sales Invoice" screen="sales.tiles"  helpTopic="sales-tiles" />
       </div>
+      {quotation.quotationId &&
+      (quotation.loading ||
+        quotation.error ||
+        (quotation.data && formData.quotation_id === String(quotation.data.quotation_id))) ? (
+        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm">
+          {quotation.loading ? (
+            <span>{t('quotationConvert.loading')}</span>
+          ) : quotation.error ? (
+            <span className="text-danger">
+              {t('quotationConvert.loadFailed')} {quotation.error}
+            </span>
+          ) : (
+            <>
+              <span className="font-semibold">
+                {t('quotationConvert.fromQuotation', {
+                  no: quotation.data?.quotation_no,
+                  rev: quotation.data?.revision,
+                })}
+              </span>
+              {quotation.data?.is_expired ? (
+                <span className="font-semibold text-danger">
+                  {t('quotationConvert.expired', {
+                    date: quotation.data?.valid_until
+                      ? dayjs(quotation.data.valid_until).format('DD/MM/YYYY')
+                      : '',
+                  })}
+                </span>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setShowQuotationCustomer(true)}
+                className="ml-auto text-xs font-medium text-[rgb(var(--c-primary))] hover:underline"
+              >
+                {quotationCustomerOk
+                  ? t('quotationConvert.changeCustomer')
+                  : t('quotationConvert.confirmCustomer')}
+              </button>
+            </>
+          )}
+        </div>
+      ) : null}
+      {savedQuotationId ? (
+        <div className="mb-2 flex flex-wrap items-center gap-3 rounded-sm border border-[rgb(var(--c-border))] px-3 py-2 text-sm">
+          <span>{t('quotationConvert.saved')}</span>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => navigate(`/quotation/view/${savedQuotationId}`)}
+            className="rounded-sm px-3 py-1 text-sm"
+          >
+            {t('quotationConvert.backToQuotation')}
+          </Button>
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-8">
         {sales.isLoading ? <Loader /> : null}
         <div className="self-start md:self-auto">
@@ -1315,11 +1474,11 @@ const TilesBusinessSales = () => {
               formData.invoice_deducts_stock === '0') && (
               <div className="mt-2">
                 <FormToggleField
-                  label="Deduct stock on delivery"
+                  label={t('delivery.toggle.label')}
                   description={
                     formData.delivery_locked
-                      ? 'A delivery has already gone out for this invoice, so its stock mode is fixed.'
-                      : 'On: the stock leaves the godown when the delivery is posted. Off: this invoice takes the stock now, as it always has.'
+                      ? t('delivery.toggle.locked')
+                      : t('delivery.toggle.description')
                   }
                   checked={formData.invoice_deducts_stock === '0'}
                   disabled={formData.delivery_locked}
@@ -1608,9 +1767,7 @@ const TilesBusinessSales = () => {
                     <Button
                       onClick={() => {
                         if (formData.delivery_locked) {
-                          toast.info(
-                            'This invoice has a delivery; a delivered line cannot be removed. Post a sales return instead.',
-                          );
+                          toast.info(t('delivery.toggle.lineLocked'));
                           return;
                         }
                         handleDelete(row.id);
@@ -1661,8 +1818,13 @@ const TilesBusinessSales = () => {
         isOpen={showCustomerModal}
         onClose={closeCustomerModal}
         initialName={customerDraftName}
+        initialMobile={customerDraftContact.mobile}
+        initialAddress={customerDraftContact.address}
         onCustomerSaved={({ id, name }) => {
           const isCashCustomer = Number(id) === 17;
+
+          setQuotationCustomerOk(true);
+          setShowQuotationCustomer(false);
 
           setIsReceivedAmtManuallyEdited(false);
           setFormData((prev) => ({
@@ -1687,12 +1849,34 @@ const TilesBusinessSales = () => {
         onContinue={() => {
           const pending = stockWarning;
           setStockWarning(null);
-          if (pending) sendInvoice(pending.payload, true);
+          if (pending?.isUpdate) sendUpdate(pending.payload, true);
+          else if (pending) sendInvoice(pending.payload, true);
         }}
       />
 
 
       
+      {quotation.data ? (
+        <QuotationCustomerConfirm
+          isOpen={showQuotationCustomer}
+          quotation={quotation.data}
+          onClose={() => setShowQuotationCustomer(false)}
+          onPick={(customer) => {
+            customerAccountHandler({ value: customer.id, label: customer.name });
+            setShowQuotationCustomer(false);
+          }}
+          onAddNew={() => {
+            const prospect = quotation.data?.prospect;
+            setCustomerDraftName(prospect?.name || '');
+            setCustomerDraftContact({
+              mobile: prospect?.mobile || '',
+              address: prospect?.address || '',
+            });
+            setShowCustomerModal(true);
+          }}
+        />
+      ) : null}
+
       <ReferrerPickerModal
         isOpen={showReferrerModal}
         onClose={() => setShowReferrerModal(false)}

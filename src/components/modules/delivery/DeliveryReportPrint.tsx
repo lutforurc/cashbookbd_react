@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import PrintFooter from '../../utils/utils-functions/PrintFooter';
@@ -11,6 +12,7 @@ export type DeliveryReportRow = {
   customer_name?: string | null;
   ordered?: number;
   delivered?: number;
+  cancelled?: number;
   pending?: number;
   status?: string;
 };
@@ -25,16 +27,18 @@ type Props = {
 };
 
 /** The words the screen shows for a status, so the paper reads the same. */
-export const deliveryStatusLabel = (status?: string) => {
+export const deliveryStatusLabel = (status: string | undefined, t: (key: string) => string) => {
   switch (status) {
     case 'complete':
-      return 'Complete';
+      return t('delivery.reportStatus.complete');
     case 'partial':
-      return 'Partial';
+      return t('delivery.reportStatus.partial');
     case 'none':
-      return 'Not delivered';
+      return t('delivery.reportStatus.none');
+    case 'closed':
+      return t('delivery.reportStatus.closed');
     default:
-      return 'Invoice (stock taken)';
+      return t('delivery.reportStatus.invoice');
   }
 };
 
@@ -64,7 +68,8 @@ const chunkRows = <T,>(data: T[], size: number): T[][] => {
  * would read as though each sheet carried all of it.
  */
 const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
-  ({ rows, startDate, endDate, title = 'Delivery Report', rowsPerPage = 0, fontSize }, ref) => {
+  ({ rows, startDate, endDate, title, rowsPerPage = 0, fontSize }, ref) => {
+    const { t } = useTranslation('common');
     const rowsArr: DeliveryReportRow[] = Array.isArray(rows) ? rows : [];
     const pages = chunkRows(rowsArr, rowsPerPage);
     const fs = Number.isFinite(fontSize) ? fontSize! : 9;
@@ -73,9 +78,10 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
       (acc, row) => ({
         ordered: acc.ordered + Number(row.ordered || 0),
         delivered: acc.delivered + Number(row.delivered || 0),
+        cancelled: acc.cancelled + Number(row.cancelled || 0),
         pending: acc.pending + Number(row.pending || 0),
       }),
-      { ordered: 0, delivered: 0, pending: 0 },
+      { ordered: 0, delivered: 0, cancelled: 0, pending: 0 },
     );
 
     const th = 'border border-gray-900 px-2 py-2';
@@ -93,10 +99,12 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
             <div key={pIdx} className="print-page">
               <PadPrinting />
               <div className="mb-2">
-                <h1 className="text-2xl font-bold text-center">{title}</h1>
+                <h1 className="text-2xl font-bold text-center">{title || t('delivery.report.title')}</h1>
                 <div className="mt-1 text-xs">
-                  <span className="font-semibold">Report Date:</span>{' '}
-                  {startDate || endDate ? `${startDate || '-'} to ${endDate || '-'}` : 'All dates'}
+                  <span className="font-semibold">{t('delivery.report.reportDate')}</span>{' '}
+                  {startDate || endDate
+                    ? t('delivery.report.dateRange', { from: startDate || '-', to: endDate || '-' })
+                    : t('delivery.report.allDates')}
                 </div>
               </div>
 
@@ -104,14 +112,15 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
                 <table className="w-full table-fixed border-collapse">
                   <thead className="bg-gray-100">
                     <tr>
-                      <th style={{ fontSize: fs }} className={`${th} w-8 text-center`}>#</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-28 text-center`}>Invoice No</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-20 text-center`}>Date</th>
-                      <th style={{ fontSize: fs }} className={th}>Customer</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>Ordered</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>Delivered</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>Pending</th>
-                      <th style={{ fontSize: fs }} className={`${th} w-28 text-center`}>Status</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-8 text-center`}>{t('delivery.col.sl')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-28 text-center`}>{t('delivery.col.invoiceNo')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-20 text-center`}>{t('delivery.col.date')}</th>
+                      <th style={{ fontSize: fs }} className={th}>{t('delivery.col.customer')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>{t('delivery.col.ordered')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>{t('delivery.col.delivered')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>{t('delivery.col.cancelled')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-20 text-right`}>{t('delivery.col.pending')}</th>
+                      <th style={{ fontSize: fs }} className={`${th} w-28 text-center`}>{t('delivery.col.status')}</th>
                     </tr>
                   </thead>
 
@@ -134,17 +143,20 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
                             {thousandSeparator(Number(row.delivered || 0))}
                           </td>
                           <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                            {thousandSeparator(Number(row.cancelled || 0))}
+                          </td>
+                          <td style={{ fontSize: fs }} className={`${td} text-right`}>
                             {thousandSeparator(Number(row.pending || 0))}
                           </td>
                           <td style={{ fontSize: fs }} className={`${td} text-center`}>
-                            {deliveryStatusLabel(row.status)}
+                            {deliveryStatusLabel(row.status, t)}
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={8} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
-                          No data found
+                        <td colSpan={9} className="border border-gray-900 px-3 py-6 text-center text-gray-500">
+                          {t('delivery.report.noData')}
                         </td>
                       </tr>
                     )}
@@ -154,13 +166,16 @@ const DeliveryReportPrint = React.forwardRef<HTMLDivElement, Props>(
                     <tfoot>
                       <tr className="font-semibold">
                         <td style={{ fontSize: fs }} colSpan={4} className={`${td} text-right`}>
-                          Total
+                          {t('delivery.report.total')}
                         </td>
                         <td style={{ fontSize: fs }} className={`${td} text-right`}>
                           {thousandSeparator(totals.ordered)}
                         </td>
                         <td style={{ fontSize: fs }} className={`${td} text-right`}>
                           {thousandSeparator(totals.delivered)}
+                        </td>
+                        <td style={{ fontSize: fs }} className={`${td} text-right`}>
+                          {thousandSeparator(totals.cancelled)}
                         </td>
                         <td style={{ fontSize: fs }} className={`${td} text-right`}>
                           {thousandSeparator(totals.pending)}

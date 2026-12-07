@@ -8,7 +8,7 @@ import {
 import { BUTTON_BASE, BUTTON_HEIGHT, BUTTON_VARIANT, ButtonVariant } from '../../theme/buttonStyles';
 
 /** The row width below which a responsive label gives way to its icon. */
-export type ResponsiveLabelAt = 'lg' | 'xl' | '2xl';
+export type ResponsiveLabelAt = 'sm' | 'lg' | 'xl' | '2xl';
 
 // Define the props for the Button component
 interface ButtonProps {
@@ -25,7 +25,7 @@ interface ButtonProps {
   /**
    * Drops to the icon alone when the row is narrower than a container width:
    * `true` is 42rem (`@2xl`, a row of five), `'xl'` 36rem (a row of four),
-   * `'lg'` 32rem (a row of three). The row must carry `@container`. For button
+   * `'lg'` 32rem (a row of three), `'sm'` 24rem (three small buttons). The row must carry `@container`. For button
    * rows that sit in a half-width column, where the labels stop fitting long
    * before the screen is small -- and stop needing to go at a width that
    * depends on how many buttons share the row.
@@ -262,6 +262,7 @@ export const ButtonLoading: React.FC<ButtonProps> = ({
   // icon-only PrintButton has.
   const at: ResponsiveLabelAt | null = responsiveLabel === true ? '2xl' : responsiveLabel || null;
   const RESPONSIVE = {
+    sm: { sm: 'px-1.5 @sm:px-2 py-1', md: 'min-w-13 px-2 @sm:px-5', label: 'hidden @sm:inline', icon: '@sm:mr-2' },
     lg: { sm: 'px-1.5 @lg:px-2 py-1', md: 'min-w-13 px-2 @lg:px-5', label: 'hidden @lg:inline', icon: '@lg:mr-2' },
     xl: { sm: 'px-1.5 @xl:px-2 py-1', md: 'min-w-13 px-2 @xl:px-5', label: 'hidden @xl:inline', icon: '@xl:mr-2' },
     '2xl': { sm: 'px-1.5 @2xl:px-2 py-1', md: 'min-w-13 px-2 @2xl:px-5', label: 'hidden @2xl:inline', icon: '@2xl:mr-2' },

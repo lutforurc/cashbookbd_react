@@ -1141,6 +1141,7 @@ const LedgerWithProduct = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: '100px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {

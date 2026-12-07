@@ -30,8 +30,10 @@ import FilterMenuShell from '../../../utils/components/FilterMenuShell';
 import { isUserFeatureEnabled } from '../../../utils/userFeatureSettings';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
+import { useTranslation } from 'react-i18next';
 
 const FestivalBonus = ({ user }: any) => {
+  const { t } = useTranslation();
   const dispatch: any = useDispatch();
   const location = useLocation();
   const navigate = useNavigate();
@@ -76,7 +78,7 @@ const FestivalBonus = ({ user }: any) => {
     if (branchDdlData?.protectedData?.data) {
       const baseData = branchDdlData.protectedData.data;
       if (settings?.data?.branch?.branch_types_id === 1) {
-        setDropdownData([{ id: "", name: "All Projects" }, ...baseData]);
+        setDropdownData([{ id: "", name: t('uiLabel.All Projects') }, ...baseData]);
       } else {
         setDropdownData(baseData);
       }
@@ -109,14 +111,14 @@ const FestivalBonus = ({ user }: any) => {
   const handleSearch = async (e?: any) => {
     if (e?.preventDefault) e.preventDefault();
     if (!yearId) {
-      toast.info("Please select year");
+      toast.info(t('hrmBonus.pleaseSelectYear'));
       return;
     }
 
     try {
       await dispatch(fetchFestivalBonusSheet({ branch_id: branchId, year_id: yearId })).unwrap();
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Bonus sheet load failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.sheetLoadFailed'));
     }
   };
 
@@ -141,7 +143,7 @@ const FestivalBonus = ({ user }: any) => {
 
   const handlePrintAction = useReactToPrint({
     contentRef: printRef,
-    documentTitle: "Bonus Sheet",
+    documentTitle: t('uiLabel.Bonus Sheet'),
   });
 
   const handleHeaderPrint = () => {
@@ -150,7 +152,7 @@ const FestivalBonus = ({ user }: any) => {
       return;
     }
 
-    toast.info("Print করতে আগে নিচের Bonus Title থেকে detail sheet open করুন।");
+    toast.info(t('hrmBonus.printHint'));
   };
 
   const handleOpenDetails = async (row: any, mode: "print" | "payment") => {
@@ -164,7 +166,7 @@ const FestivalBonus = ({ user }: any) => {
         setShowPaymentModal(true);
       }
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Bonus details load failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.detailsLoadFailed'));
     }
   };
 
@@ -201,50 +203,50 @@ const FestivalBonus = ({ user }: any) => {
         })
       ).unwrap();
 
-      toast.success(response?.message || "Festival bonus payment completed successfully");
+      toast.success(response?.message || t('hrmBonus.paymentDone'));
       setShowPaymentModal(false);
       if (yearId) {
         await dispatch(fetchFestivalBonusSheet({ branch_id: branchId, year_id: yearId })).unwrap();
       }
     } catch (error: any) {
-      toast.error(typeof error === "string" ? error : error?.message || "Festival bonus payment failed");
+      toast.error(typeof error === "string" ? error : error?.message || t('hrmBonus.paymentFailed'));
     } finally {
       setPaymentLoading(false);
     }
   };
 
   const columns = [
-    { key: "serial_no", header: "SL", headerClass: "text-center", cellClass: "text-center" },
+    { key: "serial_no", header: t('uiLabel.SL'), headerClass: "text-center", cellClass: "text-center" },
     ...(!branchId
       ? [
           {
             key: "branch_name",
-            header: "Branch",
+            header: t('uiLabel.Branch'),
             render: (row: any) => row.main_trx?.branch?.name ?? "",
           },
         ]
       : []),
     {
       key: "bonus_title",
-      header: "Bonus Title",
+      header: t('uiLabel.Bonus Title'),
       render: (row: any) => (
         <Button type="button" onClick={() => handleOpenDetails(row, "print")} className="cursor-pointer text-left font-semibold text-blue-600 hover:underline dark:text-blue-400">
           {row.bonus_title}
         </Button>
       ),
     },
-    { key: "payment_month", header: "Month", render: (row: any) => formatPaymentMonth(row.payment_month) },
-    { key: "total_employee", header: "Employees", headerClass: "text-right", cellClass: "text-right" },
+    { key: "payment_month", header: t('uiLabel.Month'), render: (row: any) => formatPaymentMonth(row.payment_month) },
+    { key: "total_employee", header: t('reportLabel.Employees'), headerClass: "text-right", cellClass: "text-right" },
     {
       key: "bonus_amount",
-      header: "Bonus Amount",
+      header: t('uiLabel.Bonus Amount'),
       headerClass: "text-right",
       cellClass: "text-right font-medium text-slate-700 dark:text-slate-200",
       render: (row: any) => thousandSeparator(Number(row.bonus_amount || 0)),
     },
     {
       key: "payment_amount",
-      header: "Paid",
+      header: t('uiLabel.Paid'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -258,7 +260,7 @@ const FestivalBonus = ({ user }: any) => {
     },
     {
       key: "due",
-      header: "Due",
+      header: t('uiLabel.Due'),
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
@@ -272,13 +274,14 @@ const FestivalBonus = ({ user }: any) => {
     },
     {
       key: "action",
-      header: "Action",
+      header: t('uiLabel.Action'),
+      width: "140px",
       headerClass: "text-right",
       cellClass: "text-right",
       render: (row: any) => {
         const dueAmount = Number(row.bonus_amount || 0) - Number(row.payment_amount || 0);
         if (dueAmount <= 0) {
-          return <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Paid</span>;
+          return <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{t('uiLabel.Paid')}</span>;
         }
 
         return (
@@ -291,9 +294,9 @@ const FestivalBonus = ({ user }: any) => {
             }}
             className={`${FIELD_SELECT} min-w-28 px-2 py-1 text-sm`}
           >
-            <option value="">Select</option>
-            <option value="update">Update</option>
-            <option value="payment">Payment</option>
+            <option value="">{t('uiLabel.Select')}</option>
+            <option value="update">{t('uiLabel.Update')}</option>
+            <option value="payment">{t('uiLabel.Payment')}</option>
           </Select>
         );
       },
@@ -311,7 +314,7 @@ const FestivalBonus = ({ user }: any) => {
 
   return (
     <>
-      <HelmetTitle title="Bonus Reports" />
+      <HelmetTitle title={t('tabLabel.Bonus Reports')} />
       {loading && <Loader />}
 
       <div className="space-y-6" ref={digitsRef}>
@@ -329,7 +332,7 @@ const FestivalBonus = ({ user }: any) => {
               menuWidthClassName="w-[min(92vw,320px)]"
             >
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Branch</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
                 <BranchDropdown
                   defaultValue={branchId?.toString()}
                   onChange={(e: any) => {
@@ -342,7 +345,7 @@ const FestivalBonus = ({ user }: any) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Select Year</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('hrmBonus.selectYear')}</label>
                 <YearDropdown
                   className="w-full text-sm"
                   name="year"
@@ -356,14 +359,14 @@ const FestivalBonus = ({ user }: any) => {
                 <ButtonLoading
                   onClick={handleApplyFilters}
                   buttonLoading={loading}
-                  label="Apply"
+                  label={t('uiLabel.Apply')}
                   icon={<FiCheckSquare />}
                   className="px-6"
                 />
                 <ButtonLoading
                   onClick={handleResetFilters}
                   buttonLoading={false}
-                  label="Reset"
+                  label={t('uiLabel.Reset')}
                   icon={<FiRotateCcw />}
                   className="px-4"
                 />
@@ -391,17 +394,17 @@ const FestivalBonus = ({ user }: any) => {
  id="print_font_size_inline"
  value={String(fontSize)}
  name="print_font_size_inline"
- placeholder="Font Size"
+ placeholder={t('uiLabel.Font Size')}
  label=""
  className="mt-0 w-20! text-center"
  type="number"
  onChange={(e) => setFontSize(Number(e.target.value) || 11)}
                 />
               </div>
-              <ButtonLoading onClick={handleSearch} label="Search" icon={<FiSearch size={15} />} className="px-6" />
+              <ButtonLoading onClick={handleSearch} label={t('uiLabel.Search')} icon={<FiSearch size={15} />} className="px-6" />
               <PrintButton
                 onClick={handleHeaderPrint}
-                label="Print"
+                label={t('uiLabel.Print')}
                 className="px-6"
               />
             </div>

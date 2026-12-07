@@ -165,6 +165,16 @@ const productionEditTarget = (row: any): VoucherEditTarget | null =>
     ? PRODUCTION_EDIT_TARGETS[getVoucherTypePrefix(getEditableVoucherNo(row))] || null
     : null;
 
+/**
+ * An LPG voucher (`invoice_workflow: 'lpg'`) shares the sales, purchase, cash and
+ * Product Out numbers, and only the LPG screens can rebuild it. Edit opens the
+ * LPG Voucher List searched for that number (it reads voucherAutoEditNo).
+ */
+const lpgEditTarget = (row: any): VoucherEditTarget | null =>
+  row?.invoice_workflow === 'lpg'
+    ? { route: routes.lpg_vouchers, label: 'LPG Voucher', prefix: getVoucherTypePrefix(getEditableVoucherNo(row)) }
+    : null;
+
 /** Where a report row's voucher is edited: its own screen first, then the prefix. */
 export const getVoucherEditTargetForRow = (
   row: any,
@@ -172,6 +182,7 @@ export const getVoucherEditTargetForRow = (
 ): VoucherEditTarget | null =>
   EDIT_SCREEN_TARGETS[String(row?.edit_screen ?? '')] ||
   productionEditTarget(row) ||
+  lpgEditTarget(row) ||
   getVoucherEditTarget(getEditableVoucherNo(row), options);
 
 /** The auto-edit state for a report row, opened on the screen above. */

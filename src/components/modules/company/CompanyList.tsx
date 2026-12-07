@@ -4,7 +4,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../../../common/Loader';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import SearchInput from '../../utils/fields/SearchInput';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
@@ -146,18 +147,13 @@ const CompanyList = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '80px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <Button
-          type="button"
-          onClick={() => handleEdit(row)}
-          className="inline-flex w-7 items-center justify-center rounded text-blue-600 transition hover:bg-blue-50 dark:hover:bg-gray-700"
-          title="Edit company"
-          aria-label="Edit company"
-        >
-          <FiEdit2 />
-        </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit company" onClick={() => handleEdit(row)} />
+        </div>
       ),
     },
   ];

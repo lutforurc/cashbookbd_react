@@ -1390,6 +1390,7 @@ const Orders = () => {
     {
       key: 'action',
       header: 'Action',
+      width: '170px',
       headerClass: 'text-center',
       render: (data: any) => (
         <div className="flex justify-center items-center">

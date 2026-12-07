@@ -3,7 +3,8 @@ import { ICON_BUTTON_QUIET } from '../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteProduct, deleteProductOpening, deleteProductWithPurchase, getProduct, saveProductInlineFields, updateProductQtyRate } from './productSlice';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton, PrintButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import Pagination from '../../utils/utils-functions/Pagination';
 import Loader from '../../../common/Loader';
 import { FiCheckSquare, FiClock, FiDownload, FiEdit2, FiPlus, FiTrash, FiTrash2, FiX } from 'react-icons/fi';
@@ -949,42 +950,23 @@ const Product = (user: any) => {
     {
       key: 'action',
       header: 'Action',
+      width: deleteWithOpeningInvoice ? '180px' : '140px',
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => {
         if (isGroupRow(row)) return '';
         return (
-          <div className="flex justify-center items-center gap-2">
-            {/* All three as Button, the way Category List does it: two bare
-                icons beside one Button (which stands a control-height tall)
-                sat higher than the bin. The clock stands where a book icon
-                that did nothing used to. */}
-            <Button
-              type="button"
-              title="Change log"
-              className="text-amber-600 hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
-              onClick={() => handleShowHistory(row)}
-            >
-              <FiClock size={15} />
-            </Button>
-            <Button type="button" onClick={() => handleProductEdit(row)} className="text-blue-500" title="Edit">
-              <FiEdit2 className="cursor-pointer" />
-            </Button>
-            <Button type="button" onClick={() => setDeleteRow(row)} className="text-red-500" title="Delete">
-              <FiTrash2 className="cursor-pointer" />
-            </Button>
+          <div className="flex flex-nowrap items-center justify-center gap-2">
+            {/* Icon chips, the way Category List does it. The clock stands
+                where a book icon that did nothing used to. */}
+            <IconButton icon={<FiClock className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Change log" onClick={() => handleShowHistory(row)} />
+            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => handleProductEdit(row)} />
+            <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(row)} />
             {/* The deeper delete: the product AND the one old opening invoice
                 that brought it in. The server refuses unless the owner's
                 conditions all hold. */}
             {deleteWithOpeningInvoice && (
-              <Button
-                type="button"
-                onClick={() => setPurchaseDeleteRow(row)}
-                className="text-red-700 dark:text-red-400"
-                title="Delete with opening invoice"
-              >
-                <FiTrash className="cursor-pointer" />
-              </Button>
+              <IconButton icon={<FiTrash className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete with opening invoice" onClick={() => setPurchaseDeleteRow(row)} />
             )}
           </div>
         );

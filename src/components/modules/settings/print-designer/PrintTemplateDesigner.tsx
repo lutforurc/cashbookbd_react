@@ -3,17 +3,20 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
+import { fieldClass } from '../../../../theme/fieldStyles';
 import {
   FiCheckCircle,
   FiCopy,
   FiEye,
   FiEyeOff,
   FiLayout,
+  FiMaximize2,
   FiMenu,
   FiPrinter,
   FiRotateCcw,
   FiSave,
   FiTrash2,
+  FiX,
 } from 'react-icons/fi';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
@@ -161,6 +164,8 @@ const PAPER_WIDTH_PX = {
 const ROUTE_OF: Partial<Record<DocType, string>> = {
   sales_challan: routes.print_template_designer,
   sales_order: routes.order_template_designer,
+  // Its own menu's route (Quotation → Print Designer).
+  quotation: '/quotation/print-designer',
 };
 
 /**
@@ -240,6 +245,54 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
 
   const paperWidth = PAPER_WIDTH_PX[template.pageSize ?? 'a4'][template.orientation];
   const [previewScale, setPreviewScale] = useState(0.6);
+  // The preview can step aside to give the part being edited the room (owner,
+  // 6 Dec 2026); the choice is remembered. "Larger view" shows it full size.
+  const [showPreview, setShowPreview] = useState(() => localStorage.getItem('printDesigner.preview') !== '0');
+  const [bigPreview, setBigPreview] = useState(false);
+  // Its width, dragged by the edge on its left and remembered.
+  const [previewWidth, setPreviewWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('printDesigner.previewWidth'));
+    return saved >= 260 && saved <= 900 ? saved : 340;
+  });
+  useEffect(() => {
+    localStorage.setItem('printDesigner.previewWidth', String(previewWidth));
+  }, [previewWidth]);
+  // The parts list is dragged the same way, by its right edge.
+  const [partsWidth, setPartsWidth] = useState(() => {
+    const saved = Number(localStorage.getItem('printDesigner.partsWidth'));
+    return saved >= 180 && saved <= 480 ? saved : 240;
+  });
+  useEffect(() => {
+    localStorage.setItem('printDesigner.partsWidth', String(partsWidth));
+  }, [partsWidth]);
+  const startResize = (event: React.PointerEvent, side: 'parts' | 'preview' = 'preview') => {
+    event.preventDefault();
+    const startX = event.clientX;
+    const startWidth = side === 'parts' ? partsWidth : previewWidth;
+    const onMove = (move: PointerEvent) =>
+      side === 'parts'
+        ? setPartsWidth(Math.min(480, Math.max(180, startWidth + (move.clientX - startX))))
+        : setPreviewWidth(Math.min(900, Math.max(260, startWidth - (move.clientX - startX))));
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.userSelect = '';
+    };
+    document.body.style.userSelect = 'none';
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+  useEffect(() => {
+    localStorage.setItem('printDesigner.preview', showPreview ? '1' : '0');
+  }, [showPreview]);
+  useEffect(() => {
+    if (!bigPreview) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setBigPreview(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [bigPreview]);
   const [paperHeight, setPaperHeight] = useState(0);
 
   // Re-measured on anything that changes either side of the sum: the panel
@@ -267,7 +320,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
     observer.observe(shell);
     observer.observe(paper);
     return () => observer.disconnect();
-  }, [paperWidth, loading]);
+  }, [paperWidth, loading, showPreview]);
 
   /**
    * What "unchanged" means, in one place.
@@ -715,7 +768,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   navigate(home, { replace: true });
                 }
               }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             >
               {DOC_TYPES.map((paper) => (
                 <option key={paper.id} value={paper.id}>
@@ -743,7 +796,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               onChange={(event) => {
                 if (event.target.value) applyPreset(event.target.value);
               }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+              className={fieldClass(undefined, 'w-full text-sm')}
             >
               <option value="">Choose a ready layout…</option>
               {presetsFor(docType).map((preset) => (
@@ -754,6 +807,139 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </Select>
           </div>
 
+          {/* Every action in one row (owner, 6 Dec 2026): the layout's own
+              (New layout, Delete) first, then Test Print, Reset, Save. */}
+          <div className="sm:col-span-2 lg:col-span-12">
+            <div className="flex flex-wrap gap-2 lg:justify-end">
+              <ButtonLoading
+                onClick={startNewLayout}
+                label="New layout"
+                size="sm"
+                disabled={saving || deleting}
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiCopy className="mr-1" />}
+              />
+
+              {/* Shown only where it would do something. A button that is
+                  always there and nearly always disabled teaches people to
+                  stop reading it. */}
+              {layoutId && printingId !== layoutId ? (
+                <ButtonLoading
+                  onClick={() => save(true)}
+                  label="Print this one"
+                  size="sm"
+                  buttonLoading={saving}
+                  disabled={saving || deleting}
+                  variant="primary"
+                  className="min-w-36 justify-center whitespace-nowrap"
+                  icon={<FiCheckCircle className="mr-1" />}
+                />
+              ) : null}
+
+              <ButtonLoading
+                onClick={removeLayout}
+                label="Delete"
+                size="sm"
+                buttonLoading={deleting}
+                disabled={!layoutId || saving || deleting}
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiTrash2 className="mr-1" />}
+              />
+
+              <ButtonLoading
+                onClick={() => printSample()}
+                label="Test Print"
+                size="sm"
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiPrinter className="mr-1" />}
+              />
+              <ButtonLoading
+                onClick={resetToDefault}
+                label="Reset"
+                size="sm"
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiRotateCcw className="mr-1" />}
+              />
+              {/* ⚠️ Wrapped, not passed. `onClick={save}` would hand the click
+                  event to the first parameter -- which is the flag that claims
+                  the printer -- and every ordinary save would silently move
+                  which layout the branch prints. */}
+              <ButtonLoading
+                onClick={() => save()}
+                label={dirty ? 'Save' : 'Saved'}
+                size="sm"
+                buttonLoading={saving}
+                disabled={saving || !dirty}
+                variant="primary"
+                className="min-w-36 justify-center whitespace-nowrap"
+                icon={<FiSave className="mr-1" />}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* ------------------------ the layouts ------------------------
+
+            A branch may keep several arrangements of one paper and print one
+            of them. Its own row rather than another cell in the strip above:
+            the strip says WHICH PAPER is being drawn, and this says WHICH
+            DRAWING -- two different questions, and crowding them together is
+            how somebody comes to think the Paper dropdown is what they saved
+            under. */}
+        <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[rgb(var(--c-border))] pt-2 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <span className={SUB_LABEL}>Saved layouts</span>
+            <Select
+              value={layoutId === null ? 'new' : String(layoutId)}
+              onChange={(event) => {
+                if (event.target.value === 'new') return;
+                const picked = layouts.find((one) => String(one.id) === event.target.value);
+                // ⚠️ Asked before the work goes. Switching layouts REPLACES what
+                // is on screen, and an hour's arrangement is not something to
+                // lose to a mis-click on a dropdown.
+                if (
+                  dirty &&
+                  // eslint-disable-next-line no-alert
+                  !window.confirm('Leave this layout? What you changed here is not saved.')
+                ) {
+                  return;
+                }
+                openLayout(picked ?? null);
+              }}
+              className={fieldClass(undefined, 'w-full text-sm')}
+            >
+              {/* Only while there is one. An option for something that does not
+                  exist is a way of choosing it, and there is nothing to choose. */}
+              {layoutId === null ? (
+                <option value="new">{layoutName} — not saved yet</option>
+              ) : null}
+              {layouts.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.name}
+                  {one.is_default ? ' — prints' : ''}
+                </option>
+              ))}
+            </Select>
+            <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
+              {layouts.length
+                ? 'Only the one marked “prints” comes out of the printer.'
+                : 'Nothing saved for this branch yet — it prints the built-in layout.'}
+            </p>
+          </div>
+
+          <div className="lg:col-span-3">
+            <span className={SUB_LABEL}>Name of this layout</span>
+            <Input
+              value={layoutName}
+              maxLength={64}
+              placeholder="Default"
+              onChange={(event) => setLayoutName(event.target.value)}
+              className={fieldClass(undefined, 'w-full text-sm')}
+            />
+            <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
+              What the branch calls it. “Order”, “Order — no prices”.
+            </p>
+          </div>
           {/* Two digits apiece, and the second wants the room its label needs:
               "Rows per page" wrapped onto a second line at anything narrower,
               which made its cell taller than the rest of the row. */}
@@ -791,7 +977,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 onChange={(event) =>
                   patch({ language: event.target.value === 'local' ? 'local' : 'en' })
                 }
-                className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'w-full text-sm')}
               >
                 <option value="en">English</option>
                 <option value="local">{localInfo?.native_name || localName || 'বাংলা'}</option>
@@ -802,171 +988,16 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             </div>
           ) : null}
 
-          {/* ⚠️ The spare width of a wide screen lands HERE, inside the last
-              columns, rather than in the fields -- which is how a branch name
-              came to be five hundred pixels across.
 
-              The empty label above keeps the buttons on the inputs' line: the
-              grid aligns cells to the top, so without it they would ride up
-              beside the LABELS instead. aria-hidden because there is nothing in
-              it to announce. */}
-          <div
-            className={
-              localCode ? 'sm:col-span-2 lg:col-span-6' : 'sm:col-span-2 lg:col-span-8'
-            }
-          >
-            <span className={SUB_LABEL} aria-hidden="true">
-              &nbsp;
-            </span>
-
-            <div className="flex flex-wrap gap-2 lg:justify-end">
-              <ButtonLoading
-                onClick={() => printSample()}
-                label="Test Print"
-                size="sm"
-                className="whitespace-nowrap"
-                icon={<FiPrinter className="mr-1" />}
-              />
-              <ButtonLoading
-                onClick={resetToDefault}
-                label="Reset"
-                size="sm"
-                className="whitespace-nowrap"
-                icon={<FiRotateCcw className="mr-1" />}
-              />
-              {/* ⚠️ Wrapped, not passed. `onClick={save}` would hand the click
-                  event to the first parameter -- which is the flag that claims
-                  the printer -- and every ordinary save would silently move
-                  which layout the branch prints. */}
-              <ButtonLoading
-                onClick={() => save()}
-                label={dirty ? 'Save' : 'Saved'}
-                size="sm"
-                buttonLoading={saving}
-                disabled={saving || !dirty}
-                variant="primary"
-                className="whitespace-nowrap"
-                icon={<FiSave className="mr-1" />}
-              />
-            </div>
-          </div>
         </div>
 
-        {/* ------------------------ the layouts ------------------------
-
-            A branch may keep several arrangements of one paper and print one
-            of them. Its own row rather than another cell in the strip above:
-            the strip says WHICH PAPER is being drawn, and this says WHICH
-            DRAWING -- two different questions, and crowding them together is
-            how somebody comes to think the Paper dropdown is what they saved
-            under. */}
-        <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-2 border-t border-[rgb(var(--c-border))] pt-2 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <span className={SUB_LABEL}>Saved layouts</span>
-            <Select
-              value={layoutId === null ? 'new' : String(layoutId)}
-              onChange={(event) => {
-                if (event.target.value === 'new') return;
-                const picked = layouts.find((one) => String(one.id) === event.target.value);
-                // ⚠️ Asked before the work goes. Switching layouts REPLACES what
-                // is on screen, and an hour's arrangement is not something to
-                // lose to a mis-click on a dropdown.
-                if (
-                  dirty &&
-                  // eslint-disable-next-line no-alert
-                  !window.confirm('Leave this layout? What you changed here is not saved.')
-                ) {
-                  return;
-                }
-                openLayout(picked ?? null);
-              }}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
-            >
-              {/* Only while there is one. An option for something that does not
-                  exist is a way of choosing it, and there is nothing to choose. */}
-              {layoutId === null ? (
-                <option value="new">{layoutName} — not saved yet</option>
-              ) : null}
-              {layouts.map((one) => (
-                <option key={one.id} value={one.id}>
-                  {one.name}
-                  {one.is_default ? ' — prints' : ''}
-                </option>
-              ))}
-            </Select>
-            <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-              {layouts.length
-                ? 'Only the one marked “prints” comes out of the printer.'
-                : 'Nothing saved for this branch yet — it prints the built-in layout.'}
-            </p>
-          </div>
-
-          <div className="lg:col-span-3">
-            <span className={SUB_LABEL}>Name of this layout</span>
-            <Input
-              value={layoutName}
-              maxLength={64}
-              placeholder="Default"
-              onChange={(event) => setLayoutName(event.target.value)}
-              className="w-full rounded-sm border border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
-            />
-            <p className="mt-0.5 text-[0.65rem] leading-snug text-gray-500 dark:text-gray-400">
-              What the branch calls it. “Order”, “Order — no prices”.
-            </p>
-          </div>
-
-          <div className="sm:col-span-2 lg:col-span-5">
-            <span className={SUB_LABEL} aria-hidden="true">
-              &nbsp;
-            </span>
-
-            <div className="flex flex-wrap gap-2 lg:justify-end">
-              <ButtonLoading
-                onClick={startNewLayout}
-                label="New layout"
-                size="sm"
-                disabled={saving || deleting}
-                className="whitespace-nowrap"
-                icon={<FiCopy className="mr-1" />}
-              />
-
-              {/* Shown only where it would do something. A button that is
-                  always there and nearly always disabled teaches people to
-                  stop reading it. */}
-              {layoutId && printingId !== layoutId ? (
-                <ButtonLoading
-                  onClick={() => save(true)}
-                  label="Print this one"
-                  size="sm"
-                  buttonLoading={saving}
-                  disabled={saving || deleting}
-                  variant="primary"
-                  className="whitespace-nowrap"
-                  icon={<FiCheckCircle className="mr-1" />}
-                />
-              ) : null}
-
-              <ButtonLoading
-                onClick={removeLayout}
-                label="Delete"
-                size="sm"
-                buttonLoading={deleting}
-                disabled={!layoutId || saving || deleting}
-                className="whitespace-nowrap"
-                icon={<FiTrash2 className="mr-1" />}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-2 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-2 grid grid-cols-1 gap-2 border-t border-[rgb(var(--c-border))] pt-2 md:grid-cols-2 lg:grid-cols-[12rem_12rem_minmax(0,1fr)]">
           <NumberBox
             label="Left margin (mm)"
             value={template.marginLeft}
             min={0}
             max={60}
             step={1}
-            hint="From the edge of the paper. Wider than the right by default — that is the edge that gets punched."
             onChange={(marginLeft) => patch({ marginLeft })}
           />
           <NumberBox
@@ -975,47 +1006,49 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             min={0}
             max={60}
             step={1}
-            hint="25 mm is about an inch. A4 is 210 mm across."
             onChange={(marginRight) => patch({ marginRight })}
           />
 
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.orientation === 'landscape'}
-              onChange={(landscape) =>
-                patch({ orientation: landscape ? 'landscape' : 'portrait' })
-              }
-              label="Print sideways (landscape)"
-            />
-          </div>
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.pageSize === 'half'}
-              onChange={(half) =>
-                // The 18mm/16mm every other report defaults to is sized for
-                // A4 -- on a 148.5mm-wide half sheet it eats a real fraction
-                // of the paper. 5mm both sides on the way in, and the FULL
-                // margins back on the way out, so toggling this off does not
-                // strand somebody's receipt at 5mm on a full sheet. Still
-                // just a starting point: the two number boxes beside this
-                // one are where a tenant who wants something else sets it.
-                patch({
-                  pageSize: half ? 'half' : 'a4',
-                  marginLeft: half ? 5 : MARGIN_LEFT,
-                  marginRight: half ? 5 : MARGIN_RIGHT,
-                })
-              }
-              label="Half page (210 x 148.5mm)"
-              hint="For a small receipt printer instead of a full A4 sheet."
-            />
-          </div>
-          <div className="flex flex-col justify-end">
-            <CheckRow
-              checked={template.showFooter}
-              onChange={(showFooter) => patch({ showFooter })}
-              label="Print the page foot"
-              hint="Software name, and page 1 of 2."
-            />
+          {/* The three switches sit beside the margins, page foot first (owner, 6 Dec 2026). */}
+          <div className="flex flex-wrap content-start items-start gap-x-8 md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-4">
+            <div>
+              <CheckRow
+                checked={template.showFooter}
+                onChange={(showFooter) => patch({ showFooter })}
+                label="Print the page foot"
+                hint="Software name, and page 1 of 2."
+              />
+            </div>
+            <div>
+              <CheckRow
+                checked={template.orientation === 'landscape'}
+                onChange={(landscape) =>
+                  patch({ orientation: landscape ? 'landscape' : 'portrait' })
+                }
+                label="Print sideways (landscape)"
+              />
+            </div>
+            <div>
+              <CheckRow
+                checked={template.pageSize === 'half'}
+                onChange={(half) =>
+                  // The 18mm/16mm every other report defaults to is sized for
+                  // A4 -- on a 148.5mm-wide half sheet it eats a real fraction
+                  // of the paper. 5mm both sides on the way in, and the FULL
+                  // margins back on the way out, so toggling this off does not
+                  // strand somebody's receipt at 5mm on a full sheet. Still
+                  // just a starting point: the two number boxes beside this
+                  // one are where a tenant who wants something else sets it.
+                  patch({
+                    pageSize: half ? 'half' : 'a4',
+                    marginLeft: half ? 5 : MARGIN_LEFT,
+                    marginRight: half ? 5 : MARGIN_RIGHT,
+                  })
+                }
+                label="Half page (210 x 148.5mm)"
+                hint="For a small receipt printer instead of a full A4 sheet."
+              />
+            </div>
           </div>
         </div>
 
@@ -1030,9 +1063,25 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
       {loading ? (
         <Loader />
       ) : (
-        <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <div
+          className={`grid grid-cols-1 gap-3 ${
+            showPreview
+              ? 'xl:grid-cols-[var(--pd-parts)_minmax(0,1fr)_var(--pd-preview)]'
+              : 'xl:grid-cols-[var(--pd-parts)_minmax(0,1fr)]'
+          }`}
+          style={{ '--pd-parts': `${partsWidth}px`, '--pd-preview': `${previewWidth}px` } as React.CSSProperties}
+        >
           {/* --------------------- the parts --------------------- */}
-          <div className={`${PANEL} xl:col-span-3`}>
+          <div className={`${PANEL} relative`}>
+            {/* Drag to make the parts list wider or narrower. */}
+            <div
+              title="Drag to resize"
+              onPointerDown={(event) => startResize(event, 'parts')}
+              onDoubleClick={() => setPartsWidth(240)}
+              className="absolute right-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
+            >
+              <span className="absolute left-1/2 top-24 h-10 w-1 -translate-x-1/2 rounded-full bg-slate-400" />
+            </div>
             <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               <FiLayout /> Parts of the paper
             </h3>
@@ -1116,7 +1165,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 onChange={(event) => {
                   if (event.target.value) addBand(event.target.value);
                 }}
-                className="w-full rounded-sm border border-dashed border-[rgb(var(--c-border))] bg-transparent px-2 py-1 text-sm text-[rgb(var(--c-text))] outline-none dark:bg-boxdark"
+                className={fieldClass(undefined, 'w-full text-sm')}
               >
                 <option value="">+ Add a part…</option>
                 {ADDABLE_BANDS.map((addable) => (
@@ -1136,18 +1185,59 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           </div>
 
           {/* --------------------- its settings --------------------- */}
-          <div className={`${PANEL} xl:col-span-4`}>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              {selected ? bandName(selected) : 'Nothing chosen'}
-            </h3>
+          <div className={`${PANEL} min-w-0`}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                {selected ? bandName(selected) : 'Nothing chosen'}
+              </h3>
+              {showPreview ? null : (
+                <Button
+                  type="button"
+                  onClick={() => setShowPreview(true)}
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-primary hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiEye /> Show preview
+                </Button>
+              )}
+            </div>
             {bandEditor()}
           </div>
 
           {/* --------------------- the paper --------------------- */}
-          <div className={`${PANEL} xl:col-span-5`}>
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              What it will look like
-            </h3>
+          {showPreview ? (
+          <div className={`${PANEL} relative xl:sticky xl:top-20 xl:self-start`}>
+            {/* Drag to make the preview wider or narrower. */}
+            <div
+              title="Drag to resize"
+              onPointerDown={startResize}
+              onDoubleClick={() => setPreviewWidth(340)}
+              className="absolute left-0 top-0 z-10 hidden h-full w-2.5 cursor-col-resize rounded-full hover:bg-primary/40 active:bg-primary/60 xl:block"
+            >
+              <span className="absolute left-1/2 top-24 h-10 w-1 -translate-x-1/2 rounded-full bg-slate-400" />
+            </div>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                What it will look like
+              </h3>
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  title="Larger view"
+                  onClick={() => setBigPreview(true)}
+                  className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiMaximize2 />
+                </Button>
+                <Button
+                  type="button"
+                  title="Hide preview"
+                  onClick={() => setShowPreview(false)}
+                  className="rounded p-1.5 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+                >
+                  <FiEyeOff />
+                </Button>
+              </div>
+            </div>
 
             {/* Scaled, not shrunk. The paper is laid out at its true width and
                 a transform stands it down to fit the panel, so every measurement
@@ -1192,6 +1282,28 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               prints the real challan, so what is here is what comes out of the printer.
             </p>
           </div>
+          ) : null}
+
+          {bigPreview ? (
+            <div
+              className="fixed inset-0 z-99999 flex justify-center overflow-auto bg-black/60 p-6"
+              onClick={() => setBigPreview(false)}
+            >
+              <div className="relative h-max" onClick={(event) => event.stopPropagation()}>
+                <Button
+                  type="button"
+                  title="Close"
+                  onClick={() => setBigPreview(false)}
+                  className="absolute -right-3 -top-3 z-10 rounded-full bg-white p-1.5 text-slate-700 shadow"
+                >
+                  <FiX />
+                </Button>
+                <div className="bg-white shadow-lg" style={{ width: paperWidth, padding: '38px 0' }}>
+                  <DocumentPrint template={template} data={sampleFor(docType)} preview />
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           {/* Test Print takes this copy, not the one on show.
               The visible preview carries a page height and dashed rules between

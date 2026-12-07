@@ -1,7 +1,8 @@
 import LogoLoader from '../../../common/Loader/LogoLoader';
 import React, { useEffect, useState } from 'react';
 import SelectOption from '../../utils/utils-functions/SelectOption';
-import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../quotation/quotationShared';
 import { useDispatch, useSelector } from 'react-redux';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import { generateUserTemporaryPassword, getUser } from './userSlice';
@@ -458,30 +459,16 @@ const UserList = () => {
     {
       key: "action",
       header: "Action",
+      width: isSaasOwnerList ? "100px" : "80px",
       headerClass: "text-center",
       cellClass: "text-center",
       render: (row: any) => {
         return (
-          <div className="flex items-center justify-center gap-2">
-            <Button
-              type="button"
-              onClick={() => handleEditUser(row.user_id)}
-              className="text-blue-500"
-              title="Edit user"
-            >
-              <FiEdit2 className="cursor-pointer w-5 h-5" />
-            </Button>
+          <div className="flex flex-nowrap items-center justify-center gap-2">
+            <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit user" onClick={() => handleEditUser(row.user_id)} />
 
             {isSaasOwnerList && (
-              <Button
-                type="button"
-                onClick={() => handleGenerateTemporaryPassword(row.user_id)}
-                className="text-blue-500"
-                title="Generate temporary password"
-                disabled={temporaryPasswordLoadingId === row.user_id}
-              >
-                <FiKey className={`cursor-pointer w-5 h-5 ${temporaryPasswordLoadingId === row.user_id ? 'opacity-50' : ''}`} />
-              </Button>
+              <IconButton icon={<FiKey className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title="Generate temporary password" disabled={temporaryPasswordLoadingId === row.user_id} onClick={() => handleGenerateTemporaryPassword(row.user_id)} />
             )}
           </div>
         );

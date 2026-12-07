@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import dayjs from 'dayjs';
+import { useTranslation } from 'react-i18next';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { toast } from 'react-toastify';   
 import { useReactToPrint } from 'react-to-print';
@@ -21,6 +22,7 @@ import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 
 const LoanLedger = (user: any) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state) => state.branchDdl);
   const ledgerData = useSelector((state) => state.ledger);
@@ -80,7 +82,7 @@ const LoanLedger = (user: any) => {
     const startD = dayjs(startDate).format('YYYY-MM-DD'); // Adjust format as needed
     const endD = dayjs(endDate).format('YYYY-MM-DD'); // Adjust format as needed
     if (!ledgerId) {
-      toast.info('Please select ledger account.');
+      toast.info(t('hrmLoan.selectLedger'));
       return;
     }
     dispatch(
@@ -111,7 +113,7 @@ const LoanLedger = (user: any) => {
   const columns = [
     {
       key: 'sl',
-      header: 'Sl. No', 
+      header: t('employeeList.slNo'),
       headerClass: 'text-center ',
       cellClass: 'text-center ',
       render: (row: any) => (
@@ -120,7 +122,7 @@ const LoanLedger = (user: any) => {
     }, 
     {
       key: 'vr_no',
-      header: 'VR No & Date',  
+      header: t('hrmLoan.vrNoDate'),
       render: (row: any) => (
         <div className=""> 
           <div>{row.vr_no ? row.vr_no : ''}</div>
@@ -130,7 +132,7 @@ const LoanLedger = (user: any) => {
     }, 
     {
       key: 'remarks',
-      header: 'Remarks',  
+      header: t('uiLabel.Remarks'),
       render: (row: any) => (
         <div className="">
           <div className='block text-gray-900 dark:text-[rgb(var(--c-text))]'>{row.remarks ? row.remarks : ''}</div>
@@ -140,16 +142,21 @@ const LoanLedger = (user: any) => {
     }, 
     {
       key: 'received_amt',
-      header: 'Received', 
+      header: t('uiLabel.Received'),
       headerClass: 'text-right ',
       cellClass: 'text-right ',
       render: (row: any) => (
-        <div className="">{row.received_amt ?  thousandSeparator( row.received_amt) : ''}</div>
+        <div className="">
+          {row.received_amt ?  thousandSeparator( row.received_amt) : ''}
+          {Number(row.installment) > 0 && (
+            <div className="text-xs text-gray-500 dark:text-gray-400">{t('uiLabel.Installment')}: {thousandSeparator(row.installment)}</div>
+          )}
+        </div>
       ),
     }, 
     {
       key: 'payment_amt',
-      header: 'Payment', 
+      header: t('uiLabel.Payment'),
       headerClass: 'text-right ',
       cellClass: 'text-right ',
       render: (row: any) => (
@@ -158,7 +165,7 @@ const LoanLedger = (user: any) => {
     }, 
     {
       key: 'voucher_image',
-      header: 'Voucher',
+      header: t('uiLabel.Voucher'),
       headerClass: 'text-center ',
       cellClass: 'text-center ',
       render: (row: any) => {
@@ -169,7 +176,7 @@ const LoanLedger = (user: any) => {
             <ImagePopup
               branchPad={rowBranchPad}
               voucher_image={row.voucher_image}
-              title="Voucher Image"
+              title={t('uiLabel.Voucher Image')}
             />
           </div>
         ) : (
@@ -218,7 +225,7 @@ const LoanLedger = (user: any) => {
   };
 
   const branchOptions = settings?.data?.branch?.branch_types_id === 1
-    ? [{ id: "", name: "Select All Branch" }, ...(dropdownData ?? [])]
+    ? [{ id: "", name: t('hrmLoan.allBranches') }, ...(dropdownData ?? [])]
     : [...(dropdownData ?? [])];
 
   const transactionAccountHandler = (selectedOption: any) => {
@@ -227,13 +234,13 @@ const LoanLedger = (user: any) => {
 
   return (
     <div className="">
-      <HelmetTitle title={'Loan Ledger'} />
+      <HelmetTitle title={t('tabLabel.Loan Ledger')} />
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[180px] flex-1">
             <div>
               {' '}
-              <label htmlFor="">Select Branch</label>
+              <label htmlFor="">{t('uiLabel.Select Branch')}</label>
             </div>
             <div>
               {branchDdlData.isLoading == true ? <Loader /> : ''}
@@ -247,11 +254,11 @@ const LoanLedger = (user: any) => {
           </div>
 
           <div className="min-w-[180px] flex-1">
-            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Employee</label>
+            <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Employee')}</label>
             <EmployeeDropdownSearch
  id="account"
  name="account"
- placeholder="Select Employee"
+ placeholder={t('uiLabel.Select Employee')}
  onSelect={transactionAccountHandler} 
  className="w-full font-medium text-sm "
  onKeyDown={(e: any) => {
@@ -261,7 +268,7 @@ const LoanLedger = (user: any) => {
           </div> 
 
           <div className="min-w-[150px] flex-1">
-            <label htmlFor="">Start Date</label>
+            <label htmlFor="">{t('reportLabel.Start Date')}</label>
             <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
@@ -271,7 +278,7 @@ const LoanLedger = (user: any) => {
           </div>
 
           <div className="min-w-[150px] flex-1">
-            <label htmlFor="">End Date</label>
+            <label htmlFor="">{t('reportLabel.End Date')}</label>
             <InputDatePicker
  setCurrentDate={handleEndDate}
  className="w-full font-medium text-sm "
@@ -285,7 +292,7 @@ const LoanLedger = (user: any) => {
               <PrintRowsInput
  id="perPage"
  name="perPage"
- label="Rows"
+ label={t('uiLabel.Rows')}
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
@@ -296,7 +303,7 @@ const LoanLedger = (user: any) => {
               <PrintFontInput
  id="fontSize"
  name="fontSize"
- label="Font"
+ label={t('uiLabel.Font')}
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
@@ -306,7 +313,7 @@ const LoanLedger = (user: any) => {
             <ButtonLoading
               onClick={handleActionButtonClick}
               buttonLoading={buttonLoading}
-              label="Run"
+              label={t('uiLabel.Run')}
               icon={<FiSearch size={15} />}
               className="px-4"
             />
@@ -327,7 +334,7 @@ const LoanLedger = (user: any) => {
             rows={tableData || []}
             startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : undefined}
             endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : undefined}
-            title="Loan Ledger"
+            title={t('tabLabel.Loan Ledger')}
             coal4={coal4.coal4ById || undefined}
             rowsPerPage={Number(perPage)}
             fontSize={Number(fontSize)}

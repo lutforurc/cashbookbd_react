@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { useDispatch, useSelector } from 'react-redux';
@@ -147,6 +148,7 @@ const rowsFromWorkbook = (workbook: XLSX.WorkBook): SheetRow[] | null => {
 const toNumber = (value: string) => Number(String(value ?? '').replace(/,/g, '')) || 0;
 
 const ProductOpeningImport = () => {
+  const { t } = useTranslation('common');
   const dispatch = useDispatch();
   const settings = useSelector((state: any) => state.settings);
   const category = useSelector((state: any) => state.category);
@@ -375,7 +377,7 @@ const ProductOpeningImport = () => {
 
       {!openingOn && (
         <div className="mb-3 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-transparent dark:text-amber-300">
-          Opening stock is switched off for this branch. Turn it on in the branch settings to import.
+          {t('openingOff.stock')}
         </div>
       )}
 

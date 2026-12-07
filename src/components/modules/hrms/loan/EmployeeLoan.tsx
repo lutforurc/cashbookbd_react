@@ -16,6 +16,7 @@ import {
   employeeLoanUpdate,
 } from './employeeLoanSlice';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import useVoucherAutoEditSearch from '../../../utils/hooks/useVoucherAutoEditSearch';
 
 interface LoanPayload {
@@ -26,6 +27,8 @@ interface LoanPayload {
   amount: number | string;
   /** The number written on the paper voucher. Optional. */
   manualVoucherNo: string;
+  /** Monthly installment. Optional: blank = the whole balance. */
+  installment: number | string;
 }
 
 interface LoanEditInfo {
@@ -36,6 +39,7 @@ interface LoanEditInfo {
 
 const EmployeeLoan = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -52,6 +56,7 @@ const EmployeeLoan = () => {
     remarks: '',
     amount: '',
     manualVoucherNo: '',
+    installment: '',
   });
 
 
@@ -72,6 +77,7 @@ const EmployeeLoan = () => {
       remarks: '',
       amount: '',
       manualVoucherNo: '',
+      installment: '',
     });
     setEditInfo(null);
   };
@@ -87,7 +93,7 @@ const EmployeeLoan = () => {
       const data = await dispatch(employeeLoanSearch({ vr_no: vrNo })).unwrap();
 
       if (data.is_approved === 1) {
-        toast.error('Approved loan cannot be edited.');
+        toast.error(t('hrmLoan.approvedCannotEdit'));
         return;
       }
 
@@ -98,15 +104,16 @@ const EmployeeLoan = () => {
         remarks: data.remarks ?? '',
         amount: data.amount ?? '',
         manualVoucherNo: data.manual_voucher_no ?? '',
+        installment: Number(data.installment) > 0 ? data.installment : '',
       });
       setEditInfo({
         loan_detail_id: data.loan_detail_id,
         main_trx_id: data.main_trx_id,
         vr_no: data.vr_no,
       });
-      toast.success(`Loan loaded for editing (Vr. No. ${data.vr_no}).`);
+      toast.success(t('hrmLoan.loadedForEdit', { vrNo: data.vr_no }));
     } catch (error: any) {
-      toast.info(typeof error === 'string' ? error : error?.message || 'No employee loan found.');
+      toast.info(typeof error === 'string' ? error : error?.message || t('hrmLoan.notFound'));
     } finally {
       setIsLoading(false);
     }
@@ -121,9 +128,11 @@ const EmployeeLoan = () => {
   const handleSave = useCallback(async () => {
     if (saveButtonLoading) return;
 
-    if (!tx.account) return toast.warning('Please select employee');
+    if (!tx.account) return toast.warning(t('hrmAttReport.selectEmployee'));
     if (!tx.amount || Number(tx.amount) <= 0)
-      return toast.warning('Please enter amount');
+      return toast.warning(t('hrmLoan.enterAmount'));
+    if (Number(tx.installment) > Number(tx.amount))
+      return toast.warning(t('employeeLoan.installmentTooBig'));
 
     setIsLoading(true);
     setSaveButtonLoading(true);
@@ -141,10 +150,12 @@ const EmployeeLoan = () => {
             amount: Number(tx.amount),
             // Always sent, '' included: blank on an edit means "cleared".
             manual_voucher_no: tx.manualVoucherNo.trim(),
+            // Blank on an edit clears it: the whole balance again.
+            installment: Number(tx.installment) > 0 ? Number(tx.installment) : null,
           })
         ).unwrap();
 
-        toast.success(result?.message || 'Loan updated successfully.');
+        toast.success(result?.message || t('hrmLoan.updated'));
         resetForm();
         return;
       }
@@ -157,6 +168,7 @@ const EmployeeLoan = () => {
         remarks: tx.remarks ?? '',
         amount: Number(tx.amount),
         manual_voucher_no: tx.manualVoucherNo.trim(),
+        installment: Number(tx.installment) > 0 ? Number(tx.installment) : null,
       };
 
 
@@ -178,21 +190,22 @@ const EmployeeLoan = () => {
           remarks: '',
           amount: '',
           manualVoucherNo: '',
+          installment: '',
         });
       }
     } catch (error: any) {
-      toast.info(typeof error === 'string' ? error : error?.message || 'Something went wrong while saving.');
+      toast.info(typeof error === 'string' ? error : error?.message || t('hrmLoan.saveFailed'));
     } finally {
       setSaveButtonLoading(false);
       setIsLoading(false);
     }
-  }, [saveButtonLoading, tx, editInfo, dispatch]);
+  }, [saveButtonLoading, tx, editInfo, dispatch, t]);
 
   useCtrlS(handleSave);
 
   return (
     <>
-      <HelmetTitle title="Employee Loan" />
+      <HelmetTitle title={t('menuLabel.Employee Loan')} />
 
       <div className="w-full md:w-4/5 lg:w-3/5 xl:w-2/5 items-center mx-auto mt-10 mb-10">
         <div className="grid">
@@ -204,11 +217,11 @@ const EmployeeLoan = () => {
                 {/* No search box: a loan is opened for editing from Cash Book's
                     Edit button, which loads it here (see loadLoan). */}
                 <div className="mt-0 mb-2">
-                  <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">Select Employee</label>
+                  <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Employee')}</label>
                   <EmployeeDropdownSearch
                     id="account"
                     name="account"
-                    placeholder="Select Employee"
+                    placeholder={t('uiLabel.Select Employee')}
                     onSelect={transactionAccountHandler}
                     value={
                       tx.account
@@ -226,8 +239,8 @@ const EmployeeLoan = () => {
                     id="remarks"
                     value={tx.remarks}
                     name="remarks"
-                    placeholder="Enter Remarks"
-                    label="Enter Remarks"
+                    placeholder={t('hrmLoan.enterRemarks')}
+                    label={t('hrmLoan.enterRemarks')}
                     onChange={(e) => setTx((prev) => ({ ...prev, remarks: e.target.value }))}
                     onKeyDown={(e) => handleInputKeyDown(e, 'amount')}
                   />
@@ -237,11 +250,24 @@ const EmployeeLoan = () => {
                   value={String(tx.amount)}
                   name="amount"
                   type="number"
-                  placeholder="Enter Amount"
-                  label="Amount (Tk.)"
+                  placeholder={t('uiLabel.Enter Amount')}
+                  label={t('hrmLoan.amountTk')}
                   onChange={(e) => setTx((prev) => ({ ...prev, amount: e.target.value }))}
-                  onKeyDown={(e) => handleInputKeyDown(e, 'manual_voucher_no')}
+                  onKeyDown={(e) => handleInputKeyDown(e, 'installment')}
                 />
+                <div className="mt-2">
+                  <InputElement
+                    id="installment"
+                    value={String(tx.installment)}
+                    name="installment"
+                    type="number"
+                    placeholder={t('employeeLoan.installmentPlaceholder')}
+                    label={t('employeeLoan.installment')}
+                    onChange={(e) => setTx((prev) => ({ ...prev, installment: e.target.value }))}
+                    onKeyDown={(e) => handleInputKeyDown(e, 'manual_voucher_no')}
+                  />
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t('employeeLoan.installmentHint')}</p>
+                </div>
                 {/* The number on the paper voucher -- the same box, label and
                     column the Tiles cash screens use, and printed beside the
                     name on the Cash Book. */}
@@ -250,8 +276,8 @@ const EmployeeLoan = () => {
                     id="manual_voucher_no"
                     value={tx.manualVoucherNo}
                     name="manual_voucher_no"
-                    placeholder="Enter Manual Voucher Number"
-                    label="Manual Voucher Number"
+                    placeholder={t('hrmLoan.enterManualVoucherNo')}
+                    label={t('uiLabel.Manual Voucher Number')}
                     onChange={(e) => setTx((prev) => ({ ...prev, manualVoucherNo: e.target.value }))}
                     onKeyDown={(e) => handleInputKeyDown(e, 'save_button')}
                   />
@@ -261,14 +287,14 @@ const EmployeeLoan = () => {
               {editInfo && (
                 <div className="mt-3 flex items-center justify-between rounded border border-amber-400/40 bg-amber-50 px-3 py-2 text-sm text-amber-700 dark:border-amber-400/30 dark:bg-amber-900/20 dark:text-amber-300">
                   <span>
-                    Editing loan — Vr. No. <strong>{editInfo.vr_no}</strong>
+                    {t('hrmLoan.editingLoan')} <strong>{editInfo.vr_no}</strong>
                   </span>
                   <Button
                     type="button"
                     onClick={resetForm}
                     className="font-medium text-amber-700 underline hover:text-amber-900 dark:text-amber-300"
                   >
-                    Cancel
+                    {t('uiLabel.Cancel')}
                   </Button>
                 </div>
               )}
@@ -283,11 +309,11 @@ const EmployeeLoan = () => {
                     label={
                       saveButtonLoading
                         ? editInfo
-                          ? 'Updating...'
-                          : 'Saving...'
+                          ? t('hrmSalaryComp.updating')
+                          : t('hrmLoan.saving')
                         : editInfo
-                          ? 'Update'
-                          : 'Save'
+                          ? t('uiLabel.Update')
+                          : t('uiLabel.Save')
                     }
                     className="whitespace-nowrap text-center mr-0 p-2"
                     icon={<FiSave className="text-lg mr-2" />}
@@ -296,7 +322,7 @@ const EmployeeLoan = () => {
                   <ButtonLoading
                     onClick={() => navigate('/dashboard')}
                     buttonLoading={false}
-                    label="Home"
+                    label={t('uiLabel.Home')}
                     className="whitespace-nowrap text-center mr-0"
                     icon={<FiHome className="text-lg mr-2" />}
                   />

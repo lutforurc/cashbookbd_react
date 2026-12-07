@@ -12,7 +12,8 @@ import Loader from '../../../../common/Loader';
 import { fetchBrands, updateBrand, deleteBrand } from './brandSlice';
 import Table from '../../../utils/others/Table';
 import Pagination from '../../../utils/utils-functions/Pagination';
-import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
+import { Button, ButtonLoading, IconButton } from '../../../../pages/UiElements/CustomButtons';
+import { ROW_ICON_CHIP } from '../../quotation/quotationShared';
 import SearchInput from '../../../utils/fields/SearchInput';
 import SelectOption from '../../../utils/utils-functions/SelectOption';
 import InputElement from '../../../utils/fields/InputElement';
@@ -205,13 +206,9 @@ const Brands = () => {
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (data: any) => (
-        <div className="flex justify-center items-center">
-          <Button onClick={() => openEdit(data)} className="text-blue-500" title="Edit">
-            <FiEdit2 className="cursor-pointer" />
-          </Button>
-          <Button onClick={() => setDeleteRow(data)} className="text-red-500" title="Delete">
-            <FiTrash2 className="cursor-pointer" />
-          </Button>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => openEdit(data)} />
+          <IconButton icon={<FiTrash2 className="h-4 w-4" />} tone="danger" className={ROW_ICON_CHIP} title="Delete" onClick={() => setDeleteRow(data)} />
         </div>
       ),
     },

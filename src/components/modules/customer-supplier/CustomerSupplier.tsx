@@ -1190,7 +1190,7 @@ const CustomerSupplier = () => {
       </div>
 
       {/* Top Search Panel */}
-      <div className="flex overflow-x-auto justify-between mb-1">
+      <div className="flex overflow-x-auto items-end justify-between mb-1">
         {/* Enter anywhere on this row is the same as pressing Search -- see
             handleSearchKeyDown, which ignores every control here but the box. */}
         <div className="flex items-end" onKeyDown={handleSearchKeyDown}>

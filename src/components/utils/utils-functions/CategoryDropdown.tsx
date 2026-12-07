@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from "react"; // ✅ Add useMemo import
 import Select from "react-select";
 import { FIELD_HEIGHT_REM, withFieldHeight } from '../../../theme/fieldStyles';
+import { wordFilterOption } from './searchText';
 
 interface CategoryDropdownProps {
-  categoryDdl: { id: number | string; name: string }[];
+  categoryDdl: { id: number | string; name: string; name_local?: string | null }[];
   onChange: (selectedOption: any) => void;
   className?: string;
   value?: string | number | null;
@@ -45,6 +46,7 @@ const CategoryDropdown: React.FC<CategoryDropdownProps> = ({
         ? categoryDdl.map((item) => ({
             value: item.id,
             label: item.name,
+            search: item.name_local ?? '',
           }))
         : [],
     [categoryDdl]
@@ -85,6 +87,7 @@ useEffect(() => {
       value={selectedOption}
       onChange={handleChange}
       options={options}
+      filterOption={wordFilterOption}
       placeholder={placeholder}
       isSearchable={isSearchable}
       isDisabled={isDisabled}

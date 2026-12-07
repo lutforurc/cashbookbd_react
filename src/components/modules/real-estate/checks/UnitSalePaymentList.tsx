@@ -1,6 +1,10 @@
 import { SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useMemo, useState } from "react";
-import { FiArrowLeft, FiEdit2, FiPlus, FiRefreshCcw, FiSearch } from "react-icons/fi";
+import { FiArrowLeft, FiEdit2, FiEye, FiPlus, FiRefreshCcw, FiSearch, FiX } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
+import { IconButton } from "../../../../pages/UiElements/CustomButtons";
+import { ROW_ICON_CHIP } from "../../quotation/quotationShared";
+import { CARD } from "../../../../theme/surfaceStyles";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import dayjs from "dayjs";
@@ -19,7 +23,6 @@ import Pagination from "../../../utils/utils-functions/Pagination";
 import SelectOption from "../../../utils/utils-functions/SelectOption";
 import { humanizeEnumText } from "../../../utils/hooks/humanizeEnumText";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import ActionButtons from "../../../utils/fields/ActionButton";
 import { CHEQUE_STATUSES, PAYMENT_MODES } from "./checkContents";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
@@ -66,6 +69,9 @@ export default function UnitSalePaymentList() {
   // local render state
   const [rows, setRows] = useState<Row[]>([]);
   const navigate = useNavigate();
+  const { t } = useTranslation("common");
+  // The payment opened with the eye button; null when the popup is closed.
+  const [viewRow, setViewRow] = useState<any>(null);
 
   const [pagination, setPagination] = useState<PaginationState>({
     current_page: 1,
@@ -367,25 +373,14 @@ export default function UnitSalePaymentList() {
     {
       key: 'action',
       header: 'Action',
+      width: "90px",
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (row: any) => (
-        <>
-          <div>
-            <ActionButtons
-              row={row}
-              showEdit={true}
-              handleEdit={handlePaymentEdit}
-              showDelete={false}
-            // handleDelete={handleBranchDelete}
-            // showToggle={true}
-            // handleToggle={() => handleToggle(row)}
-
-            // showConfirmId={showConfirmId}
-            // setShowConfirmId={setShowConfirmId}
-            />
-          </div>
-        </>
+        <div className="flex flex-nowrap items-center justify-center gap-2">
+          <IconButton icon={<FiEye className="h-4 w-4" />} tone="primary" className={ROW_ICON_CHIP} title={t('uiLabel.View')} onClick={() => setViewRow(row)} />
+          <IconButton icon={<FiEdit2 className="h-4 w-4" />} tone="warning" className={ROW_ICON_CHIP} title="Edit" onClick={() => handlePaymentEdit(row)} />
+        </div>
       ),
     },
   ];
@@ -540,6 +535,57 @@ export default function UnitSalePaymentList() {
           handlePageChange={handlePageChange}
         />
       ) : null}
+
+      {/* VIEW: one payment's details, read only. Empty fields are left out. */}
+      {viewRow ? (() => {
+        const fmt = (d: any) => (d ? dayjs(d).format(appDayjsFormat()) : '');
+        const collected = viewRow.status === 'CONFIRMED';
+        const statusText = collected ? t('uiLabel.Collected') : humanizeEnumText(viewRow.cheque_collect_status);
+        const facts = [
+          [t('uiLabel.Payment Date'), fmt(viewRow.payment_date)],
+          [t('uiLabel.Payment For'), humanizeEnumText(viewRow.payment_type)],
+          [t('uiLabel.Payment Mode'), humanizeEnumText(viewRow.payment_mode)],
+          [t('uiLabel.Check/Ref No'), viewRow.reference_no],
+          [t('uiLabel.Bank Name'), viewRow.bank_name],
+          [t('uiLabel.Branch Name'), viewRow.branch_name],
+          [t('uiLabel.Collect Date'), fmt(viewRow.cheque_collect_date)],
+        ].filter(([, v]) => v && v !== '-');
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]" onClick={() => setViewRow(null)}>
+            <div className={`${CARD} w-full max-w-md overflow-hidden rounded-xl shadow-2xl`} onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between gap-3 bg-[rgb(var(--c-button))] px-5 py-4 text-white">
+                <div className="min-w-0">
+                  <div className="text-xs font-medium uppercase tracking-wide text-white/75">{t('uiLabel.Payment Details')}</div>
+                  <div className="mt-1 text-2xl font-bold tabular-nums">৳ {thousandSeparator(Number(viewRow.amount || 0))}</div>
+                  <div className="mt-1 truncate text-sm text-white/75">{viewRow.receipt_no || '-'}</div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <IconButton icon={<FiX className="h-4 w-4" />} className="h-8 w-8 rounded-md border border-white/30 text-white! hover:bg-white/15" title={t('uiLabel.Close')} onClick={() => setViewRow(null)} />
+                  {statusText ? (
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold bg-white ${collected ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {statusText}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 py-4 text-sm">
+                {facts.map(([label, value]) => (
+                  <div key={String(label)} className="min-w-0">
+                    <dt className="text-xs text-[rgb(var(--c-text-muted))]">{label}</dt>
+                    <dd className="mt-0.5 truncate font-medium">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {viewRow.note ? (
+                <div className="border-t border-[rgb(var(--c-border))] px-5 py-3 text-sm">
+                  <div className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Note')}</div>
+                  <div className="mt-0.5">{viewRow.note}</div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        );
+      })() : null}
     </>
   );
 }

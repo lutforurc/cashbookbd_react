@@ -17,6 +17,7 @@ import InputDatePicker from '../../../utils/fields/DatePicker';
 import SearchInput from '../../../utils/fields/SearchInput';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 
 import httpService from '../../../services/httpService';
 import { API_HOTEL_ITEM_STOCK_URL } from '../../../services/apiRoutes';
@@ -242,7 +243,8 @@ const Entries = () => {
       {
         key: 'action',
         header: 'Action',
-        headerClass: 'w-20 text-center',
+        width: '70px',
+        headerClass: 'text-center',
         cellClass: 'text-center',
         render: (row: any) => (
           <ActionButtons
@@ -401,9 +403,8 @@ const StockBalance = () => {
   };
 
   const rows = useMemo(() => {
-    const term = search.trim().toLowerCase();
     const all = Array.isArray(data?.rows) ? data.rows : [];
-    return term ? all.filter((row: any) => String(row.item_name).toLowerCase().includes(term)) : all;
+    return all.filter((row: any) => matchesWords(row.item_name, search));
   }, [data, search]);
 
   const number = (key: string, header: string, signed = false) => ({

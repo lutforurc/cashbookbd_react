@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import httpService from "../../../services/httpService";
+import i18n from "../../../../i18n";
 import { API_SALARY_GENERATE_URL, API_SALARY_SHEET_PRINT_URL, API_SALARY_SHEET_ROW_DELETE_URL, API_SALARY_SHEET_UPDATE_URL, API_SALARY_VIEW_URL } from "../../../services/apiRoutes";
 
 /* ================= TYPES ================= */
@@ -98,12 +99,12 @@ export const salaryView = createAsyncThunk<
         return res.data; // ✅ object return
       }
 
-      return rejectWithValue(res.data?.message || "No salary data found");
+      return rejectWithValue(res.data?.message || i18n.t("hrmSalary.noSalaryData"));
     } catch (error: any) {
       return rejectWithValue(
         error?.response?.data?.message ||
         error.message ||
-        "Failed to fetch salary data"
+        i18n.t("hrmSalary.fetchFailed")
       );
     }
   }
@@ -127,7 +128,7 @@ export const salarySheetPrint = createAsyncThunk<
         error?.response?.data?.error ||
         error?.response?.data?.message ||
         error.message ||
-        "Failed to generate salary"
+        i18n.t("hrmSalary.generateFailed")
       );
     }
   }
@@ -142,13 +143,13 @@ export const salaryGenerate = createAsyncThunk<any, SalaryGenerateRequest, { rej
     }
 
     return rejectWithValue(
-      res.data?.message || "Salary generation failed"
+      res.data?.message || i18n.t("hrmSalary.generationFailed")
     );
   } catch (error: any) {
     return rejectWithValue(
       error?.response?.data?.message ||
       error.message ||
-      "Failed to generate salary"
+      i18n.t("hrmSalary.generateFailed")
     );
   }
 }
@@ -164,13 +165,13 @@ export const salarySheetUpdate = createAsyncThunk<any, any, { rejectValue: strin
         return res.data;
       }
 
-      return rejectWithValue(res.data?.message || "Salary update failed");
+      return rejectWithValue(res.data?.message || i18n.t("hrmSalary.updateFailed"));
     } catch (error: any) {
       return rejectWithValue(
         error?.response?.data?.error ||
         error?.response?.data?.message ||
         error.message ||
-        "Failed to update salary sheet"
+        i18n.t("hrmSalary.sheetUpdateFailed")
       );
     }
   }
@@ -186,13 +187,13 @@ export const salarySheetRowDelete = createAsyncThunk<any, any, { rejectValue: st
         return res.data;
       }
 
-      return rejectWithValue(res.data?.message || "Salary row delete failed");
+      return rejectWithValue(res.data?.message || i18n.t("hrmSalary.rowDeleteFailed"));
     } catch (error: any) {
       return rejectWithValue(
         error?.response?.data?.error ||
         error?.response?.data?.message ||
         error.message ||
-        "Failed to delete salary row"
+        i18n.t("hrmSalary.deleteRowFailed")
       );
     }
   }

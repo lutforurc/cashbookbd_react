@@ -315,6 +315,8 @@ interface branchItem {
   delete_with_opening_invoice_date: string;
   company_scheme: boolean;
   old_software_module: boolean;
+  quotation_module: boolean;
+  lpg_business_module: boolean;
   reseller_dashboard_module: boolean;
   invoice_module: boolean;
   company_scheme_due_days: NumberField;
@@ -940,6 +942,8 @@ const AddBranch = () => {
     delete_with_opening_invoice_date: '',
     company_scheme: false,
     old_software_module: false,
+    quotation_module: false,
+    lpg_business_module: false,
     reseller_dashboard_module: true,
     invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
@@ -1262,6 +1266,8 @@ const AddBranch = () => {
         delete_with_opening_invoice_date: metaTextOr(b.delete_with_opening_invoice_date, '').slice(0, 10),
         company_scheme: toBooleanFlag(b.company_scheme),
         old_software_module: toBooleanFlag(b.old_software_module),
+        quotation_module: toBooleanFlag(b.quotation_module),
+        lpg_business_module: toBooleanFlag(b.lpg_business_module),
         reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
         invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
@@ -3907,6 +3913,8 @@ const AddBranch = () => {
                         ['hrm_module', 'HRM'],
                         ['product_tracking', 'Product Tracking'],
                         ['company_scheme', 'Company Scheme'],
+                        ['quotation_module', 'Quotation'],
+                        ['lpg_business_module', 'LPG Business'],
                         ['requisition_module', 'Requisition'],
                         ['asset_module', 'Assets'],
                         ['help_module', 'Help'],

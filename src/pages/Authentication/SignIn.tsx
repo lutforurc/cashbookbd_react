@@ -38,6 +38,9 @@ const SignIn: React.FC = () => {
     window.location.origin === 'https://app.cashbookbd.com' ||
     window.location.origin === 'https://accounts.staging.cashbookbd.com' ||
     window.location.origin === 'http://localhost:5173';
+  // Same rule the API uses for the demo cards (DemoService: host contains "staging").
+  // Staging shows no Google / New Company, nor the "or continue with" line.
+  const isStaging = hostname.toLowerCase().includes('staging');
 
   const prevLocation = useLocation();
   const dispatch = useDispatch();
@@ -71,13 +74,9 @@ const SignIn: React.FC = () => {
 
   const handleCheckPassword = () => setCheckPassword((p) => !p);
 
-  /**
-   * Fills the form from a demo account. It stops at the fields on purpose: the
-   * visitor reads what was entered and presses Sign In themselves, so a stray
-   * tap on the demo table never signs anyone in.
-   */
-  const handleUseDemoAccount = (loginId: string, password: string) => {
-    setFormData((prev) => ({ ...prev, loginId, password }));
+  /** A staging demo card: signs straight in as that demo (no password on the page). */
+  const handleDemoLogin = (demo: string) => {
+    dispatch(login({ loginId: '', password: '', demo, callback: () => { } }) as any);
   };
 
   const submitLogin = () => {
@@ -397,6 +396,7 @@ const SignIn: React.FC = () => {
 
                     {/* Register and Google stand side by side, as two equal
                         pills: Google on the left, Register on the right. */}
+                    {!isStaging && (
                     <GoogleSignInButton
                       before={
                         shouldShowCompanyRegistration ? (
@@ -410,13 +410,13 @@ const SignIn: React.FC = () => {
                         ) : undefined
                       }
                     />
+                    )}
 
                 </form>
               </div>
 
-              {/* Staging only, and only on the exact demo hostname -- see
-                  DemoLoginAccounts, which renders nothing anywhere else. */}
-              <DemoLoginAccounts onUseLogin={handleUseDemoAccount} />
+              {/* Staging/local only: the server lists no demos anywhere else. */}
+              <DemoLoginAccounts onDemoLogin={handleDemoLogin} />
 
               {/* Was black-at-80% in light and white-at-20% in dark -- the same
                   line, near-solid on one theme and almost gone on the other. */}

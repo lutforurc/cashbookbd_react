@@ -2,6 +2,7 @@ import { buttonClass } from '../../../../theme/buttonStyles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { FiRefreshCcw } from 'react-icons/fi';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 import Loader from '../../../../common/Loader';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
@@ -50,6 +51,7 @@ const cardTone = (label: string) => {
 
 const BranchAttendanceSummaryReport = ({ user }: any) => {
   const dispatch = useDispatch<any>();
+  const { t } = useTranslation();
   const attendance = useSelector((state: any) => state.attendance);
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const branches = branchDdlData?.protectedData?.data || [];
@@ -63,7 +65,7 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
     year: String(now.getFullYear()),
   });
 
-  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name }));
+  const monthOptions = monthNames.map((name, index) => ({ id: String(index + 1), name: t(`uiLabel.${name}`) }));
   const yearOptions = Array.from({ length: 5 }, (_, index) => {
     const optionYear = now.getFullYear() - index;
     return { id: String(optionYear), name: String(optionYear) };
@@ -104,7 +106,7 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
       if (!grouped.has(branchId)) {
         grouped.set(branchId, {
           branch_id: branchId,
-          branch_name: row.branch_name || branches.find((branch: any) => String(branch.id) === branchId)?.name || 'All Branches',
+          branch_name: row.branch_name || branches.find((branch: any) => String(branch.id) === branchId)?.name || t('uiLabel.All Branches'),
           employee_count: 0,
           working_days: 0,
           present_days: 0,
@@ -156,62 +158,62 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
   }), [branchRows]);
 
   const cards = [
-    { label: 'Branches', value: branchRows.length },
-    { label: 'Employees', value: totalRow.employee_count },
-    { label: 'Present', value: summaryNumber(totalRow.present_days) },
-    { label: 'Absent', value: summaryNumber(totalRow.absent_days) },
-    { label: 'Leave', value: summaryNumber(totalRow.paid_leave_days + totalRow.unpaid_leave_days) },
-    { label: 'Late', value: summaryNumber(totalRow.late_count) },
-    { label: 'Early Out', value: summaryNumber(totalRow.early_out_count) },
-    { label: 'Deduction', value: summaryNumber(totalRow.deduction_days) },
+    { label: 'Branches', text: t('uiLabel.Branches'), value: branchRows.length },
+    { label: 'Employees', text: t('attendanceReport.employees'), value: totalRow.employee_count },
+    { label: 'Present', text: t('attendanceReport.present'), value: summaryNumber(totalRow.present_days) },
+    { label: 'Absent', text: t('attendanceReport.absent'), value: summaryNumber(totalRow.absent_days) },
+    { label: 'Leave', text: t('attendanceReport.leave'), value: summaryNumber(totalRow.paid_leave_days + totalRow.unpaid_leave_days) },
+    { label: 'Late', text: t('attendanceReport.late'), value: summaryNumber(totalRow.late_count) },
+    { label: 'Early Out', text: t('attendanceReport.earlyOut'), value: summaryNumber(totalRow.early_out_count) },
+    { label: 'Deduction', text: t('hrmAttReport.deduction'), value: summaryNumber(totalRow.deduction_days) },
   ];
 
   const columns = [
     {
       key: 'serial_no',
-      header: 'Sl. No.',
+      header: t('hrmAttReport.slNo'),
       headerClass: 'text-center',
       cellClass: 'text-center',
       render: (_row: any, index: number) => index + 1,
     },
-    { key: 'branch_name', header: 'Branch/Project' },
-    { key: 'employee_count', header: 'Employees', render: (row: any) => summaryNumber(row.employee_count) },
-    { key: 'working_days', header: 'Working', render: (row: any) => summaryNumber(row.working_days) },
-    { key: 'present_days', header: 'Present', render: (row: any) => summaryNumber(row.present_days) },
-    { key: 'paid_leave_days', header: 'Paid Leave', render: (row: any) => summaryNumber(row.paid_leave_days) },
-    { key: 'unpaid_leave_days', header: 'Unpaid Leave', render: (row: any) => summaryNumber(row.unpaid_leave_days) },
-    { key: 'absent_days', header: 'Absent', render: (row: any) => summaryNumber(row.absent_days) },
-    { key: 'late_count', header: 'Late', render: (row: any) => summaryNumber(row.late_count) },
-    { key: 'early_out_count', header: 'Early Out', render: (row: any) => summaryNumber(row.early_out_count) },
-    { key: 'half_days', header: 'Half Day', render: (row: any) => summaryNumber(row.half_days) },
-    { key: 'payable_days', header: 'Payable', render: (row: any) => summaryNumber(row.payable_days) },
-    { key: 'deduction_days', header: 'Deduction', render: (row: any) => summaryNumber(row.deduction_days) },
+    { key: 'branch_name', header: t('uiLabel.Branch/Project') },
+    { key: 'employee_count', header: t('attendanceReport.employees'), render: (row: any) => summaryNumber(row.employee_count) },
+    { key: 'working_days', header: t('hrmAttReport.working'), render: (row: any) => summaryNumber(row.working_days) },
+    { key: 'present_days', header: t('attendanceReport.present'), render: (row: any) => summaryNumber(row.present_days) },
+    { key: 'paid_leave_days', header: t('hrmAttReport.paidLeave'), render: (row: any) => summaryNumber(row.paid_leave_days) },
+    { key: 'unpaid_leave_days', header: t('hrmAttReport.unpaidLeave'), render: (row: any) => summaryNumber(row.unpaid_leave_days) },
+    { key: 'absent_days', header: t('attendanceReport.absent'), render: (row: any) => summaryNumber(row.absent_days) },
+    { key: 'late_count', header: t('attendanceReport.late'), render: (row: any) => summaryNumber(row.late_count) },
+    { key: 'early_out_count', header: t('attendanceReport.earlyOut'), render: (row: any) => summaryNumber(row.early_out_count) },
+    { key: 'half_days', header: t('attendanceReport.halfDay'), render: (row: any) => summaryNumber(row.half_days) },
+    { key: 'payable_days', header: t('uiLabel.Payable'), render: (row: any) => summaryNumber(row.payable_days) },
+    { key: 'deduction_days', header: t('hrmAttReport.deduction'), render: (row: any) => summaryNumber(row.deduction_days) },
   ];
 
   return (
     <div>
-      <HelmetTitle title="Branch Attendance Summary" />
+      <HelmetTitle title={t('hrmBranchSummary.title')} />
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="grid grid-cols-1 gap-2 md:grid-cols-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">Branch/Project</label>
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch/Project')}</label>
           <BranchDropdown
  name="branch_id"
  defaultValue={userBranchId}
- branchDdl={[{ id: '', name: 'All Branches' }, ...branches]}
+ branchDdl={[{ id: '', name: t('uiLabel.All Branches') }, ...branches]}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
  className="w-full font-medium text-sm p-2"
           />
         </div>
-        <DropdownCommon id="month" name="month" label="Month" value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
-        <DropdownCommon id="year" name="year" label="Year" value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
+        <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
+        <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         <div className="flex items-end">
           <Button type="button" onClick={() => loadReport()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
-            Load
+            {t('uiLabel.Load')}
           </Button>
         </div>
       </div>
@@ -225,7 +227,7 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
               <span className={`absolute inset-y-0 left-0 w-1 ${tone.bar}`} />
               <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-300">
                 <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
-                {card.label}
+                {card.text}
               </div>
               <div className={`mt-1 text-xl font-bold ${tone.value}`}>{card.value}</div>
             </div>
