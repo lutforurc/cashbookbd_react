@@ -12,6 +12,9 @@
  * Header/globalSearchItems.ts -- the same key in all four.
  */
 export const MENU_PERMISSIONS = {
+  // The company website builder. site.view gates the menu and its builder
+  // entries (they are one app that answers to it); see Sidebar/index.tsx.
+  website: ['site.view'],
   transaction: [
     'cash.received.create',
     'cash.payment.create',

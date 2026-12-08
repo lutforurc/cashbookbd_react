@@ -1,4 +1,5 @@
-import SiteLink from '@/components/site/SiteLink';
+import SiteLink, { MobileMenu } from '@/components/site/SiteLink';
+import { siteT, type SiteLang } from '@/i18n/site';
 import type { NavItem, SiteFooter as Footer, SiteTheme } from '@/lib/site-types';
 
 /**
@@ -14,13 +15,20 @@ export function SiteHeader({
   nav,
   headerStyle,
   navigable = true,
+  lang = 'en',
 }: {
   brand: string;
   logoUrl: string | null;
   nav: NavItem[];
   headerStyle: SiteTheme['header_style'];
   navigable?: boolean;
+  lang?: SiteLang;
 }) {
+  const links = nav.map((item, i) => (
+    <SiteLink href={item.url || '/'} navigable={navigable} key={i}>{item.label}</SiteLink>
+  ));
+  const navLabel = siteT(lang, 'Main navigation');
+
   return (
     <header className={`site-header header-${headerStyle || 'light'}`}>
       <div className="container header-inner">
@@ -29,11 +37,15 @@ export function SiteHeader({
         </SiteLink>
 
         {nav.length > 0 && (
-          <nav className="site-nav" aria-label="Main navigation">
-            {nav.map((item, i) => (
-              <SiteLink href={item.url || '/'} navigable={navigable} key={i}>{item.label}</SiteLink>
-            ))}
-          </nav>
+          <>
+            {/* Wide screens: the row of links. Below 768px CSS swaps it for the
+                <details> menu; display:none keeps the hidden copy out of the
+                accessibility tree, so links are never announced twice. */}
+            <nav className="site-nav" aria-label={navLabel}>{links}</nav>
+            <MobileMenu label={siteT(lang, 'Menu')}>
+              <nav className="site-menu-links" aria-label={navLabel}>{links}</nav>
+            </MobileMenu>
+          </>
         )}
       </div>
     </header>
@@ -45,10 +57,12 @@ export function SiteFooter({
   brand,
   footer,
   navigable = true,
+  lang = 'en',
 }: {
   brand: string;
   footer: Footer;
   navigable?: boolean;
+  lang?: SiteLang;
 }) {
   const social = Object.entries({
     Facebook: footer.facebook,
@@ -80,7 +94,7 @@ export function SiteFooter({
 
         {footer.links.length > 0 && (
           <div>
-            <strong>Links</strong>
+            <strong>{siteT(lang, 'Links')}</strong>
             <ul>
               {footer.links.map((link, i) => (
                 <li key={i}>

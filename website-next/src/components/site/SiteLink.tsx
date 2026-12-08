@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
 /**
@@ -34,6 +37,7 @@ type Props = {
 
 export function SiteLink({ href, children, navigable = true, ...rest }: Props) {
   const url = href || '/';
+  const pathname = usePathname();
 
   // Inside a preview: keep the look, drop the destination.
   if (!navigable) {
@@ -41,10 +45,26 @@ export function SiteLink({ href, children, navigable = true, ...rest }: Props) {
   }
 
   if (isInternal(url)) {
-    return <Link href={url} {...rest}>{children}</Link>;
+    // The page the visitor is on is announced as such to screen readers.
+    const current = pathname === url.split(/[?#]/)[0] ? 'page' : undefined;
+    return <Link href={url} aria-current={current} {...rest}>{children}</Link>;
   }
 
   return <a href={url} {...rest}>{children}</a>;
+}
+
+/**
+ * The header's menu below 768px: a native <details>, so it opens without any
+ * script. Keyed by the path, so it closes again after a client-side navigation.
+ */
+export function MobileMenu({ label, children }: { label: string; children: ReactNode }) {
+  const pathname = usePathname();
+  return (
+    <details className="site-menu" key={pathname}>
+      <summary aria-label={label}><span aria-hidden="true">&#9776;</span> {label}</summary>
+      {children}
+    </details>
+  );
 }
 
 export default SiteLink;

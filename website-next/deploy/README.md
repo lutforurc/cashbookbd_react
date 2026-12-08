@@ -67,92 +67,142 @@ per-company harder. Not recommended.
 
 ---
 
-## 2. Build
+## 2. Build — on GitHub only
 
-One Next.js build per release (runtime env differs per tenant — unlike the Vite
-SPA, whose API URL is baked in at build time).
+`.github/workflows/website-next.yml` (manual, `workflow_dispatch`) builds on the
+GitHub runner and uploads `website-next.tar.gz` (standalone server + `.next/static`
++ `public/`). **The deploy server never builds**: 1.8 GB RAM, already swapping.
 
-```bash
-cd website-next
-npm ci
-npm run build          # output: 'standalone'
-```
+The `deploy` job is **off** until the repo variable `WEBSITE_NEXT_DEPLOY` is
+`true`. With it on, enter the tenants (CloudPanel users, space separated): the job
+copies the tarball, extracts it beside the live copy, swaps, restarts
+`website-next@<user>`, and rolls back to `app.old` if the process does not answer.
 
-The deployable bundle is:
+`.scripts/production-deploy.sh` (API repo) has the same step, also **off**:
+`WEBSITE_NEXT_DEPLOY=1 WEBSITE_NEXT_TARBALL=/path/website-next.tar.gz`. Tenants
+without the one-time setup below are skipped.
 
-- `.next/standalone/`  (server + minimal node_modules)
-- `.next/static/`      (copied to `.next/standalone/.next/static`)
-- `public/`            (copied to `.next/standalone/public`)
-
-Laravel needs no schema change. `php artisan site:install-schema` remains the
-idempotent per-tenant website-schema installer (six `site_*` tables + five
-`site.*` permissions) and has already been run.
+Laravel: `patch:add-unit-type` creates every missing `site_*` table **and**
+`website_templates` / `website_template_revisions` (needed by
+`website-templates:sync`). Nothing is altered or dropped.
 
 ---
 
-## 3. Hosting per tenant
+## 3. Hosting per tenant (one-time setup)
 
-One Node process per tenant install (its own env, own port), started by systemd:
-[`systemd/tenant-website-next.service`](systemd/tenant-website-next.service).
+| CloudPanel user | Next.js `PORT` | Internal API port |
+| --- | --- | --- |
+| cashbookbdstaging | 3100 | 8100 |
+| cashbookbdaftrading | 3101 | 8101 |
+| cashbookbdmysaasuser | 3102 | 8102 |
+| cashbookbdnibirnirman | 3103 | 8103 |
+| cashbookbdsinthia | 3104 | 8104 |
+| cashbookbdkrf | 3105 | 8105 |
+| cashbookbdkps | 3106 | 8106 |
+| cashbookbdscn | 3107 | 8107 |
+| cashbookbdgme | 3108 | 8108 |
+| cashbookbdmbdpp | 3109 | 8109 |
+| cashbookbdrmr | 3110 | 8110 |
+| cashbookbdkrishibitanshop | 3111 | 8111 |
+| cashbookbdeworld | 3112 | 8112 |
+| cashbookbdkbr | 3113 | 8113 |
+| cashbookbdemporium | 3114 | 8114 |
+| cashbookbd-ppd | 3115 | 8115 |
 
-Per-tenant env (`website-next/.env.production`), see
-[`env/.env.production.example`](env/.env.production.example):
+The same map is in the workflow's `port_of()`; change both together.
 
-```
-PORT=3100
-SITE_HOST=aft.cashbookbd.com
-LARAVEL_INTERNAL_URL=http://127.0.0.1:8123
-REVALIDATE_SECRET=<random>
-```
+Per tenant:
 
-`LARAVEL_INTERNAL_URL` points at that tenant's own Laravel, so a process only
-ever talks to its own database. Port = `3100 + <tenant offset>` from the deploy
-map.
+1. `mkdir /home/<user>/website-next` and write `.env.production` there from
+   [`env/.env.production.example`](env/.env.production.example), with
+   `PORT=<Next port>` and `LARAVEL_INTERNAL_URL=http://127.0.0.1:<internal API port>`.
+   `chown -R <user>:<user>` and `chmod 600 .env.production`.
+2. Once per server: [`systemd/tenant-website-next.service`](systemd/tenant-website-next.service)
+   → `/etc/systemd/system/website-next@.service`, `systemctl daemon-reload`.
+3. Node 22 at `/usr/bin/node`.
+4. Run the workflow for that tenant, then `systemctl enable website-next@<user>`.
 
-For the multi-company install the same unit is used once, at
-`my.cashbookbd.com`, and it serves every company's subdomain via rule 2.
+The process binds 127.0.0.1 only and is capped at 320 MB.
 
 ---
 
 ## 4. Reverse proxy (nginx / CloudPanel)
 
-Per tenant vhost. The snippets are [`nginx/tenant-phase1.conf`](nginx/tenant-phase1.conf)
-(public site only) and [`nginx/tenant-phase2.conf`](nginx/tenant-phase2.conf)
-(builder included). The builder stays on Blade until Phase 2.
+- [`nginx/tenant-phase1.conf`](nginx/tenant-phase1.conf) — public site in Next.js, builder still Blade.
+- [`nginx/tenant-phase2.conf`](nginx/tenant-phase2.conf) — builder in Next.js too.
+- [`nginx/multi-company.conf`](nginx/multi-company.conf) — `my.cashbookbd.com` serving every company subdomain.
+- [`nginx/tenant-internal-api.conf`](nginx/tenant-internal-api.conf) — a separate
+  `127.0.0.1:<internal port>` server that Next.js reads the public site API through.
 
-Key points, in order of precedence:
+Host safety (all three must be in place):
 
-- `/api/`, `/sanctum/`, `/login`, `/up`, `/accounts/`, the app module prefixes
-  and static assets go to **Laravel** (php-fpm).
-- `^~ /site_media/` must be declared **before** `^~ /site` so it is not captured
-  when `/site` moves to Next.js in Phase 2. Longest `^~` prefix wins.
-- `/site` and the public paths (`/`, `/products*`, `/contact`, `/[slug]`,
-  `/sitemap.xml`, `/robots.txt`) go to **Next.js**.
-- Every `proxy_pass` sets `Host` and `X-Site-Host` so the SSR fetch resolves the
-  right company.
+- The vhost sets `Host`, `X-Site-Host`, `X-Forwarded-Host`, `X-Forwarded-Proto` to
+  nginx's own values on every `proxy_pass`; Next.js reads only `Host`.
+- In CloudPanel's `location ~ \.php$` block: `fastcgi_param HTTP_X_SITE_HOST $host;`
+- Laravel (`ResolveSite`) trusts `X-Site-Host` only from 127.0.0.1.
 
-For the multi-company install, add one `server_name` per company subdomain (or a
-wildcard `*.cashbookbd.com`) pointing at the single Next.js upstream, plus the
-same path split.
+Security headers (CSP with `frame-ancestors 'self'`, X-Frame-Options,
+Referrer-Policy, nosniff) come from `next.config.mjs`.
 
 ---
 
-## 5. Staging first
+## 5. Custom domains and subdomains (what the app enforces)
 
-1. Deploy Laravel (API only). No routing change; nothing user-visible.
-2. Deploy the Next.js process on `staging.cashbookbd.com`.
-3. Apply `tenant-phase1.conf` on staging. Verify: public pages, sitemap, robots,
-   contact, product privacy, and that `/login`, `/accounts/*`, `/site/*` still
-   reach Laravel.
-4. Apply `tenant-phase2.conf` on staging (builder in Next.js). Verify the builder
-   E2E suite.
-5. Only then roll the same two steps to each tenant, one at a time.
+- Subdomain: lower-case letters, digits, hyphen; reserved labels refused (admin
+  hosts, every tenant label, brand words — `SiteResolver::CLAIM_RESERVED` +
+  `config/site.php`). Changing it needs `site.publish`.
+- Custom domain: must be a real hostname, never `*.cashbookbd.com`, unique.
+  It is **not served** until verified: the company adds a TXT record
+  `_cashbook-verify.<domain>` = the value shown in the builder, then presses
+  Verify (`POST /api/site/setup/verify-domain`).
 
 ---
 
-## 6. CI
+## 6. মালিকের চেকলিস্ট — DNS, সার্টিফিকেট, চালু করা (ক্রম অনুযায়ী)
 
-`.github/workflows/website-next.yml` is **manual-only** (`workflow_dispatch`): it
-builds, uploads the standalone artifact, and — when a tenant is chosen — restarts
-that tenant's unit and reloads nginx. It never runs on push, so it cannot deploy
-anything by itself.
+সব কাজ আগে **staging**-এ, তারপর একটি একটি করে tenant-এ।
+
+**ক. DNS (Cloudflare বা যেখানে cashbookbd.com আছে)**
+
+1. একটি wildcard রেকর্ড যোগ করুন: `*.cashbookbd.com` → সার্ভারের IP (A রেকর্ড)।
+   আগের নির্দিষ্ট রেকর্ডগুলো (aft, kps, my, staging …) যেমন আছে থাকবে — নির্দিষ্ট
+   রেকর্ড সবসময় wildcard-এর আগে কাজ করে।
+2. `dig anything.cashbookbd.com` দিয়ে দেখুন IP ঠিক আসছে কিনা।
+
+**খ. Wildcard সার্টিফিকেট (`*.cashbookbd.com`)** — দুটির একটি নির্বাচন করুন:
+
+- **Cloudflare Origin Certificate** (proxy চালু থাকলে সহজ): Cloudflare → SSL/TLS →
+  Origin Server → Create Certificate → `*.cashbookbd.com` ও `cashbookbd.com`।
+  CloudPanel-এ সাইটের SSL-এ "Import" করে বসান। Cloudflare-এ SSL mode **Full (strict)**।
+- **Let's Encrypt DNS-01**: wildcard-এর জন্য HTTP যাচাই চলে না, DNS যাচাই লাগে।
+  `certbot` + Cloudflare DNS plugin (API token, শুধু DNS edit অনুমতি) দিয়ে
+  `-d '*.cashbookbd.com' -d cashbookbd.com`। নবায়ন স্বয়ংক্রিয় হয় কিনা
+  `certbot renew --dry-run` দিয়ে দেখুন।
+
+**গ. প্রতিটি custom domain-এর সার্টিফিকেট**
+
+1. কোম্পানি বিল্ডারে ডোমেইন লেখে, দেখানো TXT রেকর্ড
+   (`_cashbook-verify.<domain>`) তাদের DNS-এ যোগ করে, তারপর Verify চাপে।
+2. Verified হওয়ার পর কোম্পানি তাদের ডোমেইনের A রেকর্ড আমাদের সার্ভারের IP-তে দেয়।
+3. আপনি CloudPanel-এ সেই tenant-এর সাইটে domain alias যোগ করে Let's Encrypt
+   সার্টিফিকেট নেন (A রেকর্ড আসার পরেই HTTP যাচাই কাজ করবে)।
+4. Verified না হলে ডোমেইনে ওয়েবসাইট দেখাবে না — এটা ইচ্ছাকৃত।
+
+**ঘ. সার্ভার (প্রতি tenant, staging দিয়ে শুরু)**
+
+1. অংশ ৩-এর এককালীন সেটআপ (env ফাইল, systemd unit, Node 22)।
+2. `nginx/tenant-internal-api.conf` বসান (নিজের ফাইলে), `nginx -t`, তারপর reload।
+3. CloudPanel vhost-এ `tenant-phase1.conf`-এর অংশ যোগ করুন এবং php location-এ
+   `fastcgi_param HTTP_X_SITE_HOST $host;`। `nginx -t`, তারপর reload।
+4. GitHub-এ repo variable `WEBSITE_NEXT_DEPLOY` = `true` দিন, workflow চালান
+   (tenant: `cashbookbdstaging`)।
+5. যাচাই করুন: হোম পেজ, `/products`, `/contact`, `/sitemap.xml`, `/robots.txt`;
+   `/login`, `/accounts/*`, `/site/*` আগের মতো Laravel-এ যাচ্ছে কিনা;
+   ব্রাউজারে response header-এ `Content-Security-Policy` আছে কিনা।
+6. সব ঠিক থাকলে `tenant-phase2.conf` (বিল্ডারও Next.js-এ) — আবার যাচাই।
+7. তারপর একই ধাপ এক এক করে অন্য tenant-এ। `my.cashbookbd.com`
+   (multi-company) সবার শেষে, wildcard DNS ও সার্টিফিকেট তৈরি হওয়ার পর।
+
+**ফেরত যাওয়া (rollback)**: `/home/<user>/website-next/app.old` আগের সংস্করণ।
+`app` ও `app.old` অদলবদল করে `systemctl restart website-next@<user>`। nginx-এ
+phase 1 ফিরিয়ে দিলে পুরোনো Blade বিল্ডার আবার চলে।

@@ -56,6 +56,26 @@ export async function login(loginId: string, password: string, remember: boolean
   setToken(token, remember);
 }
 
+/**
+ * Opening the builder from the ERP sidebar: the ERP is another origin, so it
+ * sends a one-time code (60 s) instead of its token, and this trades the code
+ * for the ERP's own bearer token. Session cookie only (no "remember").
+ */
+export async function exchangeHandoff(code: string): Promise<void> {
+  const res = await fetch('/api/site/handoff/exchange', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ code }),
+    credentials: 'same-origin',
+  });
+
+  const body = await res.json().catch(() => ({} as Record<string, unknown>));
+  const token = (body as { token?: string }).token;
+  if (!res.ok || !token) throw new ApiError(res.status, 'This link has expired. Please sign in.');
+
+  setToken(token);
+}
+
 export async function builderFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers = new Headers(init.headers);

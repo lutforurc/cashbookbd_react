@@ -1,0 +1,21 @@
+{
+  "Messages": "বার্তা",
+  "Contact messages": "যোগাযোগের বার্তা",
+  "Could not load the messages.": "বার্তাগুলো লোড করা যায়নি।",
+  "Could not update.": "হালনাগাদ করা যায়নি।",
+  "Could not delete.": "মুছে ফেলা যায়নি।",
+  "Delete this message?": "এই বার্তাটি মুছে ফেলবেন?",
+  "{{n}} unread": "{{n}}টি অপঠিত",
+  "All messages read": "সব বার্তা পড়া হয়েছে",
+  "No messages yet.": "এখনো কোনো বার্তা নেই।",
+  "Your message": "আপনার বার্তা",
+  "new": "নতুন",
+  "Reply by email": "ইমেইলে উত্তর দিন",
+  "Call": "কল করুন",
+  "Mark as unread": "অপঠিত হিসেবে চিহ্নিত করুন",
+  "Mark as read": "পঠিত হিসেবে চিহ্নিত করুন",
+  "Delete": "মুছুন",
+  "Newer": "নতুনগুলো",
+  "Older": "পুরনোগুলো",
+  "Page {{current}} of {{last}} · {{total}} messages": "পৃষ্ঠা {{current}} / {{last}} · মোট {{total}}টি বার্তা"
+}

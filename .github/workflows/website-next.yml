@@ -1,26 +1,36 @@
 name: website-next
 
-# ⚠️ MANUAL ONLY. This workflow never runs on push, so it cannot deploy anything
-# by itself. It builds the Next.js website app and, when a tenant is chosen,
-# ships the standalone bundle and restarts that tenant's process.
+# ⚠️ MANUAL ONLY, and the deploy job is OFF until the owner turns it on.
 #
-# The plan is in website-next/deploy/README.md. Apply to staging first.
+#   - Never runs on push: workflow_dispatch only.
+#   - `build` always runs: it builds on the GitHub runner and uploads the
+#     standalone tarball as an artifact.
+#   - `deploy` runs only when the repo variable WEBSITE_NEXT_DEPLOY is 'true'
+#     (Settings -> Secrets and variables -> Actions -> Variables) AND tenants are
+#     named. Unset variable = nothing is ever shipped.
+#
+# The deploy server NEVER builds: it has 1.8 GB of RAM and is already swapping;
+# a Next.js build there would be OOM-killed and could take MySQL with it. It
+# only extracts the tarball and restarts the unit.
+#
+# Plan and one-time server setup: website-next/deploy/README.md. Staging first.
 
 on:
   workflow_dispatch:
     inputs:
-      tenant:
-        description: 'Tenant key from the deploy map (leave empty to build only)'
+      tenants:
+        description: 'CloudPanel users to deploy, space separated, e.g. "cashbookbdstaging" (empty = build only)'
         required: false
         default: ''
-      apply:
-        description: 'Ship and restart the tenant process (otherwise build only)'
-        required: false
-        default: 'false'
+
+concurrency:
+  group: website-next
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: website-next
@@ -44,31 +54,90 @@ jobs:
           cp -r public .next/standalone/public
           mkdir -p .next/standalone/.next
           cp -r .next/static .next/standalone/.next/static
+          # Never ship a local env file inside the bundle: each tenant keeps its
+          # own .env.production on the server, outside the release directory.
+          rm -f .next/standalone/.env .next/standalone/.env.*
           tar -czf website-next.tar.gz -C .next/standalone .
 
       - uses: actions/upload-artifact@v7
         with:
           name: website-next-standalone
           path: website-next/website-next.tar.gz
+          if-no-files-found: error
+          retention-days: 14
 
   deploy:
     needs: build
-    if: ${{ github.event.inputs.tenant != '' && github.event.inputs.apply == 'true' }}
+    if: ${{ vars.WEBSITE_NEXT_DEPLOY == 'true' && github.event.inputs.tenants != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-
       - uses: actions/download-artifact@v8
         with:
           name: website-next-standalone
           path: .
 
-      # The tenant -> user/host/port/service map lives with the Laravel deployer
-      # (.scripts/production-deploy.sh) so both stay in one place. This step is
-      # intentionally a placeholder until that map is extended with the website
-      # entries and the DNS routing in deploy/README.md exists.
-      - name: Deploy to tenant
+      - name: Setup SSH
         run: |
-          echo "Would ship website-next.tar.gz to the '${{ github.event.inputs.tenant }}' deployment dir,"
-          echo "extract, then: systemctl restart <tenant>-website-next && systemctl reload nginx"
-          echo "See website-next/deploy/README.md. Not enabled yet."
+          mkdir -p ~/.ssh
+          echo '${{ secrets.REACT_MAIN_PRIVATE_KEY }}' > ~/.ssh/key
+          chmod 600 ~/.ssh/key
+          echo -e "Host *\n  IdentityFile ~/.ssh/key\n  StrictHostKeyChecking=accept-new" > ~/.ssh/config
+
+      # Tenant (CloudPanel user) -> the port its Next.js process listens on.
+      # MUST match PORT in /home/<user>/website-next/.env.production and the
+      # map in website-next/deploy/README.md. A tenant not listed is refused.
+      - name: Deploy
+        env:
+          TENANTS: ${{ github.event.inputs.tenants }}
+          SSH_TARGET: ${{ secrets.REACT_MAIN_SSH_USER }}@${{ secrets.REACT_MAIN_HOST }}
+        run: |
+          set -euo pipefail
+          port_of() {
+            case "$1" in
+              cashbookbdstaging)         echo 3100 ;;
+              cashbookbdaftrading)       echo 3101 ;;
+              cashbookbdmysaasuser)      echo 3102 ;;
+              cashbookbdnibirnirman)     echo 3103 ;;
+              cashbookbdsinthia)         echo 3104 ;;
+              cashbookbdkrf)             echo 3105 ;;
+              cashbookbdkps)             echo 3106 ;;
+              cashbookbdscn)             echo 3107 ;;
+              cashbookbdgme)             echo 3108 ;;
+              cashbookbdmbdpp)           echo 3109 ;;
+              cashbookbdrmr)             echo 3110 ;;
+              cashbookbdkrishibitanshop) echo 3111 ;;
+              cashbookbdeworld)          echo 3112 ;;
+              cashbookbdkbr)             echo 3113 ;;
+              cashbookbdemporium)        echo 3114 ;;
+              cashbookbd-ppd)            echo 3115 ;;
+              *) echo "Unknown tenant: $1" >&2; return 1 ;;
+            esac
+          }
+
+          for T in $TENANTS; do
+            PORT=$(port_of "$T")
+            echo "==> $T (port $PORT)"
+            scp -q website-next.tar.gz "$SSH_TARGET:/tmp/website-next-$T.tar.gz"
+            # Extract beside the live copy, swap, restart. app.old is kept as the
+            # one-step rollback (see README). Nothing is built on the server.
+            ssh "$SSH_TARGET" bash -s -- "$T" "$PORT" <<'REMOTE'
+          set -euo pipefail
+          T="$1"; PORT="$2"; D="/home/$T/website-next"; TGZ="/tmp/website-next-$T.tar.gz"
+          test -f "$D/.env.production" || { echo "Missing $D/.env.production -- one-time setup not done"; exit 1; }
+          rm -rf "$D/app.new"; mkdir -p "$D/app.new"
+          tar -xzf "$TGZ" -C "$D/app.new"; rm -f "$TGZ"
+          chown -R "$T:$T" "$D/app.new"
+          rm -rf "$D/app.old"
+          if [ -d "$D/app" ]; then mv "$D/app" "$D/app.old"; fi
+          mv "$D/app.new" "$D/app"
+          systemctl restart "website-next@$T"
+          for i in $(seq 1 20); do
+            curl -sS -o /dev/null "http://127.0.0.1:$PORT/" && { echo "OK $T"; exit 0; }
+            sleep 1
+          done
+          echo "website-next@$T did not answer on $PORT -- rolling back"
+          if [ -d "$D/app.old" ]; then rm -rf "$D/app"; mv "$D/app.old" "$D/app"; systemctl restart "website-next@$T"; fi
+          exit 1
+          REMOTE
+          done

@@ -17,6 +17,8 @@ export type SiteTheme = {
   container_width: 'narrow' | 'normal' | 'wide' | 'full';
   header_style: 'light' | 'dark' | 'transparent';
   show_logo_text: boolean;
+  /** The public site's language. Default 'en'. */
+  language: 'en' | 'bn';
   nav: NavItem[];
   footer: SiteFooter;
 };
@@ -83,6 +85,11 @@ export type PublicProduct = {
   price: number | null;
   price_text: string | null;
   image_url: string | null;
+  /** "/site_media/1/a-480w.jpg 480w, ..., /site_media/1/a.jpg 2000w", or null. */
+  image_srcset?: string | null;
+  image_alt?: string | null;
+  image_width?: number | null;
+  image_height?: number | null;
   is_featured: boolean;
 };
 
@@ -98,7 +105,10 @@ export type PublicPage = {
 };
 
 export type PageResponse = { page: PublicPage; products: PublicProduct[] };
-export type ProductsResponse = { products: PublicProduct[] };
+export type ProductsResponse = {
+  products: PublicProduct[];
+  meta?: { current_page: number; last_page: number; per_page: number; total: number };
+};
 export type ProductResponse = { product: PublicProduct };
 export type SitemapResponse = { urls: { path: string; lastmod: string | null; changefreq: string }[] };
 
@@ -109,7 +119,7 @@ export type FieldDef = {
   label: string;
   type:
     | 'string' | 'text' | 'paragraphs' | 'number' | 'bool' | 'select'
-    | 'color' | 'url' | 'media' | 'reference' | 'group' | 'repeater';
+    | 'color' | 'url' | 'video' | 'media' | 'reference' | 'group' | 'repeater';
   default?: unknown;
   max?: number;
   min?: number;
@@ -131,6 +141,9 @@ export type BuilderSite = {
   subdomain: string;
   custom_domain: string | null;
   custom_domain_verified: boolean;
+  /** The DNS TXT record that proves the custom domain (agent D's API). */
+  domain_txt_name?: string | null;
+  domain_txt_value?: string | null;
   status: number;
   logo_path: string | null;
   logo_url: string | null;
@@ -209,6 +222,10 @@ export type MediaItem = {
   alt: string | null;
   width: number | null;
   height: number | null;
+  mime?: string | null;
+  size?: number | null;
+  /** Root-relative "url 480w, url 960w, ..., original Nw", or null when no resized copy exists. */
+  srcset?: string | null;
 };
 
 export type PreviewData = {
@@ -239,6 +256,8 @@ export type ProductRow = {
     override_title: string | null;
     override_description: string | null;
     override_price: string | null;
+    image_media_id?: number | null;
+    image_url?: string | null;
   } | null;
 };
 
@@ -261,5 +280,7 @@ export type MessageRow = {
 
 export type MessagesResponse = {
   messages: MessageRow[];
+  /** Unread messages on the whole site, not just this page. */
+  unread?: number;
   meta: { current_page: number; last_page: number; per_page: number; total: number };
 };

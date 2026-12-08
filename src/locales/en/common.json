@@ -1177,7 +1177,12 @@
     "Daily LPG Sales": "Daily LPG Sales",
     "Cylinder Ledger": "Cylinder Ledger",
     "Demo Data": "Demo Data",
-    "Transactions": "Transactions"
+    "Transactions": "Transactions",
+    "Website": "Website",
+    "Pages": "Pages",
+    "Messages": "Messages",
+    "Templates": "Templates",
+    "View site": "View site"
   },
   "tabLabel": {
     "Production Entry": "Production Entry",

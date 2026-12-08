@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation';
 import { SectionRenderer } from '@/components/sections';
 import { absoluteUrl } from '@/lib/api';
 import { descriptionFor, pageHeading, siteBrand } from '@/lib/brand';
-import { getPage, getShell } from '@/lib/site-data';
-import { mediaUrl } from '@/lib/url';
+import { siteT } from '@/i18n/site';
+import { getPage, getShell, getSiteLang } from '@/lib/site-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: page.ok ? descriptionFor(site.seo, page.data.page.seo) : descriptionFor(site.seo, undefined),
     alternates: { canonical: await absoluteUrl('/contact') },
     openGraph: { type: 'website', siteName: brand, title },
-    twitter: { card: 'summary_large_image' },
-    icons: site.favicon_url ? { icon: mediaUrl(site.favicon_url)! } : undefined,
   };
 }
 
@@ -35,6 +33,7 @@ export default async function ContactPage() {
   }
 
   const site = shell.data.site;
+  const lang = await getSiteLang();
 
   // A template seeds a "contact" page; if the company kept one, draw it.
   const page = await getPage('contact');
@@ -42,7 +41,7 @@ export default async function ContactPage() {
     return (
       <SectionRenderer
         sections={page.data.page.content.sections}
-        ctx={{ products: page.data.products, media: site.media, honeypot: site.contact_honeypot }}
+        ctx={{ products: page.data.products, media: site.media, honeypot: site.contact_honeypot, lang }}
       />
     );
   }
@@ -55,10 +54,10 @@ export default async function ContactPage() {
           id: 'contact-default',
           type: 'contact',
           enabled: true,
-          props: { heading: 'Contact us', subheading: '', show_form: true, address: '', phone: '', email: '', hours: '', map_embed_url: '' },
+          props: { heading: siteT(lang, 'Contact us'), subheading: '', show_form: true, address: '', phone: '', email: '', hours: '', map_embed_url: '' },
         },
       ]}
-      ctx={{ products: [], media: site.media, honeypot: site.contact_honeypot }}
+      ctx={{ products: [], media: site.media, honeypot: site.contact_honeypot, lang }}
     />
   );
 }

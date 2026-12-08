@@ -222,6 +222,15 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
   'al-charts': [
     { id: 'item/item-chart', title: "Comparison" },
   ],
+  // The company website builder (website-next), opened in a new tab.
+  'website': [
+    { id: 'site', title: "Setup" },
+    { id: 'site/pages', title: "Pages" },
+    { id: 'site/products', title: "Products" },
+    { id: 'site/messages', title: "Messages" },
+    { id: 'site/templates', title: "Templates" },
+    { id: 'site/view', title: "View site" },
+  ],
 };
 
 export const SIDEBAR_MENUS = [
@@ -250,6 +259,7 @@ export const SIDEBAR_MENUS = [
   { id: 'al-charts', title: 'Analytics' },
   { id: 'legacy', title: 'Old Software' },
   { id: 'customer_dashboard', title: 'Customer Dashboard' },
+  { id: 'website', title: 'Website' },
   // The manual: every signed-in user, so it sits at the end of the list and
   // carries no permission gate.
   { id: 'help', title: 'Help' },
@@ -265,6 +275,7 @@ import {
   FiEyeOff,
   FiFileText,
   FiMenu,
+  FiGlobe,
   FiGrid,
   FiHelpCircle,
   FiHome,
@@ -287,9 +298,10 @@ import { getCurrentLanguage } from '../../i18n/currentLanguage';
 import './Sidebar.css';
 import routes from '../services/appRoutes';
 import { isMenuActive } from './menuRoutes';
-import { subMenuLinkClass } from './sidebarStyles';
+import { SUB_MENU_BASE, subMenuLinkClass } from './sidebarStyles';
 import { resolveAssetUrl } from '../services/resolveAssetUrl';
 import { hasMenuPermission } from './hasMenuPermission';
+import { openPublicSite, openSiteBuilder } from './openSiteBuilder';
 import { isModuleOn } from '../modules/branch/branchModules';
 import DropdownUser from '../Header/DropdownUser';
 import LanguageSwitcher from '../Header/LanguageSwitcher';
@@ -328,6 +340,7 @@ export const SIDEBAR_MENU_ICONS: Record<string, React.ReactNode> = {
   legacy: <FiArchive className="text-stone-500" />,
   customer_dashboard: <FiUser className="text-sky-600" />,
   help: <FiHelpCircle className="text-amber-600" />,
+  website: <FiGlobe className="text-teal-500" />,
   import: <FaShip className="text-sky-600" />,
 };
 
@@ -3463,6 +3476,98 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                     {ml("Customer Dashboard")}
                   </NavLink>
                 </li>
+              )}
+
+              {/* Website: the company's public website, built in the website-next
+                  builder on the tenant's own host. Each entry opens it in a new
+                  tab, already signed in (openSiteBuilder). site.view opens the
+                  menu and every entry but Messages -- the builder's own screens
+                  all answer to it -- so here one key gates several entries;
+                  Messages also needs site.messages. */}
+              {hasMenuPermission(permissions, 'website') && (
+                <SidebarLinkGroup
+                  activeCondition={false}
+                  menuId="website"
+                  style={menuSlot('website')}
+                  open={openMenu === 'website'}
+                  handleClick={() => handleMenuClick('website')}
+                >
+                  {(handleClick, open) => (
+                    <React.Fragment>
+                      <NavLink
+                        to="#"
+                        className="group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium dark:text-bodydark1 duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-meta-4"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          sidebarExpanded
+                            ? handleClick()
+                            : setSidebarExpanded(true);
+                        }}
+                      >
+                        <FiGlobe className="text-teal-500" />
+                        {ml("Website")}
+                        <FiChevronRight
+                          className={`absolute right-4 top-1/2 -translate-y-1/2 transition-transform duration-200 ${open ? 'rotate-90' : ''
+                            }`}
+                        />
+                      </NavLink>
+                      <div
+                        className={`translate transform overflow-hidden transition-all duration-300 ease-in-out ${open ? 'max-h-180' : 'max-h-0'
+                          }`}
+                      >
+                        <ul className="mt-2 mb-5.5 flex flex-col gap-2.5 pl-6">
+                          {subDividers('website').map((entry) => (
+                            <li
+                              key={entry.id}
+                              style={entry.style}
+                              data-divider={entry.dataKey}
+                              className="mt-2 flex items-center gap-2 first:mt-0"
+                            >
+                              {entry.title ? (
+                                <span className="shrink-0 pl-4 text-[0.6rem] font-semibold uppercase tracking-wider text-bodydark2 dark:text-bodydark">
+                                  {entry.title}
+                                </span>
+                              ) : null}
+                              <span className="h-px min-w-0 flex-1 bg-[rgb(var(--c-text)/0.15)]" />
+                            </li>
+                          ))}
+                          <li style={subSlot('website', 'site')}>
+                            <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openSiteBuilder('/site'); }}>
+                              {ml("Setup")}
+                            </a>
+                          </li>
+                          <li style={subSlot('website', 'site/pages')}>
+                            <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openSiteBuilder('/site/pages'); }}>
+                              {ml("Pages")}
+                            </a>
+                          </li>
+                          <li style={subSlot('website', 'site/products')}>
+                            <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openSiteBuilder('/site/products'); }}>
+                              {ml("Products")}
+                            </a>
+                          </li>
+                          {hasPermission(permissions, 'site.messages') && (
+                            <li style={subSlot('website', 'site/messages')}>
+                              <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openSiteBuilder('/site/messages'); }}>
+                                {ml("Messages")}
+                              </a>
+                            </li>
+                          )}
+                          <li style={subSlot('website', 'site/templates')}>
+                            <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openSiteBuilder('/site/templates'); }}>
+                              {ml("Templates")}
+                            </a>
+                          </li>
+                          <li style={subSlot('website', 'site/view')}>
+                            <a href="#" className={SUB_MENU_BASE} onClick={(e) => { e.preventDefault(); openPublicSite(); }}>
+                              {ml("View site")}
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </React.Fragment>
+                  )}
+                </SidebarLinkGroup>
               )}
 
               {/* Help. Its own key, help.view (2026-11-11), seeded onto every

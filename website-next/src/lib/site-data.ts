@@ -22,3 +22,16 @@ export const getPage = cache((slug: string) =>
 );
 
 export const getProduct = cache((id: number) => publicGet<ProductResponse>(`/products/${id}`));
+
+/**
+ * The site's language for <html lang> and siteT(). Never throws: an outage
+ * still renders the error page, in English.
+ */
+export const getSiteLang = cache(async (): Promise<'en' | 'bn'> => {
+  try {
+    const shell = await getShell();
+    return shell.ok && shell.data.site.theme.language === 'bn' ? 'bn' : 'en';
+  } catch {
+    return 'en';
+  }
+});

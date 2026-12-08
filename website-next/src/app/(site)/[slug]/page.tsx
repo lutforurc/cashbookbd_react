@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { SectionRenderer } from '@/components/sections';
 import { absoluteUrl } from '@/lib/api';
 import { descriptionFor, mergeSeo, pageHeading, siteBrand } from '@/lib/brand';
-import { getPage, getShell } from '@/lib/site-data';
+import { getPage, getShell, getSiteLang } from '@/lib/site-data';
 import { mediaUrl } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
@@ -32,9 +32,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       siteName: brand,
       title,
       description,
-      images: seo.og_image || site.logo_url ? [seo.og_image ?? mediaUrl(site.logo_url)!] : undefined,
+      images: seo.og_image || site.logo_url ? [seo.og_image || mediaUrl(site.logo_url)!] : undefined,
     },
-    twitter: { card: 'summary_large_image' },
+    twitter: { card: seo.og_image || site.logo_url ? 'summary_large_image' : 'summary' },
   };
 }
 
@@ -56,6 +56,7 @@ export default async function SitePage({ params }: Params) {
         products: page.data.products,
         media: site?.media ?? {},
         honeypot: site?.contact_honeypot ?? 'company_website_url',
+        lang: await getSiteLang(),
       }}
     />
   );

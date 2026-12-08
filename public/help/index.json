@@ -494,6 +494,12 @@
         "lpg-report-daily-sales",
         "lpg-report-cylinder-ledger"
       ]
+    },
+    {
+      "id": "website",
+      "title": "Website",
+      "file": "website.json",
+      "topics": ["website"]
     }
   ]
 }

@@ -188,6 +188,12 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/admin/voucher/date-change': 'admin-voucher-date',
   '/admin/voucher/type-change': 'admin-voucher-type',
   '/admin/website-templates': 'admin-website-templates',
+  '/site': 'website',
+  '/site/pages': 'website',
+  '/site/products': 'website',
+  '/site/messages': 'website',
+  '/site/templates': 'website',
+  '/site/view': 'website',
   '/admin/website-templates/:id': 'admin-website-template-editor',
   '/admin/app-versions': 'admin-app-versions',
 

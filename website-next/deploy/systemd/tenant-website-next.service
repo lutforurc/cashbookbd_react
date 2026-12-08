@@ -1,33 +1,46 @@
-# Template for ONE tenant's Next.js website process.
+# systemd TEMPLATE for one tenant's Next.js website process.
+# %i = the tenant's CloudPanel user (the same key production-deploy.sh uses).
 #
-#   cp tenant-website-next.service /etc/systemd/system/<tenant>-website-next.service
-#   # replace <USER>, <HOST>, <PORT> below
+# One-time install (as root):
+#   cp tenant-website-next.service /etc/systemd/system/website-next@.service
 #   systemctl daemon-reload
-#   systemctl enable --now <tenant>-website-next
+#   # then per tenant, after /home/<user>/website-next/.env.production exists:
+#   systemctl enable --now website-next@cashbookbdstaging
 #
-# <USER>  the CloudPanel user, e.g. cashbookbdaftrading
-# <HOST>  the tenant host,       e.g. aft.cashbookbd.com
-# <PORT>  3100 + the tenant's offset from the deploy map
+# Layout per tenant (outside htdocs, so nothing here is ever web-served):
+#   /home/<user>/website-next/.env.production   PORT, SITE_HOST, LARAVEL_INTERNAL_URL, REVALIDATE_SECRET
+#   /home/<user>/website-next/app/              the extracted standalone bundle (CI ships it)
+#   /home/<user>/website-next/app.old/          the previous bundle, for rollback
 #
-# One process per tenant install: it only ever reaches that tenant's own
-# Laravel (LARAVEL_INTERNAL_URL in the env file), so it only ever reads that
-# tenant's database. The multi-company install runs the same unit once and
-# serves every company subdomain by host.
+# The bundle is BUILT ON THE GITHUB RUNNER. Never run `npm run build` on this
+# server: 1.8 GB RAM, already swapping.
 
 [Unit]
-Description=CashBookBD company website (Next.js) for <HOST>
+Description=CashBookBD company website (Next.js) for %i
 After=network.target
 
 [Service]
 Type=simple
-User=<USER>
-Group=<USER>
-WorkingDirectory=/home/<USER>/htdocs/<HOST>/website-next
-EnvironmentFile=/home/<USER>/htdocs/<HOST>/website-next/.env.production
-Environment=PORT=<PORT>
+User=%i
+Group=%i
+WorkingDirectory=/home/%i/website-next/app
+EnvironmentFile=/home/%i/website-next/.env.production
+Environment=NODE_ENV=production
+# Loopback only: nginx is the only way in.
+Environment=HOSTNAME=127.0.0.1
+# Small box: cap the heap and the whole process.
+Environment=NODE_OPTIONS=--max-old-space-size=192
+MemoryMax=320M
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3
+
+# Hardening: the process can write only its own .next cache.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/%i/website-next/app/.next
 
 [Install]
 WantedBy=multi-user.target

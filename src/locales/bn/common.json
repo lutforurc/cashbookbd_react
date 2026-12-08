@@ -1177,7 +1177,12 @@
     "Daily LPG Sales": "দৈনিক এলপিজি বিক্রয়",
     "Cylinder Ledger": "সিলিন্ডার লেজার",
     "Demo Data": "ডেমো ডাটা",
-    "Transactions": "লেনদেন"
+    "Transactions": "লেনদেন",
+    "Website": "ওয়েবসাইট",
+    "Pages": "পেজ",
+    "Messages": "মেসেজ",
+    "Templates": "টেমপ্লেট",
+    "View site": "সাইট দেখুন"
   },
   "tabLabel": {
     "Production Entry": "উৎপাদন এন্ট্রি",

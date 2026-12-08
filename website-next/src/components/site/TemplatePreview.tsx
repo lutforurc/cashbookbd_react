@@ -40,14 +40,14 @@ export function TemplatePreview({
       <div className={`btnstyle-${theme.button_style || 'solid'}`}>
         <div style={height ? { height, overflow: 'auto' } : undefined} data-testid="template-preview">
           {/* navigable={false}: a preview must not carry the admin away. */}
-          <SiteHeader brand={brand} logoUrl={null} nav={theme.nav} headerStyle={theme.header_style} navigable={false} />
+          <SiteHeader brand={brand} logoUrl={null} nav={theme.nav} headerStyle={theme.header_style} navigable={false} lang={theme.language === 'bn' ? 'bn' : 'en'} />
           <main>
             <SectionRenderer
               sections={page.sections}
-              ctx={{ products, media: {}, honeypot: 'company_website_url' }}
+              ctx={{ products, media: {}, honeypot: 'company_website_url', lang: theme.language }}
             />
           </main>
-          <SiteFooter brand={brand} footer={theme.footer} navigable={false} />
+          <SiteFooter brand={brand} footer={theme.footer} navigable={false} lang={theme.language === 'bn' ? 'bn' : 'en'} />
         </div>
       </div>
     </div>

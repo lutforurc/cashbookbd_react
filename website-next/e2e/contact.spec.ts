@@ -12,6 +12,8 @@ test.describe('contact form', () => {
     await page.fill('[data-testid=contact-name]', 'E2E Visitor');
     await page.fill('[data-testid=contact-email]', 'visitor@example.test');
     await page.fill('[data-testid=contact-message]', marker);
+    // The server refuses a form sent within 3 seconds of opening (bot guard).
+    await page.waitForTimeout(3200);
     await page.click('[data-testid=contact-submit]');
 
     await expect(page.locator('[data-testid=contact-sent]')).toBeVisible();
@@ -25,6 +27,8 @@ test.describe('contact form', () => {
 
     await page.goto('/contact');
     await page.fill('[data-testid=contact-name]', 'Bot');
+    // Email or phone is required, so the trap is what drops it -- not validation.
+    await page.fill('[data-testid=contact-email]', 'bot@example.test');
     await page.fill('[data-testid=contact-message]', marker);
 
     // Fill the hidden trap the way a bot would.
@@ -33,6 +37,7 @@ test.describe('contact form', () => {
       if (trap) trap.value = 'http://spam.example';
     });
 
+    await page.waitForTimeout(3200);
     await page.click('[data-testid=contact-submit]');
     await expect(page.locator('[data-testid=contact-sent]')).toBeVisible();
 
