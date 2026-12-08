@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { fieldClass } from '../../../../theme/fieldStyles';
+import { FIELD_HEIGHT_REM, fieldClass, withFieldHeight } from '../../../../theme/fieldStyles';
 import {
   FiCheckCircle,
   FiCopy,
@@ -23,6 +23,9 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import { Input, Select } from '../../../utils/fields/FormControls';
+import ReactSelect, { StylesConfig } from 'react-select';
+import useLocalStorage from '../../../../hooks/useLocalStorage';
+import { matchesWords } from '../../../utils/utils-functions/searchText';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import httpService from '../../../services/httpService';
@@ -206,6 +209,54 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
   // The company's local language. Null when it is switched off, and the Print
   // language control is then not offered at all -- the paper stays English.
   const { localCode, localName, localInfo } = useLanguage();
+  const [themeMode] = useLocalStorage('color-theme', 'light');
+  const dark = themeMode === 'dark';
+
+  // The Paper picker's list, A–Z by name.
+  const paperOptions = useMemo(
+    () =>
+      DOC_TYPES.map((one) => ({ value: one.id, label: one.name })).sort((a, b) =>
+        a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }),
+      ),
+    [],
+  );
+  type PaperOption = (typeof paperOptions)[number];
+  const paperSelectBase: StylesConfig<PaperOption, false> = {
+    control: (base, state) => ({
+      ...base,
+      minHeight: FIELD_HEIGHT_REM,
+      borderRadius: 0,
+      boxShadow: 'none',
+      fontSize: '0.875rem',
+      borderColor: state.isFocused
+        ? 'rgb(var(--c-blue-500))'
+        : dark
+          ? 'rgb(var(--c-strokedark))'
+          : 'rgb(var(--c-gray-300))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+    }),
+    menu: (base) => ({
+      ...base,
+      zIndex: 1000,
+      backgroundColor: dark ? 'rgb(var(--c-graydark))' : 'rgb(var(--c-white))',
+    }),
+    menuPortal: (base) => ({ ...base, zIndex: 1000 }),
+    option: (base, { isFocused, isSelected }) => ({
+      ...base,
+      fontSize: '0.85rem',
+      backgroundColor: isSelected
+        ? 'rgb(var(--c-blue-500))'
+        : isFocused
+          ? dark
+            ? 'rgb(var(--c-gray-600))'
+            : 'rgb(var(--c-gray-200))'
+          : 'transparent',
+      color: isSelected ? 'rgb(var(--c-white))' : dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))',
+    }),
+    singleValue: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
+    input: (base) => ({ ...base, color: dark ? 'rgb(var(--c-white))' : 'rgb(var(--c-black-2))' }),
+  };
+  const paperSelectStyles = withFieldHeight(paperSelectBase);
 
   const [branchId, setBranchId] = useState<string>('');
   /**
@@ -748,12 +799,20 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               that looked designed. */}
           <div className="lg:col-span-3">
             <span className={SUB_LABEL}>{t('uiLabel.Paper')}</span>
-            <Select
-              id="print_template_doc_type"
+            {/* Searchable and A–Z: forty-odd papers are too many to scroll
+                for one name. */}
+            <ReactSelect
+              inputId="print_template_doc_type"
               name="doc_type"
-              value={docType}
-              onChange={(event) => {
-                const next = event.target.value as DocType;
+              options={paperOptions}
+              value={paperOptions.find((option) => option.value === docType) ?? null}
+              isSearchable
+              filterOption={(option, input) => matchesWords(option.label, input)}
+              styles={paperSelectStyles}
+              menuPortalTarget={document.body}
+              onChange={(option) => {
+                if (!option) return;
+                const next = option.value;
                 setDocType(next);
 
                 // ⚠️ ONLY THE TWO PAPERS THAT HAVE A ROUTE. The address bar
@@ -771,14 +830,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   navigate(home, { replace: true });
                 }
               }}
-              className={fieldClass(undefined, 'w-full text-sm')}
-            >
-              {DOC_TYPES.map((paper) => (
-                <option key={paper.id} value={paper.id}>
-                  {paper.name}
-                </option>
-              ))}
-            </Select>
+            />
             {/* Only where there is one. An empty hint still drew its paragraph,
                 and the margin it carried made this cell taller than the others
                 on every paper that has none -- which knocked the grid row out
