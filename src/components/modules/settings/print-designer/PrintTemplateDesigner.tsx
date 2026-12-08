@@ -19,6 +19,7 @@ import {
   FiTrash2,
   FiX,
 } from 'react-icons/fi';
+import PaperIcon from './paperIcons';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import Loader from '../../../../common/Loader';
 import { Button, ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
@@ -762,7 +763,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           shares add to twelve, and the tracks are the same at every size -- so
           Text size sits under Branch rather than wherever it happened to fall.
 
-          Two rows by arithmetic rather than by a break: 3 + 3 + 6 fills the
+          Two rows by arithmetic rather than by a break: 3 + 5 + 4 fills the
           first, 2 + 2 + 2 + 6 the second (2 + 2 + 8 on a company with no local
           language). The actions take the last share and align right inside it,
           which is where a toolbar's spare room belongs and how Reset stays a
@@ -796,8 +797,11 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               ⚠️ Changing it RELOADS from the server rather than converting what
               is on screen: a challan's bands name a challan's fields, and
               carried over to a hotel bill they would draw a paper of blanks
-              that looked designed. */}
-          <div className="lg:col-span-3">
+              that looked designed.
+
+              Five of the twelve, Start from four: the Paper list is searched
+              and its names carry an icon, so it gets the room. */}
+          <div className="lg:col-span-5">
             <span className={SUB_LABEL}>{t('uiLabel.Paper')}</span>
             {/* Searchable and A–Z: forty-odd papers are too many to scroll
                 for one name. */}
@@ -808,6 +812,12 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               value={paperOptions.find((option) => option.value === docType) ?? null}
               isSearchable
               filterOption={(option, input) => matchesWords(option.label, input)}
+              formatOptionLabel={(option) => (
+                <span className="flex items-center gap-2">
+                  <PaperIcon name={option.label} />
+                  <span className="truncate">{option.label}</span>
+                </span>
+              )}
               styles={paperSelectStyles}
               menuPortalTarget={document.body}
               onChange={(option) => {
@@ -842,9 +852,8 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
             ) : null}
           </div>
 
-          {/* Six of the twelve: its options are a name AND a sentence, and it
-              is the one control here that is read rather than glanced at. */}
-          <div className="sm:col-span-2 lg:col-span-6">
+          {/* Four of the twelve, giving Paper the room it needs. */}
+          <div className="sm:col-span-2 lg:col-span-4">
             <span className={SUB_LABEL}>{t('uiLabel.Start from')}</span>
             <Select
               value=""
