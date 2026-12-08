@@ -42,6 +42,7 @@ import {
   LEDGER_PRODUCT_TOKENS,
   composedPattern,
   isComposedField,
+  DEFAULT_ORDER_ITEM_COLUMNS,
 } from '../../../utils/print-designer/printTemplate';
 
 /**
@@ -82,6 +83,7 @@ export const SUB_LABEL =
   'mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
 
 const CONTROL = fieldClass(undefined, 'w-full text-sm');
+const IS_ORDER_DOC = (docType: string) => docType === 'sales_order' || docType === 'order_transaction';
 
 const ALIGN_OPTIONS: { id: Align; name: string }[] = [
   { id: 'left', name: 'Left' },
@@ -889,7 +891,7 @@ export const TableBandEditor: React.FC<{
         <CheckRow
           checked={band.bordered}
           onChange={(bordered) => onChange({ ...band, bordered })}
-          label="Ruled table"
+          label={IS_ORDER_DOC(docType) ? 'Draw a border around it' : 'Ruled table'}
         />
         <CheckRow
           checked={band.repeatHeader}
@@ -1286,10 +1288,12 @@ export const InstallmentBandEditor = <B extends InstallmentBand | OrderItemsBand
   band: B;
   onChange: (band: B) => void;
 }) => {
+  const { t } = useTranslation('common');
   const { handlers, rowClass } = useRowDrag();
   const move = (from: number, to: number) =>
     onChange({ ...band, columns: reorder(band.columns, from, to) });
   const rowId = (index: number) => `inst-col-${index}`;
+  const [openColumn, setOpenColumn] = React.useState<number | null>(null);
 
   const update = (index: number, patch: Partial<TableColumn>) => {
     const next = band.columns.slice();
@@ -1347,7 +1351,7 @@ export const InstallmentBandEditor = <B extends InstallmentBand | OrderItemsBand
               {...handlers(rowId(index), (dragged, over) =>
                 move(Number(dragged.split('-').pop()), Number(over.split('-').pop())),
               )}
-              className={rowClass(rowId(index))}
+              className={rowClass(rowId(index)) + ' flex-wrap'}
             >
               <FiMenu className="shrink-0 text-slate-400" />
 
@@ -1393,9 +1397,68 @@ export const InstallmentBandEditor = <B extends InstallmentBand | OrderItemsBand
               </Select>
 
               <MoveButtons index={index} count={band.columns.length} onMove={move} />
+              {band.type === 'order_items' ? (
+                <>
+                  <Button
+                    type="button"
+                    draggable={false}
+                    disabled={band.columns.length <= 1}
+                    title={t('uiLabel.Remove this column')}
+                    onClick={() =>
+                      onChange({ ...band, columns: band.columns.filter((_, at) => at !== index) })
+                    }
+                    className="rounded p-1 text-danger hover:bg-gray-100 disabled:opacity-30 dark:hover:bg-meta-4"
+                  >
+                    <FiTrash2 />
+                  </Button>
+                  <Button
+                    type="button"
+                    draggable={false}
+                    title={openColumn === index ? t('uiLabel.Fewer settings') : t('uiLabel.More settings')}
+                    onClick={() => setOpenColumn(openColumn === index ? null : index)}
+                    className="rounded p-1 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
+                  >
+                    <FiSliders className={openColumn === index ? 'text-primary' : ''} />
+                  </Button>
+                  {openColumn === index ? (
+                    <div className="flex w-full items-center gap-2 pl-6">
+                      <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
+                        {t('uiLabel.Group heading')}
+                      </span>
+                      <Input
+                        value={column.group ?? ''}
+                        draggable={false}
+                        placeholder={t('adminUi.printDesigner.groupHeadingExample')}
+                        onChange={(event) => update(index, { group: event.target.value || undefined })}
+                        className={fieldClass(undefined, 'min-w-32 flex-1 text-sm')}
+                      />
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
             </li>
           ))}
         </ul>
+        {band.type === 'order_items' &&
+        band.columns.length < DEFAULT_ORDER_ITEM_COLUMNS.length ? (
+          <Select
+            value=""
+            onChange={(event) => {
+              const column = DEFAULT_ORDER_ITEM_COLUMNS.find((c) => c.field === event.target.value);
+              if (column) onChange({ ...band, columns: [...band.columns, { ...column }] });
+            }}
+            className={fieldClass(undefined, 'mt-1.5 w-full text-sm')}
+          >
+            <option value="">+ {t('uiLabel.Add a column')}</option>
+            {DEFAULT_ORDER_ITEM_COLUMNS.filter(
+              (c) => !band.columns.some((have) => have.field === c.field),
+            ).map((c) => (
+              <option key={c.field} value={c.field}>
+                {fieldName(c.field)}
+              </option>
+            ))}
+          </Select>
+        ) : null}
       </div>
 
       <p className="text-xs leading-snug text-slate-500 dark:text-slate-400">

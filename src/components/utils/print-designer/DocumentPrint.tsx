@@ -1416,11 +1416,20 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       };
 
       const cellBorder = band.bordered ? 'border border-gray-800' : 'border-b border-gray-300';
+      // Neighbouring columns sharing a Group heading print under one cell.
+      const groupRuns: { group: string; start: number; count: number }[] = [];
+      columns.forEach((column, index) => {
+        const group = column.group ?? '';
+        const last = groupRuns[groupRuns.length - 1];
+        if (last && group && last.group === group) last.count += 1;
+        else groupRuns.push({ group, start: index, count: 1 });
+      });
+      const inGroup = columns.map((column) => Boolean(column.group));
       const total = rows.reduce((sum: number, row: any) => sum + num(row?.amount), 0);
       const amountAt = columns.findIndex((column) => column.field === 'amount');
 
       return (
-        <div className="mb-3" style={{ width: `${band.width}%` }}>
+        <div style={{ width: `${band.width}%` }}>
           {band.title ? (
             <h2 className="mb-1 text-center text-[1.1em] font-bold">{caption(band.title, '')}</h2>
           ) : null}
@@ -1431,16 +1440,48 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
               ))}
             </colgroup>
             <thead>
+              {groupRuns.some((run) => run.group) ? (
+                <tr className="font-semibold">
+                  {groupRuns.map((run) =>
+                    run.group ? (
+                      <th
+                        key={`g-${run.start}`}
+                        colSpan={run.count}
+                        className={`${cellBorder} px-1.5 py-1 text-center`}
+                      >
+                        {caption(run.group, run.group)}
+                      </th>
+                    ) : null,
+                  )}
+                </tr>
+              ) : null}
               <tr className="font-semibold">
-                {columns.map((column) => (
+                {columns.map((column, index) =>
+                  inGroup[index] ? null : (
                   <th
+                    rowSpan={groupRuns.some((run) => run.group) ? 2 : 1}
                     key={column.field}
                     className={`${cellBorder} px-1.5 py-1 ${alignClass[column.align ?? 'left']}`}
                   >
                     {caption(column.label, fieldName(column.field))}
                   </th>
-                ))}
+                  ),
+                )}
               </tr>
+              {groupRuns.some((run) => run.group) ? (
+                <tr className="font-semibold">
+                  {columns.map((column, index) =>
+                    inGroup[index] ? (
+                      <th
+                        key={`s-${column.field}`}
+                        className={`${cellBorder} px-1.5 py-1 ${alignClass[column.align ?? 'left']}`}
+                      >
+                        {caption(column.label, fieldName(column.field))}
+                      </th>
+                    ) : null,
+                  )}
+                </tr>
+              ) : null}
             </thead>
             <tbody>
               {rows.map((row: any, index: number) => (
@@ -1622,7 +1663,13 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       });
 
       const widths = columnWidths(columns);
-      const border = band.bordered ? 'border border-gray-800' : '';
+      // Order papers: unticked still draws a light single rule under each
+      // row, like the Order Items band (owner, 9 Dec 2026).
+      const border = band.bordered
+        ? 'border border-gray-800'
+        : template.docType === 'sales_order' || template.docType === 'order_transaction'
+          ? 'border-b border-gray-300'
+          : '';
       // The two report papers whose cells stack one line per product -- see
       // LEDGER_LINE_LIST_FIELDS and the rules drawn in each row below.
       const isLedgerPaper =

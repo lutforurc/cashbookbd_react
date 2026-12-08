@@ -6148,7 +6148,13 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
             type: 'order_items',
             title: typeof item.title === 'string' ? item.title : 'Order and delivery by product',
             bordered: item.bordered !== false,
-            columns: fixedColumns(item.columns, DEFAULT_ORDER_ITEM_COLUMNS),
+            // Removable columns (owner, 9 Dec 2026): a dropped one stays dropped;
+            // only an empty list falls back to the defaults.
+            columns: (() => {
+              const allowed = new Set(DEFAULT_ORDER_ITEM_COLUMNS.map((c) => c.field));
+              const saved = tableColumns(item.columns).filter((c) => allowed.has(c.field));
+              return saved.length ? saved : DEFAULT_ORDER_ITEM_COLUMNS;
+            })(),
             totalRow: item.totalRow !== false,
             width: bounded(item.width, 10, 100, 100),
           };
