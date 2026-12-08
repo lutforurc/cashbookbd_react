@@ -30,6 +30,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
 import CatWiseInOutPrint from "./CatWiseInOutPrint";
+import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
+import { toCategoryWiseInOutData } from "../../../utils/print-designer/papers/productReportPapers";
 import { useReactToPrint } from "react-to-print";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 
@@ -150,10 +152,26 @@ const CatWiseInOut = (user: any) => {
   };
 
   // Print handler
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t("uiLabel.Category Wise In & Out"),
   });
+  // The branch's saved Category-wise In/Out paper, or the old sheet.
+  const { printPaper, paper } = useSavedPaper("category_wise_in_out", t("uiLabel.Category Wise In & Out"));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      rowsPerPage: perPage,
+      fontSize,
+      build: () =>
+        toCategoryWiseInOutData(tableData, {
+          branchName: dropdownData?.find((b) => b.id == branchId)?.name || "",
+          category: ddlCategory?.find((c: any) => c.id == categoryId)?.name || "",
+          reportType: orderType.find((x) => x.value == reportType)?.label || "",
+          range: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : "-"} ${t("reportLabel.to")} ${endDate ? dayjs(endDate).format(appDayjsFormat()) : "-"}`,
+        }),
+    });
 
   // Table columns
   const columns = [
@@ -471,6 +489,7 @@ const CatWiseInOut = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
     </div>
   );
 };

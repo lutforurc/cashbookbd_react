@@ -5,6 +5,7 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import { rl } from '../../../../i18n/reportLabel';
 import { useTranslation } from 'react-i18next';
+import type { DocumentData } from "../../../utils/print-designer/DocumentPrint";
 
 type TrialBalancePrintRow = {
   key: string;
@@ -297,6 +298,33 @@ const TrialBalanceLevel4Print = React.forwardRef<
     </div>
   );
 });
+
+/**
+ * The same sheet as `trial_balance_level4` paper data (papers/trialBalancePapers.ts):
+ * one row per ledger as this print writes it, and the Grand Total as a last
+ * bold row. The per-page "Subtotal (Page n)" lines are not carried -- the
+ * designer cuts its own pages and has no per-page footing.
+ */
+export const toTrialBalanceLevel4DocumentData = (
+  props: Pick<TrialBalanceLevel4PrintProps, "branchName" | "startDate" | "endDate" | "rows" | "totals">,
+): DocumentData => {
+  const figures = (r: TrialBalanceLevel4PrintProps["totals"]) => ({
+    tb_opening_dr: thousandSeparator(Number(r.openingDebit || 0)),
+    tb_opening_cr: thousandSeparator(Number(r.openingCredit || 0)),
+    tb_movement_dr: thousandSeparator(Number(r.movementDebit || 0)),
+    tb_movement_cr: thousandSeparator(Number(r.movementCredit || 0)),
+    tb_closing_dr: thousandSeparator(Number(r.closingDebit || 0)),
+    tb_closing_cr: thousandSeparator(Number(r.closingCredit || 0)),
+  });
+
+  return {
+    basic: { report_period: `${props.startDate} - ${props.endDate}`, branch_name: props.branchName },
+    products: [
+      ...(props.rows || []).map((row, index) => ({ tb_sl: String(index + 1), tb_name: row.name, ...figures(row) })),
+      { tb_sl: "", tb_name: rl("Grand Total"), ...figures(props.totals), __bold: true },
+    ],
+  };
+};
 
 TrialBalanceLevel4Print.displayName = "TrialBalanceLevel4Print";
 

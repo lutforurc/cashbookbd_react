@@ -11,6 +11,8 @@ import Table from '../../../utils/others/Table';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { totalsOf, TilesPurchaseRow } from './tilesPurchaseCalc';
 import type { TilesPurchaseInvoice } from './tilesPurchaseDemo';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toTilesPurchaseDocumentData } from '../../../utils/print-designer/papers/tilesPurchasePapers';
 
 /**
  * Tiles purchase report: the shop's Excel sheet, one table per purchase
@@ -137,6 +139,22 @@ const TilesPurchaseReport = () => {
 
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('reportUiB.tilesPurchaseReport') });
 
+  // The branch's `tiles_purchase` layout from Paper Layout where one is saved;
+  // none saved = the sheet below, as before. Invoices with missing settings
+  // stay off the paper, as they stay off the sheet's tables.
+  const designed = useDesignedPrint('tiles_purchase', t('reportUiB.tilesPurchaseReport'));
+  const printReport = () =>
+    designed.print(
+      toTilesPurchaseDocumentData(
+        invoices.filter((one) => !one.problems.length),
+        applied ? dayjs(`${applied.month}-01`).format('MMM YYYY') : '',
+        fmt,
+        (date) => dayjs(date).format('MMM-YY'),
+        (date) => dayjs(date).format('DD-MM-YY'),
+      ),
+      handlePrint,
+    );
+
   return (
     <div>
       <HelmetTitle title={t('reportUiB.tilesPurchaseReport')} />
@@ -161,7 +179,7 @@ const TilesPurchaseReport = () => {
         <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
           <ButtonLoading onClick={apply} buttonLoading={false} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
-          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!invoices.length} />
+          <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!invoices.length} />
         </div>
       </div>
 
@@ -194,6 +212,7 @@ const TilesPurchaseReport = () => {
           )
         )}
       </div>
+      {designed.node}
     </div>
   );
 };

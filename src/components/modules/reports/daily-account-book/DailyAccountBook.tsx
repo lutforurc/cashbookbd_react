@@ -24,6 +24,9 @@ import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../../vouchers/useVoucherPrint';
 import DailyAccountBookPrint from './DailyAccountBookPrint';
+import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
+import { useCashBankPaper } from '../cashbook/useCashBankPaper';
+import { toDailyAccountBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
 
 /**
  * The day's cash book, both sides on one page.
@@ -389,6 +392,31 @@ const DailyAccountBook = ({ user }: any) => {
     documentTitle: t('tabLabel.Daily Account Book'),
   });
 
+  // The branch's saved daily_account_book Paper Layout where there is one;
+  // DailyAccountBookPrint where not.
+  const paper = useCashBankPaper('daily_account_book', t('tabLabel.Daily Account Book'));
+  const printWithPaper = () => {
+    const day = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
+    const from = day(report?.from);
+    const to = day(report?.to);
+    void paper.print(
+      () =>
+        toDailyAccountBookDocumentData({
+          report,
+          period: from && to && from !== to ? t('reportUiA.dailyAccountBook.dateRange', { from, to }) : to || from || '-',
+          labels: {
+            receipt: t('uiLabel.RECEIPT'),
+            payment: t('reportUiA.dailyAccountBook.paymentCaps'),
+            total: t('uiLabel.Total'),
+            banks: t('uiLabel.Closing Bank Balance'),
+            mobiles: t('uiLabel.Mobile Bank Balance'),
+          },
+        }),
+      () => handlePrint(),
+      { rowsPerPage, fontSize },
+    );
+  };
+
   const cashAccounts: any[] = report?.cash_accounts ?? [];
   const receipt: any[] = report?.sections?.receipt ?? [];
   const payment: any[] = report?.sections?.payment ?? [];
@@ -522,7 +550,7 @@ const DailyAccountBook = ({ user }: any) => {
             />
           </div>
 
-          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
+          <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>
 
@@ -618,6 +646,7 @@ const DailyAccountBook = ({ user }: any) => {
           fontSize={fontSize}
           rowsPerPage={rowsPerPage}
         />
+        {paper.node}
 
         {/* The paper a clicked voucher number prints -- mounted hidden, and it
             fetches nothing until a number is actually clicked. */}

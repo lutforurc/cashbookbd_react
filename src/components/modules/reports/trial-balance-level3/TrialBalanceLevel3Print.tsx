@@ -6,6 +6,7 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildTrialBalanceNotes } from "./trialBalanceNotes";
 import { rl } from '../../../../i18n/reportLabel';
+import type { DocumentData } from "../../../utils/print-designer/DocumentPrint";
 
 type TrialBalancePrintRow = {
   key: string;
@@ -349,6 +350,48 @@ const TrialBalanceLevel3Print = React.forwardRef<
     </div>
   );
 });
+
+/**
+ * The same sheet as `trial_balance_level3` paper data (papers/trialBalancePapers.ts):
+ * the rows as this print writes them, ledgers indented and unnumbered, the
+ * Grand Total as a last bold row, and the notes as one block of text.
+ */
+export const toTrialBalanceLevel3DocumentData = (
+  props: Omit<TrialBalanceLevel3PrintProps, "fontSize" | "rowsPerPage">,
+): DocumentData => {
+  const { branchName, startDate, endDate, productOut, productIn, rows, totals } = props;
+  const rowsArr = Array.isArray(rows) ? rows : [];
+  let serial = 0;
+  const figures = (r: TrialBalanceLevel3PrintProps["totals"]) => ({
+    tb_opening_dr: thousandSeparator(r.openingDebit),
+    tb_opening_cr: thousandSeparator(r.openingCredit),
+    tb_movement_dr: thousandSeparator(r.movementDebit),
+    tb_movement_cr: thousandSeparator(r.movementCredit),
+    tb_closing_dr: thousandSeparator(r.closingDebit),
+    tb_closing_cr: thousandSeparator(r.closingCredit),
+  });
+  const notes = buildTrialBalanceNotes({ branchName, startDate, endDate, productOut, productIn });
+  const stockNote = Number(productOut) > 0 || Number(productIn) > 0 ? " [6]" : "";
+
+  return {
+    basic: {
+      report_period: `${startDate} ${rl("to")} ${endDate}`,
+      branch_name: branchName,
+      tb_notes: notes.length
+        ? [rl("Notes to the Trial Balance"), ...notes.map((note) => `${note.n}. ${note.title} ${note.body}`.trim())].join("\n")
+        : "",
+    },
+    products: [
+      ...rowsArr.map((row) => ({
+        tb_sl: row.child ? "" : String(++serial),
+        // No-break spaces: the indent is the whole difference on paper.
+        tb_name: `${row.child ? "    " : ""}${rl(row.name)}`,
+        ...figures(row),
+      })),
+      { tb_sl: "", tb_name: `${rl("Grand Total")} [4] [5]${stockNote}`, ...figures(totals), __bold: true },
+    ],
+  };
+};
 
 TrialBalanceLevel3Print.displayName = "TrialBalanceLevel3Print";
 export default TrialBalanceLevel3Print;

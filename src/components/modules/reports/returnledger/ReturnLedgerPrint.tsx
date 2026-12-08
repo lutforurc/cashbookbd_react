@@ -34,9 +34,9 @@ import { rl } from '../../../../i18n/reportLabel';
  * calls. A printed total that disagreed with the screen would be the worst kind
  * of bug -- the paper is what gets filed.
  *
- * ⚠️ NO SAVED-LAYOUT PATH, unlike the two ledgers. There is no `return_ledger`
- * row in print_templates, so the designer branch would never fire; when a
- * layout is saved for these reports, this is where it would be read.
+ * A branch that saves a `return_ledger` layout in Paper Layout prints through
+ * DocumentPrint instead (see ReturnLedger.tsx and papers/returnLedgerPapers.ts);
+ * this sheet is what prints when none is saved.
  */
 
 type Props = {

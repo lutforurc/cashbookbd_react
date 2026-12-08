@@ -17,6 +17,9 @@ import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchMonthlyStatement } from "./monthlyStatementSlice";
 import MonthlyStatementBody from "./MonthlyStatementBody";
 import MonthlyStatementPrint from "./MonthlyStatementPrint";
+import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toMonthlyStatementDocumentData } from "../../../utils/print-designer/papers/monthlyStatementPapers";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -80,10 +83,31 @@ const MonthlyStatement = (user: any) => {
 
   const data = monthlyStatement?.data ?? null;
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Monthly Statement'),
   });
+
+  // The branch's saved `monthly_statement` layout where there is one; none
+  // saved prints MonthlyStatementPrint as before.
+  const designed = useDesignedPrint('monthly_statement', t('tabLabel.Monthly Statement'));
+  const handlePrint = () => {
+    if (!data) return;
+    const fmt = (n: number) => thousandSeparator(Number(n) || 0);
+    const signed = (n: number) => (Number(n) < 0 ? `(${fmt(Math.abs(n))})` : fmt(n));
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : "-";
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : "-";
+    designed.print(
+      toMonthlyStatementDocumentData(data, `${from} to ${to}`, fmt, signed, {
+        totalReceipts: t('reportUiB.totalReceipts'),
+        totalPayments: t('reportUiB.totalPayments'),
+        creditTransactions: `${t('reportUiB.creditTransactions')} (${t('reportUiB.notIncludedInCash')})`,
+        netProfit: t('reportLabel.Net Profit'),
+        netLoss: t('reportLabel.Net Loss'),
+      }),
+      printOld,
+    );
+  };
 
   const filterFields = (
     <>
@@ -179,6 +203,7 @@ const MonthlyStatement = (user: any) => {
         <p className="py-6 text-center text-sm text-slate-500">{t('reportUiB.clickApplyStatement')}</p>
       )}
 
+      {designed.node}
       {/* HIDDEN PRINT COMPONENT */}
       <div className="hidden">
         <MonthlyStatementPrint

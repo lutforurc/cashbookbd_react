@@ -23,6 +23,9 @@ import { useReactToPrint } from 'react-to-print';
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
 import CashBookPrint from './CashBookPrint';
+import { useCashBankPaper } from './useCashBankPaper';
+import { toCashBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
+import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import {
   useRemoveVoucherApproval,
   useVoucherPrint,
@@ -378,6 +381,26 @@ const CashBook = (user: any) => {
     navigate(getVoucherEditRouteForRow(row, editTarget), { state: editState });
   };
 
+  // The branch's saved cash_book Paper Layout where there is one; CashBookPrint where not.
+  const paper = useCashBankPaper('cash_book', t('tabLabel.Cash Book'));
+  const mobileFormat = useMobileFormat();
+  const printWithPaper = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '-';
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '-';
+    void paper.print(
+      () =>
+        toCashBookDocumentData({
+          rows: tableData || [],
+          period: `${from} ${t('reportLabel.to')} ${to}`,
+          dateText: (value) => formatAppDate(value),
+          mobileText: (value) => formatMobile(value, mobileFormat),
+          describe: description,
+        }),
+      () => handlePrint(),
+      { rowsPerPage: Number(perPage), fontSize: Number(fontSize) },
+    );
+  };
+
   const handlePrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Cash Book'),
@@ -686,7 +709,7 @@ const CashBook = (user: any) => {
                 />
               </div>
               <PrintButton
-                onClick={handlePrint}
+                onClick={printWithPaper}
                 label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
@@ -734,7 +757,7 @@ const CashBook = (user: any) => {
                 />
               </div>
               <PrintButton
-                onClick={handlePrint}
+                onClick={printWithPaper}
                 label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
@@ -765,6 +788,7 @@ const CashBook = (user: any) => {
             fontSize={Number(fontSize)}
           />
         </div>
+        {paper.node}
       </div>
     </div>
   );

@@ -29,6 +29,8 @@ import BankInformationPrint, {
   splitBankRow,
   sumBankColumns,
 } from './BankInformationPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toBankInformationDocumentData } from '../../../utils/print-designer/papers/bankInformationPapers';
 
 type BankInformationRow = {
   coa4_id?: number | string;
@@ -195,10 +197,30 @@ const BankInformation = ({ user }: any) => {
     setRows([]);
   };
 
-  const handlePrint = useReactToPrint({
+  const handleOldPrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Bank Information'),
   });
+
+  // The branch's saved `bank_information` layout, else the sheet above.
+  const { printPaper, paper } = useSavedPaper('bank_information', t('tabLabel.Bank Information'));
+  const handlePrint = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '-';
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '-';
+    printPaper({
+      branchId,
+      rowsPerPage,
+      fontSize,
+      fallback: () => handleOldPrint(),
+      build: () =>
+        toBankInformationDocumentData(rows, splitBankRow, {
+          reportType: selectedReportType,
+          period: `${from} ${rl('to')} ${to}`,
+          debitLabel: balanceHeads.debit,
+          creditLabel: balanceHeads.credit,
+        }),
+    });
+  };
 
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
 
@@ -408,6 +430,7 @@ const BankInformation = ({ user }: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
     </div>
   );
 };

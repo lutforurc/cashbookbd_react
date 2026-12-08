@@ -27,7 +27,7 @@ export type ProductProfitPrintRow = {
   warning?: string;
 };
 
-const formatVoucherDate = (value: string | null | undefined) => {
+export const formatVoucherDate = (value: string | null | undefined) => {
   if (!value) return "-";
 
   // The server sends d/m/Y ('02/12/2026'); dayjs() would read it month-first.
@@ -49,7 +49,7 @@ const normalizeTextList = (values: Array<unknown>) => {
     });
 };
 
-const getPurchaseInvoiceText = (row: ProductProfitPrintRow) => {
+export const getPurchaseInvoiceText = (row: ProductProfitPrintRow) => {
   const detailLines = Array.isArray(row?.purchase_details)
     ? row.purchase_details.flatMap((detail) =>
         normalizeTextList([

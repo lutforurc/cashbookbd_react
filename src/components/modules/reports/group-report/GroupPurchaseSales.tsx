@@ -22,6 +22,8 @@ import { API_REPORT_GROUP_DATA_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { useTranslation } from 'react-i18next';
 import GroupReportPrint, { sectionLabelKey } from './GroupReportPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toGroupReportDocumentData } from '../../../utils/print-designer/papers/groupReportPapers';
 import { Select } from '../../../utils/fields/FormControls';
 
 type ReportEntry = {
@@ -274,10 +276,32 @@ const GroupPurchaseSales = () => {
     }
   };
 
-  const handlePrint = useReactToPrint({
+  const handleOldPrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Group Report'),
   });
+
+  // The branch's saved `group_report` layout, else the sheet below. More
+  // months than the paper has slots also prints the sheet below.
+  const { printPaper, paper } = useSavedPaper('group_report', t('tabLabel.Group Report'));
+  const handlePrint = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '-';
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '-';
+    const data = toGroupReportDocumentData(report.sections, report.months, `${from} ${t('reportLabel.to')} ${to}`, {
+      sectionName: (title) => (sectionLabelKey[title] ? t(sectionLabelKey[title]) : title),
+      payment: t('uiLabel.Payment'),
+      bill: t('uiLabel.Bill'),
+      qty: t('uiLabel.Qty'),
+      amount: t('uiLabel.Amount'),
+      grandTotal: t('uiLabel.Grand Total'),
+      money: thousandSeparator,
+    });
+    if (!data) {
+      handleOldPrint();
+      return;
+    }
+    printPaper({ branchId, rowsPerPage, fontSize, fallback: () => handleOldPrint(), build: () => data });
+  };
 
   const handleActionButtonClick = () => {
     runReport();
@@ -407,6 +431,7 @@ const GroupPurchaseSales = () => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
     </div>
   );
 };

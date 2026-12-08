@@ -11,6 +11,7 @@ import {
   stockMoved,
 } from "./balanceSheetNotes";
 import { rl } from '../../../../i18n/reportLabel';
+import type { DocumentData } from "../../../utils/print-designer/DocumentPrint";
 
 type ColumnAmounts = {
   opening: number;
@@ -33,7 +34,7 @@ type BalanceSheetGroup = {
   items?: BalanceSheetItem[];
 };
 
-type BalanceSheetPrintProps = {
+export type BalanceSheetPrintProps = {
   /**
    * Which layout goes to paper: the statement (sections, indents, ruled
    * totals, Opening and Closing) or the worksheet (six money columns, Dr and
@@ -844,6 +845,79 @@ const BalanceSheetPrint = ({
       )}
     </div>
   );
+};
+
+/**
+ * The same sheet as `balance_sheet` paper data (papers/balanceSheetPapers.ts),
+ * from the very props this print takes and through the same buildLines: a
+ * section or level-2 group is a heading row, a group a numbered row, a subtotal
+ * or total a bold row ("Less:" stays plain). Every row carries both layouts'
+ * figures -- Dr/Cr per column for the worksheet, Opening/Closing as they stand
+ * for the statement. The worksheet's Grand Total is a last bold row on the
+ * worksheet view only; the Difference follows when the sheet does not balance.
+ */
+export const toBalanceSheetDocumentData = (props: BalanceSheetPrintProps): DocumentData => {
+  const { view = "worksheet", startDate, endDate, totals } = props;
+  const assetsColumns = totals.assetsColumns || { opening: 0, movement: 0, closing: totals.assets };
+  const liabilitiesColumns = totals.liabilitiesColumns || { opening: 0, movement: 0, closing: totals.liabilities };
+  const equityColumns = totals.equityColumns || { opening: 0, movement: 0, closing: totals.equity };
+  const liabilitiesAndEquityColumns = addAmounts(liabilitiesColumns, equityColumns);
+
+  const lines = buildLines(
+    props.assets,
+    props.liabilities,
+    props.equity,
+    props.sections ?? {},
+    { assets: assetsColumns, liabilities: liabilitiesColumns, equity: equityColumns, liabilitiesAndEquity: liabilitiesAndEquityColumns },
+    props.productOut,
+    props.productIn,
+  );
+
+  const figures = (side: Side | "both", amounts: ColumnAmounts, crAmounts: ColumnAmounts = amounts) => ({
+    bs_opening_dr: formatAmount(side !== "credit" ? amounts.opening : null),
+    bs_opening_cr: formatAmount(side !== "debit" ? crAmounts.opening : null),
+    bs_movement_dr: formatAmount(side !== "credit" ? amounts.movement : null),
+    bs_movement_cr: formatAmount(side !== "debit" ? crAmounts.movement : null),
+    bs_closing_dr: formatAmount(side !== "credit" ? amounts.closing : null),
+    bs_closing_cr: formatAmount(side !== "debit" ? crAmounts.closing : null),
+    bs_opening: side === "both" ? "" : formatAmount(amounts.opening),
+    bs_closing: side === "both" ? "" : formatAmount(amounts.closing),
+  });
+
+  const products: any[] = lines.map((line) => {
+    if (line.kind === "section") return { __heading: rl(line.label) };
+    if (line.kind === "subsection") return { __heading: rl(line.label), __depth: 1 };
+    if (line.kind === "item") return { bs_sl: String(line.serial), bs_name: rl(line.name), ...figures(line.side, line.amounts) };
+    return {
+      bs_sl: "",
+      bs_name: rl(line.label),
+      ...figures(line.side, line.amounts),
+      ...(line.kind === "subtotal" && line.indent ? {} : { __bold: true }),
+    };
+  });
+
+  if (view !== "statement") {
+    products.push({ bs_sl: "", bs_name: rl("Grand Total"), ...figures("both", assetsColumns, liabilitiesAndEquityColumns), __bold: true });
+  }
+  if (Math.abs(totals.difference) > 0.009) {
+    products.push({ bs_sl: "", bs_name: rl("Difference"), bs_closing_cr: formatAmount(totals.difference), bs_closing: formatAmount(totals.difference), __bold: true });
+  }
+
+  const notes = buildBalanceSheetNotes(props.sections ?? {}, { asOn: endDate, productOut: props.productOut, productIn: props.productIn });
+
+  return {
+    basic: {
+      report_period: `${startDate} ${rl("to")} ${endDate}`,
+      as_on_date: endDate,
+      branch_name: props.branchName,
+      bs_opening_date: startDate,
+      bs_closing_date: endDate,
+      bs_notes: notes.length
+        ? [rl("Notes to the Balance Sheet"), ...notes.map((note) => `${note.n}. ${note.title} ${note.body}`.trim())].join("\n")
+        : "",
+    },
+    products,
+  };
 };
 
 export default BalanceSheetPrint;

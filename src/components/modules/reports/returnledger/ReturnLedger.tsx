@@ -37,6 +37,8 @@ import { VoucherActionButtons } from '../../vouchers';
 import { getRelevantCoaName } from '../utils/ledgerNameResolver';
 import { ledgerProductLabel } from '../utils/ledgerProductLabel';
 import ReturnLedgerPrint from './ReturnLedgerPrint';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { forReturnMode, toReturnLedgerDocumentData } from '../../../utils/print-designer/papers/returnLedgerPapers';
 import {
   returnGrandTotals,
   returnLines,
@@ -183,6 +185,37 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     contentRef: printRef,
     documentTitle: cfg.title,
   });
+
+  // The branch's `return_ledger` layout from Paper Layout where one is saved
+  // (one paper for both returns); none saved = ReturnLedgerPrint, as before.
+  const designed = useDesignedPrint('return_ledger', cfg.title);
+  const printReport = () => {
+    const day = (date: Date | null) => (date ? dayjs(date).format(appDayjsFormat()) : '-');
+    designed.print(
+      toReturnLedgerDocumentData(rows, `${day(startDate)}${endDate ? ` to ${day(endDate)}` : ''}`, {
+        lines: (row) => returnLines(row, cfg),
+        rowTotal: (row) => returnRowTotal(row, cfg),
+        rowDiscount: (row) => returnRowDiscount(row, cfg),
+        rowCash: (row) => returnRowCash(row, cfg),
+        rowBalance: (row) => returnRowBalance(row, cfg),
+        coaName: (row) => getRelevantCoaName(row),
+        productLabel: (line) => ledgerProductLabel(line, String(stockReportType) === '1'),
+        notes: (row) => row?.[cfg.partyRelation]?.notes || '',
+        formatDate: (date) => formatAppDate(date),
+        formatVehicle: (vehicle) => formatTransportationNumber(vehicle),
+        money: thousandSeparator,
+        showProductDetails,
+      }),
+      printSheet,
+      (template) =>
+        forReturnMode(template, {
+          title: cfg.title,
+          cashLabel: cfg.cashLabel,
+          rowsPerPage: Number(perPage),
+          fontSize: Number(fontSize),
+        }),
+    );
+  };
 
   // The branch the report actually runs for. The state above starts empty and
   // fills from the logged-in user, but that is not always there -- the ledgers
@@ -662,7 +695,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
               className="font-medium text-sm w-20! min-w-[80px] text-center"
             />
             <PrintButton
-              onClick={printSheet}
+              onClick={printReport}
               label={t('uiLabel.Print')}
               className="px-6"
               disabled={rows.length === 0}
@@ -722,6 +755,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
           fontSize={Number(fontSize)}
         />
       </div>
+      {designed.node}
     </div>
   );
 };

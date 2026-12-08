@@ -39,6 +39,13 @@ import {
   sourceKeyFor,
 } from './printTemplate';
 import { LPG_FOOTED_KEYS } from './papers/lpgPapers';
+import { BANK_INFORMATION_FOOTED_KEYS } from './papers/bankInformationPapers';
+import { VOUCHER_REGISTER_FOOTED_KEYS } from './papers/voucherRegisterPapers';
+import { GROUP_REPORT_MONTH_KEYS } from './papers/groupReportPapers';
+import { TILES_PURCHASE_FOOTED_KEYS } from './papers/tilesPurchasePapers';
+import { productReportTotals } from './papers/productReportPapers';
+import { PROJECT_FOOTED_KEYS } from './papers/projectReportPapers';
+import { BRANCH_SOMITY_FOOTED_KEYS } from './papers/branchSomityPapers';
 
 /**
  * What a document has to print, in the shape the challan-data endpoint answers
@@ -437,6 +444,16 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
       ...Object.fromEntries(
         LPG_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
       ),
+      // The six product report papers' figure columns (papers/productReportPapers.ts).
+      ...productReportTotals(rows, basic),
+      // The Project Cost / Income / Summary papers' figure columns, for the Total row.
+      ...Object.fromEntries(
+        PROJECT_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
+      ),
+      // Branch Transfer/Receive/Stock, Connected Member and Somity papers' figure columns.
+      ...Object.fromEntries(
+        BRANCH_SOMITY_FOOTED_KEYS.map((key) => [`total_${key}`, rows.reduce((sum, row) => sum + num(row?.[key]), 0)]),
+      ),
       // The Pending Deliveries paper's four figure columns, for its In Total
       // row (the rate column is not summed).
       ...Object.fromEntries(
@@ -444,6 +461,31 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           `total_${key}`,
           rows.reduce((sum, row) => sum + num(row?.[key]), 0),
         ]),
+      ),
+      // Bank Information's six money columns and the Voucher Register's
+      // figure columns, for their Total rows.
+      ...Object.fromEntries(
+        [...BANK_INFORMATION_FOOTED_KEYS, ...VOUCHER_REGISTER_FOOTED_KEYS].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
+      // Sales Summary, Sales Referrer, Return Ledger and Tiles Purchase: their
+      // footed columns, for the Total row (Customer Sales foots qty/amount above).
+      ...Object.fromEntries(
+        ['ss_sales', 'ss_received', 'ss_due', 'sr_bills', 'sr_total', 'sr_discount',
+          'rl_qty', 'rl_amount', 'rl_discount', 'rl_cash', 'rl_balance',
+          ...TILES_PURCHASE_FOOTED_KEYS].map((key) => [
+          `total_${key}`,
+          rows.reduce((sum, row) => sum + num(row?.[key]), 0),
+        ]),
+      ),
+      // A paper whose foot is NOT the sum of its rows hands it over itself:
+      // `basic.__foot` = { column key: figure }. The Expense Report (heads and
+      // their accounts both on the sheet) and Product Profit Summary (the
+      // server's own summary) do. Last, so it wins over a plain sum.
+      ...Object.fromEntries(
+        Object.entries((basic as any)?.__foot ?? {}).map(([key, figure]) => [`total_${key}`, num(figure)]),
       ),
     };
 
@@ -1418,6 +1460,9 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         ['measurement_unit', 'measurement_unit'],
         ['measurement_qty_unit', 'measurement_qty'],
         ['packaging_text', 'packaging_text'],
+        // The Group Report's twelve month slots: a slot the range does not
+        // reach is blank on every row and is left off the paper.
+        ...GROUP_REPORT_MONTH_KEYS.map((key): [string, string] => [key, key]),
       ]);
       const columns = templateColumns.filter((column) => {
         // ⚠️ A COLUMN THE LAYOUT NAMED IS NOT OURS TO WITHDRAW. The hide below
@@ -1428,7 +1473,13 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
         // TableColumn.explicit, set on read from a saved layout.
         if (column.explicit) return true;
 
-        const source = optionalLineFields.get(column.field);
+        // A paper may name more such columns in `basic.__hide_empty` -- the
+        // Business Summary's twelve month columns, of which a three-month run
+        // fills three. Kept off the explicit rule above on purpose: a saved
+        // layout names all twelve and must still drop the unused ones.
+        const hideEmpty: string[] = Array.isArray((basic as any)?.__hide_empty) ? (basic as any).__hide_empty : [];
+        const source =
+          optionalLineFields.get(column.field) ?? (hideEmpty.includes(column.field) ? column.field : undefined);
         if (!source) return true;
 
         return allRows.some((row) => {
@@ -1631,8 +1682,10 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 mergeTo += 1;
               }
 
+              // `__bold`: a subtotal or total line a statement carries among its
+              // rows (Trial Balance, Profit & Loss, Balance Sheet, Cash Flow).
               return (
-              <tr key={row?.id ?? rowIndex} className="avoid-break">
+              <tr key={row?.id ?? rowIndex} className={row?.__bold ? 'avoid-break font-bold' : 'avoid-break'}>
                 {columns.map((column, index) => {
                   // Swallowed by the merged cell to their left.
                   if (mergeFrom >= 0 && index > mergeFrom && index <= mergeTo) {

@@ -21,6 +21,8 @@ import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
 import type { PrintBranch } from '../../../utils/utils-functions/printBranch';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import CashBankReceivedPaymentPrint from './CashBankReceivedPaymentPrint';
+import { useCashBankPaper } from '../cashbook/useCashBankPaper';
+import { toCashBankReceivedPaymentDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
 
 export type CashBankSummaryRow = {
   name?: string;
@@ -163,6 +165,31 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
           phone: selectedBranchRow.phone,
         }
       : undefined;
+  // The branch's saved cash_bank_received_payment Paper Layout where there is
+  // one; CashBankReceivedPaymentPrint where not.
+  const paper = useCashBankPaper('cash_bank_received_payment', t('reportUiA.cashBankReceivedPayment.title'));
+  const printWithPaper = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '-';
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '-';
+    void paper.print(
+      () =>
+        toCashBankReceivedPaymentDocumentData({
+          rows,
+          bankDetails,
+          branchName: selectedBranch,
+          period: `${from} ${t('reportLabel.to')} ${to}`,
+          branch: printBranch,
+          labels: {
+            total: t('uiLabel.Total'),
+            balance: t('uiLabel.Balance'),
+            bankWise: t('uiLabel.Bank-wise Details'),
+            accounts: t('reportUiA.cashBankReceivedPayment.title'),
+          },
+        }),
+      () => print(),
+      { rowsPerPage, fontSize },
+    );
+  };
   const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
   const amounts = [totals.cashReceived, totals.cashPayment, totals.bankReceived, totals.bankPayment];
   const balances = [balance.cashReceived, balance.cashPayment, balance.bankReceived, balance.bankPayment];
@@ -191,7 +218,7 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
           <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRefreshCcw />} className="px-5" />
           <PrintRowsInput id="cash-bank-rows" name="cash-bank-rows" label="" value={String(rowsPerPage)} onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)} type="text" className="w-full! text-center text-sm font-medium" />
           <PrintFontInput id="cash-bank-font" name="cash-bank-font" label="" value={String(fontSize)} onChange={(event: any) => setFontSize(Number(event.target.value) || 12)} type="text" className="w-full! text-center text-sm font-medium" />
-          <PrintButton onClick={print} label={t('uiLabel.Print')} className="px-5" disabled={!rows.length} />
+          <PrintButton onClick={printWithPaper} label={t('uiLabel.Print')} className="px-5" disabled={!rows.length} />
         </div>
       </div>
 
@@ -216,6 +243,7 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
         </table>
       </div>}
       <div className="hidden"><CashBankReceivedPaymentPrint ref={printRef} rows={rows} bankDetails={bankDetails} projectName={selectedBranch} startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'} rowsPerPage={rowsPerPage} fontSize={fontSize} branch={printBranch} /></div>
+      {paper.node}
     </div>
   );
 };

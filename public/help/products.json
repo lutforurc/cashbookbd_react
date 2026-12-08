@@ -61,7 +61,7 @@
     "intro": "নির্বাচিত শাখা ও সময়ে একটি পণ্যের প্রতিটি ইনভয়েসে কত ঢুকল বা বের হলো এবং স্টক কত রইল — তা দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ product.statement.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Products → Products → Product Statement", "steps": ["Select Branch, Select Product, Start Date ও End Date দিন।", "Apply চাপুন।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Products → Products → Product Statement", "steps": ["Select Branch, Select Product, Start Date ও End Date দিন।", "Apply চাপুন।", "ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Product Statement” নির্বাচন করে সাজিয়ে সেভ করুন; তখন Print সেই নকশায় ছাপে। সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"] },
       { "heading": "ফল পড়া", "steps": ["Sl. No., Name, Type, Inv. No., Inv. Date, Qty, Purchase Price, Sales Price, Amount ও Stock দেখা যায়।", "ডেলিভারির সারিতে ডেলিভারি নম্বরের নিচে ছোট করে সেটির বিক্রয় ইনভয়েস নম্বরও দেখা যায় (যেমন ইনভ. 10-261100353)।", "শুরুতে Opening ও শেষে Total সারি থাকে; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "Branch ও তারিখ না দিলে রিপোর্ট আসবে না।" }
     ]

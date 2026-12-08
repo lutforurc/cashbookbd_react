@@ -32,6 +32,8 @@ import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { VoucherPrintRegistry } from "../../vouchers/VoucherPrintRegistry";
 import { useVoucherPrint } from "../../vouchers";
 import InvoiceWiseProfitPrint from "./InvoiceWiseProfitPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toInvoiceWiseProfitDocumentData } from "../../../utils/print-designer/papers/invoiceWiseProfitPapers";
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
@@ -408,10 +410,36 @@ const InvoiceWiseProfit = (user: any) => {
 
   // react-to-print copies the DOM when it is called, so the sheet is printed
   // only once the whole set is actually mounted.
+  // The branch's saved `invoice_wise_profit` layout where there is one; none
+  // saved prints InvoiceWiseProfitPrint as before.
+  const designed = useDesignedPrint('invoice_wise_profit', t('tabLabel.Invoice Wise Profit'));
+
   useEffect(() => {
     if (!printRequested || !printRows) return;
 
-    const timer = setTimeout(() => printDocument(), 150);
+    const timer = setTimeout(async () => {
+      let usedOld = false;
+      await designed.print(
+        toInvoiceWiseProfitDocumentData(
+          printRows,
+          {
+            branchName: appliedFilters?.branchName,
+            period: `${appliedFilters?.startDateLabel || "-"} - ${appliedFilters?.endDateLabel || "-"}`,
+            search: appliedFilters?.search,
+          },
+          formatDayMonthYear,
+        ),
+        () => {
+          usedOld = true;
+          printDocument();
+        },
+      );
+      // The designed paper prints from its own copy, so the request ends here.
+      if (!usedOld) {
+        setPrintRequested(false);
+        setPrintRows(null);
+      }
+    }, 150);
     return () => clearTimeout(timer);
   }, [printRows, printRequested]);
 
@@ -820,6 +848,7 @@ const InvoiceWiseProfit = (user: any) => {
           ) : null}
         </div>
 
+        {designed.node}
         <div className="hidden">
           <InvoiceWiseProfitPrint
             ref={printRef}

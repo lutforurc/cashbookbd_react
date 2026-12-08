@@ -21,6 +21,8 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import { Select } from '../../../utils/fields/FormControls';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toBranchMovementDocumentData } from '../../../utils/print-designer/papers/branchSomityPapers';
 
 type ReportRow = {
   sl_number: number;
@@ -116,13 +118,15 @@ const BranchTransferReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('tabLabel.Issue Report'),
   });
+  const designed = useDesignedPrint('branch_transfer', t('tabLabel.Issue Report'));
 
   const onPrint = () => {
     if (!rows.length) {
       setError(t('reportUiA.branchReceiveReport.runBeforePrint'));
       return;
     }
-    handlePrint();
+    // A saved Paper Layout (branch_transfer) prints instead; none = this sheet.
+    designed.print(toBranchMovementDocumentData(rows, branchName, rangeLabel), handlePrint);
   };
 
   const totals = useMemo(
@@ -326,6 +330,7 @@ const BranchTransferReport = ({ user }: any) => {
           <PrintFooter fixed />
         </div>
       </div>
+      {designed.node}
     </div>
   );
 };

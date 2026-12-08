@@ -27,6 +27,17 @@ import {
   type LpgDocType,
 } from './papers/lpgPapers';
 import {
+  ALL_BRANCH_SOMITY_INFO_FIELDS,
+  ALL_BRANCH_SOMITY_LINE_FIELDS,
+  BRANCH_SOMITY_PAPER_LIST,
+  branchSomityInfoFields,
+  branchSomityLineFields,
+  branchSomityPaper,
+  branchSomityPresets,
+  isBranchSomityDocType,
+  type BranchSomityDocType,
+} from './papers/branchSomityPapers';
+import {
   DELIVERY_REPORT_INFO_FIELDS,
   DELIVERY_REPORT_LINE_FIELDS,
   DELIVERY_REPORT_PRESETS,
@@ -39,6 +50,133 @@ import {
   customerListPaper,
 } from './papers/customerListPapers';
 import {
+  BUSINESS_SUMMARY_INFO_FIELDS,
+  BUSINESS_SUMMARY_LINE_FIELDS,
+  BUSINESS_SUMMARY_PRESETS,
+  businessSummaryPaper,
+} from './papers/businessSummaryPapers';
+import {
+  MONTHLY_STATEMENT_INFO_FIELDS,
+  MONTHLY_STATEMENT_LINE_FIELDS,
+  MONTHLY_STATEMENT_PRESETS,
+  monthlyStatementPaper,
+} from './papers/monthlyStatementPapers';
+import {
+  EXPENSE_REPORT_INFO_FIELDS,
+  EXPENSE_REPORT_LINE_FIELDS,
+  EXPENSE_REPORT_PRESETS,
+  expenseReportPaper,
+} from './papers/expenseReportPapers';
+import {
+  PRODUCT_PROFIT_LOSS_INFO_FIELDS,
+  PRODUCT_PROFIT_LOSS_LINE_FIELDS,
+  PRODUCT_PROFIT_LOSS_PRESETS,
+  productProfitLossPaper,
+} from './papers/productProfitLossPapers';
+import {
+  PRODUCT_PROFIT_SUMMARY_INFO_FIELDS,
+  PRODUCT_PROFIT_SUMMARY_LINE_FIELDS,
+  PRODUCT_PROFIT_SUMMARY_PRESETS,
+  productProfitSummaryPaper,
+} from './papers/productProfitSummaryPapers';
+import {
+  INVOICE_WISE_PROFIT_INFO_FIELDS,
+  INVOICE_WISE_PROFIT_LINE_FIELDS,
+  INVOICE_WISE_PROFIT_PRESETS,
+  invoiceWiseProfitPaper,
+} from './papers/invoiceWiseProfitPapers';
+import {
+  TRIAL_BALANCE_INFO_FIELDS,
+  TRIAL_BALANCE_LINE_FIELDS,
+  TRIAL_BALANCE_LEVEL3_PRESETS,
+  TRIAL_BALANCE_LEVEL4_PRESETS,
+  trialBalanceLevel3Paper,
+  trialBalanceLevel4Paper,
+} from './papers/trialBalancePapers';
+import { PROFIT_LOSS_INFO_FIELDS, PROFIT_LOSS_LINE_FIELDS, PROFIT_LOSS_PRESETS, profitLossPaper } from './papers/profitLossPapers';
+import { BALANCE_SHEET_INFO_FIELDS, BALANCE_SHEET_LINE_FIELDS, BALANCE_SHEET_PRESETS, balanceSheetPaper } from './papers/balanceSheetPapers';
+import {
+  CASH_FLOW_STATEMENT_INFO_FIELDS,
+  CASH_FLOW_STATEMENT_LINE_FIELDS,
+  CASH_FLOW_STATEMENT_PRESETS,
+  cashFlowStatementPaper,
+} from './papers/cashFlowStatementPapers';
+import {
+  BANK_INFORMATION_INFO_FIELDS,
+  BANK_INFORMATION_LINE_FIELDS,
+  BANK_INFORMATION_PRESETS,
+  bankInformationPaper,
+} from './papers/bankInformationPapers';
+import {
+  DATE_WISE_TOTAL_INFO_FIELDS,
+  DATE_WISE_TOTAL_LINE_FIELDS,
+  DATE_WISE_TOTAL_PRESETS,
+  dateWiseTotalPaper,
+} from './papers/dateWiseTotalPapers';
+import {
+  VOUCHER_REGISTER_INFO_FIELDS,
+  VOUCHER_REGISTER_LINE_FIELDS,
+  VOUCHER_REGISTER_PRESETS,
+  voucherRegisterPaper,
+} from './papers/voucherRegisterPapers';
+import {
+  GENERAL_LEDGER_INFO_FIELDS,
+  GENERAL_LEDGER_LINE_FIELDS,
+  GENERAL_LEDGER_PRESETS,
+  generalLedgerPaper,
+} from './papers/generalLedgerPapers';
+import {
+  GROUP_REPORT_INFO_FIELDS,
+  GROUP_REPORT_LINE_FIELDS,
+  GROUP_REPORT_PRESETS,
+  groupReportPaper,
+} from './papers/groupReportPapers';
+import { CUSTOMER_SALES_INFO_FIELDS, CUSTOMER_SALES_LINE_FIELDS, CUSTOMER_SALES_PRESETS, customerSalesPaper } from './papers/customerSalesPapers';
+import { SALES_SUMMARY_INFO_FIELDS, SALES_SUMMARY_LINE_FIELDS, SALES_SUMMARY_PRESETS, salesSummaryPaper } from './papers/salesSummaryPapers';
+import { SALES_REFERRER_INFO_FIELDS, SALES_REFERRER_LINE_FIELDS, SALES_REFERRER_PRESETS, salesReferrerPaper } from './papers/salesReferrerPapers';
+import { RETURN_LEDGER_INFO_FIELDS, RETURN_LEDGER_LINE_FIELDS, RETURN_LEDGER_PRESETS, returnLedgerPaper } from './papers/returnLedgerPapers';
+import { TILES_PURCHASE_INFO_FIELDS, TILES_PURCHASE_LINE_FIELDS, TILES_PURCHASE_PRESETS, tilesPurchasePaper } from './papers/tilesPurchasePapers';
+import {
+  BANK_BOOK_INFO_FIELDS,
+  BANK_BOOK_LINE_FIELDS,
+  BANK_BOOK_PRESETS,
+  CASH_BANK_INFO_FIELDS,
+  CASH_BANK_LINE_FIELDS,
+  CASH_BANK_RECEIVED_PAYMENT_INFO_FIELDS,
+  CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS,
+  CASH_BANK_RECEIVED_PAYMENT_PRESETS,
+  CASH_BOOK_INFO_FIELDS,
+  CASH_BOOK_LINE_FIELDS,
+  CASH_BOOK_PRESETS,
+  CASH_BOOK_TWO_COLUMN_INFO_FIELDS,
+  CASH_BOOK_TWO_COLUMN_LINE_FIELDS,
+  CASH_BOOK_TWO_COLUMN_PRESETS,
+  DAILY_ACCOUNT_BOOK_INFO_FIELDS,
+  DAILY_ACCOUNT_BOOK_LINE_FIELDS,
+  DAILY_ACCOUNT_BOOK_PRESETS,
+  bankBookPaper,
+  cashBankReceivedPaymentPaper,
+  cashBookPaper,
+  cashBookTwoColumnPaper,
+  dailyAccountBookPaper,
+} from './papers/cashBankPapers';
+import {
+  PROJECT_COST_INFO_FIELDS,
+  PROJECT_COST_LINE_FIELDS,
+  PROJECT_COST_PRESETS,
+  PROJECT_INCOME_INFO_FIELDS,
+  PROJECT_INCOME_LINE_FIELDS,
+  PROJECT_INCOME_PRESETS,
+  PROJECT_SUMMARY_INFO_FIELDS,
+  PROJECT_SUMMARY_LINE_FIELDS,
+  PROJECT_SUMMARY_PRESETS,
+  PROJECT_REPORT_INFO_FIELDS,
+  PROJECT_REPORT_LINE_FIELDS,
+  projectCostPaper,
+  projectIncomePaper,
+  projectSummaryPaper,
+} from './papers/projectReportPapers';
+import {
   DELIVERY_HISTORY_INFO_FIELDS,
   DELIVERY_HISTORY_LINE_FIELDS,
   DELIVERY_HISTORY_PRESETS,
@@ -50,6 +188,17 @@ import {
   PENDING_DELIVERIES_PRESETS,
   pendingDeliveriesPaper,
 } from './papers/pendingDeliveriesPapers';
+import {
+  ALL_PRODUCT_REPORT_INFO_FIELDS,
+  ALL_PRODUCT_REPORT_LINE_FIELDS,
+  PRODUCT_REPORT_PAPER_LIST,
+  isProductReportDocType,
+  productReportInfoFields,
+  productReportLineFields,
+  productReportPaper,
+  productReportPresets,
+  type ProductReportDocType,
+} from './papers/productReportPapers';
 
 /**
  * Which paper. One renderer draws all of them; what differs is the field
@@ -114,9 +263,40 @@ export type DocType =
   | 'quotation'
   | 'delivery_report'
   | 'customer_list'
+  | 'business_summary'
+  | 'monthly_statement'
+  | 'expense_report'
+  | 'product_profit_loss'
+  | 'product_profit_summary'
+  | 'invoice_wise_profit'
+  | 'trial_balance_level3'
+  | 'trial_balance_level4'
+  | 'profit_loss'
+  | 'balance_sheet'
+  | 'cash_flow_statement'
+  | 'bank_information'
+  | 'date_wise_total'
+  | 'voucher_register'
+  | 'general_ledger'
+  | 'group_report'
+  | 'customer_sales'
+  | 'sales_summary'
+  | 'sales_referrer'
+  | 'return_ledger'
+  | 'tiles_purchase'
+  | 'cash_book'
+  | 'cash_book_two_column'
+  | 'bank_book'
+  | 'daily_account_book'
+  | 'cash_bank_received_payment'
+  | 'project_cost'
+  | 'project_income'
+  | 'project_summary'
   | 'delivery_history'
   | 'pending_deliveries'
-  | LpgDocType;
+  | BranchSomityDocType
+  | LpgDocType
+  | ProductReportDocType;
 
 /**
  * The papers the designer offers, in the order it offers them.
@@ -243,6 +423,10 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
   },
   // The six LPG reports -- see papers/lpgPapers.ts.
   ...LPG_PAPER_LIST,
+  // Six product reports -- see papers/productReportPapers.ts.
+  ...PRODUCT_REPORT_PAPER_LIST,
+  // Branch Transfer/Receive/Stock, Connected Member, Somity -- papers/branchSomityPapers.ts.
+  ...BRANCH_SOMITY_PAPER_LIST,
   // See papers/deliveryReportPapers.ts.
   {
     id: 'delivery_report',
@@ -254,6 +438,56 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'customer_list',
     name: 'Customer List',
     hint: 'The Customer list screen: every party under its filters, with the balance total.',
+  },
+  // The six financial / profit reports, papers/<name>Papers.ts. No saved layout = their own print.
+  { id: 'business_summary', name: 'Business Summary', hint: 'Assets, Liabilities and Equity month by month, each with its total, then the Difference.' },
+  { id: 'monthly_statement', name: 'Monthly Statement', hint: 'Cash receipts beside cash payments, credit transactions, bank totals and the profit summary.' },
+  { id: 'expense_report', name: 'Expense Report', hint: 'Each expense head with opening, movement and closing as Dr and Cr.' },
+  { id: 'product_profit_loss', name: 'Product Profit Loss', hint: 'Each product sold: purchase against sale and the effect.' },
+  { id: 'product_profit_summary', name: 'Product Profit Summary', hint: 'One row per product: quantity, sales, cost and profit.' },
+  { id: 'invoice_wise_profit', name: 'Invoice Wise Profit', hint: 'One row per sales invoice: amount, received, discount and profit.' },
+  // The four statements -- see papers/trialBalancePapers.ts, profitLossPapers.ts,
+  // balanceSheetPapers.ts and cashFlowStatementPapers.ts.
+  { id: 'trial_balance_level3', name: 'Trial Balance', hint: 'The groups (ledgers under them in Detailed mode), Opening / Movement / Closing Dr and Cr, Grand Total and notes.' },
+  { id: 'trial_balance_level4', name: 'Trial Balance Details', hint: 'One row per ledger, Opening / Movement / Closing Dr and Cr, and the Grand Total.' },
+  { id: 'profit_loss', name: 'Profit & Loss Account', hint: 'Trading Account, Cost of Goods Sold and Net Profit or Loss Account, with the notes.' },
+  { id: 'balance_sheet', name: 'Balance Sheet', hint: 'Assets, liabilities and equity by section, as a worksheet or a statement, with the notes.' },
+  { id: 'cash_flow_statement', name: 'Cash Flow Statement', hint: 'Operating, investing and financing activities and the net change in cash (indirect method).' },
+  // See papers/bankInformationPapers.ts, dateWiseTotalPapers.ts, voucherRegisterPapers.ts,
+  // generalLedgerPapers.ts and groupReportPapers.ts.
+  { id: 'bank_information', name: 'Bank Information', hint: 'Bank Information: each bank with its opening, received, payment and closing.' },
+  { id: 'date_wise_total', name: 'Date-wise Total', hint: 'Date-wise Total: debit and credit per date, running totals and the balance.' },
+  { id: 'voucher_register', name: 'Voucher Register', hint: 'Voucher Register: month by month, vouchers written, cash moved and cancelled.' },
+  { id: 'general_ledger', name: 'General Ledger', hint: 'General Ledger: every account with its opening, voucher lines and closing.' },
+  { id: 'group_report', name: 'Group Report', hint: 'Group Report: operating and purchase cost heads, month by month.' },
+  // See papers/customerSalesPapers.ts, salesSummaryPapers.ts, salesReferrerPapers.ts,
+  // returnLedgerPapers.ts and tilesPurchasePapers.ts.
+  { id: 'customer_sales', name: 'Customer Sales', hint: 'Customer Sales Report: each customer and invoice, one row per product line.' },
+  { id: 'sales_summary', name: 'Sales Summary', hint: 'Sales Summary Report: one row per buyer with sales, received and due.' },
+  { id: 'sales_referrer', name: 'Sales Referrer', hint: 'Referrer report: what each referrer brought in, bills, value and discount.' },
+  { id: 'return_ledger', name: 'Return Ledger', hint: 'Sales Return and Purchase Return ledgers: one row per return voucher.' },
+  { id: 'tiles_purchase', name: 'Tiles Purchase', hint: 'Tiles Purchase Report: each purchase invoice with its tiles and commissions.' },
+  // See papers/cashBankPapers.ts.
+  { id: 'cash_book', name: 'Cash Book', hint: 'The Cash Book report: every cash voucher in the period, received and paid.' },
+  { id: 'cash_book_two_column', name: 'Cash Book Two Column', hint: 'Cash and bank side by side, from Balance B/D to Balance C/D.' },
+  { id: 'bank_book', name: 'Bank Book', hint: 'The Bank Book report: every bank voucher in the period, with its bank.' },
+  { id: 'daily_account_book', name: 'Daily Account Book', hint: 'Receipts, payments, bank and mobile balances, and the closing figures.' },
+  { id: 'cash_bank_received_payment', name: 'Cash & Bank (Received & Payment)', hint: 'Each account’s cash and bank received and paid, then bank by bank.' },
+  // See papers/projectReportPapers.ts.
+  {
+    id: 'project_cost',
+    name: 'Project Cost',
+    hint: 'Real Estate -> Project Cost: one preset per tab; a layout prints the tab whose columns it uses.',
+  },
+  {
+    id: 'project_income',
+    name: 'Project Income',
+    hint: 'Real Estate -> Project Income Report: one preset per tab; a layout prints the tab whose columns it uses.',
+  },
+  {
+    id: 'project_summary',
+    name: 'Project Summary',
+    hint: 'Real Estate -> Project Summary: each project with expense, income, units, received and P&L.',
   },
   // See papers/deliveryHistoryPapers.ts.
   {
@@ -2531,7 +2765,9 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   // keys on top, because most of the challan's keys resolve on this report to a
   // nought that reads as a figure. See the note on LEDGER_DETAILS_INFO_FIELDS.
   if (docType === 'ledger_details') return LEDGER_DETAILS_INFO_FIELDS;
+  if (isBranchSomityDocType(docType)) return branchSomityInfoFields(docType);
   if (isLpgDocType(docType)) return LPG_INFO_FIELDS;
+  if (isProductReportDocType(docType)) return productReportInfoFields(docType);
   // Its own catalogue for the same reason Ledger Details has one: most of the
   // challan's keys resolve on this report to a nought that reads as a figure.
   if (docType === 'ledger') return LEDGER_REPORT_INFO_FIELDS;
@@ -2542,7 +2778,35 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
   if (docType === 'delivery_report') return DELIVERY_REPORT_INFO_FIELDS;
+  if (docType === 'cash_book') return CASH_BOOK_INFO_FIELDS;
+  if (docType === 'cash_book_two_column') return CASH_BOOK_TWO_COLUMN_INFO_FIELDS;
+  if (docType === 'bank_book') return BANK_BOOK_INFO_FIELDS;
+  if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_INFO_FIELDS;
+  if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_INFO_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_INFO_FIELDS;
+  if (docType === 'business_summary') return BUSINESS_SUMMARY_INFO_FIELDS;
+  if (docType === 'monthly_statement') return MONTHLY_STATEMENT_INFO_FIELDS;
+  if (docType === 'expense_report') return EXPENSE_REPORT_INFO_FIELDS;
+  if (docType === 'product_profit_loss') return PRODUCT_PROFIT_LOSS_INFO_FIELDS;
+  if (docType === 'product_profit_summary') return PRODUCT_PROFIT_SUMMARY_INFO_FIELDS;
+  if (docType === 'invoice_wise_profit') return INVOICE_WISE_PROFIT_INFO_FIELDS;
+  if (docType === 'trial_balance_level3' || docType === 'trial_balance_level4') return TRIAL_BALANCE_INFO_FIELDS;
+  if (docType === 'profit_loss') return PROFIT_LOSS_INFO_FIELDS;
+  if (docType === 'balance_sheet') return BALANCE_SHEET_INFO_FIELDS;
+  if (docType === 'cash_flow_statement') return CASH_FLOW_STATEMENT_INFO_FIELDS;
+  if (docType === 'bank_information') return BANK_INFORMATION_INFO_FIELDS;
+  if (docType === 'date_wise_total') return DATE_WISE_TOTAL_INFO_FIELDS;
+  if (docType === 'voucher_register') return VOUCHER_REGISTER_INFO_FIELDS;
+  if (docType === 'general_ledger') return GENERAL_LEDGER_INFO_FIELDS;
+  if (docType === 'group_report') return GROUP_REPORT_INFO_FIELDS;
+  if (docType === 'customer_sales') return CUSTOMER_SALES_INFO_FIELDS;
+  if (docType === 'sales_summary') return SALES_SUMMARY_INFO_FIELDS;
+  if (docType === 'sales_referrer') return SALES_REFERRER_INFO_FIELDS;
+  if (docType === 'return_ledger') return RETURN_LEDGER_INFO_FIELDS;
+  if (docType === 'tiles_purchase') return TILES_PURCHASE_INFO_FIELDS;
+  if (docType === 'project_cost') return PROJECT_COST_INFO_FIELDS;
+  if (docType === 'project_income') return PROJECT_INCOME_INFO_FIELDS;
+  if (docType === 'project_summary') return PROJECT_SUMMARY_INFO_FIELDS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_INFO_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
@@ -2592,7 +2856,9 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'stock_details') return STOCK_DETAILS_LINE_FIELDS;
   if (isLedger(docType)) return LEDGER_LINE_FIELDS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_LINE_FIELDS;
+  if (isBranchSomityDocType(docType)) return branchSomityLineFields(docType);
   if (isLpgDocType(docType)) return lpgLineFields(docType);
+  if (isProductReportDocType(docType)) return productReportLineFields(docType);
   if (docType === 'ledger') return LEDGER_REPORT_LINE_FIELDS;
   if (docType === 'due_list') return DUE_LIST_LINE_FIELDS;
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS;
@@ -2601,7 +2867,35 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_LINE_FIELDS;
+  if (docType === 'cash_book') return CASH_BOOK_LINE_FIELDS;
+  if (docType === 'cash_book_two_column') return CASH_BOOK_TWO_COLUMN_LINE_FIELDS;
+  if (docType === 'bank_book') return BANK_BOOK_LINE_FIELDS;
+  if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_LINE_FIELDS;
+  if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_LINE_FIELDS;
   if (docType === 'customer_list') return CUSTOMER_LIST_LINE_FIELDS;
+  if (docType === 'business_summary') return BUSINESS_SUMMARY_LINE_FIELDS;
+  if (docType === 'monthly_statement') return MONTHLY_STATEMENT_LINE_FIELDS;
+  if (docType === 'expense_report') return EXPENSE_REPORT_LINE_FIELDS;
+  if (docType === 'product_profit_loss') return PRODUCT_PROFIT_LOSS_LINE_FIELDS;
+  if (docType === 'product_profit_summary') return PRODUCT_PROFIT_SUMMARY_LINE_FIELDS;
+  if (docType === 'invoice_wise_profit') return INVOICE_WISE_PROFIT_LINE_FIELDS;
+  if (docType === 'trial_balance_level3' || docType === 'trial_balance_level4') return TRIAL_BALANCE_LINE_FIELDS;
+  if (docType === 'profit_loss') return PROFIT_LOSS_LINE_FIELDS;
+  if (docType === 'balance_sheet') return BALANCE_SHEET_LINE_FIELDS;
+  if (docType === 'cash_flow_statement') return CASH_FLOW_STATEMENT_LINE_FIELDS;
+  if (docType === 'bank_information') return BANK_INFORMATION_LINE_FIELDS;
+  if (docType === 'date_wise_total') return DATE_WISE_TOTAL_LINE_FIELDS;
+  if (docType === 'voucher_register') return VOUCHER_REGISTER_LINE_FIELDS;
+  if (docType === 'general_ledger') return GENERAL_LEDGER_LINE_FIELDS;
+  if (docType === 'group_report') return GROUP_REPORT_LINE_FIELDS;
+  if (docType === 'customer_sales') return CUSTOMER_SALES_LINE_FIELDS;
+  if (docType === 'sales_summary') return SALES_SUMMARY_LINE_FIELDS;
+  if (docType === 'sales_referrer') return SALES_REFERRER_LINE_FIELDS;
+  if (docType === 'return_ledger') return RETURN_LEDGER_LINE_FIELDS;
+  if (docType === 'tiles_purchase') return TILES_PURCHASE_LINE_FIELDS;
+  if (docType === 'project_cost') return PROJECT_COST_LINE_FIELDS;
+  if (docType === 'project_income') return PROJECT_INCOME_LINE_FIELDS;
+  if (docType === 'project_summary') return PROJECT_SUMMARY_LINE_FIELDS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_LINE_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
@@ -2683,12 +2977,37 @@ const ALL_INFO_BY_KEY = byKey([
   ...DELIVERY_REPORT_INFO_FIELDS,
   // Customer List first, for the same reason.
   ...CUSTOMER_LIST_INFO_FIELDS,
+  ...BUSINESS_SUMMARY_INFO_FIELDS,
+  ...MONTHLY_STATEMENT_INFO_FIELDS,
+  ...EXPENSE_REPORT_INFO_FIELDS,
+  ...PRODUCT_PROFIT_LOSS_INFO_FIELDS,
+  ...PRODUCT_PROFIT_SUMMARY_INFO_FIELDS,
+  ...INVOICE_WISE_PROFIT_INFO_FIELDS,
+  ...TRIAL_BALANCE_INFO_FIELDS,
+  ...PROFIT_LOSS_INFO_FIELDS,
+  ...BALANCE_SHEET_INFO_FIELDS,
+  ...CASH_FLOW_STATEMENT_INFO_FIELDS,
+  ...BANK_INFORMATION_INFO_FIELDS,
+  ...DATE_WISE_TOTAL_INFO_FIELDS,
+  ...VOUCHER_REGISTER_INFO_FIELDS,
+  ...GENERAL_LEDGER_INFO_FIELDS,
+  ...GROUP_REPORT_INFO_FIELDS,
+  ...CUSTOMER_SALES_INFO_FIELDS,
+  ...SALES_SUMMARY_INFO_FIELDS,
+  ...SALES_REFERRER_INFO_FIELDS,
+  ...RETURN_LEDGER_INFO_FIELDS,
+  ...TILES_PURCHASE_INFO_FIELDS,
+  ...CASH_BANK_INFO_FIELDS,
+  ...PROJECT_REPORT_INFO_FIELDS,
   // Delivery History: own history_ keys; the shared ones it names are renamed by those below.
   ...DELIVERY_HISTORY_INFO_FIELDS,
   // Pending Deliveries: its own pd_ keys.
   ...PENDING_DELIVERIES_INFO_FIELDS,
   // LPG first: its own lpg_ keys, and the shared ones it names are renamed by those below.
   ...LPG_INFO_FIELDS,
+  // The six product reports: own ps_/pl_/gs_/dw_/cw_ keys; shared ones renamed by those below.
+  ...ALL_PRODUCT_REPORT_INFO_FIELDS,
+  ...ALL_BRANCH_SOMITY_INFO_FIELDS,
   // First: it shares its keys with the sales invoice and renames none of them.
   ...QUOTATION_FIELD_CATALOG,
   // ⚠️ FIRST, not last, and it shares every key it has with a catalogue below --
@@ -2728,9 +3047,33 @@ const ALL_LINE_BY_KEY = byKey([
   ...QUOTATION_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
   ...CUSTOMER_LIST_LINE_FIELDS,
+  ...BUSINESS_SUMMARY_LINE_FIELDS,
+  ...MONTHLY_STATEMENT_LINE_FIELDS,
+  ...EXPENSE_REPORT_LINE_FIELDS,
+  ...PRODUCT_PROFIT_LOSS_LINE_FIELDS,
+  ...PRODUCT_PROFIT_SUMMARY_LINE_FIELDS,
+  ...INVOICE_WISE_PROFIT_LINE_FIELDS,
+  ...TRIAL_BALANCE_LINE_FIELDS,
+  ...PROFIT_LOSS_LINE_FIELDS,
+  ...BALANCE_SHEET_LINE_FIELDS,
+  ...CASH_FLOW_STATEMENT_LINE_FIELDS,
+  ...BANK_INFORMATION_LINE_FIELDS,
+  ...DATE_WISE_TOTAL_LINE_FIELDS,
+  ...VOUCHER_REGISTER_LINE_FIELDS,
+  ...GENERAL_LEDGER_LINE_FIELDS,
+  ...GROUP_REPORT_LINE_FIELDS,
+  ...CUSTOMER_SALES_LINE_FIELDS,
+  ...SALES_SUMMARY_LINE_FIELDS,
+  ...SALES_REFERRER_LINE_FIELDS,
+  ...RETURN_LEDGER_LINE_FIELDS,
+  ...TILES_PURCHASE_LINE_FIELDS,
+  ...CASH_BANK_LINE_FIELDS,
+  ...PROJECT_REPORT_LINE_FIELDS,
   ...DELIVERY_HISTORY_LINE_FIELDS,
   ...PENDING_DELIVERIES_LINE_FIELDS,
   ...ALL_LPG_LINE_FIELDS,
+  ...ALL_PRODUCT_REPORT_LINE_FIELDS,
+  ...ALL_BRANCH_SOMITY_LINE_FIELDS,
   ...QUOTATION_LINE_FIELDS,
   // First for the reason the info map above is: every key it has is shared --
   // product, qty, rate, debit, credit, the balance -- so it adds nothing and
@@ -5055,7 +5398,9 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'sales_ledger') return SALES_LEDGER_PRESETS;
   if (docType === 'purchase_ledger') return PURCHASE_LEDGER_PRESETS;
   if (docType === 'ledger_details') return LEDGER_DETAILS_PRESETS;
+  if (isBranchSomityDocType(docType)) return branchSomityPresets(docType);
   if (isLpgDocType(docType)) return lpgPresets(docType);
+  if (isProductReportDocType(docType)) return productReportPresets(docType);
   if (docType === 'ledger') return LEDGER_REPORT_PRESETS;
   if (docType === 'due_list') return DUE_LIST_PRESETS;
   if (docType === 'product_stock') return PRODUCT_STOCK_PRESETS;
@@ -5066,7 +5411,36 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_PRESETS;
+  if (docType === 'cash_book') return CASH_BOOK_PRESETS;
+  if (docType === 'cash_book_two_column') return CASH_BOOK_TWO_COLUMN_PRESETS;
+  if (docType === 'bank_book') return BANK_BOOK_PRESETS;
+  if (docType === 'daily_account_book') return DAILY_ACCOUNT_BOOK_PRESETS;
+  if (docType === 'cash_bank_received_payment') return CASH_BANK_RECEIVED_PAYMENT_PRESETS;
   if (docType === 'customer_list') return CUSTOMER_LIST_PRESETS;
+  if (docType === 'business_summary') return BUSINESS_SUMMARY_PRESETS;
+  if (docType === 'monthly_statement') return MONTHLY_STATEMENT_PRESETS;
+  if (docType === 'expense_report') return EXPENSE_REPORT_PRESETS;
+  if (docType === 'product_profit_loss') return PRODUCT_PROFIT_LOSS_PRESETS;
+  if (docType === 'product_profit_summary') return PRODUCT_PROFIT_SUMMARY_PRESETS;
+  if (docType === 'invoice_wise_profit') return INVOICE_WISE_PROFIT_PRESETS;
+  if (docType === 'trial_balance_level3') return TRIAL_BALANCE_LEVEL3_PRESETS;
+  if (docType === 'trial_balance_level4') return TRIAL_BALANCE_LEVEL4_PRESETS;
+  if (docType === 'profit_loss') return PROFIT_LOSS_PRESETS;
+  if (docType === 'balance_sheet') return BALANCE_SHEET_PRESETS;
+  if (docType === 'cash_flow_statement') return CASH_FLOW_STATEMENT_PRESETS;
+  if (docType === 'bank_information') return BANK_INFORMATION_PRESETS;
+  if (docType === 'date_wise_total') return DATE_WISE_TOTAL_PRESETS;
+  if (docType === 'voucher_register') return VOUCHER_REGISTER_PRESETS;
+  if (docType === 'general_ledger') return GENERAL_LEDGER_PRESETS;
+  if (docType === 'group_report') return GROUP_REPORT_PRESETS;
+  if (docType === 'customer_sales') return CUSTOMER_SALES_PRESETS;
+  if (docType === 'sales_summary') return SALES_SUMMARY_PRESETS;
+  if (docType === 'sales_referrer') return SALES_REFERRER_PRESETS;
+  if (docType === 'return_ledger') return RETURN_LEDGER_PRESETS;
+  if (docType === 'tiles_purchase') return TILES_PURCHASE_PRESETS;
+  if (docType === 'project_cost') return PROJECT_COST_PRESETS;
+  if (docType === 'project_income') return PROJECT_INCOME_PRESETS;
+  if (docType === 'project_summary') return PROJECT_SUMMARY_PRESETS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_PRESETS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
@@ -5082,7 +5456,9 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'sales_ledger') return ledgerHeading('sales_ledger', 'Sales Ledger');
   if (docType === 'purchase_ledger') return ledgerHeading('purchase_ledger', 'Purchase Ledger');
   if (docType === 'ledger_details') return ledgerStatement();
+  if (isBranchSomityDocType(docType)) return branchSomityPaper(docType);
   if (isLpgDocType(docType)) return lpgPaper(docType);
+  if (isProductReportDocType(docType)) return productReportPaper(docType);
   if (docType === 'ledger') return ledgerReport();
   if (docType === 'due_list') return dueListPaper();
   if (docType === 'product_stock') return productStockPaper();
@@ -5093,7 +5469,36 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
   if (docType === 'delivery_report') return deliveryReportPaper();
+  if (docType === 'cash_book') return cashBookPaper();
+  if (docType === 'cash_book_two_column') return cashBookTwoColumnPaper();
+  if (docType === 'bank_book') return bankBookPaper();
+  if (docType === 'daily_account_book') return dailyAccountBookPaper();
+  if (docType === 'cash_bank_received_payment') return cashBankReceivedPaymentPaper();
   if (docType === 'customer_list') return customerListPaper();
+  if (docType === 'business_summary') return businessSummaryPaper();
+  if (docType === 'monthly_statement') return monthlyStatementPaper();
+  if (docType === 'expense_report') return expenseReportPaper();
+  if (docType === 'product_profit_loss') return productProfitLossPaper();
+  if (docType === 'product_profit_summary') return productProfitSummaryPaper();
+  if (docType === 'invoice_wise_profit') return invoiceWiseProfitPaper();
+  if (docType === 'trial_balance_level3') return trialBalanceLevel3Paper();
+  if (docType === 'trial_balance_level4') return trialBalanceLevel4Paper();
+  if (docType === 'profit_loss') return profitLossPaper();
+  if (docType === 'balance_sheet') return balanceSheetPaper();
+  if (docType === 'cash_flow_statement') return cashFlowStatementPaper();
+  if (docType === 'bank_information') return bankInformationPaper();
+  if (docType === 'date_wise_total') return dateWiseTotalPaper();
+  if (docType === 'voucher_register') return voucherRegisterPaper();
+  if (docType === 'general_ledger') return generalLedgerPaper();
+  if (docType === 'group_report') return groupReportPaper();
+  if (docType === 'customer_sales') return customerSalesPaper();
+  if (docType === 'sales_summary') return salesSummaryPaper();
+  if (docType === 'sales_referrer') return salesReferrerPaper();
+  if (docType === 'return_ledger') return returnLedgerPaper();
+  if (docType === 'tiles_purchase') return tilesPurchasePaper();
+  if (docType === 'project_cost') return projectCostPaper();
+  if (docType === 'project_income') return projectIncomePaper();
+  if (docType === 'project_summary') return projectSummaryPaper();
   if (docType === 'delivery_history') return deliveryHistoryPaper();
   if (docType === 'pending_deliveries') return pendingDeliveriesPaper();
   if (docType === 'quotation') return quotationPaper();

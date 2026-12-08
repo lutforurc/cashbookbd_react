@@ -25,6 +25,8 @@ import ConnectedMemberPrint, {
   toNumber,
 } from './ConnectedMemberPrint';
 import BranchDropdown from '../../../utils/utils-functions/BranchDropdown';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toConnectedMemberDocumentData } from '../../../utils/print-designer/papers/branchSomityPapers';
 
 const parseTransactionDate = (value?: string | null) => {
   if (!value) return new Date();
@@ -145,6 +147,21 @@ const ConnectedMember = (user: any) => {
     contentRef: printRef,
     documentTitle: t('tabLabel.Connected Member'),
   });
+  const designed = useDesignedPrint('connected_member', t('tabLabel.Connected Member'));
+  // A saved Paper Layout (connected_member) prints instead; none = ConnectedMemberPrint.
+  const onPrint = () =>
+    designed.print(
+      toConnectedMemberDocumentData(
+        groups,
+        summarizeRows,
+        branchName,
+        t('reportUiA.connectedMember.dateRange', {
+          start: startDate ? dayjs(startDate).format(appDayjsFormat()) : '-',
+          end: endDate ? dayjs(endDate).format(appDayjsFormat()) : '-',
+        }),
+      ),
+      handlePrint,
+    );
 
   const toggleGroup = (employeeName: string) => {
     setExpandedGroups((current) => ({
@@ -226,7 +243,7 @@ const ConnectedMember = (user: any) => {
                 className="font-medium text-sm w-20! text-center"
               />
             </div>
-            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={groups.length === 0} />
+            <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-6" disabled={groups.length === 0} />
           </div>
         </div>
       </div>
@@ -344,6 +361,7 @@ const ConnectedMember = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {designed.node}
     </div>
   );
 };

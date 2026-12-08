@@ -26,6 +26,8 @@ import { API_REPORT_EXPENSE_DETAILS_URL } from "../../../services/apiRoutes";
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { clearExpenseReportState, fetchExpenseReport } from "./expenseReportSlice";
 import ExpenseReportPrint from "./ExpenseReportPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toExpenseReportDocumentData } from "../../../utils/print-designer/papers/expenseReportPapers";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useTranslation } from "react-i18next";
@@ -454,10 +456,29 @@ const ExpenseReport = (user: any) => {
     await loadDetailRows(Number(branchId), startDate, endDate);
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t("tabLabel.Expense Report"),
   });
+
+  // The branch's saved `expense_report` layout where there is one; none saved
+  // prints ExpenseReportPrint as before.
+  const designed = useDesignedPrint("expense_report", t("tabLabel.Expense Report"));
+  const handlePrint = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : "-";
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : "-";
+    designed.print(
+      toExpenseReportDocumentData({
+        rows,
+        detailRows,
+        showDetails: showingDetails,
+        totals,
+        period: `${from} ${t("reportLabel.to")} ${to}`,
+        branchName,
+      }),
+      printOld,
+    );
+  };
 
   // Back to how the screen opens: the reader's branch, the year to the
   // transaction date, the group view, the print knobs at rest, nothing loaded.
@@ -1020,6 +1041,7 @@ const ExpenseReport = (user: any) => {
           that carries them. rowsPerPage is the same Rows setting the screen
           uses, so what is on display and what comes off the printer break in
           the same places. */}
+      {designed.node}
       <div className="hidden">
         <ExpenseReportPrint
           ref={printRef}

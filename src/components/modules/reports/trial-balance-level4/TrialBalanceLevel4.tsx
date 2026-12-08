@@ -22,7 +22,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchTrialBalanceLevel4 } from "./trialBalanceLevel4Slice";
-import TrialBalanceLevel4Print from "./TrialBalanceLevel4Print";
+import TrialBalanceLevel4Print, { toTrialBalanceLevel4DocumentData } from "./TrialBalanceLevel4Print";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import { useLanguage } from '../../../../i18n/useLanguage';
@@ -309,6 +310,10 @@ const TrialBalanceLevel4 = (user: any) => {
     documentTitle: rl("Trial Balance Details"),
   });
 
+  // The branch's own layout from Paper Layout, when one is saved; none = the old print above.
+  const designed = useDesignedPrint('trial_balance_level4', rl("Trial Balance Details"));
+  const printDesigned = () => designed.print(toTrialBalanceLevel4DocumentData({ branchName, startDate: startDate ? dayjs(startDate).format(appDayjsFormat()) : "-", endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : "-", rows, totals }), () => handlePrint(), { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) });
+
   const handleResetFilters = () => {
     setBranchId(Number(user?.user?.branch_id) || null);
     applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
@@ -533,7 +538,7 @@ const TrialBalanceLevel4 = (user: any) => {
                 />
                 <PrintButton
                   label={t('uiLabel.Print')}
-                  onClick={handlePrint}
+                  onClick={printDesigned}
                   className="px-6"
                   disabled={!hasReportData}
                 />
@@ -576,7 +581,7 @@ const TrialBalanceLevel4 = (user: any) => {
                   />
                   <PrintButton
                     label={t('uiLabel.Print')}
-                    onClick={handlePrint}
+                    onClick={printDesigned}
                     className="px-6"
                     disabled={!hasReportData}
                   />
@@ -651,6 +656,7 @@ const TrialBalanceLevel4 = (user: any) => {
         )}
       </div>
 
+      {designed.node}
       <div className="hidden">
         <div ref={printRef}>
           <TrialBalanceLevel4Print

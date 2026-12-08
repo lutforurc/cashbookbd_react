@@ -28,7 +28,8 @@ import {
 
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchTrialBalanceLevel3 } from "./trialBalanceLevel3Slice";
-import TrialBalanceLevel3Print from "./TrialBalanceLevel3Print";
+import TrialBalanceLevel3Print, { toTrialBalanceLevel3DocumentData } from "./TrialBalanceLevel3Print";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildTrialBalanceNotes } from "./trialBalanceNotes";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
@@ -639,6 +640,10 @@ const TrialBalanceLevel3 = (user: any) => {
     documentTitle: rl("Trial Balance Group"),
   });
 
+  // The branch's own layout from Paper Layout, when one is saved; none = the old print above.
+  const designed = useDesignedPrint('trial_balance_level3', rl("Trial Balance Group"));
+  const printDesigned = () => designed.print(toTrialBalanceLevel3DocumentData({ branchName, startDate: startDate ? dayjs(startDate).format(appDayjsFormat()) : "-", endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : "-", productOut: writeOff, productIn: stockIn, rows: printRows, totals }), () => handlePrint(), { rowsPerPage: Number(perPage), fontSize: Number(fontSize) });
+
   const handleResetFilters = () => {
     setBranchId(Number(user?.user?.branch_id) || null);
     applyDefaultDates(branchDdlData?.protectedData?.transactionDate);
@@ -885,7 +890,7 @@ const TrialBalanceLevel3 = (user: any) => {
                 />
                 <PrintButton
                   label={t('uiLabel.Print')}
-                  onClick={handlePrint}
+                  onClick={printDesigned}
                   className="px-6"
                   disabled={!hasReportData}
                 />
@@ -936,7 +941,7 @@ const TrialBalanceLevel3 = (user: any) => {
                   />
                   <PrintButton
                     label={t('uiLabel.Print')}
-                    onClick={handlePrint}
+                    onClick={printDesigned}
                     className="px-6"
                     disabled={!hasReportData}
                   />
@@ -1300,6 +1305,7 @@ const TrialBalanceLevel3 = (user: any) => {
 
       {/* The ref goes on the print component itself now that it cuts its own
           pages, and rowsPerPage is the same Rows setting the screen uses. */}
+      {designed.node}
       <div className="hidden">
         <TrialBalanceLevel3Print
           ref={printRef}

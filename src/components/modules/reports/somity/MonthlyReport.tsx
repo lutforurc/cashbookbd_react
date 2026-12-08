@@ -25,6 +25,8 @@ import MonthlyReportPrint, {
   money,
   summarizeMonthlyRows,
 } from './MonthlyReportPrint';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toSomityReportDocumentData } from '../../../utils/print-designer/papers/branchSomityPapers';
 
 // The branch's working date arrives as d/m/Y.
 const parseTransactionDate = (value?: string | null) => {
@@ -101,6 +103,17 @@ const MonthlyReport = (user: any) => {
     contentRef: printRef,
     documentTitle: t('monthlyReport.title'),
   });
+  const designed = useDesignedPrint('somity_report', t('monthlyReport.title'));
+  // A saved Paper Layout (somity_report) prints instead; none = MonthlyReportPrint.
+  const onPrint = () =>
+    designed.print(
+      toSomityReportDocumentData(
+        rows,
+        `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+        (d) => String(formatAppDate(d) ?? ''),
+      ),
+      handlePrint,
+    );
 
   const labelClass = 'mb-1 block text-sm font-medium text-[rgb(var(--c-text))]';
 
@@ -170,7 +183,7 @@ const MonthlyReport = (user: any) => {
                 className="font-medium text-sm w-20! text-center"
               />
             </div>
-            <PrintButton onClick={handlePrint} label={t('monthlyReport.print')} className="px-6" disabled={rows.length === 0} />
+            <PrintButton onClick={onPrint} label={t('monthlyReport.print')} className="px-6" disabled={rows.length === 0} />
           </div>
         </div>
       </div>
@@ -235,6 +248,7 @@ const MonthlyReport = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {designed.node}
     </div>
   );
 };

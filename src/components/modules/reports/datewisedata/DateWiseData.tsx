@@ -22,6 +22,8 @@ import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/ap
 import { FiCheckSquare, FiRotateCcw } from "react-icons/fi";
 
 import DateWisePrint from "./DateWisePrint";
+import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
+import { toDateWiseTotalDocumentData } from "../../../utils/print-designer/papers/dateWiseTotalPapers";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import { useTranslation } from "react-i18next";
 
@@ -268,10 +270,35 @@ const DateWiseData = (user: any) => {
   // -----------------------------------------------------
   // Print Function
   // -----------------------------------------------------
-  const handlePrint = useReactToPrint({
+  const handleOldPrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('uiLabel.Datewise Total'),
   });
+
+  // The branch's saved `date_wise_total` layout, else the sheet below.
+  const { printPaper, paper } = useSavedPaper('date_wise_total', t('uiLabel.Datewise Total'));
+  const handlePrint = () =>
+    printPaper({
+      branchId,
+      rowsPerPage: perPage,
+      fontSize,
+      fallback: () => handleOldPrint(),
+      build: () =>
+        toDateWiseTotalDocumentData(
+          tableData,
+          startDate ? dayjs(startDate).format(appDayjsFormat()) : "",
+          endDate ? dayjs(endDate).format(appDayjsFormat()) : "",
+          (value) => formatAppDate(value) || "",
+          (value) => {
+            // MM/YYYY, read from either Y-m-d or d/m/Y.
+            const said = String(value ?? "");
+            const ymd = /^(\d{4})-(\d{2})/.exec(said);
+            if (ymd) return `${ymd[2]}/${ymd[1]}`;
+            const dmy = /^\d{1,2}[/-](\d{1,2})[/-](\d{4})/.exec(said);
+            return dmy ? `${dmy[1].padStart(2, "0")}/${dmy[2]}` : "";
+          },
+        ),
+    });
 
   // The three filter fields, drawn inline or inside the filter menu.
   const filterFields = (
@@ -443,6 +470,7 @@ const DateWiseData = (user: any) => {
           title={t('uiLabel.Datewise Total')}
         />
       </div>
+      {paper}
     </div>
   );
 };

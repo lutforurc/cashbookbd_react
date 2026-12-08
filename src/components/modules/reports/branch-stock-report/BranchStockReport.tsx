@@ -23,6 +23,8 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import PrintStyles from '../../../utils/utils-functions/PrintStyles';
 import PrintFooter from '../../../utils/utils-functions/PrintFooter';
 import { Select } from '../../../utils/fields/FormControls';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toBranchStockDocumentData } from '../../../utils/print-designer/papers/branchSomityPapers';
 
 type BranchColumn = { id: number | string; name: string };
 
@@ -153,13 +155,18 @@ const BranchStockReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('uiLabel.Branch Stock Report'),
   });
+  const designed = useDesignedPrint('branch_stock', t('uiLabel.Branch Stock Report'));
 
   const onPrint = () => {
     if (!rows.length) {
       setError(t('reportUiA.branchReceiveReport.runBeforePrint'));
       return;
     }
-    handlePrint();
+    // A saved Paper Layout (branch_stock) prints instead; none = this sheet.
+    designed.print(
+      toBranchStockDocumentData(rows, branchColumns, branchName || t('uiLabel.All Branch'), rangeLabel),
+      handlePrint,
+    );
   };
 
   const totals = useMemo(() => {
@@ -449,6 +456,7 @@ const BranchStockReport = ({ user }: any) => {
           <PrintFooter fixed />
         </div>
       </div>
+      {designed.node}
     </div>
   );
 };

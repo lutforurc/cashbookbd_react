@@ -18,6 +18,8 @@ import { API_REPORT_STOCK_IMEI_DATA_URL } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
 import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useTranslation } from 'react-i18next';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toImeiStockData } from '../../../utils/print-designer/papers/productReportPapers';
 
 type ProductOption = {
   value: string;
@@ -93,10 +95,22 @@ const ImeiStock = () => {
     setImeis([]);
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.IMEI Stock'),
   });
+  // The branch's saved IMEI Stock paper, or the old sheet.
+  const { printPaper, paper } = useSavedPaper('imei_stock', t('tabLabel.IMEI Stock'));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      build: () =>
+        toImeiStockData(imeis, {
+          branchName: branchOptions.find((branch: any) => String(branch.id) === String(branchId))?.name || t('uiLabel.All Branch'),
+          productName: selectedProduct?.label || '',
+        }),
+    });
 
   const labelClass = 'mb-1 block text-xs font-bold text-slate-950 dark:text-[rgb(var(--c-text))]';
   // The shared field height, as the other stock reports use it -- a hand-set
@@ -194,6 +208,7 @@ const ImeiStock = () => {
           </p>
         )}
       </div>
+      {paper}
     </div>
   );
 };

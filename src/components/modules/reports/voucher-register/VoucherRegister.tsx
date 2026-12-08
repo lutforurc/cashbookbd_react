@@ -27,6 +27,8 @@ import { FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { useVoucherPrint } from '../../vouchers';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import VoucherRegisterPrint from './VoucherRegisterPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toVoucherRegisterDocumentData } from '../../../utils/print-designer/papers/voucherRegisterPapers';
 
 /**
  * Tally's Voucher Monthly Register: every voucher type together, or one, month
@@ -214,10 +216,26 @@ const VoucherRegister = ({ user }: any) => {
     setVouchers([]);
   };
 
-  const handlePrint = useReactToPrint({
+  const handleOldPrint = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Voucher Register'),
   });
+
+  // The branch's saved `voucher_register` layout, else the sheet below.
+  const { printPaper, paper } = useSavedPaper('voucher_register', t('tabLabel.Voucher Register'));
+  const handlePrint = () => {
+    const day = (said: any) => (said ? dayjs(said).format(appDayjsFormat()) : '-');
+    printPaper({
+      branchId,
+      fallback: () => handleOldPrint(),
+      build: () =>
+        toVoucherRegisterDocumentData(
+          report,
+          report?.voucher_type?.name ?? '-',
+          `${day(report?.from)} to ${day(report?.to)}`,
+        ),
+    });
+  };
 
   const months: any[] = report?.months ?? [];
 
@@ -464,6 +482,7 @@ const VoucherRegister = ({ user }: any) => {
         <VoucherRegisterPrint ref={printRef} report={report} columns={columns} />
         <VoucherPrintRegistry ref={voucherRegistryRef} rowsPerPage={0} fontSize={10} />
       </div>
+      {paper}
     </div>
   );
 };

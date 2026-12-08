@@ -25,7 +25,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { clearCashFlowStatementState, fetchCashFlowStatement } from "./cashFlowStatementSlice";
 import { cashFlowRows } from "./cashFlowStatementRows";
-import CashFlowStatementPrint from "./CashFlowStatementPrint";
+import CashFlowStatementPrint, { toCashFlowStatementDocumentData } from "./CashFlowStatementPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 
 const amountText = (value: number | null) => {
@@ -178,6 +179,10 @@ const CashFlowStatement = (user: any) => {
     contentRef: printRef,
     documentTitle: t("tabLabel.Cash Flow Statement"),
   });
+
+  // The branch's own layout from Paper Layout, when one is saved; none = the old print above.
+  const designed = useDesignedPrint('cash_flow_statement', t("tabLabel.Cash Flow Statement"));
+  const printDesigned = () => designed.print(toCashFlowStatementDocumentData({ branchName, startDate: data?.period?.start_date ? dayjs(data.period.start_date).format(appDayjsFormat()) : "-", endDate: data?.period?.end_date ? dayjs(data.period.end_date).format(appDayjsFormat()) : "-", rows, depreciationSupported: Boolean(data?.basis?.depreciation_supported) }), () => handlePrint(), { fontSize: Number(fontSize) });
 
   const handleExcelExport = () => {
     if (!data) {
@@ -338,7 +343,7 @@ const CashFlowStatement = (user: any) => {
                 />
                 <PrintButton
                   label={t('reportUiA.cashFlowStatement.printPdf')}
-                  onClick={handlePrint}
+                  onClick={printDesigned}
                   className="px-6"
                   disabled={!hasReportData}
                 />
@@ -379,7 +384,7 @@ const CashFlowStatement = (user: any) => {
                   />
                   <PrintButton
                     label={t('reportUiA.cashFlowStatement.printPdf')}
-                    onClick={handlePrint}
+                    onClick={printDesigned}
                     className="px-6"
                     disabled={!hasReportData}
                   />
@@ -526,6 +531,7 @@ const CashFlowStatement = (user: any) => {
         )}
       </div>
 
+      {designed.node}
       <div className="hidden">
         <div ref={printRef}>
           <CashFlowStatementPrint

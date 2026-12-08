@@ -22,6 +22,8 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import BusinessSummaryPrint from './BusinessSummaryPrint';
 import BusinessSummaryDetailModal from './BusinessSummaryDetailModal';
 import { businessBlocks } from './businessSummaryData';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toBusinessSummaryDocumentData } from '../../../utils/print-designer/papers/businessSummaryPapers';
 import type {
   BusinessGroupRow,
   BusinessLine,
@@ -222,10 +224,23 @@ const BusinessSummary = () => {
     }
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: rl("Business Summary"),
   });
+
+  // The branch's saved `business_summary` layout where there is one; none
+  // saved (or the call failing) prints BusinessSummaryPrint as before.
+  const designed = useDesignedPrint('business_summary', rl("Business Summary"));
+  const handlePrint = () => {
+    if (!data) return;
+    designed.print(
+      toBusinessSummaryDocumentData(lines as any, data.months, period, (m) =>
+        i18n.language !== 'en' ? toLocalMonth(m.month, i18n.language) : (m as any).label,
+      ),
+      printOld,
+    );
+  };
 
   const handleRowsPerPageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(event.target.value, 10);
@@ -347,6 +362,7 @@ const BusinessSummary = () => {
         />
       ) : null}
 
+      {designed.node}
       <div className="hidden">
         <BusinessSummaryPrint
           ref={printRef}

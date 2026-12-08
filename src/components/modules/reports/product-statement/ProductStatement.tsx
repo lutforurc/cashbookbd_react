@@ -21,6 +21,8 @@ import Table from '../../../utils/others/Table';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ProductStatementPrint from './ProductStatementPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toProductStatementData } from '../../../utils/print-designer/papers/productReportPapers';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../../vouchers';
 import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
@@ -159,10 +161,25 @@ const ProductStatement = (user: any) => {
 
   const runReport = () => run(branchId, productId, startDate, endDate);
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Product Statement'),
   });
+  // The branch's saved Product Statement paper, or the old sheet.
+  const { printPaper, paper } = useSavedPaper('product_statement', t('tabLabel.Product Statement'));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      rowsPerPage,
+      fontSize,
+      build: () =>
+        toProductStatementData(tableData, totals, {
+          branchName: selectedBranchName || '-',
+          productName: aliasValue(selectedProductOption, ['label'], '') || t('uiLabel.All Products'),
+          range: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+        }),
+    });
 
   const handleResetFilters = () => {
     setBranchId(Number(user?.user?.branch_id) || null);
@@ -536,6 +553,7 @@ const ProductStatement = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
     </>
   );
 };

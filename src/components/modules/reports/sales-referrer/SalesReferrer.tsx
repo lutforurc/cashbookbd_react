@@ -20,6 +20,8 @@ import {
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import SalesReferrerPrint from './SalesReferrerPrint';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toSalesReferrerDocumentData } from '../../../utils/print-designer/papers/salesReferrerPapers';
 import ReferrerMasterModal from './ReferrerMasterModal';
 import { useTranslation } from 'react-i18next';
 
@@ -192,6 +194,19 @@ const SalesReferrer = ({ user }: any) => {
     documentTitle: t('tabLabel.Referer'),
   });
 
+  // The branch's `sales_referrer` layout from Paper Layout where one is saved;
+  // none saved = SalesReferrerPrint, as before. While a referrer's bills are
+  // open the old sheet prints, because it is the one that carries the bills.
+  const designed = useDesignedPrint('sales_referrer', t('tabLabel.Referer'));
+  const printReport = () => {
+    if (bills.length) {
+      handlePrint();
+      return;
+    }
+    const day = (date: any) => (date ? dayjs(date).format(appDayjsFormat()) : '-');
+    designed.print(toSalesReferrerDocumentData(report?.rows ?? [], `${day(report?.from)} to ${day(report?.to)}`), handlePrint);
+  };
+
   const rows: any[] = report?.rows ?? [];
 
   const money = (n: any) => (Number(n) ? thousandSeparator(Number(n)) : '');
@@ -346,7 +361,7 @@ const SalesReferrer = ({ user }: any) => {
             icon={<FiList />}
             className="px-4"
           />
-          <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
+          <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>
 
@@ -391,6 +406,7 @@ const SalesReferrer = ({ user }: any) => {
           openLabel={openLabel}
         />
       </div>
+      {designed.node}
 
       <ReferrerMasterModal
         isOpen={showMaster}

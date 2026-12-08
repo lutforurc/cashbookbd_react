@@ -30,6 +30,8 @@ import { formatDayMonthYear } from "../../../utils/utils-functions/formatDate";
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchGeneralLedger } from "./generalLedgerSlice";
 import GeneralLedgerPrint from "./GeneralLedgerPrint";
+import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
+import { toGeneralLedgerDocumentData } from "../../../utils/print-designer/papers/generalLedgerPapers";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import httpService from "../../../services/httpService";
 import {
@@ -279,6 +281,9 @@ const GeneralLedger = (user: any) => {
     return () => clearTimeout(timer);
   }, [printRequested]);
 
+  // The branch's saved `general_ledger` layout, else GeneralLedgerPrint.
+  const { printPaper, paper } = useSavedPaper("general_ledger", t("tabLabel.General Ledger"));
+
   const handlePrintClick = async () => {
     if (!hasLoaded) {
       toast.info(t("reportUiA.generalLedger.loadBeforePrint"));
@@ -295,9 +300,42 @@ const GeneralLedger = (user: any) => {
         return;
       }
 
-      setPrintAccounts(all.accounts);
-      setPrintTotals(all.totals);
-      setPrintRequested(true);
+      await printPaper({
+        branchId,
+        fontSize: Number(fontSize),
+        fallback: () => {
+          setPrintAccounts(all.accounts);
+          setPrintTotals(all.totals);
+          setPrintRequested(true);
+        },
+        // The words and the two formatters GeneralLedgerPrint writes with.
+        build: () =>
+          toGeneralLedgerDocumentData(
+            all.accounts,
+            all.totals,
+            {
+              branch: branchName || "-",
+              period: `${formatDayMonthYear(applied?.start_date)} - ${formatDayMonthYear(applied?.end_date)}`,
+              accountsHead: accountsHeadName || t("uiLabel.All Accounts"),
+              basis: t("reportUiA.generalLedger.basisShort"),
+            },
+            {
+              opening: t("uiLabel.Opening Balance"),
+              total: t("uiLabel.Total"),
+              closing: t("uiLabel.Closing Balance"),
+              codeLine: (code) => t("reportUiA.generalLedger.codeLine", { code }),
+              balanceText: (value, type) =>
+                Number(value)
+                  ? `${amount(value)} ${rl(type || (Number(value) >= 0 ? "Dr" : "Cr"))}`
+                  : "0.00",
+              dateText: (value) => {
+                if (!value) return "-";
+                const [year, month, day] = String(value).slice(0, 10).split("-");
+                return year && month && day ? `${day}/${month}/${year}` : String(value);
+              },
+            },
+          ),
+      });
     } catch (error: any) {
       toast.error(error?.message || t("reportUiA.generalLedger.printFailed"));
     } finally {
@@ -875,6 +913,7 @@ const GeneralLedger = (user: any) => {
           />
         </div>
       </div>
+      {paper}
     </>
   );
 };

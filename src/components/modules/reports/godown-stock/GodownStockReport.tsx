@@ -16,6 +16,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { getDdlWarehouse } from "../../warehouse/ddlWarehouseSlider";
 import httpService from "../../../services/httpService";
+import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
+import { toGodownStockData } from "../../../utils/print-designer/papers/productReportPapers";
 
 type StockRow = {
   branch_name?: string;
@@ -137,10 +139,23 @@ const GodownStockReport = ({ user }: any) => {
     if (authUser?.branch_id) setBranchId(authUser.branch_id);
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: `${t("uiLabel.Godown Stock Report")} - ${dayjs(endDate).format("DD-MM-YYYY")}`,
   });
+  // The branch's saved Godown Stock paper, or the old sheet.
+  const { printPaper, paper } = useSavedPaper("godown_stock", t("uiLabel.Godown Stock Report"));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      build: () =>
+        toGodownStockData(rows, {
+          branchName: selectedBranchName,
+          warehouse: warehouseOptions.find(w => w.id === String(godownId))?.name || t("reportUiA.godownStock.allWarehouse"),
+          endDate: endDate ? dayjs(endDate).format(appDayjsFormat()) : "",
+        }),
+    });
 
 
   return (
@@ -293,6 +308,7 @@ const GodownStockReport = ({ user }: any) => {
         </table>
       </div>
       </div>
+      {paper}
     </div>
   );
 };

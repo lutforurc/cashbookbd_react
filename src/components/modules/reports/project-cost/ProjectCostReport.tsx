@@ -29,6 +29,12 @@ import {
 } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import ProjectCostReportPrint from './ProjectCostReportPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import {
+  PROJECT_COST_SECTIONS,
+  layoutFitsSection,
+  toProjectCostDocumentData,
+} from '../../../utils/print-designer/papers/projectReportPapers';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 
@@ -199,6 +205,9 @@ const ProjectCostReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('reportUiB.projectCostReport'),
   });
+
+  // The branch's saved Project Cost paper, when it fits this tab; else the old print.
+  const { printPaper, paper } = useSavedPaper('project_cost', t('reportUiB.projectCostReport'));
 
   const current = rows[section];
   const hasData = current.length > 0;
@@ -424,6 +433,19 @@ const ProjectCostReport = ({ user }: any) => {
 
   const active = SECTIONS.find((s) => s.key === section)!;
 
+  const printStart = startDate ? dayjs(startDate).format(appDayjsFormat()) : '';
+  const printEnd = endDate ? dayjs(endDate).format(appDayjsFormat()) : '';
+  const onPrint = () =>
+    printPaper({
+      branchId,
+      rowsPerPage: Number(perPage),
+      fontSize: Number(fontSize),
+      accept: (template) => layoutFitsSection(template, PROJECT_COST_SECTIONS[section]),
+      fallback: handlePrint,
+      build: () =>
+        toProjectCostDocumentData(section, current, active.title, printStart || printEnd ? `${printStart} to ${printEnd}` : ''),
+    });
+
   return (
     <>
       <HelmetTitle title={t('tabLabel.Project Cost')} />
@@ -504,7 +526,7 @@ const ProjectCostReport = ({ user }: any) => {
    value={fontSize}
    onChange={(e) => setFontSize(Number(e.target.value) || 12)}
               />
-              <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={!hasData} />
+              <PrintButton label={t('uiLabel.Print')} onClick={onPrint} className="px-6" disabled={!hasData} />
             </div>
           </div>
         </div>
@@ -594,12 +616,13 @@ const ProjectCostReport = ({ user }: any) => {
           section={section}
           rows={current}
           totals={totals}
-          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
-          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
+          startDate={printStart}
+          endDate={printEnd}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />
       </div>
+      {paper}
     </>
   );
 };

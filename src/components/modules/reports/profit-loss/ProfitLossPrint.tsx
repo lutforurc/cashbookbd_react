@@ -7,6 +7,8 @@ import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes
 import { buildProfitLossNotes, profitLossNoteIndex } from "./profitLossNotes";
 import { rl } from '../../../../i18n/reportLabel';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../../../i18n';
+import type { DocumentData } from "../../../utils/print-designer/DocumentPrint";
 
 const fmtZero = (n: number) => thousandSeparator(n || 0);
 const fmtEmptyIfZero = (n: number) => (n ? thousandSeparator(n) : "");
@@ -907,6 +909,105 @@ const ProfitLossPrint = forwardRef<HTMLDivElement, Props>(
     );
   }
 );
+
+/**
+ * The same account as `profit_loss` paper data (papers/profitLossPapers.ts):
+ * the three parts in one table, each opened by a heading row, every line and
+ * figure as this print writes it -- the breakdown figures in the unnamed
+ * column, the struck lines bold, the note numbers in brackets.
+ */
+export const toProfitLossDocumentData = (report: any, startDate = "-", endDate = "-"): DocumentData => {
+  const noteIndex = profitLossNoteIndex(report);
+  const ref = (n: any) => (n ? ` [${n}]` : "");
+  const trading = report?.trading || {};
+  const net = report?.net || {};
+  const rows: any[] = [];
+  const indent = "    ";
+  const line = (label: string, cells: { inner?: string; debit?: string; credit?: string }, bold = false, step = 0) =>
+    rows.push({
+      pl_particulars: `${indent.repeat(step)}${label}`,
+      pl_inner: cells.inner ?? "",
+      pl_debit: cells.debit ?? "",
+      pl_credit: cells.credit ?? "",
+      ...(bold ? { __bold: true } : {}),
+    });
+  const positive = (n: any) => (Number(n || 0) > 0 ? n : 0);
+
+  rows.push({ __heading: `${rl("TRADING ACCOUNT")}${ref(noteIndex.basis)}` });
+  line(`${rl("Opening Stock")}${ref(noteIndex.stock)}`, { debit: fmtZero(trading.opening), credit: fmtZero(0) });
+  line(`${rl("Closing Stock")}${ref(noteIndex.stock)}`, { debit: fmtZero(0), credit: fmtZero(trading.closing) });
+  line(rl("Purchase"), { inner: fmtEmptyIfZero(trading.purchaseDebit) }, false, 1);
+  if (Number(trading.purchaseReturnCredit || 0) !== 0)
+    line(i18n.t("reportUiB.minusPurchaseReturn"), { inner: fmtEmptyIfZero(trading.purchaseReturnCredit) }, false, 1);
+  if (Number(trading.purchaseDiscountCredit || 0) !== 0)
+    line(i18n.t("reportUiB.minusPurchaseDiscount"), { inner: fmtEmptyIfZero(trading.purchaseDiscountCredit) }, false, 1);
+  line(rl("Net Purchase"), { debit: fmtZero(trading.netPurchase), credit: fmtZero(0) }, true);
+  line(rl("Sales"), { inner: fmtEmptyIfZero(trading.salesCredit) }, false, 1);
+  if (Number(trading.salesDiscountDebit || 0) !== 0)
+    line(i18n.t("reportUiB.minusSalesDiscount"), { inner: fmtEmptyIfZero(trading.salesDiscountDebit) }, false, 1);
+  if (Number(trading.salesReturnDebit || 0) !== 0)
+    line(i18n.t("reportUiB.minusSalesReturn"), { inner: fmtEmptyIfZero(trading.salesReturnDebit) }, false, 1);
+  line(rl("Net Sales"), { debit: fmtZero(0), credit: fmtZero(trading.netSalesCredit) }, true);
+  if (Number(trading.goodsReceived || 0) > 0)
+    line(rl("Goods Received from Branch"), { debit: fmtZero(trading.goodsReceived), credit: fmtZero(0) }, true);
+  if (Number(trading.goodsIssued || 0) > 0)
+    line(rl("Goods Issued to Branch"), { debit: fmtZero(0), credit: fmtZero(trading.goodsIssued) }, true);
+  line(
+    Number(trading.grossProfit || 0) > 0 ? rl("Gross Profit") : rl("Gross Loss"),
+    { debit: fmtZero(positive(trading.grossProfit)), credit: fmtZero(positive(trading.grossLoss)) },
+    true,
+  );
+  line(rl("Total"), { debit: fmtZero(trading.totalDebit), credit: fmtZero(trading.totalCredit) }, true);
+
+  rows.push({ __heading: rl("COST OF GOODS SOLD") });
+  [
+    { label: rl("Opening Stock"), value: report?.cogs?.opening, sign: "" },
+    { label: rl("Net Purchase"), value: report?.cogs?.netPurchase, sign: "+" },
+    { label: rl("Direct Acquisition Costs"), value: report?.cogs?.directAcquisitionCosts, sign: "+", note: noteIndex.acquisition },
+    { label: rl("Closing Stock"), value: report?.cogs?.closing, sign: "-", note: noteIndex.stockMovement },
+  ].forEach((cogs) =>
+    line(`${cogs.sign ? `${cogs.sign} ` : ""}${cogs.label}${ref(cogs.note)}`, { debit: fmtZero(cogs.value || 0) }, false, 1),
+  );
+  line(`= Cost of Goods Sold${ref(noteIndex.cogs)}`, { debit: fmtZero(report?.cogs?.total || 0) }, true);
+
+  rows.push({ __heading: rl("NET PROFIT OR LOSS ACCOUNT") });
+  line(
+    Number(net.grossProfit || 0) > 0 ? rl("Gross Profit B/F") : rl("Gross Loss B/F"),
+    { debit: fmtZero(positive(net.grossLoss)), credit: fmtZero(positive(net.grossProfit)) },
+    true,
+  );
+  (Array.isArray(net.expenses) ? net.expenses : []).forEach((r: any) =>
+    line(`(-) ${r?.name}`, { inner: fmtZero(Number(r?.debit || 0)) }, false, 1),
+  );
+  line(rl("Total Expense"), { debit: fmtZero(net.totalExpense) }, true);
+  if (Array.isArray(net.incomes) && net.incomes.length > 0) {
+    net.incomes.forEach((r: any) => {
+      line(`(+) ${r?.name} [${noteIndex.income}]`, { inner: fmtZero(Number(r?.credit || 0)) }, false, 1);
+      (r?.children || []).forEach((child: any) =>
+        line(child?.name, { inner: fmtZero(Number(child?.credit || 0)) }, false, 2),
+      );
+    });
+    line(rl("Total Income"), { credit: fmtZero(net.totalIncome) }, true);
+  }
+  line(
+    Number(net.netProfit || 0) > 0 ? rl("Net Profit") : rl("Net Loss"),
+    { debit: fmtZero(positive(net.netProfit)), credit: fmtZero(positive(net.netLoss)) },
+    true,
+  );
+  line(rl("Total"), { debit: fmtZero(net.totalDebit), credit: fmtZero(net.totalCredit) }, true);
+
+  const notes = buildProfitLossNotes(report, { startDate, endDate });
+
+  return {
+    basic: {
+      report_period: `${startDate} to ${endDate}`,
+      pl_notes: notes.length
+        ? [rl("Notes to the Profit & Loss Account"), ...notes.map((note) => `${note.n}. ${note.title} ${note.body}`.trim())].join("\n")
+        : "",
+    },
+    products: rows,
+  };
+};
 
 ProfitLossPrint.displayName = "ProfitLossPrint";
 export default ProfitLossPrint;

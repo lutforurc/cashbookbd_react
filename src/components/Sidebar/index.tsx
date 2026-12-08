@@ -437,14 +437,14 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
     settings?.data?.company?.company_logo || currentBranch?.company?.company_logo;
   const darkLogoPath =
     settings?.data?.company?.company_logo_dark || currentBranch?.company?.company_logo_dark;
-  const companyLogo = resolveAssetUrl(
-    lightLogoPath || darkLogoPath,
-    settings?.data?.env,
-  );
-  const companyLogoDark = resolveAssetUrl(
-    darkLogoPath || lightLogoPath,
-    settings?.data?.env,
-  );
+  // app.cashbookbd.com is CashBookBD's own software: it always wears the
+  // current CashBookBD mark, whatever logo was uploaded there before.
+  const ownSiteMark =
+    window.location.hostname === 'app.cashbookbd.com' ? '/favicon.svg?v=2' : null;
+  const companyLogo =
+    ownSiteMark || resolveAssetUrl(lightLogoPath || darkLogoPath, settings?.data?.env);
+  const companyLogoDark =
+    ownSiteMark || resolveAssetUrl(darkLogoPath || lightLogoPath, settings?.data?.env);
   const [logoFailed, setLogoFailed] = useState(false);
   // The menu is deep navy in the new design and white in the classic one; its
   // labels follow the colour actually in force (see theme/design.ts).

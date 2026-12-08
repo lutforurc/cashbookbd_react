@@ -15,6 +15,8 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
 import { getDdlProtectedBranch } from '../../branch/ddlBranchSlider';
 import httpService from '../../../services/httpService';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toProjectSummaryDocumentData } from '../../../utils/print-designer/papers/projectReportPapers';
 
 interface ProjectData {
   project_id: number;
@@ -110,6 +112,21 @@ const ProjectSummaryReport = ({ user }: any) => {
     documentTitle: `${t('uiLabel.Project Summary Report')} - ${dayjs(endDate).format("DD-MM-YYYY")}`,
   });
 
+  // The branch's saved Project Summary paper, else the old print.
+  const { printPaper, paper } = useSavedPaper('project_summary', t('uiLabel.Project Summary Report'));
+  const onPrint = () =>
+    printPaper({
+      branchId,
+      fallback: handlePrint,
+      build: () =>
+        toProjectSummaryDocumentData(
+          projectData,
+          startDate && endDate
+            ? t('reportUiB.periodRange', { from: dayjs(startDate).format(appDayjsFormat()), to: dayjs(endDate).format(appDayjsFormat()) })
+            : '',
+        ),
+    });
+
   const totals = projectData.reduce(
     (acc, p) => ({
       // The API sends these as strings; `+` on a string would join them as text.
@@ -183,7 +200,7 @@ const ProjectSummaryReport = ({ user }: any) => {
               icon={<FiRotateCcw />}
               className="px-4"
             />
-            <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!projectData.length} />
+            <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-6" disabled={!projectData.length} />
           </div>
         </div>
       </div>
@@ -306,6 +323,7 @@ const ProjectSummaryReport = ({ user }: any) => {
         </table>
       </div>
       </div>
+      {paper}
     </div>
   );
 };

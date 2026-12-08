@@ -22,6 +22,8 @@ import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import { useReportQuery } from '../../../utils/hooks/useReportQuery';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import ProductLedgerDataPrint from './ProductLedgerDataPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toProductLedgerData } from '../../../utils/print-designer/papers/productReportPapers';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import { useVoucherPrint } from '../../vouchers';
 import { FiCheckSquare, FiFilter, FiRotateCcw } from 'react-icons/fi';
@@ -271,10 +273,25 @@ const ProductLedgerData = (user: any) => {
 
   const runReport = () => run(branchId, ledgerId, startDate, endDate);
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Product In Out'),
   });
+  // The branch's saved Product Ledger paper, or the old sheet.
+  const { printPaper, paper } = useSavedPaper('product_ledger', t('tabLabel.Product In Out'));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      rowsPerPage,
+      fontSize,
+      build: () =>
+        toProductLedgerData(tableData, {
+          branchName: selectedBranchName || '-',
+          productName: selectedLedgerOption?.label || '-',
+          range: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+        }),
+    });
 
   const handleResetFilters = () => {
     setBranchId(Number(user?.user?.branch_id) || null);
@@ -710,6 +727,7 @@ const ProductLedgerData = (user: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
     </>
   );
 };

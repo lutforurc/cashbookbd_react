@@ -35,7 +35,13 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
 
-  const print = async (data: DocumentData, fallback?: () => void) => {
+  // `over`: what the screen's own toolbar says (Rows, Font), laid over the layout.
+  const print = async (
+    data: DocumentData,
+    fallback?: () => void,
+    // Settings laid over the layout, or a function that returns the adjusted layout.
+    over?: Partial<PrintTemplate> | ((template: PrintTemplate) => PrintTemplate),
+  ) => {
     let layout: any = null;
     try {
       const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/${docType}`, { params: { branch_id: branchId } });
@@ -47,7 +53,8 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
       fallback();
       return;
     }
-    setDoc({ template: layout ? normalizeTemplate(layout, docType) : defaultTemplate(docType), data });
+    const base = layout ? normalizeTemplate(layout, docType) : defaultTemplate(docType);
+    setDoc({ template: typeof over === 'function' ? over(base) : { ...base, ...over }, data });
   };
 
   const node = doc ? (

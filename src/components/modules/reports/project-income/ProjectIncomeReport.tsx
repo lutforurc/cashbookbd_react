@@ -4,7 +4,7 @@ import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
-import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
+import { appDayjsFormat, formatAppDate } from '../../../utils/utils-functions/appDate';
 import { useReactToPrint } from 'react-to-print';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -31,6 +31,12 @@ import {
 } from '../../../services/apiRoutes';
 import routes from '../../../services/appRoutes';
 import ProjectIncomeReportPrint from './ProjectIncomeReportPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import {
+  PROJECT_INCOME_SECTIONS,
+  layoutFitsSection,
+  toProjectIncomeDocumentData,
+} from '../../../utils/print-designer/papers/projectReportPapers';
 import i18n from '../../../../i18n';
 
 type Section = 'summary' | 'detail' | 'untagged' | 'profit';
@@ -238,6 +244,9 @@ const ProjectIncomeReport = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('tabLabel.Project Income Report'),
   });
+
+  // The branch's saved Project Income paper, when it fits this tab; else the old print.
+  const { printPaper, paper } = useSavedPaper('project_income', t('tabLabel.Project Income Report'));
 
   const current = rows[section];
   const hasData = current.length > 0;
@@ -502,6 +511,26 @@ const ProjectIncomeReport = ({ user }: any) => {
 
   const active = SECTIONS.find((s) => s.key === section)!;
 
+  const printStart = startDate ? dayjs(startDate).format(appDayjsFormat()) : '';
+  const printEnd = endDate ? dayjs(endDate).format(appDayjsFormat()) : '';
+  const onPrint = () =>
+    printPaper({
+      branchId,
+      rowsPerPage: Number(perPage),
+      fontSize: Number(fontSize),
+      accept: (template) => layoutFitsSection(template, PROJECT_INCOME_SECTIONS[section]),
+      fallback: handlePrint,
+      build: () =>
+        toProjectIncomeDocumentData(
+          section,
+          current,
+          active.title,
+          printStart || printEnd ? `${printStart} to ${printEnd}` : '',
+          t('uiLabel.Whole project'),
+          (raw) => formatAppDate(String(raw).slice(0, 10)) || String(raw),
+        ),
+    });
+
   return (
     <>
       <HelmetTitle title={t('tabLabel.Project Income Report')} />
@@ -582,7 +611,7 @@ const ProjectIncomeReport = ({ user }: any) => {
    value={fontSize}
    onChange={(e) => setFontSize(Number(e.target.value) || 12)}
               />
-              <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={!hasData} />
+              <PrintButton label={t('uiLabel.Print')} onClick={onPrint} className="px-6" disabled={!hasData} />
             </div>
           </div>
         </div>
@@ -652,12 +681,13 @@ const ProjectIncomeReport = ({ user }: any) => {
           rows={current}
           totals={totals}
           labels={{ booked: t('projectIncome.booked'), atHandover: t('projectIncome.atHandover'), advance: t('projectIncome.advance'), unit: t('unitProfit.unit'), customer: t('unitProfit.customer'), handoverDate: t('unitProfit.handoverDate'), revenue: t('unitProfit.revenue'), cost: t('unitProfit.cost'), profit: t('unitProfit.profit'), margin: t('unitProfit.margin') }}
-          startDate={startDate ? dayjs(startDate).format(appDayjsFormat()) : ''}
-          endDate={endDate ? dayjs(endDate).format(appDayjsFormat()) : ''}
+          startDate={printStart}
+          endDate={printEnd}
           rowsPerPage={Number(perPage)}
           fontSize={Number(fontSize)}
         />
       </div>
+      {paper}
     </>
   );
 };

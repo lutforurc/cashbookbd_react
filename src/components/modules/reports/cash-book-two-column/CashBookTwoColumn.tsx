@@ -45,6 +45,8 @@ import {
 } from '../../vouchers';
 import { VoucherPrintRegistry } from '../../vouchers/VoucherPrintRegistry';
 import CashBookTwoColumnPrint from './CashBookTwoColumnPrint';
+import { useCashBankPaper } from '../cashbook/useCashBankPaper';
+import { toCashBookTwoColumnDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
 
 /**
  * The cash book with a bank column beside the cash one.
@@ -317,6 +319,24 @@ const CashBookTwoColumn = ({ user }: any) => {
     contentRef: printRef,
     documentTitle: t('tabLabel.Cash & Bank Book'),
   });
+
+  // The branch's saved cash_book_two_column Paper Layout where there is one;
+  // CashBookTwoColumnPrint where not.
+  const paper = useCashBankPaper('cash_book_two_column', t('tabLabel.Cash & Bank Book'));
+  const printWithPaper = () => {
+    const day = (value: any) => (value ? dayjs(value).format(appDayjsFormat()) : '');
+    void paper.print(
+      () =>
+        toCashBookTwoColumnDocumentData({
+          report,
+          period: `${day(report?.from) || '-'} ${t('reportLabel.to')} ${day(report?.to) || '-'}`,
+          dateText: day,
+          labels: { balanceBd: t('uiLabel.Balance B/D'), balanceCd: t('uiLabel.Balance C/D'), total: t('uiLabel.Total') },
+        }),
+      () => handlePrint(),
+      { rowsPerPage, fontSize },
+    );
+  };
 
   const handleApproveVoucher = async (row: any) => {
     const voucherId = getVoucherId(row);
@@ -760,7 +780,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           </div>
 
           <PrintButton
-            onClick={handlePrint}
+            onClick={printWithPaper}
             label={t('uiLabel.Print')}
             className="px-6"
             disabled={!report}
@@ -811,6 +831,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           fontSize={fontSize}
           rowsPerPage={rowsPerPage}
         />
+        {paper.node}
 
         {/* What a voucher number is clicked into: the paper for that one
             voucher, printed off the row it was read on. */}

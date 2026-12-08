@@ -34,6 +34,8 @@ import {
 } from "./salesSummarySlice";
 import { placeOf, unitOf } from "./salesSummaryLines";
 import SalesSummaryPrint from "./SalesSummaryPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toSalesSummaryDocumentData } from "../../../utils/print-designer/papers/salesSummaryPapers";
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 
 const cell = `border ${TABLE_LINE} px-3 py-2`;
@@ -271,6 +273,11 @@ const SalesSummaryReport: React.FC = () => {
     documentTitle: t('uiLabel.Sales Summary Report'),
   });
 
+  // The branch's `sales_summary` layout from Paper Layout where one is saved;
+  // none saved = SalesSummaryPrint, exactly as before.
+  const designed = useDesignedPrint('sales_summary', t('uiLabel.Sales Summary Report'));
+  const mobileFormat = useMobileFormat();
+
   /**
    * The buyer's receipts in the Cheque / Receive Register -- the popup's
    * Open Register. The popup itself (PaymentLedgerPopup) shows the ledger.
@@ -348,7 +355,14 @@ const SalesSummaryReport: React.FC = () => {
             className="px-4"
           />
           <PrintButton
-            onClick={handlePrint}
+            onClick={() =>
+              designed.print(
+                toSalesSummaryDocumentData(customers, filterLine, totals.customerCount, placeOf, unitOf, (mobile) =>
+                  formatMobile(mobile, mobileFormat),
+                ),
+                handlePrint,
+              )
+            }
             label={t('uiLabel.Print')}
             className="px-6"
             disabled={!customers.length}
@@ -440,6 +454,7 @@ const SalesSummaryReport: React.FC = () => {
           filterLine={filterLine}
         />
       </div>
+      {designed.node}
     </>
   );
 };

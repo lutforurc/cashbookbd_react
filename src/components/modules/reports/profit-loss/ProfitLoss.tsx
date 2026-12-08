@@ -22,7 +22,8 @@ import thousandSeparator from "../../../utils/utils-functions/thousandSeparator"
 import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { fetchProfitLoss } from "./profitLossSlice";
 import { fetchClosingStockItems } from "./profitLossSlice";
-import ProfitLossPrint from "./ProfitLossPrint";
+import ProfitLossPrint, { toProfitLossDocumentData } from "./ProfitLossPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import ItemDetailsPrint from "./ItemDetailsPrint";
 import ProfitLossReport from "./ProfitLossReport";
 import ReportNotes from "../../../utils/utils-functions/ReportNotes";
@@ -555,6 +556,10 @@ const ProfitLoss = (user: any) => {
     documentTitle: rl("Profit & Loss Account"),
   });
 
+  // The branch's own layout from Paper Layout, when one is saved; none = the old print above.
+  const designed = useDesignedPrint('profit_loss', rl("Profit & Loss Account"));
+  const printDesigned = () => designed.print(toProfitLossDocumentData(report, startDate ? dayjs(startDate).format(appDayjsFormat()) : "", endDate ? dayjs(endDate).format(appDayjsFormat()) : ""), () => handlePrint(), { fontSize: Number(fontSize) });
+
   // Print handler for closing stock item details.
   const handleItemPrint = useReactToPrint({
     contentRef: itemPrintRef,
@@ -831,7 +836,7 @@ const ProfitLoss = (user: any) => {
                         />
 
                         <PrintButton
-                          onClick={handlePrint}
+                          onClick={printDesigned}
                           label={t('uiLabel.Print')}
                           className="px-6"
                           disabled={!hasReportData}
@@ -884,7 +889,7 @@ const ProfitLoss = (user: any) => {
               />
 
               <PrintButton
-                onClick={handlePrint}
+                onClick={printDesigned}
                 label={t('uiLabel.Print')}
                 className="px-6"
                 disabled={!hasReportData}
@@ -926,6 +931,7 @@ const ProfitLoss = (user: any) => {
       )}
 
       {/* ===== Hidden Print ===== */}
+      {designed.node}
       <div className="hidden">
         <ProfitLossPrint
           ref={printRef}

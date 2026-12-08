@@ -24,7 +24,8 @@ import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import { clearBalanceSheetState, fetchBalanceSheet } from "./balanceSheetSlice";
 import httpService from "../../../services/httpService";
 import { API_REPORT_TRIAL_BALANCE_WRITE_OFF_URL } from "../../../services/apiRoutes";
-import BalanceSheetPrint from "./BalanceSheetPrint";
+import BalanceSheetPrint, { toBalanceSheetDocumentData } from "./BalanceSheetPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
 import BalanceSheetStatement from "./BalanceSheetStatement";
 import ReportNotes, { NoteRef } from "../../../utils/utils-functions/ReportNotes";
 import { buildBalanceSheetNotes } from "./balanceSheetNotes";
@@ -516,6 +517,10 @@ const BalanceSheet = (user: any) => {
     documentTitle: rl("Balance Sheet"),
   });
 
+  // The branch's own layout from Paper Layout, when one is saved; none = the old print above.
+  const designed = useDesignedPrint('balance_sheet', rl("Balance Sheet"));
+  const printDesigned = () => designed.print(toBalanceSheetDocumentData({ view: sheetView, branchName, startDate: reportDates.start ? dayjs(reportDates.start).format(appDayjsFormat()) : "-", endDate: reportDates.end ? dayjs(reportDates.end).format(appDayjsFormat()) : "-", assets: assets.map(normalizeGroup), liabilities: liabilities.map(normalizeGroup), equity: equity.map(normalizeGroup), sections, totals, productOut: writeOffAmount, productIn: stockInAmount }), () => handlePrint(), { rowsPerPage: Number(perPage), fontSize: Number(fontSize) });
+
   // Back to what the screen opens with: own branch, the working year to the
   // working date, the statement view, and the print settings' starting values.
   const handleResetFilters = () => {
@@ -661,7 +666,7 @@ const BalanceSheet = (user: any) => {
                   />
                   <PrintButton
                     label={t('uiLabel.Print')}
-                    onClick={handlePrint}
+                    onClick={printDesigned}
                     className="px-6"
                     disabled={!hasReportData || writeOffPending}
                   />
@@ -694,7 +699,7 @@ const BalanceSheet = (user: any) => {
                 />
                 <PrintButton
                   label={t('uiLabel.Print')}
-                  onClick={handlePrint}
+                  onClick={printDesigned}
                   className="px-6"
                   disabled={!hasReportData || writeOffPending}
                 />
@@ -834,6 +839,7 @@ const BalanceSheet = (user: any) => {
         )}
       </div>
 
+      {designed.node}
       <div className="hidden">
         <div ref={printRef}>
           <BalanceSheetPrint

@@ -65,7 +65,11 @@ const FaviconUpdater = ({ companyName, companyLogo, companyLogoDark }: Props) =>
     // Try the uploaded logo, then the old /public/backend/<slug>.png, then the
     // CashBookBD mark; a candidate is used only once it has actually loaded,
     // so a missing file never leaves the tab blank.
-    const candidates = [logoFaviconUrl, dynamicFaviconUrl].filter(Boolean);
+    // app.cashbookbd.com is CashBookBD's own software: always its own mark.
+    const candidates =
+      window.location.hostname === 'app.cashbookbd.com'
+        ? []
+        : [logoFaviconUrl, dynamicFaviconUrl].filter(Boolean);
     // Probes are slow; when the logo arrives (or the branch changes) while one
     // is in flight, its late answer must not overwrite the newer choice. It
     // used to: a 404 on the slug probe landed after the logo and put the

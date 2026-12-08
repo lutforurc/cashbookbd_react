@@ -25,6 +25,8 @@ import Table from '../../../utils/others/Table';
 import { DateWiseInOutDetailPrint, DateWiseInOutPrint } from './DateWiseInOutPrint';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { Select } from '../../../utils/fields/FormControls';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toDateWiseInOutData } from '../../../utils/print-designer/papers/productReportPapers';
 
 export type DateWiseInOutRow = {
   sl_no: string;
@@ -209,10 +211,26 @@ const DateWiseInOut = ({ user }: any) => {
     }
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('uiLabel.Date Wise In Out'),
   });
+  // The branch's saved Date-wise In/Out paper, or the old sheet. The one-day
+  // detail print below keeps its own sheet.
+  const { printPaper, paper } = useSavedPaper('date_wise_in_out', t('uiLabel.Date Wise In Out'));
+  const handlePrint = () =>
+    printPaper({
+      fallback: printOld,
+      branchId,
+      rowsPerPage,
+      fontSize,
+      build: () =>
+        toDateWiseInOutData(rows, {
+          branchName: dropdownData.find((branch: any) => String(branch.id) === String(branchId))?.name || '',
+          productName: selectedProductOption?.label || '',
+          range: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+        }),
+    });
 
   const handleMainPrint = () => {
     if (!rows.length) {
@@ -512,6 +530,7 @@ const DateWiseInOut = ({ user }: any) => {
           fontSize={fontSize}
         />
       </div>
+      {paper}
 
       <div className="fixed left-[-10000px] top-0 bg-white">
         <DateWiseInOutDetailPrint

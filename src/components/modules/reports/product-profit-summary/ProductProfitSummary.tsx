@@ -26,6 +26,8 @@ import Table from "../../../utils/others/Table";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { isUserFeatureEnabled } from "../../../utils/userFeatureSettings";
 import ProductProfitSummaryPrint from "./ProductProfitSummaryPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toProductProfitSummaryDocumentData } from "../../../utils/print-designer/papers/productProfitSummaryPapers";
 import type { ProductProfitSummaryRow, ProductProfitSummaryTotals } from "./ProductProfitSummaryPrint";
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
@@ -244,10 +246,26 @@ const ProductProfitSummary = (user: any) => {
     setFilterOpen(false);
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Product Profit Summary'),
   });
+
+  // The branch's saved `product_profit_summary` layout where there is one;
+  // none saved prints ProductProfitSummaryPrint as before.
+  const designed = useDesignedPrint('product_profit_summary', t('tabLabel.Product Profit Summary'));
+  const handlePrint = () => {
+    const from = lastRun?.startDate ?? (startDate ? dayjs(startDate).format(appDayjsFormat()) : '-');
+    const to = lastRun?.endDate ?? (endDate ? dayjs(endDate).format(appDayjsFormat()) : '-');
+    // The old sheet's filter line, word for word.
+    const filters = [
+      lastRun?.branchName ? `Branch: ${lastRun.branchName}` : '',
+      lastRun?.category ? `Category: ${lastRun.category}` : '',
+      lastRun?.brand ? `Brand: ${lastRun.brand}` : '',
+      lastRun?.group ? `Group: ${lastRun.group}` : '',
+    ].filter(Boolean).join('  |  ');
+    designed.print(toProductProfitSummaryDocumentData(tableData || [], summary, `${from} - ${to}`, filters), printOld);
+  };
 
   const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -578,6 +596,7 @@ const ProductProfitSummary = (user: any) => {
           </div>
         </div>
 
+        {designed.node}
         <div className="hidden">
           <ProductProfitSummaryPrint
             ref={printRef}

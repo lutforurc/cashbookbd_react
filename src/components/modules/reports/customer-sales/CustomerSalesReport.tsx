@@ -29,6 +29,8 @@ import { getCustomerSales, resetCustomerSales } from './customerSalesSlice';
 import type { CustomerSalesRow } from './customerSalesSlice';
 import { buildCustomerSalesRows } from './customerSalesGroups';
 import CustomerSalesPrint from './CustomerSalesPrint';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { toCustomerSalesDocumentData } from '../../../utils/print-designer/papers/customerSalesPapers';
 import Table from '../../../utils/others/Table';
 
 const toArray = (value: any) => (Array.isArray(value) ? value : []);
@@ -229,6 +231,10 @@ const CustomerSalesReport = (user: any) => {
     documentTitle: t('uiLabel.Customer Sales Report'),
   });
 
+  // The branch's `customer_sales` layout from Paper Layout where one is saved;
+  // none saved = CustomerSalesPrint, exactly as before.
+  const designed = useDesignedPrint('customer_sales', t('uiLabel.Customer Sales Report'));
+
   // What the sheet says it is showing, so a printed copy carries its own filters.
   const filterLine = [
     // `Branch: ${nameOf(branchId, dropdownData.map((b: any) => ({ id: b.id, name: b.name }))) || '-'}`,
@@ -239,6 +245,19 @@ const CustomerSalesReport = (user: any) => {
     // `Product: ${selectedProductOption?.label || 'All Products'}`,
     t('reportUiA.customerSales.dateValue', { date: `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}` }),
   ].join('  |  ');
+
+  const printReport = () =>
+    designed.print(
+      toCustomerSalesDocumentData(
+        built.rows,
+        `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} - ${endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'}`,
+        t,
+        (date) => formatAppDate(date),
+        thousandSeparator,
+      ),
+      handlePrint,
+      { rowsPerPage: Number(rowsPerPage), fontSize: Number(fontSize) },
+    );
 
   const filterFields = (
     <>
@@ -389,7 +408,7 @@ const CustomerSalesReport = (user: any) => {
                 type="text"
                 className="w-20! text-sm text-center"
               />
-              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
+              <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
             </div>
           ) : (
             <div className="flex flex-wrap items-end gap-2 max-md:ml-0 md:ml-auto">
@@ -412,7 +431,7 @@ const CustomerSalesReport = (user: any) => {
                 type="text"
                 className="w-20! text-sm text-center"
               />
-              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
+              <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
             </div>
           )}
         </div>
@@ -541,6 +560,7 @@ const CustomerSalesReport = (user: any) => {
           rowsPerPage={rowsPerPage}
         />
       </div>
+      {designed.node}
     </div>
   );
 };

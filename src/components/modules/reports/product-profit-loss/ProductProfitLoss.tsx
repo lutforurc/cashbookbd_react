@@ -20,7 +20,9 @@ import { getDdlProtectedBranch } from "../../branch/ddlBranchSlider";
 import httpService from "../../../services/httpService";
 import { API_REPORT_PRODUCT_PROFIT_LOSS_URL } from "../../../services/apiRoutes";
 import Table from "../../../utils/others/Table";
-import ProductProfitLossPrint from "./ProductProfitLossPrint";
+import ProductProfitLossPrint, { formatVoucherDate, getPurchaseInvoiceText } from "./ProductProfitLossPrint";
+import { useDesignedPrint } from "../../quotation/reports/quotationReportPrint";
+import { toProductProfitLossDocumentData } from "../../../utils/print-designer/papers/productProfitLossPapers";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import { VoucherPrintRegistry } from "../../vouchers/VoucherPrintRegistry";
 import { useVoucherPrint } from "../../vouchers";
@@ -354,10 +356,25 @@ const ProductProfitLoss = (user: any) => {
     setFilterOpen(false);
   };
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('tabLabel.Product Profit Loss'),
   });
+
+  // The branch's saved `product_profit_loss` layout where there is one; none
+  // saved prints ProductProfitLossPrint as before.
+  const designed = useDesignedPrint('product_profit_loss', t('tabLabel.Product Profit Loss'));
+  const handlePrint = () => {
+    const from = startDate ? dayjs(startDate).format(appDayjsFormat()) : '-';
+    const to = endDate ? dayjs(endDate).format(appDayjsFormat()) : '-';
+    designed.print(
+      toProductProfitLossDocumentData(tableData || [], `${from} - ${to}`, getPurchaseInvoiceText, formatVoucherDate, {
+        profit: t('uiLabel.Profit'),
+        loss: t('uiLabel.Loss'),
+      }),
+      printOld,
+    );
+  };
 
   const handleRowsPerPageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
@@ -785,6 +802,7 @@ const ProductProfitLoss = (user: any) => {
           </div>
         </div>
 
+        {designed.node}
         <div className="hidden">
           <ProductProfitLossPrint
             ref={printRef}

@@ -6,6 +6,8 @@ import PrintFooter from "../../../utils/utils-functions/PrintFooter";
 import PrintStyles from "../../../utils/utils-functions/PrintStyles";
 import thousandSeparator from "../../../utils/utils-functions/thousandSeparator";
 import type { CashFlowRow } from "./cashFlowStatementRows";
+import i18n from "../../../../i18n";
+import type { DocumentData } from "../../../utils/print-designer/DocumentPrint";
 
 type CashFlowStatementPrintProps = {
   branchName: string;
@@ -175,6 +177,41 @@ const CashFlowStatementPrint = React.forwardRef<
     </div>
   );
 });
+
+/**
+ * The same statement as `cash_flow_statement` paper data
+ * (papers/cashFlowStatementPapers.ts): every row as this print writes it --
+ * a line indented, a section, subtotal or total bold -- and the three closing
+ * paragraphs as one block of text.
+ */
+export const toCashFlowStatementDocumentData = (
+  props: Omit<CashFlowStatementPrintProps, "fontSize">,
+): DocumentData => {
+  const t = i18n.t.bind(i18n);
+  return {
+    basic: {
+      branch_name: props.branchName || "-",
+      report_period: `${props.startDate} - ${props.endDate}`,
+      cf_method: t("reportUiA.cashFlowStatement.indirectMethod"),
+      cf_notes: [
+        t("reportUiA.cashFlowStatement.printNotePl"),
+        t("reportUiA.cashFlowStatement.printNoteBasis"),
+        `${t("reportUiA.cashFlowStatement.nonCashLabel")} ${
+          props.depreciationSupported
+            ? t("reportUiA.cashFlowStatement.nonCashDep")
+            : t("reportUiA.cashFlowStatement.nonCashNoDep")
+        }`,
+      ]
+        .map((line) => String(line).trim())
+        .join("\n"),
+    },
+    products: props.rows.map((row) => ({
+      cf_particulars: `${row.kind === "line" ? "    " : ""}${row.label}`,
+      cf_amount: amount(row.amount),
+      ...(row.kind === "section" || row.kind === "subtotal" || row.kind === "total" ? { __bold: true } : {}),
+    })),
+  };
+};
 
 CashFlowStatementPrint.displayName = "CashFlowStatementPrint";
 

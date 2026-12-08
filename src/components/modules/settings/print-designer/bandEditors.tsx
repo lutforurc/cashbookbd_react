@@ -107,7 +107,9 @@ export const AlignPicker: React.FC<{
   value: Align;
   onChange: (value: Align) => void;
   label?: string;
-}> = ({ value, onChange, label = 'Align' }) => (
+}> = ({ value, onChange, label = 'Align' }) => {
+  const { t } = useTranslation('common');
+  return (
   <div>
     <span className={SUB_LABEL}>{label}</span>
     <Select
@@ -117,12 +119,13 @@ export const AlignPicker: React.FC<{
     >
       {ALIGN_OPTIONS.map((option) => (
         <option key={option.id} value={option.id}>
-          {option.name}
+          {t(`uiLabel.${option.name}`)}
         </option>
       ))}
     </Select>
   </div>
-);
+  );
+};
 
 export const CheckRow: React.FC<{
   checked: boolean;
@@ -863,6 +866,7 @@ export const TableBandEditor: React.FC<{
   // Which paper is being laid out, for the sub-line picker below: a bill's
   // second line may only offer a bill's fields.
   const docType = useDocType();
+  const { t } = useTranslation('common');
   const { handlers, rowClass } = useRowDrag();
   const move = (from: number, to: number) =>
     onChange({ ...band, columns: reorder(band.columns, from, to) });
@@ -960,7 +964,7 @@ export const TableBandEditor: React.FC<{
               max={100}
               value={column.width ?? 10}
               draggable={false}
-              title="Width share"
+              title={t('uiLabel.Width share')}
               onChange={(event) => update(index, { width: Number(event.target.value) })}
               className={fieldClass(undefined, 'w-14 shrink-0 text-sm')}
             />
@@ -973,7 +977,7 @@ export const TableBandEditor: React.FC<{
             >
               {ALIGN_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.name}
+                  {t(`uiLabel.${option.name}`)}
                 </option>
               ))}
             </Select>
@@ -984,7 +988,7 @@ export const TableBandEditor: React.FC<{
             <Button
               type="button"
               draggable={false}
-              title="Remove this column"
+              title={t('uiLabel.Remove this column')}
               onClick={() =>
                 onChange({ ...band, columns: band.columns.filter((_, at) => at !== index) })
               }
@@ -996,7 +1000,7 @@ export const TableBandEditor: React.FC<{
             <Button
               type="button"
               draggable={false}
-              title={openColumn === index ? 'Fewer settings' : 'More settings'}
+              title={openColumn === index ? t('uiLabel.Fewer settings') : t('uiLabel.More settings')}
               onClick={() => setOpenColumn(openColumn === index ? null : index)}
               className="rounded p-1 text-slate-500 hover:bg-gray-100 dark:hover:bg-meta-4"
             >
@@ -1007,7 +1011,7 @@ export const TableBandEditor: React.FC<{
             <>
             <div className="flex w-full items-center gap-2 pl-6">
               <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
-                Vertical align
+                {t('uiLabel.Vertical align')}
               </span>
             {/* Where this column sits in a row taller than it is -- the
                 counterpart of the control beside it, and only visible on a
@@ -1015,7 +1019,7 @@ export const TableBandEditor: React.FC<{
             <Select
               value={column.valign ?? ''}
               draggable={false}
-              title="Vertical align"
+              title={t('uiLabel.Vertical align')}
               onChange={(event) =>
                 update(index, { valign: (event.target.value || undefined) as Valign })
               }
@@ -1023,7 +1027,7 @@ export const TableBandEditor: React.FC<{
             >
               {VALIGN_OPTIONS.map((option) => (
                 <option key={option.id} value={option.id}>
-                  {option.name}
+                  {t(`uiLabel.${option.name}`)}
                 </option>
               ))}
             </Select>
@@ -1040,7 +1044,7 @@ export const TableBandEditor: React.FC<{
                 under it. */}
             <div className="flex w-full items-center gap-2 pl-6">
               <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
-                Under it
+                {t('uiLabel.Under it')}
               </span>
 
               <Select
@@ -1049,7 +1053,7 @@ export const TableBandEditor: React.FC<{
                 onChange={(event) => update(index, { subField: event.target.value || undefined })}
                 className={fieldClass(undefined, 'min-w-0 flex-1 text-sm')}
               >
-                <option value="">Nothing</option>
+                <option value="">{t('uiLabel.Nothing')}</option>
                 {lineFieldsFor(docType)
                   .filter((entry) => entry.key !== column.field)
                   .map((entry) => (
@@ -1063,7 +1067,7 @@ export const TableBandEditor: React.FC<{
                 <CheckRow
                   checked={column.subInBrackets === true}
                   onChange={(subInBrackets) => update(index, { subInBrackets })}
-                  label="In brackets"
+                  label={t('uiLabel.In brackets')}
                 />
               ) : null}
             </div>
@@ -1072,24 +1076,24 @@ export const TableBandEditor: React.FC<{
                 on its side for a narrow figure column. */}
             <div className="flex w-full flex-wrap items-center gap-2 pl-6">
               <span className="shrink-0 text-[0.65rem] uppercase tracking-wide text-slate-400">
-                Group heading
+                {t('uiLabel.Group heading')}
               </span>
               <Input
                 value={column.group ?? ''}
                 draggable={false}
-                placeholder="e.g. Deduction"
+                placeholder={t('adminUi.printDesigner.groupHeadingExample')}
                 onChange={(event) => update(index, { group: event.target.value || undefined })}
                 className={fieldClass(undefined, 'min-w-32 flex-1 text-sm')}
               />
               <CheckRow
                 checked={column.vertical === true}
                 onChange={(vertical) => update(index, { vertical: vertical || undefined })}
-                label="Vertical heading"
+                label={t('uiLabel.Vertical heading')}
               />
               <CheckRow
                 checked={column.verticalText === true}
                 onChange={(verticalText) => update(index, { verticalText: verticalText || undefined })}
-                label="Vertical text"
+                label={t('uiLabel.Vertical text')}
               />
             </div>
 
