@@ -216,6 +216,8 @@ const GoogleSignInButton: React.FC<{
       theme: 'outline',
       size: 'large',
       text: 'continue_with',
+      shape: 'pill',
+      logo_alignment: 'center',
       // Google accepts 200 to 400.
       width: Math.min(400, Math.max(200, el.parentElement?.offsetWidth || 0)),
       locale: i18n.language,
@@ -260,18 +262,21 @@ const GoogleSignInButton: React.FC<{
 
       {showGoogle && view === 'button' && (
         <div className={`w-full ${before ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : ''} ${busy !== '' ? 'pointer-events-none opacity-60' : pending ? 'pointer-events-none' : ''}`} aria-busy={busy !== ''}>
-          {/* What is seen is our own pill; what is pressed is Google's button,
-              laid over it and made invisible. Google only signs a press on a
-              button it drew itself, and that one cannot be restyled. */}
-          <div className="group relative overflow-hidden rounded-full">
-            <div
-              aria-hidden="true"
-              className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] py-2.5 text-sm font-semibold text-[rgb(var(--c-text))] transition-colors group-hover:bg-[rgb(var(--c-page))]"
-            >
-              <FcGoogle className="h-5 w-5" />
-              {t('googleSignIn.google')}
-            </div>
-            <div ref={buttonRef} className="absolute inset-0 flex scale-x-150 scale-y-125 justify-center opacity-0" />
+          {/* Google's own button, shown as Google drew it. It used to sit
+              invisible over our pill, but Google ignores a press on a hidden
+              or transformed button (anti-clickjacking), so nothing happened.
+              Our pill only holds the place until Google's button arrives. */}
+          <div className="flex min-h-11.5 items-center justify-center">
+            {!hasGoogle && (
+              <div
+                aria-hidden="true"
+                className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] py-2.5 text-sm font-semibold text-[rgb(var(--c-text))]"
+              >
+                <FcGoogle className="h-5 w-5" />
+                {t('googleSignIn.google')}
+              </div>
+            )}
+            <div ref={buttonRef} className={hasGoogle ? 'flex w-full justify-center' : 'hidden'} />
           </div>
           {before}
         </div>
