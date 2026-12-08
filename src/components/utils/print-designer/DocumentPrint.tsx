@@ -20,6 +20,7 @@ import {
   InfoItem,
   InstallmentBand,
   NotesBand,
+  OrderItemsBand,
   PrintTemplate,
   RULE_FIELD,
   RULE_SPACE,
@@ -59,6 +60,11 @@ export type DocumentData = {
   products?: any[] | null;
   /** A sale's own repayment schedule -- {due_date, amount}[]. */
   installments?: any[] | null;
+  /**
+   * An order's products with what has been delivered of each --
+   * {product_name, unit, ordered, delivered, remaining, rate, amount}[].
+   */
+  order_items?: any[] | null;
   /** Whose letterhead heads the page -- the voucher's branch, not the reader's. */
   branch?: PrintBranch | null;
 };
@@ -1112,6 +1118,33 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
        * The label stays bold and the figure bolder, as in the stacked form --
        * the difference is the arrangement, not the reading.
        */
+      /**
+       * Each total in a box of its own, side by side across the page: the
+       * label small above, the figure large below. A rule has nothing to
+       * separate here -- the boxes already are separate -- so it is left out.
+       */
+      if (band.layout === 'boxes') {
+        const boxes = visible.filter((item) => !isRule(item));
+        return (
+          <div
+            className="mb-3 mt-1 grid border border-gray-800"
+            style={{ gridTemplateColumns: `repeat(${boxes.length}, minmax(0, 1fr))` }}
+          >
+            {boxes.map((item, index) => (
+              <div
+                key={`${item.field}-${index}`}
+                className={'px-2 py-1.5 text-center ' + (index > 0 ? 'border-l border-gray-800' : '')}
+              >
+                <div className="text-[0.75em] uppercase tracking-wide text-gray-600">
+                  {caption(item.label, fieldName(item.field))}
+                </div>
+                <div className="text-[1.2em] font-bold">{value(item.field)}</div>
+              </div>
+            ))}
+          </div>
+        );
+      }
+
       if (band.layout === 'inline') {
         return (
           <div className={`mb-2 flex flex-wrap gap-x-6 gap-y-1 ${side}`}>
@@ -1344,6 +1377,106 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
               ))}
             </tbody>
           </table>
+        </div>
+      );
+    };
+
+    /**
+     * The order's products, each with what has been delivered of it. See
+     * OrderItemsBand. Delivered over the order is bold with an asterisk, not
+     * red: the sheet is printed in black and photocopied.
+     */
+    const OrderItemsBlock: React.FC<{ band: OrderItemsBand }> = ({ band }) => {
+      const rows = Array.isArray(data?.order_items) ? data.order_items : [];
+      if (!rows.length) return null;
+
+      const columns = band.columns;
+      const widths = columnWidths(columns);
+      const over = (row: any) => num(row?.delivered) - num(row?.ordered) >= 0.005;
+      const anyOver = rows.some(over);
+      const money = (n: number) => thousandSeparator(n);
+
+      const cellValue = (column: TableColumn, row: any, index: number) => {
+        switch (column.field) {
+          case 'sl':
+            return index + 1;
+          case 'product_name':
+          case 'unit':
+            return localOf(row, column.field) ?? row?.[column.field] ?? '';
+          case 'delivered':
+            return `${money(num(row?.delivered))}${over(row) ? ' *' : ''}`;
+          case 'ordered':
+          case 'remaining':
+          case 'rate':
+          case 'amount':
+            return money(num(row?.[column.field]));
+          default:
+            return '';
+        }
+      };
+
+      const cellBorder = band.bordered ? 'border border-gray-800' : 'border-b border-gray-300';
+      const total = rows.reduce((sum: number, row: any) => sum + num(row?.amount), 0);
+      const amountAt = columns.findIndex((column) => column.field === 'amount');
+
+      return (
+        <div className="mb-3" style={{ width: `${band.width}%` }}>
+          {band.title ? (
+            <h2 className="mb-1 text-center text-[1.1em] font-bold">{caption(band.title, '')}</h2>
+          ) : null}
+          <table className="w-full table-fixed border-collapse">
+            <colgroup>
+              {columns.map((column, index) => (
+                <col key={column.field} style={{ width: widths[index] }} />
+              ))}
+            </colgroup>
+            <thead>
+              <tr className="font-semibold">
+                {columns.map((column) => (
+                  <th
+                    key={column.field}
+                    className={`${cellBorder} px-1.5 py-1 ${alignClass[column.align ?? 'left']}`}
+                  >
+                    {caption(column.label, fieldName(column.field))}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row: any, index: number) => (
+                <tr key={index}>
+                  {columns.map((column) => (
+                    <td
+                      key={column.field}
+                      className={`${cellBorder} px-1.5 py-0.5 ${alignClass[column.align ?? 'left']} ${
+                        column.field === 'delivered' && over(row) ? 'font-bold' : ''
+                      }`}
+                    >
+                      {cellValue(column, row, index)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            {band.totalRow && amountAt >= 0 ? (
+              <tfoot>
+                <tr className="font-bold">
+                  {amountAt > 0 ? (
+                    <td colSpan={amountAt} className={`${cellBorder} px-1.5 py-1 text-right`}>
+                      Total
+                    </td>
+                  ) : null}
+                  <td className={`${cellBorder} px-1.5 py-1 text-right`}>{money(total)}</td>
+                  {columns.length - amountAt - 1 > 0 ? (
+                    <td colSpan={columns.length - amountAt - 1} className={cellBorder} />
+                  ) : null}
+                </tr>
+              </tfoot>
+            ) : null}
+          </table>
+          {anyOver ? (
+            <div className="mt-1 text-[0.85em] font-semibold">* Delivered more than ordered.</div>
+          ) : null}
         </div>
       );
     };
@@ -1966,6 +2099,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
           return <SignatureBlock key={band.id} band={band} />;
         case 'installments':
           return <InstallmentBlock key={band.id} band={band as InstallmentBand} />;
+        case 'order_items':
+          return <OrderItemsBlock key={band.id} band={band as OrderItemsBand} />;
         case 'spacer':
           return <SpacerBlock key={band.id} band={band} />;
         default:
@@ -2060,7 +2195,10 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
                 </span>
               ) : null}
 
-              {repeatedBands.map(renderBand)}
+              {/* The order's product list is read once, not per page. */}
+              {repeatedBands
+                .filter((band) => band.type !== 'order_items' || pageIndex === 0)
+                .map(renderBand)}
 
               {printTable && tableBand ? (
                 <TableBlock

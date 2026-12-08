@@ -12387,5 +12387,10 @@
       "applyToAllLines": "Apply to all lines",
       "everyLineNeedsProject": "Every line needs a project. Choose one and press Apply to all lines."
     }
+  },
+  "orderPrint": {
+    "orderVsDelivery": "Order and delivery by product",
+    "invoiceList": "Invoice list",
+    "overDelivered": "* Delivered more than ordered."
   }
 }

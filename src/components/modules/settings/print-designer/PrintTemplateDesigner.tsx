@@ -41,6 +41,7 @@ import {
   DocType,
   InfoBand,
   InstallmentBand,
+  OrderItemsBand,
   MARGIN_LEFT,
   MARGIN_RIGHT,
   NotesBand,
@@ -132,6 +133,8 @@ const BAND_NAMES: Record<string, string> = {
   notes: 'Terms & Notes',
   signature: 'Signatures',
   spacer: 'Blank Space',
+  installments: 'Installment Details',
+  order_items: 'Order Items',
 };
 
 /**
@@ -724,6 +727,10 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
         return (
           <InstallmentBandEditor band={selected as InstallmentBand} onChange={replaceBand} />
         );
+      case 'order_items':
+        return (
+          <InstallmentBandEditor band={selected as OrderItemsBand} onChange={replaceBand} />
+        );
       case 'spacer':
         return <SpacerBandEditor band={selected as SpacerBand} onChange={replaceBand} />;
       default:
@@ -1230,7 +1237,9 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 className={fieldClass(undefined, 'w-full text-sm')}
               >
                 <option value="">{t('uiLabel.+ Add a part…')}</option>
-                {ADDABLE_BANDS.map((addable) => (
+                {ADDABLE_BANDS.filter(
+                  (addable) => !addable.docTypes || addable.docTypes.includes(template.docType),
+                ).map((addable) => (
                   <option key={addable.type} value={addable.type}>
                     {addable.name} — {addable.hint}
                   </option>

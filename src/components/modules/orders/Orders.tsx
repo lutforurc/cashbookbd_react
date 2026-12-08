@@ -196,6 +196,8 @@ const normalizeOrderPrintRow = (row: any, index: number, fallbackUnit?: string) 
     pickFirstValue([row], ['freight_charge', 'freight', 'freight_amount', 'transport_cost', 'carriage']) ?? 0,
   due_amount:
     pickFirstValue([row], ['due_amount', 'due', 'net_due', 'balance_amount']) ?? 0,
+  // How many products the invoice carried; the multi-product sheet's Items.
+  item_count: toNumber(row?.item_count),
 });
 
 const toPrintNumber = (value: any) => {
@@ -442,12 +444,33 @@ const orderDocumentData = (order: any): DocumentData => {
       amount,
       received,
       due: runningDue,
+      // Blank on a money row rather than a 0 under "Items".
+      item_count: toNumber(row?.item_count) || '',
+    };
+  });
+
+  // The Order Items band's rows: each ordered product with what has been
+  // delivered of it (delivered_qty comes from the API).
+  const order_items = (Array.isArray(order?.items) ? order.items : []).map((item: any) => {
+    const ordered = toNumber(item?.total_order);
+    const delivered = toNumber(item?.delivered_qty);
+    const rate = toNumber(item?.order_rate);
+    return {
+      product_name: item?.product_name ?? '',
+      product_name_local: item?.product_name_local,
+      unit: item?.unit ?? '',
+      ordered,
+      delivered,
+      remaining: Math.max(ordered - delivered, 0),
+      rate,
+      amount: toNumber(item?.line_amount) || ordered * rate,
     };
   });
 
   return {
     basic: { ...orderTypeWords(order?.order_type), ...order },
     products,
+    order_items,
   };
 };
 

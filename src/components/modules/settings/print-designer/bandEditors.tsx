@@ -22,6 +22,7 @@ import {
   InfoBand,
   InfoItem,
   InstallmentBand,
+  OrderItemsBand,
   NotesBand,
   SignatureBand,
   SpacerBand,
@@ -836,12 +837,13 @@ export const TotalsBandEditor: React.FC<{
         <Select
           value={band.layout}
           onChange={(event) =>
-            onChange({ ...band, layout: event.target.value as "rows" | "inline" })
+            onChange({ ...band, layout: event.target.value as "rows" | "inline" | "boxes" })
           }
           className={CONTROL}
         >
           <option value="rows">One total per line</option>
           <option value="inline">All on one line</option>
+          <option value="boxes">Boxes side by side</option>
         </Select>
       </div>
     </div>
@@ -1273,10 +1275,17 @@ export const NotesBandEditor: React.FC<{
   </div>
 );
 
-export const InstallmentBandEditor: React.FC<{
-  band: InstallmentBand;
-  onChange: (band: InstallmentBand) => void;
-}> = ({ band, onChange }) => {
+/**
+ * Installment Details and Order Items alike: a second table whose columns are
+ * fixed to its own fields -- reorder, resize, realign, rename; never add.
+ */
+export const InstallmentBandEditor = <B extends InstallmentBand | OrderItemsBand>({
+  band,
+  onChange,
+}: {
+  band: B;
+  onChange: (band: B) => void;
+}) => {
   const { handlers, rowClass } = useRowDrag();
   const move = (from: number, to: number) =>
     onChange({ ...band, columns: reorder(band.columns, from, to) });
@@ -1294,7 +1303,7 @@ export const InstallmentBandEditor: React.FC<{
         <span className={SUB_LABEL}>Title</span>
         <Input
           value={band.title}
-          placeholder="Installment Details"
+          placeholder={band.type === 'order_items' ? 'Order and delivery by product' : 'Installment Details'}
           onChange={(event) => onChange({ ...band, title: event.target.value })}
           className={CONTROL}
         />
@@ -1316,6 +1325,13 @@ export const InstallmentBandEditor: React.FC<{
           hint="100 runs edge to edge; less leaves the rest of the row blank."
           onChange={(width) => onChange({ ...band, width })}
         />
+        {band.type === 'order_items' ? (
+          <CheckRow
+            checked={band.totalRow}
+            onChange={(totalRow) => onChange({ ...band, totalRow })}
+            label="Total row under the products"
+          />
+        ) : null}
       </div>
 
       <div>
@@ -1383,8 +1399,9 @@ export const InstallmentBandEditor: React.FC<{
       </div>
 
       <p className="text-xs leading-snug text-slate-500 dark:text-slate-400">
-        The table only appears on a sale that actually has an installment
-        plan, and only on the last page, beside the totals.
+        {band.type === 'order_items'
+          ? 'Each product on the order with what has been delivered of it. Printed on the first page only.'
+          : 'The table only appears on a sale that actually has an installment plan, and only on the last page, beside the totals.'}
       </p>
     </div>
   );

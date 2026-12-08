@@ -921,6 +921,7 @@ export type BandType =
   | 'notes'
   | 'signature'
   | 'installments'
+  | 'order_items'
   | 'spacer';
 
 type BandBase = {
@@ -1071,6 +1072,9 @@ export type InstallmentBand = BandBase & {
 export type TotalsBand = BandBase & {
   type: 'totals';
   align: Align;
+  // 'boxes' -- each total in a box of its own, side by side across the page,
+  // the label small above the figure: the row of four an order sheet opens
+  // with (Order / Delivered / Received / Due).
   /**
    * `rows` stacks each total on its own labelled line -- the column of figures
    * a bill ends with, and what this band has always drawn.
@@ -1086,7 +1090,7 @@ export type TotalsBand = BandBase & {
    * reckoning and becomes a sentence. So it is the band that chooses, and the
    * default is what every existing paper already has.
    */
-  layout: 'rows' | 'inline';
+  layout: 'rows' | 'inline' | 'boxes';
   items: InfoItem[];
 };
 
@@ -1126,6 +1130,25 @@ export type SpacerBand = BandBase & {
   rule: boolean;
 };
 
+/**
+ * The order's own products, each with what has been delivered of it -- the
+ * "Order and delivery by product" table of a several-product order (a tiles
+ * order of fifteen sizes and shades).
+ *
+ * Built the way InstallmentBand is: a second table with its own rows
+ * (`order_items[]`), whose columns a tenant may reorder, resize, realign and
+ * rename but not point at another field. Prints on the first page only.
+ */
+export type OrderItemsBand = BandBase & {
+  type: 'order_items';
+  title: string;
+  bordered: boolean;
+  columns: TableColumn[];
+  /** A ruled row under the last product, footing the Amount column. */
+  totalRow: boolean;
+  width: number;
+};
+
 export type Band =
   | HeaderBand
   | TitleBand
@@ -1135,6 +1158,7 @@ export type Band =
   | NotesBand
   | SignatureBand
   | InstallmentBand
+  | OrderItemsBand
   | SpacerBand;
 
 export type PrintTemplate = {
@@ -1479,6 +1503,9 @@ export const ORDER_LINE_FIELDS: FieldDef[] = [
   { key: 'vr_no', name: 'Inv. No.', group: 'line' },
   { key: 'date', name: 'Inv. Date', group: 'line' },
   { key: 'vehicle_no', name: 'Vehicle No.', group: 'line' },
+  // How many products the invoice carried -- what a several-product order
+  // shows in place of Quantity and Rate, which add 8*12 tiles to 16*16 ones.
+  { key: 'item_count', name: 'Items', group: 'line' },
   { key: 'qty', name: 'Quantity', group: 'line', numeric: true },
   { key: 'unit', name: 'Unit', group: 'line' },
   { key: 'price', name: 'Rate', group: 'line', numeric: true },
@@ -2946,6 +2973,22 @@ export const DEFAULT_INSTALLMENT_COLUMNS: TableColumn[] = [
   { field: 'sl', label: 'SL', width: 15, align: 'center' },
   { field: 'due_date', label: 'Due Date', width: 45, align: 'left' },
   { field: 'amount', label: 'Amount', width: 40, align: 'right' },
+];
+
+/**
+ * The Order Items table's columns: field is one of these eight and nothing
+ * else (see OrderItemsBand). Read off `order_items[]`, which the order screen
+ * builds from the order's lines and the API's delivered_qty.
+ */
+export const DEFAULT_ORDER_ITEM_COLUMNS: TableColumn[] = [
+  { field: 'sl', label: 'Sl. No.', width: 7, align: 'center' },
+  { field: 'product_name', label: 'Product', width: 30, align: 'left' },
+  { field: 'unit', label: 'Unit', width: 7, align: 'center' },
+  { field: 'ordered', label: 'Order', width: 10, align: 'right' },
+  { field: 'delivered', label: 'Delivered', width: 10, align: 'right' },
+  { field: 'remaining', label: 'Remaining', width: 10, align: 'right' },
+  { field: 'rate', label: 'Rate', width: 10, align: 'right' },
+  { field: 'amount', label: 'Amount', width: 14, align: 'right' },
 ];
 
 const byKey = (list: FieldDef[]) =>
@@ -5349,12 +5392,88 @@ export const CHALLAN_PRESETS: PresetDef[] = [
   },
 ];
 
+/**
+ * An order of several products -- tiles and sanitary, fifteen sizes on one
+ * order. One quantity or one rate across them means nothing, so the paper
+ * leads with four boxed totals, lists the products with what each has had
+ * delivered, and lists the invoices by value alone.
+ */
+const severalProductOrder = (): PrintTemplate => {
+  const base = standardOrder();
+  const info = base.bands.find((b) => b.id === 'info') as InfoBand;
+  const table = base.bands.find((b) => b.id === 'table') as TableBand;
+  const title = base.bands.find((b) => b.id === 'title') as TitleBand;
+  const rest = base.bands.filter((b) => !['header', 'info', 'title', 'table', 'totals'].includes(b.id));
+
+  return {
+    ...base,
+    bands: [
+      base.bands[0],
+      band<InfoBand>({
+        ...info,
+        columns: 1,
+        items: [
+          { field: 'order_for', label: '{party_label}' },
+          { field: 'address', label: 'Address', hideIfEmpty: true },
+          { field: 'mobile', label: 'Mobile', hideIfEmpty: true },
+          { field: 'duration', label: 'Duration', hideIfEmpty: true },
+          { field: 'delivery_location', label: 'Delivery Location', hideIfEmpty: true },
+          { field: 'order_number', label: 'Order No' },
+        ],
+      }),
+      band<TotalsBand>({
+        id: 'summary',
+        type: 'totals',
+        show: true,
+        align: 'center',
+        layout: 'boxes',
+        items: [
+          { field: 'order_amount', label: 'Order' },
+          { field: 'total_amount', label: 'Delivered' },
+          { field: 'total_received', label: '{received_label}' },
+          { field: 'total_due', label: 'Due' },
+        ],
+      }),
+      band<OrderItemsBand>({
+        id: 'order_items',
+        type: 'order_items',
+        show: true,
+        title: 'Order and delivery by product',
+        bordered: true,
+        columns: DEFAULT_ORDER_ITEM_COLUMNS,
+        totalRow: true,
+        width: 100,
+      }),
+      { ...title, text: 'Invoice list' },
+      {
+        ...table,
+        columns: [
+          { field: 'sl', label: 'Sl. No.', width: 8, align: 'center' },
+          { field: 'vr_no', label: 'Inv. No.', width: 18, align: 'center' },
+          { field: 'date', label: 'Inv. Date', width: 14, align: 'center' },
+          { field: 'item_count', label: 'Items', width: 9, align: 'center' },
+          { field: 'amount', label: 'Amount', width: 16, align: 'right' },
+          { field: 'received', label: '{received_label}', width: 15, align: 'right' },
+          { field: 'due', label: 'Due Amount', width: 16, align: 'right' },
+        ],
+      },
+      ...rest,
+    ],
+  };
+};
+
 export const ORDER_PRESETS: PresetDef[] = [
   {
     id: 'standard',
     name: 'Standard Order',
     hint: 'The order above, its deliveries below, and what they come to.',
     build: standardOrder,
+  },
+  {
+    id: 'several_products',
+    name: 'Several Products',
+    hint: 'Four boxed totals, each product with what has been delivered of it, then the invoices.',
+    build: severalProductOrder,
   },
 ];
 
@@ -5642,13 +5761,16 @@ const tableColumns = (value: any): TableColumn[] =>
  * saved is appended from DEFAULT_INSTALLMENT_COLUMNS rather than left out,
  * so a truncated save can never drop Sl, Due Date, or Amount off the paper.
  */
-const installmentColumns = (value: any): TableColumn[] => {
-  const allowed = new Set(DEFAULT_INSTALLMENT_COLUMNS.map((c) => c.field));
+const fixedColumns = (value: any, defaults: TableColumn[]): TableColumn[] => {
+  const allowed = new Set(defaults.map((c) => c.field));
   const saved = tableColumns(value).filter((c) => allowed.has(c.field));
   const have = new Set(saved.map((c) => c.field));
-  const missing = DEFAULT_INSTALLMENT_COLUMNS.filter((c) => !have.has(c.field));
+  const missing = defaults.filter((c) => !have.has(c.field));
   return [...saved, ...missing];
 };
+
+const installmentColumns = (value: any): TableColumn[] =>
+  fixedColumns(value, DEFAULT_INSTALLMENT_COLUMNS);
 
 /**
  * Anything at all, turned into a template the renderer can trust.
@@ -5977,7 +6099,7 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
             // layout a tenant has. A default of 'inline' would have run the
             // totals of every bill in the system onto one line on the next
             // print, without anybody asking for it.
-            layout: item.layout === 'inline' ? 'inline' : 'rows',
+            layout: item.layout === 'inline' || item.layout === 'boxes' ? item.layout : 'rows',
             items: infoItems(item.items),
           };
         case 'notes':
@@ -6018,6 +6140,16 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
             columns: installmentColumns(item.columns),
             // 100 for a template saved before this existed -- edge to edge,
             // exactly what it always drew.
+            width: bounded(item.width, 10, 100, 100),
+          };
+        case 'order_items':
+          return {
+            ...base,
+            type: 'order_items',
+            title: typeof item.title === 'string' ? item.title : 'Order and delivery by product',
+            bordered: item.bordered !== false,
+            columns: fixedColumns(item.columns, DEFAULT_ORDER_ITEM_COLUMNS),
+            totalRow: item.totalRow !== false,
             width: bounded(item.width, 10, 100, 100),
           };
         default:
@@ -6103,6 +6235,8 @@ export type AddableBand = {
   name: string;
   hint: string;
   build: (id: string) => Band;
+  /** Offered only on these papers; every paper where absent. */
+  docTypes?: DocType[];
 };
 
 export const ADDABLE_BANDS: AddableBand[] = [
@@ -6178,6 +6312,23 @@ export const ADDABLE_BANDS: AddableBand[] = [
         title: 'Installment Details',
         bordered: true,
         columns: DEFAULT_INSTALLMENT_COLUMNS,
+        width: 100,
+      }),
+  },
+  {
+    type: 'order_items',
+    name: 'Order Items',
+    hint: 'Each ordered product with what has been delivered of it and what is left.',
+    docTypes: ['sales_order'],
+    build: (id) =>
+      band<OrderItemsBand>({
+        id,
+        type: 'order_items',
+        show: true,
+        title: 'Order and delivery by product',
+        bordered: true,
+        columns: DEFAULT_ORDER_ITEM_COLUMNS,
+        totalRow: true,
         width: 100,
       }),
   },

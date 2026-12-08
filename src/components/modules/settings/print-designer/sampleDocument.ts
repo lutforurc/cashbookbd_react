@@ -157,12 +157,21 @@ export const SAMPLE_ORDER_DOCUMENT: DocumentData = {
     created_by: 'Sample User',
   },
   products: [
-    { id: 1, vr_no: '3-260800151', date: '19/08/2026', vehicle_no: 'DMT 17-0523', qty: 15803, unit: 'Kg', price: 26, amount: 410878, received: 14500, due: 396378 },
-    { id: 2, vr_no: '3-260800152', date: '19/08/2026', vehicle_no: 'DMT 16-3336', qty: 16135, unit: 'Kg', price: 26, amount: 419510, received: 11400, due: 804488 },
-    { id: 3, vr_no: '3-260800153', date: '19/08/2026', vehicle_no: 'DMT 15-2028', qty: 15673, unit: 'Kg', price: 26, amount: 407498, received: 15100, due: 1196886 },
-    { id: 4, vr_no: '3-260800154', date: '19/08/2026', vehicle_no: 'DMT 24-7837', qty: 16313, unit: 'Kg', price: 26, amount: 424138, received: 15500, due: 1605524 },
-    { id: 5, vr_no: '3-260800155', date: '20/08/2026', vehicle_no: 'BGT 11-1323', qty: 15828, unit: 'Kg', price: 26, amount: 411528, received: 15000, due: 2002052 },
-    { id: 6, vr_no: '3-260800156', date: '20/08/2026', vehicle_no: 'DMT 12-9860', qty: 15933, unit: 'Kg', price: 26, amount: 414330, received: 14500, due: 2401882 },
+    { id: 1, vr_no: '3-260800151', date: '19/08/2026', vehicle_no: 'DMT 17-0523', item_count: 1, qty: 15803, unit: 'Kg', price: 26, amount: 410878, received: 14500, due: 396378 },
+    { id: 2, vr_no: '3-260800152', date: '19/08/2026', vehicle_no: 'DMT 16-3336', item_count: 1, qty: 16135, unit: 'Kg', price: 26, amount: 419510, received: 11400, due: 804488 },
+    { id: 3, vr_no: '3-260800153', date: '19/08/2026', vehicle_no: 'DMT 15-2028', item_count: 1, qty: 15673, unit: 'Kg', price: 26, amount: 407498, received: 15100, due: 1196886 },
+    { id: 4, vr_no: '3-260800154', date: '19/08/2026', vehicle_no: 'DMT 24-7837', item_count: 1, qty: 16313, unit: 'Kg', price: 26, amount: 424138, received: 15500, due: 1605524 },
+    { id: 5, vr_no: '3-260800155', date: '20/08/2026', vehicle_no: 'BGT 11-1323', item_count: 1, qty: 15828, unit: 'Kg', price: 26, amount: 411528, received: 15000, due: 2002052 },
+    { id: 6, vr_no: '3-260800156', date: '20/08/2026', vehicle_no: 'DMT 12-9860', item_count: 1, qty: 15933, unit: 'Kg', price: 26, amount: 414330, received: 14500, due: 2401882 },
+  ],
+  // For the Order Items band -- a several-product order's lines with what has
+  // been delivered of each. Real arithmetic: remaining = ordered - delivered,
+  // amount = ordered x rate. The second line is over-delivered on purpose, so
+  // the preview shows the bold asterisk and its note.
+  order_items: [
+    { product_name: 'Marco Polo 8*12 (SP393LG)', unit: 'Pcs', ordered: 76, delivered: 76, remaining: 0, rate: 26, amount: 1976 },
+    { product_name: 'Akij 8*12 (RP-627LBE)', unit: 'Pcs', ordered: 60, delivered: 64, remaining: 0, rate: 26, amount: 1560 },
+    { product_name: 'Akij 16*16 (4TG-01)', unit: 'Pcs', ordered: 310, delivered: 200, remaining: 110, rate: 128, amount: 39680 },
   ],
 };
 

@@ -46,6 +46,9 @@ type PrintOrderItem = {
   contract_order_qty?: number | string;
   line_amount?: number | string;
   unit?: string;
+  /** What the order's invoices have carried of this product. */
+  delivered_qty?: number | string;
+  delivered_amount?: number | string;
 };
 
 export type PrintTransactionRow = {
@@ -62,6 +65,8 @@ export type PrintTransactionRow = {
   receive?: number | string;
   freight_charge?: number | string;
   due_amount?: number | string;
+  /** Products on the invoice; the multi-product sheet's Items column. */
+  item_count?: number | string;
 };
 
 type Props = {
@@ -225,6 +230,16 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
         sum + (toNumber(item.line_amount) || toNumber(item.total_order) * toNumber(item.order_rate)),
       0,
     );
+    /**
+     * Several products -- a tiles order of fifteen sizes and shades -- get a
+     * different sheet: one total quantity, or one rate, across 8*12 and 16*16
+     * tiles means nothing. The products are listed with what each has had
+     * delivered, and the invoices are listed by value alone.
+     */
+    const multi = orderItems.length > 1;
+    const isOverDelivered = (item: PrintOrderItem) =>
+      toNumber(item.delivered_qty) - toNumber(item.total_order) >= 0.005;
+    const hasOverDelivered = multi && orderItems.some(isOverDelivered);
     const orderDetailsText =
       order?.order_details_text ||
       `Order Qty: ${thousandSeparator(toNumber(order?.total_order))} , Rate: ${thousandSeparator(toNumber(order?.order_rate))}`;
@@ -307,51 +322,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
               {/* Several products cannot be described by one rate and one
                   quantity, so they are listed instead. One product keeps the
                   original block, unchanged. */}
-              {orderItems.length > 1 ? (
-                <div className="justify-self-end w-[330px] text-left">
-                  <table className="w-full border-collapse">
-                    <thead className="bg-gray-100">
-                      <tr>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-left">{t('uiLabel.Product')}</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Qty')}</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Rate')}</th>
-                        <th style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">{t('uiLabel.Amount')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {orderItems.map((item, index) => (
-                        <tr key={item.product_id ?? index}>
-                          <td style={{ fontSize: fs }} className="border border-black px-1 py-1">
-                            {item.product_name || '-'}
-                          </td>
-                          <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">
-                            {thousandSeparator(toNumber(item.total_order))}
-                          </td>
-                          <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">
-                            {thousandSeparator(toNumber(item.order_rate))}
-                          </td>
-                          <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">
-                            {thousandSeparator(
-                              toNumber(item.line_amount) ||
-                              toNumber(item.total_order) * toNumber(item.order_rate),
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                    <tfoot>
-                      <tr className="bg-gray-100 font-bold">
-                        <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right" colSpan={3}>
-                         {t('uiLabel.Total')}
-                        </td>
-                        <td style={{ fontSize: fs }} className="border border-black px-1 py-1 text-right">
-                         {t('invoiceUi2.tk')} {thousandSeparator(orderItemsAmount)}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              ) : (
+              {multi ? null : (
               <div className="justify-self-end w-[200px] space-y-1 text-left">
                 <div className="flex flex-wrap leading-4">
                   <span className="w-24 shrink-0">{t('uiLabel.Product Name')}:</span>
@@ -386,8 +357,94 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
               )}
             </div>
 
-            <div className="mb-2 text-center text-base font-bold ">
-              {title || `${orderTypeLabel} Details`}
+            {multi && pageIndex === 0 ? (
+              <>
+                {/* Four figures the customer asks about first, in a row. */}
+                <div className="mt-4 grid grid-cols-4 border border-black">
+                  {[
+                    [t('uiLabel.Order'), orderItemsAmount],
+                    [t('uiLabel.Delivered'), totals.amount],
+                    [t(`uiLabel.${receivedOrPaymentText}`), totals.freight],
+                    [t('uiLabel.Due'), totals.due],
+                  ].map(([label, value], index) => (
+                    <div
+                      key={index}
+                      className={'px-3 py-2 text-center ' + (index > 0 ? 'border-l border-black' : '')}
+                    >
+                      <div style={{ fontSize: fs }} className="uppercase tracking-wide text-gray-600">{label}</div>
+                      <div style={{ fontSize: fs + 4 }} className="font-bold">
+                        {thousandSeparator(value as number)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mb-2 mt-4 text-center text-base font-bold">{t('orderPrint.orderVsDelivery')}</div>
+                <table className="w-full border-collapse">
+                  <thead className="bg-gray-100">
+                    <tr>
+                      {['Sl. No.', 'Product', 'Unit', 'Order', 'Delivered', 'Remaining', 'Rate', 'Amount'].map((key) => (
+                        <th
+                          key={key}
+                          style={{ fontSize: fs }}
+                          className={
+                            'border border-black px-2 py-1.5 ' +
+                            (key === 'Product' ? 'text-left' : key === 'Sl. No.' || key === 'Unit' ? 'text-center' : 'text-right')
+                          }
+                        >
+                          {t(`uiLabel.${key}`)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orderItems.map((item, index) => {
+                      const ordered = toNumber(item.total_order);
+                      const delivered = toNumber(item.delivered_qty);
+                      const over = isOverDelivered(item);
+                      const cell = 'border border-black px-2 py-1.5 ';
+                      return (
+                        <tr key={item.product_id ?? index}>
+                          <td style={{ fontSize: fs }} className={cell + 'text-center'}>{index + 1}</td>
+                          <td style={{ fontSize: fs }} className={cell}>{item.product_name || '-'}</td>
+                          <td style={{ fontSize: fs }} className={cell + 'text-center'}>{item.unit || '-'}</td>
+                          <td style={{ fontSize: fs }} className={cell + 'text-right'}>{thousandSeparator(ordered)}</td>
+                          {/* Bold with an asterisk, not red: this sheet is
+                              printed in black and photocopied. */}
+                          <td style={{ fontSize: fs }} className={cell + 'text-right ' + (over ? 'font-bold' : '')}>
+                            {thousandSeparator(delivered)}
+                            {over ? ' *' : ''}
+                          </td>
+                          <td style={{ fontSize: fs }} className={cell + 'text-right'}>
+                            {thousandSeparator(Math.max(ordered - delivered, 0))}
+                          </td>
+                          <td style={{ fontSize: fs }} className={cell + 'text-right'}>{thousandSeparator(toNumber(item.order_rate))}</td>
+                          <td style={{ fontSize: fs }} className={cell + 'text-right'}>
+                            {thousandSeparator(toNumber(item.line_amount) || ordered * toNumber(item.order_rate))}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className="bg-gray-100 font-bold">
+                      <td style={{ fontSize: fs }} colSpan={7} className="border border-black px-2 py-1.5 text-right">
+                        {t('uiLabel.Total')}
+                      </td>
+                      <td style={{ fontSize: fs }} className="border border-black px-2 py-1.5 text-right">
+                        {thousandSeparator(orderItemsAmount)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+                {hasOverDelivered ? (
+                  <div style={{ fontSize: fs }} className="mt-1 font-semibold">{t('orderPrint.overDelivered')}</div>
+                ) : null}
+              </>
+            ) : null}
+
+            <div className={'mb-2 text-center text-base font-bold ' + (multi ? 'mt-5' : '')}>
+              {multi ? t('orderPrint.invoiceList') : title || `${orderTypeLabel} Details`}
             </div>
 
             <table className="w-full border-collapse">
@@ -396,9 +453,15 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Sl. No.')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. No.')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Inv. Date')}</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('invoiceUi2.vehicleNoDot')}</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Quantity')}</th>
-                  <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Rate')}</th>
+                  {multi ? (
+                    <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Items')}</th>
+                  ) : (
+                    <>
+                      <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('invoiceUi2.vehicleNoDot')}</th>
+                      <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Quantity')}</th>
+                      <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Rate')}</th>
+                    </>
+                  )}
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Amount')}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{receivedOrPaymentText}</th>
                   <th style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">{t('uiLabel.Due Amount')}</th>
@@ -446,7 +509,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                           /* ⚠️ Not through formatTransportationNumber: what sits
                              here is an account name, not a lorry plate. */
                           <td
-                            colSpan={4}
+                            colSpan={multi ? 2 : 4}
                             style={{ fontSize: fs }}
                             className="border border-black px-2 py-2 text-left"
                           >
@@ -455,6 +518,15 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                               : row.vehicle_no || '-'}
                             {String(row.remarks ?? '').trim() ? ` (${String(row.remarks).trim()})` : ''}
                           </td>
+                        ) : multi ? (
+                          <>
+                            <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">
+                              {toNumber(row.item_count) || '-'}
+                            </td>
+                            <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
+                              {thousandSeparator(amount)}
+                            </td>
+                          </>
                         ) : (
                           <>
                             <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-center">
@@ -495,7 +567,7 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
                 ) : (
                   <tr>
                     <td
-                      colSpan={9}
+                      colSpan={multi ? 7 : 9}
                       style={{ fontSize: fs }}
                       className="border border-black px-3 py-6 text-center text-gray-500"
                     >
@@ -511,10 +583,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 		                    <td style={{ fontSize: fs }} colSpan={4} className="border border-black px-2 py-2 text-right">
 		                     {t('uiLabel.Page Total')}
 		                    </td>
-		                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
-		                      {thousandSeparator(pageTotals.weight)} 
-		                    </td>
-		                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right"></td>
+		                    {multi ? null : (<>
+		                      <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">{thousandSeparator(pageTotals.weight)}</td>
+		                      <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right"></td>
+		                    </>)}
 		                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
 		                      {thousandSeparator(pageTotals.amount)}
 		                    </td>
@@ -531,10 +603,10 @@ const OrderTransactionPrint = React.forwardRef<HTMLDivElement, Props>(
 	                    <td style={{ fontSize: fs }} colSpan={4} className="border border-black px-2 py-2 text-right">
 	                     {t('uiLabel.Grand Total')}
 	                    </td>
-                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
-                      {thousandSeparator(totals.weight)}
-                    </td>
-                    <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right"></td>
+                    {multi ? null : (<>
+                      <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">{thousandSeparator(totals.weight)}</td>
+                      <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right"></td>
+                    </>)}
                     <td style={{ fontSize: fs }} className="border border-black px-2 py-2 text-right">
                       {thousandSeparator(totals.amount)}
                     </td>
