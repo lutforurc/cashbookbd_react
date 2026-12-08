@@ -6,13 +6,15 @@ import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
+import BilingualInput from '../../utils/fields/BilingualInput';
+import { useLanguage } from '../../../i18n/useLanguage';
 import Checkbox from '../../utils/fields/Checkbox';
 import Table from '../../utils/others/Table';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { destroyReason, getProductInReasons, saveReason } from './productInSlice';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 
-const emptyForm = { id: null as number | null, name: '', needs_party: false, sort: '' };
+const emptyForm = { id: null as number | null, name: '', name_local: '', needs_party: false, sort: '' };
 
 /**
  * Where the goods came from — the shop's own short list.
@@ -28,7 +30,8 @@ const emptyForm = { id: null as number | null, name: '', needs_party: false, sor
  * make the customer box appear on that reason and no other.
  */
 const ProductInReason = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { localCode } = useLanguage();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const reasons: any[] = Array.isArray(productIn?.reasons) ? productIn.reasons : [];
@@ -54,6 +57,9 @@ const ProductInReason = () => {
         form.id,
         {
           name: form.name.trim(),
+          // Only with a local language: without one there is no Bangla box,
+          // and an empty value would wipe a name written earlier.
+          ...(localCode ? { name_local: form.name_local.trim() } : {}),
           needs_party: form.needs_party,
           sort: form.sort === '' ? 99 : Number(form.sort),
           is_active: true,
@@ -111,7 +117,7 @@ const ProductInReason = () => {
     {
       key: 'name',
       header: t('uiLabel.Reason'),
-      render: (row: any) => <span>{row?.name || '-'}</span>,
+      render: (row: any) => <span>{(i18n.language !== 'en' && row?.name_local) || row?.name || '-'}</span>,
     },
     {
       key: 'needs_party',
@@ -149,6 +155,7 @@ const ProductInReason = () => {
               setForm({
                 id: Number(row.id),
                 name: row.name || '',
+                name_local: row.name_local || '',
                 needs_party: Number(row.needs_party) === 1,
                 sort: String(row.sort ?? ''),
               })
@@ -176,16 +183,17 @@ const ProductInReason = () => {
       <HelmetTitle title={t('uiLabel.Product In Reasons')} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end mb-4">
-        <InputElement
-          id="name"
+        <BilingualInput
           name="name"
           label={t('uiLabel.Reason')}
-          placeholder="e.g. গুদামে হিসাব করে পাওয়া গেছে"
+          localLabel={t('stockUi.inOut.reasonBangla')}
+          placeholder={t('stockUi.inOut.reasonInExample')}
           value={form.name}
+          localValue={form.name_local}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
             setForm((prev) => ({ ...prev, name: e.target.value }))
           }
-          className="w-full "
+          onLocalChange={(value) => setForm((prev) => ({ ...prev, name_local: value }))}
         />
         <InputElement
           id="sort"
@@ -235,7 +243,7 @@ const ProductInReason = () => {
         message={
           <>
             {t('stockUi.inOut.removeReasonAsk')}
-            <span className="block font-bold mt-1">"{removeRow?.name}" ?</span>
+            <span className="block font-bold mt-1">"{(i18n.language !== 'en' && removeRow?.name_local) || removeRow?.name}" ?</span>
             <span className="mt-2 block text-sm text-gray-500 dark:text-gray-400">
               {t('stockUi.inOut.reasonRetiredNotDeleted')}
             </span>

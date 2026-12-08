@@ -79,8 +79,8 @@ const parseUrlDate = (said: string | null): Date | null => {
  * better a row nobody can click than a row that lies about what it is.
  */
 const VoucherDescription = ({ row, onPrint }: { row: any; onPrint: (row: any) => void }) => {
-  const { t } = useTranslation();
-  const said = String(row?.description ?? '');
+  const { t, i18n } = useTranslation();
+  const said = String((i18n.language !== 'en' && row?.description_local) || row?.description || '');
   const vrNo = String(row?.vr_no ?? '');
   const tail = vrNo ? ` - ${vrNo}` : '';
 
@@ -224,7 +224,7 @@ const BalanceTable = ({ title, table }: { title: string; table: any }) => {
 };
 
 const DailyAccountBook = ({ user }: any) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const branchDdlData = useSelector((state: any) => state.branchDdl);
   const settings = useSelector((state: any) => state.settings);
@@ -403,6 +403,7 @@ const DailyAccountBook = ({ user }: any) => {
       () =>
         toDailyAccountBookDocumentData({
           report,
+          local: i18n.language !== 'en',
           period: from && to && from !== to ? t('reportUiA.dailyAccountBook.dateRange', { from, to }) : to || from || '-',
           labels: {
             receipt: t('uiLabel.RECEIPT'),

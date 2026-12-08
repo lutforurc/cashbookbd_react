@@ -48,7 +48,7 @@ const chunkRows = <T,>(rows: T[], size: number): T[][] => {
  */
 const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
   ({ report, fontSize = 10, rowsPerPage = 0 }, ref) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     if (!report) return <div ref={ref} />;
 
     const cell = 'border border-black px-1 py-0.5';
@@ -115,7 +115,7 @@ const DailyAccountBookPrint = React.forwardRef<HTMLDivElement, Props>(
                   <tr key={`${section.key}-${row.mtm_id}`}>
                     <td className={`${cell} text-center align-middle`}>{row.sl}</td>
                     <td className={cell}>
-                      {row.description}
+                      {(i18n.language !== 'en' && row.description_local) || row.description}
                       {row.bank_name ? <div>{row.bank_name}</div> : null}
                     </td>
                     <td className={`${figure} align-middle`}>{money(row.amount)}</td>

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
-import RequisitionItemsDropdown from '../../utils/utils-functions/RequisitionItemsDropdown';
+import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import { hasPermission } from '../../Sidebar/permissionUtils';
 import WarehouseDropdown from '../../utils/utils-functions/WarehouseDropdown';
@@ -26,7 +26,7 @@ import {
 import ProductOutList from './ProductOutList';
 import StockShortageModal, { StockShortage } from '../../utils/components/StockShortageModal';
 
-type Option = { value: string; label: string; label_2?: string; label_3?: string };
+type Option = { value: string; label: string; label_2?: string; label_3?: string; label_5?: string };
 
 type OutItem = {
   id: number;
@@ -49,7 +49,7 @@ const emptyLine = { productId: '', productName: '', unit: '', quantity: '', note
  * which the server reads itself (owner, 2026-10-16).
  */
 const ProductOut = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const productOut = useSelector((s: any) => s.productOut);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -201,7 +201,8 @@ const ProductOut = () => {
       ...prev,
       productId: option.value || '',
       productName: option.label || '',
-      unit: option.label_3 || '',
+      // The Sales picker's unit; its label_3 is the purchase price.
+      unit: option.label_5 || '',
     }));
   };
 
@@ -413,7 +414,7 @@ const ProductOut = () => {
             <option value="">{t('uiLabel.Why did it go?')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name}
+                {(i18n.language !== 'en' && r.name_local) || r.name}
               </option>
             ))}
           </Select>
@@ -490,7 +491,11 @@ const ProductOut = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-6">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
-              <RequisitionItemsDropdown
+              {/* The Sales picker: it finds a product by name, code, Bangla
+                  name or barcode, and only the company's own products, which
+                  is what Product Out accepts. The requisition picker matched
+                  the name alone, so a code like 6060 found nothing. */}
+              <ProductDropdown
                 id="outProduct"
                 name="outProduct"
                 onSelect={handleProductSelect}

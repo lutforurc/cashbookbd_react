@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
-import RequisitionItemsDropdown from '../../utils/utils-functions/RequisitionItemsDropdown';
+import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
 import DdlMultiline from '../../utils/utils-functions/DdlMultiline';
 import WarehouseDropdown from '../../utils/utils-functions/WarehouseDropdown';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -24,7 +24,7 @@ import {
 } from './productInSlice';
 import ProductInList from './ProductInList';
 
-type Option = { value: string; label: string; label_2?: string; label_3?: string };
+type Option = { value: string; label: string; label_2?: string; label_3?: string; label_5?: string };
 
 /**
  * Where the rate came from. `none` is what opens the box; anything else fills it
@@ -73,7 +73,7 @@ const emptyLine = {
  * which the server reads itself.
  */
 const ProductIn = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -271,7 +271,8 @@ const ProductIn = () => {
       ...prev,
       productId: option.value || '',
       productName: option.label || '',
-      unit: option.label_3 || '',
+      // The Sales picker's unit; its label_3 is the purchase price.
+      unit: option.label_5 || '',
       // Cleared until the lookup answers, so a figure from the previous product
       // can never be read as this one's.
       rate: '',
@@ -521,7 +522,7 @@ const ProductIn = () => {
             <option value="">{t('uiLabel.Where did it come from?')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name}
+                {(i18n.language !== 'en' && r.name_local) || r.name}
               </option>
             ))}
           </Select>
@@ -573,7 +574,7 @@ const ProductIn = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-start">
             <div className="md:col-span-5">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
-              <RequisitionItemsDropdown
+              <ProductDropdown
                 id="inProduct"
                 name="inProduct"
                 onSelect={handleProductSelect}

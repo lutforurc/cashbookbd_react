@@ -9,7 +9,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import WarehouseDropdown from '../../utils/utils-functions/WarehouseDropdown';
-import RequisitionItemsDropdown from '../../utils/utils-functions/RequisitionItemsDropdown';
+import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
 import Table from '../../utils/others/Table';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDdlWarehouse } from '../warehouse/ddlWarehouseSlider';
@@ -24,7 +24,7 @@ import { getProductInReasons, getProductInReport } from './productInSlice';
  * where it is done.
  */
 const ProductInReport = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const warehouseState = useSelector((s: any) => s.activeWarehouse);
@@ -139,7 +139,7 @@ const ProductInReport = () => {
     {
       key: 'reason_name',
       header: t('uiLabel.Reason'),
-      render: (row: any) => <span>{row?.reason_name || '-'}</span>,
+      render: (row: any) => <span>{((i18n.language !== 'en' && row?.reason_name_local) || row?.reason_name) || '-'}</span>,
     },
     {
       key: 'warehouse_name',
@@ -157,7 +157,7 @@ const ProductInReport = () => {
     {
       key: 'reason_name',
       header: t('uiLabel.Reason'),
-      render: (row: any) => <span>{row?.reason_name || t('stockUi.inOut.noReason')}</span>,
+      render: (row: any) => <span>{((i18n.language !== 'en' && row?.reason_name_local) || row?.reason_name) || t('stockUi.inOut.noReason')}</span>,
     },
     {
       key: 'voucher_count',
@@ -254,14 +254,14 @@ const ProductInReport = () => {
             <option value="">{t('uiLabel.Every reason')}</option>
             {reasons.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name}
+                {(i18n.language !== 'en' && r.name_local) || r.name}
               </option>
             ))}
           </select>
         </div>
         <div>
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Product')}</label>
-          <RequisitionItemsDropdown
+          <ProductDropdown
             id="reportProduct"
             name="reportProduct"
             onSelect={(option: any) => setProduct(option)}

@@ -32,7 +32,7 @@ type Props = {
  * ৳0 lines, which raise the quantity and not the value.
  */
 const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize = 13 }, ref) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const master = data?.master ?? null;
   const details: any[] = Array.isArray(data?.details) ? data.details : [];
 
@@ -62,7 +62,7 @@ const ProductInSlipPrint = forwardRef<HTMLDivElement, Props>(({ data, fontSize =
           <b>{t('uiLabel.Date')}:</b> {chartDate(master.in_date) || '-'}
         </div>
         <div>
-          <b>{t('uiLabel.Reason')}:</b> {master.reason_name || '-'}
+          <b>{t('uiLabel.Reason')}:</b> {((i18n.language !== 'en' && master.reason_name_local) || master.reason_name) || '-'}
         </div>
         <div className="text-right">
           <b>{t('uiLabel.To Warehouse')}:</b> {master.warehouse_name || t('uiLabel.Not Applicable')}

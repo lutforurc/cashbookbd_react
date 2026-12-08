@@ -35,7 +35,7 @@ interface ProductOutListProps {
  * The stock already moved at save; approving is only the sign-off.
  */
 const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const productOut = useSelector((s: any) => s.productOut);
   const settings = useSelector((s: any) => s.settings);
@@ -198,7 +198,7 @@ const ProductOutList = ({ refreshKey = 0, onEdit }: ProductOutListProps) => {
     {
       key: 'reason',
       header: t('uiLabel.Reason'),
-      render: (row: any) => <span>{row?.reason_name || '-'}</span>,
+      render: (row: any) => <span>{((i18n.language !== 'en' && row?.reason_name_local) || row?.reason_name) || '-'}</span>,
     },
     {
       key: 'warehouse',

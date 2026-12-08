@@ -34,7 +34,7 @@ interface ProductInListProps {
  * The stock is already on the shelf; approving is only the sign-off.
  */
 const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dispatch = useDispatch<any>();
   const productIn = useSelector((s: any) => s.productIn);
   const settings = useSelector((s: any) => s.settings);
@@ -197,7 +197,7 @@ const ProductInList = ({ refreshKey = 0, onEdit }: ProductInListProps) => {
     {
       key: 'reason',
       header: t('uiLabel.Reason'),
-      render: (row: any) => <span>{row?.reason_name || '-'}</span>,
+      render: (row: any) => <span>{((i18n.language !== 'en' && row?.reason_name_local) || row?.reason_name) || '-'}</span>,
     },
     {
       key: 'warehouse',

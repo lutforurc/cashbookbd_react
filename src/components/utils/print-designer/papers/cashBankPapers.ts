@@ -394,6 +394,8 @@ export const toCashBookTwoColumnDocumentData = (opts: {
  */
 export const toDailyAccountBookDocumentData = (opts: {
   report: any;
+  /** The app is in a local language: Product In/Out rows read their `description_local`. */
+  local?: boolean;
   period: string;
   labels: { receipt: string; payment: string; total: string; banks: string; mobiles: string };
 }): DocumentData => {
@@ -409,7 +411,7 @@ export const toDailyAccountBookDocumentData = (opts: {
       section.rows.forEach((row: any) =>
         products.push({
           cb_sl: row?.sl ?? '',
-          cb_description: lines(row?.description, row?.bank_name),
+          cb_description: lines((opts.local && row?.description_local) || row?.description, row?.bank_name),
           cb_amount: orBlank(row?.amount),
           cb_side: heading,
           cb_section: section.title,
