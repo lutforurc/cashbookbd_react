@@ -888,7 +888,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 size="sm"
                 disabled={saving || deleting}
                 className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiCopy className="mr-1" />}
+                icon={<FiCopy className="mr-1 h-4 w-4" />}
               />
 
               {/* Shown only where it would do something. A button that is
@@ -903,7 +903,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                   disabled={saving || deleting}
                   variant="primary"
                   className="min-w-36 justify-center whitespace-nowrap"
-                  icon={<FiCheckCircle className="mr-1" />}
+                  icon={<FiCheckCircle className="mr-1 h-4 w-4" />}
                 />
               ) : null}
 
@@ -914,7 +914,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 buttonLoading={deleting}
                 disabled={!layoutId || saving || deleting}
                 className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiTrash2 className="mr-1" />}
+                icon={<FiTrash2 className="mr-1 h-4 w-4" />}
               />
 
               <ButtonLoading
@@ -922,14 +922,14 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 label={t('uiLabel.Test Print')}
                 size="sm"
                 className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiPrinter className="mr-1" />}
+                icon={<FiPrinter className="mr-1 h-4 w-4" />}
               />
               <ButtonLoading
                 onClick={resetToDefault}
                 label={t('uiLabel.Reset')}
                 size="sm"
                 className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiRotateCcw className="mr-1" />}
+                icon={<FiRotateCcw className="mr-1 h-4 w-4" />}
               />
               {/* ⚠️ Wrapped, not passed. `onClick={save}` would hand the click
                   event to the first parameter -- which is the flag that claims
@@ -943,7 +943,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
                 disabled={saving || !dirty}
                 variant="primary"
                 className="min-w-36 justify-center whitespace-nowrap"
-                icon={<FiSave className="mr-1" />}
+                icon={<FiSave className="mr-1 h-4 w-4" />}
               />
             </div>
           </div>
