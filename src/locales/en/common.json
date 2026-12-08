@@ -9544,7 +9544,8 @@
     "voucherLoadFailed": "Failed to load the voucher",
     "voucherNotFound": "Voucher not found",
     "yearClosedLocked": "The year ending {{date}} is closed, so this voucher is locked. Undo the closing on the Year Closing screen to change it.",
-    "yearClosedShort": "Year closed — locked"
+    "yearClosedShort": "Year closed — locked",
+    "createProjectPurchaseFromOrder": "Create Project Purchase from this order"
   },
   "reportUiA": {
     "balanceSheet": {
@@ -12117,7 +12118,8 @@
       "noRolesForCompany": "No roles available for this company.",
       "companyOwnedRoleReadonly": "This is a company-owned role. Software Company user cannot change its permissions here.",
       "globalRoleManagedBySoftware": "This global role can be managed by Software Company user.",
-      "globalRoleReadonly": "This is a global role. Company users cannot change its permissions because it would affect other companies too."
+      "globalRoleReadonly": "This is a global role. Company users cannot change its permissions because it would affect other companies too.",
+      "createProjectPurchaseFromOrder": "Create Project Purchase from Order"
     },
     "roles": {
       "authFailed": "Authentication failed, please try again!",
@@ -12377,7 +12379,13 @@
       "chooseProjectWork": "Choose the project this work is for.",
       "chooseProjectMaterial": "Choose the project this material is for.",
       "chooseSupplier": "Choose a supplier.",
-      "quantityGtZero": "Enter a quantity greater than zero."
+      "quantityGtZero": "Enter a quantity greater than zero.",
+      "orderLoaded": "Order {{no}} loaded. Check the lines before saving.",
+      "orderPrefillFailed": "Could not load the order.",
+      "projectBuildingForAllLines": "Project / Building for all lines",
+      "linesNeedProject": "Some lines have no project yet. Choose the project and building above, then press Apply to all lines.",
+      "applyToAllLines": "Apply to all lines",
+      "everyLineNeedsProject": "Every line needs a project. Choose one and press Apply to all lines."
     }
   }
 }

@@ -15,7 +15,9 @@ import SearchInput from '../../utils/fields/SearchInput';
 import { Button, ButtonLoading, PrintButton } from '../../../pages/UiElements/CustomButtons';
 import Loader from '../../../common/Loader';
 import Pagination from '../../utils/utils-functions/Pagination';
-import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus } from 'react-icons/fi';
+import { FiCheckSquare, FiEye, FiFilePlus, FiFilter, FiPrinter, FiRefreshCw, FiX, FiPlus, FiShoppingBag } from 'react-icons/fi';
+import routes from '../../services/appRoutes';
+import { hasPermission } from '../../utils/permissionChecker';
 import { INVOICE_WORKFLOW_ORDER } from '../invoices/shared/invoiceWorkflow';
 import OrderTypes from '../../utils/utils-functions/OrderTypes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
@@ -456,6 +458,11 @@ const Orders = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const useFilterMenuEnabled = isUserFeatureEnabled(settings, 'use_filter_parameter');
+  // Both, or the server refuses the save: one lets an order feed a project
+  // purchase, the other opens the Project Purchase screen at all.
+  const canProjectPurchaseFromOrder =
+    hasPermission(settings?.data?.permissions ?? [], 'order.project.purchase.create') &&
+    hasPermission(settings?.data?.permissions ?? [], 'real.estate.project.purchase.view');
   const persistedOrdersListState = useMemo(() => getPersistedOrdersListState(), []);
   const [buttonLoading, setButtonLoading] = useState(false);
   const [resetButtonLoading, setResetButtonLoading] = useState(false);
@@ -1062,6 +1069,13 @@ const Orders = () => {
     navigate(`/invoice/sales?${params.toString()}`);
   };
 
+  /** Same as handleCreateInvoice: the order rides in the query so a refresh keeps it. */
+  const handleCreateProjectPurchase = (row: any) => {
+    persistOrdersListState();
+    const params = new URLSearchParams({ order: String(row.id), order_no: String(row.order_number ?? '') });
+    navigate(`${routes.real_estate_project_purchase}?${params.toString()}`);
+  };
+
   const refreshOrders = () => {
     dispatch(
       getOrders({
@@ -1407,6 +1421,16 @@ const Orders = () => {
               title="Create sales invoice from this order"
             >
               <FiFilePlus className="cursor-pointer h-5 w-5" />
+            </Button>
+          ) : null}
+          {canProjectPurchaseFromOrder && Number(data?.order_type) === 1 && getOrderRemainingQuantity(data) > 0 ? (
+            <Button
+              type="button"
+              onClick={() => handleCreateProjectPurchase(data)}
+              className="text-amber-600 mr-2"
+              title={t('trxUi.createProjectPurchaseFromOrder')}
+            >
+              <FiShoppingBag className="cursor-pointer h-5 w-5" />
             </Button>
           ) : null}
           <Button

@@ -167,12 +167,13 @@
   "realestate-project-purchase-labour": {
     "title": "প্রকল্পের ক্রয় ও লেবার বিল",
     "module": "Real Estate",
-    "updated": "11/11/2026",
+    "updated": "08/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রকল্পের জন্য সরবরাহকারীর মাল (Project Purchase) বা শ্রমিকের কাজ (Project Labour) বিল ও তার পরিশোধ লেখা হয়।",
     "sections": [
-      { "heading": "কে দেখতে পায়", "steps": ["Project Purchase মেনু দেখা যায় শুধু Roles-এ real.estate.project.purchase.view permission থাকলে।", "Project Labour মেনু দেখা যায় শুধু Roles-এ real.estate.project.labour.view permission থাকলে।"] },
+      { "heading": "কে দেখতে পায়", "steps": ["Project Purchase মেনু দেখা যায় শুধু Roles-এ real.estate.project.purchase.view permission থাকলে।", "Project Labour মেনু দেখা যায় শুধু Roles-এ real.estate.project.labour.view permission থাকলে।", "Select Purchase Order ঘরটি দেখা যায় শুধু Roles-এ Create Project Purchase from Order permission-ও চালু থাকলে। না থাকলে ঘরটি লুকানো থাকে; পুরনো বিলে আগে থেকে অর্ডার থাকলে তা শুধু দেখা যায়, বদলানো যায় না।"] },
+      { "heading": "ক্রয় অর্ডার থেকে বিল", "menu": "Admin → Orders → Orders → ব্যাগ আইকন", "steps": ["Order List-এ ক্রয় অর্ডারের ব্যাগ আইকন (Create Project Purchase from this order) চাপলে এই স্ক্রিন খোলে; সরবরাহকারী, অর্ডার, Notes ও অর্ডারের বাকি পণ্যগুলো পরিমাণ ও দর সহ বসে যায়।", "লাইনগুলোতে তখনো প্রকল্প থাকে না, তাই টেবিলের উপরে হলুদ ঘর \"সব লাইনের জন্য প্রকল্প / বিল্ডিং\" দেখায়। উপরের Select Project ও Select Building নির্বাচন করে \"সব লাইনে প্রয়োগ করুন\" চাপুন — একবারেই সব লাইনে বসে যায়।", "কোনো একটি লাইন আলাদা প্রকল্প বা বিল্ডিংয়ে নিতে চাইলে সেই লাইনের Edit চাপুন, বদলে Save Line চাপুন। পরিমাণ ও দরও এভাবে ঠিক করা যায়; দরকার না থাকলে লাইন মুছে ফেলা যায়।", "কোনো লাইনে প্রকল্প না থাকলে Save হয় না। অর্ডারের বাইরের পণ্য বা অর্ডারের বাকির চেয়ে বেশি পরিমাণ দিলেও Save হয় না।"] },
       { "heading": "বিল লেখা", "menu": "Real Estate → Project Entry → Project Purchase / Project Labour", "steps": ["Select Supplier ও Notes দিন।", "Invoice/Bill Number, Invoice Date, Vehicle Number, Discount Amount ও Payment Amount দিন।", "Select Project ও Select Building নির্বাচন করুন।", "Select Product বা Select Labour Item, Quantity ও Price/Rate দিয়ে Add New চাপুন।", "Save/Update চাপুন।"] },
       { "heading": "ফল পড়া", "steps": ["Project Purchase-এ Purchase Invoice-এর মতো Select Purchase Order, Service Charge, Transportation ও TDS / VAT ঘর আছে। তিনটি চার্জই বিল্ডিংয়ের খরচ — মালের দামের অনুপাতে বিল্ডিং ধরে ভাগ হয় (Transportation → Carrying Inward, TDS / VAT → Construction VAT / TDS, Service Charge → Construction Service Charge) এবং সুইচ চালু থাকলে WIP-এ যায়; সরবরাহকারীর পাওনা সেই অঙ্কে বাড়ে।", "Payment Amount এখনই দেওয়া টাকা; নিচের হিসাবে Previous Balance, Current Invoice, Discount, Payment ও Total Tk. দেখায়।", "Search Invoice দিয়ে পুরনো বিল খোলা যায়। Ledger বা অন্য রিপোর্টে Project Purchase ভাউচারের (4- বা 9-) Edit চাপলেও এই স্ক্রিনে সেই বিল নিজে থেকে খোলে।"] },
       { "heading": "সতর্কতা", "warning": "Payment Amount ভুল দিলে সরবরাহকারী বা শ্রমিকের বাকি ভুল হবে।" }

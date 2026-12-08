@@ -2,9 +2,11 @@ import { useTranslation } from 'react-i18next';
 import i18n from '../../../../i18n';
 import { iconButtonQuiet } from '../../../../theme/buttonStyles';
 import { TABLE_BODY, TABLE_FOOT, TABLE_LINE } from '../../../../theme/surfaceStyles';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { FIELD_SELECT, FIELD_SIZE } from '../../../../theme/fieldStyles';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { hasPermission } from '../../../utils/permissionChecker';
 import { toast } from 'react-toastify';
 import { FiEdit2, FiHome, FiPlus, FiRefreshCw, FiSave, FiSearch, FiTrash2, FiX } from 'react-icons/fi';
 
@@ -23,6 +25,7 @@ import {
   API_PROJECT_EXPENSE_BUILDINGS_DDL_URL,
   API_PROJECT_EXPENSE_PROJECTS_DDL_URL,
   API_PROJECT_PURCHASE_EDIT_URL,
+  API_PROJECT_PURCHASE_ORDER_PREFILL_URL,
   API_PROJECT_PURCHASE_STORE_URL,
   API_PROJECT_PURCHASE_UPDATE_URL,
 } from '../../../services/apiRoutes';
@@ -119,6 +122,18 @@ const ProjectPurchase = () => {
   // Which product line is open in the form, if any. Distinct from `editing`
   // above, which is about the whole invoice.
   const [editingRowKey, setEditingRowKey] = useState<string | null>(null);
+
+  // Billing against a purchase order takes both; the server refuses the save otherwise.
+  const permissions = useSelector((state: any) => state.settings?.data?.permissions ?? []);
+  const canUseOrder =
+    hasPermission(permissions, 'order.project.purchase.create') &&
+    hasPermission(permissions, 'real.estate.project.purchase.view');
+
+  // Order List's "Create Project Purchase" arrives as ?order=<id>&order_no=.
+  const [searchParams] = useSearchParams();
+  const orderParam = searchParams.get('order') || '';
+  const orderPrefillDone = useRef(false);
+  const rowsWithoutProject = rows.some((row) => !row.projectId);
 
   const total = useMemo(
     () => rows.reduce((sum, row) => sum + Number(row.qty || 0) * Number(row.price || 0), 0),
@@ -367,6 +382,11 @@ const ProjectPurchase = () => {
       return;
     }
 
+    if (rowsWithoutProject) {
+      toast.error(t('moduleUi2.reAVoucher.everyLineNeedsProject'));
+      return;
+    }
+
     // What is in the form has not been written back to its row yet. Saving now
     // would quietly discard the correction being made.
     if (editingRowKey) {
@@ -475,6 +495,79 @@ const ProjectPurchase = () => {
   };
 
   /**
+   * Lines from an order come without a project; the one chosen in the line
+   * form above is put on every line at once. A line can still be changed alone
+   * afterwards with its Edit button.
+   */
+  const applyProjectToAllLines = () => {
+    if (!draft.projectId) {
+      toast.error(t('moduleUi2.reAVoucher.chooseProjectMaterial'));
+      return;
+    }
+
+    setRows((prev) =>
+      prev.map((row) => ({
+        ...row,
+        projectId: draft.projectId,
+        projectName: draft.projectName,
+        buildingId: draft.buildingId,
+        buildingName: draft.buildingName,
+      })),
+    );
+  };
+
+  /**
+   * Fill the screen from a purchase order: supplier, order, notes and the
+   * order's lines still to be billed. Asked once; the query is dropped only
+   * after, so a refresh before that still finds the order.
+   */
+  useEffect(() => {
+    if (!orderParam || orderPrefillDone.current) return;
+    orderPrefillDone.current = true;
+
+    (async () => {
+      try {
+        const response = await httpService.get(`${API_PROJECT_PURCHASE_ORDER_PREFILL_URL}/${encodeURIComponent(orderParam)}`);
+        const refusal = refusedWith(response);
+
+        if (refusal) {
+          toast.error(refusal);
+          return;
+        }
+
+        const data = payloadOf(response) ?? response?.data?.data ?? {};
+
+        setSupplier({ id: Number(data.supplier_id) || '', name: data.supplier_name || '' });
+        setOrder({ value: data.order_id, label: data.order_number || String(data.order_id) });
+        setNotes((prev) => prev || data.notes || '');
+        setRows(
+          (Array.isArray(data.items) ? data.items : []).map((item: any, index: number) => ({
+            key: `order-${item.product_id}-${index}`,
+            product: Number(item.product_id),
+            productName: item.product_name || '',
+            qty: String(item.qty ?? ''),
+            price: String(item.rate ?? ''),
+            projectId: '',
+            projectName: '',
+            buildingId: '',
+            buildingName: '',
+          })),
+        );
+        setEditing(null);
+        setEditingRowKey(null);
+        toast.info(t('moduleUi2.reAVoucher.orderLoaded', { no: data.order_number || orderParam }));
+      } catch (error: any) {
+        if (!error?.toastReported) {
+          toast.error(error?.response?.data?.message || t('moduleUi2.reAVoucher.orderPrefillFailed'));
+        }
+      } finally {
+        navigate(location.pathname, { replace: true });
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderParam]);
+
+  /**
    * A report's Edit (Ledger and the rest) on a Real Estate branch lands here
    * with the voucher number: look it up as if it had been typed. The state is
    * then dropped, so a refresh does not load it a second time.
@@ -520,16 +613,22 @@ const ProjectPurchase = () => {
             />
           </div>
 
-          <div className="sm:col-span-3">
-            <label htmlFor="purchaseOrderNumber">{t('invoiceUi.selectPurchaseOrder')}</label>
-            <OrderDropdown
-              id="purchaseOrderNumber"
-              name="purchaseOrderNumber"
-              orderType="1"
-              value={order}
-              onSelect={(option: any) => setOrder(option?.value ? { value: option.value, label: option.label } : null)}
-            />
-          </div>
+          {/* Without the order permissions the server refuses an order on the
+              bill, so the box is hidden -- or, for an old bill that has one,
+              shown and locked. */}
+          {canUseOrder || order ? (
+            <div className="sm:col-span-3">
+              <label htmlFor="purchaseOrderNumber">{t('invoiceUi.selectPurchaseOrder')}</label>
+              <OrderDropdown
+                id="purchaseOrderNumber"
+                name="purchaseOrderNumber"
+                orderType="1"
+                value={order}
+                isDisabled={!canUseOrder}
+                onSelect={(option: any) => setOrder(option?.value ? { value: option.value, label: option.label } : null)}
+              />
+            </div>
+          ) : null}
 
           <div className="sm:col-span-2">
             <InputElement
@@ -834,6 +933,17 @@ const ProjectPurchase = () => {
       </div>
 
       {/* ------------------------------------------------------------ table */}
+      {rowsWithoutProject ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+          <span className="font-medium">{t('moduleUi2.reAVoucher.projectBuildingForAllLines')}:</span>
+          <span className="flex-1">{t('moduleUi2.reAVoucher.linesNeedProject')}</span>
+          <ButtonLoading
+            onClick={applyProjectToAllLines}
+            label={t('moduleUi2.reAVoucher.applyToAllLines')}
+            className="mr-0 whitespace-nowrap text-center"
+          />
+        </div>
+      ) : null}
       <div className="mt-4 overflow-x-auto">
         <table className="min-w-[760px] w-full text-left text-sm text-gray-500 dark:text-gray-400">
           <thead className="bg-[rgb(var(--c-table-head))] text-xs uppercase text-gray-700 dark:text-gray-200">

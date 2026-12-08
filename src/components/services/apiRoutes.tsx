@@ -1126,6 +1126,7 @@ export const API_PROJECT_INCOME_REMARKS_SUGGESTIONS_URL = `${API_BASE_URL}/real-
 export const API_PROJECT_PURCHASE_STORE_URL = `${API_BASE_URL}/real-estate/project-purchase/store`;
 export const API_PROJECT_PURCHASE_EDIT_URL = `${API_BASE_URL}/real-estate/project-purchase/edit`;
 export const API_PROJECT_PURCHASE_UPDATE_URL = `${API_BASE_URL}/real-estate/project-purchase/update`;
+export const API_PROJECT_PURCHASE_ORDER_PREFILL_URL = `${API_BASE_URL}/real-estate/project-purchase/order-prefill`;
 export const API_PROJECT_LABOUR_STORE_URL = `${API_BASE_URL}/real-estate/project-labour/store`;
 export const API_PROJECT_LABOUR_EDIT_URL = `${API_BASE_URL}/real-estate/project-labour/edit`;
 export const API_PROJECT_LABOUR_UPDATE_URL = `${API_BASE_URL}/real-estate/project-labour/update`;

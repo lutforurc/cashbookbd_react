@@ -60,7 +60,12 @@ const permissionLabelOverrides: Record<string, string> = {
   'interbranch.transfer.reverse': 'uiLabel.Reverse Transfer',
   'inter_branch.receipt.reverse': 'uiLabel.Reverse Receipt',
   'interbranch.transfer.dashboard': 'adminUi.userMgmt.showOnDashboard',
+  // Lets a purchase order feed Project Purchase (needs Project Purchase view too).
+  'order.project.purchase.create': 'adminUi.userMgmt.createProjectPurchaseFromOrder',
 };
+
+/** Shown after the other permissions of their group. */
+const LAST_IN_GROUP = new Set<string>(['order.project.purchase.create']);
 
 const Roles = () => {
   const dispatch = useDispatch();
@@ -134,6 +139,10 @@ const Roles = () => {
     mergedPermissions.sort((a, b) => {
       const groupCompare = (a.group_name || '').localeCompare(b.group_name || '');
       if (groupCompare !== 0) return groupCompare;
+      // A few sit after the rest of their group (owner's order), whatever
+      // the alphabet says: order.project… would otherwise top Purchase Invoice.
+      const lastCompare = Number(LAST_IN_GROUP.has(a.name)) - Number(LAST_IN_GROUP.has(b.name));
+      if (lastCompare !== 0) return lastCompare;
       return (a.name || '').localeCompare(b.name || '');
     });
 
