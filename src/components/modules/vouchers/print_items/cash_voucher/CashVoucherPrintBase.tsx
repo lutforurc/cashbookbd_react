@@ -66,7 +66,7 @@ const numberToWords = (num: number): string => {
   return `${result.trim()} Taka Only`;
 };
 
-const getCashVoucherData = (data: any, mode: CashVoucherMode) => {
+export const getCashVoucherData = (data: any, mode: CashVoucherMode) => {
   const accMastersRaw = data?.acc_transaction_master;
   const accMasters = Array.isArray(accMastersRaw)
     ? accMastersRaw

@@ -1,3 +1,4 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -5,7 +6,7 @@ import HelmetTitle from '../../../utils/others/HelmetTitle';
 import ProductDropdown from '../../../utils/utils-functions/ProductDropdown';
 import { withImportGate } from '../ImportGate';
 import { ImportStatusChip } from '../ImportFiles';
-import { PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, type ReportCol } from './reportKit';
+import { PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, designedReportData, type ReportCol } from './reportKit';
 
 /** Product Import History: every time one product came in, at what price and cost. */
 const ImportProductHistoryReport = () => {
@@ -14,6 +15,8 @@ const ImportProductHistoryReport = () => {
   const [product, setProduct] = useState<{ value: any; label: any } | null>(null);
   const { data, loading, run } = useImportReport<any>('product-history');
   const { ref, print } = useReportPrint(title, true);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_product_history', title);
 
   const search = () => {
     if (!product?.value) {
@@ -53,7 +56,7 @@ const ImportProductHistoryReport = () => {
         </div>
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, null, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}
@@ -65,6 +68,7 @@ const ImportProductHistoryReport = () => {
         loading={loading}
         emptyText={product ? t('importReport.noRows') : t('importReport.productHistory.pickProduct')}
       />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <PrintTable cols={cols} rows={rows} />
       </ReportPaper>

@@ -71,7 +71,7 @@ const ImportLcStatusReport = () => {
         </div>
         <ReportButtons
           onSearch={search}
-          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines, data?.totals), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, data?.totals, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}

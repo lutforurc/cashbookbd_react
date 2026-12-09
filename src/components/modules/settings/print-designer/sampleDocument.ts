@@ -4,6 +4,7 @@ import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import { quotationReportSample } from '../../../utils/print-designer/papers/quotationReportPapers';
 import { IMPORT_LANDED_COST_SAMPLE } from '../../../utils/print-designer/papers/importLandedCostPaper';
 import { importReportSample } from '../../../utils/print-designer/papers/importReportPapers';
+import { CASH_RECEIVED_SAMPLE } from '../../../utils/print-designer/papers/cashReceivedPaper';
 import { isLpgDocType, lpgSample } from '../../../utils/print-designer/papers/lpgPapers';
 import { isProductReportDocType, productReportSample } from '../../../utils/print-designer/papers/productReportPapers';
 import { DELIVERY_REPORT_SAMPLE } from '../../../utils/print-designer/papers/deliveryReportPapers';
@@ -1389,6 +1390,7 @@ export const QUOTATION_SAMPLE: DocumentData = {
 };
 
 export const sampleFor = (docType: string): DocumentData => {
+  if (docType === 'cash_received') return CASH_RECEIVED_SAMPLE;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_SAMPLE;
   const importReport = importReportSample(docType);
   if (importReport) return importReport;

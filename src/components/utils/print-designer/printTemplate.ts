@@ -250,14 +250,22 @@ import {
   importReportPresets,
   isImportReportDocType,
 } from './papers/importReportPapers';
+import {
+  CASH_RECEIVED_INFO_FIELDS,
+  CASH_RECEIVED_LINE_FIELDS,
+  CASH_RECEIVED_PRESETS,
+  cashReceivedPaper,
+} from './papers/cashReceivedPaper';
 
 export type DocType =
+  | 'cash_received'
   | 'import_landed_cost'
   | 'import_register'
   | 'import_supplier_due'
   | 'import_lc_status'
   | 'import_estimate_vs_actual'
   | 'import_supplier_lead_time'
+  | 'import_product_history'
   | 'quotation_register'
   | 'quotation_expiring'
   | 'quotation_conversion'
@@ -427,6 +435,11 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     hint: 'The price offer a customer gets before the sale: products, rates, VAT, validity and terms.',
   },
   {
+    id: 'cash_received',
+    name: 'Cash / Bank Received Voucher',
+    hint: 'The 1- voucher: who paid, how much, the amount in words and the signatures.',
+  },
+  {
     id: 'import_landed_cost',
     name: 'Landed Cost Sheet',
     hint: 'Import: one file item by item, with each item’s landed cost and unit cost.',
@@ -455,6 +468,11 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'import_supplier_lead_time',
     name: 'Import Supplier Lead Time',
     hint: 'Import: how many days each supplier takes.',
+  },
+  {
+    id: 'import_product_history',
+    name: 'Import Product History',
+    hint: 'Import: every time one product came in, at what price and cost.',
   },
   {
     id: 'quotation_register',
@@ -2887,6 +2905,7 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_INFO_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
+  if (docType === 'cash_received') return CASH_RECEIVED_INFO_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_INFO_FIELDS;
   if (isImportReportDocType(docType)) return IMPORT_REPORT_INFO_FIELDS;
   if (docType === 'quotation_register') return QUOTATION_REGISTER_INFO_FIELDS;
@@ -2978,6 +2997,7 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_LINE_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
+  if (docType === 'cash_received') return CASH_RECEIVED_LINE_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_LINE_FIELDS;
   if (isImportReportDocType(docType)) return importReportLineFields(docType);
   if (docType === 'quotation_register') return QUOTATION_REGISTER_LINE_FIELDS;
@@ -3071,6 +3091,7 @@ const ALL_INFO_BY_KEY = byKey([
   // The three Quotation reports: own qt_* keys, shared ones renamed by whatever follows.
   ...QUOTATION_REPORT_INFO_FIELDS,
   ...IMPORT_LANDED_COST_INFO_FIELDS,
+  ...CASH_RECEIVED_INFO_FIELDS,
   ...IMPORT_REPORT_INFO_FIELDS,
   // Delivery Report first: its own keys, and the shared ones it names are renamed by those below.
   ...DELIVERY_REPORT_INFO_FIELDS,
@@ -3145,6 +3166,7 @@ const ALL_INFO_BY_KEY = byKey([
 const ALL_LINE_BY_KEY = byKey([
   ...QUOTATION_REPORT_LINE_FIELDS,
   ...IMPORT_LANDED_COST_LINE_FIELDS,
+  ...CASH_RECEIVED_LINE_FIELDS,
   ...IMPORT_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
   ...CUSTOMER_LIST_LINE_FIELDS,
@@ -5621,6 +5643,7 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_PRESETS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
+  if (docType === 'cash_received') return CASH_RECEIVED_PRESETS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_PRESETS;
   if (isImportReportDocType(docType)) return importReportPresets(docType);
   if (docType === 'quotation_register') return QUOTATION_REGISTER_PRESETS;
@@ -5681,6 +5704,7 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'delivery_history') return deliveryHistoryPaper();
   if (docType === 'pending_deliveries') return pendingDeliveriesPaper();
   if (docType === 'quotation') return quotationPaper();
+  if (docType === 'cash_received') return cashReceivedPaper();
   if (docType === 'import_landed_cost') return importLandedCostPaper();
   if (isImportReportDocType(docType)) return importReportPaper(docType);
   if (docType === 'quotation_register') return quotationRegisterPaper();

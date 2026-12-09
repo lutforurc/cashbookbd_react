@@ -332,8 +332,17 @@ export { fmt, fmtDate };
  * `imp_<key>`, money as a number (the paper writes and foots it), the rest as
  * the screen writes it. A `{ __heading }` row passes through as a heading.
  */
-export const designedReportData = (cols: ReportCol[], rows: any[], lines: string[]) => ({
-  basic: { imp_filter: lines.filter(Boolean).join(' · ') },
+export const designedReportData = (cols: ReportCol[], rows: any[], lines: string[], totals?: Record<string, any> | null) => ({
+  basic: {
+    imp_filter: lines.filter(Boolean).join(' · '),
+    // The Total row reads only what it is handed: each money column's total,
+    // the server's where it sent one (headings carry no figures).
+    __foot: Object.fromEntries(
+      cols
+        .filter((c) => IMPORT_REPORT_MONEY_KEYS.has(c.key))
+        .map((c) => [`imp_${c.key}`, totalOf(c, rows.filter((r) => !r?.__heading), totals)]),
+    ),
+  },
   products: rows.map((r, i) =>
     r?.__heading
       ? r

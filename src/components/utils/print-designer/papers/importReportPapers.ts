@@ -2,8 +2,9 @@ import type { DocumentData } from '../DocumentPrint';
 import type { FieldDef, PresetDef, PrintTemplate, TableColumn } from '../printTemplate';
 
 /**
- * Five Import reports as designer papers, added 2026-12-09: Import Register,
- * Supplier Due, LC Status, Estimate vs Actual, Supplier Lead Time.
+ * Six Import reports as designer papers, added 2026-12-09: Import Register,
+ * Supplier Due, LC Status, Estimate vs Actual, Supplier Lead Time, Product
+ * Import History.
  *
  * ⚠️ TYPE-ONLY imports from printTemplate.ts (see quotationReportPapers.ts).
  *
@@ -44,9 +45,15 @@ const LEAD: Col[] = [
   ['min_pi_to_arrival', 'PI → Arrival (fastest)'], ['max_pi_to_arrival', 'PI → Arrival (slowest)'],
 ];
 
+const HISTORY: Col[] = [
+  ['file_no', 'File No.'], ['date', 'Date'], ['supplier_name', 'Supplier'], ['qty', 'Quantity'], ['currency', 'Currency'],
+  ['unit_price_foreign', 'Unit Price (foreign)'], ['fx_rate', 'Exchange Rate'], ['unit_price_bdt', 'Unit Price (BDT)', true],
+  ['landed_unit_cost', 'Landed Unit Cost', true], ['status', 'Status'],
+];
+
 /** Which report column keys are money: the adapter sends those as numbers. */
 export const IMPORT_REPORT_MONEY_KEYS = new Set(
-  [REGISTER, DUE, LC, EVA, LEAD].flat().filter((c) => c[2]).map((c) => c[0]),
+  [REGISTER, DUE, LC, EVA, LEAD, HISTORY].flat().filter((c) => c[2]).map((c) => c[0]),
 );
 
 const lineFields = (cols: Col[]): FieldDef[] => [
@@ -71,13 +78,14 @@ const LISTS: Record<string, Col[]> = {
   import_lc_status: LC,
   import_estimate_vs_actual: EVA,
   import_supplier_lead_time: LEAD,
+  import_product_history: HISTORY,
 };
 
 export type ImportReportDocType = keyof typeof LISTS;
 export const isImportReportDocType = (d: string): d is ImportReportDocType => d in LISTS;
 
 export const IMPORT_REPORT_INFO_FIELDS = INFO;
-export const IMPORT_REPORT_LINE_FIELDS: FieldDef[] = lineFields([...REGISTER, ...DUE, ...LC, ...EVA, ...LEAD]);
+export const IMPORT_REPORT_LINE_FIELDS: FieldDef[] = lineFields([...REGISTER, ...DUE, ...LC, ...EVA, ...LEAD, ...HISTORY]);
 export const importReportLineFields = (d: ImportReportDocType) => lineFields(LISTS[d]);
 
 /* ---------------- Default papers ---------------- */
@@ -88,6 +96,7 @@ const TITLES: Record<ImportReportDocType, string> = {
   import_lc_status: 'LC Status',
   import_estimate_vs_actual: 'Estimate vs Actual',
   import_supplier_lead_time: 'Supplier Lead Time',
+  import_product_history: 'Product Import History',
 };
 
 /** Columns the default paper shows (the screen's, minus what will not fit). */
@@ -97,6 +106,7 @@ const DEFAULT_COLS: Record<ImportReportDocType, string[]> = {
   import_lc_status: LC.map((c) => c[0]),
   import_estimate_vs_actual: EVA.map((c) => c[0]),
   import_supplier_lead_time: LEAD.map((c) => c[0]),
+  import_product_history: HISTORY.map((c) => c[0]),
 };
 
 export const importReportPaper = (d: ImportReportDocType): PrintTemplate => {
@@ -139,8 +149,9 @@ export const importReportPaper = (d: ImportReportDocType): PrintTemplate => {
         bordered: true,
         repeatHeader: true,
         fillerRows: 0,
-        // Estimate vs Actual prints two lists on one table; a foot would add them together.
-        totalRow: d !== 'import_estimate_vs_actual',
+        // Estimate vs Actual prints two lists on one table, and Product History's
+        // money is unit prices: a foot would add up what must not be added.
+        totalRow: d !== 'import_estimate_vs_actual' && d !== 'import_product_history',
         totalRowLabel: 'Total',
         columns,
       },

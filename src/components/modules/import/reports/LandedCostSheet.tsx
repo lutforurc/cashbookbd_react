@@ -116,6 +116,14 @@ const LandedCostSheet = () => {
           lc_basis: basisText,
           lc_non_landed: nonLanded.map((r) => `${t(`importFile.costTypes.${r.cost_type}`, r.cost_type)} ${sep(r.amount_bdt)}`).join(' · '),
           lc_landed_grand: n(totals.landed_total),
+          // The Total row reads only what it is handed.
+          __foot: {
+            lc_amount_fc: n(totals.amount_foreign),
+            lc_amount_bdt: n(totals.amount_bdt),
+            lc_landed_total: n(totals.landed_total),
+            lc_costs: costTypes.reduce((s, c) => s + n(totals?.shares?.[c]), 0),
+            ...Object.fromEntries(LC_COST_TYPES.map(([c]) => [`lc_share_${c}`, n(totals?.shares?.[c])])),
+          },
         },
         products: items.map((r, i) => ({
           sl: i + 1,
