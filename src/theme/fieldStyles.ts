@@ -286,7 +286,10 @@ export const FIELD_TEXTAREA = `${FIELD_SURFACE} leading-relaxed`;
  * `dark:bg-transparent` -- which several were -- drops its option list back to
  * the browser default, so the list opens white while the closed field is dark.
  */
-export const FIELD_SELECT = `${FIELD_BASE} cursor-pointer`;
+// py-0!: the field stands at one fixed height, and the browser centres a
+// select's text by itself. Vertical padding a call site adds (p-2, py-2) only
+// pushes the text down past the bottom edge, so it is overruled here, once.
+export const FIELD_SELECT = `${FIELD_BASE} cursor-pointer py-0!`;
 
 /** A select whose native arrow is hidden because the screen overlays its own. */
 export const FIELD_SELECT_ARROW = `${FIELD_SELECT} appearance-none pr-8`;

@@ -75,6 +75,9 @@ import StockShortageModal, {
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { INVOICE_WORKFLOW_ORDER } from '../shared/invoiceWorkflow';
 
+/** A rate shown in a table cell: always two decimals, except while it is being typed. */
+const rate2 = (value: any) => (value === '' || value === null || value === undefined ? '' : Number(value).toFixed(2));
+
 interface Product {
   id: number;
   product: number;
@@ -163,6 +166,7 @@ const TradingBusinessSales = () => {
   const [updateId, setUpdateId] = useState<any>(null);
   const [isInvoiceUpdate, setIsInvoiceUpdate] = useState(false);
   const [isUpdateButton, setIsUpdateButton] = useState(false);
+  const [rateFocus, setRateFocus] = useState('');
   const [isResetOrder, setIsResetOrder] = useState(true); // State to store the search value
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
   // The invoice waiting on an answer, held with the question so Continue can
@@ -1503,6 +1507,28 @@ const TradingBusinessSales = () => {
         (Math.max(orderQty, 0) * Math.max(Number(resolvedProduct.price || 0), 0)).toFixed(0),
       ),
     );
+
+    // Picked here, the order fills the table the way Order List's link does:
+    // every line still to deliver, at its ordered rate. An invoice being
+    // corrected keeps its own lines.
+    const orderItems = Array.isArray(selectedOrderOption?.items) ? selectedOrderOption.items : [];
+    if (!isUpdateButton && orderItems.length) {
+      setLockedOrder({ id: String(option.value), number: option.label, items: orderItems });
+      loadedOrderRef.current = String(option.value);
+      setFormData((prev) => ({
+        ...prev,
+        products: orderItems
+          .filter((item: any) => Number(item.remaining_qty) > 0)
+          .map((item: any, index: number) => ({
+            id: Date.now() + index,
+            product: Number(item.product_id),
+            product_name: item.product_name || '',
+            unit: '',
+            qty: Number(item.remaining_qty),
+            price: Number(item.order_rate),
+          })),
+      }));
+    }
   };
 
 
@@ -2125,10 +2151,10 @@ const TradingBusinessSales = () => {
                         type="number"
                         min="0"
                         step="any"
-                        value={row.price === '' || row.price === null || row.price === undefined ? '' : String(row.price)}
+                        value={rateFocus === `${row.id}p` ? (row.price ?? '') : rate2((row.price ?? ''))}
                         onChange={(event) => updateLineField(row.id, 'price', event.target.value)}
-                        onFocus={(event) => event.currentTarget.select()}
-                        onBlur={(event) => commitLineField(row, 'price', event.target.value)}
+                        onFocus={(event) => { setRateFocus(`${row.id}p`); event.currentTarget.select(); }}
+                        onBlur={(event) => { setRateFocus(''); commitLineField(row, 'price', event.target.value); }}
                         aria-label={t('invoiceUi.rateFor', { product: row.product_name })}
                         className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
                       />

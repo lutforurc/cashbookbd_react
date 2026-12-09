@@ -53,6 +53,9 @@ import {
 import { Input } from '../../../utils/fields/FormControls';
 import { useTranslation } from 'react-i18next';
 
+/** A rate shown in a table cell: always two decimals, except while it is being typed. */
+const rate2 = (value: any) => (value === '' || value === null || value === undefined ? '' : Number(value).toFixed(2));
+
 dayjs.extend(utc);
 
 interface CombinedProduct {
@@ -176,6 +179,7 @@ const TradingCombinedEntry = () => {
   const [productData, setProductData] = useState<any>(initialProductData);
   const [formData, setFormData] = useState(initialFormData);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [rateFocus, setRateFocus] = useState('');
   const [showPartyModal, setShowPartyModal] = useState(false);
   const [partyTarget, setPartyTarget] = useState<PartyTarget>('supplier');
   const [partyDraftName, setPartyDraftName] = useState('');
@@ -1710,7 +1714,9 @@ const TradingCombinedEntry = () => {
                         type="number"
                         aria-label={t('uiLabel.Purchase Rate')}
                         className={fieldClass('xs', 'w-24 text-right')}
-                        value={row.purchase_price || ''}
+                        value={rateFocus === `${row.id}p` ? (row.purchase_price || '') : rate2((row.purchase_price || ''))}
+                        onFocus={() => setRateFocus(`${row.id}p`)}
+                        onBlur={() => setRateFocus('')}
                         onChange={(e) => updateRowField(row.id, 'purchase_price', e.target.value)}
                       />
                     </td>
@@ -1722,7 +1728,9 @@ const TradingCombinedEntry = () => {
                         type="number"
                         aria-label={t('uiLabel.Sales Rate')}
                         className={fieldClass('xs', 'w-24 text-right')}
-                        value={row.sales_price || ''}
+                        value={rateFocus === `${row.id}s` ? (row.sales_price || '') : rate2((row.sales_price || ''))}
+                        onFocus={() => setRateFocus(`${row.id}s`)}
+                        onBlur={() => setRateFocus('')}
                         onChange={(e) => updateRowField(row.id, 'sales_price', e.target.value)}
                       />
                     </td>

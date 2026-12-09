@@ -72,6 +72,10 @@ import { branchLabel } from '../../../utils/userFeatureSettings';
 import { getServiceList } from '../../settings/settingsSlice';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { accountName } from '../../../../i18n/displayName';
+import { FIELD_TRANSPARENT, fieldClass } from '../../../../theme/fieldStyles';
+/** A rate shown in a table cell: always two decimals, except while it is being typed. */
+const rate2 = (value: any) => (value === '' || value === null || value === undefined ? '' : Number(value).toFixed(2));
+
 interface Product {
   id: number;
   product: number;
@@ -158,6 +162,7 @@ const TradingBusinessPurchase = () => {
   const [saveButtonLoading, setSaveButtonLoading] = useState(false);
 
   const [isUpdateButton, setIsUpdateButton] = useState(false);
+  const [rateFocus, setRateFocus] = useState('');
   const [isInvoiceUpdate, setIsInvoiceUpdate] = useState(false);
   const [isResetOrder, setIsResetOrder] = useState(true); // State to store the search value
   const [permissions, setPermissions] = useState<any>([]);
@@ -616,6 +621,39 @@ const TradingBusinessPurchase = () => {
         (Math.max(orderQty, 0) * Math.max(Number(resolvedProduct.price || 0), 0)).toFixed(0),
       ),
     );
+
+    // The order fills the table too: every line at its full ordered quantity and
+    // rate. Quantity and rate stay editable in the row. A bill being corrected
+    // keeps its own lines.
+    const orderItems = Array.isArray(option?.items) ? option.items : [];
+    if (!isUpdateButton && orderItems.length) {
+      setFormData((prev) => ({
+        ...prev,
+        products: orderItems
+          .map((item: any, index: number) => ({
+            id: Date.now() + index,
+            product: Number(item.product_id),
+            product_name: item.product_name || '',
+            unit: '',
+            // The order's full quantity, as on Combined Invoice; it may be changed freely.
+            qty: String(item.total_order ?? 0),
+            price: String(item.order_rate ?? 0),
+            bag: '',
+            warehouse: '',
+            variance: '',
+            variance_type: '',
+          })),
+      }));
+    }
+  };
+
+  /** Quantity or rate typed straight into a table row. */
+  const updateLineField = (id: number, field: 'qty' | 'price', raw: string) => {
+    const value = raw.replace(/[^\d.]/g, '');
+    setFormData((prev) => ({
+      ...prev,
+      products: prev.products.map((line) => (line.id === id ? { ...line, [field]: value } : line)),
+    }));
   };
 
   const resetProducts = () => {
@@ -1823,12 +1861,32 @@ const TradingBusinessPurchase = () => {
 	                  <td
 	                    className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
 	                  >
-                    {thousandSeparator(Number(row.qty))} {row.unit}
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={row.qty ?? ''}
+                      onChange={(event) => updateLineField(row.id, 'qty', event.target.value)}
+                      onFocus={(event) => event.currentTarget.select()}
+                      aria-label={t('uiLabel.Quantity')}
+                      className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
+                    />
+                    {row.unit ? <span className="ml-1 text-xs">{row.unit}</span> : null}
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
                   >
-                    {thousandSeparator(Number(row.price))}
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={rateFocus === `${row.id}p` ? (row.price ?? '') : rate2((row.price ?? ''))}
+                      onChange={(event) => updateLineField(row.id, 'price', event.target.value)}
+                      onFocus={(event) => { setRateFocus(`${row.id}p`); event.currentTarget.select(); }}
+                      onBlur={() => setRateFocus('')}
+                      aria-label={t('uiLabel.Price')}
+                      className={fieldClass('sm', `w-24 px-1! text-right ${FIELD_TRANSPARENT}`)}
+                    />
                   </td>
                   <td
                     className={`px-2 py-2 font-medium text-gray-900 whitespace-nowrap dark:text-[rgb(var(--c-text))] text-right `}
