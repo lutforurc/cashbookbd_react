@@ -30,6 +30,7 @@ import {
   API_PROJECT_PURCHASE_UPDATE_URL,
 } from '../../../services/apiRoutes';
 import { Select } from '../../../utils/fields/FormControls';
+import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 
 interface Option {
   value: number | string;
@@ -521,13 +522,10 @@ const ProjectPurchase = () => {
    * order's lines still to be billed. Asked once; the query is dropped only
    * after, so a refresh before that still finds the order.
    */
-  useEffect(() => {
-    if (!orderParam || orderPrefillDone.current) return;
-    orderPrefillDone.current = true;
-
-    (async () => {
+  // Shared by Order List's link and the Select Purchase Order box, so both fill alike.
+  const loadOrder = async (orderId: string) => {
       try {
-        const response = await httpService.get(`${API_PROJECT_PURCHASE_ORDER_PREFILL_URL}/${encodeURIComponent(orderParam)}`);
+        const response = await httpService.get(`${API_PROJECT_PURCHASE_ORDER_PREFILL_URL}/${encodeURIComponent(orderId)}`);
         const refusal = refusedWith(response);
 
         if (refusal) {
@@ -555,17 +553,39 @@ const ProjectPurchase = () => {
         );
         setEditing(null);
         setEditingRowKey(null);
-        toast.info(t('moduleUi2.reAVoucher.orderLoaded', { no: data.order_number || orderParam }));
+        toast.info(t('moduleUi2.reAVoucher.orderLoaded', { no: data.order_number || orderId }));
       } catch (error: any) {
         if (!error?.toastReported) {
           toast.error(error?.response?.data?.message || t('moduleUi2.reAVoucher.orderPrefillFailed'));
         }
-      } finally {
-        navigate(location.pathname, { replace: true });
       }
-    })();
+  };
+
+  useEffect(() => {
+    if (!orderParam || orderPrefillDone.current) return;
+    orderPrefillDone.current = true;
+    loadOrder(orderParam).finally(() => navigate(location.pathname, { replace: true }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderParam]);
+
+  // An order picked in the box replaces the lines; ask first if lines are already there.
+  const [pendingOrder, setPendingOrder] = useState<string | null>(null);
+  const handleOrderSelect = (option: any) => {
+    if (!option?.value) {
+      setOrder(null);
+      return;
+    }
+    // While correcting a saved bill the order is only re-pointed, never re-filled.
+    if (editing) {
+      setOrder({ value: option.value, label: option.label });
+      return;
+    }
+    if (rows.length > 0) {
+      setPendingOrder(String(option.value));
+      return;
+    }
+    loadOrder(String(option.value));
+  };
 
   /**
    * A report's Edit (Ledger and the rest) on a Real Estate branch lands here
@@ -584,6 +604,17 @@ const ProjectPurchase = () => {
   return (
     <>
       <HelmetTitle title={t('tabLabel.Project Purchase')} />
+      <ConfirmModal
+        show={pendingOrder !== null}
+        message={t('moduleUi2.reAVoucher.orderReplacesLines')}
+        className="bg-primary hover:opacity-90"
+        onCancel={() => setPendingOrder(null)}
+        onConfirm={() => {
+          const id = pendingOrder;
+          setPendingOrder(null);
+          if (id) loadOrder(id);
+        }}
+      />
 
 
 
@@ -625,7 +656,7 @@ const ProjectPurchase = () => {
                 orderType="1"
                 value={order}
                 isDisabled={!canUseOrder}
-                onSelect={(option: any) => setOrder(option?.value ? { value: option.value, label: option.label } : null)}
+                onSelect={handleOrderSelect}
               />
             </div>
           ) : null}

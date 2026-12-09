@@ -12393,6 +12393,7 @@
       "quantityGtZero": "Enter a quantity greater than zero.",
       "orderLoaded": "Order {{no}} loaded. Check the lines before saving.",
       "orderPrefillFailed": "Could not load the order.",
+      "orderReplacesLines": "The lines already entered will be replaced by this order's lines. Continue?",
       "projectBuildingForAllLines": "Project / Building for all lines",
       "linesNeedProject": "Some lines have no project yet. Choose the project and building above, then press Apply to all lines.",
       "applyToAllLines": "Apply to all lines",
