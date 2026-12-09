@@ -236,8 +236,28 @@ import {
   quotationExpiringPaper,
   quotationRegisterPaper,
 } from './papers/quotationReportPapers';
+import {
+  IMPORT_LANDED_COST_INFO_FIELDS,
+  IMPORT_LANDED_COST_LINE_FIELDS,
+  IMPORT_LANDED_COST_PRESETS,
+  importLandedCostPaper,
+} from './papers/importLandedCostPaper';
+import {
+  IMPORT_REPORT_INFO_FIELDS,
+  IMPORT_REPORT_LINE_FIELDS,
+  importReportLineFields,
+  importReportPaper,
+  importReportPresets,
+  isImportReportDocType,
+} from './papers/importReportPapers';
 
 export type DocType =
+  | 'import_landed_cost'
+  | 'import_register'
+  | 'import_supplier_due'
+  | 'import_lc_status'
+  | 'import_estimate_vs_actual'
+  | 'import_supplier_lead_time'
   | 'quotation_register'
   | 'quotation_expiring'
   | 'quotation_conversion'
@@ -405,6 +425,36 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'quotation',
     name: 'Quotation',
     hint: 'The price offer a customer gets before the sale: products, rates, VAT, validity and terms.',
+  },
+  {
+    id: 'import_landed_cost',
+    name: 'Landed Cost Sheet',
+    hint: 'Import: one file item by item, with each item’s landed cost and unit cost.',
+  },
+  {
+    id: 'import_register',
+    name: 'Import Register',
+    hint: 'Import: every file in a period, its money and its voucher.',
+  },
+  {
+    id: 'import_supplier_due',
+    name: 'Import Supplier Due',
+    hint: 'Import: what is still owed abroad, file by file.',
+  },
+  {
+    id: 'import_lc_status',
+    name: 'Import LC Status',
+    hint: 'Import: each LC and how long it has left.',
+  },
+  {
+    id: 'import_estimate_vs_actual',
+    name: 'Import Estimate vs Actual',
+    hint: 'Import: how far each cost ran from the estimate.',
+  },
+  {
+    id: 'import_supplier_lead_time',
+    name: 'Import Supplier Lead Time',
+    hint: 'Import: how many days each supplier takes.',
   },
   {
     id: 'quotation_register',
@@ -2837,6 +2887,8 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_INFO_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
+  if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_INFO_FIELDS;
+  if (isImportReportDocType(docType)) return IMPORT_REPORT_INFO_FIELDS;
   if (docType === 'quotation_register') return QUOTATION_REGISTER_INFO_FIELDS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_INFO_FIELDS;
   if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_INFO_FIELDS;
@@ -2926,6 +2978,8 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_LINE_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
+  if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_LINE_FIELDS;
+  if (isImportReportDocType(docType)) return importReportLineFields(docType);
   if (docType === 'quotation_register') return QUOTATION_REGISTER_LINE_FIELDS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_LINE_FIELDS;
   if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_LINE_FIELDS;
@@ -3016,6 +3070,8 @@ const byKey = (list: FieldDef[]) =>
 const ALL_INFO_BY_KEY = byKey([
   // The three Quotation reports: own qt_* keys, shared ones renamed by whatever follows.
   ...QUOTATION_REPORT_INFO_FIELDS,
+  ...IMPORT_LANDED_COST_INFO_FIELDS,
+  ...IMPORT_REPORT_INFO_FIELDS,
   // Delivery Report first: its own keys, and the shared ones it names are renamed by those below.
   ...DELIVERY_REPORT_INFO_FIELDS,
   // Customer List first, for the same reason.
@@ -3088,6 +3144,8 @@ const ALL_INFO_BY_KEY = byKey([
 
 const ALL_LINE_BY_KEY = byKey([
   ...QUOTATION_REPORT_LINE_FIELDS,
+  ...IMPORT_LANDED_COST_LINE_FIELDS,
+  ...IMPORT_REPORT_LINE_FIELDS,
   ...DELIVERY_REPORT_LINE_FIELDS,
   ...CUSTOMER_LIST_LINE_FIELDS,
   ...BUSINESS_SUMMARY_LINE_FIELDS,
@@ -5563,6 +5621,8 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'delivery_history') return DELIVERY_HISTORY_PRESETS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
+  if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_PRESETS;
+  if (isImportReportDocType(docType)) return importReportPresets(docType);
   if (docType === 'quotation_register') return QUOTATION_REGISTER_PRESETS;
   if (docType === 'quotation_expiring') return QUOTATION_EXPIRING_PRESETS;
   if (docType === 'quotation_conversion') return QUOTATION_CONVERSION_PRESETS;
@@ -5621,6 +5681,8 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'delivery_history') return deliveryHistoryPaper();
   if (docType === 'pending_deliveries') return pendingDeliveriesPaper();
   if (docType === 'quotation') return quotationPaper();
+  if (docType === 'import_landed_cost') return importLandedCostPaper();
+  if (isImportReportDocType(docType)) return importReportPaper(docType);
   if (docType === 'quotation_register') return quotationRegisterPaper();
   if (docType === 'quotation_expiring') return quotationExpiringPaper();
   if (docType === 'quotation_conversion') return quotationConversionPaper();

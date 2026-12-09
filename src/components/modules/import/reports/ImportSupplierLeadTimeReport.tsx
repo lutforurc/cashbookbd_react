@@ -1,9 +1,10 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { withImportGate } from '../ImportGate';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
-import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, rangeLine, useImportReport, useReportPrint, type ReportCol } from './reportKit';
+import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, rangeLine, useImportReport, useReportPrint, type ReportCol, designedReportData } from './reportKit';
 
 /** Supplier Lead Time: how many days each supplier takes, PI to shipment to arrival to clearing. */
 const ImportSupplierLeadTimeReport = () => {
@@ -13,6 +14,8 @@ const ImportSupplierLeadTimeReport = () => {
   const [to, setTo] = useState('');
   const { data, loading, run } = useImportReport<any>('supplier-lead-time');
   const { ref, print } = useReportPrint(title);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_supplier_lead_time', title);
 
   const search = () => run({ from_date: from, to_date: to });
   useEffect(() => {
@@ -44,7 +47,7 @@ const ImportSupplierLeadTimeReport = () => {
         <DateFilter id="sltTo" label={t('importFile.to')} value={to} onChange={setTo} />
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, null, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}
@@ -52,6 +55,7 @@ const ImportSupplierLeadTimeReport = () => {
       </div>
       <p className="mb-2 text-xs text-[rgb(var(--c-text-muted))]">{t('importReport.leadTime.hint')}</p>
       <ReportTable cols={cols} rows={rows} loading={loading} />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <PrintTable cols={cols} rows={rows} />
       </ReportPaper>

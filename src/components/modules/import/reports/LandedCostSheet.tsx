@@ -10,6 +10,8 @@ import { ImportStatusChip } from '../ImportFiles';
 import { getImportFiles } from '../importSlice';
 import { fmtDate } from '../importConstants';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
+import { LC_COST_TYPES } from '../../../utils/print-designer/papers/importLandedCostPaper';
 import { FileLink, PrintTable, ReportButtons, ReportPaper, ReportTable, excelSheet, exportReport, useImportReport, useReportPrint, type ReportCol } from './reportKit';
 
 /**
@@ -28,6 +30,8 @@ const LandedCostSheet = () => {
   const file = data?.file ?? {};
   const title = file.file_no ? `${sheetTitle} · ${file.file_no}` : sheetTitle;
   const { ref, print } = useReportPrint(title, true);
+  // The branch's saved Paper Layout, if any; none saved = the sheet's own print.
+  const designed = useDesignedPrint('import_landed_cost', title);
 
   useEffect(() => {
     dispatch(getImportFiles({}))
@@ -97,6 +101,43 @@ const LandedCostSheet = () => {
   ]);
   const nonLandedTotal = nonLanded.reduce((s, r) => s + (Number(r.amount_bdt) || 0), 0);
 
+  const n = (v: unknown) => Number(v) || 0;
+  const printSheet = () =>
+    designed.print(
+      {
+        basic: {
+          lc_file_no: file.file_no ?? '',
+          lc_supplier: file.supplier_name ?? '',
+          lc_currency: file.currency ? `${file.currency} @ ${file.fx_rate ?? '-'}` : '',
+          lc_pi_no: file.pi_no ?? '',
+          lc_lc_no: file.lc_no ?? '',
+          lc_status: file.status ? t(`importFile.status.${file.status}`, file.status) : '',
+          lc_posted_at: file.posted_at ? fmtDate(String(file.posted_at).slice(0, 10)) : '',
+          lc_basis: basisText,
+          lc_non_landed: nonLanded.map((r) => `${t(`importFile.costTypes.${r.cost_type}`, r.cost_type)} ${sep(r.amount_bdt)}`).join(' · '),
+          lc_landed_grand: n(totals.landed_total),
+        },
+        products: items.map((r, i) => ({
+          sl: i + 1,
+          lc_product: [r.product_code, r.product_name].filter(Boolean).join(' · '),
+          lc_hs_code: r.hs_code ?? '',
+          lc_qty: n(r.qty),
+          lc_unit: r.unit ?? '',
+          lc_unit_price_fc: n(r.unit_price_foreign),
+          lc_amount_fc: n(r.amount_foreign),
+          lc_fx_rate: r.fx_rate ?? '',
+          lc_amount_bdt: n(r.amount_bdt),
+          ...Object.fromEntries(LC_COST_TYPES.map(([c]) => [`lc_share_${c}`, n(r.shares?.[c])])),
+          lc_costs: costTypes.reduce((s, c) => s + n(r.shares?.[c]), 0),
+          lc_landed_total: n(r.landed_total),
+          lc_unit_cost: n(r.landed_unit_cost),
+          lc_sales_price: n(r.sales_price),
+          lc_suggested_price: n(r.suggested_sales_price),
+        })),
+      },
+      () => print(),
+    );
+
   const fileOptions = [
     { id: '', name: t('importReport.landed.pickFile') },
     ...files.map((f) => ({ id: String(f.id), name: [f.file_no, f.supplier_name].filter(Boolean).join(' · ') })),
@@ -118,7 +159,7 @@ const LandedCostSheet = () => {
         </div>
         <ReportButtons
           onSearch={() => (fileId ? run() : toast.info(t('importReport.landed.pickFile')))}
-          onPrint={() => print()}
+          onPrint={printSheet}
           onExcel={() =>
             exportReport(title, [headLine, basisText], cols, items, flatTotals, t('importReport.total'), nonLanded.length ? [excelSheet(t('importReport.landed.nonLanded'), nonLandedCols, nonLanded)] : [])
           }
@@ -176,6 +217,7 @@ const LandedCostSheet = () => {
         </div>
       )}
 
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={[headLine]}>
         <PrintTable cols={cols} rows={items} totals={flatTotals} />
         <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', fontSize: 11 }}>

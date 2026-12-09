@@ -1,10 +1,11 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import DropdownCommon from '../../../utils/utils-functions/DropdownCommon';
 import { withImportGate } from '../ImportGate';
 import { ImportStatusChip } from '../ImportFiles';
-import { PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, type ReportCol } from './reportKit';
+import { PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, type ReportCol, designedReportData } from './reportKit';
 
 /** LC Status: every file that has an LC, with how long the LC has left. */
 const ImportLcStatusReport = () => {
@@ -13,6 +14,8 @@ const ImportLcStatusReport = () => {
   const [status, setStatus] = useState('open');
   const { data, loading, run } = useImportReport<any>('lc-status');
   const { ref, print } = useReportPrint(title, true);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_lc_status', title);
 
   const search = () => run({ status });
   useEffect(() => {
@@ -68,13 +71,14 @@ const ImportLcStatusReport = () => {
         </div>
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, data?.totals, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}
         />
       </div>
       <ReportTable cols={cols} rows={rows} totals={data?.totals} loading={loading} />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <PrintTable cols={cols} rows={rows} totals={data?.totals} />
       </ReportPaper>

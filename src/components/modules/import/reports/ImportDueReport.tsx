@@ -1,10 +1,11 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { withImportGate } from '../ImportGate';
 import { fmtDate } from '../importConstants';
 import SupplierFilter from './SupplierFilter';
-import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, type ReportCol } from './reportKit';
+import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, useImportReport, useReportPrint, type ReportCol, designedReportData } from './reportKit';
 
 /** Supplier Due: what is still owed abroad, file by file, and how soon. */
 const ImportDueReport = () => {
@@ -14,6 +15,8 @@ const ImportDueReport = () => {
   const [supplier, setSupplier] = useState<{ value: any; label: any } | null>(null);
   const { data, loading, run } = useImportReport<any>('due');
   const { ref, print } = useReportPrint(title, true);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_supplier_due', title);
 
   const search = () => run({ as_of: asOf, supplier_id: supplier?.value });
   useEffect(() => {
@@ -55,13 +58,14 @@ const ImportDueReport = () => {
         <SupplierFilter value={supplier} onChange={setSupplier} />
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, data?.totals, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}
         />
       </div>
       <ReportTable cols={cols} rows={rows} totals={data?.totals} loading={loading} emptyText={t('importReport.due.none')} />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <PrintTable cols={cols} rows={rows} totals={data?.totals} />
       </ReportPaper>

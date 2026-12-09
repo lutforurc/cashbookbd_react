@@ -1,3 +1,4 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -6,7 +7,7 @@ import { withImportGate } from '../ImportGate';
 import { ImportStatusChip } from '../ImportFiles';
 import { IMPORT_STATUSES } from '../importConstants';
 import SupplierFilter from './SupplierFilter';
-import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, rangeLine, useImportReport, useReportPrint, type ReportCol } from './reportKit';
+import { DateFilter, PrintTable, ReportButtons, ReportPaper, ReportTable, exportReport, rangeLine, useImportReport, useReportPrint, type ReportCol, designedReportData } from './reportKit';
 
 /** Import Register: every file in the period, with its money and its voucher. */
 const ImportRegisterReport = () => {
@@ -18,6 +19,8 @@ const ImportRegisterReport = () => {
   const [supplier, setSupplier] = useState<{ value: any; label: any } | null>(null);
   const { data, loading, run } = useImportReport<any>('register');
   const { ref, print } = useReportPrint(title, true);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_register', title);
 
   const search = () => run({ from_date: from, to_date: to, status, supplier_id: supplier?.value });
   useEffect(() => {
@@ -64,7 +67,7 @@ const ImportRegisterReport = () => {
         <SupplierFilter value={supplier} onChange={setSupplier} />
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(cols, rows, lines), () => print())}
           onExcel={() => exportReport(title, lines, cols, rows, data?.totals, t('importReport.total'))}
           loading={loading}
           canOutput={rows.length > 0}
@@ -72,6 +75,7 @@ const ImportRegisterReport = () => {
       </div>
       <p className="mb-2 text-xs text-[rgb(var(--c-text-muted))]">{t('importReport.register.hint')}</p>
       <ReportTable cols={cols} rows={rows} totals={data?.totals} loading={loading} />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <PrintTable cols={cols} rows={rows} totals={data?.totals} />
       </ReportPaper>

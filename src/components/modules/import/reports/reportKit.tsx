@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
+import { IMPORT_REPORT_MONEY_KEYS } from '../../../utils/print-designer/papers/importReportPapers';
 import { excelFileSlug, exportExcel, type ExcelCell } from '../../../utils/utils-functions/exportExcel';
 import routes from '../../../services/appRoutes';
 import { getImportReport } from '../importSlice';
@@ -325,3 +326,22 @@ export const rangeLine = (t: any, from: string, to: string) =>
   from || to ? `${t('importFile.from')} ${fmtDate(from) || '…'} ${t('importFile.to')} ${fmtDate(to) || '…'}` : t('importReport.allDates');
 
 export { fmt, fmtDate };
+
+/**
+ * The report's own columns and rows as Paper Layout data: each column under
+ * `imp_<key>`, money as a number (the paper writes and foots it), the rest as
+ * the screen writes it. A `{ __heading }` row passes through as a heading.
+ */
+export const designedReportData = (cols: ReportCol[], rows: any[], lines: string[]) => ({
+  basic: { imp_filter: lines.filter(Boolean).join(' · ') },
+  products: rows.map((r, i) =>
+    r?.__heading
+      ? r
+      : {
+          sl: i + 1,
+          ...Object.fromEntries(
+            cols.map((c) => [`imp_${c.key}`, IMPORT_REPORT_MONEY_KEYS.has(c.key) ? Number(raw(c, r)) || 0 : cellText(c, raw(c, r))]),
+          ),
+        },
+  ),
+});

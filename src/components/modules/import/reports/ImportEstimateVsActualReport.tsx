@@ -1,3 +1,4 @@
+import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -15,6 +16,7 @@ import {
   useImportReport,
   useReportPrint,
   type ReportCol,
+  designedReportData,
 } from './reportKit';
 
 /** Over the estimate is the red case: the shipment cost more than planned. */
@@ -28,6 +30,8 @@ const ImportEstimateVsActualReport = () => {
   const [to, setTo] = useState('');
   const { data, loading, run } = useImportReport<any>('estimate-vs-actual');
   const { ref, print } = useReportPrint(title);
+  // The branch's saved Paper Layout, if any; none saved = the report's own print.
+  const designed = useDesignedPrint('import_estimate_vs_actual', title);
 
   const search = () => run({ from_date: from, to_date: to });
   useEffect(() => {
@@ -70,7 +74,7 @@ const ImportEstimateVsActualReport = () => {
         <DateFilter id="evaTo" label={t('importFile.to')} value={to} onChange={setTo} />
         <ReportButtons
           onSearch={search}
-          onPrint={() => print()}
+          onPrint={() => designed.print(designedReportData(fileCols, [{ __heading: t('importReport.estimateVsActual.byType') }, ...byType, { __heading: byFileTitle }, ...byFile], lines), () => print())}
           onExcel={() => exportReport(title, lines, typeCols, byType, null, t('importReport.total'), [excelSheet(byFileTitle, fileCols, byFile)])}
           loading={loading}
           canOutput={byType.length > 0}
@@ -81,6 +85,7 @@ const ImportEstimateVsActualReport = () => {
       <ReportTable cols={typeCols} rows={byType} loading={loading} />
       <h2 className="mb-2 mt-5 text-sm font-semibold text-[rgb(var(--c-text))]">{byFileTitle}</h2>
       <ReportTable cols={fileCols} rows={byFile} loading={loading} />
+      {designed.node}
       <ReportPaper ref={ref} title={title} lines={lines}>
         <h3>{t('importReport.estimateVsActual.byType')}</h3>
         <PrintTable cols={typeCols} rows={byType} />
