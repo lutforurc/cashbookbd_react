@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_PADDING, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { Select } from '../fields/FormControls';
 
 interface SelectOptionProps {
@@ -49,7 +49,7 @@ const WarehouseDropdown: React.FC<SelectOptionProps> = ({
       value={selectedValue} // Bind the value to state
       onChange={handleSelectChange}
       onKeyDown={onKeyDown} // Pass it to the select element
-      className={`${FIELD_SELECT} block w-full text-sm ${className}`}
+      className={`${FIELD_SELECT} ${FIELD_PADDING} block w-full text-sm ${className}`}
     >
       <option value="">{emptyLabel}</option>
       {warehouseDdl &&

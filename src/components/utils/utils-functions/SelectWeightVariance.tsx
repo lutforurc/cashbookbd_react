@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FIELD_SELECT } from '../../../theme/fieldStyles';
+import { FIELD_PADDING, FIELD_SELECT } from '../../../theme/fieldStyles';
 import { Select } from '../fields/FormControls';
 
 interface SelectOptionProps {
@@ -43,7 +43,7 @@ const SelectWeightVariance: React.FC<SelectOptionProps> = ({
       name={'weightVariance'} // Assuming name is a string for the select element
       value={selectedValue}
       onChange={handleSelectChange}
-      className={`${FIELD_SELECT} block p-2 text-sm ${className}`}
+      className={`${FIELD_SELECT} ${FIELD_PADDING} block text-sm ${className}`}
     >
         {VARIANCE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>

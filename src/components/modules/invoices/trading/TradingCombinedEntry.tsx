@@ -600,12 +600,14 @@ const TradingCombinedEntry = () => {
    * dropdown's list for its id and unit -- the same lookup the Purchase Invoice
    * does off its orders. Anything the order does not name is left as it was.
    */
-  const loadOrderProducts = async (option: any): Promise<OrderProduct[] | null> => {
+  const loadOrderProducts = async (option: any, side: 'purchase' | 'sales'): Promise<OrderProduct[] | null> => {
     try {
       const response = await httpService.get(`${API_ORDERS_EDIT_URL}${option.value}`);
       const order = response?.data?.data?.data;
       if (!response?.data?.success || !order) return null;
       const items = Array.isArray(order.items) && order.items.length ? order.items : [order];
+      // A saved entry being corrected keeps its lines; only a new one is filled.
+      if (!editingCombinedNumber) fillLinesFromOrder(items, side);
       const products = items.map((item: any) => ({
         id: String(item.product_id ?? item.product?.id ?? ''),
         name: String(item.product_name ?? item.product?.name ?? ''),
@@ -616,6 +618,53 @@ const TradingCombinedEntry = () => {
       // An incomplete search label is not evidence of a product mismatch.
       return null;
     }
+  };
+
+  /**
+   * Every line of the order goes into the table with the order's full quantity
+   * and its rate on this order's side. A product already in the table (from the
+   * other order) keeps its quantity and only takes this side's rate. Nothing is
+   * removed, and quantity may go above or below the order.
+   */
+  const fillLinesFromOrder = (items: any[], side: 'purchase' | 'sales') => {
+    const rateKey = side === 'purchase' ? 'purchase_price' : 'sales_price';
+    setFormData((prev) => {
+      const products = [...prev.products];
+      items.forEach((item: any, index: number) => {
+        const productId = Number(item.product_id);
+        if (!productId) return;
+        const rate = Number(item.order_rate ?? 0) || 0;
+        const at = products.findIndex((row) => Number(row.product) === productId);
+        if (at >= 0) {
+          products[at] = { ...products[at], [rateKey]: rate };
+          return;
+        }
+        products.push({
+          id: Date.now() + index,
+          product: productId,
+          product_name: String(item.product_name ?? ''),
+          product_code: '',
+          unit: '',
+          qty: Number(item.total_order ?? 0) || 0,
+          purchase_price: side === 'purchase' ? rate : 0,
+          sales_price: side === 'sales' ? rate : 0,
+          bag: '',
+          warehouse: '',
+          variance: '',
+          variance_type: '',
+        });
+      });
+      return { ...prev, products };
+    });
+  };
+
+  /** Quantity and both rates are typed straight into the table row. */
+  const updateRowField = (id: number, field: 'qty' | 'purchase_price' | 'sales_price', value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      // Kept as typed so "0." survives while a decimal is being entered; read with Number().
+      products: prev.products.map((row) => (row.id === id ? { ...row, [field]: value as any } : row)),
+    }));
   };
 
   const applyOrderProduct = async (orderOption: any) => {
@@ -775,7 +824,7 @@ const TradingCombinedEntry = () => {
     }));
 
     const [products] = await Promise.all([
-      loadOrderProducts(selectedOrderOption),
+      loadOrderProducts(selectedOrderOption, 'purchase'),
       applyOrderProduct(selectedOrderOption),
     ]);
     setOrderProducts((prev) => ({ ...prev, purchase: products }));
@@ -889,7 +938,7 @@ const TradingCombinedEntry = () => {
     }));
 
     const [products] = await Promise.all([
-      loadOrderProducts(selectedOrderOption),
+      loadOrderProducts(selectedOrderOption, 'sales'),
       applyOrderProduct(selectedOrderOption),
     ]);
     setOrderProducts((prev) => ({ ...prev, sales: products }));
@@ -1645,17 +1694,37 @@ const TradingCombinedEntry = () => {
                         : '-'}
                     </td>
                     <td className="px-2 py-2 text-right font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                      {thousandSeparator(Number(row.qty))} {row.unit}
+                      <div className="flex items-center justify-end gap-1">
+                      <input
+                        type="number"
+                        aria-label={t('uiLabel.Quantity')}
+                        className={fieldClass('xs', 'w-24 text-right')}
+                        value={row.qty || ''}
+                        onChange={(e) => updateRowField(row.id, 'qty', e.target.value)}
+                      /> {row.unit}
+                      </div>
                     </td>
 
                     <td className="px-2 py-2 text-right font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                      {thousandSeparator(Number(row.purchase_price))}
+                      <input
+                        type="number"
+                        aria-label={t('uiLabel.Purchase Rate')}
+                        className={fieldClass('xs', 'w-24 text-right')}
+                        value={row.purchase_price || ''}
+                        onChange={(e) => updateRowField(row.id, 'purchase_price', e.target.value)}
+                      />
                     </td>
                     <td className="px-2 py-2 text-right font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                       {thousandSeparator(rowPurchaseTotal)}
                     </td>
                     <td className="px-2 py-2 text-right font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
-                      {thousandSeparator(Number(row.sales_price))}
+                      <input
+                        type="number"
+                        aria-label={t('uiLabel.Sales Rate')}
+                        className={fieldClass('xs', 'w-24 text-right')}
+                        value={row.sales_price || ''}
+                        onChange={(e) => updateRowField(row.id, 'sales_price', e.target.value)}
+                      />
                     </td>
                     <td className="px-2 py-2 text-right font-medium text-gray-900 dark:text-[rgb(var(--c-text))]">
                       {thousandSeparator(rowSalesTotal)}
