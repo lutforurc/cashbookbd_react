@@ -8,6 +8,7 @@ import { TAB_BAR, tabPill, TabLabel } from '../../utils/others/RouteTabs';
 import { toast } from 'react-toastify';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
+import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
@@ -159,6 +160,8 @@ const ImportFile = () => {
   const [postedAt, setPostedAt] = useState('');
   const [serverLanded, setServerLanded] = useState<number | null>(null);
   const [dialog, setDialog] = useState<'' | 'post' | 'price' | 'late' | 'unpost'>('');
+  // Which action waits on the confirm box (the app's own, never window.confirm).
+  const [ask, setAsk] = useState<'' | 'delete' | 'duty' | 'close'>('');
   // Phase 4: payments and what is still owed.
   const [payments, setPayments] = useState<ImportPayment[]>([]);
   const [due, setDue] = useState<ImportDue | null>(null);
@@ -464,7 +467,8 @@ const ImportFile = () => {
   };
 
   const remove = () => {
-    if (!fileId || !window.confirm(t('importFile.confirmDelete'))) return;
+    setAsk('');
+    if (!fileId) return;
     setBusy('delete');
     dispatch(destroyImportFile(fileId))
       .unwrap()
@@ -521,7 +525,8 @@ const ImportFile = () => {
   };
 
   const estimateDuty = () => {
-    if (!fileId || !window.confirm(t('importFile.confirmEstimate'))) return;
+    setAsk('');
+    if (!fileId) return;
     setBusy('duty');
     dispatch(estimateImportDuty(fileId))
       .unwrap()
@@ -535,7 +540,8 @@ const ImportFile = () => {
   };
 
   const closeFile = () => {
-    if (!fileId || !window.confirm(t('importFile.closeConfirm'))) return;
+    setAsk('');
+    if (!fileId) return;
     setBusy('close');
     dispatch(closeImportFile({ id: fileId }))
       .unwrap()
@@ -717,7 +723,7 @@ const ImportFile = () => {
             )}
             {fileId && canEdit && isPosted && (
               <ButtonLoading
-                onClick={closeFile}
+                onClick={() => setAsk('close')}
                 buttonLoading={busy === 'close'}
                 disabled={!!busy || loading}
                 label={t('importFile.closeFile')}
@@ -738,7 +744,7 @@ const ImportFile = () => {
             )}
             {fileId && canCreate && header.status === 'draft' && (
               <ButtonLoading
-                onClick={remove}
+                onClick={() => setAsk('delete')}
                 buttonLoading={busy === 'delete'}
                 disabled={!!busy}
                 label={t('importFile.delete')}
@@ -922,7 +928,7 @@ const ImportFile = () => {
                 currency={header.currency}
                 fileFxRate={header.fx_rate}
                 readOnly={costsReadOnly}
-                onEstimateDuty={fileId ? estimateDuty : undefined}
+                onEstimateDuty={fileId ? () => setAsk('duty') : undefined}
                 estimating={busy === 'duty'}
                 skippedItems={skippedItems}
               />
@@ -992,6 +998,13 @@ const ImportFile = () => {
           onDone={() => afterDialog(true)}
         />
       )}
+      <ConfirmModal
+        show={!!ask}
+        message={t(ask === 'delete' ? 'importFile.confirmDelete' : ask === 'duty' ? 'importFile.confirmEstimate' : 'importFile.closeConfirm')}
+        onCancel={() => setAsk('')}
+        className="bg-success hover:opacity-90"
+        onConfirm={ask === 'delete' ? remove : ask === 'duty' ? estimateDuty : closeFile}
+      />
       {fileId && dialog === 'unpost' && <ImportUnpostModal fileId={fileId} onClose={() => setDialog('')} onDone={() => afterDialog()} />}
 
       {/* Print: the file line and its summary, black on white. */}
