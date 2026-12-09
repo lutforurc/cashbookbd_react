@@ -342,7 +342,7 @@
           "Production Sales, Production Purchase ও Production Sales Return সাধারণ বিক্রি, ক্রয় ও ফেরতের ভাগেই দেখায়: নগদ হলে CASH SALES / CASH PURCHASE-এ, বাকি হলে Today Due Sales / Today Due Purchase-এ।",
           "ডেলিভারি না হওয়া মাল বাতিলের Credit Note দেখায় আলাদা CREDIT NOTE ভাগে (সেলস রিটার্নের সাথে মেশে না, কারণ মাল ফেরত আসেনি, গুদাম থেকে বেরই হয়নি); এতে ক্যাশ নড়ে না, তাই মোট বা Closing Balance-এ যোগ হয় না।",
           "Closing Bank Balance, Mobile Bank Balance, Closing Receivable ও Closing Payable-ও থাকে।",
-          "Closing Bank Balance দেখাবে কি না তা ঠিক হয় Branch Settings → Feature Controls-এ “Show Closing Bank Balance?” সুইচে; বন্ধ থাকলে স্ক্রিনে ও প্রিন্টে এই টেবিল আসে না।",
+          "Closing Bank Balance দেখাবে কি না তা ঠিক হয় Branch Settings → Feature Controls-এ “Show Closing Bank Balance?” সুইচে, আর Mobile Bank Balance ঠিক হয় “Show Mobile Bank Balance?” সুইচে; বন্ধ থাকলে স্ক্রিনে ও প্রিন্টে সেই টেবিল আসে না।",
           "Rows ও Font ঠিক করে Print চাপুন। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Daily Account Book” নির্বাচন করে সাজিয়ে সেভ করুন; তখন Print সেই নকশায় ছাপে। সেভ করা নকশা না থাকলে রিপোর্ট আগের মতোই ছাপা হয়।"
         ],
         "warning": "একই দিনে দুবার Apply করলে ফল একই থাকবে; তারিখের পরিসর বদলালে অঙ্ক বদলাবে।"
