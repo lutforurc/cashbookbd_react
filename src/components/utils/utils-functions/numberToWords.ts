@@ -53,8 +53,9 @@ const convertIntegerToWordsBn = (num: number): string => {
 };
 
 const banglaMoneyWords = (amount: number, currencyName: string): string => {
-  const integerPart = Math.floor(Math.abs(amount));
-  const decimalPart = Math.round((Math.abs(amount) - integerPart) * 100);
+  const totalPaisa = Math.round(Math.abs(amount) * 100);
+  const integerPart = Math.floor(totalPaisa / 100);
+  const decimalPart = totalPaisa % 100;
   const integerWords = convertIntegerToWordsBn(integerPart);
   const paisaWords = decimalPart === 0 ? '' : `এবং ${convertIntegerToWordsBn(decimalPart)} পয়সা`;
   const minus = amount < 0 ? 'মাইনাস ' : '';
@@ -188,8 +189,9 @@ const numberToWords = (value: number | string, currencyName = 'Taka'): string =>
   const lang = getCurrentLanguage();
   if (lang && lang !== 'en') return banglaMoneyWords(amount, currencyName);
 
-  const integerPart = Math.floor(Math.abs(amount));
-  const decimalPart = Math.round((Math.abs(amount) - integerPart) * 100);
+  const totalPaisa = Math.round(Math.abs(amount) * 100);
+  const integerPart = Math.floor(totalPaisa / 100);
+  const decimalPart = totalPaisa % 100;
   const integerWords = convertIntegerToWords(integerPart);
   const paisaWords =
     decimalPart === 0 ? '' : `And ${convertIntegerToWords(decimalPart)} Paisa`;
