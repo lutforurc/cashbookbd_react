@@ -256,6 +256,7 @@ interface branchItem {
   need_customer_contact_person: boolean;
   due_list_with_address: boolean;
   due_list_show_area: boolean;
+  daily_book_show_bank_balance: boolean;
   need_relation_info: boolean;
   need_customer_mother_name: boolean;
   need_customer_sex: boolean;
@@ -904,6 +905,7 @@ const AddBranch = () => {
     need_customer_contact_person: false,
     due_list_with_address: false,
     due_list_show_area: true,
+    daily_book_show_bank_balance: true,
     need_relation_info: false,
     need_customer_mother_name: false,
     need_customer_sex: false,
@@ -1228,6 +1230,7 @@ const AddBranch = () => {
         need_customer_contact_person: toBooleanFlag(b.need_customer_contact_person),
         due_list_with_address: toBooleanFlag(b.due_list_with_address),
         due_list_show_area: toBooleanFlag(b.due_list_show_area),
+        daily_book_show_bank_balance: toBooleanFlag(b.daily_book_show_bank_balance),
         // A pattern, not a flag: `false` is what an unset meta reads as, and
         // that would put the word "false" in the box.
         mobile_number_format: b.mobile_number_format ? String(b.mobile_number_format) : '',
@@ -3985,6 +3988,12 @@ const AddBranch = () => {
                         description={t('uiLabel.After midnight, a strip at the top says the day has not been closed yet.')}
                         checked={Boolean(formData.day_close_reminder)}
                         onChange={(checked) => handleToggleFieldChange('day_close_reminder', checked)}
+                      />
+                      <FormToggleField
+                        label={t('uiLabel.Show Closing Bank Balance?')}
+                        description={t('uiLabel.Shows the Closing Bank Balance table on the Daily Account Book, on screen and on paper.')}
+                        checked={Boolean(formData.daily_book_show_bank_balance)}
+                        onChange={(checked) => handleToggleFieldChange('daily_book_show_bank_balance', checked)}
                       />
 
                       {/* Sits in a grid cell of its own, so it lines up with the

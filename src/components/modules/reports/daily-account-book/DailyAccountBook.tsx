@@ -27,6 +27,7 @@ import DailyAccountBookPrint from './DailyAccountBookPrint';
 import { appDayjsFormat } from '../../../utils/utils-functions/appDate';
 import { useCashBankPaper } from '../cashbook/useCashBankPaper';
 import { toDailyAccountBookDocumentData } from '../../../utils/print-designer/papers/cashBankPapers';
+import { isBranchSettingOn } from '../../../utils/userFeatureSettings';
 
 /**
  * The day's cash book, both sides on one page.
@@ -346,7 +347,11 @@ const DailyAccountBook = ({ user }: any) => {
         },
       });
 
-      setReport(response?.data?.data?.data ?? response?.data?.data ?? null);
+      const data = response?.data?.data?.data ?? response?.data?.data ?? null;
+      // Branch Settings -> "Show Closing Bank Balance?". Dropped here, once: an
+      // empty balance table is skipped on screen, on the print and on the paper.
+      if (data && !isBranchSettingOn(settings, 'daily_book_show_bank_balance')) data.banks = null;
+      setReport(data);
     } catch (caught: any) {
       const said = caught?.response?.data?.message || t('reportUiA.dailyAccountBook.loadFailed');
       setError(said);
