@@ -21,6 +21,12 @@ export interface VoucherAutoEditState {
    * same prefix, so the number alone cannot reopen the right one from a report.
    */
   invoiceWorkflow?: InvoiceWorkflow;
+  /**
+   * The voucher's own id, when the row carries it. The Journal screen loads by
+   * id: two vouchers can share a number, and a journal edit must land on the
+   * one the row showed.
+   */
+  voucherAutoEditId?: number;
 }
 
 export interface CombinedVoucherOpenState {
@@ -203,6 +209,9 @@ export const buildVoucherAutoEditStateForRow = (
     voucherAutoEditNo: voucherNo,
     voucherAutoEditPrefix: target.prefix,
     ...(invoiceWorkflow ? { invoiceWorkflow } : {}),
+    ...(Number(row?.mtm_id ?? row?.mtmid ?? row?.mtmId ?? row?.mid ?? 0) > 0
+      ? { voucherAutoEditId: Number(row?.mtm_id ?? row?.mtmid ?? row?.mtmId ?? row?.mid) }
+      : {}),
   };
 };
 

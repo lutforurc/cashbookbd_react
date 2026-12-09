@@ -45,13 +45,12 @@ export const getVoucherEditPermission = (row: any): string | null => {
  * Voucher types the report can actually edit -- an update endpoint exists for
  * each (see the server's denyUnlessVoucherEditable callers).
  *
- * ⚠️ A JOURNAL HAS NO UPDATE ENDPOINT (`accounts/journal/store` is a create
- * only), so 5- is deliberately absent: its pencil would open a form whose save
- * cannot land on the voucher the desk opened. The server still classifies it as
- * journal.edit, and that mapping is kept -- it is this list, not the permission,
- * that withholds the button until an update path is built.
+ * A journal (5-) is editable since 2026-12-09 through
+ * `accounts/journal/update/{id}`; the server still refuses one written by
+ * another screen (an opening balance, a write-off) and any that is not one
+ * debit and one credit line.
  */
-const EDITABLE_VOUCHER_PREFIXES = ['1', '2', '3', '4', '9', '10', '12', '13'];
+const EDITABLE_VOUCHER_PREFIXES = ['1', '2', '3', '4', '5', '9', '10', '12', '13'];
 
 /**
  * Whether the caller may edit this row's voucher.

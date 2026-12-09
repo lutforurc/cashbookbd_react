@@ -8,7 +8,9 @@ import InputElement from '../../../utils/fields/InputElement';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { clearJournalState, saveJournalPayment } from './journalSlice';
 import DdlMultiline from '../../../utils/utils-functions/DdlMultiline';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import httpService from '../../../services/httpService';
+import { API_JOURNAL_EDIT_URL, API_JOURNAL_UPDATE_URL } from '../../../services/apiRoutes';
 import { useTranslation } from 'react-i18next';
 
 interface FormData {
@@ -47,6 +49,56 @@ const Journal = () => {
     const journal = useSelector((state: any) => state.journal);
     const [formData, setFormData] = useState<FormData>(initialFormData);
     const [errors, setErrors] = useState<FormErrors>({});
+
+    // EDIT MODE. The Ledger's Edit button opens this screen with the voucher's
+    // id in the route state; the same form then loads that journal and saves
+    // over it -- same number, same date. Without an id it is the create form.
+    const location = useLocation();
+    const editState: any = location.state;
+    const editId = editState?.voucherAutoEdit && editState?.voucherAutoEditPrefix === '5'
+        ? Number(editState?.voucherAutoEditId || 0)
+        : 0;
+    const isEditMode = Boolean(editState?.voucherAutoEdit && editState?.voucherAutoEditPrefix === '5');
+    const [editVoucher, setEditVoucher] = useState<{ vr_no: string; vr_date: string } | null>(null);
+    const [editLoading, setEditLoading] = useState(false);
+    const [updating, setUpdating] = useState(false);
+
+    useEffect(() => {
+        if (!isEditMode) return;
+        if (!editId) {
+            toast.error(t('trxUi.journalOpenFromLedger'));
+            return;
+        }
+
+        setEditLoading(true);
+        httpService
+            .get(`${API_JOURNAL_EDIT_URL}/${editId}`)
+            .then((res: any) => {
+                if (res?.data?.success === false) {
+                    toastRefusal(res.data.message || t('trxUi.journalLoadFailed'));
+                    return;
+                }
+                const d = res?.data?.data?.data;
+                if (!d) {
+                    toast.error(t('trxUi.journalLoadFailed'));
+                    return;
+                }
+                setEditVoucher({ vr_no: d.vr_no, vr_date: d.vr_date });
+                setFormData({
+                    payer_code: String(d.payer_code),
+                    payer_label: d.payer_label || String(d.payer_code),
+                    receiver_code: String(d.receiver_code),
+                    receiver_label: d.receiver_label || String(d.receiver_code),
+                    amount: String(d.amount),
+                    note: d.note || '',
+                });
+            })
+            .catch((error: any) => {
+                toastRefusal(error?.response?.data?.message || t('trxUi.journalLoadFailed'));
+            })
+            .finally(() => setEditLoading(false));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editId, isEditMode]);
 
     const triggerSubmit = () => {
         const form = document.getElementById('journal-payment-form') as HTMLFormElement | null;
@@ -120,7 +172,7 @@ const Journal = () => {
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (journal?.loading) return;
+        if (journal?.loading || updating) return;
 
         const validationErrors = validate();
         if (Object.keys(validationErrors).length > 0) {
@@ -135,7 +187,24 @@ const Journal = () => {
             note: formData.note.trim(),
         };
 
-        console.log(payload);
+        if (isEditMode) {
+            if (!editId || !editVoucher) return;
+            setUpdating(true);
+            try {
+                const res: any = await httpService.post(`${API_JOURNAL_UPDATE_URL}/${editId}`, payload);
+                if (res?.data?.success === false) {
+                    toastRefusal(res.data.message);
+                    return;
+                }
+                toast.success(res?.data?.message || t('trxUi.journalUpdated'));
+                navigate(-1);
+            } catch (error: any) {
+                toastRefusal(error?.response?.data?.message || t('trxUi.journalLoadFailed'));
+            } finally {
+                setUpdating(false);
+            }
+            return;
+        }
 
         try {
             await dispatch(saveJournalPayment(payload) as any).unwrap();
@@ -149,8 +218,13 @@ const Journal = () => {
     return (
         <>
             <div className="mb-2 flex flex-wrap items-center justify-center gap-2">
-              <HelmetTitle title={t('uiLabel.Journal Entry')} screen="journal" />
+              <HelmetTitle title={isEditMode ? t('trxUi.editJournal') : t('uiLabel.Journal Entry')} screen="journal" />
             </div>
+            {isEditMode && editVoucher ? (
+                <div className="mb-2 text-center text-sm font-semibold">
+                    {t('trxUi.editJournal')}: {editVoucher.vr_no} ({editVoucher.vr_date})
+                </div>
+            ) : null}
             <div className="mb-4 w-full px-2 md:px-0 flex justify-center">
                 <form
                     id="journal-payment-form"
@@ -264,16 +338,16 @@ const Journal = () => {
                                     <ButtonLoading
                                         type="submit"
                                         onClick={triggerSubmit}
-                                        disabled={journal?.loading}
-                                        buttonLoading={journal?.loading}
-                                        label={journal?.loading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
+                                        disabled={journal?.loading || updating || editLoading || (isEditMode && !editVoucher)}
+                                        buttonLoading={journal?.loading || updating}
+                                        label={journal?.loading || updating ? t('uiLabel.Saving...') : isEditMode ? t('uiLabel.Update') : t('uiLabel.Save')}
                                         className="whitespace-nowrap text-center mr-0 w-full"
                                         icon={<FiSave className="text-lg mr-2" />}
                                     />                                    
                                     <ButtonLoading
-                                      onClick={() => navigate('/dashboard')}
+                                      onClick={() => (isEditMode ? navigate(-1) : navigate('/dashboard'))}
                                       buttonLoading={false}
-                                      label={t('uiLabel.Home')}
+                                      label={isEditMode ? t('uiLabel.Back') : t('uiLabel.Home')}
                                       className="whitespace-nowrap text-center mr-0"
                                       icon={<FiHome className="text-lg mr-2" />}
                                     />

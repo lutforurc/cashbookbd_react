@@ -9480,6 +9480,10 @@
     "noAccessStatus": "বর্তমান অবস্থা:"
   },
   "trxUi": {
+    "editJournal": "জার্নাল এডিট",
+    "journalLoadFailed": "এই জার্নাল লোড করা যায়নি।",
+    "journalUpdated": "জার্নাল আপডেট হয়েছে।",
+    "journalOpenFromLedger": "বদলাতে Ledger-এর Edit বোতাম থেকে জার্নালটি খুলুন।",
     "aProduct": "একটি পণ্য",
     "addAtLeastOne": "অন্তত একটি লেনদেন যোগ করুন",
     "addOneProduct": "অন্তত একটি পণ্য যোগ করুন।",
@@ -11933,6 +11937,8 @@
       "typeNoCompanyHelp": "ভাউচারটি কোনো কোম্পানির অধীনে নেই — লাভ-ক্ষতি হিসাবে এটি ধরা হয়, ব্যালেন্স শিটে ধরা হয় না",
       "typeUnbalanced": "অসমান",
       "typeUnbalancedHelp": "ডেবিট ও ক্রেডিট সমান নয় — প্রতিটি রিপোর্ট এই পরিমাণে ভুল দেখায়। ঠিক করার সুযোগ দেওয়া হয় সেই ওয়াক-ইন বিক্রয়ে যার বিক্রয় লাইনে ইনভয়েসের মোটের বদলে নিট ক্রেডিট হয়েছে, এবং সেই ক্যাশ ভাউচারে যার ক্যাশ লাইনে একই নম্বরের অন্য ভাউচারের টাকাও আছে",
+      "typeCashJournal": "Cash in Journal",
+      "typeCashJournalHelp": "A journal voucher (5-) that moves Cash. The Cash Book counts only Cash Received and Cash Payment vouchers, the Daily Account Book counts all cash, so their balances differ by this amount. Listed only: re-enter it as a Cash Received or Cash Payment voucher",
       "fixTitleCompany": "এই ভাউচারটি তার ব্রাঞ্চের কোম্পানির অধীনে নিন",
       "fixTitleCash": "ক্যাশ লাইনটি এই ভাউচারের নিজের লাইনের সমান করুন, যাতে ভাউচারটি মিলে যায়",
       "fixTitleSales": "বিক্রয়ে ইনভয়েসের মোট ক্রেডিট করুন, যাতে ভাউচারটি মিলে যায়",

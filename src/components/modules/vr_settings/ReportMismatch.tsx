@@ -18,6 +18,33 @@ import {
 } from '../../services/apiRoutes';
 
 /**
+ * The amounts in a row's detail text, bold and coloured, so the figures that
+ * disagree are what the eye lands on. Only amounts like 10,380.00 -- the
+ * voucher number (1-240600232) has no decimal point, so it stays plain.
+ */
+const AMOUNT_COLOURS = [
+  'text-fuchsia-600 dark:text-fuchsia-400',
+  'text-rose-600 dark:text-rose-400',
+  'text-amber-600 dark:text-amber-400',
+  'text-emerald-600 dark:text-emerald-400',
+  'text-violet-600 dark:text-violet-400',
+];
+
+// Each amount its own colour, in order: debit, credit, the difference, ...
+const highlightAmounts = (text?: string) =>
+  String(text ?? '')
+    .split(/(\d[\d,]*\.\d{2})/)
+    .map((part, i) =>
+      i % 2 ? (
+        <span key={i} className={`font-bold ${AMOUNT_COLOURS[((i - 1) / 2) % AMOUNT_COLOURS.length]}`}>
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+
+/**
  * Report Mismatch (VR Settings).
  *
  * The vouchers a report cannot make up its mind about, in two kinds, and the
@@ -94,6 +121,10 @@ const MISMATCH_TYPES: Record<string, { label: string; help: string }> = {
     label: 'adminUi.vrSettings.typeUnbalanced',
     help: 'adminUi.vrSettings.typeUnbalancedHelp',
   },
+  cash_journal: {
+    label: 'adminUi.vrSettings.typeCashJournal',
+    help: 'adminUi.vrSettings.typeCashJournalHelp',
+  },
 };
 
 const typeLabel = (row: any, t: (k: string) => string) =>
@@ -144,9 +175,12 @@ const ReportMismatch = () => {
     }
   }, [t]);
 
+  // Once, on open. Keyed on `load` it re-ran whenever `t` changed identity --
+  // each run set loading on again, so the spinner never stopped.
   useEffect(() => {
     load();
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const repair = async () => {
     const row = confirmRow;
@@ -249,7 +283,7 @@ const ReportMismatch = () => {
       key: 'detail',
       header: t('uiLabel.Details'),
       render: (row: any) => (
-        <div className="text-xs text-body dark:text-bodydark">{row.detail}</div>
+        <div className="text-xs text-body dark:text-bodydark">{highlightAmounts(row.detail)}</div>
       ),
     },
     {
@@ -331,14 +365,14 @@ const ReportMismatch = () => {
       <HelmetTitle title={t('adminUi.vrSettings.reportMismatch')} />
 
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold text-black dark:text-white">
             {t('adminUi.vrSettings.reportMismatch')}
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-body dark:text-bodydark">
+          <p className="mt-1 text-sm text-body dark:text-bodydark">
             <Trans i18nKey="adminUi.vrSettings.mismatchIntro" components={{ b: <span className="font-medium" /> }} />
           </p>
-          <p className="mt-1 max-w-3xl text-sm text-body dark:text-bodydark">
+          <p className="mt-1 text-sm text-body dark:text-bodydark">
             {t('reportMismatch.adjustIntro')}
           </p>
         </div>
@@ -447,7 +481,7 @@ const ReportMismatch = () => {
               <div>
                 {t('reportMismatch.date')}: {formatDate(adjustRow?.vr_date)}
               </div>
-              <div>{adjustRow?.detail}</div>
+              <div>{highlightAmounts(adjustRow?.detail)}</div>
             </div>
             <div className="mt-2 text-sm">{t('reportMismatch.pickLine')}</div>
             <div className="mt-2 space-y-1">

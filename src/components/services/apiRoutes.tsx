@@ -617,6 +617,8 @@ export const API_HEAD_OFFICE_CASH_PAYMENT_UPDATE_URL = `${API_BASE_URL}/accounts
 
 // Journal url
 export const API_JOURNAL_STORE_URL = `${API_BASE_URL}/accounts/journal/store`;
+export const API_JOURNAL_EDIT_URL = `${API_BASE_URL}/accounts/journal/edit`;
+export const API_JOURNAL_UPDATE_URL = `${API_BASE_URL}/accounts/journal/update`;
 
 // Inter-Branch money transfer. There is no sending endpoint: a transfer is
 // recorded from the payment voucher that carries it. These are the tracking,

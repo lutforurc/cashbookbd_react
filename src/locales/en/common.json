@@ -9480,6 +9480,10 @@
     "noAccessStatus": "Current status:"
   },
   "trxUi": {
+    "editJournal": "Edit Journal",
+    "journalLoadFailed": "Could not load this journal.",
+    "journalUpdated": "Journal updated.",
+    "journalOpenFromLedger": "Open this journal from the Ledger's Edit button to change it.",
     "aProduct": "a product",
     "addAtLeastOne": "Add at least one transaction",
     "addOneProduct": "Please add at least one product.",
@@ -11933,6 +11937,8 @@
       "typeNoCompanyHelp": "Voucher belongs to no company — Profit & Loss counts it, Balance Sheet does not",
       "typeUnbalanced": "Unbalanced",
       "typeUnbalancedHelp": "Debit and credit are not equal — every report is off by this amount. Fix is offered for a walk-in sale whose Sales line was credited the net instead of the invoice total, and for a cash voucher whose cash line also holds the money of other vouchers with the same number",
+      "typeCashJournal": "Cash in Journal",
+      "typeCashJournalHelp": "A journal voucher (5-) that moves Cash. The Cash Book counts only Cash Received and Cash Payment vouchers, the Daily Account Book counts all cash, so their balances differ by this amount. Listed only: re-enter it as a Cash Received or Cash Payment voucher",
       "fixTitleCompany": "Put this voucher under the company its branch belongs to",
       "fixTitleCash": "Set the cash line to this voucher's own lines so it balances",
       "fixTitleSales": "Credit Sales with the invoice total so this voucher balances",
