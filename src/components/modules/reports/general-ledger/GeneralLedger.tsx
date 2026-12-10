@@ -606,7 +606,7 @@ const GeneralLedger = (user: any) => {
                     className={
                       useFilterMenuEnabled
                         ? "space-y-3"
-                        : "contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1"
+                        : "contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1"
                     }
                   >
                     <div>
@@ -703,7 +703,7 @@ const GeneralLedger = (user: any) => {
                   className="w-20! text-center"
                 />
                 <PrintButton
-                  label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print / PDF")}
+                  label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print")}
                   onClick={handlePrintClick}
                   className="px-6"
                   disabled={!hasLoaded || Boolean(preparing)}
@@ -744,7 +744,7 @@ const GeneralLedger = (user: any) => {
                     className="w-20! text-center"
                   />
                   <PrintButton
-                    label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print / PDF")}
+                    label={preparing === "print" ? t("reportUiA.generalLedger.preparing") : t("uiLabel.Print")}
                     onClick={handlePrintClick}
                     className="px-6"
                     disabled={!hasLoaded || Boolean(preparing)}

@@ -165,7 +165,7 @@ const GodownStockReport = ({ user }: any) => {
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
           {/* The three fields share the width; the buttons sit at the right. */}
-          <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
+          <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("uiLabel.Select Branch")}</label>
             {branchDdlData.isLoading ? <Loader /> : null}

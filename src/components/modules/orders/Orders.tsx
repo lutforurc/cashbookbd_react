@@ -1511,7 +1511,7 @@ const Orders = () => {
                   className={
                     useFilterMenuEnabled
                       ? 'space-y-3'
-                      : 'flex flex-wrap items-end gap-3 [&>*]:min-w-[min(200px,100%)] [&>*]:flex-1'
+                      : 'flex flex-wrap items-end gap-3 [&>*]:min-w-[min(200px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1'
                   }
                 >
                   {useFilterMenuEnabled && (

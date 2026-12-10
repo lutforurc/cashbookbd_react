@@ -508,12 +508,12 @@ const SalarySheet = ({ user }: any) => {
     <div ref={digitsRef}>
       <HelmetTitle title={rl("Salary Sheet")} />
 
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
-        {/* The fields with their Search button beside them; the print options
-            as a group of their own at the right. Search used to be pushed to
-            the far edge, away from the fields it runs. */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <div className="min-w-[min(180px,100%)] flex-1">
+      {/* One wrapping row: Branch and Year share the width, Search sits right
+          after them, and the print options are a group of their own at the
+          right. Nothing is squeezed into a box narrower than its content, so
+          on a phone the Year box no longer runs over the checkbox. */}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+          <div className="min-w-[min(180px,100%)] flex-[2]">
             <div className="w-full">
               <BranchDropdown
                 defaultValue={branchId?.toString()}
@@ -527,12 +527,12 @@ const SalarySheet = ({ user }: any) => {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-[min(140px,100%)] flex-1">
             <YearDropdown
               id="year_id"
               name="year_id"
               value={yearId}
-              className="bg-transparent min-w-35"
+              className="w-full bg-transparent"
               onChange={handleOnYearChange}
             />
           </div>
@@ -546,9 +546,8 @@ const SalarySheet = ({ user }: any) => {
               className="whitespace-nowrap"
             />
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           <label className="flex items-center gap-1 whitespace-nowrap text-sm">
             <input type="checkbox" checked={groupByDept} onChange={(e) => setGroupByDept(e.target.checked)} />
             {rl('Group by Department')}

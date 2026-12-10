@@ -1349,7 +1349,7 @@ const AttendanceEntries = ({ user }: any) => {
         {/* The fields share the width; the buttons sit beside them where there
             is room, else together at the right of the next line. They used to
             be squeezed into one fifth of a grid and stack in a column. */}
-        <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
         <InputDatePicker
           id="date_from"
           name="date_from"

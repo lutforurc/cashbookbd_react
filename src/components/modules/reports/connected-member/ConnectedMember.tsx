@@ -182,7 +182,7 @@ const ConnectedMember = (user: any) => {
               fields measure exactly as Cash Book's without that screen's
               filter-menu setting coming along. */}
           <div className="contents">
-          <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+          <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('reportUiA.connectedMember.selectProject')}</label>
               {branchDdlData?.isLoading ? <Loader /> : null}

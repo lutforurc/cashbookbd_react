@@ -66,7 +66,7 @@ const ImportFiles = () => {
 
       {/* The four fields share the width; Search and New File sit at the right. */}
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <div className="contents [&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(150px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
         <div>
           <DropdownCommon
             id="importStatus"

@@ -1075,7 +1075,7 @@ const SalarySheetGenerate = ({ user }: any) => {
           Salary Generate sit at the right of the last line, so a line only
           breaks when the next field truly will not fit. */}
       <div className="flex flex-wrap items-end gap-2">
-        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
           <BranchDropdown
             defaultValue={branchId?.toString()}

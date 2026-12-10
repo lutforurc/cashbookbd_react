@@ -1284,7 +1284,7 @@ const BookingFormScreen = ({ user }: any) => {
         {/* One wrapping row, as on the reports: Property leads the fields
             (it used to sit alone at the right of a line of its own), and
             Search follows the last field wherever the line has room. */}
-        <div className="flex max-w-6xl flex-wrap items-end gap-3 [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
+        <div className="flex max-w-6xl flex-wrap items-end gap-3 [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
           {/* Drawn only where there is a choice. A dropdown holding one option
               is a question with one answer -- but the answer is still needed,
               so a lone property is selected rather than merely assumed. */}
@@ -1322,7 +1322,7 @@ const BookingFormScreen = ({ user }: any) => {
           Nothing in this row carries a description any more -- the one
           that did lifted the row out of true, and what it said is said
           below, when it applies. */}
-              <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
+              <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(130px,100%)] [&>*]:flex-1">
                 <DropdownCommon
                   id="booking_type"
                   name="booking_type"

@@ -677,7 +677,7 @@ const CashBookTwoColumn = ({ user }: any) => {
           numbers that decide what the PAPER looks like -- how many rows to a
           page and how big the print is -- beside the button that uses them. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}

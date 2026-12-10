@@ -1274,7 +1274,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
           // of its own above them), and every filter stretches to share the
           // width instead of a fixed w-40 that left the right of each line
           // empty on a tablet.
-          <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+          <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
             {branches.length > 1 ? (
               <div>
                 <label className="text-sm text-black dark:text-white">{t('uiLabel.Property')}</label>

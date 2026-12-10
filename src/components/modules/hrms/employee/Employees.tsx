@@ -485,7 +485,7 @@ const Employees = ({ user }: any) => {
       {/* Grouped by kind: the four filters share the width, then rows per
           page with Search, then the print and ID-card tools at the right. */}
       <div className="mb-1 flex flex-wrap items-end gap-2">
-        <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(160px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1">
           <div>
             <div className="w-full">
               <BranchDropdown
@@ -541,8 +541,11 @@ const Employees = ({ user }: any) => {
               icon={<FiSearch size={15} />}
             />
           </div>
-        <div className="ml-auto flex flex-wrap items-end gap-y-1">
-          <div className="mr-1">
+        {/* Print tools, then ID Card and New Employee. On a phone the print
+            tools still fit beside Search, and the two buttons share the next
+            line at the right. */}
+        <div className="ml-auto flex items-end gap-1">
+          <div>
             <PrintRowsInput
  id="perPage"
  name="perPage"
@@ -572,8 +575,9 @@ const Employees = ({ user }: any) => {
           <PrintButton
             onClick={handlePrint}
             label=""
-            className="ml-1 mr-1"
           />
+        </div>
+        <div className="flex items-end gap-1 max-sm:ml-auto">
           <ButtonLoading
             onClick={() => {
               setIdCardSingle(null);
@@ -582,7 +586,7 @@ const Employees = ({ user }: any) => {
             buttonLoading={false}
             label={i18n.t('idCard.button', { ns: 'common' })}
             icon={<FiCreditCard className="mr-1 text-lg" />}
-            className="whitespace-nowrap mr-1"
+            className="whitespace-nowrap"
           />
           <ButtonLoading
             onClick={() => navigate('/hrms/employee/add')}

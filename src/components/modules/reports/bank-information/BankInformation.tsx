@@ -234,7 +234,7 @@ const BankInformation = ({ user }: any) => {
     <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title={t('tabLabel.Bank Information')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchDdlData.isLoading == true ? <Loader /> : ''}
