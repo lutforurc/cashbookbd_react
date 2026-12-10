@@ -1484,7 +1484,7 @@ const Orders = () => {
       <HelmetTitle title={t('uiLabel.Order List')} />
       <div className="mb-2">
         <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-end gap-2' : 'flex flex-col'}`}>
-          <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[320px] flex-1'}>
+          <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[min(320px,100%)] flex-1'}>
             {useFilterMenuEnabled && (
               <Button
                 type="button"

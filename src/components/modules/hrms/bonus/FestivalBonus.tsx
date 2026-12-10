@@ -373,9 +373,9 @@ const FestivalBonus = ({ user }: any) => {
               </div>
             </FilterMenuShell>
 
-            <div className="ml-auto flex items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end gap-2">
               <div>
-                  
+
                   <PrintRowsInput
                     id="perPage"
                     name="perPage"

@@ -540,7 +540,7 @@ const Employees = ({ user }: any) => {
             />
           </div>
         </div>
-        <div className='flex ml-auto'>
+        <div className='flex flex-wrap gap-y-1 ml-auto'>
           <div className="mr-1">
             <PrintRowsInput
  id="perPage"

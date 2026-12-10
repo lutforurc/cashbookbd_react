@@ -676,7 +676,9 @@ const AttendanceReport = ({
       {(attendance.loading || employeeState.loading) && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-6">
+      {/* Six across only from xl: at tablet width a sixth was ~110px, too
+          narrow for a date box, and the Load + Excel pair ran off the card. */}
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-6">
         <InputDatePicker
           id="date_from"
           name="date_from"
@@ -723,7 +725,7 @@ const AttendanceReport = ({
             />
           </>
         )}
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <Button type="button" onClick={loadReport} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             {t('uiLabel.Load')}
@@ -754,7 +756,7 @@ const AttendanceReport = ({
           );
         })}
         {reportType === 'overtime' && (
-          <div className="flex items-end gap-2">
+          <div className="col-span-2 flex flex-wrap items-end gap-2">
             <PrintRowsInput
               id="overtime_rows"
               name="overtime_rows"

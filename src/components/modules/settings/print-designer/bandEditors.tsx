@@ -137,7 +137,8 @@ export const CheckRow: React.FC<{
   hint?: string;
 }> = ({ checked, onChange, label, hint }) => (
   // The theme's switch (owner, 6 Dec 2026), the hint under its caption.
-  <div className="shrink-0 whitespace-nowrap py-1">
+  // nowrap only from sm up: on a phone a long caption or hint ran off the edge.
+  <div className="max-w-full shrink-0 py-1 sm:whitespace-nowrap">
     <ToggleSwitch checked={checked} onChange={onChange} label={label} />
     {hint ? (
       <span className="block pl-12 text-xs text-slate-500 dark:text-slate-400">{hint}</span>

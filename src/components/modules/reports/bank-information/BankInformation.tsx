@@ -234,7 +234,7 @@ const BankInformation = ({ user }: any) => {
     <div className="min-h-screen bg-[rgb(var(--c-page))] px-2 py-3 text-[rgb(var(--c-text))]">
       <HelmetTitle title={t('tabLabel.Bank Information')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid min-w-[320px] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
+        <div className="grid min-w-[min(320px,100%)] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
           <div>
             <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchDdlData.isLoading == true ? <Loader /> : ''}

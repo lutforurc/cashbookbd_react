@@ -503,7 +503,7 @@ const TradingPurchaseImport = () => {
         {!preview && (
           <div>
             <div className="rounded-sm p-4 shadow-default">
-              <div className="mb-3 flex items-center justify-end gap-2">
+              <div className="mb-3 flex flex-wrap items-center justify-end gap-2">
                 <ButtonLoading
                   onClick={downloadExcelFormat}
                   buttonLoading={false}

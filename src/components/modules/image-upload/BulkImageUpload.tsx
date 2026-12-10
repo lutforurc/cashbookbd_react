@@ -303,7 +303,7 @@ export default function BulkImageUpload(user: any): JSX.Element {
       {/* Image Viewer */}
       {files && files.length > 0 && (
         <div className="mt-6">
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             {files.map((file, index) => (
               <div key={index} className="border p-2 rounded-md relative">
                 <img

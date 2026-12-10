@@ -181,7 +181,7 @@ const ConnectedMember = (user: any) => {
           {/* The two wrappers are FilterMenuShell's inline pair, copied so the
               fields measure exactly as Cash Book's without that screen's
               filter-menu setting coming along. */}
-          <div className="min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
+          <div className="min-w-[min(320px,100%)] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
           <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('reportUiA.connectedMember.selectProject')}</label>

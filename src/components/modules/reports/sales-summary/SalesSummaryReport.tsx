@@ -310,7 +310,9 @@ const SalesSummaryReport: React.FC = () => {
       <HelmetTitle title={t('uiLabel.Sales Summary Report')} />
       {loading ? <Loader /> : null}
 
-      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
+      {/* Four across only from xl: at tablet width a quarter could not hold
+          Apply, Reset and Print, so there they take a row of their own. */}
+      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-4">
         <DropdownCommon
           id="area_id"
           name="area_id"
@@ -339,7 +341,7 @@ const SalesSummaryReport: React.FC = () => {
           data={buildingOptions}
         />
 
-        <div className="mt-6 flex items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-1">
           <ButtonLoading
             onClick={() => loadData()}
             buttonLoading={loading}

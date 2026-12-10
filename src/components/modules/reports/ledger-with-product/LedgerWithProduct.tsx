@@ -1282,7 +1282,7 @@ const LedgerWithProduct = (user: any) => {
               className={
                 useFilterMenuEnabled
                   ? 'relative shrink-0'
-                  : 'min-w-[320px] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none'
+                  : 'min-w-[min(320px,100%)] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none'
               }
             >
               {useFilterMenuEnabled && (

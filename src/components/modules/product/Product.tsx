@@ -1452,8 +1452,8 @@ const Product = (user: any) => {
       </div>
 
       {historyProduct && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
-          <div className="bg-[rgb(var(--c-surface))] rounded-sm w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-3 pt-20">
+          <div className="bg-[rgb(var(--c-surface))] rounded-sm w-full max-w-[900px] max-h-[85vh] overflow-hidden shadow-xl border border-[rgb(var(--c-border))]">
             <div className="flex justify-between items-center px-4 py-3 bg-[rgb(var(--c-table-head))] border-b border-[rgb(var(--c-border))]">
               <h2 className="text-xs font-semibold uppercase text-gray-800 dark:text-gray-200">
                 {t('stockUi.productList.changeLogTitle')} — {historyProduct?.name}
@@ -1468,7 +1468,7 @@ const Product = (user: any) => {
             </div>
 
             <div className="overflow-auto max-h-[75vh]">
-              <table className="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
+              <table className="min-w-[640px] w-full text-sm text-left text-gray-700 dark:text-gray-300">
                 <thead className="text-xs uppercase bg-[rgb(var(--c-table-head))] text-[rgb(var(--c-text))] border-b border-[rgb(var(--c-border))]">
                   <tr>
                     <th className="px-3 py-2 w-44">{t('uiLabel.When')}</th>
