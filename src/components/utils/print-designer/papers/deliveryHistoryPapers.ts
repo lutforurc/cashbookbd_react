@@ -83,10 +83,10 @@ export const deliveryHistoryPaper = (): PrintTemplate => ({
       id: 'info',
       type: 'info',
       show: true,
-      columns: 1,
-      layout: 'inline',
+      columns: 5,
+      layout: 'rows',
       boxed: false,
-      labelWidth: 9,
+      labelWidth: 7,
       rowPadding: 1,
       rowGap: 0,
       items: [
