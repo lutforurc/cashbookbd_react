@@ -544,8 +544,8 @@ const TrialBalanceLevel4 = (user: any) => {
                 />
               </div>
             ) : (
-              <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
-                <div className="flex flex-nowrap items-end gap-2">
+              <div className="flex flex-wrap items-end justify-end gap-2 max-sm:w-full xl:ml-auto">
+                <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                   <ButtonLoading
                     label={t('uiLabel.Apply')}
                     onClick={handleActionButtonClick}
@@ -562,7 +562,7 @@ const TrialBalanceLevel4 = (user: any) => {
                     icon={<FiRotateCcw />}
                   />
                 </div>
-                <div className="flex flex-nowrap items-end gap-2">
+                <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
                   <PrintRowsInput
                     type="number"
                     id="tbl4-rows-per-page"

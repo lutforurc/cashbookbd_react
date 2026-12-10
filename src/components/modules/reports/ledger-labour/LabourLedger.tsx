@@ -296,8 +296,8 @@ const LabourLedger = (user: any) => {
             </div>
           ) : (
             <>
-              <div className="flex w-full flex-nowrap items-end gap-3 overflow-x-auto xl:ml-auto xl:w-auto">
-                <div className="min-w-[220px]">
+              <div className="flex w-full flex-wrap items-end gap-2 xl:ml-auto xl:w-auto">
+                <div className="min-w-[min(180px,100%)] flex-1">
                   <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                     {t('uiLabel.Start Date')}
                   </label>
@@ -308,7 +308,7 @@ const LabourLedger = (user: any) => {
  setSelectedDate={setStartDate}
                   />
                 </div>
-                <div className="min-w-[220px]">
+                <div className="min-w-[min(180px,100%)] flex-1">
                   <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                     {t('uiLabel.End Date')}
                   </label>
@@ -319,7 +319,7 @@ const LabourLedger = (user: any) => {
  setSelectedDate={setEndDate}
                   />
                 </div>
-                <div className="flex flex-nowrap items-end gap-2">
+                <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                   <ButtonLoading
                     onClick={handleActionButtonClick}
                     buttonLoading={buttonLoading}

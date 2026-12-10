@@ -151,7 +151,7 @@ const MonthlyStatement = (user: any) => {
       buttonLoading={monthlyStatement?.isLoading}
       label={t('uiLabel.Apply')}
       icon={<FiCheckSquare />}
-      className="px-6"
+      className="px-6 max-sm:w-full"
     />
   );
 
@@ -178,7 +178,7 @@ const MonthlyStatement = (user: any) => {
             </>
           )}
 
-          <div className="ml-auto flex items-end gap-2">
+          <div className="ml-auto flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
             <PrintFontInput
               id="fontSize"
               name="fontSize"
