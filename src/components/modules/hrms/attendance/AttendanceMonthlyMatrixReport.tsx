@@ -668,6 +668,8 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       <div className="flex flex-wrap items-end gap-3">
+        {/* The three fields share the width; the buttons sit at the right. */}
+        <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Select Branch')}</label>
           <BranchDropdown
@@ -676,16 +678,17 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
  branchDdl={branches}
  value={filters.branch_id?.toString() ?? ''}
  onChange={handleChange}
- className="min-w-60 font-medium text-sm p-2"
+ className="w-full font-medium text-sm p-2"
           />
         </div>
-        <div className="min-w-60">
+        <div>
           <DropdownCommon id="month" name="month" label={t('uiLabel.Month')} value={filters.month} data={monthOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="min-w-60">
+        <div>
           <DropdownCommon id="year" name="year" label={t('uiLabel.Year')} value={filters.year} data={yearOptions} onChange={handleChange} className="font-medium" />
         </div>
-        <div className="ml-auto flex flex-wrap items-end gap-2 max-md:ml-0">
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={() => loadReport()}
             buttonLoading={attendance.loading}

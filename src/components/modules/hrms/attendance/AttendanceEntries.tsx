@@ -1424,7 +1424,7 @@ const AttendanceEntries = ({ user }: any) => {
           {/* ml-auto: wrapped under the title on a tablet, the controls stay
               at the right, in line with the buttons of the box above. */}
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-            <div className="w-48">
+            <div className="w-40">
               <DropdownCommon
                 id="list_department_id"
                 name="list_department_id"
@@ -1434,7 +1434,7 @@ const AttendanceEntries = ({ user }: any) => {
                   setDepartmentId(e.target.value);
                   loadEntries({ ...filters, department_id: e.target.value });
                 }}
-                className="bg-transparent"
+                className="w-full bg-transparent"
               />
             </div>
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">

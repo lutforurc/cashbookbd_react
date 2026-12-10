@@ -401,8 +401,10 @@ const StockAlertProducts = ({ alertType }: Props) => {
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:items-center">
-          <div className="w-full sm:w-56">
+        {/* One wrapping row: the filters share the width, and the buttons sit
+            at the right of the last line rather than always on a line of their own. */}
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <div className="min-w-[min(180px,100%)] flex-1">
             <CategoryDropdown
               key={`${alertType}-category-${categoryId}`}
               onChange={(option: any) => {
@@ -415,7 +417,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             />
           </div>
 
-          <div className="w-full sm:w-56">
+          <div className="min-w-[min(180px,100%)] flex-1">
             <CategoryDropdown
               key={`${alertType}-brand-${brandId}`}
               onChange={(option: any) => {
@@ -429,7 +431,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
           </div>
 
           {alertType === 'slowMoving' ? (
-            <div className="w-full sm:w-32">
+            <div className="min-w-[min(120px,100%)] flex-1">
               <Input
  type="number"
  min="1"
@@ -444,7 +446,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             </div>
           ) : null}
 
-          <div className="w-full sm:w-40">
+          <div className="w-24 shrink-0">
             <SelectOption
               key={`${alertType}-per-page-${perPage}`}
               className="w-full!"
@@ -456,7 +458,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             />
           </div>
 
-          <div className="w-full sm:w-64">
+          <div className="min-w-[min(220px,100%)] flex-[2]">
             <SearchInput
  className="w-full! "
  search={search}
@@ -464,7 +466,7 @@ const StockAlertProducts = ({ alertType }: Props) => {
             />
           </div>
 
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <ButtonLoading
               label={t('uiLabel.Search')}
               icon={<FiSearch className="text-gray-500" />}

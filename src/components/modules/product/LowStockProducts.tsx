@@ -270,8 +270,10 @@ const LowStockProducts = () => {
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:items-center">
-          <div className="w-full sm:w-56">
+        {/* One wrapping row: the filters share the width, and the buttons sit
+            at the right of the last line rather than always on a line of their own. */}
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <div className="min-w-[min(180px,100%)] flex-1">
             <CategoryDropdown
               key={`category-${categoryId}`}
               onChange={(option: any) => {
@@ -284,7 +286,7 @@ const LowStockProducts = () => {
             />
           </div>
 
-          <div className="w-full sm:w-56">
+          <div className="min-w-[min(180px,100%)] flex-1">
             <CategoryDropdown
               key={`brand-${brandId}`}
               onChange={(option: any) => {
@@ -297,7 +299,7 @@ const LowStockProducts = () => {
             />
           </div>
 
-          <div className="w-full sm:w-40">
+          <div className="w-24 shrink-0">
             <SelectOption
               key={`per-page-${perPage}`}
               className="w-full!"
@@ -309,7 +311,7 @@ const LowStockProducts = () => {
             />
           </div>
 
-          <div className="w-full sm:w-64">
+          <div className="min-w-[min(220px,100%)] flex-[2]">
             <SearchInput
  className="w-full! "
  search={search}
@@ -317,7 +319,7 @@ const LowStockProducts = () => {
             />
           </div>
 
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <ButtonLoading
               label={t('uiLabel.Search')}
               icon={<FiSearch className="text-gray-500" />}

@@ -64,8 +64,10 @@ const ImportFiles = () => {
     <div className="pb-6">
       <HelmetTitle title={t('importFile.listTitle')} />
 
+      {/* The four fields share the width; Search and New File sit at the right. */}
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <div className="w-full md:w-44">
+        <div className="contents [&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+        <div>
           <DropdownCommon
             id="importStatus"
             name="status"
@@ -75,7 +77,7 @@ const ImportFiles = () => {
             data={[{ id: '', name: t('importFile.allStatuses') }, ...IMPORT_STATUSES.map((s) => ({ id: s, name: t(`importFile.status.${s}`) }))]}
           />
         </div>
-        <div className="w-full md:w-40">
+        <div>
           <InputDatePicker
             id="importFrom"
             name="from"
@@ -87,7 +89,7 @@ const ImportFiles = () => {
             className="w-full"
           />
         </div>
-        <div className="w-full md:w-40">
+        <div>
           <InputDatePicker
             id="importTo"
             name="to"
@@ -99,7 +101,7 @@ const ImportFiles = () => {
             className="w-full"
           />
         </div>
-        <div className="w-full md:w-60">
+        <div className="flex-[2]!">
           <InputElement
             id="importSearch"
             name="search"
@@ -111,6 +113,8 @@ const ImportFiles = () => {
             className="w-full"
           />
         </div>
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
         <ButtonLoading
           onClick={run}
           buttonLoading={loading}
@@ -128,6 +132,7 @@ const ImportFiles = () => {
             icon={<FiPlus className="text-lg" />}
           />
         )}
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-md border border-[rgb(var(--c-border))]">

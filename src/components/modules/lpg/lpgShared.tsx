@@ -300,9 +300,11 @@ export function LpgReport({
 
   return (
     <div>
+      {/* The filters share the width and the buttons sit at the right, so
+          they drop below only when the line is truly full. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        {filters}
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="contents [&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">{filters}</div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}

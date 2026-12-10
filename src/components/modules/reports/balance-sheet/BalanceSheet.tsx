@@ -620,60 +620,55 @@ const BalanceSheet = (user: any) => {
                   icon={<FiRotateCcw />}
                 />
               </div>
-              {/* Apply/Print sit in the grid. The two groups need about 500px
-                  together, so the cell is sized by the panel's width:
-                  - two columns (@xl): a full row of its own under the fields;
-                  - three columns (@3xl, 768px+): beside Report Type, spanning the
-                    two cells it leaves, which are wide enough from there on;
-                  - very wide (@7xl): the fifth column of a single row.
-                  Each group stays on one line; only on a phone, narrower than
-                  both together, does Print drop under Apply. */}
-              {!useFilterMenuEnabled && (
-              <div className="flex flex-wrap items-end justify-between gap-2 @xl:col-span-2 @7xl:col-span-1">
-                <div className="flex flex-nowrap items-end gap-2">
-                  <ButtonLoading
-                    label={t('uiLabel.Apply')}
-                    onClick={handleActionButtonClick}
-                    buttonLoading={buttonLoading}
-                    className="px-6"
-                    icon={<FiCheckSquare />}
-                  />
-                  <ButtonLoading
-                    label={t('uiLabel.Reset')}
-                    onClick={handleResetFilters}
-                    buttonLoading={false}
-                    className="px-4"
-                    icon={<FiRotateCcw />}
-                  />
-
-                </div>
-                <div className="flex flex-nowrap items-end justify-start gap-2">
-                  <PrintRowsInput
-                    type="number"
-                    id="bs-per-page"
-                    label=""
-                    value={perPage}
-                    onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
-                    className="w-20! text-center"
-                  />
-                  <PrintFontInput
-                    type="number"
-                    id="bs-font-size"
-                    label=""
-                    value={fontSize}
-                    onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
-                    className="w-20! text-center"
-                  />
-                  <PrintButton
-                    label={t('uiLabel.Print')}
-                    onClick={printDesigned}
-                    className="px-6"
-                    disabled={!hasReportData || writeOffPending}
-                  />
-                </div>
-              </div>
-              )}
             </FilterMenuShell>
+
+            {/* Apply/Reset and the print options sit beside the fields, at the
+                right of the last line, and drop below only when it is full. */}
+            {!useFilterMenuEnabled && (
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+              <div className="flex flex-nowrap items-end gap-2">
+                <ButtonLoading
+                  label={t('uiLabel.Apply')}
+                  onClick={handleActionButtonClick}
+                  buttonLoading={buttonLoading}
+                  className="px-6"
+                  icon={<FiCheckSquare />}
+                />
+                <ButtonLoading
+                  label={t('uiLabel.Reset')}
+                  onClick={handleResetFilters}
+                  buttonLoading={false}
+                  className="px-4"
+                  icon={<FiRotateCcw />}
+                />
+
+              </div>
+              <div className="flex flex-nowrap items-end justify-start gap-2">
+                <PrintRowsInput
+                  type="number"
+                  id="bs-per-page"
+                  label=""
+                  value={perPage}
+                  onChange={(e: any) => setPerPage(Number(e.target.value) || 0)}
+                  className="w-20! text-center"
+                />
+                <PrintFontInput
+                  type="number"
+                  id="bs-font-size"
+                  label=""
+                  value={fontSize}
+                  onChange={(e: any) => setFontSize(Number(e.target.value) || 12)}
+                  className="w-20! text-center"
+                />
+                <PrintButton
+                  label={t('uiLabel.Print')}
+                  onClick={printDesigned}
+                  className="px-6"
+                  disabled={!hasReportData || writeOffPending}
+                />
+              </div>
+            </div>
+            )}
 
             <div className={`${useFilterMenuEnabled ? "hidden min-w-[180px] flex-1 text-sm text-slate-600 md:block dark:text-slate-300" : "hidden"}`}>
               {t('uiLabel.Use the filter')}

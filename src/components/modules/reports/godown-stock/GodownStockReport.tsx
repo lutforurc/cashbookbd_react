@@ -164,6 +164,8 @@ const GodownStockReport = ({ user }: any) => {
 
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
+          {/* The three fields share the width; the buttons sit at the right. */}
+          <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("uiLabel.Select Branch")}</label>
             {branchDdlData.isLoading ? <Loader /> : null}
@@ -174,7 +176,7 @@ const GodownStockReport = ({ user }: any) => {
                 setRows([]);
               }}
               value={branchId == null ? "" : String(branchId)}
-              className="w-full font-medium text-sm p-2 min-w-[260px]"
+              className="w-full font-medium text-sm p-2"
               branchDdl={dropdownData}
             />
           </div>
@@ -187,7 +189,7 @@ const GodownStockReport = ({ user }: any) => {
  id="warehouse"
  onChange={handleWarehouseChange}
  emptyLabel={t("reportUiA.godownStock.allWarehouse")}
- className="w-full font-medium text-sm p-2 min-w-[260px]"
+ className="w-full font-medium text-sm p-2"
  warehouseDdl={warehouseOptions}
  defaultValue={godownId == null ? "" : String(godownId)}
             />
@@ -197,13 +199,14 @@ const GodownStockReport = ({ user }: any) => {
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t("uiLabel.End Date")}</label>
             <InputDatePicker
  setCurrentDate={setEndDate}
- className="font-medium text-sm w-full min-w-[220px]"
+ className="font-medium text-sm w-full"
  selectedDate={endDate}
  setSelectedDate={setEndDate}
             />
           </div>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
