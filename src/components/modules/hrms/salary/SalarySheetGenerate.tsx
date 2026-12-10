@@ -1071,8 +1071,12 @@ const SalarySheetGenerate = ({ user }: any) => {
 
       {/* ===== Top Bar ===== */}
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-      <div className="flex flex-wrap justify-between items-center gap-2">
-        <div className="max-w-280 flex flex-wrap gap-y-2 lg:flex-nowrap">
+      {/* One wrapping row: the five filters share the width, and Search with
+          Salary Generate sit at the right of the last line, so a line only
+          breaks when the next field truly will not fit. */}
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
+          <div>
           <BranchDropdown
             defaultValue={branchId?.toString()}
             onChange={(e: any) => {
@@ -1081,31 +1085,32 @@ const SalarySheetGenerate = ({ user }: any) => {
               setEmployees([]);
               setSearched(false);
             }}
-            className="w-60 font-medium text-sm p-2 mr-2 "
+            className="w-full font-medium text-sm p-2"
             branchDdl={dropdownData}
           />
+          </div>
 
-          <div className="mr-2">
+          <div>
             <DropdownCommon
               id="department_id"
               name="department_id"
               value={departmentId}
               data={departmentOptions}
               onChange={(e) => setDepartmentId(e.target.value)}
-              className="min-w-40 bg-transparent"
+              className="w-full bg-transparent"
             />
           </div>
 
-          <div className="mr-2 w-full">
+          <div>
             <MultiSelectDropdown
               options={designationLevelOptions}
               value={designationLevels}
               onChange={setDesignationLevels}
-              className="w-60"
+              className="w-full"
             />
           </div>
 
-          <div className="mr-2">
+          <div>
             <DropdownCommon
               id="salary_sheet_type"
               name="salary_sheet_type"
@@ -1116,31 +1121,31 @@ const SalarySheetGenerate = ({ user }: any) => {
                 setEmployees([]);
                 setSearched(false);
               }}
-              className="min-w-40 bg-transparent"
+              className="w-full bg-transparent"
             />
           </div>
 
-          <div className="mr-2">
+          <div>
             <MonthDropdown
               id="month_id"
               name="month_id"
               value={monthId}
-              className="bg-transparent ml-2 mr-2 min-w-35"
+              className="w-full bg-transparent"
               onChange={handleOnMonthChange}
             />
           </div>
 
+        </div>
+
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={handleSearchButton}
             buttonLoading={searchLoading}
             disabled={searchLoading}
             label={t('uiLabel.Search')}
             icon={<FiSearch className="mr-2" />}
-            className="whitespace-nowrap p-2 ml-2 mr-2"
+            className="whitespace-nowrap p-2"
           />
-        </div>
-
-        <div className="flex gap-2">
           {branchId && (
             <ButtonLoading
               onClick={() => {

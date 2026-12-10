@@ -1259,14 +1259,18 @@ const CustomerSupplier = () => {
       </div>
 
       {/* Top Search Panel */}
-      <div className="flex overflow-x-auto items-end justify-between mb-1">
+      {/* Wraps rather than scrolling sideways, grouped by kind: the filters,
+          then the search box with its button, then the print options, and Add
+          Customer at the right. A line only breaks between groups. */}
+      <div className="mb-1 flex flex-wrap items-end gap-2">
         {/* Enter anywhere on this row is the same as pressing Search -- see
             handleSearchKeyDown, which ignores every control here but the box. */}
-        <div className="flex items-end" onKeyDown={handleSearchKeyDown}>
+        <div className="contents" onKeyDown={handleSearchKeyDown}>
+          <div className="flex flex-wrap items-end gap-2">
           {/* The classification, drawn and wired exactly as the Due List draws
               its own: the same four values, the same field, the same wording on
               the empty one. */}
-          <div className="mr-1 md:mr-2">
+          <div className="min-w-[160px]">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
               {t('uiLabel.Client Type')}
             </label>
@@ -1275,7 +1279,7 @@ const CustomerSupplier = () => {
               name="party_type_id"
               value={partyTypeId}
               onChange={handlePartyTypeChange}
-              className="font-medium text-sm"
+              className="w-full font-medium text-sm"
               data={customerTypeFilter}
             />
           </div>
@@ -1285,7 +1289,7 @@ const CustomerSupplier = () => {
               so the ones nobody holds are reachable too. Drawn beside the
               classification because the two narrow the same list. */}
           {handleByEmployeeOn && (
-            <div className="mr-1 md:mr-2">
+            <div className="min-w-[160px]">
               <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                 {t('uiLabel.Employee')}
               </label>
@@ -1294,7 +1298,7 @@ const CustomerSupplier = () => {
                 name="handle_by_employee_id"
                 value={employeeId}
                 onChange={handleEmployeeChange}
-                className="font-medium text-sm"
+                className="w-full font-medium text-sm"
                 data={employeeFilterData}
               />
             </div>
@@ -1303,8 +1307,8 @@ const CustomerSupplier = () => {
           <SelectOption
             onChange={handleSelectChange}
             value={perPage === 0 ? '' : String(perPage)}
-            className="mr-1 md:mr-2"
           />
+          </div>
 
           {/* The box takes comparisons as well as a word -- "> 200" narrows to
               the parties whose Balance meets it, and "> 0 and < 500" narrows to
@@ -1318,11 +1322,12 @@ const CustomerSupplier = () => {
           {/* The ▾ on the box's right edge offers the branch's balance ranges;
               picking one types its expression in and searches. The box stays
               free text. See BalanceRangeMenu. */}
-          <div className="flex">
+          <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-end gap-2">
+          <div className="flex min-w-0 flex-1">
             <SearchInput
               search={searchText}
               setSearchValue={setSearchText}
-              className="text-nowrap"
+              className="w-full text-nowrap"
               placeholder={t('stockUi.customer.searchPlaceholder')}
             />
             <BalanceRangeMenu
@@ -1340,6 +1345,7 @@ const CustomerSupplier = () => {
             className="whitespace-nowrap"
             icon={<FiSearch size={15} />}
           />
+          </div>
 
           {/* Beside Search, in the same row: everything below it is the answer
               to what is above it, and the sheet it prints carries the same
@@ -1348,8 +1354,8 @@ const CustomerSupplier = () => {
               Rows and Font are the two boxes every print toolbar carries (the
               Cash Book draws the same pair); Print stands last. Both belong to
               the paper alone -- see the note over printRowsPerPage. */}
-          <div className="ml-2">
-            
+          <div className="ml-auto flex items-end gap-2">
+          <div>
             <PrintRowsInput
               id="printRowsPerPage"
               name="printRowsPerPage"
@@ -1361,8 +1367,7 @@ const CustomerSupplier = () => {
             />
           </div>
 
-          <div className="ml-2">
-            
+          <div>
             <PrintFontInput
               id="printFontSize"
               name="printFontSize"
@@ -1380,6 +1385,7 @@ const CustomerSupplier = () => {
             className="whitespace-nowrap"
             disabled={printingList}
           />
+          </div>
         </div>
 
         <ButtonLoading

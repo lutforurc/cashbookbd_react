@@ -1511,7 +1511,7 @@ const Orders = () => {
                   className={
                     useFilterMenuEnabled
                       ? 'space-y-3'
-                      : 'grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-6'
+                      : 'flex flex-wrap items-end gap-3 [&>*]:min-w-[min(200px,100%)] [&>*]:flex-1'
                   }
                 >
                   {useFilterMenuEnabled && (
@@ -1602,7 +1602,7 @@ const Orders = () => {
                     />
                   </div>
 
-                  <div className={useFilterMenuEnabled ? '' : 'xl:hidden'}>
+                  <div className={useFilterMenuEnabled ? '' : 'hidden'}>
                     <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
                       {t('uiLabel.Search')}
                     </label>
@@ -1643,9 +1643,13 @@ const Orders = () => {
               ? t('trxUi.filtersApplied') : t('uiLabel.Use the filter')}
           </div>
 
+          {/* Grouped by kind: the search box with Apply and Reset beside it at
+              every width (it used to show here only from xl, and fall into
+              the field grid alone below that), then the print options and
+              New Order together at the right. */}
           <div className={useFilterMenuEnabled ? 'hidden' : 'flex flex-wrap items-end justify-between gap-3'}>
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="hidden xl:block xl:min-w-[300px]">
+            <div className="flex min-w-[min(420px,100%)] flex-1 flex-wrap items-end gap-2">
+              <div className="min-w-[min(240px,100%)] flex-1">
                 <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
                   {t('uiLabel.Search')}
                 </label>
@@ -1672,7 +1676,7 @@ const Orders = () => {
               />
 
             </div>
-            <div className="flex flex-wrap items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               <div className="shrink-0">
                 <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24!" />
               </div>
