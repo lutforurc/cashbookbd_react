@@ -17,6 +17,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import Pagination from '../../utils/utils-functions/Pagination';
 import InputElement from '../../utils/fields/InputElement';
+import PrintFontInput from '../../utils/fields/PrintFontInput';
 import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { useDispatch, useSelector } from 'react-redux';
 import { chartDate } from '../../utils/utils-functions/formatDate';
@@ -78,6 +79,8 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
   });
 
   const printRef = useRef<HTMLDivElement>(null);
+  // Type size of the printed sheet; empty keeps the sheet's own 12px.
+  const [fontSize, setFontSize] = useState(0);
   const rows = Array.isArray(data.rows) ? data.rows : [];
   const meta = data?.meta || {};
   const page = Number(meta.page || filters.page || 1);
@@ -277,6 +280,19 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             className="min-w-[110px] whitespace-nowrap px-5"
             icon={<FiRefreshCcw className="mr-2" />}
           />
+          <PrintFontInput
+            id="audit-print-font"
+            name="fontSize"
+            label=""
+            type="text"
+            value={fontSize ? String(fontSize) : ''}
+            placeholder="12"
+            onChange={(e) => {
+              const n = parseInt(e.target.value, 10);
+              setFontSize(Number.isNaN(n) || n < 0 ? 0 : n);
+            }}
+            className="font-medium text-sm w-20! text-center"
+          />
           <PrintButton label="Print" onClick={handlePrint} className="" disabled={!rows.length} />
           <Button
             type="button"
@@ -328,7 +344,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             {filters.date_from || 'Beginning'} to {filters.date_to || 'Today'}
             {filters.action ? ` | Action: ${actionLabel(filters.action)}` : ''}
           </p>
-          <table className="w-full border-collapse text-xs" style={{ borderColor: 'rgb(var(--c-slate-300))' }}>
+          <table className="w-full border-collapse text-xs" style={{ borderColor: 'rgb(var(--c-slate-300))', fontSize: fontSize || undefined }}>
             <thead>
               <tr>
                 {['Action At', 'Attendance Date', 'Employee', 'Serial', 'Branch/Project', 'Action', 'Action By', 'Remarks'].map((head) => (

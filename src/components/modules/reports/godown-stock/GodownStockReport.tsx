@@ -144,7 +144,7 @@ const GodownStockReport = ({ user }: any) => {
     documentTitle: `${t("uiLabel.Godown Stock Report")} - ${dayjs(endDate).format("DD-MM-YYYY")}`,
   });
   // The branch's saved Godown Stock paper, or the old sheet.
-  const { printPaper, paper } = useSavedPaper("godown_stock", t("uiLabel.Godown Stock Report"));
+  const { printPaper, paper, printBoxes } = useSavedPaper("godown_stock", t("uiLabel.Godown Stock Report"));
   const handlePrint = () =>
     printPaper({
       fallback: printOld,
@@ -221,6 +221,7 @@ const GodownStockReport = ({ user }: any) => {
               icon={<FiRotateCcw />}
               className="px-4"
             />
+            {printBoxes}
             <PrintButton onClick={handlePrint} label={t("uiLabel.Print")} className="px-6" disabled={!rows.length} />
           </div>
         </div>

@@ -113,7 +113,7 @@ const ProjectSummaryReport = ({ user }: any) => {
   });
 
   // The branch's saved Project Summary paper, else the old print.
-  const { printPaper, paper } = useSavedPaper('project_summary', t('uiLabel.Project Summary Report'));
+  const { printPaper, paper, printBoxes } = useSavedPaper('project_summary', t('uiLabel.Project Summary Report'));
   const onPrint = () =>
     printPaper({
       branchId,
@@ -203,6 +203,7 @@ const ProjectSummaryReport = ({ user }: any) => {
               icon={<FiRotateCcw />}
               className="px-4"
             />
+            {printBoxes}
             <PrintButton onClick={onPrint} label={t('uiLabel.Print')} className="px-6" disabled={!projectData.length} />
           </div>
         </div>

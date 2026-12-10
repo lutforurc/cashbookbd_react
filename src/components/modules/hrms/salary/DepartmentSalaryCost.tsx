@@ -14,6 +14,7 @@ import httpService from '../../../services/httpService';
 import { API_SALARY_DEPARTMENT_COST_URL } from '../../../services/apiRoutes';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import PadPrinting from '../../../utils/utils-functions/PadPrinting';
+import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import { rl } from '../../../../i18n/reportLabel';
 import { useLanguage } from '../../../../i18n/useLanguage';
 import { useLocalDigits } from '../../../../i18n/useLocalDigits';
@@ -53,6 +54,8 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
+  // Type size of the printed table; empty keeps the table's own size.
+  const [fontSize, setFontSize] = useState(0);
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: rl('Department Salary Cost') });
 
   useEffect(() => {
@@ -134,13 +137,35 @@ const DepartmentSalaryCost: React.FC<{ user?: any }> = ({ user }) => {
           />
         </div>
         <ButtonLoading onClick={search} buttonLoading={loading} disabled={loading} label={t('uiLabel.Search')} icon={<FiSearch className="mr-2" />} className="whitespace-nowrap" />
-        {rows.length > 0 && <PrintButton onClick={() => handlePrint()} label={t('uiLabel.Print')} className="whitespace-nowrap" />}
+        {rows.length > 0 && (
+          <>
+            <PrintFontInput
+              id="dept-cost-print-font"
+              name="fontSize"
+              label=""
+              type="text"
+              value={fontSize ? String(fontSize) : ''}
+              placeholder="14"
+              onChange={(e) => {
+                const n = parseInt(e.target.value, 10);
+                setFontSize(Number.isNaN(n) || n < 0 ? 0 : n);
+              }}
+              className="font-medium text-sm w-20! text-center"
+            />
+            <PrintButton onClick={() => handlePrint()} label={t('uiLabel.Print')} className="whitespace-nowrap" />
+          </>
+        )}
       </div>
 
       <Table columns={columns} data={data} />
 
       <div className="hidden">
-        <div ref={printRef} className="p-4 text-gray-900">
+        {/* A size from the box reaches every cell; the table's own classes would otherwise win. */}
+        <div
+          ref={printRef}
+          className={`p-4 text-gray-900 ${fontSize ? '[&_table_*]:text-[length:inherit]' : ''}`}
+          style={fontSize ? { fontSize } : undefined}
+        >
           <PadPrinting />
           <h2 className="my-2 text-center text-lg font-bold">{rl('Department Salary Cost')}</h2>
           <Table columns={columns} data={data} />

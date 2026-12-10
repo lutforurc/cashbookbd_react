@@ -210,13 +210,13 @@
   "realestate-project-summary-report": {
     "title": "প্রকল্পের সারসংক্ষেপ",
     "module": "Real Estate",
-    "updated": "08/12/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি প্রকল্পের খরচ, আয়, ক্রয়, লেবার, ইউনিট, বিক্রি, আদায় ও বাকি এক সারিতে দেখা যায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ real.estate.project.summary.view permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Project Reports → Project Summary", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Paper থেকে Project Summary নির্বাচন করে ছাপার নকশা সাজানো যায়; কোনো নকশা সেভ না থাকলে Print আগের মতোই ছাপে।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Project Reports → Project Summary", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Paper থেকে Project Summary নির্বাচন করে ছাপার নকশা সাজানো যায়; কোনো নকশা সেভ না থাকলে Print আগের মতোই ছাপে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "ফল পড়া", "steps": ["Project, Expense, Income, Purchase, Labour, Units, Sold, Received, Outstanding ও P&L দেখা যায়।", "নিচে Total সারি; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "তারিখের পরিসর বদলালে সব অঙ্ক বদলাবে — একই পরিসরে তুলনা করুন।" }
     ]
