@@ -263,22 +263,22 @@ const handleToggle = (row: any) => {
   return (
     <div>
       <HelmetTitle title={t('uiLabel.List of Units')} />
-      <div className="flex flex-wrap lg:flex-nowrap gap-y-1 mb-1 justify-between">
-        <div className='flex flex-wrap lg:flex-nowrap gap-y-1'>
-          <SelectOption onChange={handleSelectChange} className="mr-2" />
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 max-sm:w-full">
+          <SelectOption onChange={handleSelectChange} className="shrink-0" />
           <BranchDropdown
             defaultValue={branchId?.toString()}
             onChange={(e: any) => {
               const value = e.target.value;
               setBranchId(value === '' ? '' : Number(value));
             }}
-            className="w-44! sm:w-64! font-medium text-sm p-2 mr-2"
+            className="w-full! sm:w-64! font-medium text-sm p-2"
             branchDdl={dropdownData}
           />
         </div>
 
         <ButtonLoading
-          className=""
+          className="max-sm:w-full"
           onClick={handleCreateUnit}
           label={t('uiLabel.New Unit')}
           icon={ <FiPlus className="text-lg" /> }

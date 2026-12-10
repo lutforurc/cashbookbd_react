@@ -1538,8 +1538,21 @@ input[type='checkbox'].cb-pretty:checked::after {
     min-width: 0;
     margin-left: 0;
     margin-right: 0;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
   #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
     width: 100%;
+  }
+  /* The same group laid out as a one-column grid (it stacks its buttons on
+     a phone): one row, equal columns. */
+  #root .grid.grid-cols-1:has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  #root .grid.grid-cols-1:has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 }

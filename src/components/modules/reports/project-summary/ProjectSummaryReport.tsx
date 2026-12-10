@@ -167,7 +167,7 @@ const ProjectSummaryReport = ({ user }: any) => {
             </label>
             <InputDatePicker
  setCurrentDate={setStartDate}
- className="font-medium text-sm w-full min-w-[220px]"
+ className="font-medium text-sm w-full"
  selectedDate={startDate}
  setSelectedDate={setStartDate}
             />
@@ -179,7 +179,7 @@ const ProjectSummaryReport = ({ user }: any) => {
             </label>
             <InputDatePicker
  setCurrentDate={setEndDate}
- className="font-medium text-sm w-full min-w-[220px]"
+ className="font-medium text-sm w-full"
  selectedDate={endDate}
  setSelectedDate={setEndDate}
             />
