@@ -1565,4 +1565,11 @@ input[type='checkbox'].cb-pretty:checked::after {
   #root main .flex-wrap > :is(button, a)[class*='control-height']:last-child:not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
     flex-grow: 1;
   }
+  /* ...and so does a plain wrapper holding just that one button. */
+  #root main .flex-wrap > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+    flex-grow: 1;
+  }
+  #root main .flex-wrap > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) > button {
+    width: 100%;
+  }
 }
