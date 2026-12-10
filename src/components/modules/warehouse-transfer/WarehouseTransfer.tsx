@@ -795,7 +795,7 @@ const BranchTransfer = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 mb-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 mb-3">
         {isUpdatingLine ? (
           <ButtonLoading
             onClick={handleUpdateProduct}

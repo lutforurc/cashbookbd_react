@@ -131,7 +131,7 @@ const VoucherApproval = () => {
         </div>
         </div>
 
-        <div className={`grid grid-cols-1 gap-1 md:grid-cols-3`}>
+        <div className={`grid grid-cols-1 gap-1 sm:grid-cols-3`}>
           <ButtonLoading
             onClick={handleSave}
             buttonLoading={saveButtonLoading}

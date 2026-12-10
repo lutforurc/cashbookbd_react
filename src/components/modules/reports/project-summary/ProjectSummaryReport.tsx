@@ -148,7 +148,7 @@ const ProjectSummaryReport = ({ user }: any) => {
 
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div>
+          <div className="min-w-[min(260px,100%)] flex-1">
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}
             </label>
@@ -156,36 +156,39 @@ const ProjectSummaryReport = ({ user }: any) => {
             <BranchDropdown
               onChange={(e: any) => setBranchId(e.target.value)}
               value={branchId == null ? "" : String(branchId)}
-              className="w-full font-medium text-sm p-2 min-w-[260px]"
+              className="w-full font-medium text-sm p-2"
               branchDdl={dropdownData}
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.Start Date')}
-            </label>
-            <InputDatePicker
- setCurrentDate={setStartDate}
- className="font-medium text-sm w-full"
- selectedDate={startDate}
- setSelectedDate={setStartDate}
-            />
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(340px,100%)] flex-[2_1_340px] gap-3">
+            <div className="min-w-0 flex-1">
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.Start Date')}
+              </label>
+              <InputDatePicker
+   setCurrentDate={setStartDate}
+   className="font-medium text-sm w-full"
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.End Date')}
+              </label>
+              <InputDatePicker
+   setCurrentDate={setEndDate}
+   className="font-medium text-sm w-full"
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.End Date')}
-            </label>
-            <InputDatePicker
- setCurrentDate={setEndDate}
- className="font-medium text-sm w-full"
- selectedDate={endDate}
- setSelectedDate={setEndDate}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
             <ButtonLoading
               onClick={handleLoad}
               buttonLoading={loading}
