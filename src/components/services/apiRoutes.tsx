@@ -804,6 +804,14 @@ export const API_CONTACT_DELETE_URL = `${API_BASE_URL}/contact/delete/`;
 
 // Area Route
 export const API_DDL_AREA_LIST_URL = `${API_BASE_URL}/area/ddl-list`;
+export const API_SOMITY_AREA_LIST_URL = `${API_BASE_URL}/area/list`;
+export const API_SOMITY_AREA_ADDRESS_DDL_URL = `${API_BASE_URL}/area/address-ddl`;
+export const API_SOMITY_AREA_STORE_URL = `${API_BASE_URL}/area/store`;
+export const API_SOMITY_AREA_UPDATE_URL = `${API_BASE_URL}/area/update`;
+export const API_SOMITY_AREA_DELETE_URL = `${API_BASE_URL}/area/delete`;
+export const API_SOMITY_AREA_MEMBERS_URL = `${API_BASE_URL}/area/members`;
+export const API_SOMITY_AREA_COLLECTION_URL = `${API_BASE_URL}/area/collection`;
+export const API_SOMITY_AREA_COLLECTION_DATE_URL = `${API_BASE_URL}/area/collection-date`;
 
 // Image Upload Route
 // /admin/voucher/upload/{id}

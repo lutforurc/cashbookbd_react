@@ -162,7 +162,8 @@
       "Old Software": "Old Software",
       "Reseller Dashboard": "Reseller Dashboard",
       "Invoice": "ইনভয়েস",
-      "LPG Business": "এলপিজি ব্যবসা"
+      "LPG Business": "এলপিজি ব্যবসা",
+      "Somity / Area": "সমিতি / এলাকা"
     },
     "hints": {
       "Quotation": "কোটেশন মেনু দেখায়: কাস্টমার ও সম্ভাব্য ক্রেতার জন্য দামের প্রস্তাব, তার রিভিশন, আর গৃহীত কোটেশন থেকে বিক্রয় ইনভয়েস।",
@@ -179,7 +180,8 @@
       "Old Software": "Old Software মেনু দেখায়: পুরনো ERP থেকে আনা রেকর্ড ও হিসাব।",
       "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।",
       "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।",
-      "LPG Business": "এলপিজি ব্যবসা মেনু দেখায়: সিলিন্ডার সেটআপ ও দাম, এলপিজি বিক্রয় ও রিফিল ক্রয়, খালি গ্রহণ ও ফেরত, কাস্টমার ও কোম্পানির কাছে পাওনা সিলিন্ডার, আর এলপিজি রিপোর্ট।"
+      "LPG Business": "এলপিজি ব্যবসা মেনু দেখায়: সিলিন্ডার সেটআপ ও দাম, এলপিজি বিক্রয় ও রিফিল ক্রয়, খালি গ্রহণ ও ফেরত, কাস্টমার ও কোম্পানির কাছে পাওনা সিলিন্ডার, আর এলপিজি রিপোর্ট।",
+      "Somity / Area": "Customers-এর ভেতরে সমিতি / এলাকার চারটি ট্যাব দেখায়: Area Information, Area-wise Balance, Somity-wise Collection ও Collection Date।"
     }
   },
   "importFile": {
@@ -1396,7 +1398,11 @@
     "Buyer Dues": "ক্রেতার বাকি",
     "Unit Handover": "ইউনিট হস্তান্তর",
     "Cash Expense": "নগদ খরচ",
-    "Bank Expense": "ব্যাংক খরচ"
+    "Bank Expense": "ব্যাংক খরচ",
+    "Area Information": "এলাকার তথ্য",
+    "Area-wise Balance": "এলাকাভিত্তিক ব্যালেন্স",
+    "Somity-wise Collection": "সমিতিভিত্তিক আদায়",
+    "Collection Date": "আদায়ের তারিখ"
   },
   "uiLabel": {
     "(Cancelled)": "(বাতিল)",
@@ -12404,5 +12410,83 @@
     "orderVsDelivery": "পণ্য অনুযায়ী অর্ডার ও ডেলিভারি",
     "invoiceList": "ইনভয়েস তালিকা",
     "overDelivered": "* অর্ডারের চেয়ে বেশি ডেলিভারি হয়েছে।"
+  },
+  "areaInfo": {
+    "title": "এলাকার তথ্য",
+    "loadFailed": "এলাকার তালিকা আনা যায়নি",
+    "ddlFailed": "বিভাগ, জেলা ও অফিসারের তালিকা আনা যায়নি",
+    "searchPlaceholder": "সমিতি, নম্বর, অফিসার খুঁজুন...",
+    "add": "এলাকা যোগ করুন",
+    "sl": "ক্রম",
+    "somityName": "সমিতির নাম",
+    "somityNo": "সমিতি নং",
+    "collectionDay": "আদায়ের তারিখ",
+    "fieldOfficer": "মাঠ কর্মকর্তা",
+    "upazila": "উপজেলা",
+    "members": "সদস্য",
+    "dr": "ডেবিট",
+    "cr": "ক্রেডিট",
+    "actions": "কাজ",
+    "edit": "সম্পাদনা",
+    "delete": "মুছুন",
+    "noData": "কোনো এলাকা পাওয়া যায়নি",
+    "addTitle": "এলাকা যোগ করুন",
+    "editTitle": "এলাকা সম্পাদনা",
+    "close": "বন্ধ করুন",
+    "division": "বিভাগ",
+    "district": "জেলা",
+    "select": "নির্বাচন করুন",
+    "somityCode": "সমিতি কোড",
+    "nameEnglish": "নাম (ইংরেজি)",
+    "nameBangla": "নাম (বাংলা)",
+    "cancel": "বাতিল",
+    "save": "সংরক্ষণ করুন",
+    "saved": "এলাকা সংরক্ষিত হয়েছে",
+    "saveFailed": "এলাকা সংরক্ষণ করা যায়নি",
+    "deleted": "এলাকা মুছে ফেলা হয়েছে",
+    "deleteFailed": "এলাকা মোছা যায়নি",
+    "deleteTitle": "এলাকা মুছুন",
+    "deleteMessage": "{{name}} এলাকাটি মুছবেন?",
+    "needUpazila": "বিভাগ, জেলা ও উপজেলা নির্বাচন করুন",
+    "needCode": "সমিতি কোড লিখুন",
+    "needName": "ইংরেজি নাম লিখুন",
+    "needBangla": "বাংলা নাম লিখুন",
+    "needDay": "আদায়ের তারিখ ১ থেকে ২৮-এর মধ্যে একটি দিন হতে হবে"
+  },
+  "areaBalance": {
+    "title": "এলাকাভিত্তিক ব্যালেন্স",
+    "print": "প্রিন্ট",
+    "somity": "সমিতি",
+    "openMembers": "সদস্য দেখতে ক্লিক করুন",
+    "memberCount": "{{n}} জন সদস্য",
+    "total": "মোট",
+    "membersFailed": "সদস্যদের তালিকা আনা যায়নি",
+    "name": "নাম",
+    "mobile": "মোবাইল",
+    "noMembers": "এই এলাকায় কোনো সদস্য নেই",
+    "asOf": "তারিখ পর্যন্ত",
+    "run": "দেখুন",
+    "asOfLine": "{{date}} পর্যন্ত"
+  },
+  "areaCollection": {
+    "title": "সমিতিভিত্তিক আদায়",
+    "from": "শুরু",
+    "to": "শেষ",
+    "received": "আদায়",
+    "paid": "প্রদান",
+    "pickDates": "দুটি তারিখই নির্বাচন করুন",
+    "periodLine": "{{from}} থেকে {{to}}"
+  },
+  "areaCollectionDate": {
+    "title": "আদায়ের তারিখ",
+    "month": "মাস",
+    "pickMonth": "একটি মাস নির্বাচন করুন",
+    "collectionDate": "আদায়ের তারিখ",
+    "due": "বকেয়া",
+    "toCollect": "আদায় করতে হবে",
+    "statusCollected": "আদায় হয়েছে",
+    "statusToday": "আজ",
+    "statusDue": "এখনো বাকি",
+    "monthLine": "মাস: {{month}}"
   }
 }

@@ -227,6 +227,10 @@ import AddProductUnit from './components/modules/product/unit/AddProductUnit';
 import ProductUnits from './components/modules/product/unit/ProductUnits';
 import EditCustomerSupplier from './components/modules/customer-supplier/EditCustomerSupplier';
 import CustomerOpeningImport from './components/modules/customer-supplier/CustomerOpeningImport';
+import AreaInformation from './components/modules/customer-supplier/area/AreaInformation';
+import AreaBalance from './components/modules/customer-supplier/area/AreaBalance';
+import AreaCollection from './components/modules/customer-supplier/area/AreaCollection';
+import AreaCollectionDate from './components/modules/customer-supplier/area/AreaCollectionDate';
 import UnitSalePage from './components/modules/real-estate/sales/UnitSalePage';
 import ProjectExpense from './components/modules/real-estate/project-expense/ProjectExpense';
 import ProjectIncome from './components/modules/real-estate/project-income/ProjectIncome';
@@ -599,6 +603,12 @@ function App() {
                 </Route>
                 <Route element={<RequirePermission permissions={userPermissions} anyOf={['party.opening.edit']} loading={permissionsLoading} />}>
                   <Route path={routes.customer_opening_import} element={<CustomerOpeningImport />} />
+                </Route>
+                <Route element={<RequirePermission permissions={userPermissions} anyOf={['cs.view']} loading={permissionsLoading} />}>
+                  <Route path={routes.area_information} element={<AreaInformation />} />
+                  <Route path={routes.area_balance} element={<AreaBalance />} />
+                  <Route path={routes.area_collection} element={<AreaCollection />} />
+                  <Route path={routes.area_collection_date} element={<AreaCollectionDate />} />
                 </Route>
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['coa.l3.view']} loading={permissionsLoading} />}>

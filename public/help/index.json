@@ -169,6 +169,10 @@
         "customer-supplier-list",
         "customer-supplier-form",
         "customer-opening-import",
+        "area-information",
+        "area-balance",
+        "area-collection",
+        "area-collection-date",
         "customer-portal-password"
       ]
     },

@@ -166,7 +166,10 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
         peekNextMonth
         placeholderText={placeholder ? placeholder : t('shellUi.enterValidDate')}
         wrapperClassName="w-full"
-        popperClassName={month ? 'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}
+        // Opened from the field's left edge: centred under it, the wider month
+        // calendar reached left past the field and slid under the sidebar.
+        popperPlacement="bottom-start"
+        popperClassName={month ?'cashbook-month-picker-popper' : year ? 'cashbook-year-picker-popper' : 'cashbook-date-picker-popper'}
         calendarClassName={month ? 'cashbook-month-picker' : year ? 'cashbook-year-picker' : undefined}
         dropdownMode="select"
         onKeyDown={handleKeyDown}

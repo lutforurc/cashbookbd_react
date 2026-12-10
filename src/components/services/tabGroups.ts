@@ -177,6 +177,10 @@ export const VR_AUDIT_TABS: RouteTab[] = [
 export const PARTY_TABS: RouteTab[] = [
   { label: 'Customers', path: routes.supplier_customer_list, permission: 'cs.view' },
   { label: 'Opening Import', path: routes.customer_opening_import, permission: 'party.opening.edit' },
+  { label: 'Area Information', path: routes.area_information, permission: 'cs.view' },
+  { label: 'Area-wise Balance', path: routes.area_balance, permission: 'cs.view' },
+  { label: 'Somity-wise Collection', path: routes.area_collection, permission: 'cs.view' },
+  { label: 'Collection Date', path: routes.area_collection_date, permission: 'cs.view' },
 ];
 
 export const COA_TABS: RouteTab[] = [

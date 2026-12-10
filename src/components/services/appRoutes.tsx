@@ -418,6 +418,10 @@ const ROUTES = {
   supplier_customer_add: '/customer-supplier/create',
   supplier_customer_edit: '/customer-supplier/edit/:id',
   customer_opening_import: '/customer/opening-import',
+  area_information: '/customer/area-information',
+  area_balance: '/customer/area-balance',
+  area_collection: '/customer/area-collection',
+  area_collection_date: '/customer/area-collection-date',
 
   customer_dashboard: '/customer-dashboard',
 

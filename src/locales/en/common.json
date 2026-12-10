@@ -162,7 +162,8 @@
       "Old Software": "Old Software",
       "Reseller Dashboard": "Reseller Dashboard",
       "Invoice": "Invoice",
-      "LPG Business": "LPG Business"
+      "LPG Business": "LPG Business",
+      "Somity / Area": "Somity / Area"
     },
     "hints": {
       "Quotation": "Shows the Quotation menu: price quotes for customers and prospects, their revisions, and turning an accepted quote into a sales invoice.",
@@ -179,7 +180,8 @@
       "Old Software": "Shows the Old Software menu: the records and accounts brought over from the old ERP.",
       "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission.",
       "Invoice": "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice.",
-      "LPG Business": "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports."
+      "LPG Business": "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports.",
+      "Somity / Area": "Shows the four Somity / Area tabs under Customers: Area Information, Area-wise Balance, Somity-wise Collection and Collection Date."
     }
   },
   "importFile": {
@@ -1396,7 +1398,11 @@
     "Buyer Dues": "Buyer Dues",
     "Unit Handover": "Unit Handover",
     "Cash Expense": "Cash Expense",
-    "Bank Expense": "Bank Expense"
+    "Bank Expense": "Bank Expense",
+    "Area Information": "Area Information",
+    "Area-wise Balance": "Area-wise Balance",
+    "Somity-wise Collection": "Somity-wise Collection",
+    "Collection Date": "Collection Date"
   },
   "uiLabel": {
     "(Cancelled)": "(Cancelled)",
@@ -12404,5 +12410,83 @@
     "orderVsDelivery": "Order and delivery by product",
     "invoiceList": "Invoice list",
     "overDelivered": "* Delivered more than ordered."
+  },
+  "areaInfo": {
+    "title": "Area Information",
+    "loadFailed": "Could not load the areas",
+    "ddlFailed": "Could not load divisions, districts and officers",
+    "searchPlaceholder": "Search somity, number, officer...",
+    "add": "Add Area",
+    "sl": "Sl",
+    "somityName": "Somity Name",
+    "somityNo": "Somity No",
+    "collectionDay": "Collection Date",
+    "fieldOfficer": "Field Officer",
+    "upazila": "Upazila",
+    "members": "Members",
+    "dr": "Dr",
+    "cr": "Cr",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "noData": "No areas found",
+    "addTitle": "Add Area",
+    "editTitle": "Edit Area",
+    "close": "Close",
+    "division": "Division",
+    "district": "District",
+    "select": "Select",
+    "somityCode": "Somity Code",
+    "nameEnglish": "Name (English)",
+    "nameBangla": "Name (Bangla)",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Area saved",
+    "saveFailed": "Could not save the area",
+    "deleted": "Area deleted",
+    "deleteFailed": "Could not delete the area",
+    "deleteTitle": "Delete Area",
+    "deleteMessage": "Delete the area {{name}}?",
+    "needUpazila": "Select the division, district and upazila",
+    "needCode": "Enter the somity code",
+    "needName": "Enter the English name",
+    "needBangla": "Enter the Bangla name",
+    "needDay": "Collection date must be a day from 1 to 28"
+  },
+  "areaBalance": {
+    "title": "Area-wise Balance",
+    "print": "Print",
+    "somity": "Somity",
+    "openMembers": "Click to see the members",
+    "memberCount": "{{n}} members",
+    "total": "Total",
+    "membersFailed": "Could not load the members",
+    "name": "Name",
+    "mobile": "Mobile",
+    "noMembers": "No members in this area",
+    "asOf": "As of",
+    "run": "Run",
+    "asOfLine": "As of {{date}}"
+  },
+  "areaCollection": {
+    "title": "Somity-wise Collection",
+    "from": "From",
+    "to": "To",
+    "received": "Received",
+    "paid": "Paid",
+    "pickDates": "Select both dates",
+    "periodLine": "From {{from}} to {{to}}"
+  },
+  "areaCollectionDate": {
+    "title": "Collection Date",
+    "month": "Month",
+    "pickMonth": "Select a month",
+    "collectionDate": "Collection Date",
+    "due": "Due",
+    "toCollect": "To Collect",
+    "statusCollected": "Collected",
+    "statusToday": "Today",
+    "statusDue": "Not yet collected",
+    "monthLine": "Month: {{month}}"
   }
 }

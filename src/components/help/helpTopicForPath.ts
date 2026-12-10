@@ -114,6 +114,10 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/customer-supplier/create': 'customer-supplier-form',
   '/customer-supplier/edit/:id': 'customer-supplier-form',
   '/customer/opening-import': 'customer-opening-import',
+  '/customer/area-information': 'area-information',
+  '/customer/area-balance': 'area-balance',
+  '/customer/area-collection': 'area-collection',
+  '/customer/area-collection-date': 'area-collection-date',
 
   // Inventory and other stock movement
   '/inventory/product-in': 'product-in',

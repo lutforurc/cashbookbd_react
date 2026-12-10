@@ -351,6 +351,10 @@ export const MENU_ROUTES: Record<string, string[]> = {
   'customer-supplier': [
     '/customer-supplier/list',
     routes.customer_opening_import,
+    routes.area_information,
+    routes.area_balance,
+    routes.area_collection,
+    routes.area_collection_date,
     '/coal1/coal1-list',
     '/coal2/coal2-list',
     '/coal3/coal3-list',

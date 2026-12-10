@@ -1,5 +1,5 @@
 /**
- * Five report papers (2026-12-08): Branch Transfer (Issue), Branch Receive,
+ * Report papers (2026-12-08): Branch Transfer (Issue), Branch Receive, the three Area reports,
  * Branch Stock, Connected Member and the Somity Monthly Report.
  *
  * Each default paper is the screen's own print redrawn: same title, same
@@ -25,9 +25,15 @@ export type BranchSomityDocType =
   | 'branch_receive'
   | 'branch_stock'
   | 'connected_member'
-  | 'somity_report';
+  | 'somity_report'
+  | 'area_balance'
+  | 'area_collection'
+  | 'area_collection_date';
 
-const IDS: BranchSomityDocType[] = ['branch_transfer', 'branch_receive', 'branch_stock', 'connected_member', 'somity_report'];
+const IDS: BranchSomityDocType[] = [
+  'branch_transfer', 'branch_receive', 'branch_stock', 'connected_member', 'somity_report',
+  'area_balance', 'area_collection', 'area_collection_date',
+];
 
 export const isBranchSomityDocType = (docType: DocType | string): docType is BranchSomityDocType =>
   (IDS as string[]).includes(docType);
@@ -63,6 +69,9 @@ const INFO: Record<BranchSomityDocType, FieldDef[]> = {
     ...COMMON_INFO,
   ],
   somity_report: COMMON_INFO,
+  area_balance: COMMON_INFO,
+  area_collection: COMMON_INFO,
+  area_collection_date: COMMON_INFO,
 };
 
 const num = (key: string, name: string): FieldDef => ({ key, name, group: 'line', numeric: true });
@@ -70,6 +79,15 @@ const count = (key: string, name: string): FieldDef => ({ key, name, group: 'lin
 const text = (key: string, name: string): FieldDef => ({ key, name, group: 'line' });
 
 const PRODUCT_LINES: FieldDef[] = [text('sl', 'Sl. No.'), text('br_product', 'Product'), text('br_unit', 'Unit')];
+
+// The Area reports' somity columns. `ar_somity_full` is the old sheet's "Name (Bangla)" cell.
+const AREA_LINES: FieldDef[] = [
+  text('sl', 'Sl. No.'),
+  text('ar_somity_full', 'Somity (with Bangla name)'),
+  text('ar_somity', 'Somity'),
+  text('ar_bangla', 'Somity (Bangla)'),
+  text('ar_somity_no', 'Somity No'),
+];
 
 const LINES: Record<BranchSomityDocType, FieldDef[]> = {
   branch_transfer: [...PRODUCT_LINES, num('br_opening', 'Opening'), num('br_issued', 'Issued'), num('br_balance', 'Available')],
@@ -114,6 +132,25 @@ const LINES: Record<BranchSomityDocType, FieldDef[]> = {
     num('sm_cash_sales', 'Cash Sales'),
     num('sm_expense', 'Expense'),
     text('sm_remarks', 'Remarks (blank, by hand)'),
+  ],
+  area_balance: [
+    ...AREA_LINES,
+    text('ar_member_count', 'Members'),
+    num('ar_dr', 'Dr'),
+    num('ar_cr', 'Cr'),
+  ],
+  area_collection: [
+    ...AREA_LINES,
+    count('ar_members', 'Members'),
+    num('ar_received', 'Received'),
+    num('ar_paid', 'Paid'),
+  ],
+  area_collection_date: [
+    ...AREA_LINES,
+    text('ar_collection_date', 'Collection Date'),
+    num('ar_due', 'Due'),
+    num('ar_to_collect', 'To Collect'),
+    num('ar_received', 'Received'),
   ],
 };
 
@@ -280,12 +317,72 @@ export const somityReportPaper = (): PrintTemplate =>
     'সর্বমোট',
   );
 
+/**
+ * AreaReportPrint redrawn: title, the period line centred under it, ruled
+ * columns with the heading on every page, Total on the last page.
+ */
+const areaPage = (docType: BranchSomityDocType, title: string, columns: TableColumn[]): PrintTemplate => ({
+  version: 1,
+  docType,
+  orientation: 'portrait',
+  pageSize: 'a4',
+  fontSize: 10,
+  rowsPerPage: 0,
+  marginLeft: 18,
+  marginRight: 16,
+  showFooter: true,
+  bands: [
+    { id: 'header', type: 'header', show: true },
+    { id: 'title', type: 'title', show: true, text: title, align: 'center', scale: 1.5, underline: false },
+    { id: 'period', type: 'notes', show: true, text: '{report_period}', align: 'center', boxed: false },
+    { id: 'table', type: 'table', show: true, bordered: true, repeatHeader: true, fillerRows: 0, totalRow: true, totalRowLabel: 'Total', columns },
+  ],
+});
+
+const AREA_COLS: TableColumn[] = [
+  { field: 'sl', label: 'Sl', width: 6, align: 'center' },
+  { field: 'ar_somity_full', label: 'Somity', width: 34, align: 'left' },
+];
+const SOMITY_NO: TableColumn = { field: 'ar_somity_no', label: 'Somity No', width: 12, align: 'center' };
+
+export const areaBalancePaper = (): PrintTemplate =>
+  areaPage('area_balance', 'Area-wise Balance', [
+    ...AREA_COLS,
+    { field: 'ar_member_count', label: 'Members', width: 10, align: 'center' },
+    SOMITY_NO,
+    { field: 'ar_dr', label: 'Dr', width: 19, align: 'right' },
+    { field: 'ar_cr', label: 'Cr', width: 19, align: 'right' },
+  ]);
+
+export const areaCollectionPaper = (): PrintTemplate =>
+  areaPage('area_collection', 'Somity-wise Collection', [
+    ...AREA_COLS,
+    SOMITY_NO,
+    { field: 'ar_members', label: 'Members', width: 10, align: 'center' },
+    { field: 'ar_received', label: 'Received', width: 19, align: 'right' },
+    { field: 'ar_paid', label: 'Paid', width: 19, align: 'right' },
+  ]);
+
+export const areaCollectionDatePaper = (): PrintTemplate =>
+  areaPage('area_collection_date', 'Collection Date', [
+    { field: 'sl', label: 'Sl', width: 5, align: 'center' },
+    { field: 'ar_somity_full', label: 'Somity', width: 29, align: 'left' },
+    { ...SOMITY_NO, width: 10 },
+    { field: 'ar_collection_date', label: 'Collection Date', width: 14, align: 'center' },
+    { field: 'ar_due', label: 'Due', width: 14, align: 'right' },
+    { field: 'ar_to_collect', label: 'To Collect', width: 14, align: 'right' },
+    { field: 'ar_received', label: 'Received', width: 14, align: 'right' },
+  ]);
+
 const PAPERS: Record<BranchSomityDocType, { build: () => PrintTemplate; name: string; hint: string }> = {
   branch_transfer: { build: branchTransferPaper, name: 'Branch Transfer (Issue) Report', hint: 'Reports → Branch Transfer: each product’s opening, issued and available, with a Total row.' },
   branch_receive: { build: branchReceivePaper, name: 'Branch Receive Report', hint: 'Reports → Branch Receive: opening, received, damaged, short and available per product.' },
   branch_stock: { build: branchStockPaper, name: 'Branch Stock Report', hint: 'Reports → Branch Stock: each product’s stock per branch, with total, damaged and short.' },
   connected_member: { build: connectedMemberPaper, name: 'Connected Member', hint: 'Installment & Somity → Connected Member: collection and salary per employee.' },
   somity_report: { build: somityReportPaper, name: 'Somity Monthly Report', hint: 'Installment & Somity → Monthly Report: each day’s distribution, down payment, installment, cash sales and expense.' },
+  area_balance: { build: areaBalancePaper, name: 'Area-wise Balance', hint: 'Customer → Area → Area-wise Balance: each somity’s members, Dr and Cr as of a date.' },
+  area_collection: { build: areaCollectionPaper, name: 'Somity-wise Collection', hint: 'Customer → Area → Somity-wise Collection: received and paid per somity for a period.' },
+  area_collection_date: { build: areaCollectionDatePaper, name: 'Collection Date', hint: 'Customer → Area → Collection Date: each somity’s collection date, due, to collect and received for a month.' },
 };
 
 /** For DOC_TYPES (the designer's Paper list). */
@@ -343,6 +440,27 @@ const SAMPLES: Record<BranchSomityDocType, DocumentData> = {
     products: [
       { sm_date: '01/12/2026', sm_month: '12/2026', sm_sales: 25000, sm_downpayment: 5000, sm_installment: 12000, sm_cash_sales: 3000, sm_expense: 500, sm_remarks: '' },
       { sm_date: '02/12/2026', sm_month: '12/2026', sm_sales: 18000, sm_downpayment: 3000, sm_installment: 9500, sm_cash_sales: 0, sm_expense: 200, sm_remarks: '' },
+    ],
+  },
+  area_balance: {
+    basic: { report_period: 'As of 10/12/2026' },
+    products: [
+      { ar_somity_full: 'Rampur Somity (রামপুর সমিতি)', ar_somity: 'Rampur Somity', ar_bangla: 'রামপুর সমিতি', ar_somity_no: 'S-01', ar_member_count: 24, ar_dr: 125000, ar_cr: 0 },
+      { ar_somity_full: 'Kashipur Somity', ar_somity: 'Kashipur Somity', ar_bangla: '', ar_somity_no: 'S-02', ar_member_count: 18, ar_dr: 0, ar_cr: 8500 },
+    ],
+  },
+  area_collection: {
+    basic: { report_period: '01/12/2026 to 31/12/2026' },
+    products: [
+      { ar_somity_full: 'Rampur Somity (রামপুর সমিতি)', ar_somity: 'Rampur Somity', ar_bangla: 'রামপুর সমিতি', ar_somity_no: 'S-01', ar_members: 24, ar_received: 42000, ar_paid: 1500 },
+      { ar_somity_full: 'Kashipur Somity', ar_somity: 'Kashipur Somity', ar_bangla: '', ar_somity_no: 'S-02', ar_members: 18, ar_received: 27500, ar_paid: 0 },
+    ],
+  },
+  area_collection_date: {
+    basic: { report_period: 'December 2026' },
+    products: [
+      { ar_somity_full: 'Rampur Somity (রামপুর সমিতি)', ar_somity: 'Rampur Somity', ar_bangla: 'রামপুর সমিতি', ar_somity_no: 'S-01', ar_collection_date: '05/12/2026', ar_due: 30000, ar_to_collect: 12000, ar_received: 12000 },
+      { ar_somity_full: 'Kashipur Somity', ar_somity: 'Kashipur Somity', ar_bangla: '', ar_somity_no: 'S-02', ar_collection_date: '12/12/2026', ar_due: 22000, ar_to_collect: 9000, ar_received: 0 },
     ],
   },
 };
@@ -442,5 +560,28 @@ export const toSomityReportDocumentData = (rows: any[], period: string, showDate
     sm_cash_sales: n(r?.cashsales),
     sm_expense: n(r?.expenditure),
     sm_remarks: '',
+  })),
+});
+
+/**
+ * The Area screens' rows (AreaRow plus their figures) as an area_* paper's
+ * data. `collectionDate` is the screen's formatAppDate.
+ */
+export const toAreaReportDocumentData = (rows: any[], period: string, collectionDate: (d: any) => string = String): DocumentData => ({
+  basic: { report_period: period },
+  products: rows.map((r) => ({
+    ar_somity_full: `${r?.name ?? ''}${r?.bangla ? ` (${r.bangla})` : ''}`,
+    ar_somity: r?.name ?? '',
+    ar_bangla: r?.bangla ?? '',
+    ar_somity_no: r?.somity_id ?? '',
+    ar_member_count: r?.members ?? 0,
+    ar_members: n(r?.members),
+    ar_dr: n(r?.debit_bal),
+    ar_cr: n(r?.credit_bal),
+    ar_received: n(r?.received),
+    ar_paid: n(r?.paid),
+    ar_collection_date: r?.collection_date ? collectionDate(r.collection_date) : '',
+    ar_due: n(r?.due),
+    ar_to_collect: n(r?.be_collect),
   })),
 });

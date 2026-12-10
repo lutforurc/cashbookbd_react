@@ -91,6 +91,10 @@
 | customer Change Password | Customer portal → Change Password | `/customer/change-password` | — | skipped: customer portal page outside the signed-in Help layout |
 | customer Login | — | `/customer/login` | — | skipped: customer portal login page |
 | customer_opening_import | Customer & Supplier → Customers → Opening Import | `/customer/opening-import` | `customer-opening-import` | done |
+| area_information | Customer & Supplier → Customers → Area Information | `/customer/area-information` | `area-information` | done |
+| area_balance | Customer & Supplier → Customers → Area-wise Balance | `/customer/area-balance` | `area-balance` | done |
+| area_collection | Customer & Supplier → Customers → Somity-wise Collection | `/customer/area-collection` | `area-collection` | done |
+| area_collection_date | Customer & Supplier → Customers → Collection Date | `/customer/area-collection-date` | `area-collection-date` | done |
 | dashboard | Dashboard | `/dashboard` | `dashboard` | done |
 | delivery_dashboard | Dashboard → Delivery System | `/delivery/dashboard` | `delivery-dashboard` | done |
 | forgot_password | — | `/forgot-password` | — | skipped: password reset |

@@ -57,6 +57,10 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Product Opening Import', path: routes.product_opening_import, group: 'Products', keywords: ['opening stock', 'excel', 'import', 'upload'], permissions: ['product.opening.edit'] },
 
   { title: 'Customer Opening Import', path: routes.customer_opening_import, group: 'Customer & Supplier', keywords: ['opening balance', 'due', 'excel', 'import', 'upload'], permissions: ['party.opening.edit'] },
+  { title: 'Area Information', path: routes.area_information, group: 'Customer & Supplier', keywords: ['somity', 'area', 'field officer', 'collection date'], permissions: ['cs.view'] },
+  { title: 'Area-wise Balance', path: routes.area_balance, group: 'Customer & Supplier', keywords: ['somity', 'area', 'balance', 'members'], permissions: ['cs.view'] },
+  { title: 'Somity-wise Collection', path: routes.area_collection, group: 'Customer & Supplier', keywords: ['somity', 'area', 'collection', 'received', 'paid'], permissions: ['cs.view'] },
+  { title: 'Collection Date', path: routes.area_collection_date, group: 'Customer & Supplier', keywords: ['somity', 'area', 'collection date', 'due', 'month'], permissions: ['cs.view'] },
 
   { title: 'Low Stock Products', path: routes.product_low_stock, group: 'Products', permissions: ['low.stock'] },
   { title: 'Negative Stock Products', path: routes.product_negative_stock, group: 'Products', permissions: ['negative.stock'] },
