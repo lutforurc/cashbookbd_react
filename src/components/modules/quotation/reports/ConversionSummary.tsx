@@ -69,13 +69,15 @@ export default function ConversionSummary() {
     <div>
       <HelmetTitle title={t('quotationReport.conversion.title')} />
 
+      {/* The two dates share the width; Apply and Print sit at the right. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div>
+        <div className="min-w-[min(140px,100%)] flex-1 sm:max-w-60">
           <InputDatePicker label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
         </div>
-        <div>
+        <div className="min-w-[min(140px,100%)] flex-1 sm:max-w-60">
           <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
         </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
         <PrintButton
           onClick={() => designed.print(toConversionDocumentData({ data, startDate, endDate, count, percent }))}
@@ -83,6 +85,7 @@ export default function ConversionSummary() {
           className="px-6"
           disabled={!data}
         />
+        </div>
       </div>
 
       {loading ? <Loader /> : null}

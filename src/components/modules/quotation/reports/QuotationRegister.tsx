@@ -124,14 +124,16 @@ export default function QuotationRegister() {
     <div>
       <HelmetTitle title={t('quotationReport.register.title')} />
 
+      {/* The fields share the width (two dates side by side even on a phone),
+          and the buttons sit at the right of the last line. */}
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div>
+        <div className="min-w-[min(140px,100%)] flex-1 xl:min-w-[min(120px,100%)]">
           <InputDatePicker label={t('quotationReport.from')} className="w-full text-sm font-medium" selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} />
         </div>
-        <div>
+        <div className="min-w-[min(140px,100%)] flex-1 xl:min-w-[min(120px,100%)]">
           <InputDatePicker label={t('quotationReport.to')} className="w-full text-sm font-medium" selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} />
         </div>
-        <div className="w-44">
+        <div className="min-w-[min(140px,100%)] flex-1 xl:min-w-[min(120px,100%)]">
           <DropdownCommon
             id="quotationRegisterStatus"
             name="status"
@@ -144,7 +146,7 @@ export default function QuotationRegister() {
             ]}
           />
         </div>
-        <div className="min-w-[240px] flex-1">
+        <div className="min-w-[min(220px,100%)] flex-[2]">
           <label className={label}>{t('quotationReport.col.customer')}</label>
           <DdlMultiline
             acType={''}
@@ -153,7 +155,7 @@ export default function QuotationRegister() {
             className="w-full"
           />
         </div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('quotationReport.reset')} icon={<FiRotateCcw />} className="px-4" />
           <PrintButton
