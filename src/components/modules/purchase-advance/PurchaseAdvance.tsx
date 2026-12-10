@@ -225,7 +225,9 @@ const PurchaseAdvance = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      {/* Side by side only from xl: a third of a 1024px page left the form
+          about 210px, too narrow for its two tab captions. */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {canEnter ? (
           <div className="rounded border border-[rgb(var(--c-border))] p-3">
             <div
@@ -322,7 +324,7 @@ const PurchaseAdvance = () => {
           </div>
         ) : null}
 
-        <div className={canEnter ? 'lg:col-span-2' : 'lg:col-span-3'}>
+        <div className={canEnter ? 'xl:col-span-2' : 'xl:col-span-3'}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <ToggleSwitch
               id="showEveryEmployee"

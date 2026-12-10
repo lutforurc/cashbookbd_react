@@ -1368,24 +1368,27 @@ const BookingFormScreen = ({ user }: any) => {
                   />
                 ) : (
                   <>
-                    <InputDatePicker
-                      id="check_in_date"
-                      name="check_in_date"
-                      label={t('uiLabel.Arrival')}
-                      selectedDate={asDate(form.check_in_date)}
-                      setSelectedDate={setDate('check_in_date')}
-                      setCurrentDate={setDate('check_in_date')}
-                      className="w-full"
-                    />
-                    <InputDatePicker
-                      id="check_out_date"
-                      name="check_out_date"
-                      label={t('uiLabel.Departure')}
-                      selectedDate={asDate(form.check_out_date)}
-                      setSelectedDate={setDate('check_out_date')}
-                      setCurrentDate={setDate('check_out_date')}
-                      className="w-full"
-                    />
+                    {/* The two dates are one cell, so a full line never splits them. */}
+                    <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                      <InputDatePicker
+                        id="check_in_date"
+                        name="check_in_date"
+                        label={t('uiLabel.Arrival')}
+                        selectedDate={asDate(form.check_in_date)}
+                        setSelectedDate={setDate('check_in_date')}
+                        setCurrentDate={setDate('check_in_date')}
+                        className="w-full"
+                      />
+                      <InputDatePicker
+                        id="check_out_date"
+                        name="check_out_date"
+                        label={t('uiLabel.Departure')}
+                        selectedDate={asDate(form.check_out_date)}
+                        setSelectedDate={setDate('check_out_date')}
+                        setCurrentDate={setDate('check_out_date')}
+                        className="w-full"
+                      />
+                    </div>
                     <DropdownCommon
                       id="booking_building"
                       name="booking_building"
