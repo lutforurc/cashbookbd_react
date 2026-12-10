@@ -88,22 +88,24 @@ const AreaCollectionDate = () => {
     <div>
       <HelmetTitle title={t('areaCollectionDate.title')} />
       <div className="flex flex-wrap items-end gap-3 py-3">
-        <div>
+        <div className="min-w-[min(120px,100%)] flex-1">
           <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('areaCollectionDate.month')}</label>
           <InputDatePicker month setCurrentDate={setMonth} className="font-medium text-sm w-full" selectedDate={month} setSelectedDate={setMonth} />
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('areaBalance.run')} icon={<FiCheckSquare />} className="px-6" />
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[rgb(var(--c-text))]">
+        <div className="ml-auto flex items-end gap-3">
+          <PrintSizeInputs perPage={perPage} setPerPage={setPerPage} fontSize={fontSize} setFontSize={setFontSize} />
+          <PrintButton onClick={onPrint} label={t('areaBalance.print')} className="px-6" disabled={rows.length === 0} />
+        </div>
+        {/* The colour key, on a line of its own just above the table it explains,
+            so Print can stay beside Show on the line above. */}
+        <div className="flex basis-full flex-wrap items-center gap-3 text-xs text-[rgb(var(--c-text))]">
           {(['collected', 'today', 'due'] as Status[]).map((s) => (
             <span key={s} className="flex items-center gap-1">
               <span className={`inline-block h-3 w-3 rounded-sm ${STATUS_SWATCH[s]}`} />
               {statusLabel[s]}
             </span>
           ))}
-        </div>
-        <div className="ml-auto flex items-end gap-3">
-          <PrintSizeInputs perPage={perPage} setPerPage={setPerPage} fontSize={fontSize} setFontSize={setFontSize} />
-          <PrintButton onClick={onPrint} label={t('areaBalance.print')} className="px-6" disabled={rows.length === 0} />
         </div>
       </div>
 

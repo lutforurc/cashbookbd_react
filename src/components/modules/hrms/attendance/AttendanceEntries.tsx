@@ -1345,7 +1345,11 @@ const AttendanceEntries = ({ user }: any) => {
           </div>
         </div>
         <div className="p-3 sm:p-4">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-5">
+        <div className="flex flex-wrap items-end gap-2">
+        {/* The fields share the width; the buttons sit beside them where there
+            is room, else together at the right of the next line. They used to
+            be squeezed into one fifth of a grid and stack in a column. */}
+        <div className="contents [&>*]:min-w-[min(160px,100%)] [&>*]:flex-1">
         <InputDatePicker
           id="date_from"
           name="date_from"
@@ -1375,7 +1379,8 @@ const AttendanceEntries = ({ user }: any) => {
  className="w-full"
           />
         </div>
-        <div className="flex flex-wrap items-end gap-2 xl:flex-nowrap">
+        </div>
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             type="button"
             onClick={() => loadEntries()}
@@ -1416,7 +1421,9 @@ const AttendanceEntries = ({ user }: any) => {
             </span>
             <h3 className="text-base font-semibold text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Attendance List')}</h3>
           </div>
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* ml-auto: wrapped under the title on a tablet, the controls stay
+              at the right, in line with the buttons of the box above. */}
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <div className="w-48">
               <DropdownCommon
                 id="list_department_id"

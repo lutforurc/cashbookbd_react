@@ -68,11 +68,11 @@ const AreaCollection = () => {
     <div>
       <HelmetTitle title={t('areaCollection.title')} />
       <div className="flex flex-wrap items-end gap-3 py-3">
-        <div>
+        <div className="min-w-[min(120px,100%)] flex-1">
           <label className={labelClass}>{t('areaCollection.from')}</label>
           <InputDatePicker setCurrentDate={setStartDate} className="font-medium text-sm w-full" selectedDate={startDate} setSelectedDate={setStartDate} />
         </div>
-        <div>
+        <div className="min-w-[min(120px,100%)] flex-1">
           <label className={labelClass}>{t('areaCollection.to')}</label>
           <InputDatePicker setCurrentDate={setEndDate} className="font-medium text-sm w-full" selectedDate={endDate} setSelectedDate={setEndDate} />
         </div>

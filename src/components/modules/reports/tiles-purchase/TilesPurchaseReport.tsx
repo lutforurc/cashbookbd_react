@@ -164,7 +164,7 @@ const TilesPurchaseReport = () => {
       </div>
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Month')}</label>
             <input
@@ -176,7 +176,7 @@ const TilesPurchaseReport = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading onClick={apply} buttonLoading={false} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
           <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!invoices.length} />

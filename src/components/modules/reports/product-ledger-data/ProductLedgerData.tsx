@@ -497,7 +497,7 @@ const ProductLedgerData = (user: any) => {
       <div className="">
         <div className="py-3">
           <div className={`gap-3 ${useFilterMenuEnabled ? 'flex flex-wrap items-center gap-3' : 'flex flex-wrap items-end'}`}>
-            <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'min-w-[min(320px,100%)] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none'}>
+            <div className={useFilterMenuEnabled ? 'relative shrink-0' : 'contents '}>
               {useFilterMenuEnabled && (
                 <Button
                   type="button"
@@ -515,14 +515,14 @@ const ProductLedgerData = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
-                      : 'w-full'
+                      : 'contents'
                   }
                 >
                   <div
                     className={
                       useFilterMenuEnabled
                         ? 'space-y-3'
-                        : 'grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-4'
+                        : 'contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1'
                     }
                   >
                     <div>
@@ -641,7 +641,7 @@ const ProductLedgerData = (user: any) => {
                 />
               </div>
             ) : (
-              <div className="flex flex-nowrap items-end justify-between gap-3 overflow-x-auto xl:ml-auto">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
                 <div className="flex flex-nowrap items-end gap-2">
                   <ButtonLoading
                     onClick={runReport}

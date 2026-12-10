@@ -1282,7 +1282,7 @@ const LedgerWithProduct = (user: any) => {
               className={
                 useFilterMenuEnabled
                   ? 'relative shrink-0'
-                  : 'min-w-[min(320px,100%)] flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none'
+                  : 'contents '
               }
             >
               {useFilterMenuEnabled && (
@@ -1302,14 +1302,14 @@ const LedgerWithProduct = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? `absolute left-0 top-full z-1000 mt-2 w-[min(92vw,340px)] rounded-md ${CARD} p-4 shadow-2xl`
-                      : 'w-full'
+                      : 'contents'
                   }
                 >
                   <div
                     className={
                       useFilterMenuEnabled
                         ? 'space-y-3'
-                        : 'grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-7'
+                        : 'contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1'
                       }
                     >
                     <div>
@@ -1524,7 +1524,7 @@ const LedgerWithProduct = (user: any) => {
                 />
               </div>
             ) : (
-              <div className="flex w-full flex-wrap items-end justify-end gap-3">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-3">
                 <div className="flex flex-wrap items-end gap-2">
                   <ButtonLoading
                     label={t('uiLabel.Apply')}

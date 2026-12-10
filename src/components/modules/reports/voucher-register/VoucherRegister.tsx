@@ -370,7 +370,7 @@ const VoucherRegister = ({ user }: any) => {
       <HelmetTitle title={t('tabLabel.Voucher Register')} />
 
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
           <div>
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}
@@ -427,7 +427,7 @@ const VoucherRegister = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end gap-2 xl:ml-auto">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}

@@ -24,10 +24,15 @@ const FilterMenuShell = ({
   inlineClassName = 'grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]',
 }: FilterMenuShellProps) => {
   if (!enabled) {
+    // The fields join the caller's wrapping row as flex items of their own
+    // (`contents`), as on Ledger, so the toolbar after them sits beside the
+    // last field wherever the row has room. This used to be one box held at
+    // full width from 768 to 1880px, which sent the toolbar to a line of its
+    // own however much room the line above had. `inlineClassName` is kept so
+    // callers still compile; the shared row now decides the layout.
+    void inlineClassName;
     return (
-      <div className="min-w-[min(320px,100%)] flex-1 max-xsm:w-full max-xsm:min-w-0 max-xsm:flex-none md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-        <div className={inlineClassName}>{children}</div>
-      </div>
+      <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">{children}</div>
     );
   }
 

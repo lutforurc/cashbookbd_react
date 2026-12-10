@@ -87,7 +87,7 @@ const AreaBalance = () => {
     <div>
       <HelmetTitle title={t('areaBalance.title')} />
       <div className="flex flex-wrap items-end gap-3 py-3">
-        <div>
+        <div className="min-w-[min(120px,100%)] flex-1">
           <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('areaBalance.asOf')}</label>
           <InputDatePicker setCurrentDate={setAsOf} className="font-medium text-sm w-full" selectedDate={asOf} setSelectedDate={setAsOf} />
         </div>

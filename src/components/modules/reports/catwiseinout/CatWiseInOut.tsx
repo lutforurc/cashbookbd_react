@@ -422,7 +422,7 @@ const CatWiseInOut = (user: any) => {
               />
             </div>
           ) : (
-            <div className="grid min-w-max grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={buttonLoading}

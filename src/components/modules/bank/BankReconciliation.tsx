@@ -238,7 +238,7 @@ const BankReconciliation = () => {
       </h2>
 
       <div className="mb-3 flex flex-wrap items-end gap-2">
-        <div className="w-72">
+        <div className="min-w-[min(240px,100%)] flex-[2]">
           <DropdownCommon
             id="recon_account"
             name="coa4_id"
@@ -255,7 +255,7 @@ const BankReconciliation = () => {
           />
         </div>
 
-        <div className="w-44">
+        <div className="min-w-[min(160px,100%)] flex-1">
           <InputDatePicker
             id="recon_date"
             name="statement_date"
@@ -270,7 +270,7 @@ const BankReconciliation = () => {
           />
         </div>
 
-        <div className="w-52">
+        <div className="min-w-[min(160px,100%)] flex-1">
           <InputElement
             id="recon_balance"
             name="statement_balance"
@@ -282,16 +282,21 @@ const BankReconciliation = () => {
           />
         </div>
 
-        <label className="mb-2 flex items-center gap-2 text-sm text-black dark:text-white">
-          <input
-            type="checkbox"
-            checked={onlyOpen}
-            onChange={(e) => setOnlyOpen(e.target.checked)}
-          />
-          Only what has not cleared
-        </label>
+        {/* The tick and Print go together: where the fields fill the line
+            they move to the next one as a pair, at the right, rather than
+            leaving Print alone on a line of its own. */}
+        <div className="ml-auto flex shrink-0 items-end gap-3">
+          <label className="mb-2 flex items-center gap-2 text-sm text-black dark:text-white">
+            <input
+              type="checkbox"
+              checked={onlyOpen}
+              onChange={(e) => setOnlyOpen(e.target.checked)}
+            />
+            Only what has not cleared
+          </label>
 
-        <ButtonLoading onClick={print} label="Print" icon={<FiPrinter size={16} />} />
+          <ButtonLoading onClick={print} label="Print" icon={<FiPrinter size={16} />} />
+        </div>
       </div>
 
       {/* ⚠️ The statement itself, in the order it is read aloud: the books, what

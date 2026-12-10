@@ -428,7 +428,7 @@ const ApprovalCenter = ({ user }: any) => {
             ) : null}
           </div>
 
-          <div className={`flex flex-wrap items-center gap-2 ${auditOpen ? 'hidden' : ''}`}>
+          <div className={`ml-auto flex flex-wrap items-center justify-end gap-2 ${auditOpen ? 'hidden' : ''}`}>
             <ButtonLoading
               type="button"
               label={t('uiLabel.Approve')}

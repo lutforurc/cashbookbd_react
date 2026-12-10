@@ -122,8 +122,8 @@ const MonthlyReport = (user: any) => {
       <HelmetTitle title={t('monthlyReport.title')} />
       <div className="py-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 basis-full sm:min-w-[min(320px,100%)] sm:basis-auto flex-1 md:max-xl:w-full md:max-xl:min-w-0 md:max-xl:flex-none xl:max-[1880px]:w-full xl:max-[1880px]:min-w-0 xl:max-[1880px]:flex-none">
-            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-3">
+          <div className="contents">
+            <div className="contents [&>*]:min-w-[min(180px,100%)] xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">
               <div>
                 <label className={labelClass}>{t('monthlyReport.project')}</label>
                 {branchDdlData?.isLoading ? <Loader /> : null}

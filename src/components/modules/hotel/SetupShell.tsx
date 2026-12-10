@@ -82,7 +82,10 @@ const SetupShell: React.FC<SetupShellProps> = ({
   return (
   <div>
     <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-      <div className="flex flex-wrap items-end gap-2">{toolbar}</div>
+      {/* The filters and the New button share one wrapping row (contents),
+          so the button follows the last filter wherever there is room rather
+          than always taking a line of its own under them. */}
+      <div className="contents">{toolbar}</div>
 
       {formOpen ? (
         <ButtonLoading
@@ -90,6 +93,7 @@ const SetupShell: React.FC<SetupShellProps> = ({
           label={t('uiLabel.Close form')}
           variant="default"
           icon={<FiX size={16} />}
+          className="ml-auto"
         />
       ) : (
         <ButtonLoading
@@ -97,6 +101,7 @@ const SetupShell: React.FC<SetupShellProps> = ({
           label={t('hotelUi.shell.newNoun', { noun })}
           variant="primary"
           icon={<FiPlus size={16} />}
+          className="ml-auto"
         />
       )}
     </div>
