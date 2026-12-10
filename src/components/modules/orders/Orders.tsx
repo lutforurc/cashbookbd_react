@@ -1649,7 +1649,7 @@ const Orders = () => {
               New Order together at the right. */}
           <div className={useFilterMenuEnabled ? 'hidden' : 'flex flex-wrap items-end justify-between gap-3'}>
             <div className="flex min-w-[min(420px,100%)] flex-1 flex-wrap items-end gap-2">
-              <div className="min-w-[min(240px,100%)] flex-1">
+              <div className="min-w-[min(160px,100%)] flex-1">
                 <label className={`mb-1 block text-sm font-medium ${FIELD_LABEL}`}>
                   {t('uiLabel.Search')}
                 </label>
@@ -1659,6 +1659,7 @@ const Orders = () => {
  className="w-full"
                 />
               </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 onClick={handleSearchButton}
                 buttonLoading={false}
@@ -1674,11 +1675,12 @@ const Orders = () => {
                 className="whitespace-nowrap"
                 icon={<FiRefreshCw />}
               />
-
+              </div>
             </div>
-            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-1">
               <div className="shrink-0">
-                <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24!" />
+                <SelectOption onChange={handleSelectChange} value={perPage ? String(perPage) : ''} className="w-24! max-sm:w-full!" />
               </div>
               <div className="shrink-0">
                 <PrintRowsInput
@@ -1688,7 +1690,7 @@ const Orders = () => {
  value={String(printRowsPerPage)}
  onChange={handlePrintRowsChange}
  type="text"
- className="w-20! px-1 text-center"
+ className="w-20! max-sm:w-full! px-1 text-center"
                 />
               </div>
               <div className="shrink-0">
@@ -1699,21 +1701,22 @@ const Orders = () => {
  value={String(printFontSize)}
  onChange={handlePrintFontSizeChange}
  type="text"
- className="w-20! px-1 text-center"
+ className="w-20! max-sm:w-full! px-1 text-center"
                 />
               </div>
+              </div>
+              <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <PrintButton
                 onClick={() => void handleListPrint()}
                 label={t('uiLabel.Print')}
                 className="shrink-0 whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
               />
-              <div className="shrink-0">
                 <ButtonLoading
                   onClick={() => navigate('/orders/add-order')}
                   buttonLoading={false}
                   label={t('uiLabel.New Order')}
-                  className="whitespace-nowrap text-center mr-0 self-start xl:self-auto"
-                  icon={<FiPlus className="text-lg mr-2" />}
+                  className="whitespace-nowrap text-center"
+                  icon={<FiPlus className="text-lg" />}
                 />
               </div>
             </div>
