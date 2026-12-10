@@ -327,24 +327,27 @@ const CustomerSalesReport = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From Date')}</label>
-        <InputDatePicker
-          selectedDate={startDate}
-          setSelectedDate={setStartDate}
-          setCurrentDate={handleStartDate}
-          className="font-medium text-sm w-full"
-        />
-      </div>
+      {/* The two dates are one cell, so a full line never splits them. */}
+      <div className="flex min-w-[min(372px,100%)] flex-[2_1_372px] gap-3">
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.From Date')}</label>
+          <InputDatePicker
+            selectedDate={startDate}
+            setSelectedDate={setStartDate}
+            setCurrentDate={handleStartDate}
+            className="font-medium text-sm w-full"
+          />
+        </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.To Date')}</label>
-        <InputDatePicker
-          selectedDate={endDate}
-          setSelectedDate={setEndDate}
-          setCurrentDate={handleEndDate}
-          className="font-medium text-sm w-full"
-        />
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.To Date')}</label>
+          <InputDatePicker
+            selectedDate={endDate}
+            setSelectedDate={setEndDate}
+            setCurrentDate={handleEndDate}
+            className="font-medium text-sm w-full"
+          />
+        </div>
       </div>
     </>
   );

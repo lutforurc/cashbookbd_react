@@ -1054,8 +1054,10 @@ export default function MyTasks() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           {/* `h-9` is the app's field height, which is what the pickers and
               buttons opposite stand at -- and `items-end` on the row then lines
-              all of them up on one baseline, under the pickers' labels. */}
-          <div className="flex flex-wrap items-center gap-2">
+              all of them up on one baseline, under the pickers' labels.
+              On a phone New Task takes its own line and the four filters sit
+              two by two, rather than wrapping one or two at a time. */}
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>:first-child]:mr-0 max-sm:[&>:first-child]:basis-full max-sm:[&>:not(:first-child)]:basis-[calc(50%-0.25rem)] max-sm:[&>:not(:first-child)]:justify-center">
             <ButtonLoading
               onClick={() => setFormFor(null)}
               label={t('uiLabel.New Task')}

@@ -243,7 +243,7 @@ const AttendanceAuditHistory = ({ user }: any) => {
  className=""
           />
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>a]:basis-full max-sm:[&>a]:justify-center">
           <Button type="button" onClick={() => loadHistory()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             {t('hrmAudit.load')}

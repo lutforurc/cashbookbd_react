@@ -799,24 +799,27 @@ const Ledger = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
-        <InputDatePicker
+      {/* The two dates are one cell, so a full line never splits them. */}
+      <div className="flex min-w-[min(372px,100%)] flex-[2_1_372px] gap-3">
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
+          <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}
  setSelectedDate={setStartDate}
-        />
-      </div>
+          />
+        </div>
 
-      <div className="min-w-[180px] flex-1">
-        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
-        <InputDatePicker
+        <div className="min-w-0 flex-1">
+          <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.End Date')}</label>
+          <InputDatePicker
  setCurrentDate={handleEndDate}
  className="font-medium text-sm w-full "
  selectedDate={endDate}
  setSelectedDate={setEndDate}
-        />
+          />
+        </div>
       </div>
     </>
   );
