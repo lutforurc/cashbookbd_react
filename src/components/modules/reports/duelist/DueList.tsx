@@ -845,7 +845,7 @@ const DueList = (user: any) => {
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
- className="font-medium text-sm w-20! max-sm:w-16! text-center"
+ className="font-medium text-sm w-20! max-sm:w-14! text-center"
             />
             <PrintFontInput
  id="fontSize"
@@ -854,12 +854,12 @@ const DueList = (user: any) => {
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
- className="font-medium text-sm w-20! max-sm:w-16! text-center"
+ className="font-medium text-sm w-20! max-sm:w-14! text-center"
             />
             <PrintButton
               onClick={handlePrint}
               label={t('uiLabel.Print')}
-              className="px-6"
+              className="px-6 max-sm:px-2"
               // ⚠️ NOT WHILE A RUN IS IN FLIGHT. The sheet is built from the
               // rows in state, so printing mid-request would open the dialog on
               // the previous filter's answer.
