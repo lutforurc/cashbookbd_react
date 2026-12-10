@@ -883,7 +883,7 @@ const TilesBankReceived = () => {
             {/* @container: below 42rem of row the buttons show their icons alone
                 (responsiveLabel), the words having been clipped in a half-width
                 panel. */}
-            <div className="@container grid grid-cols-3 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 gap-x-1 gap-y-1 max-sm:[&_button_.hidden]:inline max-sm:[&_button>span>span:first-child]:mr-2">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editReceivedVoucher}
