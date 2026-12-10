@@ -195,34 +195,37 @@ const MaterialIssueProductWiseReport = () => {
           />
         </div>
 
-        <div className="min-w-[min(180px,100%)] flex-1">
-          <InputDatePicker
-            id="miFromDate"
-            name="miFromDate"
-            label={t('materialIssueReport.from')}
-            selectedDate={fromDate}
-            setSelectedDate={setFromDate}
-            setCurrentDate={(date: Date | null) => {
-              setFromDate(date);
-              setFrom(date ? dayjs(date).format('YYYY-MM-DD') : '');
-            }}
-            className="w-full "
-          />
-        </div>
+        {/* From and To are one cell, so a full line never splits them. */}
+        <div className="flex min-w-[min(368px,100%)] flex-[2_1_368px] gap-2">
+          <div className="min-w-0 flex-1">
+            <InputDatePicker
+              id="miFromDate"
+              name="miFromDate"
+              label={t('materialIssueReport.from')}
+              selectedDate={fromDate}
+              setSelectedDate={setFromDate}
+              setCurrentDate={(date: Date | null) => {
+                setFromDate(date);
+                setFrom(date ? dayjs(date).format('YYYY-MM-DD') : '');
+              }}
+              className="w-full "
+            />
+          </div>
 
-        <div className="min-w-[min(180px,100%)] flex-1">
-          <InputDatePicker
-            id="miToDate"
-            name="miToDate"
-            label={t('materialIssueReport.to')}
-            selectedDate={toDate}
-            setSelectedDate={setToDate}
-            setCurrentDate={(date: Date | null) => {
-              setToDate(date);
-              setTo(date ? dayjs(date).format('YYYY-MM-DD') : '');
-            }}
-            className="w-full "
-          />
+          <div className="min-w-0 flex-1">
+            <InputDatePicker
+              id="miToDate"
+              name="miToDate"
+              label={t('materialIssueReport.to')}
+              selectedDate={toDate}
+              setSelectedDate={setToDate}
+              setCurrentDate={(date: Date | null) => {
+                setToDate(date);
+                setTo(date ? dayjs(date).format('YYYY-MM-DD') : '');
+              }}
+              className="w-full "
+            />
+          </div>
         </div>
 
         {/* Apply and Reset share a line; the print settings and Print follow. */}

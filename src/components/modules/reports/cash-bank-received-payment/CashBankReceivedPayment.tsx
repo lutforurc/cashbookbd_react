@@ -213,7 +213,7 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
           <div><label className={labelClass}>{t('uiLabel.Start Date')} <span className="text-red-500">*</span></label><InputDatePicker selectedDate={startDate} setSelectedDate={setStartDate} setCurrentDate={setStartDate} className="font-medium text-sm w-full " /></div>
           <div><label className={labelClass}>{t('uiLabel.End Date')} <span className="text-red-500">*</span></label><InputDatePicker selectedDate={endDate} setSelectedDate={setEndDate} setCurrentDate={setEndDate} className="font-medium text-sm w-full " /></div>
         </div>
-        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_88px_88px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
+        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_88px_88px_auto] items-end gap-2 overflow-x-auto max-md:grid-cols-6 max-md:overflow-visible max-md:[&>*]:col-span-2 max-md:[&>:nth-child(-n+2)]:col-span-3 max-md:[&_input]:w-full! xl:ml-auto">
           <ButtonLoading onClick={loadReport} buttonLoading={loading} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-5" />
           <ButtonLoading onClick={handleReset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRefreshCcw />} className="px-5" />
           <PrintRowsInput id="cash-bank-rows" name="cash-bank-rows" label="" value={String(rowsPerPage)} onChange={(event: any) => setRowsPerPage(Number(event.target.value) || 0)} type="text" className="w-full! text-center text-sm font-medium" />

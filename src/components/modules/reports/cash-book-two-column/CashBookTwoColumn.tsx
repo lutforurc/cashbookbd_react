@@ -691,28 +691,31 @@ const CashBookTwoColumn = ({ user }: any) => {
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.Start Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-              setCurrentDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.Start Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+                setCurrentDate={setStartDate}
+              />
+            </div>
 
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-              {t('uiLabel.End Date')}
-            </label>
-            <InputDatePicker
-              className="w-full text-sm font-medium"
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-              setCurrentDate={setEndDate}
-            />
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                {t('uiLabel.End Date')}
+              </label>
+              <InputDatePicker
+                className="w-full text-sm font-medium"
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+                setCurrentDate={setEndDate}
+              />
+            </div>
           </div>
 
           {/* ⚠️ Narrows the BANK column only. The cash column is the branch's

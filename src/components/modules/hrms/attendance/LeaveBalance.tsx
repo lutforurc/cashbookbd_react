@@ -124,7 +124,7 @@ const LeaveBalance = ({ user }: any) => {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-end gap-2 lg:col-span-2">
+        <div className="flex items-end gap-2 lg:col-span-2 [&>button]:min-w-0 [&>button]:flex-1 [&>button]:px-2">
           <Button type="button" onClick={() => load()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             {t('uiLabel.Load')}

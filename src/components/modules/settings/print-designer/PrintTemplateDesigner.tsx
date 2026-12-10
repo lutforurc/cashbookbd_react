@@ -881,7 +881,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           {/* Every action in one row (owner, 6 Dec 2026): the layout's own
               (New layout, Delete) first, then Test Print, Reset, Save. */}
           <div className="sm:col-span-2 lg:col-span-12">
-            <div className="flex flex-wrap gap-2 lg:justify-end max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-[1_1_40%] sm:max-lg:[&>*]:min-w-0 sm:max-lg:[&>*]:flex-1 sm:max-lg:[&>*]:px-2">
+            <div className="flex flex-wrap gap-2 lg:justify-end max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-[1_1_40%] sm:max-xl:[&>*]:min-w-0 sm:max-xl:[&>*]:flex-1 sm:max-xl:[&>*]:px-2">
               <ButtonLoading
                 onClick={startNewLayout}
                 label={t('uiLabel.New layout')}
@@ -1081,7 +1081,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
           />
 
           {/* The three switches sit beside the margins, page foot first (owner, 6 Dec 2026). */}
-          <div className="flex flex-wrap content-start items-start gap-x-8 md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-4">
+          <div className="flex flex-wrap content-start items-start gap-x-8 [&>div]:max-w-full md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-4">
             <div>
               <CheckRow
                 checked={template.showFooter}

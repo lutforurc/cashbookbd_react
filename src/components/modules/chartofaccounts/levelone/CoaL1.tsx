@@ -119,8 +119,8 @@ const CoaL1 = () => {
             <HelmetTitle title={t('uiLabel.Chart of Accounts L1')} />
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
                 {/* Grouped by kind: the filters together, then the search box
-                    with its own button. On a tablet they take a line each, the
-                    New button at the right of the second. */}
+                    with its own button, then New. The search gives way down to 220px,
+                    so all three share one line on a tablet and a 1024px screen. */}
                 <div className="flex flex-wrap items-center gap-2">
                     <SelectOption
                         onChange={handleSelectChange}
@@ -132,7 +132,7 @@ const CoaL1 = () => {
                         className="ml-1"
                     />
                 </div>
-                <div className="flex min-w-[min(360px,100%)] flex-1 items-center gap-2">
+                <div className="flex min-w-[min(220px,100%)] flex-1 items-center gap-2">
                     <SearchInput
                         search={search}
                         setSearchValue={setSearchValue}

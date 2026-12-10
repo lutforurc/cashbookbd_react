@@ -564,28 +564,31 @@ const BalanceSheet = (user: any) => {
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {rl("Start Date")}
-                </label>
-                <InputDatePicker
-                  selectedDate={startDate}
-                  setSelectedDate={setStartDate}
-                  setCurrentDate={setStartDate}
-                  className="w-full "
-                />
-              </div>
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {rl("Start Date")}
+                  </label>
+                  <InputDatePicker
+                    selectedDate={startDate}
+                    setSelectedDate={setStartDate}
+                    setCurrentDate={setStartDate}
+                    className="w-full "
+                  />
+                </div>
 
-              <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {rl("End Date")}
-                </label>
-                <InputDatePicker
-                  selectedDate={endDate}
-                  setSelectedDate={setEndDate}
-                  setCurrentDate={setEndDate}
-                  className="w-full "
-                />
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    {rl("End Date")}
+                  </label>
+                  <InputDatePicker
+                    selectedDate={endDate}
+                    setSelectedDate={setEndDate}
+                    setCurrentDate={setEndDate}
+                    className="w-full "
+                  />
+                </div>
               </div>
 
               {/* Switches the layout of what Apply already fetched -- no

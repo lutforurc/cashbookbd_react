@@ -471,27 +471,30 @@ const ProjectCostReport = ({ user }: any) => {
                   className="w-full p-2 text-sm font-medium"
                 />
               </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                  {t('uiLabel.Start Date')}
-                </label>
-                <InputDatePicker
- selectedDate={startDate}
- setSelectedDate={setStartDate}
- setCurrentDate={setStartDate}
- className="w-full text-sm font-medium"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                  {t('uiLabel.End Date')}
-                </label>
-                <InputDatePicker
- selectedDate={endDate}
- setSelectedDate={setEndDate}
- setCurrentDate={setEndDate}
- className="w-full text-sm font-medium"
-                />
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.Start Date')}
+                  </label>
+                  <InputDatePicker
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+   setCurrentDate={setStartDate}
+   className="w-full text-sm font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                    {t('uiLabel.End Date')}
+                  </label>
+                  <InputDatePicker
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+   setCurrentDate={setEndDate}
+   className="w-full text-sm font-medium"
+                  />
+                </div>
               </div>
             </FilterMenuShell>
 

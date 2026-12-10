@@ -193,9 +193,9 @@ export default function BulkImageUpload(user: any): JSX.Element {
     <div className="mx-auto p-4">
       <HelmetTitle title={'Bulk Voucher Upload'} />
 
-      <div className="grid sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-9 w-full gap-2">
+      <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-9">
         {/* 1. Branch Dropdown (wide) */}
-        <div className="col-span-1 lg:col-span-2">
+        <div className="col-span-1 xl:col-span-2">
           <label
             className="font-sm text-gray-900 dark:text-gray-100"
             htmlFor=""
@@ -214,7 +214,7 @@ export default function BulkImageUpload(user: any): JSX.Element {
         </div>
 
         {/* 2. Image Voucher Type Dropdown (wide) */}
-        <div className="col-span-1 lg:col-span-2">
+        <div className="col-span-1 xl:col-span-2">
           <DropdownCommon
  id="voucher_type"
  name="voucher_type"
@@ -226,7 +226,7 @@ export default function BulkImageUpload(user: any): JSX.Element {
         </div>
 
         {/* 3. image_type Dropdown (wide) */}
-        <div className="col-span-1 lg:col-span-2">
+        <div className="col-span-1 xl:col-span-2">
           <DropdownCommon
  id="image_type"
  name="image_type"

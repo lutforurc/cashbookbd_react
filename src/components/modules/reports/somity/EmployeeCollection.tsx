@@ -131,24 +131,27 @@ const EmployeeCollection = (user: any) => {
                 />
               </div>
 
-              <div>
-                <label className={labelClass}>{t('employeeCollection.startDate')}</label>
-                <InputDatePicker
-                  setCurrentDate={setStartDate}
-                  className="font-medium text-sm w-full"
-                  selectedDate={startDate}
-                  setSelectedDate={setStartDate}
-                />
-              </div>
+              {/* The two dates are one cell, so a full line never splits them. */}
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                <div>
+                  <label className={labelClass}>{t('employeeCollection.startDate')}</label>
+                  <InputDatePicker
+                    setCurrentDate={setStartDate}
+                    className="font-medium text-sm w-full"
+                    selectedDate={startDate}
+                    setSelectedDate={setStartDate}
+                  />
+                </div>
 
-              <div>
-                <label className={labelClass}>{t('employeeCollection.endDate')}</label>
-                <InputDatePicker
-                  setCurrentDate={setEndDate}
-                  className="font-medium text-sm w-full"
-                  selectedDate={endDate}
-                  setSelectedDate={setEndDate}
-                />
+                <div>
+                  <label className={labelClass}>{t('employeeCollection.endDate')}</label>
+                  <InputDatePicker
+                    setCurrentDate={setEndDate}
+                    className="font-medium text-sm w-full"
+                    selectedDate={endDate}
+                    setSelectedDate={setEndDate}
+                  />
+                </div>
               </div>
             </div>
           </div>

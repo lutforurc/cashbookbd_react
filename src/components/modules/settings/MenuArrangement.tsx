@@ -117,7 +117,7 @@ const MenuArrangement = () => {
               {t('uiLabel.Main menu')}
             </h3>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               {/* Named if you type a name, a plain rule if you do not. The button
                   says which it will be rather than refusing the click, so an
                   unnamed line is a choice and not a thing that failed. */}
@@ -131,7 +131,7 @@ const MenuArrangement = () => {
                   addDivider(newDivider);
                   setNewDivider('');
                 }}
-                className="w-40 rounded-sm border border-[rgb(var(--c-border))] px-2 text-xs outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))]"
+                className="h-[var(--control-height)] w-40 min-w-0 shrink rounded-sm border border-[rgb(var(--c-border))] px-2 text-xs outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))]"
               />
               <ButtonLoading
                 onClick={() => {
@@ -335,7 +335,7 @@ const MenuArrangement = () => {
                     addSubDivider(selectedMenu, declared, newSubDivider);
                     setNewSubDivider('');
                   }}
-                  className="w-40 rounded-sm border border-[rgb(var(--c-border))] px-2 text-xs outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))]"
+                  className="h-[var(--control-height)] w-40 min-w-0 shrink rounded-sm border border-[rgb(var(--c-border))] px-2 text-xs outline-none dark:bg-boxdark dark:text-[rgb(var(--c-text))]"
                 />
                 <ButtonLoading
                   onClick={() => {

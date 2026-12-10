@@ -756,7 +756,7 @@ const AttendanceReport = ({
           );
         })}
         {reportType === 'overtime' && (
-          <div className="col-span-2 flex flex-wrap items-end gap-2 max-sm:[&>button]:flex-1">
+          <div className="col-span-2 flex flex-wrap items-end gap-2 max-sm:[&>*]:basis-[calc(50%-0.25rem)] max-sm:[&>*]:flex-1">
             <PrintRowsInput
               id="overtime_rows"
               name="overtime_rows"

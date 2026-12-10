@@ -264,28 +264,31 @@ const BankInformation = ({ user }: any) => {
           {/* The app's own date box as every other report draws it -- no
               border or weight of this screen's own, so it stands level with
               the two dropdowns beside it. */}
-          <div>
-            <label className={labelClass}>{t('uiLabel.Start Date')}</label>
-            <InputDatePicker
-              setCurrentDate={setStartDate}
-              className="font-medium text-sm w-full "
-              selectedDate={startDate}
-              setSelectedDate={setStartDate}
-            />
-          </div>
+          {/* The two dates are one cell, so a full line never splits them. */}
+          <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+            <div>
+              <label className={labelClass}>{t('uiLabel.Start Date')}</label>
+              <InputDatePicker
+                setCurrentDate={setStartDate}
+                className="font-medium text-sm w-full "
+                selectedDate={startDate}
+                setSelectedDate={setStartDate}
+              />
+            </div>
 
-          <div>
-            <label className={labelClass}>{t('uiLabel.End Date')}</label>
-            <InputDatePicker
-              setCurrentDate={setEndDate}
-              className="font-medium text-sm w-full "
-              selectedDate={endDate}
-              setSelectedDate={setEndDate}
-            />
+            <div>
+              <label className={labelClass}>{t('uiLabel.End Date')}</label>
+              <InputDatePicker
+                setCurrentDate={setEndDate}
+                className="font-medium text-sm w-full "
+                selectedDate={endDate}
+                setSelectedDate={setEndDate}
+              />
+            </div>
           </div>
         </div>
 
-        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto xl:ml-auto">
+        <div className="grid max-w-full md:min-w-max grid-cols-[auto_auto_80px_80px_auto] items-end gap-2 overflow-x-auto max-md:grid-cols-6 max-md:overflow-visible max-md:[&>*]:col-span-2 max-md:[&>:nth-child(-n+2)]:col-span-3 max-md:[&_input]:w-full! xl:ml-auto">
           <ButtonLoading
           onClick={handleLoad}
             buttonLoading={loading}

@@ -347,24 +347,27 @@ const DueInstallment = (user: any) => {
               />
             </div>
 
-            <div className="min-w-[180px] flex-1">
-              <label className={filterLabel}>{t('uiLabel.Start Date')}</label>
-              <InputDatePicker
-                setCurrentDate={setStartDate}
-                className="font-medium text-sm w-full"
-                selectedDate={startDate}
-                setSelectedDate={setStartDate}
-              />
-            </div>
+            {/* The two dates are one cell, so a full line never splits them. */}
+            <div className="flex min-w-[min(372px,100%)] flex-[2_1_372px] gap-3">
+              <div className="min-w-0 flex-1">
+                <label className={filterLabel}>{t('uiLabel.Start Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={setStartDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={startDate}
+                  setSelectedDate={setStartDate}
+                />
+              </div>
 
-            <div className="min-w-[180px] flex-1">
-              <label className={filterLabel}>{t('uiLabel.End Date')}</label>
-              <InputDatePicker
-                setCurrentDate={setEndDate}
-                className="font-medium text-sm w-full"
-                selectedDate={endDate}
-                setSelectedDate={setEndDate}
-              />
+              <div className="min-w-0 flex-1">
+                <label className={filterLabel}>{t('uiLabel.End Date')}</label>
+                <InputDatePicker
+                  setCurrentDate={setEndDate}
+                  className="font-medium text-sm w-full"
+                  selectedDate={endDate}
+                  setSelectedDate={setEndDate}
+                />
+              </div>
             </div>
 
             <div className="min-w-[180px] flex-1">
@@ -380,7 +383,7 @@ const DueInstallment = (user: any) => {
               />
             </div>
 
-            <div className="grid min-w-max grid-cols-[minmax(88px,0.45fr)_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[minmax(88px,0.45fr)_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 max-md:grid-cols-3 max-md:overflow-visible max-md:[&>div:last-child]:col-span-2 max-md:[&_input]:w-full! max-md:[&>div:last-child]:whitespace-nowrap xl:ml-auto">
               <div>
                 <label htmlFor="upcoming_days" className={filterLabel}>{t('uiLabel.Soon')}</label>
                 <InputElement

@@ -261,9 +261,9 @@ const QuotationForm = () => {
   ) => (
     <div className="py-1">
       <div className="flex items-center justify-between gap-2">
-        <span>{label}</span>
-        <div className="flex shrink-0 items-center gap-1">
-          <div className="w-24 sm:w-36">
+        <span className="shrink-0 whitespace-nowrap">{label}</span>
+        <div className="flex min-w-0 items-center justify-end gap-1">
+          <div className="w-24 min-w-0 shrink sm:w-36">
             <DropdownCommon
               id={`quotation${name}Type`}
               name={`${name.toLowerCase()}_type`}
@@ -276,7 +276,7 @@ const QuotationForm = () => {
               ]}
             />
           </div>
-          <div className="w-24 sm:w-28">
+          <div className="w-24 min-w-0 shrink sm:w-28">
             <InputElement
               id={`quotation${name}`}
               name={name.toLowerCase()}

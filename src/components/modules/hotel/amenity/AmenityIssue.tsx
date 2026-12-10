@@ -264,8 +264,8 @@ const Entries = () => {
 
   return (
     <div>
-      <div className="mb-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-3">
+      <div className="mb-2 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 md:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:grid-cols-12">
+        <div className="xl:col-span-3">
           <SearchInput
             id="moveSearch"
             label={t('uiLabel.Search')}
@@ -275,7 +275,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-3">
+        <div className="xl:col-span-3">
           <DropdownCommon
             id="moveKind"
             name="moveKind"
@@ -291,7 +291,7 @@ const Entries = () => {
             description=""
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <InputDatePicker
             id="moveFrom"
             name="moveFrom"
@@ -302,7 +302,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <InputDatePicker
             id="moveTo"
             name="moveTo"
@@ -313,7 +313,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <ButtonLoading onClick={load} label={t('uiLabel.Refresh')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>

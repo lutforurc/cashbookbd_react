@@ -1387,28 +1387,31 @@ const LedgerWithProduct = (user: any) => {
                     </div>
 
 
-                    <div>
-                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                        {t('uiLabel.Start Date')}
-                      </label>
-                      <InputDatePicker
- selectedDate={startDate}
- setSelectedDate={setStartDate}
- setCurrentDate={setStartDate}
- className="font-medium text-sm w-full "
-                      />
-                    </div>
+                    {/* The two dates are one cell, so a full line never splits them. */}
+                    <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                          {t('uiLabel.Start Date')}
+                        </label>
+                        <InputDatePicker
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+   setCurrentDate={setStartDate}
+   className="font-medium text-sm w-full "
+                        />
+                      </div>
 
-                    <div>
-                      <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
-                        {t('uiLabel.End Date')}
-                      </label>
-                      <InputDatePicker
- selectedDate={endDate}
- setSelectedDate={setEndDate}
- setCurrentDate={setEndDate}
- className="font-medium text-sm w-full "
-                      />
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
+                          {t('uiLabel.End Date')}
+                        </label>
+                        <InputDatePicker
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+   setCurrentDate={setEndDate}
+   className="font-medium text-sm w-full "
+                        />
+                      </div>
                     </div>
 
                     {/* Narrows the rows already on screen -- Vr No., Order No.,

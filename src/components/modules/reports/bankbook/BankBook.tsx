@@ -584,24 +584,27 @@ const BankBook = (user: any) => {
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
-              <InputDatePicker
- setCurrentDate={handleStartDate}
- className="font-medium text-sm w-full "
- selectedDate={startDate}
- setSelectedDate={setStartDate}
-              />
-            </div>
+            {/* The two dates are one cell, so a full line never splits them. */}
+            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Start Date')}</label>
+                <InputDatePicker
+   setCurrentDate={handleStartDate}
+   className="font-medium text-sm w-full "
+   selectedDate={startDate}
+   setSelectedDate={setStartDate}
+                />
+              </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
-              <InputDatePicker
- setCurrentDate={handleEndDate}
- className="font-medium text-sm w-full "
- selectedDate={endDate}
- setSelectedDate={setEndDate}
-              />
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.End Date')}</label>
+                <InputDatePicker
+   setCurrentDate={handleEndDate}
+   className="font-medium text-sm w-full "
+   selectedDate={endDate}
+   setSelectedDate={setEndDate}
+                />
+              </div>
             </div>
 
             <div className={`flex gap-2 pt-1 ${useFilterMenuEnabled ? 'justify-end md:col-span-2 xl:col-span-4' : 'hidden'}`}>
