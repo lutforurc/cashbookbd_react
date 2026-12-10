@@ -28,7 +28,7 @@ export const BRANCH_MODULES: { menu: string; key: string; title: string; extra?:
   { menu: 'quotation', key: 'quotation_module', title: 'Quotation' },
   { menu: 'lpg', key: 'lpg_business_module', title: 'LPG Business' },
   // No sidebar group of its own: four tabs inside Customers (PARTY_TABS).
-  { menu: 'somity', key: 'somity_module', title: 'Somity / Area', extra: [routes.area_information, routes.area_balance, routes.area_collection, routes.area_collection_date] },
+  { menu: 'somity', key: 'somity_module', title: 'Somity / Area', extra: [routes.area_information, routes.area_balance, routes.area_collection, routes.area_collection_date, routes.somity_collection_sheet, routes.somity_monthly_report] },
   { menu: 'requisition', key: 'requisition_module', title: 'Requisition', defaultOn: true },
   { menu: 'asset', key: 'asset_module', title: 'Assets', defaultOn: true },
   { menu: 'help', key: 'help_module', title: 'Help', defaultOn: true },
