@@ -266,8 +266,8 @@ const Recyclebin = () => {
       <HelmetTitle title={t('tabLabel.Recycle Bin')} />
 
       {/* Filters */}
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        <div className="contents">
           <SelectOption onChange={handleSelectChange} className="mr-2" />
           <SearchInput className='' search={search} setSearchValue={setSearchValue} />
           <ButtonLoading

@@ -210,8 +210,8 @@ const MaterialIssueList = ({ refreshKey = 0 }: MaterialIssueListProps) => {
 
   return (
     <div>
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        <div className="contents">
           <SelectOption onChange={handleSelectChange} className="mr-1 md:mr-2" />
           {/* Issue No, the products on the lines, and the line's work item --
               the three things somebody actually remembers about a challan.

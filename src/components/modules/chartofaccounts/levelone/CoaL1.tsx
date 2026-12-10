@@ -117,21 +117,26 @@ const CoaL1 = () => {
     return (
         <div>
             <HelmetTitle title={t('uiLabel.Chart of Accounts L1')} />
-            <div className="flex overflow-x-auto justify-between mb-1">
-                <div className="flex">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+                {/* Grouped by kind: the filters together, then the search box
+                    with its own button. On a tablet they take a line each, the
+                    New button at the right of the second. */}
+                <div className="flex flex-wrap items-center gap-2">
                     <SelectOption
                         onChange={handleSelectChange}
-                        className="mr-1 md:mr-2"
-                    />
-                    <SearchInput
-                        search={search}
-                        setSearchValue={setSearchValue}
-                        className="text-nowrap"
+                        className=""
                     />
                     <LocalNameMissingFilter
                         checked={missingLocal}
                         onChange={setMissingLocal}
-                        className="ml-1 md:ml-2"
+                        className="ml-1"
+                    />
+                </div>
+                <div className="flex min-w-[min(360px,100%)] flex-1 items-center gap-2">
+                    <SearchInput
+                        search={search}
+                        setSearchValue={setSearchValue}
+                        className="w-full text-nowrap"
                     />
                     <ButtonLoading
                         onClick={handleSearchButton}

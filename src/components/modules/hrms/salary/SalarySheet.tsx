@@ -508,9 +508,12 @@ const SalarySheet = ({ user }: any) => {
     <div ref={digitsRef}>
       <HelmetTitle title={rl("Salary Sheet")} />
 
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
-          <div className="mr-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        {/* The fields with their Search button beside them; the print options
+            as a group of their own at the right. Search used to be pushed to
+            the far edge, away from the fields it runs. */}
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <div className="min-w-[min(180px,100%)] flex-1">
             <div className="w-full">
               <BranchDropdown
                 defaultValue={branchId?.toString()}
@@ -518,13 +521,13 @@ const SalarySheet = ({ user }: any) => {
                   const value = e.target.value;
                   setBranchId(value === "" ? "" : Number(value));
                 }}
-                className="min-w-60 font-medium text-sm p-2 mr-2 "
+                className="w-full font-medium text-sm p-2"
                 branchDdl={dropdownData}
               />
             </div>
           </div>
 
-          <div className="mr-2">
+          <div>
             <YearDropdown
               id="year_id"
               name="year_id"
@@ -545,12 +548,12 @@ const SalarySheet = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="flex">
-          <label className="mr-2 flex items-center gap-1 whitespace-nowrap text-sm">
+        <div className="flex items-center gap-2">
+          <label className="flex items-center gap-1 whitespace-nowrap text-sm">
             <input type="checkbox" checked={groupByDept} onChange={(e) => setGroupByDept(e.target.checked)} />
             {rl('Group by Department')}
           </label>
-          <div className="mr-2">
+          <div>
             <PrintRowsInput
  id="perPage"
  name="perPage"
@@ -560,7 +563,7 @@ const SalarySheet = ({ user }: any) => {
  className="font-medium text-sm w-12!"
             />
           </div>
-          <div className="mr-2">
+          <div>
             <PrintFontInput
  id="fontSize"
  name="fontSize"

@@ -198,19 +198,24 @@ const Requisitions = (user: any) => {
     <div>
       <HelmetTitle title={'Requisition List'} />
       <div className='mb-3'></div>
-      <div className="flex overflow-x-auto justify-between mb-2">
-        <div className="flex">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        {/* Grouped by kind: the filters share a line, stretching to fill it;
+            the search box and its button take the next, with New at the
+            right. Each date used to be w-full, a line to itself. */}
+        <div className="flex basis-full flex-wrap items-center gap-2">
           <SelectOption
             onChange={handleSelectChange}
-            className="mr-1 md:mr-2"
+            className=""
           />
-          <BranchDropdown
-            defaultValue={user?.user?.branch_id}
-            onChange={handleBranchChange}
-            className="w-60 font-medium text-sm p-1.5 mr-2"
-            branchDdl={dropdownData}
-          />
-          <div className='w-full mr-2'>
+          <div className="min-w-[min(180px,100%)] flex-1">
+            <BranchDropdown
+              defaultValue={user?.user?.branch_id}
+              onChange={handleBranchChange}
+              className="w-full font-medium text-sm p-1.5"
+              branchDdl={dropdownData}
+            />
+          </div>
+          <div className='min-w-[min(140px,100%)] flex-1'>
             <InputDatePicker
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
@@ -219,17 +224,19 @@ const Requisitions = (user: any) => {
  setSelectedDate={setStartDate}
             />
           </div>
-          <div className='w-full mr-2'>
+          <div className='min-w-[min(140px,100%)] flex-1'>
             <InputDatePicker
  setCurrentDate={handleEndDate}
- className="font-medium text-sm w-full mr-1 md:mr-2"
+ className="font-medium text-sm w-full"
  placeholder="End Date"
  selectedDate={endDate}
  setSelectedDate={setEndDate}
 
             />
           </div>
-          <RequisitionTypes id="requisition_type" onChange={handleRequisitionChange} className="mr-1 md:mr-2" />
+          <RequisitionTypes id="requisition_type" onChange={handleRequisitionChange} className="" />
+        </div>
+        <div className="flex min-w-[min(360px,100%)] flex-1 items-center gap-2">
           <SearchInput
             search={search}
             setSearchValue={setSearchValue}
@@ -242,6 +249,7 @@ const Requisitions = (user: any) => {
             icon={<FiSearch />}
             className="whitespace-nowrap"
           />
+        </div>
           <ButtonLoading
             onClick={() => navigate('/requisition/create')}
             buttonLoading={false}
@@ -249,7 +257,6 @@ const Requisitions = (user: any) => {
             className="whitespace-nowrap text-center mr-0"
             icon={<FiPlus className="text-lg mr-2" />}
           />
-        </div>
       </div>
 
       <div className="relative overflow-x-auto">

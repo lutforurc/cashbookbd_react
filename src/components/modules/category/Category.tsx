@@ -199,8 +199,8 @@ const Category = () => {
     <div>
       <HelmetTitle title={t('uiLabel.Category List')} />
 
-      <div className="flex overflow-x-auto justify-between mb-1">
-        <div className="flex">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+        <div className="contents">
           <SelectOption
             onChange={handleSelectChange}
             className="mr-1 md:mr-2"
