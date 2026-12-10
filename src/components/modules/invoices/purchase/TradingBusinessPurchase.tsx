@@ -464,7 +464,7 @@ const TradingBusinessPurchase = () => {
       option?.unit_name ??
       option?.qty_unit ??
       '';
-    const orderQty = Number(
+    let orderQty = Number(
       option?.remaining_qty ??
       option?.remaining_quantity ??
       option?.label_8 ??
@@ -599,6 +599,52 @@ const TradingBusinessPurchase = () => {
         : fallbackSupplierOption,
     );
 
+    // One product still to receive: it goes to the line editor and the table
+    // is left alone. Two or more: they all go to the table and the editor is
+    // left empty (owner, 2026-12-10; Sales and Combined do the same).
+    const left = (item: any) =>
+      Number(item.remaining_qty ?? (Number(item.total_order ?? 0) - Number(item.delivered_qty ?? 0))) || 0;
+    const orderItems = Array.isArray(option?.items) ? option.items : [];
+    const openItems = orderItems.filter((item: any) => left(item) > 0);
+    if (openItems.length > 1) {
+      if (!isUpdateButton) {
+        setFormData((prev) => ({
+          ...prev,
+          products: openItems.map((item: any, index: number) => ({
+            id: Date.now() + index,
+            product: Number(item.product_id),
+            product_name: item.product_name || '',
+            unit: '',
+            qty: String(left(item)),
+            price: String(item.order_rate ?? 0),
+            bag: '',
+            warehouse: '',
+            variance: '',
+            variance_type: '',
+          })),
+        }));
+      }
+      setProductData((prev: any) => ({ ...prev, product: '', product_name: '', product_code: '', qty: '', price: '' }));
+      setAutofillHighlights({
+        supplier: Boolean(resolvedSupplier.name || fallbackSupplierName),
+        product: false,
+        qty: false,
+        price: false,
+      });
+      setLineTotal(0);
+      return;
+    }
+    if (openItems.length === 1) {
+      const only = openItems[0];
+      orderQty = left(only);
+      resolvedProduct = {
+        ...resolvedProduct,
+        id: String(only.product_id),
+        name: only.product_name || resolvedProduct.name,
+        price: Number(only.order_rate) || resolvedProduct.price,
+      };
+    }
+
     setProductData((prevState: any) => ({
       ...prevState,
       product: resolvedProduct.id,
@@ -621,30 +667,6 @@ const TradingBusinessPurchase = () => {
         (Math.max(orderQty, 0) * Math.max(Number(resolvedProduct.price || 0), 0)).toFixed(0),
       ),
     );
-
-    // The order fills the table too: every line at its full ordered quantity and
-    // rate. Quantity and rate stay editable in the row. A bill being corrected
-    // keeps its own lines.
-    const orderItems = Array.isArray(option?.items) ? option.items : [];
-    if (!isUpdateButton && orderItems.length) {
-      setFormData((prev) => ({
-        ...prev,
-        products: orderItems
-          .map((item: any, index: number) => ({
-            id: Date.now() + index,
-            product: Number(item.product_id),
-            product_name: item.product_name || '',
-            unit: '',
-            // The order's full quantity, as on Combined Invoice; it may be changed freely.
-            qty: String(item.total_order ?? 0),
-            price: String(item.order_rate ?? 0),
-            bag: '',
-            warehouse: '',
-            variance: '',
-            variance_type: '',
-          })),
-      }));
-    }
   };
 
   /** Quantity or rate typed straight into a table row. */

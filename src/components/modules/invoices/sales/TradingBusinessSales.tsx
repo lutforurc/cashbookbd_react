@@ -1342,7 +1342,7 @@ const TradingBusinessSales = () => {
       selectedOrderOption?.unit_name ??
       selectedOrderOption?.qty_unit ??
       '';
-    const orderQty = Number(
+    let orderQty = Number(
       selectedOrderOption?.remaining_qty ??
       selectedOrderOption?.remaining_quantity ??
       selectedOrderOption?.label_8 ??
@@ -1484,6 +1484,46 @@ const TradingBusinessSales = () => {
     }));
 
     setSelectedCustomerOption(resolvedCustomerOption);
+
+    // One product still to deliver: it goes to the line editor and the table
+    // is left alone. Two or more: they all go to the table and the editor is
+    // left empty (owner, 2026-12-10; Purchase and Combined do the same).
+    const orderItems = Array.isArray(selectedOrderOption?.items) ? selectedOrderOption.items : [];
+    const openItems = orderItems.filter((item: any) => Number(item.remaining_qty) > 0);
+    if (!isUpdateButton && orderItems.length) {
+      setLockedOrder({ id: String(option.value), number: option.label, items: orderItems });
+      loadedOrderRef.current = String(option.value);
+    }
+    if (openItems.length > 1) {
+      if (!isUpdateButton) {
+        setFormData((prev) => ({
+          ...prev,
+          products: openItems.map((item: any, index: number) => ({
+            id: Date.now() + index,
+            product: Number(item.product_id),
+            product_name: item.product_name || '',
+            unit: '',
+            qty: Number(item.remaining_qty),
+            price: Number(item.order_rate),
+          })),
+        }));
+      }
+      setAutofillHighlights({ customer: Boolean(resolvedCustomerOption), product: false, qty: false, price: false });
+      setProductData((prev: any) => ({ ...prev, product: '', product_name: '', product_code: '', qty: '', price: '' }));
+      setLineTotal(0);
+      return;
+    }
+    if (openItems.length === 1) {
+      const only = openItems[0];
+      orderQty = Number(only.remaining_qty);
+      resolvedProduct = {
+        ...resolvedProduct,
+        id: String(only.product_id),
+        name: only.product_name || resolvedProduct.name,
+        price: Number(only.order_rate) || resolvedProduct.price,
+      };
+    }
+
     setAutofillHighlights({
       customer: Boolean(resolvedCustomerOption),
       product: Boolean(resolvedProduct.name),
@@ -1508,27 +1548,6 @@ const TradingBusinessSales = () => {
       ),
     );
 
-    // Picked here, the order fills the table the way Order List's link does:
-    // every line still to deliver, at its ordered rate. An invoice being
-    // corrected keeps its own lines.
-    const orderItems = Array.isArray(selectedOrderOption?.items) ? selectedOrderOption.items : [];
-    if (!isUpdateButton && orderItems.length) {
-      setLockedOrder({ id: String(option.value), number: option.label, items: orderItems });
-      loadedOrderRef.current = String(option.value);
-      setFormData((prev) => ({
-        ...prev,
-        products: orderItems
-          .filter((item: any) => Number(item.remaining_qty) > 0)
-          .map((item: any, index: number) => ({
-            id: Date.now() + index,
-            product: Number(item.product_id),
-            product_name: item.product_name || '',
-            unit: '',
-            qty: Number(item.remaining_qty),
-            price: Number(item.order_rate),
-          })),
-      }));
-    }
   };
 
 

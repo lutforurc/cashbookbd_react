@@ -604,28 +604,43 @@ const TradingCombinedEntry = () => {
    * dropdown's list for its id and unit -- the same lookup the Purchase Invoice
    * does off its orders. Anything the order does not name is left as it was.
    */
-  const loadOrderProducts = async (option: any, side: 'purchase' | 'sales'): Promise<OrderProduct[] | null> => {
+  /**
+   * One undelivered product: it goes to the line editor on the right (the
+   * caller fills it, with its remaining qty) and the table is left alone. Two
+   * or more: they all go to the table and the editor is left alone (owner,
+   * 2026-12-10; Sales and Purchase Invoice do the same).
+   */
+  const loadOrderProducts = async (
+    option: any,
+    side: 'purchase' | 'sales',
+  ): Promise<{ products: OrderProduct[] | null; many: boolean; remaining: number | null }> => {
     try {
       const response = await httpService.get(`${API_ORDERS_EDIT_URL}${option.value}`);
       const order = response?.data?.data?.data;
-      if (!response?.data?.success || !order) return null;
+      if (!response?.data?.success || !order) return { products: null, many: false, remaining: null };
       const items = Array.isArray(order.items) && order.items.length ? order.items : [order];
+      const open = items.filter(
+        (item: any) => (Number(item.total_order ?? 0) || 0) - (Number(item.delivered_qty ?? 0) || 0) > 0,
+      );
+      const many = open.length > 1;
       // A saved entry being corrected keeps its lines; only a new one is filled.
-      if (!editingCombinedNumber) fillLinesFromOrder(items, side);
+      if (many && !editingCombinedNumber) fillLinesFromOrder(open, side);
+      const one = open.length === 1 ? open[0] : null;
+      const remaining = one ? (Number(one.total_order ?? 0) || 0) - (Number(one.delivered_qty ?? 0) || 0) : null;
       const products = items.map((item: any) => ({
         id: String(item.product_id ?? item.product?.id ?? ''),
         name: String(item.product_name ?? item.product?.name ?? ''),
       })).filter((item: OrderProduct) => item.id || item.name);
-      return products.length ? products : null;
+      return { products: products.length ? products : null, many, remaining };
     } catch (error) {
       console.error('Failed to load order products:', error);
       // An incomplete search label is not evidence of a product mismatch.
-      return null;
+      return { products: null, many: false, remaining: null };
     }
   };
 
   /**
-   * Every line of the order goes into the table with the order's full quantity
+   * Every undelivered line of the order goes into the table with what is still to deliver
    * and its rate on this order's side. A product already in the table (from the
    * other order) keeps its quantity and only takes this side's rate. Nothing is
    * removed, and quantity may go above or below the order.
@@ -638,18 +653,21 @@ const TradingCombinedEntry = () => {
         const productId = Number(item.product_id);
         if (!productId) return;
         const rate = Number(item.order_rate ?? 0) || 0;
+        // What is still to deliver, not the whole order (owner, 2026-12-10).
+        const remaining = (Number(item.total_order ?? 0) || 0) - (Number(item.delivered_qty ?? 0) || 0);
         const at = products.findIndex((row) => Number(row.product) === productId);
         if (at >= 0) {
           products[at] = { ...products[at], [rateKey]: rate };
           return;
         }
+        if (remaining <= 0) return;
         products.push({
           id: Date.now() + index,
           product: productId,
           product_name: String(item.product_name ?? ''),
           product_code: '',
           unit: '',
-          qty: Number(item.total_order ?? 0) || 0,
+          qty: remaining,
           purchase_price: side === 'purchase' ? rate : 0,
           sales_price: side === 'sales' ? rate : 0,
           bag: '',
@@ -827,11 +845,14 @@ const TradingCombinedEntry = () => {
       purchaseOrderText: option?.label || '',
     }));
 
-    const [products] = await Promise.all([
-      loadOrderProducts(selectedOrderOption, 'purchase'),
-      applyOrderProduct(selectedOrderOption),
-    ]);
-    setOrderProducts((prev) => ({ ...prev, purchase: products }));
+    const loaded = await loadOrderProducts(selectedOrderOption, 'purchase');
+    setOrderProducts((prev) => ({ ...prev, purchase: loaded.products }));
+    // Several products went to the table; the editor stays as it was.
+    if (loaded.many) return;
+    await applyOrderProduct(selectedOrderOption);
+    if (loaded.remaining !== null) {
+      setProductData((prev: any) => ({ ...prev, qty: String(loaded.remaining) }));
+    }
 
     // Prefill Purchase Rate from the selected purchase order's Order Rate (label_5).
     const purchaseOrderRate = selectedOrderOption?.label_5;
@@ -941,11 +962,14 @@ const TradingCombinedEntry = () => {
       salesOrderText: option?.label || '',
     }));
 
-    const [products] = await Promise.all([
-      loadOrderProducts(selectedOrderOption, 'sales'),
-      applyOrderProduct(selectedOrderOption),
-    ]);
-    setOrderProducts((prev) => ({ ...prev, sales: products }));
+    const loaded = await loadOrderProducts(selectedOrderOption, 'sales');
+    setOrderProducts((prev) => ({ ...prev, sales: loaded.products }));
+    // Several products went to the table; the editor stays as it was.
+    if (loaded.many) return;
+    await applyOrderProduct(selectedOrderOption);
+    if (loaded.remaining !== null) {
+      setProductData((prev: any) => ({ ...prev, qty: String(loaded.remaining) }));
+    }
 
     // Prefill Sales Rate from the selected sales order's Order Rate (label_5).
     const salesOrderRate = selectedOrderOption?.label_5;
