@@ -676,7 +676,10 @@ html[data-design='brand'] {
   --c-button: var(--c-primary);
   --c-button-hover: 24 69 103;       /* #184567 */
   --c-focus: 23 128 144;             /* #178090  teal: where you are */
-  --c-segment: var(--c-sidebar);     /* the menu's navy (owner, 2026-12-03) */
+  /* The theme colour, like every button (owner, 2026-12-10). Not
+     --c-sidebar: a user's white sidebar painted the lit segment white under
+     its white label, so the chosen look vanished. */
+  --c-segment: var(--c-primary);
   --c-chart-1: 29 83 121;            /* #1D5379 */
 
   /* Receivable ageing in the brand's own colours: navy for what is current,
