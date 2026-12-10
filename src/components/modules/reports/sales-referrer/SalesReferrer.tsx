@@ -337,7 +337,7 @@ const SalesReferrer = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:flex-[1_1_40%]">
           <ButtonLoading
             onClick={load}
             buttonLoading={loading}

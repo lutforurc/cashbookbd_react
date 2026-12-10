@@ -808,9 +808,9 @@ const DueList = (user: any) => {
             these carries a label above it, so their bottoms line up with the
             fields' inputs rather than riding the top of the row.
           */}
-          <div className={`flex flex-wrap items-end gap-2 ${useFilterMenuEnabled ? 'ml-auto' : ''}`}>
+          <div className={`flex flex-wrap items-end gap-2 max-sm:w-full ${useFilterMenuEnabled ? 'ml-auto' : ''}`}>
             {!useFilterMenuEnabled && (
-              <>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                 <ButtonLoading
                   onClick={handleActionButtonClick}
                   buttonLoading={buttonLoading}
@@ -825,8 +825,9 @@ const DueList = (user: any) => {
                   label={t('uiLabel.Reset')}
                   className="px-4"
                 />
-              </>
+              </div>
             )}
+            <div className="flex flex-wrap items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
             {/* The wrapper carries the padding, because the switch sits in a row
                 of fields whose labels stand above them and would otherwise ride
                 high against them. */}
@@ -844,7 +845,7 @@ const DueList = (user: any) => {
  value={perPage.toString()}
  onChange={handlePerPageChange}
  type='text'
- className="font-medium text-sm w-20! text-center"
+ className="font-medium text-sm w-20! max-sm:w-16! text-center"
             />
             <PrintFontInput
  id="fontSize"
@@ -853,7 +854,7 @@ const DueList = (user: any) => {
  value={fontSize.toString()}
  onChange={handleFontSizeChange}
  type='text'
- className="font-medium text-sm w-20! text-center"
+ className="font-medium text-sm w-20! max-sm:w-16! text-center"
             />
             <PrintButton
               onClick={handlePrint}
@@ -864,6 +865,7 @@ const DueList = (user: any) => {
               // the previous filter's answer.
               disabled={!Array.isArray(displayRows) || displayRows.length === 0 || dueList.isLoading}
             />
+            </div>
           </div>
         </div>
       </div>

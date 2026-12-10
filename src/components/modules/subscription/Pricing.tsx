@@ -127,20 +127,20 @@ const Pricing: React.FC = () => {
               </div>
             )}
 
-            <div className="mt-auto flex flex-wrap gap-3 pt-6">
+            <div className="mt-auto flex gap-2 pt-6 [&>*]:min-w-0 [&>*]:flex-1">
               <Link
                 to={`${routes.subscription_payment_submit}?plan_id=${plan.id}`}
-                className="inline-flex"
+                className="flex"
               >
                 <ButtonLoading
                   label="Pay Manually"
-                  className="mr-0 whitespace-nowrap rounded-sm px-5 py-2.5 text-center"
+                  className="mr-0 w-full whitespace-nowrap rounded-sm px-2 py-2.5 text-center"
                   icon={ <FiCheckSquare /> }
                 />
               </Link>
               <Link
                 to={routes.my_subscription}
-                className={buttonClass('default', 'whitespace-nowrap px-5 text-sm')}
+                className={buttonClass('default', 'whitespace-nowrap px-2 text-sm')}
               >
                 Current Status
               </Link>

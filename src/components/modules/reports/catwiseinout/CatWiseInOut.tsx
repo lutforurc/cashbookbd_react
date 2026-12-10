@@ -422,7 +422,8 @@ const CatWiseInOut = (user: any) => {
               />
             </div>
           ) : (
-            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 onClick={handleRun}
                 buttonLoading={buttonLoading}
@@ -437,6 +438,8 @@ const CatWiseInOut = (user: any) => {
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
+              </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
@@ -460,6 +463,7 @@ const CatWiseInOut = (user: any) => {
                 label={t('uiLabel.Print')}
                 className="px-6"
               />
+              </div>
             </div>
           )}
         </div>

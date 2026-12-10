@@ -903,7 +903,8 @@ const Ledger = (user: any) => {
               />
             </div>
           ) : (
-            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -918,6 +919,8 @@ const Ledger = (user: any) => {
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
+              </div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
               <PrintRowsInput
                 id="perPage"
                 name="perPage"
@@ -942,6 +945,7 @@ const Ledger = (user: any) => {
                 className="px-6"
                 disabled={!Array.isArray(tableData) || tableData.length === 0}
               />
+              </div>
             </div>
           )}
         </div>

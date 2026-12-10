@@ -285,7 +285,7 @@ const CustomerSalesReport = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[200px] flex-1">
+      <div className="phone-pair min-w-[min(150px,100%)] flex-1">
         <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Brand')}</label>
         <CategoryDropdown
           onChange={(option: any) => setBrandId(option?.value ?? null)}
@@ -296,7 +296,7 @@ const CustomerSalesReport = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[200px] flex-1">
+      <div className="phone-pair min-w-[min(150px,100%)] flex-1">
         <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Group')}</label>
         <CategoryDropdown
           onChange={(option: any) => setGroupId(option?.value ?? null)}
@@ -307,7 +307,7 @@ const CustomerSalesReport = (user: any) => {
         />
       </div>
 
-      <div className="min-w-[200px] flex-1">
+      <div className="phone-pair min-w-[min(150px,100%)] flex-1">
         <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Category')}</label>
         <CategoryDropdown
           onChange={(option: any) => setCategoryId(option?.value ?? null)}
@@ -411,8 +411,9 @@ const CustomerSalesReport = (user: any) => {
               <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
             </div>
           ) : (
-            <div className="flex flex-wrap items-end gap-2 max-md:ml-0 md:ml-auto">
-              {controlButtons}
+            <div className="flex flex-wrap items-end gap-2 max-md:ml-0 md:ml-auto max-sm:w-full">
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">{controlButtons}</div>
+              <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
               <PrintRowsInput
                 id="rowsPerPage"
                 name="rowsPerPage"
@@ -432,6 +433,7 @@ const CustomerSalesReport = (user: any) => {
                 className="w-20! text-sm text-center"
               />
               <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!rows.length} />
+              </div>
             </div>
           )}
         </div>

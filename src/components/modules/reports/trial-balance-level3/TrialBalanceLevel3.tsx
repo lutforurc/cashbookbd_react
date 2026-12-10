@@ -896,8 +896,8 @@ const TrialBalanceLevel3 = (user: any) => {
                 />
               </div>
             ) : (
-              <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
-                <div className="flex flex-nowrap items-end gap-2">
+              <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+                <div className="flex items-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                   <ButtonLoading
                     label={t('uiLabel.Apply')}
                     onClick={handleActionButtonClick}
@@ -914,7 +914,7 @@ const TrialBalanceLevel3 = (user: any) => {
                     icon={<FiRotateCcw />}
                   />
                 </div>
-                <div className="flex flex-nowrap items-end gap-2">
+                <div className="flex flex-wrap items-end justify-end gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
                   <Checkbox
                     id="tbl3-detailed-inline"
                     name="detailed"

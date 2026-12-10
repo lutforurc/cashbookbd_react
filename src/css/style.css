@@ -1500,6 +1500,8 @@ input[type='checkbox'].cb-pretty:checked::after {
    it, never a nested grid or row -- each date child takes half the line and
    every other field takes the whole line, so the two dates always start a
    line together instead of one being pulled up beside another field.
+   A field marked `phone-pair` is left to its own width, so two short
+   dropdowns can still share a line.
    Unlayered on purpose: it must win over the row's own width utilities. */
 @media (max-width: 639.98px) {
   .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :is(.date-field, :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> .date-field), :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field)) {
@@ -1508,7 +1510,7 @@ input[type='checkbox'].cb-pretty:checked::after {
     min-width: 0;
     max-width: 100%;
   }
-  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field), button, [class*='ml-auto']) {
+  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field), button, [class*='ml-auto'], .phone-pair) {
     flex-basis: 100%;
   }
   .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) {
@@ -1520,22 +1522,24 @@ input[type='checkbox'].cb-pretty:checked::after {
 }
 
 /* Phones: a group of one, two or three buttons (and nothing else) spans the
-   full width, its buttons sharing it equally on one line. Four or more are
-   left to wrap as they are, as are tab strips inside tables, the header,
+   full width, its buttons sharing it equally on one line. A button may be a
+   <button>, a link wrapping one, or a link drawn as one (buttonClass, which
+   carries the control height). Four or more are left to wrap as they are,
+   as are links themselves, tab strips (nav, tablist), tables, the header,
    the sidebar, dialogs and column layouts. */
 @media (max-width: 639.98px) {
-  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) {
+  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
     width: 100%;
     flex-basis: 100%;
     margin-left: 0;
   }
-  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) > :is(button, a) {
+  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
     flex: 1 1 0;
     min-width: 0;
     margin-left: 0;
     margin-right: 0;
   }
-  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) > a > button {
+  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
     width: 100%;
   }
 }
