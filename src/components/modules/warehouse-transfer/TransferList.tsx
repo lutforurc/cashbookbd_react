@@ -433,9 +433,12 @@ const TransferList = ({ refreshKey = 0 }: TransferListProps) => {
   return (
     <div className="mt-6">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
-        <div className="contents">
-          <SelectOption onChange={handleSelectChange} className="mr-1 md:mr-2" />
-          <SearchInput search={search} setSearchValue={setSearchValue} className="text-nowrap" />
+        {/* Per page, search and its button stay together on one line. */}
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
+          <SelectOption onChange={handleSelectChange} className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <SearchInput search={search} setSearchValue={setSearchValue} className="w-full text-nowrap" />
+          </div>
           <ButtonLoading
             onClick={handleSearch}
             buttonLoading={searchLoading}

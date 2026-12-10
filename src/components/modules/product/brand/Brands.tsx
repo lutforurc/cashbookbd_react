@@ -229,18 +229,21 @@ const Brands = () => {
       <HelmetTitle title={t('uiLabel.Brand List')} />
 
       {/* Top Search Panel */}
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
-        <div className="contents">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto max-sm:[&>:last-child]:w-full">
+        {/* Per page, search and its button stay together on one line. */}
+        <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
           <SelectOption
             onChange={handleSelectChange}
-            className="mr-1 md:mr-2"
+            className="shrink-0"
           />
 
-          <SearchInput
-            search={search}
-            setSearchValue={setSearchValue}
-            className="text-nowrap"
-          />
+          <div className="min-w-0 flex-1">
+            <SearchInput
+              search={search}
+              setSearchValue={setSearchValue}
+              className="w-full text-nowrap"
+            />
+          </div>
 
           <ButtonLoading
             onClick={handleSearchButton}

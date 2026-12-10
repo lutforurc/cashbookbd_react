@@ -199,7 +199,7 @@ const Category = () => {
     <div>
       <HelmetTitle title={t('uiLabel.Category List')} />
 
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2 [&>:last-child]:ml-auto max-sm:[&>:last-child]:w-full">
         {/* Per page, search and its button stay together on one line. */}
         <div className="flex min-w-[min(320px,100%)] flex-[1_1_320px] items-center gap-2 sm:max-w-xl">
           <SelectOption
@@ -228,7 +228,7 @@ const Category = () => {
           onClick={() => navigate('/category/create')}
           label={t('uiLabel.New Category')}
           size="sm"
-          className="whitespace-nowrap text-center mr-0"
+          className="whitespace-nowrap text-center mr-0 max-sm:w-full"
           icon={<FiPlus className="text-white text-base ml-1 mr-1" />}
         />
       </div>
