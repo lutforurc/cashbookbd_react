@@ -1280,8 +1280,8 @@ const Product = (user: any) => {
             over each dropdown, and the row closing on the boxes' bottom edge.
             Two of these filters were here unnamed and read as one long strip of
             dropdowns; the same word over each is what says which is which. */}
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:flex-nowrap lg:items-end">
-          <div className="w-full lg:flex-1">
+        <div className="flex w-full flex-wrap items-end gap-2">
+          <div className="min-w-[min(150px,100%)] flex-1">
             <label className={FILTER_LABEL}>{t('uiLabel.Brand')}</label>
             <CategoryDropdown
               onChange={handleBrandChange}
@@ -1291,7 +1291,7 @@ const Product = (user: any) => {
             />
           </div>
 
-          <div className="w-full lg:flex-1">
+          <div className="min-w-[min(150px,100%)] flex-1">
             <label className={FILTER_LABEL}>{t('uiLabel.Category')}</label>
             {categoryData.isLoading ? (
               <Loader />
@@ -1306,7 +1306,7 @@ const Product = (user: any) => {
           </div>
 
           {needProductGroup ? (
-            <div className="w-full lg:flex-1">
+            <div className="min-w-[min(150px,100%)] flex-1">
               <label className={FILTER_LABEL}>{t('uiLabel.Group')}</label>
               <CategoryDropdown
                 onChange={handleGroupChange}
@@ -1323,10 +1323,10 @@ const Product = (user: any) => {
               the only one here that wants the room, and at one share it came
               out narrower than the button's old `sm:w-64` box. */}
           <div
-            className="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:flex-2"
+            className="flex min-w-[min(280px,100%)] flex-[2] items-center gap-2"
             onKeyDown={handleSearchKeyDown}
           >
-            <div className="w-full shrink-0 sm:w-24">
+            <div className="w-20 shrink-0 sm:w-24">
               <SelectOption
                 className="w-full!"
                 onChange={(e: any) => {
@@ -1348,30 +1348,10 @@ const Product = (user: any) => {
               100% -- it claimed the whole row and squeezed the filters to their
               min-content (the search box down to 26px). Sized to its buttons,
               it leaves the rest of the row to them. */}
-          <div className="flex w-full flex-wrap items-center gap-y-2 lg:w-auto lg:flex-none">
-            <div className="mr-2">
-              <PrintRowsInput
-                id="perPage"
-                name="perPage"
-                label=""
-                value={rowsPerPage.toString()}
-                onChange={handlePerPageChange}
-                type="text"
-                className="font-medium text-sm w-12!"
-              />
-            </div>
-
-            <div className="mr-2">
-              <PrintFontInput
-                id="fontSize"
-                name="fontSize"
-                label=""
-                value={fontSize.toString()}
-                onChange={handleFontSizeChange}
-                type="text"
-                className="font-medium text-sm w-12!"
-              />
-            </div>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">
+            {/* Reset and the print settings with Print; Excel and New after
+                them -- on a phone the two pairs are a line each. */}
+            <div className="flex items-center gap-2 max-sm:w-full max-sm:[&>:last-child]:flex-1">
             {/* The explicit clear. Without it the only way back to the whole
                 catalogue was to empty the box and press Enter -- and, worse,
                 nothing said so. Beside Print, at the filters' own height. */}
@@ -1384,7 +1364,33 @@ const Product = (user: any) => {
             >
               {t('uiLabel.Reset')}
             </Button>
+            <div>
+              <PrintRowsInput
+                id="perPage"
+                name="perPage"
+                label=""
+                value={rowsPerPage.toString()}
+                onChange={handlePerPageChange}
+                type="text"
+                className="font-medium text-sm w-12!"
+              />
+            </div>
+
+            <div>
+              <PrintFontInput
+                id="fontSize"
+                name="fontSize"
+                label=""
+                value={fontSize.toString()}
+                onChange={handleFontSizeChange}
+                type="text"
+                className="font-medium text-sm w-12!"
+              />
+            </div>
             <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="" />
+            </div>
+
+            <div className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
 
             {/* The catalogue as the Opening Import sheet -- the same file the
                 import screen hands out, filled in, so a download here can be
@@ -1410,9 +1416,10 @@ const Product = (user: any) => {
                 })
               }
               label={t('uiLabel.New')}
-              className="whitespace-nowrap pt-[0.45rem] pb-[0.45rem]"
-              icon={<FiPlus className="h-5 w-5" />}
+              className="whitespace-nowrap"
+              icon={<FiPlus />}
             />
+            </div>
           </div>
         </div>
       </div>
