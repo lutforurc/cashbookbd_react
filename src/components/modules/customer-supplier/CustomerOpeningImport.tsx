@@ -446,7 +446,7 @@ const CustomerOpeningImport = () => {
           <p className="max-w-2xl text-sm text-gray-600 dark:text-gray-300">
             {t('stockUi.customer.importHelp')}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center max-sm:[&>:first-child]:basis-full">
             <ButtonLoading
               onClick={downloadFormat}
               buttonLoading={false}

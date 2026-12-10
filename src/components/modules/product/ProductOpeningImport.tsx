@@ -402,7 +402,7 @@ const ProductOpeningImport = () => {
               onChange={(event) => setProductType(event.target.value)}
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center max-sm:[&>:first-child]:basis-full">
             <ButtonLoading
               onClick={downloadFormat}
               buttonLoading={false}

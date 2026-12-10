@@ -67,7 +67,7 @@ const CustomerLogin = () => {
   };
 
   const fieldClass =
-    "w-full rounded-lg border border-[rgb(var(--c-border-strong))] bg-transparent py-2.5 pl-11 text-[rgb(var(--c-text))] outline-none transition focus:border-focus focus-visible:shadow-none dark:bg-form-input";
+    "h-12 w-full rounded-lg border border-[rgb(var(--c-border-strong))] bg-transparent pl-11 text-[rgb(var(--c-text))] outline-none transition focus:border-focus focus-visible:shadow-none dark:bg-form-input";
 
   return (
     <>
@@ -188,7 +188,7 @@ const CustomerLogin = () => {
                       type="submit"
                       disabled={busy}
                       variant="primary"
-                      className="flex w-full items-center justify-center gap-2 rounded-lg py-3 font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+                      className="flex h-12! w-full items-center justify-center gap-2 rounded-lg! text-base! font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {busy ? (
                         <>

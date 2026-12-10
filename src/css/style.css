@@ -1556,3 +1556,13 @@ input[type='checkbox'].cb-pretty:checked::after {
     padding-right: 0.5rem;
   }
 }
+
+/* Phones: the last button of a wrapping row takes what is left of its
+   line -- alone on a line it spans the width, beside a field it fills the
+   gap after it. Only the shared button (it carries the control height), so
+   icon chips and help marks keep their size. */
+@media (max-width: 639.98px) {
+  #root main .flex-wrap > :is(button, a)[class*='control-height']:last-child:not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+    flex-grow: 1;
+  }
+}
