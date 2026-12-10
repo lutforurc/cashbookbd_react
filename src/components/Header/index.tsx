@@ -21,7 +21,7 @@ const Header = (props: {
 
   return (
     <header className="sticky top-0 z-999 flex w-full bg-[rgb(var(--c-header))] drop-shadow-1 dark:drop-shadow-none">
-      <div className={`flex grow items-center justify-between px-2 py-2 shadow-2 md:px-6 2xl:px-11 text-[rgb(var(--c-text))] ${headerIsDark ? 'dark-zone' : ''}`}>
+      <div className={`flex grow items-center justify-between gap-1 2xsm:gap-2 px-2 py-2 shadow-2 md:px-6 2xl:px-11 text-[rgb(var(--c-text))] ${headerIsDark ? 'dark-zone' : ''}`}>
         <div className="flex items-center gap-2 sm:gap-4 lg:hidden">
           {/* <!-- Hamburger Toggle BTN --> */}
           {props.showSidebarToggle !== false ? (
@@ -71,8 +71,10 @@ const Header = (props: {
 
         <GlobalSearch />
 
-        <div className="flex items-center gap-3 2xsm:gap-7">
-          <ul className="flex items-center gap-2 2xsm:gap-4">
+        {/* Wide gaps only from sm: on a phone they pushed the language switch
+            into too little room and the search icon against the logo. */}
+        <div className="flex items-center gap-3 sm:gap-7">
+          <ul className="flex items-center gap-2 sm:gap-4">
             {/* <!-- Language (only when the company has turned its local language on) --> */}
             <li>
               <LanguageSwitcher />
