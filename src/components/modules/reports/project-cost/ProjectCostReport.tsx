@@ -540,7 +540,7 @@ const ProjectCostReport = ({ user }: any) => {
         {/* Three reports, one question. Kept together because reading the
             summary without the third tab is how a project comes to look
             cheaper than it was. */}
-        <div className="flex flex-wrap gap-2 px-1">
+        <div className="flex flex-wrap gap-2 px-1 max-sm:[&>button]:flex-auto">
           {SECTIONS.map((s) => (
             <Button
               key={s.key}

@@ -1423,7 +1423,7 @@ const AttendanceEntries = ({ user }: any) => {
           </div>
           {/* ml-auto: wrapped under the title on a tablet, the controls stay
               at the right, in line with the buttons of the box above. */}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:[&>button]:flex-1">
             <div className="w-40">
               <DropdownCommon
                 id="list_department_id"
