@@ -93,7 +93,7 @@ const AreaCollectionDate = () => {
           <InputDatePicker month setCurrentDate={setMonth} className="font-medium text-sm w-full" selectedDate={month} setSelectedDate={setMonth} />
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('areaBalance.run')} icon={<FiCheckSquare />} className="px-6" />
-        <div className="ml-auto flex items-end gap-3">
+        <div className="ml-auto flex items-end gap-3 max-sm:w-full max-sm:gap-2 max-sm:[&>:last-child]:flex-1">
           <PrintSizeInputs perPage={perPage} setPerPage={setPerPage} fontSize={fontSize} setFontSize={setFontSize} />
           <PrintButton onClick={onPrint} label={t('areaBalance.print')} className="px-6" disabled={rows.length === 0} />
         </div>

@@ -762,7 +762,7 @@ export default function RealEstateInstallmentCreate() {
               {t('reUi.createScheduleHint')}
             </p>
           </div>
-          <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2 max-sm:w-full max-sm:[&>button]:flex-1 max-sm:[&>button:first-of-type]:order-last max-sm:[&>button:first-of-type]:basis-full">
             <PrintFontInput
               id="statement_font_size"
               name="statement_font_size"

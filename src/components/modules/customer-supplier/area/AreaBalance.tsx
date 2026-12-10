@@ -93,7 +93,7 @@ const AreaBalance = () => {
         </div>
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('areaBalance.run')} icon={<FiCheckSquare />} className="px-6" />
         <SearchInput search={search} setSearchValue={setSearch} className="w-full sm:w-72" placeholder={t('areaInfo.searchPlaceholder')} />
-        <div className="ml-auto flex items-end gap-3">
+        <div className="ml-auto flex items-end gap-3 max-sm:w-full max-sm:gap-2 max-sm:[&>:last-child]:flex-1">
           <PrintSizeInputs perPage={perPage} setPerPage={setPerPage} fontSize={fontSize} setFontSize={setFontSize} />
           <PrintButton onClick={onPrint} label={t('areaBalance.print')} className="px-6" disabled={filtered.length === 0} />
         </div>
