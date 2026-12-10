@@ -387,6 +387,7 @@
 | sms_template_edit | SMS → Templates → Edit | `/sms/templates/edit/:id` | `sms-template-form` | done |
 | somity_collection_sheet | Reports → Installment & Somity → Collection Sheet | `/somity-report/collection-sheet` | `somity-collection-sheet` | done |
 | somity_monthly_report | Reports → Installment & Somity → Monthly Report | `/somity-report/monthly-report` | `somity-monthly-report` | done |
+| somity_employee_collection | Reports → Installment & Somity → Employwise Coll. | `/somity-report/emp-wise-aday` | `somity-employee-collection` | done |
 | somity_stock_details | Reports → Stock → Stock Details | `/somity-report/stock-details` | `closing-stock` | done |
 | subscription_admin | Subscription → Subscription Admin | `/subscription/admin` | `subscription-admin` | done |
 | subscription_onboarding_incomplete | User menu → Onboarding Incomplete | `/subscription/admin/onboarding-incomplete` | `subscription-onboarding-incomplete` | done |

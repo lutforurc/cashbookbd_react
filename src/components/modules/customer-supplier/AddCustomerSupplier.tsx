@@ -24,7 +24,7 @@ import { toast } from 'react-toastify';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import PhotoInput from '../../utils/fields/PhotoInput';
 import httpService from '../../services/httpService';
-import { API_CUSTOMER_MOBILE_CHECK_URL } from '../../services/apiRoutes';
+import { API_CUSTOMER_MOBILE_CHECK_URL, API_NEXT_CUSTOMER_NUMBER_URL } from '../../services/apiRoutes';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import useCtrlS from '../../utils/hooks/useCtrlS';
 import { useLanguage } from '../../../i18n/useLanguage';
@@ -122,6 +122,15 @@ const AddCustomerSupplier = () => {
   useEffect(() => {
     dispatch(getDdlArea());
   }, [dispatch]);
+
+  /**
+   * Customer Number starts filled with the next free number (highest + 1), as
+   * the Blade add-party screen does. Bumped after every save and Reset so the
+   * next customer gets a fresh one; the user may still type over it.
+   */
+  const hasCustomerSl = Number(branchSettings?.have_customer_sl) === 1;
+  const [customerNumberTick, setCustomerNumberTick] = useState(0);
+  const refreshCustomerNumber = () => setCustomerNumberTick((n) => n + 1);
 
   /**
    * This branch's own staff, for the "handled by" picker.
@@ -319,6 +328,7 @@ const AddCustomerSupplier = () => {
           items: [],
           error: '',
         });
+        refreshCustomerNumber();
       }, 2000);
     } catch (error: any) {
       toast.error(error?.message || t('moduleUi2.cCustSupForm.saveFailed'));
@@ -473,8 +483,27 @@ const AddCustomerSupplier = () => {
     }
   };
 
+  useEffect(() => {
+    if (!hasCustomerSl) return;
+    let cancelled = false;
+    httpService
+      .get(API_NEXT_CUSTOMER_NUMBER_URL)
+      .then((res: any) => {
+        const next = res?.data?.data?.next;
+        if (!cancelled && next) formik.setFieldValue('idfr_code', String(next));
+      })
+      .catch(() => {
+        // Left blank: the user can still type a number.
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasCustomerSl, customerNumberTick]);
+
   const handleReset = () => {
     formik.handleReset();
+    refreshCustomerNumber();
     // The two addresses go back to being two, or the next customer's Permanent
     // Address is written for him by a box he never ticked.
     setSameAsPresentAddress(false);
@@ -978,11 +1007,12 @@ const AddCustomerSupplier = () => {
 
 
 
-            {settings?.data?.branch?.have_customer_sl === 1 && (
+            {hasCustomerSl && (
               <InputElement
                 id="idfr_code"
                 name="idfr_code"
                 value={formik.values.idfr_code}
+                className="font-bold text-success"
                 placeholder={t('stockUi.customer.enterField', { field: t('uiLabel.Customer Number') })}
                 label={t('uiLabel.Customer Number')}
                 onChange={formik.handleChange}

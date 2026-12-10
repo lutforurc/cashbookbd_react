@@ -14,9 +14,13 @@ import { formatAppDate } from '../../../utils/utils-functions/appDate';
 import AreaReportPrint, { PrintCell, PrintSizeInputs } from './AreaReportPrint';
 import httpService from '../../../services/httpService';
 import { API_SOMITY_AREA_COLLECTION_DATE_URL } from '../../../services/apiRoutes';
-import { AreaRow, money, readList, toNumber } from './areaShared';
+import { AreaRow, readList, toNumber } from './areaShared';
+import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import { useDesignedPrint } from '../../quotation/reports/quotationReportPrint';
 import { toAreaReportDocumentData } from '../../../utils/print-designer/papers/branchSomityPapers';
+
+// Due, To Collect and Received use the branch's own number format (decimal places, '-' for zero).
+const money = (value: unknown) => thousandSeparator(toNumber(value));
 
 type Status = 'collected' | 'today' | 'due';
 type Row = AreaRow & { status?: Status; due?: number | string | null; be_collect?: number | string | null; received?: number | string | null };

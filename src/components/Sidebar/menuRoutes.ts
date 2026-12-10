@@ -90,6 +90,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
     '/reports/due-list',
     routes.somity_collection_sheet,
     routes.somity_monthly_report,
+    routes.somity_employee_collection,
     '/reports/date-wise-total-data',
     '/reports/product/stock',
     routes.somity_stock_details,

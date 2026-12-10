@@ -559,6 +559,7 @@ export const API_DATE_WISE_TOTAL_URL = `${API_BASE_URL}/reports/date-wise-total-
 export const API_SOMITY_COLLECTION_SHEET_URL = `${API_BASE_URL}/somity-report/collection-sheet`;
 export const API_SOMITY_DDL_URL = `${API_BASE_URL}/somity-report/ddl`;
 export const API_SOMITY_MONTHLY_REPORT_DATA_URL = `${API_BASE_URL}/somity-report/monthly-report/data`;
+export const API_SOMITY_EMPLOYEE_COLLECTION_DATA_URL = `${API_BASE_URL}/somity-report/emp-wise-aday/data`;
 
 // Mitch Match url
 export const API_REPORT_MITCH_MATCH_URL = `${API_BASE_URL}/reports/mitch-match/data`;
@@ -797,6 +798,8 @@ export const API_DAYCLOSE_STORE_URL = `${API_BASE_URL}/admin/dayclose`;
 export const API_CONTACT_DETAILS_LIST_URL = `${API_BASE_URL}/contact/details`;
 export const API_STORE_CUSTOMER_URL = `${API_BASE_URL}/contact/store`;
 export const API_CUSTOMER_MOBILE_CHECK_URL = `${API_BASE_URL}/contact/mobile-check`;
+// The Customer Number Add Customer starts with: highest + 1, blank where off.
+export const API_NEXT_CUSTOMER_NUMBER_URL = `${API_BASE_URL}/contact/next-customer-number`;
 export const API_CONTACT_EDIT_URL = `${API_BASE_URL}/contact/edit/`;
 export const API_CONTACT_UPDATE_URL = `${API_BASE_URL}/contact/update/`;
 export const API_CONTACT_DELETE_URL = `${API_BASE_URL}/contact/delete/`;

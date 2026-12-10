@@ -280,6 +280,7 @@ import SalesSummaryReport from './components/modules/reports/sales-summary/Sales
 import LedgerWithProduct from './components/modules/reports/ledger-with-product/LedgerWithProduct';
 import CollectionSheet from './components/modules/reports/somity/CollectionSheet';
 import MonthlyReport from './components/modules/reports/somity/MonthlyReport';
+import EmployeeCollection from './components/modules/reports/somity/EmployeeCollection';
 import BranchTransfer from './components/modules/warehouse-transfer/WarehouseTransfer';
 import WarehouseReceived from './components/modules/warehouse-received/WarehouseReceived';
 import BranchTransferReport from './components/modules/reports/branch-transfer-report/BranchTransferReport';
@@ -1651,6 +1652,7 @@ function App() {
               </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['monthly.report']} loading={permissionsLoading} />}>
                 <Route path={routes.somity_monthly_report} element={<MonthlyReport user={me} />} />
+                <Route path={routes.somity_employee_collection} element={<EmployeeCollection user={me} />} />
               </Route>
             </Route>
             {/* Audit Trail and Mismatch: tabs of VR Settings → Audit. */}

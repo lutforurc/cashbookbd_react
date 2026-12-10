@@ -246,6 +246,8 @@ export const REPORT_INSTALLMENT_TABS: RouteTab[] = [
   { label: 'Collection Sheet', path: routes.somity_collection_sheet, permission: 'collection.sheet' },
   { label: 'Connected Member', path: routes.connected_member, permission: 'connected.member.view' },
   { label: 'Monthly Report', path: routes.somity_monthly_report, permission: 'monthly.report' },
+  // Blade's "Employwise Coll." (emp-wise-aday); Blade gates it on nothing, so it rides on Monthly Report's key.
+  { label: 'Employwise Coll.', path: routes.somity_employee_collection, permission: 'monthly.report' },
 ];
 
 // ---- Financial Statement

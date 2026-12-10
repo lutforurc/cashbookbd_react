@@ -299,6 +299,7 @@ const ROUTES = {
   group_report_setup: '/reports/group-report/setup',
   somity_collection_sheet: '/somity-report/collection-sheet',
   somity_monthly_report: '/somity-report/monthly-report',
+  somity_employee_collection: '/somity-report/emp-wise-aday',
 
   // Cash Received',
   cash_received: '/accounts/cash/receive',

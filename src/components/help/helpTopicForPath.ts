@@ -272,6 +272,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/legacy/accounts': 'legacy-accounts',
   '/somity-report/collection-sheet': 'somity-collection-sheet',
   '/somity-report/monthly-report': 'somity-monthly-report',
+  '/somity-report/emp-wise-aday': 'somity-employee-collection',
 
   // Dashboard and reports
   '/': 'dashboard',
