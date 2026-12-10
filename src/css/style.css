@@ -1492,3 +1492,50 @@ input[type='checkbox'].cb-pretty:checked::after {
   border-color: transparent;
   box-shadow: 0 0 8px rgba(34, 211, 238, 0.55);
 }
+
+/* Phones: a From / To pair of dates shares one line. (A grid only when it is
+   one column on a phone; a two-column grid already pairs its fields.)
+   `.date-field` is the root InputDatePicker draws. In a wrapping row (or a
+   grid) whose child is a date -- the picker itself or a plain wrapper around
+   it, never a nested grid or row -- each date child takes half the line and
+   every other field takes the whole line, so the two dates always start a
+   line together instead of one being pulled up beside another field.
+   Unlayered on purpose: it must win over the row's own width utilities. */
+@media (max-width: 639.98px) {
+  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :is(.date-field, :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> .date-field), :not(.grid, .flex, .flex-wrap, .contents, form, section):has(> :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field)) {
+    flex: 1 1 calc(50% - 0.5rem);
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .flex-wrap:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field), button, [class*='ml-auto']) {
+    flex-basis: 100%;
+  }
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field)) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Phones: a group of one, two or three buttons (and nothing else) spans the
+   full width, its buttons sharing it equally on one line. Four or more are
+   left to wrap as they are, as are tab strips inside tables, the header,
+   the sidebar, dialogs and column layouts. */
+@media (max-width: 639.98px) {
+  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) {
+    width: 100%;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) > :is(button, a) {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  #root .flex:not(.flex-col):has(> button):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, .react-datepicker *) > a > button {
+    width: 100%;
+  }
+}

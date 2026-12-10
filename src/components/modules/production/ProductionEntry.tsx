@@ -1025,7 +1025,7 @@ const ProductionEntry = () => {
                 ))}
               </select>
             </Field>
-            <Field label={t('production.entry.make')} htmlFor="recipeQty" className="w-40">
+            <Field label={t('production.entry.make')} htmlFor="recipeQty" className="w-40 max-sm:min-w-40 max-sm:flex-1">
               <InputElement
                 id="recipeQty"
                 name="recipeQty"
@@ -1078,7 +1078,7 @@ const ProductionEntry = () => {
 
       {/* ---- The flow: materials in, waste and labour, products out -- and,
           as the fourth card, the register of batches already saved ---- */}
-      <nav role="tablist" aria-label={t('production.entry.batchSteps')} className="mb-3 grid grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
+      <nav role="tablist" aria-label={t('production.entry.batchSteps')} className="mb-3 grid grid-cols-2 gap-3 @4xl:grid-cols-4">
         {steps.map((s, i) => stepCard(s.key, i + 1, s.title, s.summary, s.filled))}
         {stepCard(
           'batches',
@@ -1095,8 +1095,8 @@ const ProductionEntry = () => {
           {tab === 'inputs' && (
             <>
               <p className={`mb-2 ${hintCls}`}>{t('production.entry.materialsInHint')}</p>
-              <div className="grid grid-cols-1 items-end gap-3 @2xl:grid-cols-12">
-                <Field label={t('production.entry.material')} className={linePack ? '@2xl:col-span-3' : '@2xl:col-span-5'}>
+              <div className="grid grid-cols-2 items-end gap-3 @xl:grid-cols-12">
+                <Field label={t('production.entry.material')} className={`col-span-2 ${linePack ? '@xl:col-span-3' : '@xl:col-span-5'}`}>
                   <ProductDropdown
                     id="inputProduct"
                     name="inputProduct"
@@ -1105,7 +1105,7 @@ const ProductionEntry = () => {
                     value={productOption(line.productId, line.productName)}
                   />
                 </Field>
-                <Field label={t('production.entry.warehouse')} htmlFor="lineGodown" className="@2xl:col-span-3">
+                <Field label={t('production.entry.warehouse')} htmlFor="lineGodown" className="@xl:col-span-3">
                   <WarehouseDropdown
                     id="lineGodown"
                     name="lineGodown"
@@ -1116,7 +1116,7 @@ const ProductionEntry = () => {
                   />
                 </Field>
                 {linePack && (
-                  <Field label={t('production.entry.unit')} htmlFor="lineUnit" className="@2xl:col-span-2">
+                  <Field label={t('production.entry.unit')} htmlFor="lineUnit" className="@xl:col-span-2">
                     <select
                       id="lineUnit"
                       name="lineUnit"
@@ -1151,7 +1151,7 @@ const ProductionEntry = () => {
                     </span>
                   }
                   htmlFor="lineQty"
-                  className="@2xl:col-span-2"
+                  className="@xl:col-span-2"
                 >
                   <InputElement
                     id="lineQty"
@@ -1167,7 +1167,7 @@ const ProductionEntry = () => {
                     className="w-full"
                   />
                 </Field>
-                <div className="@2xl:col-span-2">{addButton(editingLineId === null ? addLine : updateLine, editingLineId !== null)}</div>
+                <div className="col-span-2 @xl:col-span-2">{addButton(editingLineId === null ? addLine : updateLine, editingLineId !== null)}</div>
               </div>
 
               <div className={`mt-3 ${tableWrap}`}>
@@ -1371,8 +1371,8 @@ const ProductionEntry = () => {
           {tab === 'output' && (
             <>
               <p className={`mb-2 ${hintCls}`}>{t('production.entry.productsOutHint')}</p>
-              <div className="grid grid-cols-1 items-end gap-3 @2xl:grid-cols-12">
-                <Field label={t('production.entry.productMade')} className="@2xl:col-span-4">
+              <div className="grid grid-cols-2 items-end gap-3 @xl:grid-cols-12">
+                <Field label={t('production.entry.productMade')} className="col-span-2 @xl:col-span-4">
                   <ProductDropdown
                     id="outputProduct"
                     name="outputProduct"
@@ -1381,7 +1381,7 @@ const ProductionEntry = () => {
                     value={productOption(outLine.productId, outLine.productName)}
                   />
                 </Field>
-                <Field label={t('production.entry.warehouse')} htmlFor="outputGodownId" className="@2xl:col-span-2">
+                <Field label={t('production.entry.warehouse')} htmlFor="outputGodownId" className="@xl:col-span-2">
                   <WarehouseDropdown
                     id="outputGodownId"
                     name="outputGodownId"
@@ -1394,7 +1394,7 @@ const ProductionEntry = () => {
                 <Field
                   label={`${t('production.entry.goodQuantity')}${outLine.unit ? ` (${outLine.unit})` : ''}`}
                   htmlFor="outputQty"
-                  className="@2xl:col-span-2"
+                  className="@xl:col-span-2"
                 >
                   <InputElement
                     id="outputQty"
@@ -1408,7 +1408,7 @@ const ProductionEntry = () => {
                     className="w-full"
                   />
                 </Field>
-                <Field label={t('production.entry.expiryOptional')} htmlFor="outputExpiry" className="@2xl:col-span-2">
+                <Field label={t('production.entry.expiryOptional')} htmlFor="outputExpiry" className="@xl:col-span-2">
                   <InputDatePicker
                     id="outputExpiry"
                     name="outputExpiry"
@@ -1420,7 +1420,7 @@ const ProductionEntry = () => {
                     className="w-full"
                   />
                 </Field>
-                <div className="@2xl:col-span-2">{addButton(saveOut, editingOutId !== null)}</div>
+                <div className="col-span-2 @xl:col-span-2">{addButton(saveOut, editingOutId !== null)}</div>
               </div>
 
               <div className={`mt-3 ${tableWrap}`}>

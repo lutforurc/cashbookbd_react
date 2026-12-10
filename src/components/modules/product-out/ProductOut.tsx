@@ -488,8 +488,8 @@ const ProductOut = () => {
         )}
 
         <div className="md:col-span-2 mt-2 border-t border-[rgb(var(--c-border))] pt-3">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
-            <div className="md:col-span-6">
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+            <div className="col-span-2 md:col-span-6">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
               {/* The Sales picker: it finds a product by name, code, Bangla
                   name or barcode, and only the company's own products, which

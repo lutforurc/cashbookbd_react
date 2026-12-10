@@ -147,7 +147,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
   };
 
   return (
-    <div className='w-full'>
+    <div className='date-field w-full'>
       <label className={`${FIELD_LABEL} text-sm`} htmlFor={id}>{label}</label>
       <DatePicker
         ref={datePickerRef}
