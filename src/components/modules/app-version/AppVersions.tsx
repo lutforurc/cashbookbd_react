@@ -341,10 +341,12 @@ const AppVersions = () => {
         <h2 className="mb-1 text-lg font-bold text-[rgb(var(--c-text))]">{t('appVersion.previewHeading')}</h2>
         <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{t('appVersion.previewHint')}</p>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-40">
+          {/* The two fields share the width, so on a phone they are full
+              width rather than two short boxes; the button sits beside them. */}
+          <div className="min-w-[min(160px,100%)] flex-1 sm:max-w-60">
             <DropdownCommon id="av_preview_platform" name="preview_platform" label={label('platform')} value={previewPlatform} data={platforms} onChange={(e) => setPreviewPlatform(e.target.value)} />
           </div>
-          <div className="w-48">
+          <div className="min-w-[min(160px,100%)] flex-1 sm:max-w-60">
             <InputElement
               id="av_preview_code"
               name="preview_code"
@@ -381,8 +383,8 @@ const AppVersions = () => {
           <h2 className="text-lg font-bold text-[rgb(var(--c-text))]">
             {tab ? t('appVersion.platformVersions', { platform: t(`appVersion.${tab}`) }) : t('appVersion.listHeading')}
           </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-56">
+          <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
+            <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
               <FiSearch className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"

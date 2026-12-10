@@ -1078,8 +1078,10 @@ export default function MyTasks() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="w-36">
+          {/* On a phone the two dates share one line with Search instead of
+              each taking a short box of its own. */}
+          <div className="flex flex-1 flex-wrap items-end gap-2 sm:flex-none">
+            <div className="min-w-[min(90px,100%)] flex-1 sm:w-36 sm:flex-none">
               <InputDatePicker
  id="search_from"
  name="search_from"
@@ -1092,7 +1094,7 @@ export default function MyTasks() {
               />
             </div>
 
-            <div className="w-36">
+            <div className="min-w-[min(90px,100%)] flex-1 sm:w-36 sm:flex-none">
               <InputDatePicker
  id="search_to"
  name="search_to"
