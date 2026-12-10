@@ -152,8 +152,8 @@ const MaterialIssueSummaryReport = () => {
     <div>
       <HelmetTitle title={t('materialIssueReport.titleSummary')} />
 
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="w-full sm:w-56">
+      <div className="mb-3 flex flex-wrap items-end gap-2">
+        <div className="min-w-[min(180px,100%)] flex-1">
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">
             {t('materialIssueReport.warehouse')}
           </label>
@@ -168,7 +168,7 @@ const MaterialIssueSummaryReport = () => {
           />
         </div>
 
-        <div className="w-full sm:w-44">
+        <div className="min-w-[min(180px,100%)] flex-1">
           <InputDatePicker
             id="miSummaryFromDate"
             name="miSummaryFromDate"
@@ -183,7 +183,7 @@ const MaterialIssueSummaryReport = () => {
           />
         </div>
 
-        <div className="w-full sm:w-44">
+        <div className="min-w-[min(180px,100%)] flex-1">
           <InputDatePicker
             id="miSummaryToDate"
             name="miSummaryToDate"
@@ -198,7 +198,9 @@ const MaterialIssueSummaryReport = () => {
           />
         </div>
 
-        <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto sm:flex-nowrap sm:ml-auto">
+        {/* Apply and Reset share a line; the print settings and Print follow. */}
+        <div className="ml-auto flex flex-wrap items-end justify-end gap-2 max-sm:w-full">
+          <div className="flex gap-2 max-sm:flex-1 max-sm:[&>*]:flex-1">
           <ButtonLoading
             label={t('materialIssueReport.apply')}
             onClick={load}
@@ -213,6 +215,8 @@ const MaterialIssueSummaryReport = () => {
             className="px-4"
             icon={<FiRotateCcw />}
           />
+          </div>
+          <div className="flex items-end gap-2">
           <PrintRowsInput
             type="number"
             label=""
@@ -235,6 +239,7 @@ const MaterialIssueSummaryReport = () => {
             className="px-6"
             disabled={rows.length === 0}
           />
+          </div>
         </div>
       </div>
 
