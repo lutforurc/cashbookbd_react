@@ -117,7 +117,9 @@ const resolveTenantApiUrl = (): string => {
   if(window.location.host == "sinthia.cashbookbd.com") {
     return 'https://accounts.sinthia.cashbookbd.com';
   }
-  return import.meta.env.VITE_API_URL ?? '';
+  // A build without VITE_API_URL is the one-install build: the API is on the
+  // same host (abc.cashbookbd.com/api) and the host decides the client.
+  return import.meta.env.VITE_API_URL || window.location.origin;
 };
 
 
