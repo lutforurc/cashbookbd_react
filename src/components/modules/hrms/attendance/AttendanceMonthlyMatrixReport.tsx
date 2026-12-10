@@ -696,7 +696,7 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
             icon={<FiCheckSquare />}
             className="px-6"
           />
-          <PrintButton label={t('uiLabel.Print A4')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
+          <PrintButton label={t('uiLabel.Print')} onClick={handlePrint} className="px-6" disabled={attendance.loading} />
           <ButtonLoading
             label={t('uiLabel.Excel')}
             onClick={handleExcel}
@@ -713,11 +713,18 @@ const AttendanceMonthlyMatrixReport = ({ user }: any) => {
         <div className={TAB_BAR}>
           <button type="button" onClick={() => setActiveTab('matrix')} className={tabPill(activeTab === 'matrix')}>
             <FiCalendar className="h-4 w-4" />
-            <TabLabel>{t('hrmUi.amr_monthHeading', { month: monthName, year })}</TabLabel>
+            {/* The full heading would wrap on a phone; there the tab says just the month. */}
+            <TabLabel>
+              <span className="sm:hidden">{t('hrmUi.amr_monthTab', { month: monthName, year })}</span>
+              <span className="max-sm:hidden">{t('hrmUi.amr_monthHeading', { month: monthName, year })}</span>
+            </TabLabel>
           </button>
           <button type="button" onClick={() => setActiveTab('summary')} className={tabPill(activeTab === 'summary')}>
             <FiGrid className="h-4 w-4" />
-            <TabLabel>{t('uiLabel.Monthly Attendance Summary')}</TabLabel>
+            <TabLabel>
+              <span className="sm:hidden">{t('uiLabel.Summary')}</span>
+              <span className="max-sm:hidden">{t('uiLabel.Monthly Attendance Summary')}</span>
+            </TabLabel>
           </button>
         </div>
       </div>

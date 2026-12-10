@@ -190,7 +190,8 @@ const ImportHsCodes = () => {
     <div className="pb-6">
       <HelmetTitle title={t('importFile.hsTitle')} />
 
-      <div className="mb-3 flex flex-wrap items-end gap-2">
+      {/* On a phone the four buttons sit two by two across the full width. */}
+      <div className="mb-3 flex flex-wrap items-end gap-2 max-sm:[&>button]:basis-[calc(50%-0.25rem)] max-sm:[&>button]:px-2">
         <div className="w-full md:w-60">
           <InputElement
             id="hsSearch"

@@ -625,7 +625,7 @@ const ProjectIncomeReport = ({ user }: any) => {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 px-1 max-sm:[&>button]:flex-auto">
+        <div className="keep-size flex flex-wrap gap-2 px-1 max-sm:[&>button]:flex-auto">
           {SECTIONS.map((s) => (
             <Button
               key={s.key}

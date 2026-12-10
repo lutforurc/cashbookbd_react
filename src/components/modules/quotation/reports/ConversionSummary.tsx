@@ -79,6 +79,7 @@ export default function ConversionSummary() {
         </div>
         <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
         <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
+        {designed.printBoxes}
         <PrintButton
           onClick={() => designed.print(toConversionDocumentData({ data, startDate, endDate, count, percent }))}
           label={t('quotationReport.print')}

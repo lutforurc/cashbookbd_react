@@ -237,7 +237,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
         : dark
           ? 'rgb(var(--c-strokedark))'
           : 'rgb(var(--c-gray-300))',
-      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-gray-3))',
+      backgroundColor: dark ? 'rgb(var(--c-form-input))' : 'rgb(var(--c-white))',
     }),
     menu: (base) => ({
       ...base,
@@ -1289,7 +1289,7 @@ const PrintTemplateDesigner = ({ paper = 'sales_challan' }: { paper?: DocType })
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 {t('uiLabel.What it will look like')}
               </h3>
-              <div className="flex items-center gap-1">
+              <div className="keep-size flex items-center gap-1">
                 <Button
                   type="button"
                   title={t('uiLabel.Larger view')}

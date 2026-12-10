@@ -48,6 +48,8 @@ interface InputElementProps {
    * which is what a setting somebody meets once a year needs.
    */
   description?: React.ReactNode;
+  /** Extra classes on the field's outer box (the input takes className). */
+  wrapperClassName?: string;
   /**
    * One of the four heights the app actually uses, instead of passing `h-9.5`
    * through `className`. Left off, the field keeps the size it has always had.
@@ -88,6 +90,7 @@ const InputElement: React.FC<InputElementProps> = ({
   max,
   step,
   description,
+  wrapperClassName = '',
   size,
   allowNegative = false,
   suffix,
@@ -149,7 +152,7 @@ const InputElement: React.FC<InputElementProps> = ({
   }, [bubble]);
 
   return (
-    <div className="text-left flex flex-col">
+    <div className={`text-left flex flex-col ${wrapperClassName}`}>
       <label htmlFor={id || name} className={FIELD_LABEL}>
         {label}
       </label>

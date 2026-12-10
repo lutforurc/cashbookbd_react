@@ -883,7 +883,7 @@
         "steps": [
           "স্ক্রিন খুললে প্রথম ট্যাব Attendance for the Month খোলা থাকে; এই গ্রিডে প্রতিটি দিনের চিহ্ন থাকে; নিচে Present, Late, Weekly holiday, Holiday, Absent, Leave ও Half Day-এর ব্যাখ্যা।",
           "দ্বিতীয় ট্যাব Monthly Attendance Summary-তে Present, Paid/Unpaid Leave, Absent, Late, Early Out, Half Day, Payable ও Deduction দেখা যায়।",
-          "Print A4 চাপলে মাসিক শিট ছাপা হয়।",
+          "Print চাপলে মাসিক শিট A4 কাগজে ছাপা হয়।",
           "Excel চাপলে যে ট্যাব খোলা আছে সেটাই .xlsx ফাইলে নামে — Summary হলে সংখ্যাগুলো, গ্রিড হলে প্রতিটি দিনের চিহ্ন (✓ ! ✕ ½ L H W) ও তার ব্যাখ্যা।",
           "যে কর্মচারীর এই মাসের বেতন শিট তৈরি হয়ে গেছে, Load করলে তাঁর জমা থাকা মাসিক সারাংশ আর নতুন করে লেখা হয় না — শিট যেভাবে পড়েছিল সেভাবেই থাকে।"
         ],

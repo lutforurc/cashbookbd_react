@@ -158,6 +158,7 @@ export default function QuotationRegister() {
         <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading onClick={load} buttonLoading={loading} label={t('quotationReport.apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('quotationReport.reset')} icon={<FiRotateCcw />} className="px-4" />
+          {designed.printBoxes}
           <PrintButton
             onClick={() =>
               designed.print(

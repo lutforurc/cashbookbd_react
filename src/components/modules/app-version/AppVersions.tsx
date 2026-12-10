@@ -340,9 +340,10 @@ const AppVersions = () => {
       <div className="mb-6 rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-default sm:p-6">
         <h2 className="mb-1 text-lg font-bold text-[rgb(var(--c-text))]">{t('appVersion.previewHeading')}</h2>
         <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">{t('appVersion.previewHint')}</p>
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3 max-sm:[&>button]:w-full">
           {/* The two fields share the width, so on a phone they are full
-              width rather than two short boxes; the button sits beside them. */}
+              width rather than two short boxes; the button sits beside them,
+              and on a phone, where it drops to a line of its own, spans it. */}
           <div className="min-w-[min(160px,100%)] flex-1 sm:max-w-60">
             <DropdownCommon id="av_preview_platform" name="preview_platform" label={label('platform')} value={previewPlatform} data={platforms} onChange={(e) => setPreviewPlatform(e.target.value)} />
           </div>

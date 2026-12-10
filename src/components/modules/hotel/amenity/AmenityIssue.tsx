@@ -82,7 +82,9 @@ const AmenityIssue = () => {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {/* On a phone Issue and Opening share a line and Count Adjustment,
+            too long to fit beside them, takes the next one whole. */}
+        <div className="keep-size flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:basis-[calc(50%-0.25rem)] max-sm:[&>button]:grow max-sm:[&>button:last-child]:basis-full">
           <ButtonLoading
             onClick={() => navigate(`${routes.hotel_amenity_issue_new}?kind=issue`)}
             label={t('uiLabel.Issue')}
@@ -313,7 +315,7 @@ const Entries = () => {
             className="w-full"
           />
         </div>
-        <div className="xl:col-span-2">
+        <div className="xl:col-span-2 max-sm:[&>button]:w-full">
           <ButtonLoading onClick={load} label={t('uiLabel.Refresh')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>
@@ -508,7 +510,7 @@ const StockBalance = () => {
             className="w-full"
           />
         </div>
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 max-sm:[&>button]:w-full">
           <ButtonLoading onClick={load} buttonLoading={loading} label={t('uiLabel.Run')} icon={<FiRefreshCcw size={16} />} />
         </div>
       </div>

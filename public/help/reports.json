@@ -479,14 +479,14 @@
   "branch-movement-report": {
     "title": "শাখা আসা-যাওয়ার রিপোর্ট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "এক শাখা থেকে অন্যটিতে কী গেল বা কী এলো, পণ্য ধরে দেখা যায়। Receive Report আসা মাল দেখায়, Transfer Report পাঠানো মাল দেখায়।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["Branch Receive (Receive Report) মেনু দেখা যায় শুধু Roles-এ branch.received.report.view permission থাকলে।", "Branch Transfer (Issue Report) মেনু দেখা যায় শুধু Roles-এ branch.transfer.create permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Receive / Branch Transfer", "steps": ["Receive Report-এ Receive Branch, Transfer Report-এ Select Branch নির্বাচন করুন।", "Start Date ও End Date দিন; Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।", "Paper Layout-এ Branch Transfer (Issue) Report বা Branch Receive Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Receive-এ Opening, Received, Damaged, Short ও Available থাকে।", "Transfer-এ Opening, Issued ও Available থাকে।", "Print কাগজ বের করে, Home ড্যাশবোর্ডে ফেরে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Transfer (Issue) Report বা Branch Receive Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
       { "heading": "সতর্কতা", "warning": "শাখা ভুল বাছলে অন্য শাখার আসা-যাওয়া দেখাবে।" }
     ]
   },
@@ -507,14 +507,14 @@
   "branch-stock-report": {
     "title": "শাখাভিত্তিক স্টক",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রতিটি পণ্যের স্টক সব শাখায় পাশাপাশি দেখা যায় — খোলা, প্রতি শাখার ব্যালেন্স, মোট, নষ্ট ও ঘাটতি।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ branch.stock.view permission থাকলে।"] },
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Branch Stock", "steps": ["Select Branch, Start Date ও End Date দিন।", "Brand, Category ও Product দিয়ে ছোট করুন।", "OK চাপুন।"] },
-      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।", "Paper Layout-এ Branch Stock Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। নকশায় শাখার কলাম ৮টি পর্যন্ত — Branch column 1, 2, 3… কলামের মাথায় শাখার নাম বসে; কোম্পানির শাখা যতগুলো, ততগুলো কলাম রাখুন।"] },
+      { "heading": "ফল পড়া", "steps": ["Opening, প্রতিটি শাখার নাম, Total, Damaged ও Short কলাম থাকে।", "Print কাগজ বের করে।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।", "Paper Layout-এ Branch Stock Report-এর নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। নকশায় শাখার কলাম ৮টি পর্যন্ত — Branch column 1, 2, 3… কলামের মাথায় শাখার নাম বসে; কোম্পানির শাখা যতগুলো, ততগুলো কলাম রাখুন।"] },
       { "heading": "সতর্কতা", "warning": "Short মানে হিসাবে ঘাটতি — কোন শাখায় তা দেখে সংশ্লিষ্ট এন্ট্রি মিলিয়ে নিন।" }
     ]
   },
@@ -873,25 +873,25 @@
   "sales-referrer": {
     "title": "বিক্রয়ের রেফারার",
     "module": "Reports",
-    "updated": "06/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "কে বিক্রির সুপারিশ করেছেন এবং তার কত বিল হলো, তা দেখা যায়; প্রতিটি রেফারারের নিচে বিলগুলো খোলা যায়।",
     "sections": [
       { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Referer", "steps": ["Select Branch, Start Date ও End Date দিন।", "Apply চাপুন; Referrers তালিকা দেখায়।"] },
-      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে। Admin → Company & Branch → Paper Layout-এ Sales Referrer নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। কোনো রেফারারের বিল খোলা থাকলে বিলসহ আগের কাগজই ছাপা হয়।"] },
+      { "heading": "ফল পড়া", "steps": ["Referrer, Mobile, Bills, Bill Value ও Discount দেখা যায়; নিচে Total।", "রেফারারে চাপলে Date, Voucher#, Customer, Bill Value ও Discount সারি খোলে।", "Print কাগজ বের করে। Admin → Company & Branch → Paper Layout-এ Sales Referrer নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়। কোনো রেফারারের বিল খোলা থাকলে বিলসহ আগের কাগজই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "সতর্কতা", "warning": "শাখা না বাছলে রিপোর্ট আসবে না।" }
     ]
   },
   "sales-summary": {
     "title": "বিক্রির সারসংক্ষেপ",
     "module": "Reports",
-    "updated": "06/12/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "প্রকল্পের ইউনিট কেনা প্রতিটি ক্রেতার কেনা, পরিশোধ ও বাকি এক সারিতে দেখা যায়।",
     "sections": [
-      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Sales → Sales Summary", "steps": ["Location, Project ও Building নির্বাচন করুন।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Sales Summary নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Real Estate → Sales → Sales Summary", "steps": ["Location, Project ও Building নির্বাচন করুন।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Sales Summary নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "ফল পড়া", "steps": ["Customer Name, Sales Amount, Received Amt ও Due Amt দেখা যায়।", "Action-এর Payment Ledger চাপলে ক্রেতার বুকিং, ডাউন পেমেন্ট ও কিস্তি আদায় তারিখ অনুযায়ী একটি পপআপে দেখা যায়; রিফান্ড বাদ দিয়ে নিচে Total Received, যা এই রিপোর্টের Received Amt-এর সমান।", "পপআপের Open Register চাপলে ওই ক্রেতার Cheque / Receive Register খোলে।", "নিচে Grand Total; Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "Location/Project/Building ভুল বাছলে অন্য প্রকল্পের ক্রেতা আসবে।" }
     ]
@@ -913,13 +913,13 @@
   "tiles-purchase-report": {
     "title": "টাইলস ক্রয়ের রিপোর্ট",
     "module": "Reports",
-    "updated": "11/11/2026",
+    "updated": "11/12/2026",
     "businessTypes": ["all"],
     "video": "",
     "intro": "টাইলস ক্রয়ের মাসিক শিট — এই রিপোর্ট এখনো চালু হয়নি; সার্ভারে এর হিসাব তৈরি হলে এখানে দেখা যাবে।",
     "sections": [
       { "heading": "কে দেখতে পায়", "steps": ["মেনুটি দেখা যায় শুধু Roles-এ tiles.purchase.report permission থাকলে।"] },
-      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Month নির্বাচন করুন (শুরুতে চলতি মাস থাকে)।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Tiles Purchase নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।"] },
+      { "heading": "রিপোর্ট দেখা", "menu": "Reports → Purchase & Sales → Tiles Purchase", "steps": ["Month নির্বাচন করুন (শুরুতে চলতি মাস থাকে)।", "Apply চাপুন।", "Admin → Company & Branch → Paper Layout-এ Tiles Purchase নকশা সেভ করা থাকলে Print সেই নকশায় ছাপে; না থাকলে আগের মতোই ছাপা হয়।", "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"] },
       { "heading": "ফল পড়া", "steps": ["Code, Size, Box, Company Measurement, SFT, Rate, Without Measurement, Monthly/Quarterly/Offer-এর SFT ও Total, Invoice, Actual Price/SFT ও /pcs দেখা যায়।", "প্রতিটি ইনভয়েসের উপরে Invoice No, Month ও Invoice Date থাকে; নিচে Total।", "Print কাগজ বের করে।"] },
       { "heading": "সতর্কতা", "warning": "রিপোর্টটি এখনো চালু হয়নি — স্ক্রিনে জানানো হয় যে এটি এখনো পাওয়া যাচ্ছে না, কোনো অঙ্ক দেখায় না। আগে যে নমুনা (ডেমো) তথ্য দেখাত, তা সরানো হয়েছে।" }
     ]

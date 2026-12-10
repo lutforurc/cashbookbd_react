@@ -96,6 +96,7 @@ export default function ExpiringSoon() {
             data={DAY_CHOICES.map((n) => ({ id: String(n), name: t('quotationReport.expiring.days', { count: n }) }))}
           />
         </div>
+        {designed.printBoxes}
         <PrintButton
           onClick={() => designed.print(toExpiringDocumentData({ soon, expired, days, t }))}
           label={t('quotationReport.print')}

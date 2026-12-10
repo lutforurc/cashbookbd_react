@@ -17,7 +17,7 @@ type Props = React.ComponentProps<typeof InputElement>;
  * bubble somewhere else, passes its own.
  */
 const PrintFontInput: React.FC<Props> = ({ title = 'Font Size for print', ...rest }) => (
-  <PrintNumberInput {...rest} title={title} />
+  <PrintNumberInput {...rest} title={title} wrapperClassName={`print-font ${rest.wrapperClassName ?? ''}`} />
 );
 
 export default PrintFontInput;

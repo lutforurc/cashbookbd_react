@@ -576,7 +576,7 @@ const TradingSalesImport = () => {
                   className={`${FIELD_TEXTAREA} h-40 w-full p-3 text-sm`}
                 />
               )}
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-3 flex gap-2 [&>button]:flex-1 [&>button]:whitespace-nowrap max-sm:[&>button]:px-3">
                 <ButtonLoading
                   onClick={buildPreview}
                   buttonLoading={isPreviewLoading}

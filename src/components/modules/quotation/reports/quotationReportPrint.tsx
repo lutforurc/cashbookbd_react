@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import PrintRowsInput from '../../../utils/fields/PrintRowsInput';
+import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import { useSelector } from 'react-redux';
 import { useReactToPrint } from 'react-to-print';
 import dayjs from 'dayjs';
@@ -35,6 +38,39 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc]);
 
+  // The Rows and Font boxes a screen can put before its Print button
+  // (`printBoxes`), for screens that have none of their own. Empty means "as
+  // the layout says": nothing is laid over it and printing is what it was.
+  const [boxRows, setBoxRows] = useState(0);
+  const [boxFont, setBoxFont] = useState(0);
+  const readBox = (event: ChangeEvent<HTMLInputElement>, set: (n: number) => void) => {
+    const value = parseInt(event.target.value, 10);
+    set(Number.isNaN(value) || value < 0 ? 0 : value);
+  };
+  const printBoxes = (
+    <>
+      <PrintRowsInput
+        id={`${docType}-print-rows`}
+        name="perPage"
+        label=""
+        type="text"
+        value={boxRows.toString()}
+        onChange={(event) => readBox(event, setBoxRows)}
+        className="font-medium text-sm w-20! text-center"
+      />
+      <PrintFontInput
+        id={`${docType}-print-font`}
+        name="fontSize"
+        label=""
+        type="text"
+        value={boxFont ? boxFont.toString() : ''}
+        placeholder={String(defaultTemplate(docType).fontSize)}
+        onChange={(event) => readBox(event, setBoxFont)}
+        className="font-medium text-sm w-20! text-center"
+      />
+    </>
+  );
+
   // `over`: what the screen's own toolbar says (Rows, Font), laid over the layout.
   const print = async (
     data: DocumentData,
@@ -42,6 +78,12 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
     // Settings laid over the layout, or a function that returns the adjusted layout.
     over?: Partial<PrintTemplate> | ((template: PrintTemplate) => PrintTemplate),
   ) => {
+    // The boxes above, when the screen shows them and something was typed.
+    const fromBoxes: Partial<PrintTemplate> = {
+      ...(boxRows > 0 ? { rowsPerPage: boxRows } : {}),
+      ...(boxFont > 0 ? { fontSize: boxFont } : {}),
+    };
+    const boxesSet = Object.keys(fromBoxes).length > 0;
     let layout: any = null;
     try {
       const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/${docType}`, { params: { branch_id: branchId } });
@@ -49,12 +91,15 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
     } catch {
       layout = null;
     }
-    if (!layout && fallback) {
+    // A screen's own sheet cannot be told a row count or a type size, so once
+    // the boxes say something the designer's paper prints instead of it.
+    if (!layout && fallback && !boxesSet) {
       fallback();
       return;
     }
     const base = layout ? normalizeTemplate(layout, docType) : defaultTemplate(docType);
-    setDoc({ template: typeof over === 'function' ? over(base) : { ...base, ...over }, data });
+    const laid = typeof over === 'function' ? over(base) : { ...base, ...over };
+    setDoc({ template: { ...laid, ...fromBoxes }, data });
   };
 
   const node = doc ? (
@@ -63,7 +108,7 @@ export const useDesignedPrint = (docType: DocType, title: string) => {
     </div>
   ) : null;
 
-  return { print, node };
+  return { print, node, printBoxes };
 };
 
 /* ---------------- Adapters: the screen's rows -> designer data ---------------- */

@@ -364,6 +364,7 @@ const SalesReferrer = ({ user }: any) => {
             icon={<FiList />}
             className="px-4"
           />
+          {designed.printBoxes}
           <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!report} />
         </div>
       </div>

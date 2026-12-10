@@ -356,6 +356,7 @@ const SalesSummaryReport: React.FC = () => {
             icon={<FiRotateCcw />}
             className="px-4"
           />
+          {designed.printBoxes}
           <PrintButton
             onClick={() =>
               designed.print(

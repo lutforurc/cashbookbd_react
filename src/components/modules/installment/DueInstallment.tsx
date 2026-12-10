@@ -383,7 +383,7 @@ const DueInstallment = (user: any) => {
               />
             </div>
 
-            <div className="grid min-w-max grid-cols-[minmax(88px,0.45fr)_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 max-md:grid-cols-3 max-md:overflow-visible max-md:[&>div:last-child]:col-span-2 max-md:[&_input]:w-full! max-md:[&>div:last-child]:whitespace-nowrap xl:ml-auto">
+            <div className="grid min-w-max grid-cols-[minmax(88px,0.45fr)_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto_auto] items-end gap-2 overflow-x-auto max-md:ml-0 max-md:w-full max-md:min-w-0 max-md:grid-cols-3 max-md:overflow-visible max-md:[&_input]:w-full! max-md:[&>div:last-child]:whitespace-nowrap xl:ml-auto">
               <div>
                 <label htmlFor="upcoming_days" className={filterLabel}>{t('uiLabel.Soon')}</label>
                 <InputElement
@@ -420,7 +420,7 @@ const DueInstallment = (user: any) => {
                   className="font-medium text-sm w-20! text-center"
                 />
               </div>
-              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6" />
+              <PrintButton onClick={handlePrint} label={t('uiLabel.Print')} className="px-6 max-md:col-span-2" />
               <div className={`flex items-center ${FIELD_HEIGHT}`}>
                 <ToggleSwitch label={t('uiLabel.Show All')} checked={!dueOnly} onChange={handleDueToggle} />
               </div>

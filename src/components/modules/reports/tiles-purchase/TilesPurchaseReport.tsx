@@ -179,6 +179,7 @@ const TilesPurchaseReport = () => {
         <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
           <ButtonLoading onClick={apply} buttonLoading={false} label={t('uiLabel.Apply')} icon={<FiCheckSquare />} className="px-6" />
           <ButtonLoading onClick={reset} buttonLoading={false} label={t('uiLabel.Reset')} icon={<FiRotateCcw />} className="px-4" />
+          {designed.printBoxes}
           <PrintButton onClick={printReport} label={t('uiLabel.Print')} className="px-6" disabled={!invoices.length} />
         </div>
       </div>

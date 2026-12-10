@@ -105,7 +105,7 @@ useEffect(() => {
       })}
       classNames={{
         control: (state) =>
-          `bg-transparent! border-gray-300! rounded-none! dark:bg-boxdark! dark:border-gray-600! ${
+          `${state.isDisabled ? "bg-gray-100!" : "bg-white!"} border-gray-300! rounded-none! dark:bg-boxdark! dark:border-gray-600! ${
             state.isFocused
               ? "dark:border-blue-500! dark:ring-blue-500!"
               : "dark:border-gray-600!"

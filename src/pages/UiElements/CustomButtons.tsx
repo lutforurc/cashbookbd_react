@@ -386,7 +386,8 @@ export const PrintButton: React.FC<PrintButtonProps> = ({
     // a square, which the owner found too small beside the Rows and Font boxes,
     // narrower than the 60px the label padding gave a 20px icon. The screens
     // each used to guess a px- for this, none of them the same.
-    className={`${label.trim() ? '' : 'min-w-13 px-0!'} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    // `print-btn` marks it for the phone layout of the print controls (style.css).
+    className={`print-btn ${label.trim() ? '' : 'min-w-13 px-0!'} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
   />
 );
 

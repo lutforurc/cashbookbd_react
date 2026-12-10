@@ -276,8 +276,11 @@ export const ReportButtons = ({
   canOutput: boolean;
 }) => {
   const { t } = useTranslation('common');
+  // One group, so the three never part across lines; on a phone the shared
+  // button-group rule (style.css) stretches it to the full width, the three
+  // splitting the line evenly.
   return (
-    <>
+    <div className="flex gap-2">
       <ButtonLoading
         onClick={onSearch}
         buttonLoading={loading}
@@ -301,7 +304,7 @@ export const ReportButtons = ({
         className="whitespace-nowrap text-center mr-0"
         icon={<FiFileText className="text-lg" />}
       />
-    </>
+    </div>
   );
 };
 

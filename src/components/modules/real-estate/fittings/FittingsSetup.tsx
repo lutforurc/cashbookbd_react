@@ -132,10 +132,10 @@ const FittingsSetup = () => {
       <HelmetTitle title={t('fittings.title')} />
 
       <section className={`rounded ${CARD} p-3`}>
-        <div className="mb-2 flex items-center">
+        <div className="mb-2 flex items-center max-sm:flex-wrap max-sm:gap-2">
           <h2 className="text-base font-semibold">{t('fittings.templatesHeading')}</h2>
           {!template && (
-            <div className="ml-auto">
+            <div className="ml-auto max-sm:w-full max-sm:[&>button]:w-full">
               <ButtonLoading
                 label={t('fittings.newTemplate')}
                 icon={<FiPlus className="mr-1" />}

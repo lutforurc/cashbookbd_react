@@ -44,6 +44,8 @@ const PrintRowsInput: React.FC<Props> = ({
     value={value === 0 || value === '0' ? '' : value}
     placeholder={placeholder}
     title={title}
+    // Marks the box for the phone layout of the print controls (style.css).
+    wrapperClassName={`print-rows ${rest.wrapperClassName ?? ''}`}
   />
 );
 

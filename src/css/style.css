@@ -1519,6 +1519,11 @@ input[type='checkbox'].cb-pretty:checked::after {
   .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :not(.date-field, :has(.date-field)) {
     grid-column: 1 / -1;
   }
+  /* A row or grid of its own that holds dates (a From / To pair laid out by
+     itself) takes the whole width too, rather than one column of the two. */
+  .grid.grid-cols-1:has(> .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field, > :not(.grid, .flex, .flex-wrap, .contents, form, section) > :not(.grid, .flex, .flex-wrap, .contents, form, section) > .date-field) > :is(.grid, .flex):has(.date-field) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Phones: a group of one, two or three buttons (and nothing else) spans the
@@ -1526,23 +1531,30 @@ input[type='checkbox'].cb-pretty:checked::after {
    <button>, a link wrapping one, or a link drawn as one (buttonClass, which
    carries the control height). Four or more are left to wrap as they are,
    as are links themselves, tab strips (nav, tablist), tables, the header,
-   the sidebar, dialogs and column layouts. */
+   the sidebar, dialogs and column layouts. A group marked `keep-size`
+   (icon buttons beside a heading) keeps its own size. */
 @media (max-width: 639.98px) {
-  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
     width: 100%;
     flex-basis: 100%;
     margin-left: 0;
   }
-  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+    /* Equal shares while the labels fit; a label never breaks onto a second
+       line -- its button takes the room the words need instead (nowrap makes
+       that the button's minimum width). */
     flex: 1 1 0;
-    min-width: 0;
+    min-width: auto;
+    white-space: nowrap;
     margin-left: 0;
     margin-right: 0;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
-  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
+  #root .flex:not(a, nav, .flex-col, .tab-bar, .keep-size):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
     width: 100%;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
   /* The same group laid out as a one-column grid (it stacks its buttons on
      a phone): one row, equal columns. */
@@ -1571,5 +1583,58 @@ input[type='checkbox'].cb-pretty:checked::after {
   }
   #root main .flex-wrap:not(.tab-bar) > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) > button {
     width: 100%;
+  }
+}
+
+/* Phones: the print controls -- the rows-per-page box (.print-rows, "All"),
+   the font box (.print-font) and Print (.print-btn) -- take a line of their
+   own across the full width: the two boxes a quarter each, Print the half.
+   Some sixty screens draw them, each in its own row, so the layout lives
+   here rather than in each screen. Whatever comes before them in the same
+   row keeps the line above (a zero-height ::after, ordered between, breaks
+   the line), its buttons sharing that line; whatever follows Print comes
+   after them. A box may be the row's child or sit in a plain wrapper. */
+@media (max-width: 639.98px) {
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) {
+    flex-wrap: wrap;
+    width: 100%;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > :is(.print-rows, .print-font, :has(> .print-rows, > .print-font)) {
+    order: 2;
+    flex: 1 1 calc(25% - 0.75rem);
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > :is(.print-rows, .print-font, :has(> .print-rows, > .print-font)) input {
+    /* min-width, because the screens size this box with an important w-20!,
+       and a layered !important outranks an unlayered one; a min-width larger
+       than the width wins without that fight. */
+    min-width: 100%;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > .print-btn {
+    order: 2;
+    flex: 2 1 calc(50% - 0.75rem);
+    min-width: 0;
+    margin: 0;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > .print-btn ~ * {
+    order: 3;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) > button:not(.print-btn, .print-btn ~ *) {
+    flex: 1 1 0;
+    min-width: auto;
+    white-space: nowrap;
+    margin: 0;
+  }
+  #root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows):has(> * ~ .print-rows, > * ~ * > .print-rows, > button:not(.print-btn) ~ .print-btn)::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
   }
 }

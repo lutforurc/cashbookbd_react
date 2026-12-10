@@ -212,7 +212,7 @@
   "quotation-register": {
     "title": "কোটেশন রেজিস্টার (Quotation Register)",
     "module": "Quotation",
-    "updated": "06/12/2026",
+    "updated": "11/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -243,7 +243,8 @@
         "heading": "বাটনগুলো",
         "steps": [
           "Reset — তারিখ ও ফিল্টার আগের মতো করে দেয়।",
-          "Print — স্ক্রিনের সব সারি নিয়ে রেজিস্টারের কাগজ বের করে। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Register” নির্বাচন করে সেভ করুন। কিছু সেভ না থাকলে আগের মতোই ছাপা হয়।"
+          "Print — স্ক্রিনের সব সারি নিয়ে রেজিস্টারের কাগজ বের করে। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Register” নির্বাচন করে সেভ করুন। কিছু সেভ না থাকলে আগের মতোই ছাপা হয়।",
+          "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"
         ]
       }
     ]
@@ -251,7 +252,7 @@
   "quotation-conversion-summary": {
     "title": "কোটেশন থেকে বিক্রির সারাংশ (Conversion Summary)",
     "module": "Quotation",
-    "updated": "06/12/2026",
+    "updated": "11/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -285,7 +286,8 @@
       {
         "heading": "প্রিন্ট",
         "steps": [
-          "Apply-এর পর Print চাপলে কার্ডের সংখ্যাগুলো আর ব্যবহারকারী অনুযায়ী তালিকা এক কাগজে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Conversion Summary” নির্বাচন করে সেভ করুন।"
+          "Apply-এর পর Print চাপলে কার্ডের সংখ্যাগুলো আর ব্যবহারকারী অনুযায়ী তালিকা এক কাগজে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotation Conversion Summary” নির্বাচন করে সেভ করুন।",
+          "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"
         ]
       }
     ]
@@ -293,7 +295,7 @@
   "quotation-expiring": {
     "title": "শীঘ্রই মেয়াদ শেষ হবে এমন কোটেশন (Expiring Soon)",
     "module": "Quotation",
-    "updated": "06/12/2026",
+    "updated": "11/12/2026",
     "businessTypes": [
       "all"
     ],
@@ -314,7 +316,8 @@
       {
         "heading": "প্রিন্ট",
         "steps": [
-          "Print চাপলে দুটি তালিকা একই কাগজে, আলাদা শিরোনামের নিচে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotations Expiring Soon” নির্বাচন করে সেভ করুন।"
+          "Print চাপলে দুটি তালিকা একই কাগজে, আলাদা শিরোনামের নিচে ছাপা হয়। ছাপার কাগজ নিজের মতো সাজাতে Admin → Company & Branch → Paper Layout-এ Paper থেকে “Quotations Expiring Soon” নির্বাচন করে সেভ করুন।",
+          "Print-এর পাশে Rows-এ এক পাতায় কত সারি (খালি = সব) আর Font-এ লেখার আকার দেওয়া যায়; কিছু লিখলে Paper Layout-এর নকশায় (সেভ করা না থাকলে সাধারণ নকশায়) সেই মাপে ছাপা হয়, খালি রাখলে আগের মতো।"
         ]
       }
     ]
