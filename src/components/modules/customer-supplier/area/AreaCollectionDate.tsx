@@ -125,7 +125,7 @@ const AreaCollectionDate = () => {
                   <td className="px-2 py-2 text-center">{i + 1}</td>
                   <td className="px-3 py-2">
                     <span className="font-medium">{r.name}</span>
-                    {r.bangla ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
+                    {r.bangla ? <div className="font-['NikoshBAN'] text-sm text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
                   </td>
                   <td className="px-3 py-2 text-center">{r.somity_id}</td>
                   <td className="px-3 py-2 text-center whitespace-nowrap">{formatAppDate(r.collection_date)}</td>

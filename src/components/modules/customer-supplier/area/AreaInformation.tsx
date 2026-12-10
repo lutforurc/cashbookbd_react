@@ -196,7 +196,7 @@ const AreaInformation = () => {
                   <td className="px-2 py-2 text-center">{i + 1}</td>
                   <td className="px-3 py-2">
                     <div className="font-medium">{r.name}</div>
-                    {r.bangla ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
+                    {r.bangla ? <div className="font-['NikoshBAN'] text-sm text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
                   </td>
                   <td className="px-3 py-2 text-center">{r.somity_id}</td>
                   <td className="px-3 py-2 text-center">{r.collection_date}</td>
@@ -271,7 +271,7 @@ const AreaInformation = () => {
                 </div>
                 <div>
                   <label className={FIELD_LABEL}>{t('areaInfo.nameBangla')}{req}</label>
-                  <Input className={selectClass} value={form.bangla} onChange={(e) => set('bangla', e.target.value)} />
+                  <Input className={`${selectClass} font-['NikoshBAN'] text-base`} value={form.bangla} onChange={(e) => set('bangla', e.target.value)} />
                 </div>
               </div>
             </div>

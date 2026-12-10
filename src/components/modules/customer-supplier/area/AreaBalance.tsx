@@ -120,7 +120,7 @@ const AreaBalance = () => {
                   <td className="px-3 py-2">
                     <span className="font-medium">{r.name}</span>
                     <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{t('areaBalance.memberCount', { n: r.members ?? 0 })}</span>
-                    {r.bangla ? <div className="text-xs text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
+                    {r.bangla ? <div className="font-['NikoshBAN'] text-sm text-[rgb(var(--c-text-muted))]">{r.bangla}</div> : null}
                   </td>
                   <td className="px-3 py-2 text-center">{r.somity_id}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">{money(r.debit_bal)}</td>
@@ -149,7 +149,7 @@ const AreaBalance = () => {
             <div className="flex items-start justify-between border-b border-[rgb(var(--c-border))] px-4 py-3">
               <div>
                 <h3 className="text-sm font-semibold uppercase">{open.name}</h3>
-                {open.bangla ? <p className="text-xs text-[rgb(var(--c-text-muted))]">{open.bangla}</p> : null}
+                {open.bangla ? <p className="font-['NikoshBAN'] text-sm text-[rgb(var(--c-text-muted))]">{open.bangla}</p> : null}
               </div>
               <IconButton title={t('areaInfo.close')} onClick={() => setOpen(null)} icon={<FiX />} />
             </div>
