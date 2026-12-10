@@ -148,7 +148,7 @@ const SubscriptionAdmin: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 md:shrink-0">
             <Link to={routes.subscription_plan_list} className="inline-flex">
               <ButtonLoading label="Plan List" icon={<FiList />} className="px-4" />
             </Link>

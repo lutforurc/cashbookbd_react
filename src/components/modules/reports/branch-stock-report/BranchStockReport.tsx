@@ -326,7 +326,7 @@ const BranchStockReport = ({ user }: any) => {
           </div>
 
           <div className="flex flex-col gap-3 xl:flex-row xl:items-end">
-            <div className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 max-xl:md:[&>:first-child]:col-span-2">
               <InputElement
                 id="branchStockReportSearch"
                 name="search"

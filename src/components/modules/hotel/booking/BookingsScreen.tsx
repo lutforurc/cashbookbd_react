@@ -1308,7 +1308,11 @@ const BookingsScreen = ({ user, settled = false }: any) => {
 
                 ⚠️ Either end on its own is a question worth asking -- "from
                 today onwards", "everything up to the end of the month" -- so
-                neither box requires the other, and clearing one is allowed. */}
+                neither box requires the other, and clearing one is allowed.
+
+                The two are one cell, so a full line never leaves Start at its
+                end and End at the start of the next. */}
+            <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
             <div>
               <InputDatePicker
                 id="booking_date_from"
@@ -1332,6 +1336,7 @@ const BookingsScreen = ({ user, settled = false }: any) => {
                 setCurrentDate={() => undefined}
                 className="w-full"
               />
+            </div>
             </div>
             <div>
               <DropdownCommon

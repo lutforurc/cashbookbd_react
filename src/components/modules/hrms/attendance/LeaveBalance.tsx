@@ -86,7 +86,7 @@ const LeaveBalance = ({ user }: any) => {
       <HelmetTitle title={t('leaveBalance.title')} />
       {loading && <Loader />}
 
-      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-5">
+      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 lg:grid-cols-6">
         <InputElement name="year" type="number" label={t('uiLabel.Year')} value={filters.year} onChange={handleChange} />
         <div>
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Branch')}</label>
@@ -124,7 +124,7 @@ const LeaveBalance = ({ user }: any) => {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2 lg:col-span-2">
           <Button type="button" onClick={() => load()} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             {t('uiLabel.Load')}

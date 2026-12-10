@@ -190,7 +190,7 @@ const HrmMismatchPayment = (user: any) => {
       <HelmetTitle title={t('uiLabel.Salary Mismatch Report')} />
 
       <div className="mb-2">
-        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-5 md:gap-x-4">
+        <div className="grid grid-cols-1 items-end gap-y-2 md:grid-cols-4 md:gap-x-4">
           <div>
             <label className="mb-1 block text-sm font-medium">{t('uiLabel.Select Branch')}</label>
             {branchDdlData?.isLoading ? <Loader /> : ''}
@@ -222,7 +222,7 @@ const HrmMismatchPayment = (user: any) => {
             />
           </div>
 
-          <div className="mt-2 md:mt-0">
+          <div className="">
             <ButtonLoading
               onClick={handleRun}
               buttonLoading={hrmMismatchPayment?.isLoading}

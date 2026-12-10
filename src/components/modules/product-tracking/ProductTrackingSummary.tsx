@@ -144,7 +144,7 @@ const ProductTrackingSummary = () => {
     <div className="p-2">
       <HelmetTitle title={t('uiLabel.Product-wise Receivable & Payable')} />
 
-      <div className="mb-4 grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid grid-cols-1 items-end gap-3 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t('uiLabel.Branch')}</label>
           <BranchDropdown

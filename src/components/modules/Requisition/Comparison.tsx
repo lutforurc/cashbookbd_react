@@ -183,7 +183,7 @@ const Requisition = (user: any) => {
     <div className="">
       <HelmetTitle title={'Requisition Analysis'} />
       <div className="mb-2">
-        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-5 md:gap-x-4">
+        <div className="grid grid-cols-1 items-end gap-y-2 md:grid-cols-3 md:gap-x-4 xl:grid-cols-5">
           <div className="">
             <div>{' '}<label htmlFor="">Select Branch</label>
             </div>
@@ -214,7 +214,7 @@ const Requisition = (user: any) => {
             />
           </div>
 
-          <div className="mt-2 md:mt-0">
+          <div className="">
             <ButtonLoading
               onClick={handleActionButtonClick}
               buttonLoading={buttonLoading}
@@ -223,7 +223,7 @@ const Requisition = (user: any) => {
               className="mt-0 md:mt-6 pt-[0.45rem] pb-[0.45rem] w-full"
             />
           </div>
-          <div className="mt-2 md:mt-6">
+          <div className="">
             <ButtonLoading
               onClick={() => navigate('/requisition/create')}
               buttonLoading={false}

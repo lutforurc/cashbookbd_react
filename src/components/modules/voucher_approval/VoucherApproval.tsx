@@ -104,7 +104,8 @@ const VoucherApproval = () => {
     <>
       <HelmetTitle title="Voucher Approval" />
       <div className="grid grid-cols-1 gap-2 w-full md:w-2/3 lg:w-1/2 justify-center mx-auto mt-5 ">
-        <div className="w-full mb-1">
+        <div className="grid grid-cols-2 gap-2">
+        <div className="mb-1 min-w-0">
           <InputDatePicker
  id="start_date"
  name="start_date"
@@ -117,7 +118,7 @@ const VoucherApproval = () => {
         </div>
 
         {/* endDate, setEndDate */}
-        <div className="w-full mb-1">
+        <div className="mb-1 min-w-0">
           <InputDatePicker
  id="end_date"
  name="end_date"
@@ -127,6 +128,7 @@ const VoucherApproval = () => {
  selectedDate={endDate}
  setSelectedDate={setEndDate}
           />
+        </div>
         </div>
 
         <div className={`grid grid-cols-1 gap-1 md:grid-cols-3`}>

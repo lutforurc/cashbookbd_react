@@ -312,7 +312,7 @@ const SalesSummaryReport: React.FC = () => {
 
       {/* Four across only from xl: at tablet width a quarter could not hold
           Apply, Reset and Print, so there they take a row of their own. */}
-      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-4">
+      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-5">
         <DropdownCommon
           id="area_id"
           name="area_id"
@@ -341,7 +341,7 @@ const SalesSummaryReport: React.FC = () => {
           data={buildingOptions}
         />
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-1">
+        <div className="mt-6 flex flex-wrap items-center gap-2 md:col-span-3 xl:col-span-2 max-sm:[&>button]:flex-1">
           <ButtonLoading
             onClick={() => loadData()}
             buttonLoading={loading}

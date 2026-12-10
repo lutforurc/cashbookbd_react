@@ -36,7 +36,7 @@ export const tabsFor = (tabs: RouteTab[], permissions: any, isPlatformAdmin = fa
  * Active: soft gradient fill, a glow (fuller at night), and a lit bar under it
  * that fades out at both ends.
  */
-export const TAB_BAR = 'mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-1 pt-1 print:hidden';
+export const TAB_BAR = 'mb-3 flex flex-wrap items-center gap-2 border-b border-[rgb(var(--c-border))] pb-1 pt-1 print:hidden tab-bar';
 
 // The lit state on its own, for a control that is not a tab but must glow like one (StepTimeline).
 export const TAB_ACTIVE =
@@ -45,7 +45,10 @@ export const TAB_ACTIVE =
 export const tabPill = (active: boolean) =>
   // No nowrap below sm: a sentence-long label ("Attendance for the Month of
   // December 2026") would run past a phone's edge; max-w-full lets it wrap.
-  `relative inline-flex max-w-full items-center gap-2 sm:whitespace-nowrap rounded-full border px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+  // shrink-0 keeps a short label from being squeezed onto two lines to share
+  // a row; it moves to the next line instead, and only a label wider than the
+  // whole row (held by max-w-full) wraps.
+  `relative inline-flex max-w-full shrink-0 items-center gap-2 sm:whitespace-nowrap rounded-full border px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
     active
       ? TAB_ACTIVE
       : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'

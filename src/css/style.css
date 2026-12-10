@@ -1528,12 +1528,12 @@ input[type='checkbox'].cb-pretty:checked::after {
    as are links themselves, tab strips (nav, tablist), tables, the header,
    the sidebar, dialogs and column layouts. */
 @media (max-width: 639.98px) {
-  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
+  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) {
     width: 100%;
     flex-basis: 100%;
     margin-left: 0;
   }
-  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
+  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > :is(button, a) {
     flex: 1 1 0;
     min-width: 0;
     margin-left: 0;
@@ -1541,7 +1541,7 @@ input[type='checkbox'].cb-pretty:checked::after {
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
-  #root .flex:not(a, nav, .flex-col):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
+  #root .flex:not(a, nav, .flex-col, .tab-bar):has(> button, > a > button, > a[class*='control-height']):not(:has(> :not(button, a))):not(:has(> :nth-child(4))):not(table *, header *, nav *, aside *, [role='dialog'] *, [role='tablist'] *, .react-datepicker *) > a > button {
     width: 100%;
   }
   /* The same group laid out as a one-column grid (it stacks its buttons on
@@ -1562,14 +1562,14 @@ input[type='checkbox'].cb-pretty:checked::after {
    gap after it. Only the shared button (it carries the control height), so
    icon chips and help marks keep their size. */
 @media (max-width: 639.98px) {
-  #root main .flex-wrap > :is(button, a)[class*='control-height']:last-child:not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+  #root main .flex-wrap:not(.tab-bar) > :is(button, a)[class*='control-height']:last-child:not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
     flex-grow: 1;
   }
   /* ...and so does a plain wrapper holding just that one button. */
-  #root main .flex-wrap > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
+  #root main .flex-wrap:not(.tab-bar) > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) {
     flex-grow: 1;
   }
-  #root main .flex-wrap > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) > button {
+  #root main .flex-wrap:not(.tab-bar) > div:not(.flex, .grid):last-child:has(> button[class*='control-height']):not(:has(> :not(button))):not(:has(> :nth-child(2))):not(table *, nav *, header *, [role='dialog'] *, [role='tablist'] *) > button {
     width: 100%;
   }
 }

@@ -678,7 +678,7 @@ const AttendanceReport = ({
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
       {/* Six across only from xl: at tablet width a sixth was ~110px, too
           narrow for a date box, and the Load + Excel pair ran off the card. */}
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-3 xl:flex xl:flex-wrap xl:items-end xl:[&>*]:min-w-[140px] xl:[&>*]:flex-1 xl:[&>:last-child]:flex-none">
         <InputDatePicker
           id="date_from"
           name="date_from"
@@ -725,7 +725,7 @@ const AttendanceReport = ({
             />
           </>
         )}
-        <div className="flex flex-wrap items-end gap-2">
+        <div className="flex items-end gap-2 [&>button]:min-w-0 [&>button]:flex-1 xl:[&>button]:flex-none">
           <Button type="button" onClick={loadReport} className={`inline-flex items-center justify-center ${commandButtonClass}`}>
             <FiRefreshCcw className="mr-2" />
             {t('uiLabel.Load')}

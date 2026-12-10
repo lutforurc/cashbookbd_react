@@ -227,6 +227,13 @@ const FILTER_CELL =
   "min-w-0 grow basis-full min-[360px]:basis-[calc(50%-0.375rem)] min-[360px]:max-w-[calc(50%-0.375rem)] sm:basis-[calc(33.333%-0.5rem)] sm:max-w-[calc(33.333%-0.5rem)] lg:basis-[190px] lg:max-w-[calc(25%-0.5625rem)]";
 
 /**
+ * Start and End Date as one cell, two filter cells wide, so a full line never
+ * leaves Start at its end and End at the start of the next.
+ */
+const PAIR_CELL =
+  "flex min-w-0 grow basis-full gap-3 sm:basis-[calc(66.666%-0.25rem)] sm:max-w-[calc(66.666%-0.25rem)] lg:basis-[392px] lg:max-w-[calc(50%-0.375rem)] [&>*]:min-w-0 [&>*]:flex-1";
+
+/**
  * Search is the one box that reads as a sentence: it takes the whole line on a
  * phone. Above 360px it is the same size as the filters beside it, so the row
  * it lands on is square with the ones above.
@@ -986,7 +993,8 @@ const ClosingStockReport = ({ user }: any) => {
                     />
                   </div>
 
-                  <div className={cell(FILTER_CELL)}>
+                  <div className={cell(PAIR_CELL)}>
+                  <div>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t("uiLabel.Start Date")}</label>
                     <InputDatePicker
                       setCurrentDate={setStartDate}
@@ -995,8 +1003,7 @@ const ClosingStockReport = ({ user }: any) => {
                       setSelectedDate={setStartDate}
                     />
                   </div>
-
-                  <div className={cell(FILTER_CELL)}>
+                  <div>
                     <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">{t("uiLabel.End Date")}</label>
                     <InputDatePicker
                       setCurrentDate={setEndDate}
@@ -1004,6 +1011,7 @@ const ClosingStockReport = ({ user }: any) => {
                       selectedDate={endDate}
                       setSelectedDate={setEndDate}
                     />
+                  </div>
                   </div>
 
                   {!useFilterMenuEnabled && (

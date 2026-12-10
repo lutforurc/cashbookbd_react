@@ -661,7 +661,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             </div>
           </div>
 
-          <div className="order-6 flex flex-wrap lg:min-w-max lg:flex-nowrap items-end gap-2 min-[1180px]:col-span-2">
+          <div className="order-6 flex flex-wrap items-end gap-2 min-[1180px]:col-span-2 min-[1180px]:[&>button]:px-3">
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}

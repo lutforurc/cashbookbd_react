@@ -112,7 +112,7 @@ const MitchMatch = (user: any) => {
         <div className="">
             <HelmetTitle title={t('uiLabel.Mitch Match Report')} />
             <div className="mb-2">
-                <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-5 md:gap-x-4">
+                <div className="grid grid-cols-1 items-end gap-y-2 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-3">
                     <div className=''>
                         <div>
                             {' '}
@@ -128,7 +128,7 @@ const MitchMatch = (user: any) => {
                             />
                         </div>
                     </div>
-                    <div className='mt-2 md:mt-0'>
+                    <div className=''>
                         <ButtonLoading
                             onClick={handleActionButtonClick}
                             buttonLoading={Boolean(mitchMatch.isLoading)}
