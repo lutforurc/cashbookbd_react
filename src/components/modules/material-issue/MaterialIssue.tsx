@@ -10,7 +10,7 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import InputElement from '../../utils/fields/InputElement';
 import InputDatePicker from '../../utils/fields/DatePicker';
-import RequisitionItemsDropdown from '../../utils/utils-functions/RequisitionItemsDropdown';
+import ProductDropdown from '../../utils/utils-functions/ProductDropdown';
 import WarehouseDropdown from '../../utils/utils-functions/WarehouseDropdown';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import httpService from '../../services/httpService';
@@ -23,7 +23,7 @@ import { Select } from '../../utils/fields/FormControls';
 type ProductOption = {
   value: string;
   label: string;
-  label_3?: string;
+  label_5?: string;
 };
 
 type ProjectOption = {
@@ -189,7 +189,7 @@ const MaterialIssue = () => {
       ...prev,
       productId: option.value || '',
       productName: option.label || '',
-      unit: option.label_3 || '',
+      unit: option.label_5 || '',
     }));
   };
 
@@ -442,7 +442,7 @@ const MaterialIssue = () => {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
             <div className="md:col-span-4">
               <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
-              <RequisitionItemsDropdown
+              <ProductDropdown
                 id="issueProduct"
                 name="issueProduct"
                 onSelect={handleProductSelect}
