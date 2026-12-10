@@ -96,6 +96,12 @@ const RUNTIME_API_HOST_OVERRIDES: Record<string, string> = {
 };
 
 const resolveTenantApiUrl = (): string => {
+  // The one-install build (no VITE_API_URL) always calls /api on its own host:
+  // accounts-<client>.cashbookbd.com/api. The host map below is for the
+  // per-site builds only, which always set VITE_API_URL.
+  if (!import.meta.env.VITE_API_URL) {
+    return window.location.origin;
+  }
   if(window.location.host == "accounts.nibirnirman.cashbookbd.com") {
     return 'https://nibirnirman.cashbookbd.com';
   }
