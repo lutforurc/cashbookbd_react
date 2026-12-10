@@ -115,7 +115,7 @@ php artisan tenants:run patch:add-unit-type --all
 ```bash
 OLD=/path/to/krishibitan-api; NEW=/home/<user>/central-api; DB=krishibitandatabase
 mkdir -p $NEW/public/tenants/$DB $NEW/storage/app/tenants/$DB
-for d in images company_image emp_image user_profile project_voucher sale_document site_media uploads in_app_messages; do
+for d in images company_image emp_image user_profile project_voucher sale_document site_media uploads in_app_messages assets; do
   [ -d $OLD/public/$d ] && rsync -a $OLD/public/$d $NEW/public/tenants/$DB/
 done
 [ -d $OLD/storage/app/public ]            && rsync -a $OLD/storage/app/public/            $NEW/storage/app/tenants/$DB/public/
@@ -123,7 +123,7 @@ done
 ```
 
 staging-এর জন্য `OLD` আর `DB` বদলে আবার।
-(`public/assets`-এ ট্যুরিজমের আপলোড আর কোডের ফাইল মেশানো — ঐ ক্লায়েন্টের বেলায় আলাদা করে দেখতে হবে।)
+`public/assets` ফোল্ডারও কপি করবেন (`assets` লুপে যোগ করে) — ট্যুরিজমের (visa / visitor) আপলোড সেখানে থাকে। কোডের কিছু ফাইলও সাথে আসবে, তাতে ক্ষতি নেই।
 
 ## ৭. ফ্রন্টএন্ড build
 
@@ -144,6 +144,8 @@ cd F:\All_Database\cashbookbd_react; git switch centralize-tenants-ui; $env:VITE
 - wildcard (`*.cashbookbd.com`, DNS challenge) লাগবে ধাপ ৫-এ।
 
 ## ৯. nginx
+
+নমুনায় দুটো অংশ: `accounts-<client>` (React + `/api`) আর `<client>` (পুরোটা Laravel — Blade পাতা, `/api`, হাজিরার মেশিন, পরে ওয়েবসাইট)। দুই ঠিকানারই `tenants`-এ লাইন লাগে, একই `db_name`।
 
 `docs/tanents/nginx-wildcard.conf` নমুনা থেকে, কিন্তু `server_name`-এ **শুধু দুই পরীক্ষার নাম**
 (wildcard নয় — এখনই `*.cashbookbd.com` দিলে, যেসব সাবডোমেইনের নিজের config নেই সেগুলো এখানে এসে পড়বে):
@@ -207,10 +209,13 @@ request_terminate_timeout = 120s
 
 লোকালে যা পরীক্ষা করা যায়নি: আসল nginx আর SSL, পাসওয়ার্ড দিয়ে লগইন (token দিয়ে পরীক্ষা), ব্রাউজার থেকে নতুন ছবি আপলোড।
 
-**জানা সমস্যা — `/assets/`:** ফ্রন্টএন্ডের build-এর ফাইলগুলো `/assets/...`-এ থাকে, আর API-তে ট্যুরিজমের
-(visa / visitor) আপলোডও `public/assets`-এ যায়। এক ডোমেইনে `/assets/` থাকবে ফ্রন্টএন্ডের — তাই ট্যুরিজম
-ব্যবহার করে এমন ক্লায়েন্ট সরানোর আগে ঐ আপলোড অন্য ফোল্ডারে নিতে হবে। লোকালের কোনো DB-তে ট্যুরিজমের ডাটা নেই;
-staging/krishibitan-এ সমস্যা নেই।
+**`/assets/` — সংঘাত নেই (যাচাই ২০২৬-১২-১০):** ট্যুরিজমের ফাইল কখনো `/assets/...` ঠিকানা থেকে দেখানো হয় না;
+ডাউনলোড হয় `/tourism/download/{file}` দিয়ে, যা ক্লায়েন্টের নিজের ফোল্ডার (`public/tenants/<DB>/assets/`) থেকে পড়ে —
+লোকালে পরীক্ষিত। তাই কোড বদল লাগেনি; শুধু ফাইল কপিতে `assets` ফোল্ডার যোগ (৬ নম্বর অংশ)।
+
+**পুরনো Blade পাতা:** পুরনো ব্যবহারকারীরা `<client>.cashbookbd.com`-এ Blade পাতা (`/login`, `/accounts/...`) ব্যবহার করেন।
+তাই ঐ ঠিকানা পুরোটা Laravel-এ যায় (nginx নমুনার দ্বিতীয় অংশ) — আজ যেমন। লোকালে Blade লগইন পাতা নতুন ব্যবস্থায় খোলে
+(অজানা ঠিকানায় 404)।
 
 ## ফিরে যাওয়া
 

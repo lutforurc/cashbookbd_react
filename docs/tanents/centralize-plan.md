@@ -201,3 +201,5 @@ replica `DELETE`/`DROP`-ও কয়েক সেকেন্ডে কপি ক�
 - SSL: `accounts-<client>` আর `<client>` দুটোই এক স্তরের সাবডোমেইন, তাই একটা wildcard `*.cashbookbd.com` সার্টিফিকেটেই সব ঢাকা পড়ে।
 - ওয়েবসাইট (website-next) nginx-এ পরে যোগ হবে; আজ কোনো লাইভ DB-তে প্রকাশিত সাইট নেই (`site_sites` খালি)।
 - myappsaas-এর বহু কোম্পানির সাইট (`<company>.cashbookbd.com`) — প্রতি সাইটে `tenants`-এ এক লাইন, পরে চাইলে স্বয়ংক্রিয় খোঁজ।
+- `<client>.cashbookbd.com` পুরোটা Laravel-এ যায়, আজ যেমন: পুরনো Blade পাতা (`/login`, `/accounts/...`, `/tourism/download/...`), `/api`, হাজিরার মেশিন, পরে ওয়েবসাইট `/`। তাই প্রতি ক্লায়েন্টে `tenants`-এ দুই লাইন (`accounts-<client>` আর `<client>`), একই `db_name`।
+- `/assets` সংঘাত নেই: ট্যুরিজমের ফাইল `/tourism/download/{file}` দিয়ে ক্লায়েন্টের নিজের ফোল্ডার থেকে আসে; সরানোর দিন শুধু `public/assets` কপি।
