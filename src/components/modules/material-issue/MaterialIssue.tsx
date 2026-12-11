@@ -558,7 +558,7 @@ const MaterialIssue = () => {
               <th className="px-2 py-2 text-center">{t('uiLabel.Sl')}</th>
               <th className="px-2 py-2">{t('uiLabel.Product')}</th>
               <th className="px-2 py-2 text-right">{t('uiLabel.Qty')}</th>
-              <th className="px-2 py-2">{t('uiLabel.Building / Floor')}</th>
+              <th className="pl-8 pr-2 py-2">{t('uiLabel.Building / Floor')}</th>
               <th className="px-2 py-2">{t('uiLabel.Work Item')}</th>
               <th className="px-2 py-2">{t('uiLabel.Note')}</th>
               <th className="px-2 py-2 text-center w-20">{t('uiLabel.Action')}</th>
@@ -572,7 +572,7 @@ const MaterialIssue = () => {
                 <td className="px-2 py-2 text-right text-gray-900 dark:text-[rgb(var(--c-text))]">
                   {thousandSeparator(Number(row.quantity))} {row.unit}
                 </td>
-                <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.building || '-'}</td>
+                <td className="pl-8 pr-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.building || '-'}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.workItem || '-'}</td>
                 <td className="px-2 py-2 text-gray-900 dark:text-[rgb(var(--c-text))]">{row.note || '-'}</td>
                 <td className="px-2 py-2 text-center text-gray-900 dark:text-[rgb(var(--c-text))]">
