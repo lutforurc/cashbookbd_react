@@ -18,6 +18,7 @@ import { chartSeries, useIsDark } from '../../../theme/themeColors';
 import { getApexTheme } from '../dashboard/chartTheme';
 import { ViewBranchProvider, asText, rangeCaption, reportLinks, useViewBranch } from '../dashboard/dashboardRange';
 import { reportUrl } from '../../utils/hooks/useReportQuery';
+import LogoLoader from '../../../common/Loader/LogoLoader';
 import { CARD, CARD_HEAD, CardTitle, count, money } from '../dashboard/dashboardKit';
 
 /**
@@ -94,7 +95,19 @@ const Body: React.FC<{ state: { loading: boolean; error: string }; empty?: boole
   children,
 }) => {
   const { t } = useTranslation();
-  if (state.loading) return <p className="py-10 text-center text-sm text-[rgb(var(--c-text-muted))]">{t('uiLabel.Loading...')}</p>;
+  // The logo in motion with a running bar under it, in the space the chart
+  // will take, so nothing jumps when it lands. The words are for screen
+  // readers only.
+  if (state.loading)
+    return (
+      <div className="flex h-[260px] flex-col items-center justify-center gap-3" aria-busy="true">
+        <LogoLoader size={44} />
+        <div className="h-1 w-40 overflow-hidden rounded-full bg-[rgb(var(--c-border))]">
+          <div className="logo-loader-bar h-full w-1/3 rounded-full bg-[rgb(var(--c-loader))]" />
+        </div>
+        <span className="sr-only">{t('uiLabel.Loading...')}</span>
+      </div>
+    );
   if (state.error) return <p className="py-10 text-center text-sm text-red-600">{state.error}</p>;
   if (empty) return <p className="py-10 text-center text-sm text-[rgb(var(--c-text-muted))]">{t('insights.noData')}</p>;
   return <>{children}</>;

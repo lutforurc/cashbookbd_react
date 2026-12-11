@@ -1165,10 +1165,21 @@ input[type='number'] {
   75% { transform: translate(20px, 0); }
   87.5% { transform: translate(40px, 0); }
 }
+/* The bar under the mark on a card still loading (Business Insights): a
+   short stripe running left to right. It says "working", not how far --
+   the server sends no progress. */
+.logo-loader-bar {
+  animation: logo-loader-bar 1.2s ease-in-out infinite;
+}
+@keyframes logo-loader-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
 /* Someone who asked for less motion gets the mark standing still. */
 @media (prefers-reduced-motion: reduce) {
   .logo-loader-cell,
-  .logo-loader-coin {
+  .logo-loader-coin,
+  .logo-loader-bar {
     animation: none;
   }
   .logo-loader-coin {
