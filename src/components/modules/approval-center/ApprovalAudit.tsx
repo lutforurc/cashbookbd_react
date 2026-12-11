@@ -272,7 +272,7 @@ const ApprovalAudit = ({ user, embedded = false }: any) => {
             </Select>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>a]:basis-full max-sm:[&>a]:justify-center">
+        <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:[&>button]:min-w-0 max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2 max-sm:[&>a]:basis-full max-sm:[&>a]:justify-center max-sm:[&>button:not(.print-btn)]:basis-[calc(50%-0.25rem)] max-sm:[&>.print-font]:order-1 max-sm:[&>.print-font]:basis-[calc(33%-0.25rem)] max-sm:[&>.print-font_input]:min-w-full max-sm:[&>.print-btn]:order-1 max-sm:[&>a]:order-2">
           <ButtonLoading
             type="button"
             label="Load"
