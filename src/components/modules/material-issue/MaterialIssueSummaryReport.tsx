@@ -17,6 +17,8 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDdlWarehouse } from '../warehouse/ddlWarehouseSlider';
 import { clearMaterialIssueReports, getMaterialIssueSummaryReport } from './materialIssueSlice';
 import MaterialIssueSummaryPrint from './MaterialIssueSummaryPrint';
+import { toMaterialIssueSummaryData } from '../../utils/print-designer/papers/materialIssuePapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 
 /**
  * Materials Issue -- Summary Report.
@@ -43,10 +45,13 @@ const MaterialIssueSummaryReport = () => {
   const [loading, setLoading] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: 'MaterialsIssueSummary',
   });
+
+  // The branch's saved `material_issue_summary` layout where there is one.
+  const designed = useDesignedPrint('material_issue_summary', t('materialIssueReport.titleSummary'));
 
   const runReport = (opts: { from: string; to: string; warehouseId?: string }) => {
     if (!opts.from || !opts.to) {
@@ -104,6 +109,19 @@ const MaterialIssueSummaryReport = () => {
   // Kilos and pieces do not add up: a grand total only when every row shares one unit.
   const oneUnit = new Set(rows.map((r: any) => r?.unit_name || '')).size <= 1;
   const qty = (value: any) => thousandSeparator(Number(value || 0));
+
+  const handlePrint = () => {
+    designed.print(
+      toMaterialIssueSummaryData({
+        rows,
+        totals,
+        from: report?.from_date || from,
+        to: report?.to_date || to,
+        warehouse: warehouseOptions.find((one: any) => String(one.id) === String(warehouseId))?.name || '',
+      }),
+      printOld,
+    );
+  };
 
   const columns = [
     {
@@ -264,6 +282,7 @@ const MaterialIssueSummaryReport = () => {
         </div>
       )}
 
+      {designed.node}
       <div className="hidden">
         <MaterialIssueSummaryPrint
           ref={printRef}

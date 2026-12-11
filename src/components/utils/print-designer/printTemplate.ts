@@ -201,6 +201,118 @@ import {
   batchCostingPaper,
 } from './papers/batchCostingPapers';
 import {
+  MATERIAL_ISSUE_INFO_FIELDS,
+  MATERIAL_ISSUE_LINE_FIELDS,
+  MATERIAL_ISSUE_PRESETS,
+  MATERIAL_ISSUE_PRODUCT_WISE_INFO_FIELDS,
+  MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS,
+  MATERIAL_ISSUE_PRODUCT_WISE_PRESETS,
+  MATERIAL_ISSUE_SUMMARY_INFO_FIELDS,
+  MATERIAL_ISSUE_SUMMARY_LINE_FIELDS,
+  MATERIAL_ISSUE_SUMMARY_PRESETS,
+  materialIssueProductWisePaper,
+  materialIssueSlipPaper,
+  materialIssueSummaryPaper,
+} from './papers/materialIssuePapers';
+import {
+  ATTENDANCE_INFO_FIELDS,
+  ATTENDANCE_LINE_FIELDS,
+  ATTENDANCE_PRESETS,
+  ATT_MONTHLY_INFO_FIELDS,
+  ATT_MONTHLY_LINE_FIELDS,
+  ATT_MONTHLY_PRESETS,
+  DEPT_SALARY_INFO_FIELDS,
+  DEPT_SALARY_LINE_FIELDS,
+  DEPT_SALARY_PRESETS,
+  EMPLOYEE_LIST_INFO_FIELDS,
+  EMPLOYEE_LIST_LINE_FIELDS,
+  EMPLOYEE_LIST_PRESETS,
+  FESTIVAL_BONUS_INFO_FIELDS,
+  FESTIVAL_BONUS_LINE_FIELDS,
+  FESTIVAL_BONUS_PRESETS,
+  LOAN_LEDGER_INFO_FIELDS,
+  LOAN_LEDGER_LINE_FIELDS,
+  LOAN_LEDGER_PRESETS,
+  attendanceMonthlyPaper,
+  attendanceSummaryPaper,
+  departmentSalaryCostPaper,
+  employeeListPaper,
+  festivalBonusPaper,
+  loanLedgerPaper,
+} from './papers/hrmsPapers';
+import {
+  BUYER_DUES_INFO_FIELDS,
+  BUYER_DUES_LINE_FIELDS,
+  BUYER_DUES_PRESETS,
+  INSTALLMENT_STATEMENT_INFO_FIELDS,
+  INSTALLMENT_STATEMENT_LINE_FIELDS,
+  INSTALLMENT_STATEMENT_PRESETS,
+  SOLD_UNIT_INFO_FIELDS,
+  SOLD_UNIT_LINE_FIELDS,
+  SOLD_UNIT_PRESETS,
+  UNIT_FITTINGS_INFO_FIELDS,
+  UNIT_FITTINGS_LINE_FIELDS,
+  UNIT_FITTINGS_PRESETS,
+  UNIT_HANDOVER_INFO_FIELDS,
+  UNIT_HANDOVER_LINE_FIELDS,
+  UNIT_HANDOVER_PRESETS,
+  buyerDuesPaper,
+  installmentStatementPaper,
+  soldUnitPaper,
+  unitFittingsPaper,
+  unitHandoverPaper,
+} from './papers/realEstatePapers';
+import {
+  DUE_INSTALLMENT_INFO_FIELDS,
+  DUE_INSTALLMENT_LINE_FIELDS,
+  DUE_INSTALLMENT_PRESETS,
+  LOW_STOCK_INFO_FIELDS,
+  LOW_STOCK_LINE_FIELDS,
+  LOW_STOCK_PRESETS,
+  PRODUCT_LIST_INFO_FIELDS,
+  PRODUCT_LIST_LINE_FIELDS,
+  PRODUCT_LIST_PRESETS,
+  PRODUCT_TRACKING_INFO_FIELDS,
+  PRODUCT_TRACKING_LINE_FIELDS,
+  PRODUCT_TRACKING_PRESETS,
+  STOCK_ALERT_INFO_FIELDS,
+  STOCK_ALERT_LINE_FIELDS,
+  STOCK_ALERT_PRESETS,
+  dueInstallmentPaper,
+  lowStockPaper,
+  productListPaper,
+  productTrackingPaper,
+  stockAlertPaper,
+} from './papers/inventoryPapers';
+import {
+  APPROVAL_AUDIT_INFO_FIELDS,
+  APPROVAL_AUDIT_LINE_FIELDS,
+  APPROVAL_AUDIT_PRESETS,
+  BANK_RECON_INFO_FIELDS,
+  BANK_RECON_LINE_FIELDS,
+  BANK_RECON_PRESETS,
+  COLLECTION_SHEET_INFO_FIELDS,
+  COLLECTION_SHEET_LINE_FIELDS,
+  COLLECTION_SHEET_PRESETS,
+  EMPLOYEE_COLLECTION_INFO_FIELDS,
+  EMPLOYEE_COLLECTION_LINE_FIELDS,
+  EMPLOYEE_COLLECTION_PRESETS,
+  PL_DATE_WISE_INFO_FIELDS,
+  PL_DATE_WISE_LINE_FIELDS,
+  PL_DATE_WISE_PRESETS,
+  approvalAuditPaper,
+  bankReconciliationPaper,
+  collectionSheetPaper,
+  employeeCollectionPaper,
+  plDateWisePaper,
+} from './papers/accountsPapers';
+import {
+  BRANCH_CHALLAN_INFO_FIELDS,
+  BRANCH_CHALLAN_LINE_FIELDS,
+  BRANCH_CHALLAN_PRESETS,
+  branchChallanPaper,
+} from './papers/branchChallanPaper';
+import {
   ALL_PRODUCT_REPORT_INFO_FIELDS,
   ALL_PRODUCT_REPORT_LINE_FIELDS,
   PRODUCT_REPORT_PAPER_LIST,
@@ -336,6 +448,31 @@ export type DocType =
   | 'pending_deliveries'
   | 'production_register'
   | 'production_costing'
+  | 'material_issue_summary'
+  | 'material_issue_product_wise'
+  | 'material_issue'
+  | 'dept_salary_cost'
+  | 'loan_ledger'
+  | 'festival_bonus'
+  | 'attendance_summary'
+  | 'attendance_monthly'
+  | 'employee_list'
+  | 'buyer_dues'
+  | 'sold_unit_list'
+  | 'unit_fittings'
+  | 'unit_handover_list'
+  | 'installment_statement'
+  | 'low_stock'
+  | 'stock_alert'
+  | 'product_list'
+  | 'product_tracking'
+  | 'due_installment'
+  | 'bank_reconciliation'
+  | 'approval_audit'
+  | 'profit_loss_date_wise'
+  | 'somity_collection_sheet'
+  | 'somity_employee_collection'
+  | 'branch_challan'
   | BranchSomityDocType
   | LpgDocType
   | ProductReportDocType;
@@ -595,6 +732,37 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     name: 'Batch Costing',
     hint: 'Manufacturing: one batch traced to its sources — the recipe against what was used, the inputs, consumed layers, allocated expenses and output layers.',
   },
+  // See papers/materialIssuePapers.ts.
+  { id: 'material_issue_summary', name: 'Materials Issue — Summary', hint: 'Every material’s received, issued and remaining quantities in the period.' },
+  { id: 'material_issue_product_wise', name: 'Materials Issue — Product Wise', hint: 'One material’s purchases and issues in date order, with the balance carried.' },
+  { id: 'material_issue', name: 'Material Issue Challan', hint: 'The issue slip: project, store, items issued, total quantity and signatures.' },
+  // See papers/hrmsPapers.ts.
+  { id: 'dept_salary_cost', name: 'Department Salary Cost', hint: 'Each department’s employees, salary, deduction, net, overtime and total cost.' },
+  { id: 'loan_ledger', name: 'Loan Ledger', hint: 'One employee’s loan vouchers: received, payment and the installment they belong to.' },
+  { id: 'festival_bonus', name: 'Festival Bonus', hint: 'One row per branch and bonus sheet: employees, bonus, paid and due.' },
+  { id: 'attendance_summary', name: 'Attendance Summary', hint: 'Attendance grouped by shift or employee type: present, late, absent, leave and overtime.' },
+  { id: 'attendance_monthly', name: 'Attendance Monthly Summary', hint: 'One row per employee: present, leave, absent, late, payable and deduction days.' },
+  { id: 'employee_list', name: 'Employee List', hint: 'Every employee under the filters: serial, name, section, designation, grade and mobile.' },
+  // See papers/realEstatePapers.ts.
+  { id: 'buyer_dues', name: 'Buyer Dues', hint: 'Each sold unit’s total, received, due, installment count and overdue as on a date.' },
+  { id: 'sold_unit_list', name: 'Customer Wise Sold Unit List', hint: 'Every buyer’s sold units and parking, with amount, total, received and due.' },
+  { id: 'unit_fittings', name: 'Unit Fittings', hint: 'One unit’s fittings against what the buyer took, with the charge they leave.' },
+  { id: 'unit_handover_list', name: 'Unit Handover', hint: 'Every unit’s sale price, received, due, landowner share, handover cost and state.' },
+  { id: 'installment_statement', name: 'Installment Statement', hint: 'The schedule and the receipts against it, under section headings.' },
+  // See papers/inventoryPapers.ts.
+  { id: 'low_stock', name: 'Low Stock Products', hint: 'Products at or under their minimum: stock in, out and what is left.' },
+  { id: 'stock_alert', name: 'Stock Alert', hint: 'Negative-stock or slow-moving products, with movement and how long they have sat.' },
+  { id: 'product_list', name: 'Product List', hint: 'The Product screen’s list: name, category, unit, measurement and stock.' },
+  { id: 'product_tracking', name: 'Product Tracking', hint: 'Each product’s receivable and payable movement, opening to closing.' },
+  { id: 'due_installment', name: 'Due Installments', hint: 'Each unpaid or partly paid installment: amount, due, received and status.' },
+  // See papers/accountsPapers.ts.
+  { id: 'bank_reconciliation', name: 'Bank Reconciliation', hint: 'Every item not yet through the bank, with the book balance and what the bank should say.' },
+  { id: 'approval_audit', name: 'Approval Audit', hint: 'Every attendance approval action with who took it, when, and the remarks.' },
+  { id: 'profit_loss_date_wise', name: 'Profit & Loss (Date Wise)', hint: 'Purchase, sale, profit and loss day by day, with the totals.' },
+  { id: 'somity_collection_sheet', name: 'Collection Sheet', hint: 'Each member’s sales, down payment, previous and this-month collection and balance.' },
+  { id: 'somity_employee_collection', name: 'Employee Collection', hint: 'Each officer’s collection, percentage, grades, sales and outstanding.' },
+  // See papers/branchChallanPaper.ts.
+  { id: 'branch_challan', name: 'Branch Challan', hint: 'The branch transfer/receive challan: both branches, the receiver, the items and the signatures.' },
 ];
 
 export type Align = 'left' | 'center' | 'right';
@@ -2932,6 +3100,31 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_INFO_FIELDS;
   if (docType === 'production_register') return PRODUCTION_REGISTER_INFO_FIELDS;
   if (docType === 'production_costing') return BATCH_COSTING_INFO_FIELDS;
+  if (docType === 'material_issue_summary') return MATERIAL_ISSUE_SUMMARY_INFO_FIELDS;
+  if (docType === 'material_issue_product_wise') return MATERIAL_ISSUE_PRODUCT_WISE_INFO_FIELDS;
+  if (docType === 'material_issue') return MATERIAL_ISSUE_INFO_FIELDS;
+  if (docType === 'dept_salary_cost') return DEPT_SALARY_INFO_FIELDS;
+  if (docType === 'loan_ledger') return LOAN_LEDGER_INFO_FIELDS;
+  if (docType === 'festival_bonus') return FESTIVAL_BONUS_INFO_FIELDS;
+  if (docType === 'attendance_summary') return ATTENDANCE_INFO_FIELDS;
+  if (docType === 'attendance_monthly') return ATT_MONTHLY_INFO_FIELDS;
+  if (docType === 'employee_list') return EMPLOYEE_LIST_INFO_FIELDS;
+  if (docType === 'buyer_dues') return BUYER_DUES_INFO_FIELDS;
+  if (docType === 'sold_unit_list') return SOLD_UNIT_INFO_FIELDS;
+  if (docType === 'unit_fittings') return UNIT_FITTINGS_INFO_FIELDS;
+  if (docType === 'unit_handover_list') return UNIT_HANDOVER_INFO_FIELDS;
+  if (docType === 'installment_statement') return INSTALLMENT_STATEMENT_INFO_FIELDS;
+  if (docType === 'low_stock') return LOW_STOCK_INFO_FIELDS;
+  if (docType === 'stock_alert') return STOCK_ALERT_INFO_FIELDS;
+  if (docType === 'product_list') return PRODUCT_LIST_INFO_FIELDS;
+  if (docType === 'product_tracking') return PRODUCT_TRACKING_INFO_FIELDS;
+  if (docType === 'due_installment') return DUE_INSTALLMENT_INFO_FIELDS;
+  if (docType === 'bank_reconciliation') return BANK_RECON_INFO_FIELDS;
+  if (docType === 'approval_audit') return APPROVAL_AUDIT_INFO_FIELDS;
+  if (docType === 'profit_loss_date_wise') return PL_DATE_WISE_INFO_FIELDS;
+  if (docType === 'somity_collection_sheet') return COLLECTION_SHEET_INFO_FIELDS;
+  if (docType === 'somity_employee_collection') return EMPLOYEE_COLLECTION_INFO_FIELDS;
+  if (docType === 'branch_challan') return BRANCH_CHALLAN_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
   if (docType === 'cash_received') return CASH_RECEIVED_INFO_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_INFO_FIELDS;
@@ -3026,6 +3219,31 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_LINE_FIELDS;
   if (docType === 'production_register') return PRODUCTION_REGISTER_LINE_FIELDS;
   if (docType === 'production_costing') return BATCH_COSTING_LINE_FIELDS;
+  if (docType === 'material_issue_summary') return MATERIAL_ISSUE_SUMMARY_LINE_FIELDS;
+  if (docType === 'material_issue_product_wise') return MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS;
+  if (docType === 'material_issue') return MATERIAL_ISSUE_LINE_FIELDS;
+  if (docType === 'dept_salary_cost') return DEPT_SALARY_LINE_FIELDS;
+  if (docType === 'loan_ledger') return LOAN_LEDGER_LINE_FIELDS;
+  if (docType === 'festival_bonus') return FESTIVAL_BONUS_LINE_FIELDS;
+  if (docType === 'attendance_summary') return ATTENDANCE_LINE_FIELDS;
+  if (docType === 'attendance_monthly') return ATT_MONTHLY_LINE_FIELDS;
+  if (docType === 'employee_list') return EMPLOYEE_LIST_LINE_FIELDS;
+  if (docType === 'buyer_dues') return BUYER_DUES_LINE_FIELDS;
+  if (docType === 'sold_unit_list') return SOLD_UNIT_LINE_FIELDS;
+  if (docType === 'unit_fittings') return UNIT_FITTINGS_LINE_FIELDS;
+  if (docType === 'unit_handover_list') return UNIT_HANDOVER_LINE_FIELDS;
+  if (docType === 'installment_statement') return INSTALLMENT_STATEMENT_LINE_FIELDS;
+  if (docType === 'low_stock') return LOW_STOCK_LINE_FIELDS;
+  if (docType === 'stock_alert') return STOCK_ALERT_LINE_FIELDS;
+  if (docType === 'product_list') return PRODUCT_LIST_LINE_FIELDS;
+  if (docType === 'product_tracking') return PRODUCT_TRACKING_LINE_FIELDS;
+  if (docType === 'due_installment') return DUE_INSTALLMENT_LINE_FIELDS;
+  if (docType === 'bank_reconciliation') return BANK_RECON_LINE_FIELDS;
+  if (docType === 'approval_audit') return APPROVAL_AUDIT_LINE_FIELDS;
+  if (docType === 'profit_loss_date_wise') return PL_DATE_WISE_LINE_FIELDS;
+  if (docType === 'somity_collection_sheet') return COLLECTION_SHEET_LINE_FIELDS;
+  if (docType === 'somity_employee_collection') return EMPLOYEE_COLLECTION_LINE_FIELDS;
+  if (docType === 'branch_challan') return BRANCH_CHALLAN_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
   if (docType === 'cash_received') return CASH_RECEIVED_LINE_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_LINE_FIELDS;
@@ -3195,6 +3413,31 @@ const ALL_INFO_BY_KEY = byKey([
   // and rename nothing.
   ...PRODUCTION_REGISTER_INFO_FIELDS,
   ...BATCH_COSTING_INFO_FIELDS,
+  ...MATERIAL_ISSUE_SUMMARY_INFO_FIELDS,
+  ...MATERIAL_ISSUE_PRODUCT_WISE_INFO_FIELDS,
+  ...MATERIAL_ISSUE_INFO_FIELDS,
+  ...DEPT_SALARY_INFO_FIELDS,
+  ...LOAN_LEDGER_INFO_FIELDS,
+  ...FESTIVAL_BONUS_INFO_FIELDS,
+  ...ATTENDANCE_INFO_FIELDS,
+  ...ATT_MONTHLY_INFO_FIELDS,
+  ...EMPLOYEE_LIST_INFO_FIELDS,
+  ...BUYER_DUES_INFO_FIELDS,
+  ...SOLD_UNIT_INFO_FIELDS,
+  ...UNIT_FITTINGS_INFO_FIELDS,
+  ...UNIT_HANDOVER_INFO_FIELDS,
+  ...INSTALLMENT_STATEMENT_INFO_FIELDS,
+  ...LOW_STOCK_INFO_FIELDS,
+  ...STOCK_ALERT_INFO_FIELDS,
+  ...PRODUCT_LIST_INFO_FIELDS,
+  ...PRODUCT_TRACKING_INFO_FIELDS,
+  ...DUE_INSTALLMENT_INFO_FIELDS,
+  ...BANK_RECON_INFO_FIELDS,
+  ...APPROVAL_AUDIT_INFO_FIELDS,
+  ...PL_DATE_WISE_INFO_FIELDS,
+  ...COLLECTION_SHEET_INFO_FIELDS,
+  ...EMPLOYEE_COLLECTION_INFO_FIELDS,
+  ...BRANCH_CHALLAN_INFO_FIELDS,
 ]);
 
 const ALL_LINE_BY_KEY = byKey([
@@ -3241,7 +3484,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS, ...MATERIAL_ISSUE_SUMMARY_LINE_FIELDS, ...MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS, ...MATERIAL_ISSUE_LINE_FIELDS, ...DEPT_SALARY_LINE_FIELDS, ...LOAN_LEDGER_LINE_FIELDS, ...FESTIVAL_BONUS_LINE_FIELDS, ...ATTENDANCE_LINE_FIELDS, ...ATT_MONTHLY_LINE_FIELDS, ...EMPLOYEE_LIST_LINE_FIELDS, ...BUYER_DUES_LINE_FIELDS, ...SOLD_UNIT_LINE_FIELDS, ...UNIT_FITTINGS_LINE_FIELDS, ...UNIT_HANDOVER_LINE_FIELDS, ...INSTALLMENT_STATEMENT_LINE_FIELDS, ...LOW_STOCK_LINE_FIELDS, ...STOCK_ALERT_LINE_FIELDS, ...PRODUCT_LIST_LINE_FIELDS, ...PRODUCT_TRACKING_LINE_FIELDS, ...DUE_INSTALLMENT_LINE_FIELDS, ...BANK_RECON_LINE_FIELDS, ...APPROVAL_AUDIT_LINE_FIELDS, ...PL_DATE_WISE_LINE_FIELDS, ...COLLECTION_SHEET_LINE_FIELDS, ...EMPLOYEE_COLLECTION_LINE_FIELDS, ...BRANCH_CHALLAN_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -5678,6 +5921,31 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_PRESETS;
   if (docType === 'production_register') return PRODUCTION_REGISTER_PRESETS;
   if (docType === 'production_costing') return BATCH_COSTING_PRESETS;
+  if (docType === 'material_issue_summary') return MATERIAL_ISSUE_SUMMARY_PRESETS;
+  if (docType === 'material_issue_product_wise') return MATERIAL_ISSUE_PRODUCT_WISE_PRESETS;
+  if (docType === 'material_issue') return MATERIAL_ISSUE_PRESETS;
+  if (docType === 'dept_salary_cost') return DEPT_SALARY_PRESETS;
+  if (docType === 'loan_ledger') return LOAN_LEDGER_PRESETS;
+  if (docType === 'festival_bonus') return FESTIVAL_BONUS_PRESETS;
+  if (docType === 'attendance_summary') return ATTENDANCE_PRESETS;
+  if (docType === 'attendance_monthly') return ATT_MONTHLY_PRESETS;
+  if (docType === 'employee_list') return EMPLOYEE_LIST_PRESETS;
+  if (docType === 'buyer_dues') return BUYER_DUES_PRESETS;
+  if (docType === 'sold_unit_list') return SOLD_UNIT_PRESETS;
+  if (docType === 'unit_fittings') return UNIT_FITTINGS_PRESETS;
+  if (docType === 'unit_handover_list') return UNIT_HANDOVER_PRESETS;
+  if (docType === 'installment_statement') return INSTALLMENT_STATEMENT_PRESETS;
+  if (docType === 'low_stock') return LOW_STOCK_PRESETS;
+  if (docType === 'stock_alert') return STOCK_ALERT_PRESETS;
+  if (docType === 'product_list') return PRODUCT_LIST_PRESETS;
+  if (docType === 'product_tracking') return PRODUCT_TRACKING_PRESETS;
+  if (docType === 'due_installment') return DUE_INSTALLMENT_PRESETS;
+  if (docType === 'bank_reconciliation') return BANK_RECON_PRESETS;
+  if (docType === 'approval_audit') return APPROVAL_AUDIT_PRESETS;
+  if (docType === 'profit_loss_date_wise') return PL_DATE_WISE_PRESETS;
+  if (docType === 'somity_collection_sheet') return COLLECTION_SHEET_PRESETS;
+  if (docType === 'somity_employee_collection') return EMPLOYEE_COLLECTION_PRESETS;
+  if (docType === 'branch_challan') return BRANCH_CHALLAN_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
   if (docType === 'cash_received') return CASH_RECEIVED_PRESETS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_PRESETS;
@@ -5741,6 +6009,31 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'pending_deliveries') return pendingDeliveriesPaper();
   if (docType === 'production_register') return productionRegisterPaper();
   if (docType === 'production_costing') return batchCostingPaper();
+  if (docType === 'material_issue_summary') return materialIssueSummaryPaper();
+  if (docType === 'material_issue_product_wise') return materialIssueProductWisePaper();
+  if (docType === 'material_issue') return materialIssueSlipPaper();
+  if (docType === 'dept_salary_cost') return departmentSalaryCostPaper();
+  if (docType === 'loan_ledger') return loanLedgerPaper();
+  if (docType === 'festival_bonus') return festivalBonusPaper();
+  if (docType === 'attendance_summary') return attendanceSummaryPaper();
+  if (docType === 'attendance_monthly') return attendanceMonthlyPaper();
+  if (docType === 'employee_list') return employeeListPaper();
+  if (docType === 'buyer_dues') return buyerDuesPaper();
+  if (docType === 'sold_unit_list') return soldUnitPaper();
+  if (docType === 'unit_fittings') return unitFittingsPaper();
+  if (docType === 'unit_handover_list') return unitHandoverPaper();
+  if (docType === 'installment_statement') return installmentStatementPaper();
+  if (docType === 'low_stock') return lowStockPaper();
+  if (docType === 'stock_alert') return stockAlertPaper();
+  if (docType === 'product_list') return productListPaper();
+  if (docType === 'product_tracking') return productTrackingPaper();
+  if (docType === 'due_installment') return dueInstallmentPaper();
+  if (docType === 'bank_reconciliation') return bankReconciliationPaper();
+  if (docType === 'approval_audit') return approvalAuditPaper();
+  if (docType === 'profit_loss_date_wise') return plDateWisePaper();
+  if (docType === 'somity_collection_sheet') return collectionSheetPaper();
+  if (docType === 'somity_employee_collection') return employeeCollectionPaper();
+  if (docType === 'branch_challan') return branchChallanPaper();
   if (docType === 'quotation') return quotationPaper();
   if (docType === 'cash_received') return cashReceivedPaper();
   if (docType === 'import_landed_cost') return importLandedCostPaper();

@@ -18,6 +18,8 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDdlWarehouse } from '../warehouse/ddlWarehouseSlider';
 import { clearMaterialIssueReports, getMaterialIssueProductWiseReport } from './materialIssueSlice';
 import MaterialIssueProductWisePrint, { describeRow } from './MaterialIssueProductWisePrint';
+import { toMaterialIssueProductWiseData } from '../../utils/print-designer/papers/materialIssuePapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 
 /**
  * Materials Issue -- Product wise Report.
@@ -47,12 +49,15 @@ const MaterialIssueProductWiseReport = () => {
   const [loading, setLoading] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: report?.product?.name
       ? `MaterialsIssue-${report.product.name}`
       : 'MaterialsIssueProductWise',
   });
+
+  // The branch's saved `material_issue_product_wise` layout where there is one.
+  const designed = useDesignedPrint('material_issue_product_wise', t('materialIssueReport.titleProductWise'));
 
   useEffect(() => {
     dispatch(getDdlWarehouse());
@@ -106,6 +111,21 @@ const MaterialIssueProductWiseReport = () => {
   const formatDate = (value?: string | null) =>
     value && dayjs(value).isValid() ? dayjs(value).format(appDayjsFormat()) : '';
   const qty = (value: any) => thousandSeparator(Number(value || 0));
+
+  const handlePrint = () => {
+    designed.print(
+      toMaterialIssueProductWiseData({
+        rows,
+        totals,
+        from: report?.from_date || from,
+        to: report?.to_date || to,
+        productName: report?.product?.name || '',
+        describe: (row) => describeRow(row, t),
+        formatDate,
+      }),
+      printOld,
+    );
+  };
 
   const columns = [
     {
@@ -294,6 +314,7 @@ const MaterialIssueProductWiseReport = () => {
         </div>
       )}
 
+      {designed.node}
       <div className="hidden">
         <MaterialIssueProductWisePrint
           ref={printRef}

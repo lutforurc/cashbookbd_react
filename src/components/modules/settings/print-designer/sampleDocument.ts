@@ -36,6 +36,41 @@ import { DELIVERY_HISTORY_SAMPLE } from '../../../utils/print-designer/papers/de
 import { PENDING_DELIVERIES_SAMPLE } from '../../../utils/print-designer/papers/pendingDeliveriesPapers';
 import { PRODUCTION_REGISTER_SAMPLE } from '../../../utils/print-designer/papers/productionRegisterPapers';
 import { BATCH_COSTING_SAMPLE } from '../../../utils/print-designer/papers/batchCostingPapers';
+import {
+  MATERIAL_ISSUE_PRODUCT_WISE_SAMPLE,
+  MATERIAL_ISSUE_SAMPLE,
+  MATERIAL_ISSUE_SUMMARY_SAMPLE,
+} from '../../../utils/print-designer/papers/materialIssuePapers';
+import {
+  ATTENDANCE_SAMPLE,
+  ATT_MONTHLY_SAMPLE,
+  DEPT_SALARY_SAMPLE,
+  EMPLOYEE_LIST_SAMPLE,
+  FESTIVAL_BONUS_SAMPLE,
+  LOAN_LEDGER_SAMPLE,
+} from '../../../utils/print-designer/papers/hrmsPapers';
+import {
+  BUYER_DUES_SAMPLE,
+  INSTALLMENT_STATEMENT_SAMPLE,
+  SOLD_UNIT_SAMPLE,
+  UNIT_FITTINGS_SAMPLE,
+  UNIT_HANDOVER_SAMPLE,
+} from '../../../utils/print-designer/papers/realEstatePapers';
+import {
+  DUE_INSTALLMENT_SAMPLE,
+  LOW_STOCK_SAMPLE,
+  PRODUCT_LIST_SAMPLE,
+  PRODUCT_TRACKING_SAMPLE,
+  STOCK_ALERT_SAMPLE,
+} from '../../../utils/print-designer/papers/inventoryPapers';
+import {
+  APPROVAL_AUDIT_SAMPLE,
+  BANK_RECON_SAMPLE,
+  COLLECTION_SHEET_SAMPLE,
+  EMPLOYEE_COLLECTION_SAMPLE,
+  PL_DATE_WISE_SAMPLE,
+} from '../../../utils/print-designer/papers/accountsPapers';
+import { BRANCH_CHALLAN_SAMPLE } from '../../../utils/print-designer/papers/branchChallanPaper';
 
 /**
  * A challan that never happened, for the designer's preview.
@@ -1432,6 +1467,31 @@ export const sampleFor = (docType: string): DocumentData => {
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_SAMPLE;
   if (docType === 'production_register') return PRODUCTION_REGISTER_SAMPLE;
   if (docType === 'production_costing') return BATCH_COSTING_SAMPLE;
+  if (docType === 'material_issue_summary') return MATERIAL_ISSUE_SUMMARY_SAMPLE;
+  if (docType === 'material_issue_product_wise') return MATERIAL_ISSUE_PRODUCT_WISE_SAMPLE;
+  if (docType === 'material_issue') return MATERIAL_ISSUE_SAMPLE;
+  if (docType === 'dept_salary_cost') return DEPT_SALARY_SAMPLE;
+  if (docType === 'loan_ledger') return LOAN_LEDGER_SAMPLE;
+  if (docType === 'festival_bonus') return FESTIVAL_BONUS_SAMPLE;
+  if (docType === 'attendance_summary') return ATTENDANCE_SAMPLE;
+  if (docType === 'attendance_monthly') return ATT_MONTHLY_SAMPLE;
+  if (docType === 'employee_list') return EMPLOYEE_LIST_SAMPLE;
+  if (docType === 'buyer_dues') return BUYER_DUES_SAMPLE;
+  if (docType === 'sold_unit_list') return SOLD_UNIT_SAMPLE;
+  if (docType === 'unit_fittings') return UNIT_FITTINGS_SAMPLE;
+  if (docType === 'unit_handover_list') return UNIT_HANDOVER_SAMPLE;
+  if (docType === 'installment_statement') return INSTALLMENT_STATEMENT_SAMPLE;
+  if (docType === 'low_stock') return LOW_STOCK_SAMPLE;
+  if (docType === 'stock_alert') return STOCK_ALERT_SAMPLE;
+  if (docType === 'product_list') return PRODUCT_LIST_SAMPLE;
+  if (docType === 'product_tracking') return PRODUCT_TRACKING_SAMPLE;
+  if (docType === 'due_installment') return DUE_INSTALLMENT_SAMPLE;
+  if (docType === 'bank_reconciliation') return BANK_RECON_SAMPLE;
+  if (docType === 'approval_audit') return APPROVAL_AUDIT_SAMPLE;
+  if (docType === 'profit_loss_date_wise') return PL_DATE_WISE_SAMPLE;
+  if (docType === 'somity_collection_sheet') return COLLECTION_SHEET_SAMPLE;
+  if (docType === 'somity_employee_collection') return EMPLOYEE_COLLECTION_SAMPLE;
+  if (docType === 'branch_challan') return BRANCH_CHALLAN_SAMPLE;
   if (docType === 'quotation') return QUOTATION_SAMPLE;
   if (docType === 'sales_order') return SAMPLE_ORDER_DOCUMENT;
   if (docType === 'hotel_bill') return HOTEL_BILL_SAMPLE;
