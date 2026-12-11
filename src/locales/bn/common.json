@@ -163,7 +163,8 @@
       "Reseller Dashboard": "Reseller Dashboard",
       "Invoice": "ইনভয়েস",
       "LPG Business": "এলপিজি ব্যবসা",
-      "Somity / Area": "সমিতি / এলাকা"
+      "Somity / Area": "সমিতি / এলাকা",
+      "Business Insights": "ব্যবসার চিত্র"
     },
     "hints": {
       "Quotation": "কোটেশন মেনু দেখায়: কাস্টমার ও সম্ভাব্য ক্রেতার জন্য দামের প্রস্তাব, তার রিভিশন, আর গৃহীত কোটেশন থেকে বিক্রয় ইনভয়েস।",
@@ -181,7 +182,8 @@
       "Reseller Dashboard": "Reseller Dashboard মেনু দেখায়: রিসেলারের নিজের ক্লায়েন্ট, পেমেন্ট ও কমিশন।",
       "Invoice": "Invoice মেনু দেখায়: Purchase, Sales, তাদের Return, Delivery, Labour Invoice ও Combined Invoice।",
       "LPG Business": "এলপিজি ব্যবসা মেনু দেখায়: সিলিন্ডার সেটআপ ও দাম, এলপিজি বিক্রয় ও রিফিল ক্রয়, খালি গ্রহণ ও ফেরত, কাস্টমার ও কোম্পানির কাছে পাওনা সিলিন্ডার, আর এলপিজি রিপোর্ট।",
-      "Somity / Area": "Customers-এর ভেতরে সমিতি / এলাকার চারটি ট্যাব দেখায়: Area Information, Area-wise Balance, Somity-wise Collection ও Collection Date।"
+      "Somity / Area": "Customers-এর ভেতরে সমিতি / এলাকার চারটি ট্যাব দেখায়: Area Information, Area-wise Balance, Somity-wise Collection ও Collection Date।",
+      "Business Insights": "Dashboard-এর নিচে ব্যবসার চিত্র পেজ দেখায়: বিক্রি, লাভ, নগদ, পাওনা ও স্টকের গ্রাফ।"
     }
   },
   "importFile": {
@@ -1189,7 +1191,8 @@
     "Pages": "পেজ",
     "Messages": "মেসেজ",
     "Templates": "টেমপ্লেট",
-    "View site": "সাইট দেখুন"
+    "View site": "সাইট দেখুন",
+    "Business Insights": "ব্যবসার চিত্র"
   },
   "tabLabel": {
     "Production Entry": "উৎপাদন এন্ট্রি",
@@ -12520,5 +12523,88 @@
     "statusToday": "আজ",
     "statusDue": "এখনো বাকি",
     "monthLine": "মাস: {{month}}"
+  },
+  "insights": {
+    "title": "ব্যবসার চিত্র",
+    "noData": "এই সময়ের কোনো হিসাব নেই।",
+    "last3": "গত ৩ মাস",
+    "last6": "গত ৬ মাস",
+    "last12": "গত ১২ মাস",
+    "netSales": "নিট বিক্রি",
+    "grossProfit": "মোট লাভ",
+    "netProfit": "নিট লাভ",
+    "margin": "মোট লাভের হার",
+    "thisYear": "এই বছর",
+    "lastYear": "গত বছরের একই মাস",
+    "income": "আয়",
+    "expense": "খরচ",
+    "cashInHand": "হাতে নগদ",
+    "bank": "ব্যাংক",
+    "moneyIn": "টাকা এসেছে",
+    "moneyOut": "টাকা গেছে",
+    "receivable": "পাওনা",
+    "payable": "দেনা",
+    "stockValue": "স্টকের মূল্য",
+    "days": "{{range}} দিন",
+    "weekday": {
+      "0": "রবিবার",
+      "1": "সোমবার",
+      "2": "মঙ্গলবার",
+      "3": "বুধবার",
+      "4": "বৃহস্পতিবার",
+      "5": "শুক্রবার",
+      "6": "শনিবার"
+    },
+    "growth": {
+      "title": "ব্যবসা কি বাড়ছে?",
+      "question": "মাসে মাসে বিক্রি ও লাভ, লাভ-ক্ষতির হিসাব থেকে।",
+      "salesProfit": "বিক্রি, মোট লাভ ও নিট লাভ",
+      "yearOnYear": "বিক্রি: এই বছর বনাম গত বছর",
+      "margin": "মাসে মাসে মোট লাভের হার",
+      "marginNote": "নিট বিক্রির কত শতাংশ মোট লাভ। রেখা নামলে বোঝায় দাম কমিয়ে বিক্রি বাড়ছে।",
+      "newCustomers": "মাসে মাসে নতুন গ্রাহক",
+      "newCustomersNote": "প্রতি মাসে যোগ হওয়া গ্রাহক (সরবরাহকারী গোনা হয়নি)।"
+    },
+    "expenses": {
+      "title": "টাকা কোথায় যাচ্ছে?",
+      "question": "খাত অনুযায়ী খরচ, আর মাসে মাসে আয় বনাম খরচ।",
+      "byGroup": "খাত অনুযায়ী খরচ",
+      "incomeVsExpense": "আয় বনাম খরচ"
+    },
+    "cash": {
+      "title": "হাতে টাকা আছে তো?",
+      "question": "প্রতি মাস শেষে নগদ ও ব্যাংক, আর কত টাকা এল ও গেল।",
+      "balances": "নগদ ও ব্যাংকের ব্যালান্স",
+      "balancesNote": "প্রতি মাসের শেষ দিনের ব্যালান্স।",
+      "inOut": "টাকা আসা ও যাওয়া",
+      "inOutNote": "নগদ ও ব্যাংক একসাথে; এদের মধ্যে টাকা সরানো গোনা হয়নি।"
+    },
+    "dues": {
+      "title": "কে কত টাকা দেবে?",
+      "question": "গ্রাহকের পাওনা আর সরবরাহকারীর দেনা, কত দিনের পুরনো।",
+      "ageing": "বয়স অনুযায়ী পাওনা ও দেনা",
+      "ageingNote": "পাওনা {{receivable}} · দেনা {{payable}}, সময়ের শেষ দিনে।",
+      "topReceivable": "সবচেয়ে বেশি পাওনা যাদের কাছে (১০)",
+      "topPayable": "সবচেয়ে বেশি দেনা যাদের কাছে (১০)"
+    },
+    "stock": {
+      "title": "মাল কেমন চলছে?",
+      "question": "কী বিক্রি হয়, কী লাভ দেয়, আর কী পড়ে থাকে।",
+      "topSales": "বিক্রির টাকায় সেরা ১০ পণ্য",
+      "topQty": "পরিমাণে সেরা ১০ পণ্য",
+      "topProfit": "লাভে সেরা ১০ পণ্য",
+      "topProfitNote": "বিক্রি থেকে মালের কেনা দাম (FIFO) বাদ দিয়ে।",
+      "value": "প্রতি মাস শেষে স্টকের মূল্য",
+      "idle": "{{days}} দিন বিক্রি হয়নি এমন মাল",
+      "idleNote": "মোট {{amount}} টাকার মাল পড়ে আছে।"
+    },
+    "compare": {
+      "title": "কে ভালো করছে?",
+      "question": "শাখাগুলো পাশাপাশি, কোন দিন বেশি বিক্রি, আর রেফারার।",
+      "branches": "শাখা অনুযায়ী বিক্রি ও লাভ",
+      "weekday": "সপ্তাহের দিন অনুযায়ী বিক্রি",
+      "referrers": "রেফারার অনুযায়ী বিক্রি"
+    },
+    "newCustomers": "নতুন গ্রাহক"
   }
 }

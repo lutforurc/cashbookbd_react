@@ -322,6 +322,7 @@ interface branchItem {
   lpg_business_module: boolean;
   somity_module: boolean;
   reseller_dashboard_module: boolean;
+  business_insights_module: boolean;
   invoice_module: boolean;
   company_scheme_due_days: NumberField;
   /** '' = no fixed day (the days rule); '0'..'6' = Sunday..Saturday. */
@@ -954,6 +955,7 @@ const AddBranch = () => {
     lpg_business_module: false,
     somity_module: false,
     reseller_dashboard_module: true,
+    business_insights_module: false,
     invoice_module: true,
     company_scheme_due_days: defaultCompanySchemeDueDays,
     company_scheme_due_weekday: '',
@@ -1281,6 +1283,7 @@ const AddBranch = () => {
         lpg_business_module: toBooleanFlag(b.lpg_business_module),
         somity_module: toBooleanFlag(b.somity_module),
         reseller_dashboard_module: b.reseller_dashboard_module === undefined || b.reseller_dashboard_module === null ? true : toBooleanFlag(b.reseller_dashboard_module),
+        business_insights_module: toBooleanFlag(b.business_insights_module),
         invoice_module: b.invoice_module === undefined || b.invoice_module === null ? true : toBooleanFlag(b.invoice_module),
         company_scheme_due_days: metaNumberOr(b.company_scheme_due_days, defaultCompanySchemeDueDays),
         default_report_days: metaNumberOr(b.default_report_days, defaultReportDays),
@@ -3922,6 +3925,7 @@ const AddBranch = () => {
                         ['help_module', 'Help'],
                         ['old_software_module', 'Old Software'],
                         ['reseller_dashboard_module', 'Reseller Dashboard'],
+                        ['business_insights_module', 'Business Insights'],
                       ] as [keyof branchItem, string][]).map(([key, name]) => (
                         <FormToggleField
                           key={key}

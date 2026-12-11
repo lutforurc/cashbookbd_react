@@ -279,6 +279,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/dashboard': 'dashboard',
   '/customer-dashboard': 'customer-dashboard',
   '/reseller/dashboard': 'reseller-dashboard',
+  '/insights': 'business-insights',
   '/approval-center': 'approval-center',
   '/approval-center/audit': 'approval-audit',
   '/company-scheme/receivable': 'scheme-receivable',

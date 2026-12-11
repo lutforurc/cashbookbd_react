@@ -342,6 +342,7 @@
 | requisition_create | Requisition → New Requisition | `/requisition/create` | `requisition-form` | done |
 | requisition | Requisition → Requisition List | `/requisitions` | `requisition-list` | done |
 | reseller_dashboard | Reseller → Dashboard | `/reseller/dashboard` | `reseller-dashboard` | done |
+| business_insights | Dashboard → Business Insights | `/insights` | `business-insights` | done |
 | print_template_designer | Admin → Company & Branch → Paper Layout | `/settings/challan-layout` | `print-layout` | done |
 | menu_arrangement | Admin → Settings → Arrange Menu | `/settings/menu-arrangement` | `menu-arrangement` | done |
 | order_template_designer | Admin → Company & Branch → Paper Layout (Order paper) | `/settings/order-layout` | `print-layout` | done |

@@ -31,6 +31,7 @@ const ROUTES = {
   app_versions: '/admin/app-versions',
   highlight_rules: '/admin/highlight-rules',
   reseller_dashboard: '/reseller/dashboard',
+  business_insights: '/insights',
 
   // The product's own manual. Every signed-in user, no permission; the topic
   // lives in the address (`/help?topic=asset-category`).

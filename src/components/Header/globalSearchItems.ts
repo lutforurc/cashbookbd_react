@@ -27,6 +27,7 @@ const globalSearchItems: GlobalSearchItem[] = [
   { title: 'Help', path: routes.help, group: 'Account', keywords: ['manual', 'guide', 'how to'], permissions: ['help.view'] },
 
   { title: 'Reseller Dashboard', path: routes.reseller_dashboard, group: 'Reseller', permissions: ['reseller.dashboard.view'] },
+  { title: 'Business Insights', path: routes.business_insights, group: 'Dashboard', keywords: ['graph', 'chart', 'insights', 'analytics'], permissions: ['business.insights.view'] },
 
   { title: 'Cash Received', path: routes.cash_receive, group: 'Transaction', keywords: ['cash receive', 'new cash receive', 'money received'], permissions: ['cash.received.create'], when: 'separateReceived' },
   { title: 'Cash Payment', path: routes.cash_payment, group: 'Transaction', keywords: ['new cash payment', 'pay cash'], permissions: ['cash.payment.create'], when: 'separatePayment' },

@@ -370,6 +370,7 @@ import RequireUserQuota from './components/auth/RequireUserQuota';
 import RequireBranchQuota from './components/auth/RequireBranchQuota';
 import ResellerAdmin from './components/modules/reseller/ResellerAdmin';
 import ResellerDashboard from './components/modules/reseller/ResellerDashboard';
+import BusinessInsights from './components/modules/insights/BusinessInsights';
 import AccountDeletionRequest from './pages/AccountDeletion/AccountDeletionRequest';
 import AccountDeletionList from './components/modules/account-deletion/AccountDeletionList';
 import AccountDeletionDetail from './components/modules/account-deletion/AccountDeletionDetail';
@@ -568,6 +569,9 @@ function App() {
                 </Route>
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['reseller.dashboard.view']} loading={permissionsLoading} />}>
                 <Route path={routes.reseller_dashboard} element={<ResellerDashboard />} />
+              </Route>
+              <Route element={<RequirePermission permissions={userPermissions} anyOf={['business.insights.view']} loading={permissionsLoading} />}>
+                <Route path={routes.business_insights} element={<BusinessInsights />} />
               </Route>
               {/* Demo/reference pages — superadmin ('*') only via a sentinel permission nobody is granted */}
               <Route element={<RequirePermission permissions={userPermissions} anyOf={['dev.tools']} loading={permissionsLoading} />}>

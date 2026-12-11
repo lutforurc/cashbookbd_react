@@ -163,7 +163,8 @@
       "Reseller Dashboard": "Reseller Dashboard",
       "Invoice": "Invoice",
       "LPG Business": "LPG Business",
-      "Somity / Area": "Somity / Area"
+      "Somity / Area": "Somity / Area",
+      "Business Insights": "Business Insights"
     },
     "hints": {
       "Quotation": "Shows the Quotation menu: price quotes for customers and prospects, their revisions, and turning an accepted quote into a sales invoice.",
@@ -181,7 +182,8 @@
       "Reseller Dashboard": "Shows the Reseller Dashboard menu: a reseller's own clients, payments and commission.",
       "Invoice": "Shows the Invoice menu: purchase, sales, their returns, delivery, labour invoice and the combined invoice.",
       "LPG Business": "Shows the LPG Business menu: cylinder setup and prices, LPG sale and refill purchase, empties received and returned, cylinders owed by customers and the company, and the LPG reports.",
-      "Somity / Area": "Shows the four Somity / Area tabs under Customers: Area Information, Area-wise Balance, Somity-wise Collection and Collection Date."
+      "Somity / Area": "Shows the four Somity / Area tabs under Customers: Area Information, Area-wise Balance, Somity-wise Collection and Collection Date.",
+      "Business Insights": "Shows the Business Insights page under Dashboard: graphs of sales, profit, cash, dues and stock."
     }
   },
   "importFile": {
@@ -1189,7 +1191,8 @@
     "Pages": "Pages",
     "Messages": "Messages",
     "Templates": "Templates",
-    "View site": "View site"
+    "View site": "View site",
+    "Business Insights": "Business Insights"
   },
   "tabLabel": {
     "Production Entry": "Production Entry",
@@ -12520,5 +12523,88 @@
     "statusToday": "Today",
     "statusDue": "Not yet collected",
     "monthLine": "Month: {{month}}"
+  },
+  "insights": {
+    "title": "Business Insights",
+    "noData": "No figures for this period.",
+    "last3": "Last 3 months",
+    "last6": "Last 6 months",
+    "last12": "Last 12 months",
+    "netSales": "Net sales",
+    "grossProfit": "Gross profit",
+    "netProfit": "Net profit",
+    "margin": "Gross margin",
+    "thisYear": "This year",
+    "lastYear": "Same month last year",
+    "income": "Income",
+    "expense": "Expense",
+    "cashInHand": "Cash in hand",
+    "bank": "Bank",
+    "moneyIn": "Money in",
+    "moneyOut": "Money out",
+    "receivable": "Receivable",
+    "payable": "Payable",
+    "stockValue": "Stock value",
+    "days": "{{range}} days",
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "growth": {
+      "title": "Is the business growing?",
+      "question": "Sales and profit month by month, from the Profit & Loss Account.",
+      "salesProfit": "Sales, gross profit and net profit",
+      "yearOnYear": "Sales: this year against last year",
+      "margin": "Gross margin by month",
+      "marginNote": "Gross profit as a share of net sales. A falling line means sales are growing on thinner prices.",
+      "newCustomers": "New customers by month",
+      "newCustomersNote": "Customers added each month (suppliers not counted)."
+    },
+    "expenses": {
+      "title": "Where does the money go?",
+      "question": "Expenses by group, and income against expense each month.",
+      "byGroup": "Expenses by group",
+      "incomeVsExpense": "Income against expense"
+    },
+    "cash": {
+      "title": "Is there money in hand?",
+      "question": "Cash and bank at each month end, and the money that came in and went out.",
+      "balances": "Cash and bank balance",
+      "balancesNote": "Balance at the end of each month.",
+      "inOut": "Money in and out",
+      "inOutNote": "Cash and bank together; money moved between them is not counted."
+    },
+    "dues": {
+      "title": "Who owes what?",
+      "question": "Money customers owe and money owed to suppliers, by age.",
+      "ageing": "Receivable and payable by age",
+      "ageingNote": "Receivable {{receivable}} · Payable {{payable}}, as at the period end.",
+      "topReceivable": "Top 10 who owe us",
+      "topPayable": "Top 10 we owe"
+    },
+    "stock": {
+      "title": "How is the stock moving?",
+      "question": "What sells, what earns, and what sits.",
+      "topSales": "Top 10 products by sales",
+      "topQty": "Top 10 products by quantity",
+      "topProfit": "Top 10 products by profit",
+      "topProfitNote": "Sales less what the goods cost (FIFO).",
+      "value": "Stock value at each month end",
+      "idle": "Stock unsold for {{days}} days",
+      "idleNote": "Total {{amount}} lying unsold."
+    },
+    "compare": {
+      "title": "Who is doing well?",
+      "question": "Branches side by side, the days that sell most, and referrers.",
+      "branches": "Sales and profit by branch",
+      "weekday": "Sales by day of the week",
+      "referrers": "Sales by referrer"
+    },
+    "newCustomers": "New customers"
   }
 }

@@ -294,6 +294,7 @@ export const MENU_PERMISSIONS = {
   // own key.
   legacy: ['legacy.record.view', 'legacy.old.record.view', 'legacy.accounts.view'],
   reseller: ['reseller.dashboard.view'],
+  insights: ['business.insights.view'],
   subscription_history: ['subscription.view', 'subscription.history'],
   customer_dashboard: ['customer.dashboard'],
 };

@@ -1195,6 +1195,8 @@ export const API_REAL_ESTATE_DASHBOARD_URL = `${API_BASE_URL}/real-estate/report
 // are positions on the `to` date and ignore `from`; the profit bands honour the
 // range. The screen says which is which where they are read.
 export const API_TRADING_DASHBOARD_URL = `${API_BASE_URL}/trading/reports/dashboard`;
+// Business Insights: GET .../{growth|expenses|cash|dues|stock|compare}
+export const API_BUSINESS_INSIGHTS_URL = `${API_BASE_URL}/reports/insights`;
 
 // Real Estate Flat url
 export const API_FLAT_STORE_URL = `${API_BASE_URL}/real-estate/flats`;

@@ -52,6 +52,7 @@ export const SIDEBAR_SUBMENUS: Record<string, { id: string; title: string }[]> =
     { id: 'lpg_dashboard', title: "LPG Dashboard" },
     { id: 'import_dashboard', title: "Import Dashboard" },
     { id: 'reseller', title: "Reseller Dashboard" },
+    { id: 'insights', title: "Business Insights" },
   ],
   'transaction': [
     { id: 'cash_receive', title: "Cash Received" },
@@ -896,6 +897,13 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                           <li style={subSlot('dashboard', 'reseller')}>
                             <NavLink to={routes.reseller_dashboard} className={subMenuLinkClass}>
                               {ml("Reseller Dashboard")}
+                            </NavLink>
+                          </li>
+                        )}
+                        {hasMenuPermission(permissions, 'insights') && isModuleOn(settings?.data?.branch, 'insights') && (
+                          <li style={subSlot('dashboard', 'insights')}>
+                            <NavLink to={routes.business_insights} className={subMenuLinkClass}>
+                              {ml("Business Insights")}
                             </NavLink>
                           </li>
                         )}
