@@ -403,7 +403,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
             }
 
             .cashbook-month-picker {
-              width: 320px;
+              width: min(320px, calc(100vw - 1.5rem));
               border-radius: 2px;
               font-size: 14px;
             }
@@ -442,7 +442,7 @@ const InputDatePicker: React.FC<DatePickerProps> = ({ selectedDate, setSelectedD
                month picker's treatment, so the choice reads as a choice and not
                as a column of small print. */
             .cashbook-year-picker {
-              width: 340px;
+              width: min(340px, calc(100vw - 1.5rem));
               border-radius: 4px;
               font-size: 16px;
             }

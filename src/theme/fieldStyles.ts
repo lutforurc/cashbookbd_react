@@ -395,7 +395,7 @@ export const FIELD_HELP = 'mt-0.5 text-xs leading-snug text-gray-500 dark:text-g
  * This is why the dark: variants below look backwards. They are not.
  */
 export const FIELD_TOOLTIP = [
-  'pointer-events-none w-max max-w-xs rounded-lg border shadow-lg',
+  'pointer-events-none w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-lg border shadow-lg',
   'px-3.5 py-2.5 text-sm font-medium leading-snug',
   // Light page -> dark bubble.
   'bg-slate-800 text-slate-100 border-slate-900',

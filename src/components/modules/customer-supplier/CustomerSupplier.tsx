@@ -1604,7 +1604,7 @@ const CustomerSupplier = () => {
       />
 
       {historyCustomer && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-20">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-4 py-4">
           <div
             className={`${SURFACE}
  rounded-sm
@@ -1706,7 +1706,7 @@ const CustomerSupplier = () => {
       )}
 
       {showGuarantorModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-4 py-4">
 
           {/* ===== Modal Box ===== */}
           <div
@@ -1794,7 +1794,7 @@ const CustomerSupplier = () => {
       )}
 
       {showNomineeModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 px-4 py-4">
           <div
             className={`${SURFACE}
  rounded-sm

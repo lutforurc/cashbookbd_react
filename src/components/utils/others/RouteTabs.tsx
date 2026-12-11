@@ -50,7 +50,7 @@ export const tabPill = (active: boolean) =>
   // whole row (held by max-w-full) wraps. On a phone the side padding is
   // smaller, so two or three short tabs (Absent / Late / Early Out) still
   // share one line.
-  `relative inline-flex max-w-full shrink-0 items-center gap-1.5 sm:gap-2 sm:whitespace-nowrap rounded-full border px-3 sm:px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+  `relative inline-flex max-w-full shrink-0 items-center gap-1.5 sm:gap-2 lg:whitespace-nowrap rounded-full border px-3 sm:px-5 py-1.5 text-[15px] font-medium outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
     active
       ? TAB_ACTIVE
       : 'border-transparent text-slate-600 hover:border-slate-400/30 hover:bg-slate-500/10 hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300'

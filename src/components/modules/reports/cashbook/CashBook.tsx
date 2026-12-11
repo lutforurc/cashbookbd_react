@@ -667,7 +667,7 @@ const CashBook = (user: any) => {
           </FilterMenuShell>
 
           {useFilterMenuEnabled ? (
-            <div className="ml-auto grid grid-cols-[auto_auto_minmax(88px,0.45fr)_minmax(88px,0.45fr)_auto] items-end gap-2">
+            <div className="ml-auto flex flex-wrap items-end justify-end gap-2">
               <ButtonLoading
                 onClick={handleActionButtonClick}
                 buttonLoading={buttonLoading}
@@ -682,7 +682,7 @@ const CashBook = (user: any) => {
                 icon={<FiRotateCcw />}
                 className="px-4"
               />
-              <div>
+              <div className="w-20">
                 <label htmlFor="perPage" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                   {t('uiLabel.Rows')}
                 </label>
@@ -697,7 +697,7 @@ const CashBook = (user: any) => {
                 />
               </div>
 
-              <div>
+              <div className="w-20">
                 <label htmlFor="fontSize" className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                   {t('uiLabel.Font')}
                 </label>

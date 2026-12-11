@@ -82,7 +82,10 @@ const DefaultLayout: React.FC<DefaultLayoutProps> = ({ isLoggedIn, isLoading, us
       {/* Fixed form words (labels, placeholders, options) follow the language. */}
       <UiTranslator />
       {/* <!-- ===== Page Wrapper Start ===== --> */}
-      <div className="flex h-screen overflow-hidden">
+      {/* h-dvh, not h-screen: on a phone the browser's own bars make 100vh
+          taller than the visible screen, so the bottom of the page (and the
+          Save beside it) sat below the one scroller the shell has. */}
+      <div className="flex h-dvh overflow-hidden">
         {/* <!-- ===== Sidebar Start ===== --> */}
         {useSidebarMenu ? (
           <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />

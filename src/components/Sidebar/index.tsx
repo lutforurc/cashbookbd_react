@@ -661,7 +661,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
       className={
         isTopbar
           ? 'topbar-menu sticky top-0 isolate z-9998 w-full border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))]' + zone
-          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-screen flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}${zone}`
+          : `app-sidebar-menu w-72.5 ${sidebarCollapsed ? 'app-sidebar-collapsed lg:w-20' : ''} absolute left-0 top-0 z-9999 flex h-dvh flex-col overflow-y-hidden duration-300 ease-linear bg-[rgb(var(--c-sidebar))] text-[rgb(var(--c-text))] lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}${zone}`
       }
     >
       {!isTopbar ? (
@@ -746,8 +746,23 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
         <nav
           className={isTopbar ? 'overflow-visible px-2 py-2 md:px-4' : 'py-2 px-4 lg:mt-1 lg:px-6'}
           onClick={(event) => {
-            if (isTopbar || !sidebarCollapsed) return;
             const target = event.target as HTMLElement;
+
+            // The bar across the top: its panels are fixed to the viewport,
+            // placed from the menu that was pressed. Absolute would be clipped
+            // by the bar's own sideways scroll on a phone, and by the content
+            // column's overflow-x-hidden on a tablet.
+            if (isTopbar) {
+              const topLevelLink = target.closest('nav > div > ul > li > a') as HTMLElement | null;
+              if (topLevelLink && sidebar.current) {
+                const rect = topLevelLink.getBoundingClientRect();
+                sidebar.current.style.setProperty('--topbar-flyout-left', `${Math.max(8, rect.left)}px`);
+                sidebar.current.style.setProperty('--topbar-flyout-top', `${rect.bottom + 6}px`);
+              }
+              return;
+            }
+
+            if (!sidebarCollapsed) return;
             const submenuLink = target.closest('li > div a');
             if (submenuLink) {
               setOpenMenu(null);
@@ -769,7 +784,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, mode = 'sidebar' }: SidebarProps
                 once, and the panel pushed the very menus being arranged out of
                 sight. The sidebar still renders whatever was arranged there --
                 it just no longer hosts the arranging. */}
-            <ul className={isTopbar ? 'flex min-w-0 flex-1 flex-wrap items-stretch gap-1.5 pb-1' : 'flex flex-col gap-1.5'}>
+            <ul className={isTopbar ? 'no-scrollbar flex min-w-0 flex-1 flex-wrap items-stretch gap-1.5 pb-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:pb-2' : 'flex flex-col gap-1.5'}>
               {/* The user's own dividers. They can be written here, in one place
                   and out of the way, because the list is ordered by flex `order`
                   rather than by where things sit in the markup -- so a divider

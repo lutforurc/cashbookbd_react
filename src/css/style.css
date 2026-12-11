@@ -1586,6 +1586,14 @@ input[type='checkbox'].cb-pretty:checked::after {
   }
 }
 
+/* Any width: a row that holds the print controls may wrap instead of pushing
+   its buttons past the card. Below sm the sizing block further down decides
+   how the boxes and Print share the line; from sm to lg this is what stops a
+   five-control row running off a tablet. */
+#root main .flex:not(.flex-col):has(> .print-rows, > * > .print-rows) {
+  flex-wrap: wrap;
+}
+
 /* Phones: the print controls -- the rows-per-page box (.print-rows, "All"),
    the font box (.print-font) and Print (.print-btn) -- take a line of their
    own across the full width: the two boxes a quarter each, Print the half.
