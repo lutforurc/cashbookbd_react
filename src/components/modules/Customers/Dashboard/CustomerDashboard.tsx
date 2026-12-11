@@ -1,4 +1,3 @@
-import { ICON_BUTTON_QUIET } from '../../../../theme/buttonStyles';
 // src/components/CustomerDashboard.tsx
 
 import { TAB_BAR, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
@@ -7,8 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import Table from '../../../utils/others/Table';
 import StatusIcon from '../../../utils/utils-functions/StatusIcon';
-import { FaSun, FaMoon } from 'react-icons/fa';
-import useColorMode from '../../../../hooks/useColorMode';
+import DarkModeSwitcher from '../../../Header/DarkModeSwitcher';
 import {
   FiLogOut,
   FiShoppingBag,
@@ -33,6 +31,8 @@ import CustomerDue from './CustomerDue';
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import { Button } from '../../../../pages/UiElements/CustomButtons';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
+import { buttonClass } from '../../../../theme/buttonStyles';
+import { CARD, Tile } from '../../dashboard/dashboardKit';
 
 interface CustomerProfile {
   id: number;
@@ -69,14 +69,6 @@ const CustomerDashboard: React.FC = () => {
   const dispatch = useDispatch();
   const customer = useSelector((state: any) => state.customerAuth);
   const mobileFormat = useMobileFormat();
-  // Theme state: true = dark, false = light.
-  //
-  // Read through the app's own hook rather than a local useState. This screen
-  // used to keep its own flag and write the dark class to <html> itself, which
-  // meant two mechanisms writing the same class, its choice was forgotten on
-  // reload, and opening this page quietly undid the theme chosen elsewhere.
-  const [colorMode, setColorMode] = useColorMode();
-  const isDark = colorMode === 'dark';
   // Active tab: 'overview' | 'installments' | 'payments'
   const [activeTab, setActiveTab] = useState<'overview' | 'statement' | 'due' | 'installments' | 'payments' | 'others'>('overview');
   const [installments, setInstallments] = useState(null);
@@ -168,8 +160,6 @@ const CustomerDashboard: React.FC = () => {
   }, [customer]);
  
 
-  // The class itself is applied by useColorMode, which every other screen uses
-  // too — nothing to do here.
 
 
 const paymentList = customer?.me?.data?.payments?.original?.data?.data?.payments || [];
@@ -303,14 +293,17 @@ const allPayments = paymentList.map((pay: any) => ({
       <div className="mx-auto w-full max-w-(--breakpoint-2xl) space-y-4 px-3 py-4 sm:space-y-5 sm:px-6 sm:py-6">
         <HelmetTitle title={t('menuLabel.Customer Dashboard')} />
         {/* ===== Hero header ===== */}
-        <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm sm:p-6">
+        {/* Cards come from the staff dashboard's kit (dashboardKit): square, a thin
+            ring, the theme's surface. The portal had rounded, bordered boxes of
+            its own, so under Modern it looked like a different product. */}
+        <div className={`${CARD} p-4 sm:p-5`}>
           {/* Wraps rather than truncates on a phone: the address is the line
               that used to be cut, and it is the one worth reading. */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3 sm:gap-4">
               {/* The ring keeps a light photo from bleeding into the white
                   card, and holds the circle's edge whichever it is. */}
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-gray-100 dark:ring-strokedark sm:h-14 sm:w-14">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-[rgb(var(--c-border))] sm:h-14 sm:w-14">
                 {profile.photoUrl && !photoFailed ? (
                   <img
                     src={profile.photoUrl}
@@ -325,11 +318,11 @@ const allPayments = paymentList.map((pay: any) => ({
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.welcomeBack')}</p>
-                <h1 className="truncate text-lg font-bold text-gray-800 dark:text-[rgb(var(--c-text))] sm:text-2xl">
+                <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.welcomeBack')}</p>
+                <h1 className="truncate text-lg font-bold text-[rgb(var(--c-text))] sm:text-2xl">
                   {profile.name || t('uiLabel.Customer')}
                 </h1>
-                <div className="mt-1 flex flex-col gap-x-4 gap-y-0.5 text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))] sm:flex-row sm:flex-wrap sm:text-sm">
+                <div className="mt-1 flex flex-col gap-x-4 gap-y-0.5 text-xs text-[rgb(var(--c-text-muted))] sm:flex-row sm:flex-wrap sm:text-sm">
                   {profile.phone && (
                     <span className="flex items-center gap-1.5">
                       <FiPhone className="h-3.5 w-3.5 shrink-0" />
@@ -346,19 +339,14 @@ const allPayments = paymentList.map((pay: any) => ({
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
-              <Button
-                onClick={() => setColorMode(isDark ? 'light' : 'dark')}
-                title={t('uiLabel.Toggle theme')}
-                aria-label={isDark ? t('stockUi.customerDash.switchLight') : t('stockUi.customerDash.switchDark')}
-                className={`${ICON_BUTTON_QUIET} w-9 rounded-full border border-[rgb(var(--c-border))]`}
-              >
-                {isDark ? <FaSun /> : <FaMoon />}
-              </Button>
+            <div className="flex shrink-0 items-center gap-2 max-sm:w-full">
+              {/* The same Light / Dark / Modern control as the staff user menu.
+                  The old moon/sun button knew only light and dark, so pressing it
+                  under Modern dropped the portal out of the theme in force. */}
+              <DarkModeSwitcher />
               <Button
                 onClick={() => dispatch(logout() as any)}
-                variant="primary"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                className={buttonClass('primary', 'gap-1.5 px-4 text-sm max-sm:flex-1')}
               >
                 <FiLogOut />
                 <span>{t('stockUi.customerDash.logout')}</span>
@@ -368,68 +356,35 @@ const allPayments = paymentList.map((pay: any) => ({
         </div>
 
         {/* ===== KPI cards =====
-            Balance is the figure a customer opens this page for, so it leads:
-            wider on a large screen and set larger, with the other two reading as
-            the workings behind it. */}
+            The staff dashboard's Tile: label small and upper-case, the figure
+            bold beneath it. Balance is the figure a customer opens this page
+            for, so it leads -- the Tile's highlighted form, two columns wide --
+            and the other two read as the workings behind it. */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-          <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('uiLabel.Total Received')}</span>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-400">
-                <FiShoppingBag />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl font-bold text-gray-800 dark:text-[rgb(var(--c-text))]">{money(totalDebit)}</p>
-          </div>
-
-          <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-4 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalPayment')}</span>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:bg-primary/20">
-                <FiCreditCard />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl font-bold text-gray-800 dark:text-[rgb(var(--c-text))]">{money(totalCredit)}</p>
-          </div>
-
-          <div
-            className={`rounded-lg border bg-[rgb(var(--c-surface))] p-4 shadow-sm sm:col-span-2 ${
- balance > 0
- ? 'border-rose-200 dark:border-rose-900/60'
- : 'border-[rgb(var(--c-border))] '
- }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm text-gray-500 dark:text-[rgb(var(--c-text-muted))]">
-                {balance > 0 ? t('stockUi.customerDash.balanceDue') : t('uiLabel.Balance')}
-              </span>
-              <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                  balance > 0
-                    ? 'bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-400'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <FiTrendingUp />
-              </span>
-            </div>
-            <p
-              className={`mt-2 text-3xl font-bold sm:text-4xl ${
-                balance > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-gray-800 dark:text-[rgb(var(--c-text))]'
-              }`}
-            >
-              {money(balance)}
-            </p>
-            {balance > 0 && (
-              <p className="mt-1 text-xs text-gray-500 dark:text-[rgb(var(--c-text-muted))]">
-                {t('stockUi.customerDash.receivedLessHint')}
-              </p>
-            )}
+          <Tile
+            label={t('uiLabel.Total Received')}
+            value={money(totalDebit)}
+            icon={<FiShoppingBag className="text-success dark:text-emerald-400" />}
+          />
+          <Tile
+            label={t('stockUi.customerDash.totalPayment')}
+            value={money(totalCredit)}
+            icon={<FiCreditCard className="text-primary dark:text-blue-400" />}
+          />
+          <div className="sm:col-span-2 [&>div]:h-full">
+            <Tile
+              lead
+              label={balance > 0 ? t('stockUi.customerDash.balanceDue') : t('uiLabel.Balance')}
+              value={money(balance)}
+              icon={<FiTrendingUp />}
+              tone={balance > 0 ? 'text-danger dark:text-rose-400' : undefined}
+              working={balance > 0 ? t('stockUi.customerDash.receivedLessHint') : undefined}
+            />
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="rounded-lg border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-sm">
+        <div className={CARD}>
           {/* The row scrolls on a phone rather than wrapping into two rows that
               push the content down. */}
           <nav
@@ -465,65 +420,43 @@ const allPayments = paymentList.map((pay: any) => ({
             {activeTab === 'overview' && (
               <div className="space-y-5">
                 {summary.earlyPaymentMessage && (
-                  <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-900/20 dark:text-amber-200">
+                  <div className="flex items-start gap-2 border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-[rgb(var(--c-text))]">
                     <span>🎁</span>
                     <span>{summary.earlyPaymentMessage}</span>
                   </div>
                 )}
 
                 <div>
-                  <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
+                  <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">
                     {t('uiLabel.Installment Summary')}
                   </h2>
-                  {/* The count itself stays in ordinary ink and the coloured
-                      chip beside it carries the state, so a number is never
-                      told apart by its colour alone. Overdue is the exception
-                      the rule allows: a genuine warning, and it keeps its red
-                      only while there is something to warn about -- alongside
-                      an icon and the word, never colour by itself. */}
+                  {/* The same Tile as the cards above. The count stays in
+                      ordinary ink and the icon carries the state, so a number is
+                      never told apart by its colour alone. Overdue is the
+                      exception: a genuine warning, red only while there is
+                      something to warn about. */}
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                     {[
-                      { id: 'total', label: t('uiLabel.Total'), value: summary.totalInstallments, icon: <FiLayers />, tone: 'text-slate-600 dark:text-slate-300', ring: 'bg-slate-100 dark:bg-slate-700', alert: false },
-                      { id: 'paid', label: t('uiLabel.Paid'), value: summary.paid, icon: <FiCheckCircle />, tone: 'text-emerald-600 dark:text-emerald-400', ring: 'bg-emerald-100 dark:bg-emerald-900/40', alert: false },
-                      { id: 'due', label: t('uiLabel.Due'), value: summary.due, icon: <FiClock />, tone: 'text-blue-600 dark:text-blue-400', ring: 'bg-blue-100 dark:bg-blue-900/40', alert: false },
-                      { id: 'overdue', label: t('uiLabel.Overdue'), value: summary.overdue, icon: <FiAlertTriangle />, tone: 'text-rose-600 dark:text-rose-400', ring: 'bg-rose-100 dark:bg-rose-900/40', alert: true },
-                    ].map((s) => {
-                      const raised = s.alert && Number(s.value) > 0;
-
-                      return (
-                        <div
-                          key={s.id}
-                          className={`flex items-center gap-3 rounded-md border p-3 ${
- raised
- ? 'border-rose-200 bg-rose-50 dark:border-rose-900/60 dark:bg-rose-900/10'
- : 'border-[rgb(var(--c-border))] bg-[rgb(var(--c-page))]'
- }`}
-                        >
-                          <span
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${s.ring} ${s.tone}`}
-                          >
-                            {s.icon}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-xs text-gray-500 dark:text-gray-400">{s.label}</p>
-                            <p
-                              className={`text-xl font-bold ${
-                                raised ? s.tone : 'text-gray-800 dark:text-[rgb(var(--c-text))]'
-                              }`}
-                            >
-                              {s.value}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
+                      { id: 'total', label: t('uiLabel.Total'), value: summary.totalInstallments, icon: <FiLayers />, alert: false },
+                      { id: 'paid', label: t('uiLabel.Paid'), value: summary.paid, icon: <FiCheckCircle className="text-success dark:text-emerald-400" />, alert: false },
+                      { id: 'due', label: t('uiLabel.Due'), value: summary.due, icon: <FiClock className="text-primary dark:text-blue-400" />, alert: false },
+                      { id: 'overdue', label: t('uiLabel.Overdue'), value: summary.overdue, icon: <FiAlertTriangle className="text-danger dark:text-rose-400" />, alert: true },
+                    ].map((s) => (
+                      <Tile
+                        key={s.id}
+                        label={s.label}
+                        value={String(s.value ?? 0)}
+                        icon={s.icon}
+                        tone={s.alert && Number(s.value) > 0 ? 'text-danger dark:text-rose-400' : undefined}
+                      />
+                    ))}
                   </div>
                 </div>
 
                 {/* These two read as links, so now they behave as them. Text
                     painted link-blue that does nothing when tapped is a small
                     lie the page was telling. */}
-                <div className="rounded-md border border-dashed border-[rgb(var(--c-border))] p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                <div className="border border-dashed border-[rgb(var(--c-border))] p-4 text-center text-sm text-[rgb(var(--c-text-muted))]">
                   <Trans
                     i18nKey="stockUi.customerDash.overviewHint"
                     components={{
@@ -531,14 +464,14 @@ const allPayments = paymentList.map((pay: any) => ({
                         <Button
                           type="button"
                           onClick={() => setActiveTab('statement')}
-                          className="font-medium text-primary underline-offset-2 hover:underline"
+                          className="font-medium text-primary dark:text-blue-400 underline-offset-2 hover:underline"
                         />
                       ),
                       d: (
                         <Button
                           type="button"
                           onClick={() => setActiveTab('due')}
-                          className="font-medium text-primary underline-offset-2 hover:underline"
+                          className="font-medium text-primary dark:text-blue-400 underline-offset-2 hover:underline"
                         />
                       ),
                     }}
@@ -565,7 +498,7 @@ const allPayments = paymentList.map((pay: any) => ({
                 border and shadow only drew a box around a box. */}
             {activeTab === 'installments' && (
               <div>
-                <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
+                <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">
                   {t('uiLabel.Installment Information')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
@@ -577,7 +510,7 @@ const allPayments = paymentList.map((pay: any) => ({
             {/* Payments Tab */}
             {activeTab === 'payments' && (
               <div>
-                <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
+                <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">
                   {t('uiLabel.Payment History')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
@@ -588,7 +521,7 @@ const allPayments = paymentList.map((pay: any) => ({
 
             {activeTab === 'others' && (
               <div>
-                <h2 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-100">
+                <h2 className="mb-3 text-base font-semibold text-[rgb(var(--c-text))]">
                   {t('uiLabel.Payment History')}
                 </h2>
                 <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
