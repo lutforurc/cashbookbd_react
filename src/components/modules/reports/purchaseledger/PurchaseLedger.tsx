@@ -1027,10 +1027,10 @@ const PurchaseLedger = (user: any) => {
                   className={
                     useFilterMenuEnabled
                       ? 'space-y-3'
-                      : 'grid grid-cols-1 items-end gap-3 min-[1180px]:grid-cols-4'
+                      : 'grid grid-cols-1 items-end gap-3 min-[1180px]:grid-cols-12'
                   }
                 >
-                  <div className={useFilterMenuEnabled ? '' : 'order-1 min-w-0 min-[1180px]:col-span-1'}>
+                  <div className={useFilterMenuEnabled ? '' : 'order-1 min-w-0 min-[1180px]:col-span-3'}>
                     <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Branch')}</label>
                     {branchDdlData.isLoading == true ? <Loader /> : ''}
                     <BranchDropdown
@@ -1041,7 +1041,7 @@ const PurchaseLedger = (user: any) => {
                     />
                   </div>
 
-                  <div className={useFilterMenuEnabled ? '' : 'order-2 min-w-0 min-[1180px]:col-span-1'}>
+                  <div className={useFilterMenuEnabled ? '' : 'order-2 min-w-0 min-[1180px]:col-span-3'}>
                     <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('reportUiB.selectAccount')}</label>
                     <DdlMultiline
  acType={''}
@@ -1051,7 +1051,7 @@ const PurchaseLedger = (user: any) => {
                     />
                   </div>
 
-                  <div className={`relative ${useFilterMenuEnabled ? '' : 'order-4 min-w-0 min-[1180px]:col-span-1'}`}>
+                  <div className={`relative ${useFilterMenuEnabled ? '' : 'order-4 min-w-0 min-[1180px]:col-span-3'}`}>
                     <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Select Product')}</label>
                     <div
                       onClick={() => selectedProduct(null)}
@@ -1067,7 +1067,7 @@ const PurchaseLedger = (user: any) => {
                     />
                   </div>
 
-                  <div className={useFilterMenuEnabled ? 'space-y-3' : 'order-6 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-2'}>
+                  <div className={useFilterMenuEnabled ? 'space-y-3' : 'order-6 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-5'}>
                     <div className="min-w-0">
                       <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                       <InputDatePicker
@@ -1089,7 +1089,7 @@ const PurchaseLedger = (user: any) => {
                     </div>
                   </div>
 
-                  <div className={useFilterMenuEnabled ? '' : 'order-5 min-w-0 min-[1180px]:col-span-1'}>
+                  <div className={useFilterMenuEnabled ? '' : 'order-5 min-w-0 min-[1180px]:col-span-3'}>
                     <label className="block text-sm font-medium text-[rgb(var(--c-text))]">
                       {t('uiLabel.Search')}
                     </label>
@@ -1158,7 +1158,7 @@ const PurchaseLedger = (user: any) => {
                   <div
                     className={`${useFilterMenuEnabled
                       ? 'flex flex-wrap justify-end gap-2'
-                      : 'order-7 flex w-full flex-wrap items-end gap-2 min-[1180px]:col-span-1 min-[1180px]:min-w-0 min-[1180px]:flex-nowrap min-[1180px]:justify-start min-[1180px]:gap-1'
+                      : 'order-7 flex w-full flex-wrap items-end gap-2 min-[1180px]:col-span-7 min-[1180px]:min-w-0 min-[1180px]:flex-nowrap'
                       }`}
                   >
                     <ButtonLoading

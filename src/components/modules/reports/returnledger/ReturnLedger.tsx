@@ -579,15 +579,13 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
     <div>
       <HelmetTitle title={cfg.title} />
 
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-lg font-semibold text-black dark:text-white">{cfg.title}</h2>
-      </div>
+    
 
       {/* The filters sit straight on the page, with no card of their own -- the
           Purchase / Sales Ledger beside these reports have none either. */}
       <div className="mb-3 w-full min-w-0">
-        <div className="grid grid-cols-1 items-end gap-3 min-[1180px]:grid-cols-4">
-          <div className="order-1 min-w-0 min-[1180px]:col-span-1">
+        <div className="grid grid-cols-1 items-end gap-3 min-[1180px]:grid-cols-12">
+          <div className="order-1 min-w-0 min-[1180px]:col-span-3">
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Branch')}
             </label>
@@ -600,7 +598,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             />
           </div>
 
-          <div className="order-2 min-w-0 min-[1180px]:col-span-1">
+          <div className="order-2 min-w-0 min-[1180px]:col-span-3">
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('reportUiB.selectAccount')}
             </label>
@@ -612,7 +610,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             />
           </div>
 
-          <div className="order-3 min-w-0 min-[1180px]:col-span-1">
+          <div className="order-3 min-w-0 min-[1180px]:col-span-3">
             <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Select Product')}
             </label>
@@ -623,7 +621,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             />
           </div>
 
-          <div className="order-4 min-w-0 min-[1180px]:col-span-1">
+          <div className="order-4 min-w-0 min-[1180px]:col-span-3">
             <label className="block text-sm font-medium text-[rgb(var(--c-text))]">
               {t('uiLabel.Search')}
             </label>
@@ -635,7 +633,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             />
           </div>
 
-          <div className="order-5 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-2">
+          <div className="order-5 grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 min-[1180px]:col-span-5">
             <div className="min-w-0">
               <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">
                 {t('uiLabel.Start Date')}
@@ -661,7 +659,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
             </div>
           </div>
 
-          <div className="order-6 flex flex-wrap items-end gap-2 min-[1180px]:col-span-2 min-[1180px]:[&>button]:px-3">
+          <div className="order-6 flex flex-wrap items-end gap-2 min-[1180px]:col-span-7 min-[1180px]:[&>button]:px-3">
             <ButtonLoading
               onClick={load}
               buttonLoading={loading}
@@ -683,7 +681,7 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
               value={perPage.toString()}
               onChange={handlePerPageChange}
               type="text"
-              className="font-medium text-sm w-20! min-w-[80px] text-center"
+              className="font-medium text-sm w-14! text-center"
             />
             <PrintFontInput
               id="returnLedgerFont"
@@ -692,12 +690,12 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
               value={fontSize.toString()}
               onChange={handleFontSizeChange}
               type="text"
-              className="font-medium text-sm w-20! min-w-[80px] text-center"
+              className="font-medium text-sm w-14! text-center"
             />
             <PrintButton
               onClick={printReport}
               label={t('uiLabel.Print')}
-              className="px-6"
+              className="px-3"
               disabled={rows.length === 0}
             />
           </div>
