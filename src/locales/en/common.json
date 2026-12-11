@@ -12563,7 +12563,10 @@
       "margin": "Gross margin by month",
       "marginNote": "Gross profit as a share of net sales. A falling line means sales are growing on thinner prices.",
       "newCustomers": "New customers by month",
-      "newCustomersNote": "Customers added each month (suppliers not counted)."
+      "newCustomersNote": "Customers added each month (suppliers not counted).",
+      "bills": "Sales invoices by month",
+      "averageBill": "Average bill by month",
+      "averageBillNote": "Total of the month’s sales invoices divided by their number."
     },
     "expenses": {
       "title": "Where does the money go?",
@@ -12605,6 +12608,8 @@
       "weekday": "Sales by day of the week",
       "referrers": "Sales by referrer"
     },
-    "newCustomers": "New customers"
+    "newCustomers": "New customers",
+    "bills": "Invoices",
+    "averageBill": "Average bill"
   }
 }

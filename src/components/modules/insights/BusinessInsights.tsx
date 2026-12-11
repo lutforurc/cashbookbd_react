@@ -144,6 +144,7 @@ const BusinessInsightsPage: React.FC = () => {
   // Quick reads are sent first: a browser runs six requests to one server at
   // a time, and the Profit & Loss bands (growth, expenses, compare) are slow.
   const customers = useSection('customers', range, branchId, tick);
+  const invoices = useSection('invoices', range, branchId, tick);
   const cash = useSection('cash', range, branchId, tick);
   const dues = useSection('dues', range, branchId, tick);
   const stock = useSection('stock', range, branchId, tick);
@@ -208,6 +209,7 @@ const BusinessInsightsPage: React.FC = () => {
   const referrers: any[] = compare.data?.referrers ?? [];
   const weekdays: any[] = compare.data?.weekdays ?? [];
   const custMonths: any[] = customers.data?.months ?? [];
+  const invMonths: any[] = invoices.data?.months ?? [];
 
   return (
     <div>
@@ -292,6 +294,23 @@ const BusinessInsightsPage: React.FC = () => {
               yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => count(v) } },
               tooltip: { ...theme.tooltip, y: { formatter: (v: number) => count(v) } },
             })}
+          </Body>
+        </ChartBox>
+        <ChartBox title={t('insights.growth.bills')} href={links.salesLedger}>
+          <Body state={invoices} empty={allZero(invMonths.map((m) => m.bills))}>
+            {monthChart(invMonths.map((m) => m.month), 'bar', [
+              { name: t('insights.bills'), data: invMonths.map((m) => m.bills) },
+            ], [colors[6]], {
+              yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => count(v) } },
+              tooltip: { ...theme.tooltip, y: { formatter: (v: number) => count(v) } },
+            })}
+          </Body>
+        </ChartBox>
+        <ChartBox title={t('insights.growth.averageBill')} note={t('insights.growth.averageBillNote')} href={links.salesLedger}>
+          <Body state={invoices} empty={allZero(invMonths.map((m) => m.average))}>
+            {monthChart(invMonths.map((m) => m.month), 'line', [
+              { name: t('insights.averageBill'), data: invMonths.map((m) => m.average) },
+            ], [colors[7]])}
           </Body>
         </ChartBox>
         <ChartBox title={t('insights.growth.margin')} note={t('insights.growth.marginNote')} href={plLink}>
