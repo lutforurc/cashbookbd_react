@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import { FIELD_TEXTAREA } from '../../../../theme/fieldStyles';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -420,10 +421,10 @@ const ElectronicsBusinessPurchase = () => {
     setUpdateId(null);
   };
 
-  const totalAmount = formData.products.reduce(
+  const totalAmount = branchMoney(formData.products.reduce(
     (sum, row) => sum + Number(row.qty) * Number(row.price),
     0,
-  );
+  ));
 
   // A saved bill is part of the supplier's balance, so a new voucher number
   // refreshes the Previous Balance line.

@@ -1,4 +1,5 @@
 import { CARD } from '../../../../theme/surfaceStyles';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -351,10 +352,10 @@ const ConstructionBusinessPurchase = () => {
     }
   }, [purchase.data.transaction]);
 
-  const totalAmount = formData.products.reduce(
+  const totalAmount = branchMoney(formData.products.reduce(
     (sum, row) => sum + Number(row.qty) * Number(row.price),
     0,
-  );
+  ));
 
   // A saved bill is part of the supplier's balance, so a new voucher number
   // refreshes the Previous Balance line.
@@ -698,11 +699,11 @@ const ConstructionBusinessPurchase = () => {
   // }, [formData.account]);
 
   useEffect(() => {
-    const total = formData.products.reduce((acc, product) => {
+    const total = branchMoney(formData.products.reduce((acc, product) => {
       const qty = parseFloat(product.qty?.toString() || '0') || 0;
       const price = parseFloat(product.price?.toString() || '0') || 0;
       return acc + qty * price;
-    }, 0);
+    }, 0));
 
     const discount = parseFloat(formData.discountAmt?.toString() || '0') || 0;
 

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -304,11 +305,11 @@ const CompanySchemeSales = () => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
 
   const getInvoicePayableAmount = (data: FormData = formData) => {
-    const productsTotal = data.products.reduce((acc, product) => {
+    const productsTotal = branchMoney(data.products.reduce((acc, product) => {
       const qty = parseFloat(product.qty?.toString() || '0') || 0;
       const price = parseFloat(product.price?.toString() || '0') || 0;
       return acc + qty * price;
-    }, 0);
+    }, 0));
 
     return Math.max(
       0,
@@ -1121,7 +1122,7 @@ const CompanySchemeSales = () => {
   // What the invoice comes to -- lines, plus charges, less discount: the sum
   // the Total Tk. line showed, now inside the Received Amount box.
   const invoiceTotal =
-    formData.products.reduce((sum, row) => sum + Number(row.qty) * Number(row.price), 0) +
+    branchMoney(formData.products.reduce((sum, row) => sum + Number(row.qty) * Number(row.price), 0)) +
     (Number(formData?.serviceCharge) || 0) +
     (Number(formData?.tdsAmount) || 0) +
     (Number(formData?.transportationAmt) || 0) -

@@ -1,4 +1,5 @@
 import { CARD, SURFACE } from '../../../../theme/surfaceStyles';
+import branchMoney from '../../../utils/utils-functions/branchMoney';
 import React, { useEffect, useRef, useState } from 'react';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import ToggleSwitch from '../../../utils/utils-functions/ToggleSwitch';
@@ -252,11 +253,11 @@ const ElectronicsBusinessSales = () => {
   const [formData, setFormData] = useState<FormData>(initialFormData);
 
   const getInvoicePayableAmount = (data: FormData = formData) => {
-    const productsTotal = data.products.reduce((acc, product) => {
+    const productsTotal = branchMoney(data.products.reduce((acc, product) => {
       const qty = parseFloat(product.qty?.toString() || '0') || 0;
       const price = parseFloat(product.price?.toString() || '0') || 0;
       return acc + qty * price;
-    }, 0);
+    }, 0));
 
     return Math.max(
       0,
@@ -511,10 +512,10 @@ const ElectronicsBusinessSales = () => {
 
 
 
-  const totalAmount = formData.products.reduce(
+  const totalAmount = branchMoney(formData.products.reduce(
     (sum, row) => sum + Number(row.qty) * Number(row.price),
     0,
-  );
+  ));
 
   // The bill before the discount: discount is a term of the summary's sum.
   const billAmount =

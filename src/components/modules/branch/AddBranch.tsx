@@ -153,6 +153,7 @@ interface branchItem {
    */
   ledger_show_product_details: boolean;
   decimal_places: number;
+  rounding_mode: string;
   dashboard_top_sales_days: number;
   dashboard_top_purchase_days: number;
   dashboard_due_soon_days: number;
@@ -820,6 +821,7 @@ const AddBranch = () => {
     // On: every ledger has shown its product lines since the report existed.
     ledger_show_product_details: true,
     decimal_places: 0,
+    rounding_mode: 'normal',
     dashboard_top_sales_days: 0,
     dashboard_top_purchase_days: 0,
     dashboard_due_soon_days: 0,
@@ -1314,6 +1316,7 @@ const AddBranch = () => {
         asset_module: b.asset_module === undefined || b.asset_module === null ? true : toBooleanFlag(b.asset_module),
         help_module: b.help_module === undefined || b.help_module === null ? true : toBooleanFlag(b.help_module),
         date_format: normalizeDateFormat(b.date_format),
+        rounding_mode: ['normal', 'up', 'down'].includes(b.rounding_mode) ? b.rounding_mode : 'normal',
         pad_header_image: b.pad_header_image || b.pad_heading_image || b.letterhead_image || b.pad_image || b.header_image || '',
         show_brand_in_invoice: toBooleanFlag(b.show_brand_in_invoice),
         show_category_in_invoice: toBooleanFlag(b.show_category_in_invoice),
@@ -4158,6 +4161,23 @@ const AddBranch = () => {
                           description="How many digits after the point every amount is shown with. 0 rounds to whole Taka."
                           className={''}
                           onChange={handleOnChange}
+                        />
+                        {/* Beside Decimal Places: which way an invoice total
+                          goes when it has more digits than the branch keeps.
+                          The server applies it to total, discount and payment. */}
+                        <DropdownCommon
+                          id="rounding_mode"
+                          name="rounding_mode"
+                          label={t('branch.roundingLabel')}
+                          description={t('branch.roundingHint')}
+                          onChange={handleOnSelectChange}
+                          value={formData.rounding_mode || 'normal'}
+                          className="bg-transparent"
+                          data={[
+                            { id: 'normal', name: t('branch.roundingNormal') },
+                            { id: 'up', name: t('branch.roundingUp') },
+                            { id: 'down', name: t('branch.roundingDown') },
+                          ]}
                         />
                       </div>
                     </div>
