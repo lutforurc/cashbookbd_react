@@ -99,10 +99,12 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
     <div>
       <h2 className="text-xl font-semibold text-[rgb(var(--c-text))] mb-3">{t('stockUi.customerDash.accountStatement')}</h2>
 
-      {/* Date range filter */}
-      <div className="flex flex-wrap items-end gap-3 mb-4">
+      {/* Date range filter. A grid on a phone so the two dates share a line and
+          the Show button fills the row, instead of fixed widths wrapping into a
+          ragged column; from sm it becomes the single flex row. */}
+      <div className="mb-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
         {branches.length > 1 && (
-          <div className="w-52">
+          <div className="col-span-2 w-full sm:w-52">
             <label className="text-[rgb(var(--c-text))] text-sm">{t('uiLabel.Select Branch')}</label>
             <BranchDropdown
               value={branchId}
@@ -112,7 +114,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
             />
           </div>
         )}
-        <div className="w-40">
+        <div className="w-full sm:w-40">
           <InputDatePicker
  label={t('uiLabel.From')}
  className="font-medium text-sm w-full "
@@ -121,7 +123,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
  setCurrentDate={setStartDate}
           />
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-40">
           <InputDatePicker
  label={t('uiLabel.To')}
  className="font-medium text-sm w-full "
@@ -133,7 +135,7 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
         <Button
           onClick={fetchStatement}
           disabled={loading}
-          className={buttonClass('primary', 'px-4 text-sm')}
+          className={buttonClass('primary', 'col-span-2 w-full justify-center px-4 text-sm sm:w-auto')}
         >
           {loading ? t('uiLabel.Loading...') : t('uiLabel.Show')}
         </Button>
@@ -141,31 +143,34 @@ const CustomerStatement: React.FC<CustomerStatementProps> = ({
 
       {error && <div className="text-danger dark:text-rose-400 text-sm mb-3">{error}</div>}
 
-      {/* Summary cards */}
+      {/* Summary cards. Two-up on a phone, four-up from md; the figures wrap
+          rather than pushing the card wider than its column. */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-center">
+        <div className="grid grid-cols-2 gap-2 mb-4 text-center sm:gap-3 md:grid-cols-4">
           <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Opening')}</p>
-            <p className="text-sm font-bold text-[rgb(var(--c-text))]">{money(summary.opening_balance)}</p>
+            <p className="break-words text-xs font-bold leading-tight text-[rgb(var(--c-text))] sm:text-sm">{money(summary.opening_balance)}</p>
           </div>
           <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalDebit')}</p>
-            <p className="text-sm font-bold text-success dark:text-emerald-400">{money(summary.total_debit)}</p>
+            <p className="break-words text-xs font-bold leading-tight text-success dark:text-emerald-400 sm:text-sm">{money(summary.total_debit)}</p>
           </div>
           <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalCredit')}</p>
-            <p className="text-sm font-bold text-cyan-700 dark:text-cyan-400">{money(summary.total_credit)}</p>
+            <p className="break-words text-xs font-bold leading-tight text-cyan-700 dark:text-cyan-400 sm:text-sm">{money(summary.total_credit)}</p>
           </div>
           <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Closing')}</p>
-            <p className="text-sm font-bold text-primary dark:text-blue-400">{money(summary.closing_balance)}</p>
+            <p className="break-words text-xs font-bold leading-tight text-primary dark:text-blue-400 sm:text-sm">{money(summary.closing_balance)}</p>
           </div>
         </div>
       )}
 
-      {/* Ledger table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
+      {/* Ledger table. On a phone it bleeds to the card's edges and scrolls
+          sideways, with a min width so the six columns keep readable widths
+          rather than crushing into each other. */}
+      <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <table className="w-full min-w-[720px] text-sm border-collapse">
           <thead>
             <tr className={TABLE_HEAD}>
               <th className="p-2 text-left">{t('uiLabel.Date')}</th>

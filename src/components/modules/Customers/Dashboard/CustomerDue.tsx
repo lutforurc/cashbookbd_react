@@ -63,9 +63,9 @@ const CustomerDue: React.FC = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="text-xl font-semibold text-[rgb(var(--c-text))]">{t('stockUi.customerDash.outstandingDues')}</h2>
-        <div className="text-right">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-lg font-semibold text-[rgb(var(--c-text))] sm:text-xl">{t('stockUi.customerDash.outstandingDues')}</h2>
+        <div className="text-left sm:text-right">
           <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('stockUi.customerDash.totalDue')}</p>
           <p className="text-lg font-bold text-danger dark:text-rose-400">Tk. {money(totalDue)}</p>
         </div>
@@ -79,7 +79,7 @@ const CustomerDue: React.FC = () => {
 
       {/* Summary counts */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-center">
+        <div className="grid grid-cols-2 gap-2 mb-4 text-center sm:gap-3 md:grid-cols-4">
           <div className="p-3 bg-[rgb(var(--c-page))] ring-1 ring-[rgb(var(--c-border))]">
             <p className="text-xs text-[rgb(var(--c-text-muted))]">{t('uiLabel.Total')}</p>
             <p className="text-lg font-bold text-[rgb(var(--c-text))]">{summary.total_installments}</p>
@@ -101,9 +101,10 @@ const CustomerDue: React.FC = () => {
 
       {error && <div className="text-danger dark:text-rose-400 text-sm mb-3">{error}</div>}
 
-      {/* Due table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm border-collapse">
+      {/* Due table. Edge-to-edge and sideways-scrolling on a phone, with a min
+          width so the seven columns stay legible. */}
+      <div className="-mx-3 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        <table className="w-full min-w-[760px] text-sm border-collapse">
           <thead>
             <tr className={TABLE_HEAD}>
               <th className="p-2 text-left">{t('uiLabel.Invoice')}</th>
