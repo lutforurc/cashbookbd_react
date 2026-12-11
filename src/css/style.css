@@ -1165,15 +1165,48 @@ input[type='number'] {
   75% { transform: translate(20px, 0); }
   87.5% { transform: translate(40px, 0); }
 }
-/* The bar under the mark on a card still loading (Business Insights): a
-   short stripe running left to right. It says "working", not how far --
-   the server sends no progress. */
+/* The bar on a card still loading (Business Insights): teal into sky into
+   indigo (owner, 11 Dec 2026: the theme's own blues read too dull), drawn as
+   a rounded tube: a sunk track, a lit top edge and a shadow under the filler.
+   The filler runs left to right and its diagonal stripes turn as it goes.
+   It says "working", not how far: the server sends no progress. */
+.logo-loader-track {
+  position: relative;
+  overflow: hidden;
+  height: 14px;
+  width: 14rem;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgb(var(--c-border)), rgb(var(--c-surface)));
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.28),
+    inset 0 -1px 1px rgb(255 255 255 / 0.55);
+}
 .logo-loader-bar {
-  animation: logo-loader-bar 1.2s ease-in-out infinite;
+  height: 100%;
+  width: 40%;
+  border-radius: 9999px;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.18) 0 6px, transparent 6px 12px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.08) 45%, rgb(0 0 0 / 0.1) 55%, rgb(0 0 0 / 0.28) 100%),
+    linear-gradient(90deg, #14b8a6 0%, #0ea5e9 50%, #6366f1 100%);
+  background-size: 17px 17px, 100% 100%, 100% 100%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  animation:
+    logo-loader-bar 1.4s ease-in-out infinite,
+    logo-loader-stripes 0.6s linear infinite;
 }
 @keyframes logo-loader-bar {
   0% { transform: translateX(-100%); }
-  100% { transform: translateX(300%); }
+  100% { transform: translateX(250%); }
+}
+/* Business Insights: a section whose cards all had nothing to show leaves
+   the page with them, heading and all (owner, 11 Dec 2026). */
+.insights-section:not(:has(.insights-card)) {
+  display: none;
+}
+@keyframes logo-loader-stripes {
+  0% { background-position: 0 0, 0 0, 0 0; }
+  100% { background-position: 17px 0, 0 0, 0 0; }
 }
 /* Someone who asked for less motion gets the mark standing still. */
 @media (prefers-reduced-motion: reduce) {

@@ -9,6 +9,8 @@ import { API_BUSINESS_INSIGHTS_URL } from '../../services/apiRoutes';
 import routes from '../../services/appRoutes';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { chartMonth } from '../../utils/utils-functions/formatDate';
+import { toLocalMonth } from '../../../i18n/mapper';
+import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 import BranchDropdown from '../../utils/utils-functions/BranchDropdown';
 import InputDatePicker from '../../utils/fields/DatePicker';
 import { Select } from '../../utils/fields/FormControls';
@@ -18,7 +20,6 @@ import { chartSeries, useIsDark } from '../../../theme/themeColors';
 import { getApexTheme } from '../dashboard/chartTheme';
 import { ViewBranchProvider, asText, rangeCaption, reportLinks, useViewBranch } from '../dashboard/dashboardRange';
 import { reportUrl } from '../../utils/hooks/useReportQuery';
-import LogoLoader from '../../../common/Loader/LogoLoader';
 import { CARD, CARD_HEAD, CardTitle, count, money } from '../dashboard/dashboardKit';
 
 /**
@@ -65,62 +66,78 @@ const useSection = (section: string, range: Range, branchId: number | undefined,
   return state;
 };
 
+type BandState = { loading: boolean; error: string };
+
 /**
  * A card holding one chart: the dashboards' own CARD and CARD_HEAD, and the
  * title links to the report behind it the way their cards do (CardTitle).
+ *
+ * ⚠️ A CARD WITH NOTHING TO SHOW IS NOT SHOWN (owner, 11 Dec 2026). Once its
+ * figures have landed and are all empty the card leaves the page; while they
+ * are on their way it stays, loader running, because nobody knows yet.
  */
-const ChartBox: React.FC<{ title: string; note?: string; href?: string; children: React.ReactNode; wide?: boolean }> = ({
-  title,
-  note,
-  href,
-  children,
-  wide,
-}) => (
-  <div className={`${CARD} ${wide ? 'lg:col-span-2' : ''}`}>
+const ChartBox: React.FC<{
+  title: string;
+  note?: string;
+  href?: string;
+  children: React.ReactNode;
+  wide?: boolean;
+  state: BandState;
+  empty?: boolean;
+}> = ({ title, note, href, children, wide, state, empty }) =>
+  !state.loading && !state.error && empty ? null : (
+  <div className={`insights-card ${CARD} ${wide ? 'lg:col-span-2' : ''}`}>
     <div className={CARD_HEAD}>
       <CardTitle href={href}>{title}</CardTitle>
     </div>
     {/* Owner, 11 Dec 2026: nothing on this page but graphs -- `note` is kept
         as the card's hover title only. */}
     <div className="px-4 py-3" title={note}>
-      {children}
+      <Body state={state}>{children}</Body>
     </div>
   </div>
 );
 
-/** Loading / error / no-data, else the chart. */
-const Body: React.FC<{ state: { loading: boolean; error: string }; empty?: boolean; children: React.ReactNode }> = ({
-  state,
-  empty,
-  children,
-}) => {
+/** Loading or error, else the chart (an empty card is not drawn at all -- see ChartBox). */
+const Body: React.FC<{ state: BandState; children: React.ReactNode }> = ({ state, children }) => {
   const { t } = useTranslation();
-  // The logo in motion with a running bar under it, in the space the chart
+  // A 3D bar in the logo's colours (css/style.css), in the space the chart
   // will take, so nothing jumps when it lands. The words are for screen
   // readers only.
   if (state.loading)
     return (
-      <div className="flex h-[260px] flex-col items-center justify-center gap-3" aria-busy="true">
-        <LogoLoader size={44} />
-        <div className="h-1 w-40 overflow-hidden rounded-full bg-[rgb(var(--c-border))]">
-          <div className="logo-loader-bar h-full w-1/3 rounded-full bg-[rgb(var(--c-loader))]" />
+      <div className="flex h-[260px] flex-col items-center justify-center" aria-busy="true">
+        <div className="logo-loader-track">
+          <div className="logo-loader-bar" />
         </div>
         <span className="sr-only">{t('uiLabel.Loading...')}</span>
       </div>
     );
   if (state.error) return <p className="py-10 text-center text-sm text-red-600">{state.error}</p>;
-  if (empty) return <p className="py-10 text-center text-sm text-[rgb(var(--c-text-muted))]">{t('insights.noData')}</p>;
   return <>{children}</>;
 };
 
 const Section: React.FC<{ title: string; question: string; children: React.ReactNode }> = ({ title, question, children }) => (
-  <section className="mb-6">
+  // insights-section: hidden by CSS once none of its cards is left (style.css).
+  <section className="insights-section mb-6">
     <h2 className="mb-3 text-sm font-bold tracking-wide text-slate-700 dark:text-slate-100" title={question}>{title}</h2>
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{children}</div>
   </section>
 );
 
 const allZero = (values: number[]) => values.every((v) => !Number(v));
+
+/** The page's one font, cards and graphs alike (owner, 11 Dec 2026). */
+const INSIGHTS_FONT = "'NikoshBAN', sans-serif";
+
+/**
+ * '2026-07' as the reader's month: "Jul 2026" in English, and in another
+ * language the mapper's own month name and digits ("জুলাই ২০২৬").
+ */
+const monthLabel = (value: string, short = false) => {
+  const lang = getCurrentLanguage();
+  return lang && lang !== 'en' ? toLocalMonth(value, lang) : chartMonth(value, short);
+};
 
 const BusinessInsightsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -130,7 +147,14 @@ const BusinessInsightsPage: React.FC = () => {
   const baseTheme: any = getApexTheme(isDark ? 'dark' : 'light');
   // Solid fill: the shared gradient (made for area bands) also fades line
   // strokes and bars. Area charts put the gradient back below.
-  const theme: any = { ...baseTheme, fill: { type: 'solid', opacity: 1 } };
+  // NikoshBAN for every letter on the graphs (owner, 11 Dec 2026). Apex draws
+  // its text in its own font unless told, so the page's font alone is not enough.
+  const theme: any = {
+    ...baseTheme,
+    fill: { type: 'solid', opacity: 1 },
+    chart: { ...baseTheme.chart, fontFamily: INSIGHTS_FONT },
+    tooltip: { ...baseTheme.tooltip, style: { ...baseTheme.tooltip?.style, fontFamily: INSIGHTS_FONT } },
+  };
   const colors = useMemo(() => chartSeries(8), [isDark]);
 
   const [preset, setPreset] = useState<Preset>('6');
@@ -145,6 +169,7 @@ const BusinessInsightsPage: React.FC = () => {
   // a time, and the Profit & Loss bands (growth, expenses, compare) are slow.
   const customers = useSection('customers', range, branchId, tick);
   const invoices = useSection('invoices', range, branchId, tick);
+  const salesMix = useSection('salesmix', range, branchId, tick);
   const cash = useSection('cash', range, branchId, tick);
   const dues = useSection('dues', range, branchId, tick);
   const stock = useSection('stock', range, branchId, tick);
@@ -170,11 +195,17 @@ const BusinessInsightsPage: React.FC = () => {
         stroke: type === 'bar' ? { show: false } : { curve: 'smooth', width: 2 },
         fill: type === 'area' ? baseTheme.fill : theme.fill,
         dataLabels: { enabled: false },
-        xaxis: { ...theme.xaxis, categories: months, labels: { ...theme.xaxis.labels, formatter: (v: string) => chartMonth(v, true) } },
+        xaxis: { ...theme.xaxis, categories: months, labels: { ...theme.xaxis.labels, formatter: (v: string) => monthLabel(v, true) } },
         yaxis: moneyAxis,
-        tooltip: moneyTip,
         legend: { ...(theme as any).legend, position: 'top' },
         ...extra,
+        // After `extra`, so a chart with its own number format still names
+        // the month the reader's way in the hover box.
+        tooltip: {
+          ...moneyTip,
+          ...(extra.tooltip ?? {}),
+          x: { formatter: (_: any, opts?: any) => monthLabel(months[opts?.dataPointIndex] ?? '') },
+        },
       }}
     />
   );
@@ -205,14 +236,16 @@ const BusinessInsightsPage: React.FC = () => {
   const groups: any[] = expenses.data?.groups ?? [];
   const bucketLabels: string[] = (dues.data?.receivable?.buckets ?? []).map((b: any) => b.label);
   const weekdayNames = [0, 1, 2, 3, 4, 5, 6].map((d) => t(`insights.weekday.${d}`));
-  const branches: any[] = compare.data?.branches ?? [];
   const referrers: any[] = compare.data?.referrers ?? [];
   const weekdays: any[] = compare.data?.weekdays ?? [];
   const custMonths: any[] = customers.data?.months ?? [];
   const invMonths: any[] = invoices.data?.months ?? [];
+  const mixMonths: any[] = salesMix.data?.months ?? [];
+  const mixCash = mixMonths.reduce((total, m) => total + Number(m.cash || 0), 0);
+  const mixCredit = mixMonths.reduce((total, m) => total + Number(m.credit || 0), 0);
 
   return (
-    <div>
+    <div style={{ fontFamily: INSIGHTS_FONT }}>
       <HelmetTitle title={t('insights.title')} />
 
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
@@ -269,95 +302,109 @@ const BusinessInsightsPage: React.FC = () => {
 
       {/* 1. Is the business growing? */}
       <Section title={t('insights.growth.title')} question={t('insights.growth.question')}>
-        <ChartBox title={t('insights.growth.salesProfit')} href={plLink} wide>
-          <Body state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.gross_profit, m.net_profit]))}>
+        <ChartBox title={t('insights.growth.salesProfit')} href={plLink} wide state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.gross_profit, m.net_profit]))}>
+          
             {monthChart(gKeys, 'line', [
               { name: t('insights.netSales'), data: gMonths.map((m) => m.net_sales) },
               { name: t('insights.grossProfit'), data: gMonths.map((m) => m.gross_profit) },
               { name: t('insights.netProfit'), data: gMonths.map((m) => m.net_profit) },
             ])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.growth.yearOnYear')} href={links.salesLedger}>
-          <Body state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.last_year_sales]))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.yearOnYear')} href={links.salesLedger} state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.last_year_sales]))}>
+          
             {monthChart(gKeys, 'bar', [
               { name: t('insights.lastYear'), data: gMonths.map((m) => m.last_year_sales) },
               { name: t('insights.thisYear'), data: gMonths.map((m) => m.net_sales) },
             ], [colors[3], colors[0]])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.growth.newCustomers')} note={t('insights.growth.newCustomersNote')} href={routes.supplier_customer_list}>
-          <Body state={customers} empty={allZero(custMonths.map((m) => m.new_customers))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.newCustomers')} note={t('insights.growth.newCustomersNote')} href={routes.supplier_customer_list} state={customers} empty={allZero(custMonths.map((m) => m.new_customers))}>
+          
             {monthChart(custMonths.map((m) => m.month), 'bar', [
               { name: t('insights.newCustomers'), data: custMonths.map((m) => m.new_customers) },
             ], [colors[4]], {
-              yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => count(v) } },
+              yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => (Number.isInteger(v) ? count(v) : '') } },
               tooltip: { ...theme.tooltip, y: { formatter: (v: number) => count(v) } },
             })}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.growth.bills')} href={links.salesLedger}>
-          <Body state={invoices} empty={allZero(invMonths.map((m) => m.bills))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.bills')} href={links.salesLedger} state={invoices} empty={allZero(invMonths.map((m) => m.bills))}>
+          
             {monthChart(invMonths.map((m) => m.month), 'bar', [
               { name: t('insights.bills'), data: invMonths.map((m) => m.bills) },
             ], [colors[6]], {
-              yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => count(v) } },
+              yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => (Number.isInteger(v) ? count(v) : '') } },
               tooltip: { ...theme.tooltip, y: { formatter: (v: number) => count(v) } },
             })}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.growth.averageBill')} note={t('insights.growth.averageBillNote')} href={links.salesLedger}>
-          <Body state={invoices} empty={allZero(invMonths.map((m) => m.average))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.averageBill')} note={t('insights.growth.averageBillNote')} href={links.salesLedger} state={invoices} empty={allZero(invMonths.map((m) => m.average))}>
+          
             {monthChart(invMonths.map((m) => m.month), 'line', [
               { name: t('insights.averageBill'), data: invMonths.map((m) => m.average) },
             ], [colors[7]])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.growth.margin')} note={t('insights.growth.marginNote')} href={plLink}>
-          <Body state={growth} empty={gMonths.every((m) => m.margin == null)}>
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.cashCredit')} note={t('insights.growth.cashCreditNote')} href={links.salesLedger} state={salesMix} empty={allZero(mixMonths.flatMap((m) => [m.cash, m.credit]))}>
+          
+            {monthChart(mixMonths.map((m) => m.month), 'bar', [
+              { name: t('insights.cashSales'), data: mixMonths.map((m) => m.cash) },
+              { name: t('insights.creditSales'), data: mixMonths.map((m) => m.credit) },
+            ], [colors[0], colors[1]], { chart: { ...theme.chart, stacked: true } })}
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.cashCreditShare')} href={links.salesLedger} state={salesMix} empty={!mixCash && !mixCredit}>
+          
+            <ApexChart
+              type="donut"
+              height={280}
+              series={[mixCash, mixCredit]}
+              options={{
+                ...theme,
+                labels: [t('insights.cashSales'), t('insights.creditSales')],
+                colors: [colors[0], colors[1]],
+                legend: { ...theme.legend, position: 'bottom' },
+                stroke: { colors: ['rgb(var(--c-surface))'] },
+                dataLabels: { enabled: true, formatter: (pct: number) => `${Number(pct).toFixed(1)}%` },
+                tooltip: { ...theme.tooltip, y: { formatter: (v: number) => money(v) } },
+              }}
+            />
+                  </ChartBox>
+        <ChartBox title={t('insights.growth.margin')} note={t('insights.growth.marginNote')} href={plLink} state={growth} empty={gMonths.every((m) => m.margin == null)}>
+          
             {monthChart(gKeys, 'line', [{ name: t('insights.margin'), data: gMonths.map((m) => m.margin ?? 0) }], [colors[2]], {
               yaxis: { ...theme.yaxis, labels: { ...theme.yaxis.labels, formatter: (v: number) => `${Number(v).toFixed(1)}%` } },
               tooltip: { ...theme.tooltip, y: { formatter: (v: number) => `${Number(v).toFixed(1)}%` } },
             })}
-          </Body>
-        </ChartBox>
+                  </ChartBox>
       </Section>
 
       {/* 2. Where does the money go? */}
       <Section title={t('insights.expenses.title')} question={t('insights.expenses.question')}>
-        <ChartBox title={t('insights.expenses.byGroup')} href={reportUrl(routes.expense_report, { from: range.from, to: range.to, branch: branchId })}>
-          <Body state={expenses} empty={!groups.length}>
+        <ChartBox title={t('insights.expenses.byGroup')} href={reportUrl(routes.expense_report, { from: range.from, to: range.to, branch: branchId })} state={expenses} empty={!groups.length}>
+          
             {rankChart(groups.map((g) => ({ name: g.name, value: g.amount })), colors[1])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.expenses.incomeVsExpense')} href={plLink}>
-          <Body state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.expenses, m.cost_of_sales]))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.expenses.incomeVsExpense')} href={plLink} state={growth} empty={allZero(gMonths.flatMap((m) => [m.net_sales, m.expenses, m.cost_of_sales]))}>
+          
             {monthChart(gKeys, 'bar', [
               { name: t('insights.income'), data: gMonths.map((m) => m.net_sales + m.other_income) },
               { name: t('insights.expense'), data: gMonths.map((m) => m.cost_of_sales + m.expenses) },
             ], [colors[0], colors[1]])}
-          </Body>
-        </ChartBox>
+                  </ChartBox>
       </Section>
 
       {/* 3. Is there money in hand? */}
       <Section title={t('insights.cash.title')} question={t('insights.cash.question')}>
-        <ChartBox title={t('insights.cash.balances')} note={t('insights.cash.balancesNote')} href={links.cashBook}>
-          <Body state={cash} empty={allZero(cMonths.flatMap((m) => [m.cash, m.bank]))}>
+        <ChartBox title={t('insights.cash.balances')} note={t('insights.cash.balancesNote')} href={links.cashBook} state={cash} empty={allZero(cMonths.flatMap((m) => [m.cash, m.bank]))}>
+          
             {monthChart(cMonths.map((m) => m.month), 'line', [
               { name: t('insights.cashInHand'), data: cMonths.map((m) => m.cash) },
               { name: t('insights.bank'), data: cMonths.map((m) => m.bank) },
             ])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.cash.inOut')} note={t('insights.cash.inOutNote')} href={links.cashBook}>
-          <Body state={cash} empty={allZero(cMonths.flatMap((m) => [m.money_in, m.money_out]))}>
+                  </ChartBox>
+        <ChartBox title={t('insights.cash.inOut')} note={t('insights.cash.inOutNote')} href={links.cashBook} state={cash} empty={allZero(cMonths.flatMap((m) => [m.money_in, m.money_out]))}>
+          
             {monthChart(cMonths.map((m) => m.month), 'bar', [
               { name: t('insights.moneyIn'), data: cMonths.map((m) => m.money_in) },
               { name: t('insights.moneyOut'), data: cMonths.map((m) => m.money_out) },
             ], [colors[0], colors[1]])}
-          </Body>
-        </ChartBox>
+                  </ChartBox>
       </Section>
 
       {/* 4. Who owes what? */}
@@ -367,8 +414,8 @@ const BusinessInsightsPage: React.FC = () => {
           note={t('insights.dues.ageingNote', { receivable: money(dues.data?.receivable?.total), payable: money(dues.data?.payable?.total) })}
           href={links.dueList}
           wide
-        >
-          <Body state={dues} empty={!dues.data?.receivable?.total && !dues.data?.payable?.total}>
+         state={dues} empty={!dues.data?.receivable?.total && !dues.data?.payable?.total}>
+          
             <ApexChart
               type="bar"
               height={260}
@@ -386,84 +433,53 @@ const BusinessInsightsPage: React.FC = () => {
                 legend: { ...(theme as any).legend, position: 'top' },
               }}
             />
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.dues.topReceivable')} href={links.dueList}>
-          <Body state={dues} empty={!(dues.data?.top_receivable ?? []).length}>
+                  </ChartBox>
+        <ChartBox title={t('insights.dues.topReceivable')} href={links.dueList} state={dues} empty={!(dues.data?.top_receivable ?? []).length}>
+          
             {rankChart((dues.data?.top_receivable ?? []).map((r: any) => ({ name: r.name, value: r.amount })), colors[0])}
-          </Body>
-        </ChartBox>
-        <ChartBox title={t('insights.dues.topPayable')} href={links.dueList}>
-          <Body state={dues} empty={!(dues.data?.top_payable ?? []).length}>
+                  </ChartBox>
+        <ChartBox title={t('insights.dues.topPayable')} href={links.dueList} state={dues} empty={!(dues.data?.top_payable ?? []).length}>
+          
             {rankChart((dues.data?.top_payable ?? []).map((r: any) => ({ name: r.name, value: r.amount })), colors[1])}
-          </Body>
-        </ChartBox>
+                  </ChartBox>
       </Section>
 
       {/* 5. How is the stock moving? Only where there is stock. */}
       {stock.loading || stock.error || stock.data?.has_stock ? (
         <Section title={t('insights.stock.title')} question={t('insights.stock.question')}>
-          <ChartBox title={t('insights.stock.topSales')} href={links.salesLedger}>
-            <Body state={stock} empty={!(stock.data?.top_sales ?? []).length}>
+          <ChartBox title={t('insights.stock.topSales')} href={links.salesLedger} state={stock} empty={!(stock.data?.top_sales ?? []).length}>
+            
               {rankChart((stock.data?.top_sales ?? []).map((r: any) => ({ name: r.name, value: r.sales })), colors[0])}
-            </Body>
-          </ChartBox>
-          <ChartBox title={t('insights.stock.topQty')} href={links.salesLedger}>
-            <Body state={stock} empty={!(stock.data?.top_qty ?? []).length}>
+                      </ChartBox>
+          <ChartBox title={t('insights.stock.topQty')} href={links.salesLedger} state={stock} empty={!(stock.data?.top_qty ?? []).length}>
+            
               {rankChart((stock.data?.top_qty ?? []).map((r: any) => ({ name: r.name, value: r.qty })), colors[4], (v) => thousandSeparator(v))}
-            </Body>
-          </ChartBox>
-          <ChartBox title={t('insights.stock.topProfit')} note={t('insights.stock.topProfitNote')} href={reportUrl(routes.product_profit_loss, { from: range.from, to: range.to, branch: branchId })}>
-            <Body state={stock} empty={!(stock.data?.top_profit ?? []).length}>
+                      </ChartBox>
+          <ChartBox title={t('insights.stock.topProfit')} note={t('insights.stock.topProfitNote')} href={reportUrl(routes.product_profit_loss, { from: range.from, to: range.to, branch: branchId })} state={stock} empty={!(stock.data?.top_profit ?? []).length}>
+            
               {rankChart((stock.data?.top_profit ?? []).map((r: any) => ({ name: r.name, value: r.profit })), colors[2])}
-            </Body>
-          </ChartBox>
-          <ChartBox title={t('insights.stock.value')}>
-            <Body state={stock} empty={allZero((stock.data?.value ?? []).map((v: any) => v.value))}>
-              {monthChart((stock.data?.value ?? []).map((v: any) => v.month), 'area', [
+                      </ChartBox>
+          <ChartBox title={t('insights.stock.value')} state={stock} empty={allZero((stock.data?.value ?? []).map((v: any) => v.value))}>
+            
+              {monthChart((stock.data?.value ?? []).map((v: any) => v.month), 'line', [
                 { name: t('insights.stockValue'), data: (stock.data?.value ?? []).map((v: any) => v.value) },
               ], [colors[5]])}
-            </Body>
-          </ChartBox>
+                      </ChartBox>
           <ChartBox
             title={t('insights.stock.idle', { days: stock.data?.idle_days ?? 90 })}
             note={t('insights.stock.idleNote', { amount: money(stock.data?.idle_value) })}
             wide
-          >
-            <Body state={stock} empty={!(stock.data?.idle ?? []).length}>
+           state={stock} empty={!(stock.data?.idle ?? []).length}>
+            
               {rankChart((stock.data?.idle ?? []).map((r: any) => ({ name: r.name, value: r.value })), colors[6])}
-            </Body>
-          </ChartBox>
+                      </ChartBox>
         </Section>
       ) : null}
 
       {/* 6. Who is doing well? */}
       <Section title={t('insights.compare.title')} question={t('insights.compare.question')}>
-        {branches.length ? (
-          <ChartBox title={t('insights.compare.branches')} wide>
-            <Body state={compare} empty={allZero(branches.flatMap((b) => [b.net_sales, b.net_profit]))}>
-              <ApexChart
-                type="bar"
-                height={300}
-                series={[
-                  { name: t('insights.netSales'), data: branches.map((b) => b.net_sales) },
-                  { name: t('insights.netProfit'), data: branches.map((b) => b.net_profit) },
-                ]}
-                options={{
-                  ...theme,
-                  colors: [colors[0], colors[2]],
-                  dataLabels: { enabled: false },
-                  xaxis: { ...theme.xaxis, categories: branches.map((b) => b.name) },
-                  yaxis: moneyAxis,
-                  tooltip: moneyTip,
-                  legend: { ...(theme as any).legend, position: 'top' },
-                }}
-              />
-            </Body>
-          </ChartBox>
-        ) : null}
-        <ChartBox title={t('insights.compare.weekday')} href={links.salesLedger}>
-          <Body state={compare} empty={allZero(weekdays.map((d) => d.amount))}>
+        <ChartBox title={t('insights.compare.weekday')} href={links.salesLedger} state={compare} empty={allZero(weekdays.map((d) => d.amount))}>
+          
             <ApexChart
               type="bar"
               height={260}
@@ -477,14 +493,12 @@ const BusinessInsightsPage: React.FC = () => {
                 tooltip: moneyTip,
               }}
             />
-          </Body>
-        </ChartBox>
+                  </ChartBox>
         {referrers.length ? (
-          <ChartBox title={t('insights.compare.referrers')}>
-            <Body state={compare}>
+          <ChartBox title={t('insights.compare.referrers')} state={compare}>
+            
               {rankChart(referrers.map((r) => ({ name: r.name, value: r.amount })), colors[3])}
-            </Body>
-          </ChartBox>
+                      </ChartBox>
         ) : null}
       </Section>
     </div>

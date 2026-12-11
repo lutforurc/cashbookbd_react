@@ -12526,7 +12526,6 @@
   },
   "insights": {
     "title": "Business Insights",
-    "noData": "No figures for this period.",
     "last3": "Last 3 months",
     "last6": "Last 6 months",
     "last12": "Last 12 months",
@@ -12566,7 +12565,10 @@
       "newCustomersNote": "Customers added each month (suppliers not counted).",
       "bills": "Sales invoices by month",
       "averageBill": "Average bill by month",
-      "averageBillNote": "Total of the month’s sales invoices divided by their number."
+      "averageBillNote": "Total of the month’s sales invoices divided by their number.",
+      "cashCredit": "Cash and credit sales by month",
+      "cashCreditNote": "Cash = money taken into cash or bank on the sale voucher; credit = the rest of the bill.",
+      "cashCreditShare": "Cash against credit: share of sales"
     },
     "expenses": {
       "title": "Where does the money go?",
@@ -12603,13 +12605,14 @@
     },
     "compare": {
       "title": "Who is doing well?",
-      "question": "Branches side by side, the days that sell most, and referrers.",
-      "branches": "Sales and profit by branch",
+      "question": "The days that sell most, and referrers.",
       "weekday": "Sales by day of the week",
       "referrers": "Sales by referrer"
     },
     "newCustomers": "New customers",
     "bills": "Invoices",
-    "averageBill": "Average bill"
+    "averageBill": "Average bill",
+    "cashSales": "Cash sales",
+    "creditSales": "Credit sales"
   }
 }
