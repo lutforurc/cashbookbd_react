@@ -10,6 +10,8 @@ import InputDatePicker from '../../utils/fields/DatePicker';
 import PadPrinting from '../../utils/utils-functions/PadPrinting';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getProductionRegister } from './productionSlice';
+import { toProductionRegisterDocumentData } from '../../utils/print-designer/papers/productionRegisterPapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 import { branchTodayIso, monthStartIso } from './branchDate';
 import { useOnTrxDateChange } from '../../utils/hooks/useTrxDateSync';
 import routes from '../../services/appRoutes';
@@ -84,6 +86,7 @@ const ProductionRegister = () => {
   const { t } = useTranslation('common');
 
   const trxDt = useSelector((s: any) => s.settings?.data?.trx_dt);
+  const branchName = useSelector((s: any) => s.settings?.data?.branch?.name);
   const [to, setTo] = useState(() => branchTodayIso(trxDt));
   const [from, setFrom] = useState(() => monthStartIso(to));
 
@@ -118,10 +121,27 @@ const ProductionRegister = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('production.register.title'),
   });
+
+  // The branch's saved `production_register` layout where there is one; none
+  // saved prints the register's own sheet as before.
+  const designed = useDesignedPrint('production_register', t('production.register.title'));
+
+  const handlePrint = () => {
+    designed.print(
+      toProductionRegisterDocumentData({
+        report,
+        period: t('production.register.dateRange', { from, to }),
+        branchName,
+        varianceText: (row) => varianceText(row, t),
+        statusText: (row) => (row.flag ? t('production.register.sourceChanged') : row.status),
+      }),
+      printOld,
+    );
+  };
 
   return (
     <div>
@@ -313,6 +333,7 @@ const ProductionRegister = () => {
       )}
 
       {/* Print paper -- solid black, no fills, the whole filtered set. */}
+      {designed.node}
       <div style={{ display: 'none' }}>
         <div ref={printRef} className="production-register-print" style={{ color: '#000', background: '#fff' }}>
           <style>{`

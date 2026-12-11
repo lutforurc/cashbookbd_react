@@ -189,6 +189,18 @@ import {
   pendingDeliveriesPaper,
 } from './papers/pendingDeliveriesPapers';
 import {
+  PRODUCTION_REGISTER_INFO_FIELDS,
+  PRODUCTION_REGISTER_LINE_FIELDS,
+  PRODUCTION_REGISTER_PRESETS,
+  productionRegisterPaper,
+} from './papers/productionRegisterPapers';
+import {
+  BATCH_COSTING_INFO_FIELDS,
+  BATCH_COSTING_LINE_FIELDS,
+  BATCH_COSTING_PRESETS,
+  batchCostingPaper,
+} from './papers/batchCostingPapers';
+import {
   ALL_PRODUCT_REPORT_INFO_FIELDS,
   ALL_PRODUCT_REPORT_LINE_FIELDS,
   PRODUCT_REPORT_PAPER_LIST,
@@ -322,6 +334,8 @@ export type DocType =
   | 'project_summary'
   | 'delivery_history'
   | 'pending_deliveries'
+  | 'production_register'
+  | 'production_costing'
   | BranchSomityDocType
   | LpgDocType
   | ProductReportDocType;
@@ -568,6 +582,18 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'pending_deliveries',
     name: 'Pending Deliveries Report',
     hint: 'Orders with something still to deliver: one row per product line, In Total at the foot.',
+  },
+  // See papers/productionRegisterPapers.ts.
+  {
+    id: 'production_register',
+    name: 'Production Register',
+    hint: 'Manufacturing: one row per batch — output, quantity, expiry, material, allocated and true cost, unit cost, recipe, variance and status.',
+  },
+  // See papers/batchCostingPapers.ts.
+  {
+    id: 'production_costing',
+    name: 'Batch Costing',
+    hint: 'Manufacturing: one batch traced to its sources — the recipe against what was used, the inputs, consumed layers, allocated expenses and output layers.',
   },
 ];
 
@@ -2904,6 +2930,8 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'project_summary') return PROJECT_SUMMARY_INFO_FIELDS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_INFO_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_INFO_FIELDS;
+  if (docType === 'production_register') return PRODUCTION_REGISTER_INFO_FIELDS;
+  if (docType === 'production_costing') return BATCH_COSTING_INFO_FIELDS;
   if (docType === 'quotation') return QUOTATION_FIELD_CATALOG;
   if (docType === 'cash_received') return CASH_RECEIVED_INFO_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_INFO_FIELDS;
@@ -2996,6 +3024,8 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'project_summary') return PROJECT_SUMMARY_LINE_FIELDS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_LINE_FIELDS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_LINE_FIELDS;
+  if (docType === 'production_register') return PRODUCTION_REGISTER_LINE_FIELDS;
+  if (docType === 'production_costing') return BATCH_COSTING_LINE_FIELDS;
   if (docType === 'quotation') return QUOTATION_LINE_FIELDS;
   if (docType === 'cash_received') return CASH_RECEIVED_LINE_FIELDS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_LINE_FIELDS;
@@ -3161,6 +3191,10 @@ const ALL_INFO_BY_KEY = byKey([
   ...LEDGER_DETAILS_INFO_FIELDS,
   ...DUE_LIST_INFO_FIELDS,
   ...ORDER_TRANSACTION_INFO_FIELDS,
+  // The two manufacturing papers: own pr_* / pc_* keys only, so they add names
+  // and rename nothing.
+  ...PRODUCTION_REGISTER_INFO_FIELDS,
+  ...BATCH_COSTING_INFO_FIELDS,
 ]);
 
 const ALL_LINE_BY_KEY = byKey([
@@ -3207,7 +3241,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -5642,6 +5676,8 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'project_summary') return PROJECT_SUMMARY_PRESETS;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_PRESETS;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_PRESETS;
+  if (docType === 'production_register') return PRODUCTION_REGISTER_PRESETS;
+  if (docType === 'production_costing') return BATCH_COSTING_PRESETS;
   if (docType === 'quotation') return QUOTATION_PRESETS;
   if (docType === 'cash_received') return CASH_RECEIVED_PRESETS;
   if (docType === 'import_landed_cost') return IMPORT_LANDED_COST_PRESETS;
@@ -5703,6 +5739,8 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'project_summary') return projectSummaryPaper();
   if (docType === 'delivery_history') return deliveryHistoryPaper();
   if (docType === 'pending_deliveries') return pendingDeliveriesPaper();
+  if (docType === 'production_register') return productionRegisterPaper();
+  if (docType === 'production_costing') return batchCostingPaper();
   if (docType === 'quotation') return quotationPaper();
   if (docType === 'cash_received') return cashReceivedPaper();
   if (docType === 'import_landed_cost') return importLandedCostPaper();

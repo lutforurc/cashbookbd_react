@@ -34,6 +34,8 @@ import { projectReportSample } from '../../../utils/print-designer/papers/projec
 import { branchSomitySample } from '../../../utils/print-designer/papers/branchSomityPapers';
 import { DELIVERY_HISTORY_SAMPLE } from '../../../utils/print-designer/papers/deliveryHistoryPapers';
 import { PENDING_DELIVERIES_SAMPLE } from '../../../utils/print-designer/papers/pendingDeliveriesPapers';
+import { PRODUCTION_REGISTER_SAMPLE } from '../../../utils/print-designer/papers/productionRegisterPapers';
+import { BATCH_COSTING_SAMPLE } from '../../../utils/print-designer/papers/batchCostingPapers';
 
 /**
  * A challan that never happened, for the designer's preview.
@@ -1428,6 +1430,8 @@ export const sampleFor = (docType: string): DocumentData => {
   if (branchSomity) return branchSomity;
   if (docType === 'delivery_history') return DELIVERY_HISTORY_SAMPLE;
   if (docType === 'pending_deliveries') return PENDING_DELIVERIES_SAMPLE;
+  if (docType === 'production_register') return PRODUCTION_REGISTER_SAMPLE;
+  if (docType === 'production_costing') return BATCH_COSTING_SAMPLE;
   if (docType === 'quotation') return QUOTATION_SAMPLE;
   if (docType === 'sales_order') return SAMPLE_ORDER_DOCUMENT;
   if (docType === 'hotel_bill') return HOTEL_BILL_SAMPLE;

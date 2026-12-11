@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiPrinter } from 'react-icons/fi';
 import { useReactToPrint } from 'react-to-print';
@@ -9,6 +9,8 @@ import HelmetTitle from '../../utils/others/HelmetTitle';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getProductionCosting } from './productionSlice';
+import { toBatchCostingDocumentData } from '../../utils/print-designer/papers/batchCostingPapers';
+import { useDesignedPrint } from '../quotation/reports/quotationReportPrint';
 import routes from '../../services/appRoutes';
 import { useTranslation } from 'react-i18next';
 
@@ -52,12 +54,17 @@ const BatchCosting = () => {
 
   const [detail, setDetail] = useState<any>(null);
   const printRef = useRef<HTMLDivElement>(null);
+  const branchName = useSelector((state: any) => state.settings?.data?.branch?.name);
 
   // Built before the early return below, so the hook order never changes.
-  const handlePrint = useReactToPrint({
+  const printOld = useReactToPrint({
     contentRef: printRef,
     documentTitle: t('production.costing.title'),
   });
+
+  // The branch's saved `production_costing` layout where there is one; none
+  // saved prints the sheet below as before.
+  const designed = useDesignedPrint('production_costing', t('production.costing.title'));
 
   useEffect(() => {
     if (!id) return;
@@ -90,6 +97,27 @@ const BatchCosting = () => {
   // A batch may make several products; then the master's qty and unit cost
   // are only the first one's, and the output table carries each.
   const severalOutputs = new Set(outputs.map((r) => r.product_name)).size > 1;
+
+  const handlePrint = () => {
+    designed.print(
+      toBatchCostingDocumentData({
+        detail,
+        headings: {
+          recipe: t('production.costing.fact.recipe'),
+          inputs: t('production.costing.inputs'),
+          layers: t('production.costing.consumedLayers'),
+          allocations: t('production.costing.allocatedLines'),
+          outputs: t('production.costing.outputLayers'),
+        },
+        varianceNotes: varianceNotes(variance, t),
+        residualLabel: t('production.costing.yes'),
+        sourceChangedLabel: t('production.costing.sourceChanged'),
+        reversedLabel: t('production.costing.reversed'),
+        branchName,
+      }),
+      printOld,
+    );
+  };
 
   // The output table is drawn twice -- on the screen and on the paper -- so its
   // columns live in one place. Expiry is optional and rides on every rounded
@@ -291,6 +319,7 @@ const BatchCosting = () => {
       </Section>
 
       {/* Print paper -- the whole sheet in solid black, never grey. */}
+      {designed.node}
       <div style={{ display: 'none' }}>
         <div ref={printRef} className="batch-costing-print" style={{ color: '#000', background: '#fff' }}>
           <style>{`
