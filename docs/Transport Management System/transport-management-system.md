@@ -3,21 +3,15 @@
 **Project:** cashbookbd (Laravel API + React 19 SPA + MySQL/MariaDB)
 **Module:** Transport Management System — fleet, drivers, trips, fuel, maintenance, billing, reports
 **Plan date:** 2026-12-11
-**Status:** Plan only — no code written yet.
+**Status:** Plan only — no code written yet. Reviewed 2026-12-11 against the project's conventions (SQL patches, permissions, voucher types, scheduler, sidebar).
 
 ---
 
 ## 0. Deliverable location
 
-This plan is approved here first, then copied (step 0 of Phase 0) to:
-
-```
-docs/Transport Management System/Transport-Management-System-Plan.md
-docs/Transport Management System/01-schema.md        (the schema section, standalone)
-docs/Transport Management System/02-api-contract.md  (routes + payloads)
-```
-
-Plan mode only permits writing to `~/.commandcode/plans/`; copying into the repo is the first implementation step.
+This file (`docs/Transport Management System/transport-management-system.md`) is the plan.
+Split the schema (§2) and the API contract (§6) out into `01-schema.md` / `02-api-contract.md`
+only if the file becomes hard to work with.
 
 ---
 
@@ -29,6 +23,9 @@ Plan mode only permits writing to `~/.commandcode/plans/`; copying into the repo
 | Soft deletes | `SoftDeletes` (`deleted_at`) **plus** the app-wide `status TINYINT(1)` flag, so TMS screens behave like the rest of the system. Workflow state lives in a separate column name per table (never `status`). |
 | Billing | Own `tms_invoices` / `tms_invoice_items` / `tms_payments`, writing real vouchers. No reuse of product-sales invoices. |
 | Scope now | Complete plan for all 10 areas, implemented in phases; Phase 1 starts with schema + Fleet/Driver/Customer + Trip core. |
+| Schema delivery | **No Laravel migrations.** Tables are created by raw SQL: `database/sql/transport_module.sql` **and** a guarded `runTransportSchema()` section in the cumulative patch command `app/Console/Commands/AddUnitTypeToBuildingUnits.php` (`php artisan patch:add-unit-type`) — the command is what reaches every client database. |
+| Permission checks | `CompanyRoleScope::visiblePermissionNames()`, never `$user->can()` (it throws on this schema: `user_permissions` is missing). |
+| Tenancy | Every client is its own database whose single company is id 1. Scope by `company_id` from the user; never hardcode `company_id = 1`. |
 
 ### Fitting the existing codebase
 
@@ -36,8 +33,9 @@ Plan mode only permits writing to `~/.commandcode/plans/`; copying into the repo
 - **Heads:** resolved by `acc_coa_level4s.sku_code` (never by id — ids differ per tenant).
 - **Stock:** no stock table; `inventory_masters` / `inventory_details` is the only ledger (`stock_in`, `stock_out`, `purchase_price`, `godown_id`). A maintenance part issue writes there and every stock report picks it up.
 - **Customers:** the party master (`cust_party_infos`) and its COA head remain the single source of receivables. `tms_customers` is a **profile extension** keyed by `party_id`, not a second customer master.
-- **Permissions:** dotted names (`transport.trip.create`), registered in the permissions SQL patch **and** the patch command (its `syncPermissions()` deletes anything it does not name), `config/route_permissions.php`, plus the React menu/route guards.
-- **Branch module switch:** `metas` key `transport_module` (default off), read through `flagMeta()`; API prefix `api/transport/` added to `BranchModuleEnabled`.
+- **Permissions:** dotted names (`transport.trip.create`), registered in the SQL patch **and** `patch:add-unit-type`, in `config/route_permissions.php`, plus the React menu/route guards. The patch must also **grant** them (at least to the Super Administrator role) — a permission that belongs to no role refuses everybody, and platform admins hide the bug because the React gates let them through.
+- **Voucher types:** a new kind of voucher gets its own `acc_vr_type` row (explicit id, same on every tenant, guarded INSERT); that id is both `main_trx_master.transaction_type` and the `vr_no` prefix. Every new prefix must also reach `VoucherPrintRegistry.tsx` (else "Unknown voucher type"), the Cash Book / Bank Book prefix lists in `ReportsController`, and report UNIONs.
+- **Branch module switch:** `metas` key `transport_module` (default off), read through `flagMeta()`; API prefix `transport` added to the `[prefix, key]` list in `BranchModuleEnabled`; a toggle row in Branch Settings → Modules, `BRANCH_MODULES` line, and `branchModules.names/hints` in en/bn.
 - **Frontend:** module folder under `src/components/modules/transport/`, eager imports in `App.tsx`, `RequirePermission` layout routes, sidebar registry in four places, `t('transport.*')` keys in `src/locales/{en,bn}/common.json`, help topic in `public/help/transport.json`.
 
 ---
@@ -58,7 +56,7 @@ Plan mode only permits writing to `~/.commandcode/plans/`; copying into the repo
 | Quantities | `DECIMAL(14,3)`; rates `DECIMAL(12,4)` |
 | Engine/charset | InnoDB, `utf8mb4_unicode_ci` |
 | FKs | No physical FK constraints on transactional tables (matches production convention); unique + composite indexes instead |
-| Enum vs lookup | Fixed vocabularies as PHP backed enums + `ENUM`/`TINYINT` columns; user-editable vocabularies as lookup tables |
+| Enum vs lookup | Fixed vocabularies as PHP backed enums + `ENUM`/`TINYINT` columns; user-editable vocabularies as lookup tables. Always compare an `ENUM` column with a **quoted string** — MariaDB compares ENUM against a number by index. |
 
 ### 2.2 Vehicle types — `tms_vehicle_types`
 
@@ -507,36 +505,14 @@ tms_trips     1─1 tms_trips (return_trip_id)
 
 ---
 
-## 3. Migration files (order matters)
+## 3. Schema patch (raw SQL, no migrations)
 
-Folder: `database/migrations/` (or `Modules/Transport/Database/Migrations/` if modularised).
-
-| # | File |
+| File | Content |
 |---|---|
-| 1 | `2026_12_11_100001_create_tms_vehicle_types_table.php` |
-| 2 | `2026_12_11_100002_create_tms_drivers_table.php` |
-| 3 | `2026_12_11_100003_create_tms_vehicles_table.php` |
-| 4 | `2026_12_11_100004_create_tms_vehicle_documents_table.php` |
-| 5 | `2026_12_11_100005_create_tms_driver_documents_table.php` |
-| 6 | `2026_12_11_100006_create_tms_customers_table.php` |
-| 7 | `2026_12_11_100007_create_tms_sequences_table.php` |
-| 8 | `2026_12_11_100008_create_tms_trips_table.php` |
-| 9 | `2026_12_11_100009_create_tms_trip_status_logs_table.php` |
-| 10 | `2026_12_11_100010_create_tms_trip_expenses_table.php` |
-| 11 | `2026_12_11_100011_create_tms_trip_documents_table.php` |
-| 12 | `2026_12_11_100012_create_tms_fuel_stations_table.php` |
-| 13 | `2026_12_11_100013_create_tms_fuel_purchases_table.php` |
-| 14 | `2026_12_11_100014_create_tms_fuel_issues_table.php` |
-| 15 | `2026_12_11_100015_create_tms_maintenance_orders_table.php` |
-| 16 | `2026_12_11_100016_create_tms_maintenance_parts_table.php` |
-| 17 | `2026_12_11_100017_create_tms_invoices_table.php` |
-| 18 | `2026_12_11_100018_create_tms_invoice_items_table.php` |
-| 19 | `2026_12_11_100019_create_tms_payments_table.php` |
+| `database/sql/transport_module.sql` | `CREATE TABLE IF NOT EXISTS` for the 19 tables in §2, in this order: vehicle_types, drivers, vehicles, vehicle_documents, driver_documents, customers, sequences, trips, trip_status_logs, trip_expenses, trip_documents, fuel_stations, fuel_purchases, fuel_issues, maintenance_orders, maintenance_parts, invoices, invoice_items, payments. Then the `acc_vr_type` rows, COA heads (§4.4) and permissions + role grants. |
+| `app/Console/Commands/AddUnitTypeToBuildingUnits.php` | `runTransportSchema()` doing the same, each step guarded by `Schema::hasTable` / `hasColumn` / an existence check, printing "added" or "already present — skipped". Safe to run twice. |
 
-No `down()` drops of shared tables; each `down()` drops only its own `tms_` table.
-
-**Permissions patch** (following `database/product_out_permissions.sql` style):
-`database/transport_permissions.sql` + `app/Console/Commands/AddTransportModule.php` with `runTransportSchema()` guarded by `Schema::hasTable` / `hasColumn`, `syncPermissions()` naming every TMS permission, and a `patch:add-transport-module` signature. Both must list the same keys.
+Both files list the same tables, voucher types, heads and permissions. Nothing is ever dropped.
 
 ---
 
@@ -579,7 +555,7 @@ Common model traits/behaviours:
 | Event | Voucher | Debit | Credit |
 |---|---|---|---|
 | Advance from customer | 1- receipt | Cash/Bank (`paid_from_coa4_id`) | `TMS_CUSTOMER_ADVANCE` |
-| Invoice issued | 3- sales (credit: 10-) | Customer receivable (party head) | `TMS_FREIGHT_INCOME` + `TMS_OTHER_INCOME` lines; `TMS_VAT_PAYABLE` if VAT |
+| Invoice issued | own type `TINV` (new `acc_vr_type` id = prefix) | Customer receivable (party head) | `TMS_FREIGHT_INCOME` + `TMS_OTHER_INCOME` lines; `TMS_VAT_PAYABLE` if VAT |
 | Advance applied at invoice | 5- journal | `TMS_CUSTOMER_ADVANCE` | Customer receivable |
 | Payment received | 1- receipt | Cash/Bank (`account_coa4_id`) | Customer receivable |
 | Trip expense paid by company | 2- payment | `TMS_<CATEGORY>_EXPENSE` | Cash/Bank |
@@ -591,7 +567,9 @@ Common model traits/behaviours:
 **COA heads (seeded by the patch command, found by sku):**
 `TMS_FREIGHT_INCOME`, `TMS_OTHER_INCOME`, `TMS_CUSTOMER_ADVANCE`, `TMS_FUEL_EXPENSE`, `TMS_TOLL_EXPENSE`, `TMS_FOOD_EXPENSE`, `TMS_POLICE_EXPENSE`, `TMS_DRIVER_ALLOWANCE`, `TMS_REPAIR_EXPENSE`, `TMS_PARTS_EXPENSE`, `TMS_LOADING_EXPENSE`, `TMS_OTHER_EXPENSE`, `TMS_DRIVER_PAYABLE`, `TMS_GARAGE_PAYABLE`, `TMS_SUPPLIER_PAYABLE`, `TMS_VAT_PAYABLE`.
 
-Rules: legs `ksort`ed before write; `main_trx_master.is_approved = '0'`; period guard `assertPeriodOpen`; nothing posts without `journal.create`; stock writes use transaction type **31** (verify 31 is unused at implementation; 27–30 are taken by Production).
+Rules: legs `ksort`ed before write; `main_trx_master.is_approved = '0'`; period guard `assertPeriodOpen`; nothing posts without `journal.create`.
+
+**Own voucher types.** Maintenance parts issue (stock-out) gets a new `acc_vr_type` row whose id is also its prefix (next free id after checking every tenant — 25/26 are Product In/Out, 27–30 Production). **Transport invoices have their own voucher type (decided 2026-12-11)** — not `3-`/`10-`. It gets its own `acc_vr_type` row and prefix, a `VoucherPrintRegistry` case that opens the transport invoice print, and must be added to the Cash Book / Bank Book prefix lists and to any income/sales report UNION that should count freight income.
 
 ### 4.5 Model events / observers
 
@@ -603,7 +581,7 @@ Rules: legs `ksort`ed before write; `main_trx_master.is_approved = '0'`; period 
 
 ## 5. Form Requests — `app/Transport/Http/Requests/`
 
-One per write action, `authorize()` checking the permission + company scope:
+One per write action, `authorize()` checking the permission through `CompanyRoleScope` (not `can()`) + company scope:
 
 | Request | Key rules |
 |---|---|
@@ -691,11 +669,13 @@ Namespace `App\Transport\Http\Controllers`. All routes under `api/transport`, mi
 
 | Job | Schedule | Effect |
 |---|---|---|
-| `tms:document-expiry-alert` | daily 08:00 (Asia/Dhaka) | vehicles (fitness/tax/insurance/permit), driver licenses expiring in 15/30 days → existing in-app notification + SMS template `tms_document_expiry` when configured |
+| `tms:document-expiry-alert` | daily 08:00 (Asia/Dhaka) | vehicles (fitness/tax/insurance/permit), driver licenses expiring in 15/30 days → existing in-app notification. **No SMS** unless the owner approves it after seeing the per-message cost. |
 | `tms:service-due-alert` | daily | maintenance `next_service_date` / `next_service_km` within threshold |
 | `tms:trip-overdue-alert` | daily | `in_transit`/`reached` trips past `expected_delivery_at` |
 
-Implemented in `app/Transport/Console/Commands/`, registered in `routes/console.php` (Laravel 11/12 style) — confirm scheduler registration point at implementation.
+Implemented in `app/Transport/Console/Commands/`, registered in `routes/console.php`.
+
+**The scheduler is not running on client servers** (no cron calls `schedule:run`). So nothing correct may depend on these jobs: the dashboard, the Document Expiry report and the vehicle/driver screens compute expiry, service-due and overdue **on read**. The jobs only add notifications if a cron is ever set up.
 
 ---
 
@@ -737,8 +717,8 @@ Screen patterns to copy from existing modules:
 2. `src/components/services/appRoutes.tsx` — `transport_dashboard`, `transport_vehicles`, `transport_vehicle_edit: '/transport/vehicles/:id'`, … (one per screen).
 3. `src/App.tsx` — eager imports + nested `<Route>` under `<RequirePermission anyOf={['transport.…']}>`.
 4. `src/components/services/tabGroups.ts` — `TMS_FLEET_TABS`, `TMS_TRIPS_TABS`, `TMS_BILLING_TABS`, `TMS_REPORTS_TABS`.
-5. `src/components/Sidebar/index.tsx` — `transport` group + `menuId="transport"`, icon, sub-links from the tab groups; `SIDEBAR_MENUS` / `SIDEBAR_SUBMENUS` / `SIDEBAR_MENU_ICONS`.
-6. `src/components/Sidebar/menuPermissions.ts` — `transport: ['transport.dashboard.view', 'transport.trip.view', …]`.
+5. `src/components/Sidebar/index.tsx` — `transport` group + `menuId="transport"`, icon, sub-links from the tab groups; `SIDEBAR_MENUS` / `SIDEBAR_SUBMENUS` / `SIDEBAR_MENU_ICONS`. **Transport Dashboard goes in the main Dashboard group** (after the main Dashboard, in `SIDEBAR_MENUS.dashboard` + `MENU_ROUTES.dashboard`); the Transport group itself has no "Dashboard" line.
+6. `src/components/Sidebar/menuPermissions.ts` — `transport: ['transport.dashboard.view', 'transport.trip.view', …]` (a key missing here hides the menu silently).
 7. `src/components/Sidebar/menuRoutes.ts` — path prefixes.
 8. `src/components/modules/branch/branchModules.ts` — `transport` → `transport_module` meta flag.
 9. `src/components/Header/globalSearchItems.ts` — one line per screen.
@@ -746,7 +726,8 @@ Screen patterns to copy from existing modules:
 11. `src/components/help/helpTopicForPath.ts` — route → topic map.
 12. `public/help/transport.json` + `"transport"` entry in `public/help/index.json` + rows in `docs/help-coverage.md`.
 13. `src/locales/en/common.json` + `src/locales/bn/common.json` — `"transport": { … }` block; then `npm run i18n:check` and `npm run i18n:mobile`.
-14. `npm run help:check` and `npm run build` must pass.
+14. `src/components/modules/vouchers/VoucherPrintRegistry.tsx` — a `case` for every new voucher prefix.
+15. `npm run help:check` and `npm run build` must pass (`build` does not type-check; run `tsc --noEmit` on the new files too).
 
 ### 8.2 Dashboard (role-based)
 
@@ -757,10 +738,9 @@ Cards: total/available/on-trip vehicles, today's trips, today's income, today's 
 ## 9. Phases
 
 **Phase 0 — Foundation**
-- `app/Transport` skeleton, migrations 1–19, enums, models, base scopes.
-- `transport_permissions.sql` + `patch:add-transport-module` (schema + COA skus + permissions).
+- `app/Transport` skeleton, enums, models, base scopes.
+- `database/sql/transport_module.sql` + `runTransportSchema()` in `patch:add-unit-type` (tables, `acc_vr_type` rows, COA skus, permissions + role grants).
 - `transport_module` branch meta flag; API prefix in `BranchModuleEnabled`; empty `routes/api.php` group.
-- Copy this plan + schema to `docs/Transport Management System/`.
 
 **Phase 1 — Fleet, Drivers, Customers**
 - Vehicle type/vehicle/document CRUD + file upload (private disk, signed URL reader).
@@ -797,7 +777,7 @@ Cards: total/available/on-trip vehicles, today's trips, today's income, today's 
 ## 10. Verification
 
 **Backend**
-1. `php artisan migrate` on a scratch DB; `php artisan migrate:rollback --step=19` clean.
+1. Run `php artisan patch:add-unit-type` on a copy of a tenant DB **twice** — the second run must only say "already present — skipped".
 2. `php artisan route:list --path=transport` — every route present with its middleware.
 3. Feature tests:
    - workflow: draft→booked→…→closed allowed, illegal jumps 422, cancel requires reason;
@@ -820,9 +800,9 @@ Cards: total/available/on-trip vehicles, today's trips, today's income, today's 
 
 ## 11. Open items to confirm at implementation
 
-1. Backend source path / whether `nwidart/laravel-modules` exists (moves the tree, changes nothing else).
+1. Whether `nwidart/laravel-modules` exists (moves the tree, changes nothing else).
 2. Exact HRMS employees table name and key for `employee_id`.
-3. Transaction type **31** is free (27–30 are Production).
-4. Whether fuel is expensed at purchase (default) or held as stock and expensed at issue — implemented as the default with a `tms_fuel_stock_mode` flag left off.
+3. The next free `acc_vr_type` id on every tenant DB (25/26 Product In/Out, 27–30 Production); ids for the parts-issue and transport-invoice types.
+4. ~~Fuel accounting~~ — **decided 2026-12-11: fuel is expensed at purchase.** Fuel issues are a litres/mileage record only, never a second expense. No `tms_fuel_stock_mode` flag; `tms_fuel_issues.source` stays `'purchase'`.
 5. VAT: transport services may be exempt in the tenant's jurisdiction — `vat_percent` defaults to 0 and the VAT head is only touched when non-zero.
 6. Whether vehicle purchase should create a fixed-asset register row (link only; asset module already exists).
