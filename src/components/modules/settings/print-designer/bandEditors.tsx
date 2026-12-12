@@ -972,7 +972,7 @@ export const TableBandEditor: React.FC<{
               )
             }
             label={t('uiLabel.Two tables, all defaults then only the changes')}
-            hint="The first table lists every default line; the second lists only what the buyer changed. Each table has its own columns: pick the table below, then add, remove or move its columns."
+            hint={t('uiLabel.First table lists every default line, second only what the buyer changed; each has its own columns, pick a table below to design it')}
           />
           {band.splitSides ? (
             <div className="mt-2 grid grid-cols-1 gap-2">
