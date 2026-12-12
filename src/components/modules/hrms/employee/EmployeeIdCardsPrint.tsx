@@ -97,7 +97,7 @@ const STYLES = (layout: CardLayout) => `
   }
   .idc-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; }
   .idc-table td {
-    border: 0.2mm solid ${BLUE}; padding: 0.3mm 0.7mm; font-size: 7pt; line-height: 1.15; vertical-align: top;
+    border: 0.2mm solid ${BLUE}; padding: 0.3mm 0.7mm; font-size: 7pt; line-height: 1.3; vertical-align: middle;
   }
   .idc-table td.idc-k { width: 42%; }
   .idc-v { font-weight: 600; overflow-wrap: anywhere; line-height: 1.3; min-height: 1.3em;

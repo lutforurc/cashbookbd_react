@@ -6,13 +6,26 @@ import { toast } from 'react-toastify';
 import { FiPrinter, FiX } from 'react-icons/fi';
 
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
-import { tabPill, TabLabel } from '../../../utils/others/RouteTabs';
+import { TAB_ACTIVE, tabPill, TabLabel } from '../../../utils/others/RouteTabs';
 import { FIELD_BASE, FIELD_PADDING } from '../../../../theme/fieldStyles';
 import httpService from '../../../services/httpService';
 import { API_EMPLOYEE_ID_CARD_SETTINGS_URL, API_EMPLOYEE_LIST_URL } from '../../../services/apiRoutes';
 import { resolveAssetUrl } from '../../../services/resolveAssetUrl';
 import EmployeeIdCardsPrint, { CardLayout, IdCardSettings } from './EmployeeIdCardsPrint';
 import { CardLang } from './idCardLabels';
+
+/**
+ * A choice drawn as a card in the tab pill's glow (TAB_ACTIVE, without its
+ * underline): the whole row clicks, the chosen one lights up like the
+ * Bangla/English pill above it.
+ */
+const optionCard = (active: boolean) =>
+  `flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition-all duration-200 ${
+    active
+      ? TAB_ACTIVE.replace(/\safter:\S+/g, '')
+      : 'border-slate-400/30 text-slate-600 hover:border-blue-500/50 hover:bg-slate-500/10 dark:text-slate-300'
+  }`;
+const RADIO = 'h-5 w-5 shrink-0 cursor-pointer accent-blue-500';
 
 type Filters = { branch_id?: string | number; department_id?: string; designation_id?: number; level_ids?: any[] };
 
@@ -141,13 +154,13 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
             {single ? (
               <div>{single.name}</div>
             ) : (
-              <div className="flex flex-col gap-1">
-                <label className="flex items-center gap-2">
-                  <input type="radio" checked={who === 'selected'} onChange={() => setWho('selected')} />
+              <div className="flex flex-col gap-2">
+                <label className={optionCard(who === 'selected')}>
+                  <input type="radio" className={RADIO} checked={who === 'selected'} onChange={() => setWho('selected')} />
                   {t('idCard.whoSelected', { count: selectedIds.length })}
                 </label>
-                <label className="flex items-center gap-2">
-                  <input type="radio" checked={who === 'filtered'} onChange={() => setWho('filtered')} />
+                <label className={optionCard(who === 'filtered')}>
+                  <input type="radio" className={RADIO} checked={who === 'filtered'} onChange={() => setWho('filtered')} />
                   {t('idCard.whoFiltered')}
                 </label>
               </div>
@@ -164,10 +177,10 @@ const EmployeeIdCardDialog = ({ open, onClose, selectedIds, single, filters }: P
 
           <div>
             <div className="mb-1 font-medium">{t('idCard.layout')}</div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-2">
               {layouts.map(([value, label, hint]) => (
-                <label key={value} className="flex items-start gap-2">
-                  <input type="radio" className="mt-1" checked={layout === value} onChange={() => setLayout(value)} />
+                <label key={value} className={`${optionCard(layout === value)} items-start`}>
+                  <input type="radio" className={`${RADIO} mt-0.5`} checked={layout === value} onChange={() => setLayout(value)} />
                   <span>
                     <span className="font-medium">{label}</span>
                     <span className="block text-xs text-gray-500">{hint}</span>
