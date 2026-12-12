@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiCheckCircle, FiEdit2, FiFilter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
+import { FiCheckCircle, FiEdit2, FiFilter, FiLayers, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 import SideDrawer from '../../../utils/components/SideDrawer';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
@@ -91,6 +91,8 @@ const UnitFittings = () => {
   // block set to the 1150 type that later needs its 1350 flats put right.
   const [replaceExisting, setReplaceExisting] = useState(false);
   const [replaceAsk, setReplaceAsk] = useState(false);
+  // A flat whose existing list would be replaced by "set this template on it".
+  const [unitApply, setUnitApply] = useState<any>(null);
   // Lines per printed sheet (0 = all on one) and the print type size, as on every report.
   const [perPage, setPerPage] = useState<number>(25);
   const [fontSize, setFontSize] = useState<number>(11);
@@ -204,6 +206,50 @@ const UnitFittings = () => {
       return;
     }
     await applyNow(false);
+  };
+
+  /**
+   * Put the template chosen in the toolbar on ONE flat. A flat that already has
+   * a list is asked about first and, on yes, cleared for that unit only -- the
+   * buyer's changes or a posted charge keep it, and the apply then skips it.
+   */
+  const applyToUnit = async (row: any, replace: boolean) => {
+    if (!templateId) {
+      toast.error(t('unitFittings.pickTemplate'));
+      return;
+    }
+    setBusy(`a${row.unit_id}`);
+    try {
+      if (replace) {
+        const cleared = await httpService.post(API_RE_FITTING_CLEAR_URL, {
+          building_id: buildingId,
+          unit_id: row.unit_id,
+        });
+        const refusedClear = refusedWith(cleared);
+        if (refusedClear) {
+          toast.error(refusedClear);
+          return;
+        }
+      }
+
+      const response = await httpService.post(API_RE_FITTING_APPLY_URL, {
+        building_id: buildingId,
+        template_id: templateId,
+        unit_id: row.unit_id,
+      });
+      const refused = refusedWith(response);
+      if (refused) {
+        toast.error(refused);
+        return;
+      }
+      const d = payloadOf(response) || {};
+      toast.success(t('unitFittings.applied', { applied: d.applied ?? 0, skipped: d.skipped ?? 0 }));
+      await loadUnits(buildingId);
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || t('fittings.failed'));
+    } finally {
+      setBusy('');
+    }
   };
 
   /** Take the list off every flat in view; flats with a buyer's change are kept by the server. */
@@ -359,6 +405,19 @@ const UnitFittings = () => {
         onCancel={() => setReplaceAsk(false)}
       />
 
+      <ConfirmModal
+        show={Boolean(unitApply)}
+        title={t('unitFittings.applyToUnit')}
+        message={t('unitFittings.applyToUnitAsk', { unit: unitApply?.unit_no || '' })}
+        loading={busy === `a${unitApply?.unit_id}`}
+        onConfirm={() => {
+          const row = unitApply;
+          setUnitApply(null);
+          if (row) void applyToUnit(row, true);
+        }}
+        onCancel={() => setUnitApply(null)}
+      />
+
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="min-w-0 sm:min-w-[16rem] sm:flex-1">
           <label className={`${FIELD_LABEL} text-sm`}>{t('unitFittings.building')}</label>
@@ -509,13 +568,25 @@ const UnitFittings = () => {
                   <td className="p-2 text-right tabular-nums">{Number(r.charge_total) > 0 ? money(r.charge_total) : '-'}</td>
                   <td className="p-2">{r.vr_no || '-'}</td>
                   <td className="p-2 text-right">
-                    <ButtonLoading
-                      label={t('unitFittings.editUnit')}
-                      icon={<FiEdit2 className="mr-1" />}
-                      size="sm"
-                      buttonLoading={busy === `u${r.unit_id}`}
-                      onClick={() => openUnit(r.unit_id)}
-                    />
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        title={t('unitFittings.applyToUnit')}
+                        aria-label={t('unitFittings.applyToUnit')}
+                        disabled={busy === `a${r.unit_id}`}
+                        onClick={() => (r.fitting_id ? setUnitApply(r) : applyToUnit(r, false))}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary transition hover:bg-primary/10 disabled:opacity-40 dark:text-blue-400"
+                      >
+                        <FiLayers className="h-[18px] w-[18px]" />
+                      </button>
+                      <ButtonLoading
+                        label={t('unitFittings.editUnit')}
+                        icon={<FiEdit2 className="mr-1" />}
+                        size="sm"
+                        buttonLoading={busy === `u${r.unit_id}`}
+                        onClick={() => openUnit(r.unit_id)}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

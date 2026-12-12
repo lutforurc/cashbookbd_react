@@ -5285,6 +5285,8 @@
     "samplesAsk": "Create three sample fitting templates from your Product List? Items that cannot be matched are left out, and templates that already exist are not touched.",
     "samplesDone": "{{created}} sample template(s) created, {{skipped}} already existed.",
     "samplesNone": "Could not build the samples — add the fitting products to the Product List first.",
+    "templateInUse": "Used on {{count}} unit(s)",
+    "templateInUseHint": "This template is set on {{count}} unit(s) in Unit Fittings and cannot be deleted. Remove it from those units first.",
     "lineCount": "Lines: {{count}}"
   },
   "unitFittings": {
@@ -5313,6 +5315,8 @@
     "replaceAsk": "{{count}} unit(s) here already have a list. Replace it with this template? Units with a buyer's change or a charge voucher are kept.",
     "replaced": "Cleared {{cleared}} list(s), kept {{kept}}, then set the template on {{applied}} unit(s); {{skipped}} skipped.",
     "editUnit": "Edit fittings",
+    "applyToUnit": "Set template on this unit",
+    "applyToUnitAsk": "Replace the existing list on unit {{unit}} with this template? A unit with a buyer's change or a charge voucher is kept.",
     "counts": "{{total}} units, {{withList}} with a list",
     "slNo": "SL",
     "unit": "Unit",

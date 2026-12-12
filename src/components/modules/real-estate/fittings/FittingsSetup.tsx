@@ -450,11 +450,16 @@ const FittingsSetup = () => {
           <div className="space-y-2">
             {templates.map((tp) => (
               <div key={tp.id} className="rounded border border-[rgb(var(--c-border))] p-2">
-                <div className="flex items-center">
+                <div className="flex flex-wrap items-center gap-y-1">
                   <span className="font-medium">{tp.name}</span>
                   <span className="ml-2 text-xs text-[rgb(var(--c-text-muted))]">
                     {t('fittings.lineCount', { count: tp.lines.length })} · {money(templateTotal(tp.lines))}
                   </span>
+                  {Number(tp.units_in_use) > 0 && (
+                    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+                      {t('fittings.templateInUse', { count: Number(tp.units_in_use) })}
+                    </span>
+                  )}
                   <div className="ml-auto flex items-center gap-1 whitespace-nowrap">
                     <button
                       type="button"
@@ -467,9 +472,14 @@ const FittingsSetup = () => {
                     </button>
                     <button
                       type="button"
-                      title={t('fittings.delete')}
-                      aria-label={t('fittings.delete')}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-danger transition hover:bg-danger/10"
+                      title={Number(tp.units_in_use) > 0
+                        ? t('fittings.templateInUseHint', { count: Number(tp.units_in_use) })
+                        : t('fittings.delete')}
+                      aria-label={Number(tp.units_in_use) > 0
+                        ? t('fittings.templateInUseHint', { count: Number(tp.units_in_use) })
+                        : t('fittings.delete')}
+                      disabled={Number(tp.units_in_use) > 0}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-danger transition hover:bg-danger/10 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent dark:disabled:text-slate-600"
                       onClick={() => setConfirm({ id: tp.id, name: tp.name })}
                     >
                       <FiTrash2 className="h-[19px] w-[19px]" />
