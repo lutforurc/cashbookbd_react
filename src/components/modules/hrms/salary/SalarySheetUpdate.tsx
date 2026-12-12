@@ -947,7 +947,7 @@ const SalarySheetUpdate = (user: any) => {
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
         <div>
           {/* <h1 className="text-xl font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
-            Salary Sheet Update
+            {t('uiLabel.Salary Sheet Update')}
           </h1> */}
           <p className="text-xl text-slate-600 dark:text-slate-100 font-semibold">
             {sourceRow?.payment_month ? formatPaymentMonth(sourceRow.payment_month) : ""}

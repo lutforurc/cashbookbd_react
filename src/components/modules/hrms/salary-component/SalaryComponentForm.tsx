@@ -36,6 +36,7 @@ interface SalaryComponentForm {
   rounding: string;
   include_in_gross: string;
   include_in_deduction_base: string;
+  is_provident_fund: string;
   salary_sheet_types: string;
   sort_order: string;
 }
@@ -56,6 +57,7 @@ const initialFormData: SalaryComponentForm = {
   rounding: 'none',
   include_in_gross: '1',
   include_in_deduction_base: '0',
+  is_provident_fund: '0',
   salary_sheet_types: 'monthly',
   sort_order: '0',
 };
@@ -151,6 +153,7 @@ const SalaryComponentForm = () => {
       rounding: loaded?.rounding ?? 'none',
       include_in_gross: String(loaded?.include_in_gross ?? '1'),
       include_in_deduction_base: String(loaded?.include_in_deduction_base ?? '0'),
+      is_provident_fund: String((loaded as any)?.is_provident_fund ?? '0'),
       salary_sheet_types: loaded?.salary_sheet_types || 'monthly',
       sort_order: String(loaded?.sort_order ?? '0'),
     });
@@ -207,6 +210,7 @@ const SalaryComponentForm = () => {
     prorate: Number(formData.prorate) ? 1 : 0,
     include_in_gross: Number(formData.include_in_gross) ? 1 : 0,
     include_in_deduction_base: Number(formData.include_in_deduction_base) ? 1 : 0,
+    is_provident_fund: formData.component_type === 'deduction' && Number(formData.is_provident_fund) ? 1 : 0,
     sort_order: Number(formData.sort_order) || 0,
   });
 
@@ -395,6 +399,20 @@ const SalaryComponentForm = () => {
               onChange={handleSelectChange}
               className="bg-transparent"
             />
+
+            {/* A company's own PF head: priced into the PF column and posted to
+              PF Payable instead of Staff Loan. Deductions only. */}
+            {formData.component_type === 'deduction' ? (
+              <DropdownCommon
+                id="is_provident_fund"
+                name="is_provident_fund"
+                label={k('isProvidentFund')}
+                value={formData.is_provident_fund}
+                data={yesNo}
+                onChange={handleSelectChange}
+                className="bg-transparent"
+              />
+            ) : null}
 
             <DropdownCommon
               id="salary_sheet_types"

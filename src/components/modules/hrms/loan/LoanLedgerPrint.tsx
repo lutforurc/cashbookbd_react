@@ -217,7 +217,7 @@ const LoanLedgerPrint = React.forwardRef<HTMLDivElement, Props>(
                           className="border border-gray-900 px-2 py-1 text-right"
                           colSpan={3}
                         >
-                          Balance
+                          {t('uiLabel.Balance')}
                         </td>
                         <td
                           style={{ fontSize: fs }}
