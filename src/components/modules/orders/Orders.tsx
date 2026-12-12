@@ -1027,7 +1027,11 @@ const Orders = () => {
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [handleTransactionPrint, selectedPrintOrder]);
+    // One print per chosen order. `handleTransactionPrint` has no stable
+    // identity -- react-to-print builds a new callback on every render -- so
+    // depending on it here re-opened the dialog after it was closed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPrintOrder]);
 
   const handleOrderTransactionPrint = async (order: any) => {
     try {
@@ -1042,8 +1046,6 @@ const Orders = () => {
         throw new Error('Order print payload not found');
       }
 
-      setSelectedPrintOrder(normalizeOrderPrintPayload(order, payload));
-
       // The branch's own layout for this paper, if it has designed one.
       //
       // Fetched beside the order rather than bundled into its endpoint, which
@@ -1051,16 +1053,22 @@ const Orders = () => {
       // asks to print, against a backend change to a payload three screens
       // read. It is allowed to fail: a branch with no layout, or a server a
       // patch behind, simply prints the sheet it always has.
+      //
+      // Fetched BEFORE the order is put on the page: adding the order first
+      // opened the built-in sheet and swapped to the designed one under it,
+      // which is how one click came to print twice.
+      let layout = null;
       try {
         const layoutResponse = await httpService.get(`${API_PRINT_TEMPLATE_URL}/sales_order`, {
           params: { branch_id: order?.branch_id ?? settings?.data?.branch?.id },
         });
-        const layout = layoutResponse?.data?.data?.data?.layout ?? null;
-
-        setOrderTemplate(layout ? normalizeTemplate(layout, 'sales_order') : null);
+        layout = layoutResponse?.data?.data?.data?.layout ?? null;
       } catch {
-        setOrderTemplate(null);
+        layout = null;
       }
+
+      setOrderTemplate(layout ? normalizeTemplate(layout, 'sales_order') : null);
+      setSelectedPrintOrder(normalizeOrderPrintPayload(order, payload));
     } catch (error) {
       console.error(error);
       toast.error(t('trxUi.orderPrintLoadFailed'));

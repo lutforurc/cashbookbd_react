@@ -1,8 +1,9 @@
 import { CARD } from '../../../../theme/surfaceStyles';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiEdit2, FiPlus, FiSave, FiTrash2, FiX } from 'react-icons/fi';
+import { FiEdit2, FiPlus, FiPrinter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import { Input } from '../../../utils/fields/FormControls';
 import { FIELD_BASE, FIELD_LABEL, FIELD_PADDING } from '../../../../theme/fieldStyles';
@@ -22,6 +23,7 @@ import {
   API_RE_FITTING_TEMPLATE_SAVE_URL,
 } from '../../../services/apiRoutes';
 import { Brand, BrandsPick, Product, ProductPick } from './FittingPickers';
+import FittingTemplatePrint from './FittingTemplatePrint';
 
 /**
  * Real estate step 8, the setup half: fitting templates ("1200 sft type").
@@ -123,6 +125,14 @@ const FittingsSetup = () => {
   const [busy, setBusy] = useState('');
   const [confirm, setConfirm] = useState<{ id: number; name: string } | null>(null);
   const [sampleConfirm, setSampleConfirm] = useState(false);
+  // The saved template whose sheet is on its way to the printer.
+  const [printTp, setPrintTp] = useState<any | null>(null);
+  const printRef = useRef<HTMLDivElement>(null);
+  const handlePrint = useReactToPrint({
+    contentRef: printRef,
+    documentTitle: printTp?.name ? `Fittings-${printTp.name}` : 'Fitting Template',
+    onAfterPrint: () => setPrintTp(null),
+  });
 
   const load = useCallback(async () => {
     const response = await httpService.get(API_RE_FITTING_TEMPLATES_URL);
@@ -353,6 +363,16 @@ const FittingsSetup = () => {
     }
   };
 
+  useEffect(() => {
+    if (!printTp) return undefined;
+    // The short wait is for the letterhead image PadPrinting loads.
+    const timer = window.setTimeout(() => handlePrint(), 250);
+    return () => window.clearTimeout(timer);
+    // One print per chosen template: react-to-print builds a new handle on
+    // every render, so depending on it here would re-open the dialog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [printTp]);
+
   const templateTotal = (lines: any[]) => lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
 
   return (
@@ -463,6 +483,15 @@ const FittingsSetup = () => {
                   <div className="ml-auto flex items-center gap-1 whitespace-nowrap">
                     <button
                       type="button"
+                      title={t('fittings.print')}
+                      aria-label={t('fittings.print')}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-600 transition hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/10"
+                      onClick={() => setPrintTp(tp)}
+                    >
+                      <FiPrinter className="h-[18px] w-[18px]" />
+                    </button>
+                    <button
+                      type="button"
                       title={t('fittings.edit')}
                       aria-label={t('fittings.edit')}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-md text-primary transition hover:bg-primary/10 dark:text-blue-400"
@@ -486,15 +515,37 @@ const FittingsSetup = () => {
                     </button>
                   </div>
                 </div>
-                <div className="mt-1 text-xs text-gray-600 dark:text-gray-300">
-                  {tp.lines.map((l: any) => `${l.product_name}${l.brands ? ` (${l.brands})` : ''} — ${Number(l.qty)} ${l.unit_name || ''}`).join(' · ')}
-                </div>
+                {tp.notes?.trim() ? (
+                  <div className="mt-1 text-xs text-gray-600 dark:text-gray-300">{tp.notes}</div>
+                ) : null}
               </div>
             ))}
             {!templates.length && <div className="p-3 text-center text-sm text-[rgb(var(--c-text-muted))]">{t('fittings.noTemplates')}</div>}
           </div>
         )}
       </section>
+
+      <div className="hidden">
+        {printTp ? (
+          <FittingTemplatePrint
+            ref={printRef}
+            template={printTp}
+            labels={{
+              printTitle: t('fittings.printTitle'),
+              itemName: t('fittings.itemName'),
+              brands: t('fittings.brands'),
+              qty: t('fittings.qty'),
+              rate: t('fittings.rate'),
+              amount: t('fittings.amount'),
+              total: t('fittings.total'),
+              notes: t('fittings.notes'),
+              slNo: t('fittings.slNo'),
+              customerSign: t('fittings.customerSign'),
+              companySign: t('fittings.companySign'),
+            }}
+          />
+        ) : null}
+      </div>
 
       <ConfirmModal
         show={!!confirm}

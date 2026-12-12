@@ -241,6 +241,8 @@ php artisan realestate:move-old-data --branch=<id> --building=<id> [--dry-run] [
 
 **কারিগরি:** টেবিল `re_fitting_templates`, `re_fitting_template_lines`, `re_unit_fittings`, `re_unit_fitting_lines`; permission `real.estate.fittings.view` / `.create` (real.estate.view থাকা role-এ একবার দেওয়া); সব `patch:add-unit-type`-এর `runRealEstateFittingsSchema()`-এ। API `UnitFittingController`, রুট `real-estate/fittings/*`।
 
+- **পার্কিং (১২/১২/২০২৬):** মালিকের সিদ্ধান্তে Unit Fittings-এ পার্কিং ইউনিটও আসে — ইউনিট তালিকা, Unit type (size), Apply ও Clear সবই `unit_type` `unit` ও `parking` দুটোই নেয় (`UnitFittingController::UNIT_TYPES`)। আগে শুধু `unit` ছিল, তাই পার্কিংয়ের ১২০ sqft সাইজ তালিকায় আসত না। পার্কিংয়ের ক্রেতা/চার্জও এখন ফ্ল্যাটের সেলের `parking_id` থেকে মেলে (`activeSale`)।
+
 **জানা সীমা:** চার্জ সরাসরি আয় (Sales গ্রুপ) — "বিক্রয় অগ্রিমে" সুইচ চালু থাকলেও হস্তান্তরের অপেক্ষা করে না।
 
 ---

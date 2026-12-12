@@ -5287,7 +5287,14 @@
     "samplesNone": "নমুনা তৈরি করা যায়নি — আগে Product List-এ ফিটিংসের পণ্যগুলো যোগ করুন।",
     "templateInUse": "{{count}}টি ইউনিটে ব্যবহৃত",
     "templateInUseHint": "এই টেমপ্লেট {{count}}টি ইউনিটে বসানো আছে, তাই ডিলিট করা যাবে না। আগে Unit Fittings থেকে ওই ইউনিটগুলোর তালিকা সরান।",
-    "lineCount": "লাইন: {{count}}"
+    "lineCount": "লাইন: {{count}}",
+    "print": "প্রিন্ট",
+    "printTitle": "ফিটিংসের তালিকা",
+    "amount": "টাকা",
+    "total": "মোট",
+    "slNo": "ক্রম",
+    "customerSign": "ক্রেতার সই",
+    "companySign": "কোম্পানির পক্ষে"
   },
   "unitFittings": {
     "title": "ইউনিট ফিটিংস",

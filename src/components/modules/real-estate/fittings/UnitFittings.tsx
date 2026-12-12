@@ -53,6 +53,18 @@ const iso = (date: Date | null) =>
 const dmy = (value?: string | null) => (value ? (formatAppDate(String(value).slice(0, 10)) || String(value)) : '');
 const num = (value: any): number | null => (value === null || value === undefined || value === '' ? null : Number(value));
 
+/** One colour per template, so two lists on one screen never look alike. */
+const TEMPLATE_COLORS = [
+  'text-sky-700 dark:text-sky-300',
+  'text-violet-700 dark:text-violet-300',
+  'text-rose-700 dark:text-rose-300',
+  'text-teal-700 dark:text-teal-300',
+  'text-indigo-700 dark:text-indigo-300',
+  'text-orange-700 dark:text-orange-300',
+  'text-fuchsia-700 dark:text-fuchsia-300',
+  'text-lime-700 dark:text-lime-300',
+];
+
 /** The same rule as the server's UnitFittingController::lineCharge. */
 export const lineCharge = (qty: number, rate: number, newQty: number | null, newRate: number | null) => {
   const nq = newQty ?? qty;
@@ -140,6 +152,18 @@ const UnitFittings = () => {
     () => Array.from(new Set(rows.map((r) => Number(r.size_sqft)).filter((s) => s > 0))).sort((a, b) => a - b),
     [rows],
   );
+  // Colour follows the template's place among the building's templates, so the
+  // same list keeps its colour while the table is filtered by size or status.
+  const templateColors = useMemo(() => {
+    const names = Array.from(
+      new Set(rows.map((r) => (r.fitting_id ? String(r.template_name || '') : '')).filter(Boolean)),
+    ).sort();
+    const map: Record<string, string> = {};
+    names.forEach((name, index) => {
+      map[name] = TEMPLATE_COLORS[index % TEMPLATE_COLORS.length];
+    });
+    return map;
+  }, [rows]);
   const filtersOn = !!appliedSize || appliedList !== 'all';
   // The flats the table shows, and the scope every bulk action works on.
   const inView = rows.filter((r) => {
@@ -563,8 +587,22 @@ const UnitFittings = () => {
                   <td className="p-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{index + 1}</td>
                   <td className="p-2 font-medium">{r.unit_no}{r.floor ? <span className="ml-1 text-xs text-[rgb(var(--c-text-muted))]">({r.floor})</span> : null}</td>
                   <td className="p-2 text-right tabular-nums">{Number(r.size_sqft) || '-'}</td>
-                  <td className="p-2">{r.customer || <span className="text-[rgb(var(--c-text-muted))]">{t('unitFittings.unsold')}</span>}</td>
-                  <td className="p-2">{r.fitting_id ? r.template_name || t('unitFittings.ownList') : <span className="text-[rgb(var(--c-text-muted))]">{t('unitFittings.noList')}</span>}</td>
+                  <td className="p-2">
+                    {r.customer ? (
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300">{r.customer}</span>
+                    ) : (
+                      <span className="font-medium text-amber-600 dark:text-amber-400">{t('unitFittings.unsold')}</span>
+                    )}
+                  </td>
+                  <td className="p-2">
+                    {r.fitting_id && r.template_name ? (
+                      <span className={`font-medium ${templateColors[r.template_name] || ''}`}>{r.template_name}</span>
+                    ) : r.fitting_id ? (
+                      <span className="text-[rgb(var(--c-text-muted))]">{t('unitFittings.ownList')}</span>
+                    ) : (
+                      <span className="text-[rgb(var(--c-text-muted))]">{t('unitFittings.noList')}</span>
+                    )}
+                  </td>
                   <td className="p-2 text-right tabular-nums">{Number(r.charge_total) > 0 ? money(r.charge_total) : '-'}</td>
                   <td className="p-2">{r.vr_no || '-'}</td>
                   <td className="p-2 text-right">
@@ -605,7 +643,14 @@ const UnitFittings = () => {
         title={open ? (
           <span>
             {open.unit.unit_no} {open.unit.floor ? <span className="text-sm font-normal text-[rgb(var(--c-text-muted))]">({open.unit.floor})</span> : null}
-            <span className="ml-2 text-base font-normal">— {open.customer || t('unitFittings.unsold')}</span>
+            <span className="ml-2 text-base font-normal">
+              —{' '}
+              {open.customer ? (
+                <span className="font-bold text-emerald-700 dark:text-emerald-300">{open.customer}</span>
+              ) : (
+                <span className="text-amber-600 dark:text-amber-400">{t('unitFittings.unsold')}</span>
+              )}
+            </span>
           </span>
         ) : ''}
         footer={open ? (
