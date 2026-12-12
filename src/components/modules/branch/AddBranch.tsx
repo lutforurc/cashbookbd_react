@@ -4419,9 +4419,6 @@ const AddBranch = () => {
               <div className="sticky bottom-0 z-20 mt-auto mb-2 rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]/95 px-3 py-2.5 shadow-lg backdrop-blur /95">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="mr-1 whitespace-nowrap text-xs font-medium text-gray-500 dark:text-gray-400">
-                      Step {currentStep + 1} of {steps.length}
-                    </span>
                     <ButtonLoading
                       // One step back; from the first step there is nowhere back but the list (owner, 4 Dec 2026).
                       onClick={() => (currentStep === 0 ? navigate('/branch/branch-list') : goToPreviousStep())}
