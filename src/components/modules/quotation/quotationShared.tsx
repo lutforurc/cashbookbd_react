@@ -4,10 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import dayjs from 'dayjs';
-import { FiCheck, FiCopy, FiEdit2, FiEye, FiFileText, FiRefreshCw, FiSend, FiX } from 'react-icons/fi';
+import { FiCheck, FiCopy, FiEdit2, FiEye, FiFileText, FiRefreshCw, FiSend, FiTrash2, FiX } from 'react-icons/fi';
 import httpService from '../../services/httpService';
 import {
   API_QUOTATION_COPY_URL,
+  API_QUOTATION_DELETE_URL,
   API_QUOTATION_REVISE_URL,
   API_QUOTATION_STATUS_URL,
 } from '../../services/apiRoutes';
@@ -102,7 +103,7 @@ export const isEditable = (status: any) => [1, 2, 3].includes(Number(status));
 /** A small bordered chip around a row's IconButton -- the list's row actions and the form's line buttons. */
 export const ROW_ICON_CHIP = 'h-8 w-8 rounded-md border border-[rgb(var(--c-border))] hover:bg-black/5 dark:hover:bg-white/10';
 
-type ConfirmKind = 'revise' | 'reject' | 'expiredInvoice' | null;
+type ConfirmKind = 'revise' | 'reject' | 'expiredInvoice' | 'delete' | null;
 
 /**
  * Every action a quotation row offers, decided by status and permission. The
@@ -159,6 +160,14 @@ export const QuotationActions = ({
     const data = await post(`${API_QUOTATION_COPY_URL}${id}`, {}, 'quotation.copied');
     if (data?.id) navigate(routes.quotation_edit.replace(':id', String(data.id)));
     else if (data !== null) onChanged();
+  };
+
+  const remove = async () => {
+    const data = await post(`${API_QUOTATION_DELETE_URL}${id}`, {}, 'quotation.deleted');
+    if (data === null) return;
+    // The list reloads in place; the View page has nothing left to show.
+    if (compact) onChanged();
+    else navigate(routes.quotation_list);
   };
 
   const toInvoice = () => navigate(`${routes.inv_sales}?quotation=${id}`);
@@ -225,6 +234,17 @@ export const QuotationActions = ({
         () => (row?.is_expired ? setConfirm('expiredInvoice') : toInvoice()),
         'primary',
       )}
+      {/* Only a rejected or an expired quotation may be removed for good; the
+          server refuses anything an invoice already points at. */}
+      {act(
+        (status === 4 || Boolean(row?.is_expired)) && !row?.converted_sales_id && can('quotation.edit'),
+        'delete',
+        t('quotation.actions.delete'),
+        <FiTrash2 className={icon} />,
+        () => setConfirm('delete'),
+        'danger',
+        'danger',
+      )}
 
       <ConfirmModal
         show={confirm !== null}
@@ -237,6 +257,7 @@ export const QuotationActions = ({
         onConfirm={() => {
           if (confirm === 'revise') void revise();
           else if (confirm === 'reject') void setStatus(4);
+          else if (confirm === 'delete') void remove();
           else {
             setConfirm(null);
             toInvoice();

@@ -48,7 +48,7 @@ const blankLine = (): Line => ({
   unit_id: '',
   unit_name: '',
   description: '',
-  qty: '1',
+  qty: '',
   rate: '',
 });
 
@@ -202,6 +202,14 @@ const QuotationForm = () => {
       toast.error(t('quotation.percentOver'));
       return;
     }
+    // Fixed or percent, neither amount may be more than the subtotal.
+    if (
+      (vatMode === 'fixed' && Number(vat) > subtotal + 0.005) ||
+      (discountMode === 'fixed' && Number(discount) > subtotal + 0.005)
+    ) {
+      toast.error(t('quotation.overSubtotal'));
+      return;
+    }
 
     const body = {
       customer_id: customer?.value || null,
@@ -257,44 +265,57 @@ const QuotationForm = () => {
     value: string,
     setValue: (value: string) => void,
     amount: number,
+    limit: number,
     nextId: string,
-  ) => (
-    <div className="py-1">
-      <div className="flex items-center justify-between gap-2">
-        <span className="shrink-0 whitespace-nowrap">{label}</span>
-        <div className="flex min-w-0 items-center justify-end gap-1">
-          <div className="w-24 min-w-0 shrink sm:w-36">
-            <DropdownCommon
-              id={`quotation${name}Type`}
-              name={`${name.toLowerCase()}_type`}
-              value={mode}
-              onChange={(e) => setMode(e.target.value as ValueMode)}
-              onKeyDown={(e) => handleInputKeyDown(e, `quotation${name}`)}
-              data={[
-                { id: 'fixed', name: t('quotation.fixed') },
-                { id: 'percent', name: t('quotation.percent') },
-              ]}
-            />
-          </div>
-          <div className="w-24 min-w-0 shrink sm:w-28">
-            <InputElement
-              id={`quotation${name}`}
-              name={name.toLowerCase()}
-              type="number"
-              min={0}
-              max={mode === 'percent' ? 100 : undefined}
-              value={value}
-              placeholder={mode === 'percent' ? '0 %' : '0.00'}
-              className="text-right"
-              onChange={(e) => setValue(e.target.value)}
-              onKeyDown={(e) => handleInputKeyDown(e, nextId)}
-            />
+  ) => {
+    // 100% of the subtotal is the most a percentage can be; a fixed amount is
+    // held to the subtotal itself.
+    const cap = mode === 'percent' ? 100 : Math.round(limit * 100) / 100;
+    const over = Number(value) > cap + 0.005;
+
+    return (
+      <div className="py-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="shrink-0 whitespace-nowrap">{label}</span>
+          <div className="flex min-w-0 items-center justify-end gap-1">
+            <div className="w-24 min-w-0 shrink sm:w-36">
+              <DropdownCommon
+                id={`quotation${name}Type`}
+                name={`${name.toLowerCase()}_type`}
+                value={mode}
+                onChange={(e) => setMode(e.target.value as ValueMode)}
+                onKeyDown={(e) => handleInputKeyDown(e, `quotation${name}`)}
+                data={[
+                  { id: 'fixed', name: t('quotation.fixed') },
+                  { id: 'percent', name: t('quotation.percent') },
+                ]}
+              />
+            </div>
+            <div className="w-24 min-w-0 shrink sm:w-28">
+              <InputElement
+                id={`quotation${name}`}
+                name={name.toLowerCase()}
+                type="number"
+                min={0}
+                max={cap}
+                value={value}
+                placeholder={mode === 'percent' ? '0 %' : '0.00'}
+                className="text-right"
+                onChange={(e) => setValue(e.target.value)}
+                onKeyDown={(e) => handleInputKeyDown(e, nextId)}
+              />
+            </div>
           </div>
         </div>
+        {mode === 'percent' ? <div className="text-right text-xs text-[rgb(var(--c-text-muted))]">= {money(amount)}</div> : null}
+        {over ? (
+          <div role="alert" className="text-right text-xs text-danger">
+            {t('quotation.overSubtotal')}
+          </div>
+        ) : null}
       </div>
-      {mode === 'percent' ? <div className="text-right text-xs text-[rgb(var(--c-text-muted))]">= {money(amount)}</div> : null}
-    </div>
-  );
+    );
+  };
 
   const th = 'px-2 py-2 font-medium whitespace-nowrap';
   const td = 'px-2 py-1.5 align-top';
@@ -509,6 +530,13 @@ const QuotationForm = () => {
             label={t('quotation.addLine')}
             icon={<FiPlus className="text-lg" />}
             onClick={() => {
+              // One empty line is always there to type into; a second is refused
+              // and the cursor goes to the one already waiting.
+              const empty = lines.find((line) => !line.product_id);
+              if (empty) {
+                document.getElementById(`product-${empty.key}`)?.focus();
+                return;
+              }
               const next = blankLine();
               setLines((list) => [...list, next]);
               // The new line's product box takes the cursor, so Enter keeps the cycle going.
@@ -547,8 +575,8 @@ const QuotationForm = () => {
             <span>{t('quotation.subtotal')}</span>
             <span>{money(totals.subtotal)}</span>
           </div>
-          {valueRow('Vat', t('uiLabel.TDS / VAT'), vatMode, setVatMode, vat, setVat, vatAmount, 'quotationDiscountType')}
-          {valueRow('Discount', t('quotation.discount'), discountMode, setDiscountMode, discount, setDiscount, discountAmount, 'quotationSave')}
+          {valueRow('Vat', t('uiLabel.TDS / VAT'), vatMode, setVatMode, vat, setVat, vatAmount, subtotal, 'quotationDiscountType')}
+          {valueRow('Discount', t('quotation.discount'), discountMode, setDiscountMode, discount, setDiscount, discountAmount, subtotal, 'quotationSave')}
           <div className="mt-1 flex justify-between border-t border-[rgb(var(--c-border))] pt-2 text-base font-semibold">
             <span>{t('quotation.total')}</span>
             <span>{money(totals.total)}</span>

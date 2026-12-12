@@ -929,6 +929,8 @@ export const API_QUOTATION_UPDATE_URL = `${API_BASE_URL}/quotation/update/`;
 export const API_QUOTATION_STATUS_URL = `${API_BASE_URL}/quotation/status/`;
 export const API_QUOTATION_REVISE_URL = `${API_BASE_URL}/quotation/revise/`;
 export const API_QUOTATION_COPY_URL = `${API_BASE_URL}/quotation/copy/`;
+// Permanent delete of a rejected or an expired quotation (and its lines).
+export const API_QUOTATION_DELETE_URL = `${API_BASE_URL}/quotation/delete/`;
 export const API_QUOTATION_PREFILL_URL = `${API_BASE_URL}/quotation/prefill/`;
 export const API_QUOTATION_CUSTOMER_MATCH_URL = `${API_BASE_URL}/quotation/customer-match`;
 export const API_QUOTATION_SETTINGS_URL = `${API_BASE_URL}/quotation/settings`;

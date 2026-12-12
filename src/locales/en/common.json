@@ -6362,6 +6362,7 @@
     "statusSaved": "Status updated.",
     "revised": "New revision created. Edit it and send it again.",
     "copied": "Copied as a new quotation.",
+    "deleted": "Quotation deleted.",
     "saved": "Quotation {{no}} saved.",
     "cancel": "Cancel",
     "actions": {
@@ -6372,7 +6373,8 @@
       "markSent": "Mark Sent",
       "markAccepted": "Mark Accepted",
       "markRejected": "Mark Rejected",
-      "createInvoice": "Create Invoice"
+      "createInvoice": "Create Invoice",
+      "delete": "Delete"
     },
     "confirm": {
       "reviseTitle": "Revise quotation?",
@@ -6383,7 +6385,10 @@
       "rejectOk": "Mark Rejected",
       "expiredInvoiceTitle": "Quotation expired",
       "expiredInvoice": "Quotation {{no}} was valid until {{date}}. Prices may have changed. Create the invoice anyway?",
-      "expiredInvoiceOk": "Create Invoice"
+      "expiredInvoiceOk": "Create Invoice",
+      "deleteTitle": "Delete quotation permanently?",
+      "delete": "Quotation {{no}} and its lines will be removed from the database for good. This cannot be undone.",
+      "deleteOk": "Delete Permanently"
     },
     "prospectHint": "Or, for someone who is not a customer yet, type their name and mobile:",
     "prospectName": "Name",
@@ -6418,6 +6423,7 @@
     "percent": "Percentage (%)",
     "valueType": "Fixed amount or percentage of the subtotal",
     "percentOver": "A percentage cannot be more than 100.",
+    "overSubtotal": "TDS / VAT and Discount cannot be more than the subtotal.",
     "save": "Save",
     "saveDraft": "Save as Draft",
     "saveSent": "Save & Mark Sent",
