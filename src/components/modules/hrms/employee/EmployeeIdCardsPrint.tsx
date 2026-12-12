@@ -183,6 +183,16 @@ const CardBack = ({ row, lang, issueDate, settings }: Omit<Props, 'rows' | 'layo
   // No issue date (left blank to write by hand) means no expiry date either.
   const validity = `${cardDigits(years, lang)} ${L.years}${expiry ? ` (${lang === 'bn' ? `${expiry} ${L.until}` : `${L.until} ${expiry}`})` : ''}`;
   const contactName = pick(branch, 'name', lang) || pick(company, 'name', lang);
+  // What a phone reads on scanning: plain English lines, empty ones left out,
+  // short enough to stay scannable at 14 mm (owner, 12 Dec 2026).
+  const qrText = [
+    idNo && `ID: ${idNo}`,
+    row.name && `Name: ${row.name}`,
+    row.designation_name && `Designation: ${row.designation_name}`,
+    row.mobile && `Mobile: ${row.mobile}`,
+    row.blood_group && `Blood: ${row.blood_group}`,
+    company?.name,
+  ].filter(Boolean).join('\n');
   const contactAddress = pick(branch, 'address', lang) || pick(company, 'address', lang);
 
   return (
@@ -224,9 +234,9 @@ const CardBack = ({ row, lang, issueDate, settings }: Omit<Props, 'rows' | 'layo
             {branch?.phone ? <div className="idc-line">{L.phone}: {cardDigits(branch.phone, lang)}</div> : null}
             {branch?.email ? <div className="idc-line">{L.email}: {branch.email}</div> : null}
           </div>
-          {idNo ? (
+          {qrText ? (
             // SVG, not canvas: a canvas QR prints at screen resolution and scans badly.
-            <QRCode type="svg" value={idNo} size={60} bordered={false} style={{ width: '14mm', height: '14mm', padding: 0, flex: '0 0 auto' }} />
+            <QRCode type="svg" value={qrText} errorLevel="L" size={60} bordered={false} style={{ width: '14mm', height: '14mm', padding: 0, flex: '0 0 auto' }} />
           ) : null}
         </div>
       </div>
