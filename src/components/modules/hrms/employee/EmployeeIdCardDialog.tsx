@@ -22,7 +22,9 @@ import { CardLang } from './idCardLabels';
 const optionCard = (active: boolean) =>
   `flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition-all duration-200 ${
     active
-      ? TAB_ACTIVE.replace(/\safter:\S+/g, '')
+      // Without its underline, and without its semibold: a chosen card's words
+      // keep their size and weight, only the colour and glow change.
+      ? TAB_ACTIVE.replace(/\safter:\S+/g, '').replace('font-semibold', '')
       : 'border-slate-400/30 text-slate-600 hover:border-blue-500/50 hover:bg-slate-500/10 dark:text-slate-300'
   }`;
 const RADIO = 'h-5 w-5 shrink-0 cursor-pointer accent-blue-500';
