@@ -214,6 +214,7 @@ export const UNIT_HANDOVER_LINE_FIELDS: FieldDef[] = [
   { key: 'uh_sale_price', name: 'Sale Price', group: 'line', numeric: true, format: 'money' },
   { key: 'uh_received', name: 'Received', group: 'line', numeric: true, format: 'money' },
   { key: 'uh_due', name: 'Due', group: 'line', numeric: true, format: 'money' },
+  { key: 'uh_due_pct', name: 'Due %', group: 'line' },
   { key: 'uh_share', name: 'Landowner Share', group: 'line', numeric: true, format: 'money' },
   { key: 'uh_cost', name: 'Handover Cost', group: 'line', numeric: true, format: 'money' },
   { key: 'uh_state', name: 'State', group: 'line' },
@@ -238,6 +239,7 @@ export const unitHandoverPaper = (): PrintTemplate =>
       { field: 'uh_sale_price', label: 'Sale Price', width: 12, align: 'right' },
       { field: 'uh_received', label: 'Received', width: 11, align: 'right' },
       { field: 'uh_due', label: 'Due', width: 10, align: 'right' },
+      { field: 'uh_due_pct', label: 'Due %', width: 8, align: 'right', valign: 'middle' },
       { field: 'uh_share', label: 'Share', width: 10, align: 'right' },
       { field: 'uh_cost', label: 'Cost', width: 10, align: 'right' },
       { field: 'uh_state', label: 'State', width: 13, align: 'left' },
@@ -251,8 +253,8 @@ export const UNIT_HANDOVER_PRESETS: PresetDef[] = [
 export const UNIT_HANDOVER_SAMPLE: DocumentData = {
   basic: { uh_building: 'Shantipark Tower', uh_date: '11/12/2026', uh_completed_on: '30/11/2026', uh_building_cost: 48000000, branch_name: 'Head Office' },
   products: [
-    { sl: 1, uh_unit: 'Unit 4/A', uh_customer: 'Abdul Karim', uh_sale_price: 4500000, uh_received: 4500000, uh_due: 0, uh_share: 0, uh_cost: 0, uh_state: 'Handed over', uh_handover_date: '05/12/2026', uh_vr_no: '12-261200004' },
-    { sl: 2, uh_unit: 'Unit 6/B', uh_customer: 'Rahima Begum', uh_sale_price: 5200000, uh_received: 4500000, uh_due: 700000, uh_share: 0, uh_cost: 0, uh_state: 'Sold', uh_handover_date: '', uh_vr_no: '' },
+    { sl: 1, uh_unit: 'Unit 4/A', uh_customer: 'Abdul Karim', uh_sale_price: 4500000, uh_received: 4500000, uh_due: 0, uh_due_pct: '0.00%', uh_share: 0, uh_cost: 0, uh_state: 'Handed over', uh_handover_date: '05/12/2026', uh_vr_no: '12-261200004' },
+    { sl: 2, uh_unit: 'Unit 6/B', uh_customer: 'Rahima Begum', uh_sale_price: 5200000, uh_received: 4500000, uh_due: 700000, uh_due_pct: '13.46%', uh_share: 0, uh_cost: 0, uh_state: 'Sold', uh_handover_date: '', uh_vr_no: '' },
   ],
 };
 
@@ -479,6 +481,9 @@ export const toUnitHandoverData = (opts: {
       uh_sale_price: Number(row?.sale_total) || 0,
       uh_received: Number(row?.received) || 0,
       uh_due: Number(row?.due) || 0,
+      uh_due_pct: Number(row?.sale_total) > 0
+        ? `${(((Number(row?.due) || 0) / Number(row.sale_total)) * 100).toFixed(2)}%`
+        : '-',
       uh_share: Number(row?.share) || 0,
       uh_cost: Number(row?.cost) || 0,
       uh_state: opts.stateLabel ? opts.stateLabel(row) : row?.state || '',

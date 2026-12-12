@@ -245,6 +245,17 @@ const UnitHandover = () => {
 
   const sum = (pick: (row: any) => any) => rows.reduce((total: number, row: any) => total + (Number(pick(row)) || 0), 0);
 
+  /** How much of the sale price is still owed, as a percentage. */
+  const duePercent = (row: any): number | null => {
+    const sale = Number(row?.sale_total) || 0;
+    return sale > 0 ? ((Number(row?.due) || 0) / sale) * 100 : null;
+  };
+
+  const totalSale = sum((row) => row.sale_total);
+  const totalDue = sum((row) => row.due);
+  const totalDuePercent = totalSale > 0 ? (totalDue / totalSale) * 100 : null;
+  const percentText = (value: number | null) => (value === null ? '-' : `${value.toFixed(2)}%`);
+
   const handOver = (row: any) => {
     if (!iso(date)) {
       toast.error(t('handover.pickDate'));
@@ -441,6 +452,7 @@ const UnitHandover = () => {
                   <th className="p-2 text-right font-medium">{t('handover.salePrice')}</th>
                   <th className="p-2 text-right font-medium">{t('handover.received')}</th>
                   <th className="p-2 text-right font-medium">{t('handover.due')}</th>
+                  <th className="p-2 text-right font-medium">{t('handover.duePct')}</th>
                   <th className="p-2 text-right font-medium">{t('handover.share')}</th>
                   <th className="p-2 text-right font-medium">{t('handover.cost')}</th>
                   <th className="p-2 font-medium">{t('handover.state')}</th>
@@ -472,6 +484,9 @@ const UnitHandover = () => {
                       <td className="p-2 text-right tabular-nums text-emerald-700 dark:text-emerald-300">{money(row.received)}</td>
                       <td className={`p-2 text-right tabular-nums ${row.due > 0 ? 'font-medium text-rose-600 dark:text-rose-400' : ''}`}>
                         {money(row.due)}
+                      </td>
+                      <td className={`p-2 text-right tabular-nums ${row.due > 0 ? 'font-medium text-rose-600 dark:text-rose-400' : ''}`}>
+                        {percentText(duePercent(row))}
                       </td>
                       <td className="p-2 text-right tabular-nums text-gray-600 dark:text-gray-300">
                         {(Number(row.share) * 100).toFixed(2)}%
@@ -554,7 +569,8 @@ const UnitHandover = () => {
                   <td className="p-2" colSpan={3}>{t('handover.total')}</td>
                   <td className="p-2 text-right tabular-nums">{money(sum((row) => row.sale_total))}</td>
                   <td className="p-2 text-right tabular-nums text-emerald-700 dark:text-emerald-300">{money(sum((row) => row.received))}</td>
-                  <td className="p-2 text-right tabular-nums text-rose-600 dark:text-rose-400">{money(sum((row) => row.due))}</td>
+                  <td className="p-2 text-right tabular-nums text-rose-600 dark:text-rose-400">{money(totalDue)}</td>
+                  <td className="p-2 text-right tabular-nums text-rose-600 dark:text-rose-400">{percentText(totalDuePercent)}</td>
                   <td className="p-2 text-right tabular-nums">{(sum((row) => row.share) * 100).toFixed(2)}%</td>
                   <td className="p-2 text-right tabular-nums">{money(sum((row) => (row.handover ? row.handover.cost : row.cost)))}</td>
                   <td className="p-2" colSpan={2}></td>
@@ -685,6 +701,7 @@ const UnitHandover = () => {
                 salePrice: t('handover.salePrice'),
                 received: t('handover.received'),
                 due: t('handover.due'),
+                duePct: t('handover.duePct'),
                 share: t('handover.share'),
                 cost: t('handover.cost'),
                 state: t('handover.state'),
