@@ -51,6 +51,8 @@ import {
   saleReceipts,
 } from "./soldUnitReport";
 import SoldUnitListPrint from "./SoldUnitListPrint";
+import { useSavedPaper } from "../../../utils/print-designer/useSavedPaper";
+import { toSoldUnitData } from "../../../utils/print-designer/papers/realEstatePapers";
 import SaleNomineeModal from "./SaleNomineeModal";
 import { formatMobile, useMobileFormat } from '../../../utils/utils-functions/mobileFormat';
 import Pagination from "../../../utils/utils-functions/Pagination";
@@ -250,6 +252,8 @@ const SoldUnitList: React.FC = () => {
     contentRef: printRef,
     documentTitle: "Customer Wise Sold Unit List",
   });
+  // The branch's own Paper Layout when it has one, else the sheet above.
+  const { printPaper, paper } = useSavedPaper('sold_unit_list', 'Customer Wise Sold Unit List');
 
   /**
    * The allotment letter is built server side, so it is fetched with the auth
@@ -635,6 +639,11 @@ const SoldUnitList: React.FC = () => {
     return `${from} to ${to}`;
   }, [dateFrom, dateTo]);
 
+  const printList = () =>
+    void printPaper({
+      build: () => toSoldUnitData({ customers, totals, period: periodLabel }),
+      fallback: handlePrint,
+    });
 
   return (
     <>
@@ -729,7 +738,7 @@ const SoldUnitList: React.FC = () => {
         />
 
         <ButtonLoading
-          onClick={handlePrint}
+          onClick={printList}
           buttonLoading={false}
           label={t('uiLabel.Print')}
           className="mr-0 whitespace-nowrap text-center"
@@ -1235,6 +1244,7 @@ const SoldUnitList: React.FC = () => {
 
       {/* PRINT */}
       <div className="hidden">
+        {paper}
         <SoldUnitListPrint
           ref={printRef}
           customers={customers}

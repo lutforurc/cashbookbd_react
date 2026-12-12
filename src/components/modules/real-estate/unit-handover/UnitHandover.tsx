@@ -26,6 +26,8 @@ import {
   API_UNIT_HANDOVER_UNITS_URL,
 } from '../../../services/apiRoutes';
 import UnitHandoverPrint from './UnitHandoverPrint';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toUnitHandoverData } from '../../../utils/print-designer/papers/realEstatePapers';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
 
 /**
@@ -106,6 +108,8 @@ const UnitHandover = () => {
   // A flat whose buyer still owes: asked about in the app's own dialog, not the browser's.
   const [owing, setOwing] = useState<any>(null);
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('handover.printTitle') });
+  // The branch's own Paper Layout when it has one, else the sheet above.
+  const { printPaper, paper } = useSavedPaper('unit_handover_list', t('handover.printTitle'));
 
   const stateLabel: Record<UnitState, string> = {
     handed: t('handover.handedOver'),
@@ -113,6 +117,24 @@ const UnitHandover = () => {
     landowner: t('handover.landownerShare'),
     unsold: t('handover.unsold'),
   };
+
+  const buildingLabel = (() => {
+    const b = buildings.find((x) => String(x.id) === String(buildingId));
+    return b ? `${b.project_name} — ${b.name}` : data?.building?.name || '';
+  })();
+
+  const printList = () =>
+    void printPaper({
+      build: () =>
+        toUnitHandoverData({
+          data,
+          buildingName: buildingLabel,
+          stateLabel: (row) => stateLabel[stateOf(row)],
+        }),
+      fallback: handlePrint,
+      rowsPerPage: perPage,
+      fontSize,
+    });
 
   useEffect(() => {
     httpService
@@ -327,7 +349,7 @@ const UnitHandover = () => {
               onChange={(e: any) => setFontSize(Number(e.target.value) || 10)}
               className="w-20! text-center"
             />
-            <PrintButton label={t('handover.print')} onClick={handlePrint} className="px-6" />
+            <PrintButton label={t('handover.print')} onClick={printList} className="px-6" />
           </div>
         )}
       </div>
@@ -679,16 +701,14 @@ const UnitHandover = () => {
           />
 
           <div className="hidden">
+            {paper}
             <UnitHandoverPrint
               ref={printRef}
               data={data}
               rowsPerPage={perPage}
               fontSize={fontSize}
               stateLabel={stateLabel}
-              buildingName={(() => {
-                const b = buildings.find((x) => String(x.id) === String(buildingId));
-                return b ? `${b.project_name} — ${b.name}` : data?.building?.name || '';
-              })()}
+              buildingName={buildingLabel}
               labels={{
                 title: t('handover.printTitle'),
                 completedOn: t('handover.completedOn', { date: dmy(completedOn) }),

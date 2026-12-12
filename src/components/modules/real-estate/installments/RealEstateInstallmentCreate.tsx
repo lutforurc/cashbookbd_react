@@ -11,6 +11,9 @@ import { Button, ButtonLoading, PrintButton } from '../../../../pages/UiElements
 import PrintFontInput from '../../../utils/fields/PrintFontInput';
 import InstallmentStatementPrint from './InstallmentStatementPrint';
 import { buildStatementPlan, type StatementPlan } from './installmentStatement';
+import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import { toInstallmentStatementData } from '../../../utils/print-designer/papers/realEstatePapers';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
 import InputElement from '../../../utils/fields/InputElement';
@@ -20,6 +23,7 @@ import thousandSeparator from '../../../utils/utils-functions/thousandSeparator'
 import httpService from '../../../services/httpService';
 import {
   API_CHART_OF_ACCOUNTS_DDL_L4_URL,
+  API_PRINT_TEMPLATE_URL,
   API_INSTALLMENT_DETAILS_BY_ID_URL,
   API_UNIT_SALE_DDL_URL,
   API_UNIT_SALE_INSTALLMENT_CREATE_URL,
@@ -227,6 +231,20 @@ export default function RealEstateInstallmentCreate() {
     documentTitle: 'Installment Statement',
     onAfterPrint: () => setStatementPlan(null),
   });
+  // The branch's own Paper Layout, when it has saved one for this statement.
+  const [designDoc, setDesignDoc] = useState<{ template: any; data: any } | null>(null);
+  const designDocRef = useRef<HTMLDivElement>(null);
+  const printDesignDoc = useReactToPrint({
+    contentRef: designDocRef,
+    documentTitle: 'Installment Statement',
+    onAfterPrint: () => setDesignDoc(null),
+  });
+  useEffect(() => {
+    if (!designDoc) return undefined;
+    const timer = setTimeout(() => printDesignDoc(), 250);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [designDoc]);
 
   const handlePrintFontSizeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(event.target.value, 10);
@@ -281,20 +299,35 @@ export default function RealEstateInstallmentCreate() {
         summary?.customer?.address,
       );
 
-      setStatementPlan(
-        buildStatementPlan({
-          rows: savedInstallments,
-          customerName: summary?.customer?.name,
-          customerId,
-          customerAddress,
-          unitNo: stripLabelPrefix(summary?.booking?.unit_label, /^unit\s*#?\s*[:.-]?\s*/i),
-          parkingNo:
-            parkingLabel && parkingLabel !== '-'
-              ? stripLabelPrefix(parkingLabel, /^p(?:arking)?\s*#?\s*[:.-]?\s*/i)
-              : '',
-          saleDate: summary?.meta?.sale_date,
-        }),
-      );
+      const plan = buildStatementPlan({
+        rows: savedInstallments,
+        customerName: summary?.customer?.name,
+        customerId,
+        customerAddress,
+        unitNo: stripLabelPrefix(summary?.booking?.unit_label, /^unit\s*#?\s*[:.-]?\s*/i),
+        parkingNo:
+          parkingLabel && parkingLabel !== '-'
+            ? stripLabelPrefix(parkingLabel, /^p(?:arking)?\s*#?\s*[:.-]?\s*/i)
+            : '',
+        saleDate: summary?.meta?.sale_date,
+      });
+
+      let layout: any = null;
+      try {
+        const response = await httpService.get(`${API_PRINT_TEMPLATE_URL}/installment_statement`);
+        layout = response?.data?.data?.data?.layout ?? null;
+      } catch {
+        layout = null;
+      }
+
+      if (layout) {
+        setDesignDoc({
+          template: normalizeTemplate(layout, 'installment_statement'),
+          data: toInstallmentStatementData({ plan, planIndex: 1, planCount: 1 }),
+        });
+      } else {
+        setStatementPlan(plan);
+      }
     } finally {
       setStatementLoading(false);
     }
@@ -1157,7 +1190,9 @@ export default function RealEstateInstallmentCreate() {
             pointerEvents: 'none',
           }}
         >
-          {statementPlan ? (
+          {designDoc ? (
+            <DocumentPrint ref={designDocRef} template={designDoc.template} data={designDoc.data} />
+          ) : statementPlan ? (
             <InstallmentStatementPrint
               ref={printRef}
               plans={[statementPlan]}

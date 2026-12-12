@@ -151,10 +151,12 @@ export const UNIT_FITTINGS_LINE_FIELDS: FieldDef[] = [
   { key: 'uf_unit_name', name: 'Unit', group: 'line' },
   { key: 'uf_qty', name: 'Qty', group: 'line', numeric: true, format: 'money' },
   { key: 'uf_rate', name: 'Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'uf_line_total', name: 'Total', group: 'line', numeric: true, format: 'money' },
   { key: 'uf_new_item', name: 'Taken Item', group: 'line' },
   { key: 'uf_new_brands', name: 'Taken Brand', group: 'line' },
   { key: 'uf_new_qty', name: 'Taken Qty', group: 'line', numeric: true, format: 'money' },
   { key: 'uf_new_rate', name: 'Taken Rate', group: 'line', numeric: true, format: 'money' },
+  { key: 'uf_new_total', name: 'Taken Total', group: 'line', numeric: true, format: 'money' },
   { key: 'uf_charge', name: 'Charge', group: 'line', numeric: true, format: 'money' },
 ];
 
@@ -171,15 +173,25 @@ export const unitFittingsPaper = (): PrintTemplate =>
       { field: 'uf_total', label: 'Total Charge' },
     ],
     columns: [
+      { field: 'sl', label: 'Sl', width: 3, align: 'center' },
+      { field: 'uf_item', label: 'Item', width: 20, align: 'left' },
+      { field: 'uf_brands', label: 'Brand', width: 10, align: 'left' },
+      { field: 'uf_unit_name', label: 'Unit', width: 5, align: 'center' },
+      { field: 'uf_qty', label: 'Qty', width: 5, align: 'right' },
+      { field: 'uf_rate', label: 'Rate', width: 6, align: 'right' },
+      { field: 'uf_line_total', label: 'Total', width: 8, align: 'right' },
+    ],
+    // The owner's paper: every default line on top, only the buyer's changes
+    // underneath, each table with its own columns (2026-12-12).
+    splitColumns: [
       { field: 'sl', label: 'Sl', width: 4, align: 'center' },
-      { field: 'uf_item', label: 'Item', width: 24, align: 'left' },
-      { field: 'uf_brands', label: 'Brand', width: 13, align: 'left' },
-      { field: 'uf_unit_name', label: 'Unit', width: 7, align: 'center' },
-      { field: 'uf_qty', label: 'Qty', width: 7, align: 'right' },
+      { field: 'uf_item', label: 'Item', width: 22, align: 'left' },
       { field: 'uf_rate', label: 'Rate', width: 9, align: 'right' },
-      { field: 'uf_new_item', label: 'Taken', width: 20, align: 'left' },
-      { field: 'uf_new_qty', label: 'Taken Qty', width: 8, align: 'right' },
-      { field: 'uf_charge', label: 'Charge', width: 8, align: 'right' },
+      { field: 'uf_new_item', label: 'Taken', width: 22, align: 'left' },
+      { field: 'uf_new_qty', label: 'Taken Qty', width: 9, align: 'right' },
+      { field: 'uf_new_rate', label: 'Taken Rate', width: 10, align: 'right' },
+      { field: 'uf_new_total', label: 'Taken Total', width: 12, align: 'right' },
+      { field: 'uf_charge', label: 'Charge', width: 12, align: 'right' },
     ],
   });
 
@@ -190,8 +202,8 @@ export const UNIT_FITTINGS_PRESETS: PresetDef[] = [
 export const UNIT_FITTINGS_SAMPLE: DocumentData = {
   basic: { uf_building: 'Shantipark Tower', uf_unit: 'Unit 4/A', uf_size: '1250 sqft', uf_customer: 'Abdul Karim', uf_date: '11/12/2026', uf_total: 28500, branch_name: 'Head Office' },
   products: [
-    { sl: 1, uf_item: 'Kitchen Cabinet', uf_brands: 'Local', uf_unit_name: 'Set', uf_qty: 1, uf_rate: 18000, uf_new_item: 'Kitchen Cabinet', uf_new_brands: 'Local', uf_new_qty: 1, uf_new_rate: 18000, uf_charge: 0 },
-    { sl: 2, uf_item: 'Geyser', uf_brands: 'Walton', uf_unit_name: 'Pcs', uf_qty: 1, uf_rate: 8500, uf_new_item: 'Geyser', uf_new_brands: 'Singer', uf_new_qty: 1, uf_new_rate: 11300, uf_charge: 2800 },
+    { sl: 1, uf_item: 'Kitchen Cabinet', uf_brands: 'Local', uf_unit_name: 'Set', uf_qty: 1, uf_rate: 18000, uf_line_total: 18000, uf_new_item: 'Kitchen Cabinet', uf_new_brands: 'Local', uf_new_qty: 1, uf_new_rate: 18000, uf_new_total: 18000, uf_charge: 0 },
+    { sl: 2, uf_item: 'Geyser', uf_brands: 'Walton', uf_unit_name: 'Pcs', uf_qty: 1, uf_rate: 8500, uf_line_total: 8500, uf_new_item: 'Geyser', uf_new_brands: 'Singer', uf_new_qty: 1, uf_new_rate: 11300, uf_new_total: 11300, uf_charge: 2800, __changed: true },
   ],
 };
 
@@ -359,6 +371,13 @@ export const toBuyerDuesData = (opts: { rows: any[]; totals: any; asOf: string }
       bd_received: Number(totals.received) || 0,
       bd_due: Number(totals.due) || 0,
       bd_overdue: Number(totals.overdue) || 0,
+      // The Total row's figures, so the foot does not stand empty.
+      __foot: {
+        bd_total: Number(totals.total) || 0,
+        bd_received: Number(totals.received) || 0,
+        bd_due: Number(totals.due) || 0,
+        bd_overdue: Number(totals.overdue) || 0,
+      },
     },
     products: rows.map((row, index) => ({
       sl: index + 1,
@@ -406,6 +425,7 @@ export const toSoldUnitData = (opts: { customers: any[]; totals?: any; period?: 
       su_units: Number(totals.unit_count) || 0,
       su_parking: Number(totals.parking_count) || 0,
       __foot: {
+        su_amount: products.reduce((sum, row) => sum + (Number(row.su_amount) || 0), 0),
         su_total: Number(totals.total_amount) || 0,
         su_received: Number(totals.received_amount) || 0,
         su_due: Number(totals.due_amount) || 0,
@@ -437,19 +457,41 @@ export const toUnitFittingsData = (opts: {
     uf_total: Number(opts.total) || 0,
     __foot: { uf_charge: Number(opts.total) || 0 },
   },
-  products: (opts.lines ?? []).map((line, index) => ({
-    sl: index + 1,
-    uf_item: line?.product_name || '-',
-    uf_brands: line?.brands || '',
-    uf_unit_name: line?.unit_name || '',
-    uf_qty: Number(line?.qty) || 0,
-    uf_rate: Number(line?.rate) || 0,
-    uf_new_item: line?.new_product_name || '',
-    uf_new_brands: line?.new_brands || '',
-    uf_new_qty: Number(line?.new_qty) || 0,
-    uf_new_rate: Number(line?.new_rate) || 0,
-    uf_charge: Number(line?.charge) || 0,
-  })),
+  products: (opts.lines ?? []).map((line, index) => {
+    // An unchanged taken side falls back to the default line, as the built-in
+    // sheet does, so both Totals can be read against each other.
+    const qty = Number(line?.qty) || 0;
+    const rate = Number(line?.rate) || 0;
+    const newQty = line?.new_qty === null || line?.new_qty === undefined || line?.new_qty === '' ? qty : Number(line.new_qty) || 0;
+    const newRate = line?.new_rate === null || line?.new_rate === undefined || line?.new_rate === '' ? rate : Number(line.new_rate) || 0;
+
+    const rawNewQty = line?.new_qty;
+    const rawNewRate = line?.new_rate;
+    const changed =
+      Boolean(line?.new_product_id) ||
+      (rawNewQty !== null && rawNewQty !== undefined && rawNewQty !== '' && Number(rawNewQty) !== qty) ||
+      (rawNewRate !== null && rawNewRate !== undefined && rawNewRate !== '' && Number(rawNewRate) !== rate);
+
+    return {
+      sl: index + 1,
+      __changed: changed,
+      // An extra item: no default quantity, so it never belongs in the
+      // "included with the unit" table.
+      __extra: qty <= 0,
+      uf_item: line?.product_name || '-',
+      uf_brands: line?.brands || '',
+      uf_unit_name: line?.unit_name || '',
+      uf_qty: qty,
+      uf_rate: rate,
+      uf_line_total: Math.round(qty * rate * 100) / 100,
+      uf_new_item: line?.new_product_name || '',
+      uf_new_brands: line?.new_brands || '',
+      uf_new_qty: newQty,
+      uf_new_rate: newRate,
+      uf_new_total: Math.round(newQty * newRate * 100) / 100,
+      uf_charge: Number(line?.charge) || 0,
+    };
+  }),
 });
 
 export const toUnitHandoverData = (opts: {

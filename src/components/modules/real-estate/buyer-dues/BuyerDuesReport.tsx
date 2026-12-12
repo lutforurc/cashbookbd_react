@@ -13,6 +13,8 @@ import httpService from '../../../services/httpService';
 import { API_REPORT_BUYER_DUES_URL } from '../../../services/apiRoutes';
 import BuyerDuesReportPrint from './BuyerDuesReportPrint';
 import { formatAppDate } from '../../../utils/utils-functions/appDate';
+import { useSavedPaper } from '../../../utils/print-designer/useSavedPaper';
+import { toBuyerDuesData } from '../../../utils/print-designer/papers/realEstatePapers';
 
 /**
  * Buyer Dues & Installments (real estate step 6). One row per live unit sale:
@@ -38,6 +40,8 @@ const BuyerDuesReport = () => {
   const [fontSize, setFontSize] = useState<number>(10);
   const printRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({ contentRef: printRef, documentTitle: t('buyerDues.title') });
+  // The branch's own Paper Layout when it has one, else the sheet above.
+  const { printPaper, paper } = useSavedPaper('buyer_dues', t('buyerDues.title'));
 
   const load = useCallback(async (date: Date | null) => {
     if (!iso(date)) return;
@@ -71,6 +75,14 @@ const BuyerDuesReport = () => {
       overdueBuyers: rows.filter((r) => Number(r.overdue_amount) > 0).length,
     };
   }, [rows]);
+
+  const print = () =>
+    void printPaper({
+      build: () => toBuyerDuesData({ rows, totals, asOf: dmy(iso(asOf)) }),
+      fallback: handlePrint,
+      rowsPerPage: perPage,
+      fontSize,
+    });
 
   const card = (label: string, value: string, tone: string) => (
     <div className={`rounded-lg border border-[rgb(var(--c-border))] border-l-4 p-3 ${tone}`}>
@@ -112,7 +124,7 @@ const BuyerDuesReport = () => {
             onChange={(e: any) => setFontSize(Number(e.target.value) || 10)}
             className="w-20! text-center"
           />
-          <PrintButton label={t('handover.print')} onClick={handlePrint} className="px-6" disabled={!rows.length} />
+          <PrintButton label={t('handover.print')} onClick={print} className="px-6" disabled={!rows.length} />
         </div>
       </div>
 
@@ -200,6 +212,7 @@ const BuyerDuesReport = () => {
       </div>
 
       <div className="hidden">
+        {paper}
         <BuyerDuesReportPrint
           ref={printRef}
           rows={rows}

@@ -1294,7 +1294,41 @@ export type TableBand = BandBase & {
   totalRow: boolean;
   /** What that row is called. "Grand Total" where nothing is said. */
   totalRowLabel: string;
+  /**
+   * Unit Fittings only: draw TWO tables from this one column set -- every
+   * default line under the first title, then only the lines the buyer changed
+   * under the second. Columns are split by side on their own (uf_new_* and
+   * uf_charge belong to the change table; Item, Rate and the default figures
+   * repeat there so a changed line can be read against what it replaced).
+   */
+  splitSides?: boolean;
+  splitFirstTitle?: string;
+  splitSecondTitle?: string;
+  /**
+   * The change table's own columns, when the branch has arranged them
+   * differently from the defaults table. Absent = split the main set by side
+   * (see unitFittingsColumns).
+   */
+  splitColumns?: TableColumn[];
 };
+
+/**
+ * Unit Fittings' two-sided paper. `defaults` are the columns that describe what
+ * the unit was given; `changes` are the buyer's side, plus Item and Rate so a
+ * changed line can be read against what it replaced.
+ */
+export const unitFittingsColumns = (
+  columns: TableColumn[],
+  side: 'defaults' | 'changes',
+): TableColumn[] =>
+  side === 'defaults'
+    ? columns.filter((column) => !column.field.startsWith('uf_new') && column.field !== 'uf_charge')
+    : columns.filter(
+        (column) =>
+          column.field.startsWith('uf_new') ||
+          column.field === 'uf_charge' ||
+          ['sl', 'uf_item', 'uf_rate'].includes(column.field),
+      );
 
 /**
  * The Installment Details table -- a sale's own repayment schedule, printed
@@ -6506,6 +6540,24 @@ export const normalizeTemplate = (raw: any, docType: DocType = 'sales_challan'):
               typeof item.totalRowLabel === 'string' && item.totalRowLabel.trim()
                 ? item.totalRowLabel
                 : 'Grand Total',
+            // ⚠️ Undefined means a layout saved before this existed. For Unit
+            // Fittings that one table mixed the defaults and the buyer's
+            // changes; it is split now. An explicit `false` is kept, so a
+            // branch that turns the second table off is not overruled.
+            splitSides:
+              item.splitSides === true ||
+              (item.splitSides === undefined && docType === 'unit_fittings'),
+            splitFirstTitle:
+              typeof item.splitFirstTitle === 'string' && item.splitFirstTitle.trim()
+                ? item.splitFirstTitle
+                : 'Fittings included with the unit',
+            splitSecondTitle:
+              typeof item.splitSecondTitle === 'string' && item.splitSecondTitle.trim()
+                ? item.splitSecondTitle
+                : 'Changes requested by the buyer',
+            ...(Array.isArray(item.splitColumns)
+              ? { splitColumns: tableColumns(item.splitColumns) }
+              : {}),
           };
         case 'totals':
           return {

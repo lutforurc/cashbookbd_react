@@ -53,7 +53,10 @@ const UnitFittingsPrint = React.forwardRef<HTMLDivElement, Props>(({ unit, custo
   const sameRate = (l: any) => Number(rateOf(l)) === Number(l.rate);
 
   // ---- the sheets
-  const sheets: Sheet[] = chunk(lines.map((line, i) => ({ line, sl: i + 1 })), rows).map((defaults) => ({
+  // Only what the unit was given: an extra item has no default quantity and
+  // belongs to the buyer's change list below, not to this table.
+  const defaults = lines.filter((l) => Number(l.qty) > 0);
+  const sheets: Sheet[] = chunk(defaults.map((line, i) => ({ line, sl: i + 1 })), rows).map((defaults) => ({
     defaults, changes: [], changesStart: false, last: false,
   }));
   if (!sheets.length) sheets.push({ defaults: [], changes: [], changesStart: false, last: false });
@@ -75,10 +78,12 @@ const UnitFittingsPrint = React.forwardRef<HTMLDivElement, Props>(({ unit, custo
     <thead className="bg-gray-100">
       <tr>
         <th className={`${cell} text-left`}>{labels.item}</th>
-        <th className={`${cell} text-right`}>{labels.defaultRate}</th>
+        <th className={`${cell} text-right`}>{labels.rate}</th>
+        <th className={`${cell} text-right`}>{labels.lineTotal}</th>
         <th className={`${cell} text-left`}>{labels.taken}</th>
         <th className={`${cell} text-right`}>{labels.qty}</th>
         <th className={`${cell} text-right`}>{labels.newRate}</th>
+        <th className={`${cell} text-right`}>{labels.lineTotal}</th>
         <th className={`${cell} text-right`}>{labels.charge}</th>
       </tr>
     </thead>
@@ -144,17 +149,22 @@ const UnitFittingsPrint = React.forwardRef<HTMLDivElement, Props>(({ unit, custo
                 <tbody>
                   {sheet.changes.map((l, i) => (
                     <tr key={i}>
-                      <td className={cell}>{l.product_name} — {qty(l.qty)} {l.unit_name || ''}</td>
+                      <td className={cell}>
+                        {l.product_name}
+                        {Number(l.qty) > 0 ? ` — ${qty(l.qty)} ${l.unit_name || ''}` : ''}
+                      </td>
                       <td className={`${cell} text-right`}>{money(l.rate)}</td>
+                      <td className={`${cell} text-right`}>{money((Number(l.qty) || 0) * (Number(l.rate) || 0))}</td>
                       <td className={cell}>{l.new_product_name || l.product_name}{l.new_brands ? ` (${l.new_brands})` : ''}</td>
                       <td className={`${cell} text-right`}>{sameQty(l) ? '-' : `${qty(qtyOf(l))} ${l.new_unit_name || l.unit_name || ''}`}</td>
                       <td className={`${cell} text-right`}>{sameRate(l) ? '-' : money(rateOf(l))}</td>
+                      <td className={`${cell} text-right`}>{money((Number(rateOf(l)) || 0) * (Number(qtyOf(l)) || 0))}</td>
                       <td className={`${cell} text-right`}>{money(l.charge)}</td>
                     </tr>
                   ))}
                   {sheet.last && (
                     <tr className="font-semibold">
-                      <td className={`${cell} text-right`} colSpan={5}>{labels.total}</td>
+                      <td className={`${cell} text-right`} colSpan={7}>{labels.total}</td>
                       <td className={`${cell} text-right`}>{money(total)}</td>
                     </tr>
                   )}

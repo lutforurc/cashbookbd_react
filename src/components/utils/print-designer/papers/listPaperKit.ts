@@ -21,6 +21,8 @@ type ListPaperOptions = {
   columns: TableColumn[];
   totalRow?: boolean;
   totalRowLabel?: string;
+  /** Unit Fittings: a second table (only the changes) with its own columns. */
+  splitColumns?: TableColumn[];
   bordered?: boolean;
   orientation?: 'portrait' | 'landscape';
   fontSize?: number;
@@ -58,6 +60,7 @@ export const listPaper = (opts: ListPaperOptions): PrintTemplate => {
     totalRow: opts.totalRow ?? true,
     totalRowLabel: opts.totalRowLabel ?? 'Grand Total',
     columns: opts.columns,
+    ...(opts.splitColumns ? { splitSides: true, splitColumns: opts.splitColumns } : {}),
   });
 
   if (opts.totals?.length) {
