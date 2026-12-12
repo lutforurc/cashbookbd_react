@@ -459,7 +459,7 @@ const DailyAccountBook = ({ user }: any) => {
       <div className="mb-3 flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
         {/* Below lg the grid has two columns: the dates follow Cash Account, so
             Start and End share a line instead of one each beside another field. */}
-        <div className="grid w-full min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:flex-1">
+        <div className="grid w-full min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:flex-1">
           <div className="min-w-0">
             <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
               {t('uiLabel.Select Branch')}

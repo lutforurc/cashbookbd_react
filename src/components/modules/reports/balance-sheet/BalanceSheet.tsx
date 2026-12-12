@@ -987,7 +987,7 @@ const NetProfitDebugPanel = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 px-5 py-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 px-5 py-5 lg:grid-cols-3">
         <div className="rounded-sm border border-sky-200 bg-[rgb(var(--c-surface))] p-4 dark:border-sky-500/20">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             {rl("Balance Sheet Stock")}

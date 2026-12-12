@@ -202,7 +202,7 @@ const ChangePassword: React.FC = () => {
     <>
       <HelmetTitle title="Change Password" />
 
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-6xl">
         {/* Side by side only from xl: at lg the 300px panel left the form so
             narrow that its button's caption folded in two. */}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">

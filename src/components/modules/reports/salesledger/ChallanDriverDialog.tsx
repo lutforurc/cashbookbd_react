@@ -106,7 +106,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
     // The same shell as ConfirmModal -- surfaces that climb page < card <
     // dialog, so the panel reads as the nearest thing on screen in both themes.
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 px-4 py-6 backdrop-blur-sm"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -120,7 +120,7 @@ const ChallanDriverDialog: React.FC<ChallanDriverDialogProps> = ({
         }
       }}
     >
-      <div className={`w-full max-w-md overflow-hidden rounded-lg ${CARD} text-[rgb(var(--c-text))] shadow-2xl`}>
+      <div className={`max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto rounded-lg ${CARD} text-[rgb(var(--c-text))] shadow-2xl`}>
         <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold text-[rgb(var(--c-text))]">
           {t('uiLabel.Delivery Challan')}
         </h3>

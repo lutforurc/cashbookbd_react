@@ -453,6 +453,7 @@ const VoucherRegister = ({ user }: any) => {
         {loading ? <Loader /> : null}
 
         <Table
+          tableClassName="min-w-[1200px]"
           columns={columns}
           data={months}
           headerRows={headerRows}

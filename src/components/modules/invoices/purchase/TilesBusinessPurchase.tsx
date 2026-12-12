@@ -1215,7 +1215,7 @@ const TilesBusinessPurchase = () => {
                 Four to a row is tight, so the row is bottom-aligned -- a name
                 long enough to wrap would otherwise lift its own box out of line
                 with the other three. */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+                <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-2 items-end">
                   <InputElement
                     id="manual_voucher_no"
                     value={formData.manual_voucher_no ?? ""}
@@ -1394,7 +1394,7 @@ const TilesBusinessPurchase = () => {
                   <WarehouseDropdown
                     id="warehouse"
                     onChange={handleWarehouseChange}
-                    className="w-60 font-medium text-sm p-2 "
+                    className="w-full font-medium text-sm p-2"
                     warehouseDdl={warehouseDdlData}
                     defaultValue={productData?.warehouse || ''}
                   />
@@ -1432,7 +1432,7 @@ const TilesBusinessPurchase = () => {
                 />
               </div>
             </div>
-            <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 @2xl:grid-cols-5 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

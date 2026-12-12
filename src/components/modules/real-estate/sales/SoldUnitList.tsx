@@ -649,7 +649,7 @@ const SoldUnitList: React.FC = () => {
           label="Project"
           value={projectId}
           onChange={(e) => setProjectId(e.target.value)}
-          className="mt-1 h-[2.1rem] bg-transparent"
+          className="mt-1 bg-transparent"
           data={projectOptions}
         />
 
@@ -659,7 +659,7 @@ const SoldUnitList: React.FC = () => {
           label="Building"
           value={buildingId}
           onChange={(e) => setBuildingId(e.target.value)}
-          className="mt-1 h-[2.1rem] bg-transparent"
+          className="mt-1 bg-transparent"
           data={buildingOptions}
         />
 
@@ -696,7 +696,7 @@ const SoldUnitList: React.FC = () => {
         </div>
       </div>
 
-      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-5">
+      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-4">
         <div className="flex h-8.5 items-center">
           <ToggleSwitch
             id="due_only"
@@ -738,7 +738,7 @@ const SoldUnitList: React.FC = () => {
       </div>
 
       {/* SUMMARY */}
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-7">
         {[
           { label: "Customers", value: totals?.customer_count ?? 0, plain: true },
           { label: "Sold Units", value: totals?.unit_count ?? 0, plain: true },

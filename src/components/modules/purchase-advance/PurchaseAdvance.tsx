@@ -227,7 +227,7 @@ const PurchaseAdvance = () => {
 
       {/* Side by side only from xl: a third of a 1024px page left the form
           about 210px, too narrow for its two tab captions. */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-3">
         {canEnter ? (
           <div className="rounded border border-[rgb(var(--c-border))] p-3">
             <div

@@ -1638,7 +1638,7 @@ const Orders = () => {
             )}
           </div>
 
-          <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm dark:text-[rgb(var(--c-text))] text-slate-900 md:block dark:text-slate-300f' : 'hidden'}`}>
+          <div className={`${useFilterMenuEnabled ? 'hidden min-w-[180px] flex-1 text-sm dark:text-[rgb(var(--c-text))] text-slate-900 md:block' : 'hidden'}`}>
             {searchFilter || orderType || selectedLedger?.value || selectedProductOption?.value || startDate || endDate
               ? t('trxUi.filtersApplied') : t('uiLabel.Use the filter')}
           </div>
@@ -1840,14 +1840,14 @@ const Orders = () => {
 
       {selectedLinkedOrder && (
         <div
-          className="fixed inset-0 z-1000 flex items-center justify-center bg-black/50 px-3"
+          className="fixed inset-0 z-1000 flex items-start justify-center overflow-y-auto bg-black/50 px-3 py-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               closeLinkedOrdersModal();
             }
           }}
         >
-          <div className="w-full max-w-3xl border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
+          <div className="max-h-[calc(100dvh-3rem)] w-full max-w-3xl overflow-y-auto border border-[rgb(var(--c-border))] bg-slate-50 shadow-2xl ring-1 ring-black/5 dark:bg-slate-800 dark:ring-white/10">
             <div className={`flex items-center justify-between border-b border-[rgb(var(--c-border))] ${SURFACE} px-4 py-3`}>
               <div>
                 <h3 className="text-base font-semibold text-gray-900 dark:text-[rgb(var(--c-text))]">

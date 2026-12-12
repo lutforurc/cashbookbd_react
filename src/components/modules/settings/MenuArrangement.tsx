@@ -117,7 +117,7 @@ const MenuArrangement = () => {
               {t('uiLabel.Main menu')}
             </h3>
 
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               {/* Named if you type a name, a plain rule if you do not. The button
                   says which it will be rather than refusing the click, so an
                   unnamed line is a choice and not a thing that failed. */}

@@ -542,7 +542,7 @@ const ConstructionBusinessPurchaseReturn = () => {
                 <WarehouseDropdown
                   id="warehouse"
                   onChange={handleWarehouseChange}
-                  className="w-60 font-medium text-sm p-2 "
+                  className="w-full font-medium text-sm p-2"
                   warehouseDdl={warehouseDdlData}
                   defaultValue={productData?.warehouse || ''}
                   onKeyDown={(e) => handleInputKeyDown(e, 'qty')}
@@ -582,7 +582,7 @@ const ConstructionBusinessPurchaseReturn = () => {
                 panel. */}
             {/* ⚠️ FIVE columns now, not four -- Print joined the row. A grid of
                 four puts the fifth button alone on a second line. */}
-            <div className="@container grid grid-cols-5 gap-x-1 gap-y-1">
+            <div className="@container grid grid-cols-3 @2xl:grid-cols-5 gap-x-1 gap-y-1">
               {isUpdating ? (
                 <ButtonLoading
                   onClick={editProduct}

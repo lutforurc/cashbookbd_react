@@ -129,7 +129,7 @@ const GroupReportTable = ({ section, months }: { section: ReportSection; months:
     <div className="mb-6">
       <h3 className="mb-2 text-base font-semibold text-[rgb(var(--c-text))]">{sectionLabelKey[section.title] ? t(sectionLabelKey[section.title]) : section.title}</h3>
       <div className="overflow-x-auto">
-        <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+        <table className="min-w-[1500px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
           <thead>
             <tr className={`${TABLE_HEAD} text-xs uppercase`}>
               <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">

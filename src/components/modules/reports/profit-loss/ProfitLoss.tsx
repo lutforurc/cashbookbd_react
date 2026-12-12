@@ -1012,9 +1012,9 @@ const ExpenseDetailsModal = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="mx-auto flex min-h-full w-full max-w-5xl items-start justify-center mt-25">
+      <div className="mx-auto flex min-h-full w-full max-w-5xl items-start justify-center mt-6">
         <div
-          className="my-2 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default"
+          className="my-2 flex max-h-[86vh] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-default"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="sticky top-0 z-10 flex items-start justify-between border-b border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] px-5 py-4">

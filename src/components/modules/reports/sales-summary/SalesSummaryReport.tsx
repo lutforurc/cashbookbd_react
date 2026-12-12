@@ -312,7 +312,7 @@ const SalesSummaryReport: React.FC = () => {
 
       {/* Four across only from xl: at tablet width a quarter could not hold
           Apply, Reset and Print, so there they take a row of their own. */}
-      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-3 2xl:grid-cols-5">
         <DropdownCommon
           id="area_id"
           name="area_id"

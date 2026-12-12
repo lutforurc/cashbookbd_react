@@ -198,7 +198,7 @@ const CashBankReceivedPayment = ({ user }: { user: any }) => {
     <div className="text-[rgb(var(--c-text))]">
       <HelmetTitle title={t('reportUiA.cashBankReceivedPayment.title')} />
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <div className="grid min-w-[min(320px,100%)] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-3 xl:max-w-[75%]">
+        <div className="grid min-w-[min(320px,100%)] flex-1 grid-cols-1 items-end gap-3 md:grid-cols-3">
           <div>
             <label className={labelClass}>{t('uiLabel.Select Branch')}</label>
             {branchData.isLoading ? <Loader /> : ''}

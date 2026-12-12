@@ -847,7 +847,7 @@ const ElectronicsBusinessPurchase = () => {
                 <WarehouseDropdown
                   id="warehouse"
                   onChange={handleWarehouseChange}
-                  className="w-60 font-medium text-sm p-2 "
+                  className="w-full font-medium text-sm p-2"
                   warehouseDdl={warehouseDdlData}
                   defaultValue={productData?.warehouse || ''}
                 />

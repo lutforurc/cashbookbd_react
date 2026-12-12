@@ -269,7 +269,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
       {attendance.loading && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-6">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-6">
         <div className="md:col-span-2">
           <label className="text-[rgb(var(--c-text))] dark:text-[rgb(var(--c-text))]">{t('uiLabel.Employee')}</label>
           <EmployeeDropdownSearch
@@ -332,7 +332,7 @@ const EmployeeAttendanceReport = ({ user }: any) => {
       </div>
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-8">
         {cards.map((card) => {
           const tone = cardTone(card.label);
           return (

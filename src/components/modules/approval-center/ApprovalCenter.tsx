@@ -319,7 +319,7 @@ const ApprovalCenter = ({ user }: any) => {
       {(loading || actionLoading) && <Loader />}
 
       <div className="mb-3 border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-3">
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-6">
           <InputDatePicker
             id="date_from"
             name="date_from"

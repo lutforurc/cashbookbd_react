@@ -798,6 +798,7 @@ const CashBookTwoColumn = ({ user }: any) => {
             reports: the same type, the same heading and row colours, the same
             row of buttons at the end of the line. */}
         <Table
+          tableClassName="min-w-[1150px]"
           columns={columns}
           data={bodyRows}
           headerRows={headerRows}

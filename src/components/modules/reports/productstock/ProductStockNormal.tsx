@@ -161,7 +161,7 @@ const FILTER_CELL =
  * leaves Start at its end and End at the start of the next.
  */
 const PAIR_CELL =
-  'flex min-w-0 grow basis-full gap-3 sm:basis-[calc(66.666%-0.25rem)] sm:max-w-[calc(66.666%-0.25rem)] lg:basis-[392px] lg:max-w-[calc(50%-0.375rem)] [&>*]:min-w-0 [&>*]:flex-1';
+  'flex min-w-0 grow basis-full gap-3 sm:basis-[calc(66.666%-0.25rem)] sm:max-w-[calc(66.666%-0.25rem)] lg:basis-[392px] lg:max-w-none [&>*]:min-w-0 [&>*]:flex-1';
 
 /**
  * Search is the one box that reads as a sentence: it takes the whole line on a

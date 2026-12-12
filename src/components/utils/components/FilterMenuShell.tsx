@@ -21,7 +21,7 @@ const FilterMenuShell = ({
   summaryText = 'Use the filter',
   menuWidthClassName = 'w-[min(92vw,320px)]',
   containerRef,
-  inlineClassName = 'grid grid-cols-1 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 min-[1881px]:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]',
+  inlineClassName = '',
 }: FilterMenuShellProps) => {
   const localRef = useRef<HTMLDivElement | null>(null);
   const shell = containerRef ?? localRef;
@@ -74,9 +74,16 @@ const FilterMenuShell = ({
     // full width from 768 to 1880px, which sent the toolbar to a line of its
     // own however much room the line above had. `inlineClassName` is kept so
     // callers still compile; the shared row now decides the layout.
-    void inlineClassName;
+    // A caller that passes `inlineClassName` gets its own grid instead (the
+    // filter rows that need a purpose-built arrangement); with none, the fields
+    // join the caller's wrapping row as flex items of their own.
     return (
-      <div className="contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full xl:[&>*]:min-w-[min(150px,100%)] [&>*]:flex-1">{children}</div>
+      <div
+        className={
+          inlineClassName ||
+          'contents [&>*]:min-w-[min(180px,100%)] max-sm:[&>*:has(.react-datepicker-wrapper)]:min-w-[min(130px,100%)] max-sm:[&>*:not(:has(.react-datepicker-wrapper))]:basis-full [&>*]:flex-1'
+        }
+      >{children}</div>
     );
   }
 

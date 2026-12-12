@@ -53,7 +53,7 @@ const BusinessSummaryTable = ({
   onGroupClick: (row: BusinessGroupRow) => void;
 }) => (
   <div className="mb-6 overflow-x-auto">
-    <table className="min-w-full table-fixed text-left text-sm text-[rgb(var(--c-text))]">
+    <table className="min-w-[1400px] table-fixed text-left text-sm text-[rgb(var(--c-text))]">
       <thead>
         <tr className={`${TABLE_HEAD} text-xs uppercase`}>
           <th rowSpan={2} className="w-[260px] px-3 py-3 text-left align-middle font-semibold">

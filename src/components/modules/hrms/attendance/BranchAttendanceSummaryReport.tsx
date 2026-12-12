@@ -219,7 +219,7 @@ const BranchAttendanceSummaryReport = ({ user }: any) => {
       </div>
       </div>
 
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-8">
         {cards.map((card) => {
           const tone = cardTone(card.label);
           return (

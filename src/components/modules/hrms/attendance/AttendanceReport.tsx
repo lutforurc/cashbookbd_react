@@ -741,7 +741,7 @@ const AttendanceReport = ({
         </div>
       )}
 
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-6">
+      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-3 2xl:grid-cols-6">
         {cards.map((card) => {
           const tone = cardTone(card.label);
           return (
