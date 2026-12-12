@@ -3,11 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
-import { FiCheckCircle, FiEdit2, FiSave, FiTrash2, FiX } from 'react-icons/fi';
+import { FiCheckCircle, FiEdit2, FiFilter, FiSave, FiTrash2, FiX } from 'react-icons/fi';
 import SideDrawer from '../../../utils/components/SideDrawer';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import HelmetTitle from '../../../utils/others/HelmetTitle';
 import InputDatePicker from '../../../utils/fields/DatePicker';
+import ToggleSwitch from '../../../utils/fields/ToggleSwitch';
 import { Input, Select } from '../../../utils/fields/FormControls';
 import { FIELD_BASE, FIELD_LABEL, FIELD_PADDING, FIELD_SELECT } from '../../../../theme/fieldStyles';
 import { ButtonLoading, PrintButton } from '../../../../pages/UiElements/CustomButtons';
@@ -73,12 +74,23 @@ const UnitFittings = () => {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [buildingId, setBuildingId] = useState('');
   const [templateId, setTemplateId] = useState('');
-  const [size, setSize] = useState('');
+  // The filter the table is actually showing (and the scope bulk actions use),
+  // kept apart from the draft in the panel until "Show" is pressed.
+  const [appliedSize, setAppliedSize] = useState('');
+  const [appliedList, setAppliedList] = useState<'all' | 'with' | 'without'>('all');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draftSize, setDraftSize] = useState('');
+  const [draftList, setDraftList] = useState<'all' | 'with' | 'without'>('all');
   const [rows, setRows] = useState<any[]>([]);
   const [busy, setBusy] = useState('');
   const [open, setOpen] = useState<any>(null); // the flat being edited
   const [date, setDate] = useState<Date | null>(new Date());
   const [clearing, setClearing] = useState(false);
+  // Bulk apply skips flats that already have a list. Ticking this clears the
+  // lists in view first, so the chosen template replaces them -- the case of a
+  // block set to the 1150 type that later needs its 1350 flats put right.
+  const [replaceExisting, setReplaceExisting] = useState(false);
+  const [replaceAsk, setReplaceAsk] = useState(false);
   // Lines per printed sheet (0 = all on one) and the print type size, as on every report.
   const [perPage, setPerPage] = useState<number>(25);
   const [fontSize, setFontSize] = useState<number>(11);
@@ -114,7 +126,11 @@ const UnitFittings = () => {
 
   useEffect(() => {
     setOpen(null);
-    setSize('');
+    setAppliedSize('');
+    setAppliedList('all');
+    setDraftSize('');
+    setDraftList('all');
+    setFilterOpen(false);
     loadUnits(buildingId).catch(() => setRows([]));
   }, [buildingId, loadUnits]);
 
@@ -122,23 +138,52 @@ const UnitFittings = () => {
     () => Array.from(new Set(rows.map((r) => Number(r.size_sqft)).filter((s) => s > 0))).sort((a, b) => a - b),
     [rows],
   );
-  const withList = rows.filter((r) => r.fitting_id).length;
+  const filtersOn = !!appliedSize || appliedList !== 'all';
+  // The flats the table shows, and the scope every bulk action works on.
+  const inView = rows.filter((r) => {
+    if (appliedSize && Number(r.size_sqft) !== Number(appliedSize)) return false;
+    if (appliedList === 'with') return !!r.fitting_id;
+    if (appliedList === 'without') return !r.fitting_id;
+    return true;
+  });
+  const inViewWithList = inView.filter((r) => r.fitting_id).length;
+  // Clearing works by size (or the whole building), not by the list-status
+  // filter, so the question counts what the server will actually touch.
+  const allWithList = rows.filter((r) => r.fitting_id).length;
 
-  const apply = async () => {
-    if (!templateId) {
-      toast.error(t('unitFittings.pickTemplate'));
-      return;
-    }
+  const applyNow = async (replaceFirst: boolean) => {
     setBusy('apply');
     try {
-      const response = await httpService.post(API_RE_FITTING_APPLY_URL, { building_id: buildingId, template_id: templateId, size_sqft: size || null });
+      let cleared = 0;
+      let kept = 0;
+
+      if (replaceFirst) {
+        const clearResponse = await httpService.post(API_RE_FITTING_CLEAR_URL, {
+          building_id: buildingId,
+          size_sqft: appliedSize || null,
+        });
+        const refusedClear = refusedWith(clearResponse);
+        if (refusedClear) {
+          toast.error(refusedClear);
+          return;
+        }
+        const clearedData = payloadOf(clearResponse) || {};
+        cleared = clearedData.cleared ?? 0;
+        kept = clearedData.kept ?? 0;
+      }
+
+      const response = await httpService.post(API_RE_FITTING_APPLY_URL, { building_id: buildingId, template_id: templateId, size_sqft: appliedSize || null });
       const refused = refusedWith(response);
       if (refused) {
         toast.error(refused);
         return;
       }
       const d = payloadOf(response) || {};
-      toast.success(t('unitFittings.applied', { applied: d.applied ?? 0, skipped: d.skipped ?? 0 }));
+      toast.success(
+        replaceFirst
+          ? t('unitFittings.replaced', { cleared, applied: d.applied ?? 0, skipped: d.skipped ?? 0, kept })
+          : t('unitFittings.applied', { applied: d.applied ?? 0, skipped: d.skipped ?? 0 }),
+      );
       await loadUnits(buildingId);
     } catch (error: any) {
       toast.error(error?.response?.data?.message || t('fittings.failed'));
@@ -147,11 +192,25 @@ const UnitFittings = () => {
     }
   };
 
+  const apply = async () => {
+    if (!templateId) {
+      toast.error(t('unitFittings.pickTemplate'));
+      return;
+    }
+    // Replacing is a destructive step, so it is asked about rather than done
+    // on one click. With nothing to replace it behaves exactly as before.
+    if (replaceExisting && inViewWithList > 0) {
+      setReplaceAsk(true);
+      return;
+    }
+    await applyNow(false);
+  };
+
   /** Take the list off every flat in view; flats with a buyer's change are kept by the server. */
   const clearAll = async () => {
     setBusy('clear');
     try {
-      const response = await httpService.post(API_RE_FITTING_CLEAR_URL, { building_id: buildingId, size_sqft: size || null });
+      const response = await httpService.post(API_RE_FITTING_CLEAR_URL, { building_id: buildingId, size_sqft: appliedSize || null });
       const refused = refusedWith(response);
       if (refused) {
         toast.error(refused);
@@ -282,10 +341,22 @@ const UnitFittings = () => {
       <ConfirmModal
         show={clearing}
         title={t('unitFittings.clearAll')}
-        message={t('unitFittings.clearAsk', { count: size ? rows.filter((r) => r.fitting_id && Number(r.size_sqft) === Number(size)).length : withList })}
+        message={t('unitFittings.clearAsk', { count: appliedSize ? inViewWithList : allWithList })}
         loading={busy === 'clear'}
         onConfirm={clearAll}
         onCancel={() => setClearing(false)}
+      />
+
+      <ConfirmModal
+        show={replaceAsk}
+        title={t('unitFittings.replaceExisting')}
+        message={t('unitFittings.replaceAsk', { count: inViewWithList })}
+        loading={busy === 'apply'}
+        onConfirm={() => {
+          setReplaceAsk(false);
+          void applyNow(true);
+        }}
+        onCancel={() => setReplaceAsk(false)}
       />
 
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
@@ -309,15 +380,26 @@ const UnitFittings = () => {
                 ))}
               </Select>
             </div>
-            <div className="sm:w-40">
-              <label className={`${FIELD_LABEL} text-sm`}>{t('unitFittings.size')}</label>
-              <Select className={`${FIELD_SELECT} ${FIELD_PADDING} w-full`} value={size} onChange={(e) => setSize(e.target.value)}>
-                <option value="">{t('unitFittings.allSizes')}</option>
-                {sizes.map((s) => (
-                  <option key={s} value={s}>{s} sft</option>
-                ))}
-              </Select>
-            </div>
+            <ButtonLoading
+              label={t('unitFittings.filter')}
+              icon={<FiFilter className="mr-1" />}
+              buttonLoading={false}
+              onClick={() => {
+                setDraftSize(appliedSize);
+                setDraftList(appliedList);
+                setFilterOpen((current) => !current);
+              }}
+            />
+            <span className="pb-2" title={t('unitFittings.replaceExistingHint')}>
+              <ToggleSwitch
+                id="fittings-replace-existing"
+                name="replaceExisting"
+                checked={replaceExisting}
+                onChange={(e) => setReplaceExisting(e.target.checked)}
+                label={t('unitFittings.replaceExisting')}
+                labelClassName="text-sm text-[rgb(var(--c-text))]"
+              />
+            </span>
             <ButtonLoading
               label={t('unitFittings.applyAll')}
               icon={<FiCheckCircle className="mr-1" />}
@@ -328,16 +410,76 @@ const UnitFittings = () => {
               label={t('unitFittings.clearAll')}
               icon={<FiTrash2 className="mr-1" />}
               buttonLoading={busy === 'clear'}
-              disabled={!withList}
+              disabled={!inViewWithList}
               onClick={() => setClearing(true)}
             />
           </>
         )}
       </div>
 
+      {buildingId && filterOpen && (
+        <div className={`rounded ${CARD} p-3`}>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,16rem)_minmax(0,16rem)_auto] sm:items-end">
+            <div>
+              <label className={`${FIELD_LABEL} text-sm`}>{t('unitFittings.unitType')}</label>
+              <Select className={`${FIELD_SELECT} ${FIELD_PADDING} w-full`} value={draftSize} onChange={(e) => setDraftSize(e.target.value)}>
+                <option value="">{t('unitFittings.allSizes')}</option>
+                {sizes.map((s) => (
+                  <option key={s} value={s}>{s} sft</option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <label className={`${FIELD_LABEL} text-sm`}>{t('unitFittings.listStatus')}</label>
+              <Select className={`${FIELD_SELECT} ${FIELD_PADDING} w-full`} value={draftList} onChange={(e) => setDraftList(e.target.value as 'all' | 'with' | 'without')}>
+                <option value="all">{t('unitFittings.allLists')}</option>
+                <option value="with">{t('unitFittings.withListFilter')}</option>
+                <option value="without">{t('unitFittings.withoutListFilter')}</option>
+              </Select>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLoading
+                label={t('unitFittings.show')}
+                icon={<FiFilter className="mr-1" />}
+                buttonLoading={false}
+                onClick={() => {
+                  setAppliedSize(draftSize);
+                  setAppliedList(draftList);
+                  setFilterOpen(false);
+                }}
+              />
+              <ButtonLoading
+                label={t('uiLabel.Reset')}
+                buttonLoading={false}
+                onClick={() => {
+                  setDraftSize('');
+                  setDraftList('all');
+                  setAppliedSize('');
+                  setAppliedList('all');
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       {buildingId && (
-        <div className="text-sm text-gray-600 dark:text-gray-300">
-          {t('unitFittings.counts', { total: rows.length, withList })}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+          <span>{t('unitFittings.counts', { total: inView.length, withList: inViewWithList })}</span>
+          {filtersOn && (
+            <button
+              type="button"
+              className="text-primary underline underline-offset-2 dark:text-blue-400"
+              onClick={() => {
+                setDraftSize('');
+                setDraftList('all');
+                setAppliedSize('');
+                setAppliedList('all');
+              }}
+            >
+              {t('unitFittings.clearFilter')}
+            </button>
+          )}
         </div>
       )}
 
@@ -357,7 +499,7 @@ const UnitFittings = () => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, index) => (
+              {inView.map((r, index) => (
                 <tr key={r.unit_id} className={`border-b border-[rgb(var(--c-border))] ${open?.unit?.id === r.unit_id ? 'bg-primary/5' : ''}`}>
                   <td className="p-2 text-center tabular-nums text-[rgb(var(--c-text-muted))]">{index + 1}</td>
                   <td className="p-2 font-medium">{r.unit_no}{r.floor ? <span className="ml-1 text-xs text-[rgb(var(--c-text-muted))]">({r.floor})</span> : null}</td>
@@ -368,7 +510,7 @@ const UnitFittings = () => {
                   <td className="p-2">{r.vr_no || '-'}</td>
                   <td className="p-2 text-right">
                     <ButtonLoading
-                      label={t('unitFittings.open')}
+                      label={t('unitFittings.editUnit')}
                       icon={<FiEdit2 className="mr-1" />}
                       size="sm"
                       buttonLoading={busy === `u${r.unit_id}`}
@@ -377,7 +519,7 @@ const UnitFittings = () => {
                   </td>
                 </tr>
               ))}
-              {!rows.length && (
+              {!inView.length && (
                 <tr><td colSpan={8} className="p-3 text-center text-[rgb(var(--c-text-muted))]">{t('unitFittings.noUnits')}</td></tr>
               )}
             </tbody>

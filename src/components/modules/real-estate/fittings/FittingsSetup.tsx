@@ -10,7 +10,10 @@ import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import ConfirmModal from '../../../utils/components/ConfirmModalProps';
 import thousandSeparator from '../../../utils/utils-functions/thousandSeparator';
 import httpService from '../../../services/httpService';
+import { FiStar } from 'react-icons/fi';
+import { productListFromResponse } from '../../product/productListPayload';
 import {
+  API_PRODUCT_LIST_URL,
   API_RE_FITTING_CATALOGUE_URL,
   API_RE_FITTING_TEMPLATES_URL,
   API_RE_FITTING_TEMPLATE_DELETE_URL,
@@ -34,6 +37,76 @@ const INPUT = `${FIELD_BASE} ${FIELD_PADDING} w-full`;
 type Line = { product_id: string; product_name: string; brands: string; unit_name: string; qty: string; rate: string };
 const emptyLine: Line = { product_id: '', product_name: '', brands: '', unit_name: '', qty: '', rate: '' };
 
+/**
+ * Three starting templates, built from whatever the tenant's Product List
+ * carries. Each line names a few search words; the first product that turns up
+ * for any of them is used, so a shop that calls it "LED Light" and one that
+ * calls it "Bulb" both get a line. A line with no match is left out, and a
+ * template that loses all its lines is skipped rather than saved empty.
+ */
+const SAMPLE_SPECS: { name: string; notes: string; lines: { words: string[]; qty: number }[] }[] = [
+  {
+    name: 'Sample 1200 sft Type',
+    notes: 'Sample template. Edit the items, quantities and rates, or delete it.',
+    lines: [
+      { words: ['ceiling fan', 'fan'], qty: 2 },
+      { words: ['light', 'bulb', 'led'], qty: 12 },
+      { words: ['switch', 'socket'], qty: 10 },
+      { words: ['geyser', 'water heater'], qty: 1 },
+      { words: ['kitchen cabinet', 'cabinet'], qty: 1 },
+      { words: ['door lock', 'lock'], qty: 3 },
+    ],
+  },
+  {
+    name: 'Sample 1500 sft Type',
+    notes: 'Sample template. Edit the items, quantities and rates, or delete it.',
+    lines: [
+      { words: ['ceiling fan', 'fan'], qty: 4 },
+      { words: ['light', 'bulb', 'led'], qty: 20 },
+      { words: ['switch', 'socket'], qty: 16 },
+      { words: ['geyser', 'water heater'], qty: 2 },
+      { words: ['kitchen cabinet', 'cabinet'], qty: 1 },
+      { words: ['wardrobe'], qty: 2 },
+      { words: ['door lock', 'lock'], qty: 4 },
+    ],
+  },
+  {
+    name: 'Sample 900 sft Type',
+    notes: 'Sample template. Edit the items, quantities and rates, or delete it.',
+    lines: [
+      { words: ['ceiling fan', 'fan'], qty: 2 },
+      { words: ['light', 'bulb', 'led'], qty: 8 },
+      { words: ['switch', 'socket'], qty: 6 },
+      { words: ['geyser', 'water heater'], qty: 1 },
+      { words: ['door lock', 'lock'], qty: 2 },
+    ],
+  },
+];
+
+/**
+ * A Product List row as a sample line. The API validates these as numbers
+ * (`lines.*.product_id` must be an integer); the form's Line keeps strings
+ * because it is bound to inputs, but a sample goes straight to the endpoint, so
+ * it is typed and sent as numbers from the start.
+ */
+type SampleLine = { product_id: number; product_name: string; brands: string; unit_name: string; qty: number; rate: number };
+
+const productIdOf = (row: any): number => {
+  // `||` not `??`: a blank product_id is as useless as a missing one, and the
+  // row's own id is the same product.
+  const id = Number(row?.product_id) || Number(row?.id);
+  return Number.isInteger(id) && id > 0 ? id : 0;
+};
+
+const lineOfRow = (row: any, qty: number): SampleLine => ({
+  product_id: productIdOf(row),
+  product_name: row?.name || '',
+  brands: row?.brand || '',
+  unit_name: row?.unit || '',
+  qty: Number(qty) || 1,
+  rate: Number(row?.rate ?? row?.purchase) || 0,
+});
+
 const FittingsSetup = () => {
   const { t } = useTranslation('common');
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -41,6 +114,7 @@ const FittingsSetup = () => {
   const [template, setTemplate] = useState<any>(null);
   const [busy, setBusy] = useState('');
   const [confirm, setConfirm] = useState<{ id: number; name: string } | null>(null);
+  const [sampleConfirm, setSampleConfirm] = useState(false);
 
   const load = useCallback(async () => {
     const response = await httpService.get(API_RE_FITTING_TEMPLATES_URL);
@@ -114,7 +188,21 @@ const FittingsSetup = () => {
       toast.error(t('fittings.templateIncomplete'));
       return;
     }
-    if (await post('template', API_RE_FITTING_TEMPLATE_SAVE_URL, { id: template.id || null, name: template.name, notes: template.notes, lines })) {
+    if (await post('template', API_RE_FITTING_TEMPLATE_SAVE_URL, {
+      id: template.id || null,
+      name: template.name,
+      notes: template.notes,
+      // The form binds numbers to text inputs; the endpoint validates them as
+      // numbers (lines.*.product_id is an integer), so they are converted here.
+      lines: lines.map((l: Line) => ({
+        product_id: Number(l.product_id),
+        product_name: l.product_name,
+        brands: l.brands,
+        unit_name: l.unit_name,
+        qty: Number(l.qty),
+        rate: Number(l.rate),
+      })),
+    })) {
       setTemplate(null);
     }
   };
@@ -123,6 +211,94 @@ const FittingsSetup = () => {
     if (!confirm) return;
     await post(`del${confirm.id}`, API_RE_FITTING_TEMPLATE_DELETE_URL, { id: confirm.id });
     setConfirm(null);
+  };
+
+  /**
+   * The three starting templates, built from the products this tenant actually
+   * has. The list is read directly (`per_page=0` is the API's own "show all"),
+   * not guessed at by name: the sample words only decide which products go on
+   * which sheet, and a branch whose product names are Bangla or spelled
+   * differently still gets three complete samples from the rest of its list.
+   * A template whose name already exists is left alone, so clicking twice does
+   * not duplicate the samples.
+   */
+  const createSamples = async () => {
+    setSampleConfirm(false);
+    setBusy('samples');
+
+    try {
+      const response = await httpService.get(
+        `${API_PRODUCT_LIST_URL}?page=1&per_page=0&category_id=&brand_id=&group_id=&search=`,
+      );
+      const products = productListFromResponse(response?.data).filter(
+        (row: any) => productIdOf(row) > 0 && row?.name,
+      );
+
+      if (!products.length) {
+        toast.info(t('fittings.samplesNone'));
+        return;
+      }
+
+      const lower = (row: any) =>
+        `${row?.name || ''} ${row?.brand || ''} ${row?.category || ''}`.toLowerCase();
+
+      const taken = new Set(templates.map((tp: any) => String(tp.name || '').toLowerCase()));
+      let created = 0;
+      let skipped = 0;
+
+      for (const spec of SAMPLE_SPECS) {
+        if (taken.has(spec.name.toLowerCase())) {
+          skipped += 1;
+          continue;
+        }
+
+        const usedHere = new Set<number>();
+        const lines: SampleLine[] = [];
+
+        for (const wanted of spec.lines) {
+          const found = products.find(
+            (row: any) =>
+              !usedHere.has(productIdOf(row)) &&
+              wanted.words.some((word) => lower(row).includes(word)),
+          );
+          if (!found) continue;
+          usedHere.add(productIdOf(found));
+          lines.push(lineOfRow(found, wanted.qty));
+        }
+
+        // A keyword that matched nothing (a Bangla-named catalogue, a shop that
+        // files fans under "Electrical") still gets a usable sheet: top it up
+        // with the products it has not used yet.
+        for (const row of products) {
+          if (lines.length >= 4) break;
+          const id = productIdOf(row);
+          if (!id || usedHere.has(id)) continue;
+          usedHere.add(id);
+          lines.push(lineOfRow(row, 1));
+        }
+
+        if (!lines.length) continue;
+
+        const saved = await httpService.post(API_RE_FITTING_TEMPLATE_SAVE_URL, {
+          id: null,
+          name: spec.name,
+          notes: spec.notes,
+          lines,
+        });
+
+        if (refusedWith(saved)) continue;
+        created += 1;
+      }
+
+      await load();
+      if (created) toast.success(t('fittings.samplesDone', { created, skipped }));
+      else if (skipped) toast.info(t('fittings.samplesDone', { created: 0, skipped }));
+      else toast.info(t('fittings.samplesNone'));
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || t('fittings.failed'));
+    } finally {
+      setBusy('');
+    }
   };
 
   const templateTotal = (lines: any[]) => lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.rate) || 0), 0);
@@ -135,7 +311,13 @@ const FittingsSetup = () => {
         <div className="mb-2 flex items-center max-sm:flex-wrap max-sm:gap-2">
           <h2 className="text-base font-semibold">{t('fittings.templatesHeading')}</h2>
           {!template && (
-            <div className="ml-auto max-sm:w-full max-sm:[&>button]:w-full">
+            <div className="ml-auto flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>button]:w-full">
+              <ButtonLoading
+                label={t('fittings.samples')}
+                icon={<FiStar className="mr-1" />}
+                buttonLoading={busy === 'samples'}
+                onClick={() => setSampleConfirm(true)}
+              />
               <ButtonLoading
                 label={t('fittings.newTemplate')}
                 icon={<FiPlus className="mr-1" />}
@@ -234,6 +416,14 @@ const FittingsSetup = () => {
         message={confirm ? t('fittings.deleteAsk', { name: confirm.name }) : ''}
         onConfirm={doDelete}
         onCancel={() => setConfirm(null)}
+      />
+
+      <ConfirmModal
+        show={sampleConfirm}
+        title={t('fittings.samples')}
+        message={t('fittings.samplesAsk')}
+        onConfirm={createSamples}
+        onCancel={() => setSampleConfirm(false)}
       />
     </div>
   );
