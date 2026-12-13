@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import routes from '../../services/appRoutes';
 import { formatDayMonthYear } from '../../utils/utils-functions/formatDate';
 import type { CurrentSubscription, SubscriptionAccessState } from './subscriptionSlice';
@@ -29,6 +30,8 @@ const BLOCKED_TONE =
 const SubscriptionStatusBanner: React.FC<SubscriptionStatusBannerProps> = ({
   subscription,
 }) => {
+  const { t } = useTranslation();
+
   if (!subscription || !subscription.status) return null;
 
   // Falls back to the stored column for an API that has not been redeployed.
@@ -40,7 +43,29 @@ const SubscriptionStatusBanner: React.FC<SubscriptionStatusBannerProps> = ({
         ? 'grace'
         : 'full');
 
-  if (state === 'full') return null;
+  // Said before it runs out: a trial for its whole length, a paid plan in its last week.
+  if (state === 'full') {
+    const trial = subscription.status === 'trialing';
+    const ends = String((trial && subscription.trial_end_at) || subscription.end_date || '').slice(0, 10);
+    const [y, m, d] = ends.split('-').map(Number);
+    const left = y ? Math.round((new Date(y, m - 1, d).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000) : -1;
+    if (left < 0 || (!trial && left > 7)) return null;
+
+    return (
+      <div className={`mb-3 flex flex-wrap items-center justify-between gap-2 rounded border px-3 py-1.5 text-sm ${GRACE_TONE}`}>
+        <span>
+          {subscription.plan_name}
+          {trial ? ` — ${t('uiLabel.Trial')}` : ''}
+          <span className="ml-2 rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+            {t('uiLabel.Days left')}: {left}
+          </span>
+        </span>
+        <Link to={routes.subscription_payment_submit} className="font-medium hover:underline">
+          {t('uiLabel.Submit Payment')}
+        </Link>
+      </div>
+    );
+  }
 
   const planName = subscription.plan_name || 'Current plan';
   const daysLeft = subscription.grace_days_left;

@@ -4894,7 +4894,9 @@
     "Update Customer": "Update Customer",
     "Update Supplier": "Update Supplier",
     "Update Supplier & Customer": "Update Supplier & Customer",
-    "Update Advance": "Update Advance"
+    "Update Advance": "Update Advance",
+    "Trial": "Trial",
+    "Current Plan": "Current Plan"
   },
   "customerLocal": {
     "father": "Relation's Name",

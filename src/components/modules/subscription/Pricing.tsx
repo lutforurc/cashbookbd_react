@@ -1,6 +1,7 @@
 import { CARD } from '../../../theme/surfaceStyles';
 import { buttonClass } from '../../../theme/buttonStyles';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import HelmetTitle from '../../utils/others/HelmetTitle';
@@ -12,11 +13,14 @@ import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 
 const Pricing: React.FC = () => {
   const dispatch = useDispatch<any>();
-  const { plans, loadingPlans } = useSelector((state: any) => state.subscription);
-  const getEnabledFeatures = (plan: any) =>
-    (plan?.features || []).filter(
-      (feature: any) => String(feature?.feature_value ?? '0') === '1',
-    );
+  const { t } = useTranslation();
+  const { plans, loadingPlans, current } = useSelector((state: any) => state.subscription);
+  // Every feature any plan has, so a card also says what it lacks.
+  const allFeatures: any[] = Array.from(
+    new Map(plans.flatMap((plan: any) => plan?.features || []).map((f: any) => [f.feature_key, f])).values(),
+  );
+  const has = (plan: any, key: string) =>
+    (plan?.features || []).some((f: any) => f.feature_key === key && String(f.feature_value) === '1');
 
   useEffect(() => {
     dispatch(fetchSubscriptionPlans());
@@ -40,8 +44,15 @@ const Pricing: React.FC = () => {
         {plans.map((plan: any) => (
           <div
             key={plan.id}
-            className="flex h-full flex-col rounded-sm border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] p-6 shadow-lg shadow-slate-200/60 dark:shadow-none"
+            className={`flex h-full flex-col rounded-sm border bg-[rgb(var(--c-surface))] p-6 shadow-lg shadow-slate-200/60 dark:shadow-none ${
+              current?.plan_id === plan.id ? 'border-blue-500 ring-2 ring-blue-500/50' : 'border-[rgb(var(--c-border))]'
+            }`}
           >
+            {current?.plan_id === plan.id ? (
+              <span className="mb-2 self-start rounded-full bg-blue-600 px-3 py-0.5 text-xs font-semibold text-white">
+                {t('uiLabel.Current Plan')}
+              </span>
+            ) : null}
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-semibold text-slate-900 dark:text-[rgb(var(--c-text))]">
                 {plan.name}
@@ -111,18 +122,22 @@ const Pricing: React.FC = () => {
               {plan.description || 'Manual approval based subscription plan'}
             </p>
 
-            {getEnabledFeatures(plan).length > 0 && (
+            {allFeatures.length > 0 && (
               <div className={`mt-5 rounded-2xl ${CARD} p-4`}>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-300">
-                  Included Features
-                </p>
-                <ul className="mt-3 space-y-2 text-sm text-slate-700 dark:text-bodydark2">
-                  {getEnabledFeatures(plan).map((feature: any) => (
-                    <li key={feature.feature_key} className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-blue-500" />
-                      <span className="font-medium text-slate-800 dark:text-[rgb(var(--c-text))]">{feature.feature_name}</span>
-                    </li>
-                  ))}
+                <ul className="space-y-2 text-sm">
+                  {allFeatures.map((feature: any) => {
+                    const included = has(plan, feature.feature_key);
+                    return (
+                      <li key={feature.feature_key} className="flex items-center gap-2">
+                        <span className={`font-bold ${included ? 'text-success' : 'text-danger'}`} aria-label={included ? 'yes' : 'no'}>
+                          {included ? '✓' : '✗'}
+                        </span>
+                        <span className={included ? 'font-medium text-[rgb(var(--c-text))]' : 'text-[rgb(var(--c-text-muted))]'}>
+                          {feature.feature_name}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
