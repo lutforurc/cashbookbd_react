@@ -10837,7 +10837,9 @@
         "newCustomers": "New Customers",
         "todayVouchers": "Today Vouchers",
         "balanceSummary": "Balance Summary",
-        "lowStock": "Low Stock"
+        "lowStock": "Low Stock",
+        "monthSales": "This Month's Sales",
+        "monthPurchase": "This Month's Purchase"
       },
       "receivableAgeing": "Receivable Ageing",
       "payableAgeing": "Payable Ageing",
@@ -10986,7 +10988,9 @@
         "theEstate": "The estate",
         "readingEstate": "Reading the estate…",
         "nothingReadNote": "Nothing could be read. These figures need the Real Estate module permission (real.estate.view), and a figure this page cannot read is left out rather than shown as nought. A band that is empty for you is one you are not permitted to see — this page draws no error of its own."
-      }
+      },
+      "comparedWithLastMonth": "Compared with last month up to the same day",
+      "lastMonthSameDays": "Last month, same days"
     },
     "trading": {
       "w": {

@@ -33,7 +33,7 @@ import { getDdlProtectedBranch } from '../branch/ddlBranchSlider';
 import { formatDate } from '../../utils/utils-functions/formatDate';
 import { FaRightToBracket } from 'react-icons/fa6';
 import CompareSingleItem from './CompareSingleItem';
-import KpiRow, { CONSTRUCTION_TILES } from './KpiRow';
+import KpiRow, { CONSTRUCTION_TILES, MONTH_TILES } from './KpiRow';
 import Sparkline from './Sparkline';
 import { token } from '../../../theme/themeColors';
 import LogoLoader from '../../../common/Loader/LogoLoader';
@@ -76,6 +76,8 @@ const CONSTRUCTION_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'all-branches', title: 'stockUi.dash.w.allBranches' },
   { id: 'kpi-purchase', title: 'stockUi.dash.w.todayPurchase' },
   { id: 'kpi-vouchers', title: 'stockUi.dash.w.todayVouchers' },
+  { id: 'kpi-monthSales', title: 'stockUi.dash.w.monthSales' },
+  { id: 'kpi-monthPurchase', title: 'stockUi.dash.w.monthPurchase' },
   { id: 'summary', title: 'stockUi.dash.w.balanceSummary' },
   { id: 'summary-range', title: 'stockUi.dash.w.cashBookRange' },
   { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
@@ -166,7 +168,7 @@ const ConstructionDashboard = () => {
     },
   );
   /** The day's tiles, minus the ones switched off. One id per tile, `kpi-<key>`. */
-  const kpiTiles = CONSTRUCTION_TILES.filter((tile) =>
+  const kpiTiles = [...CONSTRUCTION_TILES, ...MONTH_TILES].filter((tile) =>
     isWidgetVisible(`kpi-${tile.key}`),
   );
   const isCompact = density === 'compact';
@@ -378,7 +380,7 @@ const ConstructionDashboard = () => {
           </div>
         ) : null}
         {orderedWidgets.filter(widget => isWidgetVisible(widget.id)).map(widget => {
-          const tile = CONSTRUCTION_TILES.find(tile => widget.id === `kpi-${tile.key}`);
+          const tile = [...CONSTRUCTION_TILES, ...MONTH_TILES].find(tile => widget.id === `kpi-${tile.key}`);
           if (!tile) return null;
           return <div key={widget.id} className="min-w-0" style={{ order: widgetOrder(widget.id) }}><KpiRow embedded kpis={summaryData?.kpis} isLoading={summary?.isLoading} tiles={[tile]} /></div>;
         })}

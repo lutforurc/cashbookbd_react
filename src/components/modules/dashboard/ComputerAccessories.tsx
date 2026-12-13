@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { getDashboard, getDashboardSummary } from './dashboardSlice';
-import KpiRow, { DEFAULT_TILES } from './KpiRow';
+import KpiRow, { DEFAULT_TILES, MONTH_TILES } from './KpiRow';
 import DueAgingCard from './DueAgingCard';
 import LowStockCard from './LowStockCard';
 import StockValueCard from './StockValueCard';
@@ -51,6 +51,8 @@ const NORMAL_DASHBOARD_WIDGETS: DashboardWidget[] = [
   { id: 'kpi-purchase', title: 'stockUi.dash.w.todayPurchase' },
   { id: 'kpi-newCustomers', title: 'stockUi.dash.w.newCustomers' },
   { id: 'kpi-vouchers', title: 'stockUi.dash.w.todayVouchers' },
+  { id: 'kpi-monthSales', title: 'stockUi.dash.w.monthSales' },
+  { id: 'kpi-monthPurchase', title: 'stockUi.dash.w.monthPurchase' },
   { id: 'summary', title: 'stockUi.dash.w.balanceSummary' },
   { id: 'summary-range', title: 'stockUi.dash.w.cashBookRange' },
   { id: 'inter-branch-transfers', title: 'stockUi.dash.w.interBranchTransfers' },
@@ -138,7 +140,7 @@ const ComputerAccessories = () => {
   const dashboardGapClass = isCompact ? 'gap-3' : 'gap-4';
 
   /** The day's tiles, minus the ones switched off. One id per tile, `kpi-<key>`. */
-  const kpiTiles = DEFAULT_TILES.filter((tile) => isWidgetVisible(`kpi-${tile.key}`));
+  const kpiTiles = [...DEFAULT_TILES, ...MONTH_TILES].filter((tile) => isWidgetVisible(`kpi-${tile.key}`));
 
   const summary = useSelector((s: any) => s.dashboard?.summary);
   const summaryData = summary?.data;
@@ -199,7 +201,7 @@ const ComputerAccessories = () => {
             under the KPI row -- including the cards fed by a completely
             different endpoint. Each card waits for its own data now. */}
         {visibleWidgets.map((widget) => {
-            const tile = DEFAULT_TILES.find(tile => widget.id === `kpi-${tile.key}`);
+            const tile = [...DEFAULT_TILES, ...MONTH_TILES].find(tile => widget.id === `kpi-${tile.key}`);
             if (tile) return <KpiRow key={widget.id} embedded kpis={summaryData?.kpis} isLoading={summary?.isLoading} tiles={[tile]} />;
             if (widget.id === 'all-branches') {
               return (

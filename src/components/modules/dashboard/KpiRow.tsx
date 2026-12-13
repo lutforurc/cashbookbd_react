@@ -16,7 +16,15 @@ export interface KpiTileSpec {
   label: string;
   colour: string;
   money?: boolean;
+  /** Month tiles: print last month's figure, and compare with that. */
+  monthly?: boolean;
 }
+
+/** This month so far against last month up to the same day. */
+export const MONTH_TILES: KpiTileSpec[] = [
+  { key: 'monthSales', label: 'stockUi.dash.w.monthSales', colour: 'rgb(var(--c-primary))', money: true, monthly: true },
+  { key: 'monthPurchase', label: 'stockUi.dash.w.monthPurchase', colour: 'rgb(var(--c-warning))', money: true, monthly: true },
+];
 
 interface KpiRowProps {
   /** Render a tile directly in the dashboard grid so it can move between other widgets. */
@@ -170,8 +178,9 @@ const KpiTile: React.FC<{
   label: string;
   colour: string;
   money?: boolean;
+  monthly?: boolean;
   kpi?: KpiValue;
-}> = ({ label: labelKey, colour, money, kpi }) => {
+}> = ({ label: labelKey, colour, money, monthly, kpi }) => {
   // The label is a translation key (a plain string comes back unchanged).
   const { t } = useTranslation();
   const label = t(labelKey);
@@ -202,12 +211,17 @@ const KpiTile: React.FC<{
               not an alarm, so it must not read as one. */}
           <span
             className="flex shrink-0 items-center gap-1 text-[10px] font-semibold tabular-nums text-slate-400 dark:text-slate-400"
-            title={t('stockUi.dash.comparedWithPreviousDay')}
+            title={t(monthly ? 'stockUi.dash.comparedWithLastMonth' : 'stockUi.dash.comparedWithPreviousDay')}
           >
             <Arrow className="text-[8px]" />
             {change === null ? '—' : `${Math.abs(change).toFixed(0)}%`}
           </span>
         </div>
+        {monthly ? (
+          <p className="truncate text-[10px] tabular-nums text-slate-400">
+            {t('stockUi.dash.lastMonthSameDays')}: {formatValue(kpi?.previous ?? 0, money)}
+          </p>
+        ) : null}
       </div>
 
       <Sparkline
@@ -242,6 +256,7 @@ const KpiRow: React.FC<KpiRowProps> = ({
             label={tile.label}
             colour={tile.colour}
             money={tile.money}
+            monthly={tile.monthly}
             kpi={kpis[tile.key]}
           />
         ))}

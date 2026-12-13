@@ -177,7 +177,8 @@
           "menu": "Dashboard",
           "steps": [
             "ড্যাশবোর্ডের উপরের বোতাম থেকে সরাসরি Cash Received, Cash Payment, Sales, Purchase বা New Customer স্ক্রিন খুলুন।",
-            "যে কাজের অনুমতি আপনার নেই, তার বোতাম দেখা যাবে না।"
+            "যে কাজের অনুমতি আপনার নেই, তার বোতাম দেখা যাবে না।",
+            "This Month's Sales ও This Month's Purchase কার্ডে এই মাসের ১ তারিখ থেকে Transaction Date পর্যন্ত মোট, আর গত মাসের একই দিন পর্যন্ত মোটের সাথে তুলনা দেখা যায়।"
           ]
         },
       { "heading": "সারসংক্ষেপ", "menu": "Dashboard", "steps": ["This month, Last month বা Custom বেছে From ও To দিন।", "শীর্ষ কার্ডে All Branches, Today Sales, Today Purchase, New Customers, Today Vouchers ও Balance Summary দেখা যায়।", "Cash Book (Range), Inter-Branch Transfers, Receivable/Payable Ageing, Low Stock, Stock on Hand, Installments Due, Top Sales/Purchase Products ও চার্টগুলো দেখুন।"] },
