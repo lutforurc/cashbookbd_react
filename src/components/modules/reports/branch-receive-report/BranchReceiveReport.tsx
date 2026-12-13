@@ -250,6 +250,10 @@ const BranchReceiveReport = ({ user }: any) => {
           </div>
 
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }}
  label={t('uiLabel.Start Date')}
  selectedDate={startDate}
  setSelectedDate={setStartDate}

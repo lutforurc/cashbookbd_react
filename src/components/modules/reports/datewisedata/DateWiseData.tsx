@@ -319,6 +319,10 @@ const DateWiseData = (user: any) => {
         <div className="min-w-0 flex-1">
           <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }}
    selectedDate={startDate}
    setSelectedDate={setStartDate}
    setCurrentDate={setStartDate}

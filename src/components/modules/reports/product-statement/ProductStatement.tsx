@@ -377,6 +377,10 @@ const ProductStatement = (user: any) => {
                       <div>
                         <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{t('uiLabel.Start Date')}</label>
                         <InputDatePicker
+                          onRange={(from, to) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                          }}
    label=""
    selectedDate={startDate}
    setSelectedDate={setStartDate}

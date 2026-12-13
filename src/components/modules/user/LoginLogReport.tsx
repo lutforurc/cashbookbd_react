@@ -268,6 +268,10 @@ const LoginLogReport: React.FC = () => {
             <div>
               <label className="block text-sm">{t('uiLabel.From')}</label>
               <InputDatePicker
+                onRange={(from, to) => {
+                  setDateFrom(from);
+                  setDateTo(to);
+                }}
                 className="w-full text-sm font-medium"
                 selectedDate={dateFrom}
                 setSelectedDate={setDateFrom}

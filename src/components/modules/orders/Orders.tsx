@@ -1585,6 +1585,12 @@ const Orders = () => {
                       {t('uiLabel.Order Start Date')}
                     </label>
                     <InputDatePicker
+                      onRange={(from, to) => {
+                        ((date) => setStartDate(formatDateValue(date)))(from);
+                        handleStartDate(from);
+                        ((date) => setEndDate(formatDateValue(date)))(to);
+                        handleEndDate(to);
+                      }}
  id="order_start_date"
  name="order_start_date"
  setCurrentDate={handleStartDate}

@@ -654,6 +654,12 @@ export default function VoucherUpload(user: any): JSX.Element {
           <div className="lg:col-span-1 w-full">
             <label htmlFor="">Start Date</label>
             <InputDatePicker
+              onRange={(from, to) => {
+                setStartDate(from);
+                handleStartDate(from);
+                setEndDate(to);
+                handleEndDate(to);
+              }}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}

@@ -639,6 +639,10 @@ const ReturnLedger = ({ user, mode }: { user: any; mode: ReturnMode }) => {
                 {t('uiLabel.Start Date')}
               </label>
               <InputDatePicker
+                onRange={(from, to) => {
+                  setStartDate(from);
+                  setEndDate(to);
+                }}
                 setCurrentDate={setStartDate}
                 className="w-full font-medium text-sm "
                 selectedDate={startDate}

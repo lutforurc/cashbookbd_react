@@ -164,6 +164,10 @@ const PurchaseAdvanceLedger = ({ employee, today, refreshKey, onClose }: Props) 
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-full sm:w-40">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date) => setFrom(isoFromDate(date)))(from);
+              ((date) => setTo(isoFromDate(date)))(to);
+            }}
             id="ledgerFrom"
             name="ledgerFrom"
             label={t('uiLabel.From')}

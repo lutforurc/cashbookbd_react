@@ -79,6 +79,10 @@ const ImportFiles = () => {
         </div>
         <div>
           <InputDatePicker
+            onRange={(from, to) => {
+              ((d) => setFrom(isoFromDate(d)))(from);
+              ((d) => setTo(isoFromDate(d)))(to);
+            }}
             id="importFrom"
             name="from"
             label={t('importFile.from')}

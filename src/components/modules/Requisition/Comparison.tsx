@@ -197,6 +197,12 @@ const Requisition = (user: any) => {
           <div className="w-full">
             <label htmlFor="">Start Date</label>
             <InputDatePicker
+              onRange={(from, to) => {
+                setStartDate(from);
+                handleStartDate(from);
+                setEndDate(to);
+                handleEndDate(to);
+              }}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}

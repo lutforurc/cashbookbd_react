@@ -352,6 +352,10 @@ const DueInstallment = (user: any) => {
               <div className="min-w-0 flex-1">
                 <label className={filterLabel}>{t('uiLabel.Start Date')}</label>
                 <InputDatePicker
+                  onRange={(from, to) => {
+                    setStartDate(from);
+                    setEndDate(to);
+                  }}
                   setCurrentDate={setStartDate}
                   className="font-medium text-sm w-full"
                   selectedDate={startDate}

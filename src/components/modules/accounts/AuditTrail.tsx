@@ -132,6 +132,10 @@ const AuditTrail = () => {
       <div className="mb-3 flex flex-wrap items-end gap-2">
         <div className="w-40">
           <InputDatePicker
+            onRange={(from, to) => {
+              ((date: Date | null) => setFrom(asText(date)))(from);
+              ((date: Date | null) => setTo(asText(date)))(to);
+            }}
             id="trail_from"
             name="from"
             label="From"

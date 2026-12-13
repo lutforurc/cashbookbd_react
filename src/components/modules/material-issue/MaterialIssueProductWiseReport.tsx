@@ -219,6 +219,12 @@ const MaterialIssueProductWiseReport = () => {
         <div className="flex min-w-[min(368px,100%)] flex-[2_1_368px] gap-2">
           <div className="min-w-0 flex-1">
             <InputDatePicker
+              onRange={(from, to) => {
+                setFromDate(from);
+                ((date: Date | null) => { setFromDate(date); setFrom(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(from);
+                setToDate(to);
+                ((date: Date | null) => { setToDate(date); setTo(date ? dayjs(date).format('YYYY-MM-DD') : ''); })(to);
+              }}
               id="miFromDate"
               name="miFromDate"
               label={t('materialIssueReport.from')}

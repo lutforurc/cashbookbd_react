@@ -565,12 +565,16 @@ const BalanceSheet = (user: any) => {
               </div>
 
               {/* The two dates are one cell, so a full line never splits them. */}
-              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
+              <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 @xl:col-span-2 [&>*]:min-w-0 [&>*]:flex-1">
                 <div>
                   <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200">
                     {rl("Start Date")}
                   </label>
                   <InputDatePicker
+                    onRange={(from, to) => {
+                      setStartDate(from);
+                      setEndDate(to);
+                    }}
                     selectedDate={startDate}
                     setSelectedDate={setStartDate}
                     setCurrentDate={setStartDate}

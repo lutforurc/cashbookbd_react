@@ -255,6 +255,10 @@ const PartyLedgerModal: React.FC<Props> = ({ party, onClose }) => {
 
         <div className="grid grid-cols-2 gap-3 border-b border-[rgb(var(--c-border))] px-4 py-2 sm:grid-cols-4">
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }}
             id="party_ledger_start"
             label={t('uiLabel.From')}
             selectedDate={startDate}

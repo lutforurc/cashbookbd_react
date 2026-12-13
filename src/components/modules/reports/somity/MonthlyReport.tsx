@@ -140,6 +140,10 @@ const MonthlyReport = (user: any) => {
                 <div>
                   <label className={labelClass}>{t('monthlyReport.startDate')}</label>
                   <InputDatePicker
+                    onRange={(from, to) => {
+                      setStartDate(from);
+                      setEndDate(to);
+                    }}
                     setCurrentDate={setStartDate}
                     className="font-medium text-sm w-full"
                     selectedDate={startDate}

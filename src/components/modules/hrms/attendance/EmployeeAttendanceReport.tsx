@@ -287,6 +287,10 @@ const EmployeeAttendanceReport = ({ user }: any) => {
           />
         </div>
         <InputDatePicker
+          onRange={(from, to) => {
+            ((date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) })))(from);
+            ((date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) })))(to);
+          }}
           id="date_from"
           name="date_from"
           label={t('uiLabel.From')}

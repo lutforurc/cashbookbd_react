@@ -317,6 +317,10 @@ const StaffWiseDueInstallment = (user: any) => {
         <div>
           <label>{t('uiLabel.Start Date')}</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }}
  setCurrentDate={setStartDate}
  className="font-medium text-sm w-full "
  selectedDate={startDate}

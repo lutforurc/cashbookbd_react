@@ -111,6 +111,10 @@ const QuotationList = () => {
       <div className="mb-3 flex flex-wrap items-end gap-2 max-sm:[&>button]:flex-1">
         <div className="w-full md:w-40">
           <InputDatePicker
+            onRange={(from, to) => {
+              setFrom(from);
+              setTo(to);
+            }}
             id="quotationFrom"
             name="from"
             label={t('quotation.from')}

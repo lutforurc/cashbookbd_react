@@ -730,6 +730,10 @@ const HotelReports = () => {
         {tab === 'performance' || tab === 'amenity' || tab === 'vat' ? (
           <>
             <InputDatePicker
+              onRange={(from, to) => {
+                ((d: Date | null) => setRunFrom(asText(d)))(from);
+                ((d: Date | null) => setRunTo(asText(d)))(to);
+              }}
               id="performance_from"
               name="run_from"
               label={t('uiLabel.From')}
@@ -779,6 +783,10 @@ const HotelReports = () => {
         ) : (
           <>
             <InputDatePicker
+              onRange={(from, to) => {
+                ((d: Date | null) => setFrom(asText(d)))(from);
+                ((d: Date | null) => setTo(asText(d)))(to);
+              }}
               id="collection_from"
               name="from"
               label={t('uiLabel.From')}

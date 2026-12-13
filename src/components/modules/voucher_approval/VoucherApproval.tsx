@@ -107,6 +107,12 @@ const VoucherApproval = () => {
         <div className="grid grid-cols-2 gap-2">
         <div className="mb-1 min-w-0">
           <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              handleStartDate(from);
+              setEndDate(to);
+              handleEndDate(to);
+            }}
  id="start_date"
  name="start_date"
  label={'Enter Start Date for Approval'}

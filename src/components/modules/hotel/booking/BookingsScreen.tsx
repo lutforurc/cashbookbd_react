@@ -1315,6 +1315,10 @@ const BookingsScreen = ({ user, settled = false }: any) => {
             <div className="flex min-w-[min(372px,100%)]! flex-[2_1_0%]! gap-2 [&>*]:min-w-0 [&>*]:flex-1">
             <div>
               <InputDatePicker
+                onRange={(from, to) => {
+                  // One write: both live in the address, and a second would drop the first.
+                  setFilter({ from: asText(from), to: asText(to) });
+                }}
                 id="booking_date_from"
                 name="booking_date_from"
                 label={t('uiLabel.Start Date')}

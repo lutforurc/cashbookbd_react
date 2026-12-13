@@ -687,6 +687,10 @@ const SoldUnitList: React.FC = () => {
         <div className="mt-0 w-full md:mt-2">
           <label className="block text-sm">Sale Date From</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              setDateFrom(from);
+              setDateTo(to);
+            }}
             setCurrentDate={setDateFrom}
             className="w-full text-sm font-medium"
             selectedDate={dateFrom}

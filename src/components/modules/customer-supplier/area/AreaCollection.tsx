@@ -70,7 +70,11 @@ const AreaCollection = () => {
       <div className="flex flex-wrap items-end gap-3 py-3">
         <div className="min-w-[min(120px,100%)] flex-1">
           <label className={labelClass}>{t('areaCollection.from')}</label>
-          <InputDatePicker setCurrentDate={setStartDate} className="font-medium text-sm w-full" selectedDate={startDate} setSelectedDate={setStartDate} />
+          <InputDatePicker
+            onRange={(from, to) => {
+              setStartDate(from);
+              setEndDate(to);
+            }} setCurrentDate={setStartDate} className="font-medium text-sm w-full" selectedDate={startDate} setSelectedDate={setStartDate} />
         </div>
         <div className="min-w-[min(120px,100%)] flex-1">
           <label className={labelClass}>{t('areaCollection.to')}</label>

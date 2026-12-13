@@ -61,6 +61,10 @@ export default function LpgCylinderLedger() {
           <>
             <div>
               <InputDatePicker
+                onRange={(from, to) => {
+                  setFrom(from);
+                  setTo(to);
+                }}
                 label={t('lpg:from')}
                 className="w-full text-sm font-medium"
                 selectedDate={from}

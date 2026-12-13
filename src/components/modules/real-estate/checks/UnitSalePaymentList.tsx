@@ -440,6 +440,12 @@ export default function UnitSalePaymentList() {
         <div className="w-full mt-0 md:mt-2">
           <label className="block text-sm">Date From</label>
           <InputDatePicker
+            onRange={(from, to) => {
+              setDateFrom(from);
+              handleStartDate(from);
+              setDateTo(to);
+              handleEndDate(to);
+            }}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  selectedDate={dateFrom}

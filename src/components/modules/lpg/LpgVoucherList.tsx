@@ -119,7 +119,11 @@ const LpgVoucherList = () => {
           />
         </div>
         <div className="w-full md:w-40">
-          <InputDatePicker id="lpgFrom" name="from" label={t('lpgTrx:from')} selectedDate={from} setSelectedDate={setFrom} setCurrentDate={() => undefined} isClearable className="w-full" />
+          <InputDatePicker
+            onRange={(from, to) => {
+              setFrom(from);
+              setTo(to);
+            }} id="lpgFrom" name="from" label={t('lpgTrx:from')} selectedDate={from} setSelectedDate={setFrom} setCurrentDate={() => undefined} isClearable className="w-full" />
         </div>
         <div className="w-full md:w-40">
           <InputDatePicker id="lpgTo" name="to" label={t('lpgTrx:to')} selectedDate={to} setSelectedDate={setTo} setCurrentDate={() => undefined} isClearable className="w-full" />

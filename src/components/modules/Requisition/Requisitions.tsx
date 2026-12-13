@@ -217,6 +217,12 @@ const Requisitions = (user: any) => {
           </div>
           <div className='min-w-[min(140px,100%)] flex-1'>
             <InputDatePicker
+              onRange={(from, to) => {
+                setStartDate(from);
+                handleStartDate(from);
+                setEndDate(to);
+                handleEndDate(to);
+              }}
  setCurrentDate={handleStartDate}
  className="font-medium text-sm w-full "
  placeholder="Start Date"

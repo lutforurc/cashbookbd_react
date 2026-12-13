@@ -752,6 +752,12 @@ const ProfitLoss = (user: any) => {
                   <div>
                     <label className="mb-1 block text-sm font-medium text-[rgb(var(--c-text))]">{rl("Start Date")}</label>
                     <InputDatePicker
+                      onRange={(from, to) => {
+                        setStartDate(from);
+                        ((d: any) => setStartDate(d))(from);
+                        setEndDate(to);
+                        ((d: any) => setEndDate(d))(to);
+                      }}
                       setCurrentDate={(d: any) => setStartDate(d)}
                       className="font-medium text-sm w-full"
                       selectedDate={startDate}

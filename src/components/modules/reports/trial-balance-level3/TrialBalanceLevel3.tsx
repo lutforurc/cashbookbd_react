@@ -807,6 +807,10 @@ const TrialBalanceLevel3 = (user: any) => {
                           {rl("Start Date")}
                         </label>
                         <InputDatePicker
+                          onRange={(from, to) => {
+                            setStartDate(from);
+                            setEndDate(to);
+                          }}
    selectedDate={startDate}
    setSelectedDate={setStartDate}
    setCurrentDate={setStartDate}

@@ -680,6 +680,10 @@ const AttendanceReport = ({
           narrow for a date box, and the Load + Excel pair ran off the card. */}
       <div className="grid grid-cols-1 gap-2 md:grid-cols-3 xl:flex xl:flex-wrap xl:items-end xl:[&>*]:min-w-[140px] xl:[&>*]:flex-1 xl:[&>:last-child]:flex-none">
         <InputDatePicker
+          onRange={(from, to) => {
+            ((date) => setFilters((prev: any) => ({ ...prev, date_from: dateToString(date) })))(from);
+            ((date) => setFilters((prev: any) => ({ ...prev, date_to: dateToString(date) })))(to);
+          }}
           id="date_from"
           name="date_from"
           label={t('uiLabel.From')}
