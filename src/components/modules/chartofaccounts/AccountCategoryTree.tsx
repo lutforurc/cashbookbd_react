@@ -24,7 +24,7 @@ const AccountCategoryTree = ({ value, onChange, groups }: { value: string; onCha
         }
       }}
     >
-      <label className={`${FIELD_LABEL} text-sm`}>{t('uiLabel.Account Category')}</label>
+      <label className={FIELD_LABEL}>{t('uiLabel.Account Category')}</label>
       <button
         type="button"
         className={`${FIELD_BASE} flex w-full items-center justify-between gap-2 px-3 text-left`}
@@ -37,7 +37,7 @@ const AccountCategoryTree = ({ value, onChange, groups }: { value: string; onCha
         {open ? <FiChevronUp /> : <FiChevronDown />}
       </button>
       {open ? (
-        <div className="absolute inset-x-0 top-full z-10 max-h-60 overflow-y-auto rounded-b border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))] shadow-xl">
+        <div className="mt-1 max-h-56 overflow-y-auto rounded border border-[rgb(var(--c-border))] bg-[rgb(var(--c-surface))]">
           {tops.map((top) => (
             <div key={top}>
               <p className="px-3 py-1.5 text-sm font-semibold">{top}</p>

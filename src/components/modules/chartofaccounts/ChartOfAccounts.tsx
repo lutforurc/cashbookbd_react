@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FiChevronDown, FiChevronRight, FiEdit2, FiPlus } from 'react-icons/fi';
+import { FiBookOpen, FiChevronDown, FiChevronRight, FiEdit2, FiPlus, FiSave, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import Loader from '../../../common/Loader';
 import { Button, ButtonLoading } from '../../../pages/UiElements/CustomButtons';
@@ -200,12 +200,20 @@ const ChartOfAccounts = () => {
 
       {form ? (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-3" onKeyDown={(e) => e.key === 'Escape' && setForm(null)}>
-          <div className={`w-full max-w-2xl rounded-md ${CARD} shadow-2xl`} role="dialog" aria-modal="true">
-            <h3 className="border-b border-[rgb(var(--c-border))] px-5 py-3 text-lg font-semibold">
-              {t(form.id ? 'uiLabel.Edit Account' : 'uiLabel.Add an Account')}
-            </h3>
+          <div className={`flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-xl ${CARD} shadow-2xl`} role="dialog" aria-modal="true">
+            <div className="flex items-center gap-3 border-b border-[rgb(var(--c-border))] px-5 py-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-500/10 text-blue-500">
+                <FiBookOpen className="h-5 w-5" />
+              </span>
+              <h3 className="flex-1 text-base font-semibold text-[rgb(var(--c-text))]">
+                {t(form.id ? 'uiLabel.Edit Account' : 'uiLabel.Add an Account')}
+              </h3>
+              <button type="button" onClick={() => setForm(null)} aria-label={t('uiLabel.Cancel')} className="rounded p-1 text-[rgb(var(--c-text-muted))] hover:bg-slate-500/10">
+                <FiX className="h-5 w-5" />
+              </button>
+            </div>
             {/* Room below the fields for the category tree to open into. */}
-            <div className="min-h-72 space-y-3 p-5">
+            <div className="space-y-3 overflow-y-auto px-5 py-4">
               {/* One box, with the EN | local switch only where the company has one. */}
               <BilingualInput
                 name="name"
@@ -224,8 +232,8 @@ const ChartOfAccounts = () => {
               />
             </div>
             <div className="flex justify-end gap-2 border-t border-[rgb(var(--c-border))] px-5 py-3">
-              <ButtonLoading onClick={() => setForm(null)} buttonLoading={false} label={t('uiLabel.Cancel')} />
-              <ButtonLoading onClick={save} buttonLoading={saving} disabled={saving} label={t('uiLabel.Save')} />
+              <ButtonLoading onClick={() => setForm(null)} buttonLoading={false} label={t('uiLabel.Cancel')} icon={<FiX />} className="px-5" />
+              <ButtonLoading onClick={save} buttonLoading={saving} disabled={saving} label={t('uiLabel.Save')} icon={<FiSave />} className="px-6" />
             </div>
           </div>
         </div>
