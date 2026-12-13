@@ -4869,7 +4869,8 @@
     "Add item": "Add item",
     "Extra item": "Extra item",
     "Select a product on every extra item.": "Select a product on every extra item.",
-    "Due %": "Due %"
+    "Due %": "Due %",
+    "Last Transaction Date": "Last Transaction Date"
   },
   "customerLocal": {
     "father": "Relation's Name",

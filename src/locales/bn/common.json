@@ -4869,7 +4869,8 @@
     "Add item": "আইটেম যোগ করুন",
     "Extra item": "অতিরিক্ত আইটেম",
     "Select a product on every extra item.": "প্রতিটি অতিরিক্ত আইটেমে একটি পণ্য নির্বাচন করুন।",
-    "Due %": "বাকি %"
+    "Due %": "বাকি %",
+    "Last Transaction Date": "সর্বশেষ ট্রানজেকশনের তারিখ"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
