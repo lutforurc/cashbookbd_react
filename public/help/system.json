@@ -172,6 +172,14 @@
     "video": "",
     "intro": "শাখার ধরন অনুযায়ী নিজের ব্যবসার সারসংক্ষেপ — বিক্রি, ক্রয়, নগদ, স্টক ও বকেয়া।",
     "sections": [
+        {
+          "heading": "দ্রুত কাজের বোতাম",
+          "menu": "Dashboard",
+          "steps": [
+            "ড্যাশবোর্ডের উপরের বোতাম থেকে সরাসরি Cash Received, Cash Payment, Sales, Purchase বা New Customer স্ক্রিন খুলুন।",
+            "যে কাজের অনুমতি আপনার নেই, তার বোতাম দেখা যাবে না।"
+          ]
+        },
       { "heading": "সারসংক্ষেপ", "menu": "Dashboard", "steps": ["This month, Last month বা Custom বেছে From ও To দিন।", "শীর্ষ কার্ডে All Branches, Today Sales, Today Purchase, New Customers, Today Vouchers ও Balance Summary দেখা যায়।", "Cash Book (Range), Inter-Branch Transfers, Receivable/Payable Ageing, Low Stock, Stock on Hand, Installments Due, Top Sales/Purchase Products ও চার্টগুলো দেখুন।"] },
       { "heading": "অন্য ধরনের ব্যবসা", "steps": ["Trading শাখায় Stock value, Quantity on hand, Lines in stock, Money Asleep, Sales, Cost of goods, Purchase variance, Gross profit, Margin ও Net position দেখা যায়।", "Hotel শাখায় In the building, Arriving, Leaving, Free tonight, Occupancy, ADR ও RevPAR।", "Real Estate শাখায় Booked value, Received, Outstanding, Units left/sold, Parking ও Installments দেখা যায়। হস্তান্তর পদ্ধতির খাত থাকলে আরও তিনটি: নির্মাণাধীন খরচ (WIP), অগ্রিম এখনো আয় নয়, আর হস্তান্তরিত ফ্ল্যাটের সংখ্যা (আয়, লাভ ও জমির মালিকের হস্তান্তরসহ)।"] },
       { "heading": "কিবোর্ড শর্টকাট (সব স্ক্রিনে)", "steps": ["Ctrl+S — স্ক্রিনে Save বোতাম থাকলে সেভ করে। এডিট করার সময় Ctrl+S কিছু করে না, তাই একই এন্ট্রির দ্বিতীয় কপি তৈরি হয় না।", "Ctrl+U — স্ক্রিনে Update বোতাম থাকলে আপডেট করে।", "Ctrl+P — স্ক্রিনে Print বোতাম থাকলে সেটাই চাপে; Print বোতাম না থাকলে ব্রাউজারের প্রিন্ট খোলে।", "বোতাম বন্ধ থাকলে (যেমন সেভ চলার সময়) শর্টকাটও কাজ করে না।"] },

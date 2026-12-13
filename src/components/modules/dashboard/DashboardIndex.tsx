@@ -10,6 +10,7 @@ import TradingDashboard from './TradingDashboard';
 import { ViewBranchProvider, useViewBranch } from './dashboardRange';
 import { useLocalDigits } from '../../../i18n/useLocalDigits';
 import { useTranslation } from 'react-i18next';
+import QuickActions from './QuickActions';
 
 /**
  * The page is chosen for the branch being LOOKED AT, not the one logged in.
@@ -22,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 function DashboardIndex() {
   return (
     <ViewBranchProvider>
+      <QuickActions />
       <DashboardPage />
     </ViewBranchProvider>
   );
