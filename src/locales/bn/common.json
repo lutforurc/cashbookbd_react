@@ -4886,7 +4886,15 @@
     "Could not load the dues": "বকেয়ার তালিকা আনা যায়নি",
     "Receipts saved": "রসিদ সেভ হয়েছে",
     "No dues found": "কোনো বকেয়া নেই",
-    "Save these receipts?": "এই রসিদগুলো সেভ করবেন?"
+    "Save these receipts?": "এই রসিদগুলো সেভ করবেন?",
+    "Save Customer": "কাস্টমার সেভ করুন",
+    "Save Supplier": "সাপ্লায়ার সেভ করুন",
+    "Save Supplier & Customer": "সাপ্লায়ার ও কাস্টমার সেভ করুন",
+    "Save Advance": "অগ্রিম সেভ করুন",
+    "Update Customer": "কাস্টমার আপডেট করুন",
+    "Update Supplier": "সাপ্লায়ার আপডেট করুন",
+    "Update Supplier & Customer": "সাপ্লায়ার ও কাস্টমার আপডেট করুন",
+    "Update Advance": "অগ্রিম আপডেট করুন"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",

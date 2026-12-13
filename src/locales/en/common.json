@@ -4886,7 +4886,15 @@
     "Could not load the dues": "Could not load the dues",
     "Receipts saved": "Receipts saved",
     "No dues found": "No dues found",
-    "Save these receipts?": "Save these receipts?"
+    "Save these receipts?": "Save these receipts?",
+    "Save Customer": "Save Customer",
+    "Save Supplier": "Save Supplier",
+    "Save Supplier & Customer": "Save Supplier & Customer",
+    "Save Advance": "Save Advance",
+    "Update Customer": "Update Customer",
+    "Update Supplier": "Update Supplier",
+    "Update Supplier & Customer": "Update Supplier & Customer",
+    "Update Advance": "Update Advance"
   },
   "customerLocal": {
     "father": "Relation's Name",

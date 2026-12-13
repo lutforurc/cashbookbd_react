@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import BilingualInput from '../../utils/fields/BilingualInput';
 import ToggleSwitch from '../../utils/fields/ToggleSwitch';
 import DropdownCommon from '../../utils/utils-functions/DropdownCommon';
-import { ClientType, nomineeRelationType, relationType, sexType, TrueFalse } from '../../utils/fields/DataConstant';
+import { nomineeRelationType, relationType, sexType, TrueFalse } from '../../utils/fields/DataConstant';
 import DdlDynamicMultiline from '../../utils/utils-functions/DdlDynamicMultiline';
 import { getDdlArea } from '../area/areaSlice';
 import { getEmployeesDDL } from '../hrms/employee/employeeSlice';
@@ -28,6 +28,7 @@ import { API_CUSTOMER_MOBILE_CHECK_URL, API_NEXT_CUSTOMER_NUMBER_URL } from '../
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import useCtrlS from '../../utils/hooks/useCtrlS';
 import { useLanguage } from '../../../i18n/useLanguage';
+import PartyTypeTabs, { partyTypeName } from './PartyTypeTabs';
 
 type DuplicateWarning = {
   mobile: string;
@@ -269,7 +270,8 @@ const AddCustomerSupplier = () => {
     openingbalance: '',
     idfr_code: '',
     national_id: '',
-    type_id: '',
+    // The Customer tab is the one open.
+    type_id: '1',
     area_id: '',
     areaName: '',
     // An hrm_employees.id, or '' for nobody. Optional, so no Yup rule: the
@@ -608,6 +610,7 @@ const AddCustomerSupplier = () => {
       </div>
       <FormikProvider value={formik}>
         <form className="customer-form" onSubmit={formik.handleSubmit} autoComplete="off">
+          <PartyTypeTabs value={formik.values.type_id} onChange={(id) => formik.setFieldValue('type_id', id)} />
           {/*
             One grid for every field, one cell per field. Fixed two-field rows
             left a hole whenever the branch switched a field off; here the rest
@@ -636,23 +639,6 @@ const AddCustomerSupplier = () => {
               </div>
             )}
 
-            <div className="text-left flex flex-col">
-              <DropdownCommon
- id="type_id"
- name="type_id"
- label={t('stockUi.customer.selectType')}
- onChange={formik.handleChange}
- onKeyDown={handleEnterNavigation('type_id')}
- defaultValue={formik.values.type_id}
- className="bg-transparent"
- data={ClientType}
-              />
-              {formik.errors.type_id && formik.touched.type_id && (
-                <div className="text-red-500 text-sm">
-                  {formik.errors.type_id}
-                </div>
-              )}
-            </div>
 
             {/* Who looks after this customer. Drawn after the type, because it
                 is the type that decides whether it belongs here at all. */}
@@ -1318,7 +1304,7 @@ const AddCustomerSupplier = () => {
               id="customer_supplier_save_button"
               onClick={formik.handleSubmit}
               buttonLoading={buttonLoading}
-              label={buttonLoading ? t('uiLabel.Saving...') : t('uiLabel.Save')}
+              label={buttonLoading ? t('uiLabel.Saving...') : `${t('uiLabel.Save')} (${partyTypeName(formik.values.type_id)})`}
               className="whitespace-nowrap text-center pt-2 pb-2"
               icon={<FiSave className="text-lg mr-2" />}
               disabled={buttonLoading}
