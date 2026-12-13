@@ -10,6 +10,7 @@ import numberToWords from '../utils-functions/numberToWords';
 import { formatMobile, useMobileFormat } from '../utils-functions/mobileFormat';
 import { formatTransportationNumber } from '../utils-functions/formatRoleName';
 import { useLocalDigits } from '../../../i18n/useLocalDigits';
+import { useTranslation } from 'react-i18next';
 import { getCurrentLanguage } from '../../../i18n/currentLanguage';
 import type { PrintBranch } from '../utils-functions/printBranch';
 import {
@@ -267,7 +268,8 @@ const DocumentPrint = React.forwardRef<HTMLDivElement, Props>(
     // every printed document shares, rather than in each formatter.
     const rootRef = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement);
-    useLocalDigits(rootRef, getCurrentLanguage() !== 'en');
+    const { i18n } = useTranslation();
+    useLocalDigits(rootRef, (i18n.language || 'en') !== 'en');
 
     /**
      * Who is at the printer.

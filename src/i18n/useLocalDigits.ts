@@ -1,13 +1,22 @@
 import { RefObject, useEffect } from 'react';
 import { toLocalDigits } from './mapper';
 
+type DigitNode = Node & {
+  __latin?: string;
+  __local?: string;
+  // useUiTranslation's bookkeeping on the same node, kept in step below.
+  __uiLabelOriginal?: string;
+  __uiLabelTranslated?: string;
+};
+
 /**
  * Shows every digit inside `ref` as a Bangla digit while `on`.
  *
  * Works on the rendered text, not on the figures, so the hundred-odd amount
  * and date formatters in a report stay untouched and nothing that is parsed
  * back (inputs, values) ever holds a Bangla digit. Watches for re-renders, so
- * a new report or a reopened modal converts too.
+ * a new report or a reopened modal converts too. Switching off puts the Latin
+ * digits back: React does not rewrite a text node whose value did not change.
  * ponytail: text nodes only -- input values and portalled modals keep Latin
  * digits; move the conversion into the formatters if those need it.
  */
@@ -16,10 +25,15 @@ export const useLocalDigits = (ref: RefObject<HTMLElement | null>, on: boolean) 
     const root = ref.current;
     if (!root || !on) return undefined;
 
-    const convertText = (text: Node) => {
+    const convertText = (text: DigitNode) => {
       if (text.parentElement?.closest('style, script')) return;
       const value = text.nodeValue || '';
-      if (/[0-9]/.test(value)) text.nodeValue = toLocalDigits(value, 'local');
+      if (!/[0-9]/.test(value)) return;
+      const local = toLocalDigits(value, 'local');
+      text.__latin = value;
+      text.__local = local;
+      if (text.__uiLabelTranslated === value) text.__uiLabelTranslated = local;
+      text.nodeValue = local;
     };
 
     const convert = (node: Node) => {
@@ -49,6 +63,18 @@ export const useLocalDigits = (ref: RefObject<HTMLElement | null>, on: boolean) 
       }
     });
     observer.observe(root, { subtree: true, childList: true, characterData: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = n as DigitNode;
+        if (text.__latin === undefined) continue;
+        // Only what we wrote: React may already have put newer text there.
+        if (text.nodeValue === text.__local) text.nodeValue = text.__latin;
+        if (text.__uiLabelOriginal === text.__local) text.__uiLabelOriginal = text.__latin;
+        delete text.__latin;
+        delete text.__local;
+      }
+    };
   }, [ref, on]);
 };
