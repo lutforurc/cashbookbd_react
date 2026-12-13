@@ -3760,7 +3760,6 @@
     "As of": "যত তারিখ পর্যন্ত",
     "Open the batch costing": "ব্যাচ কস্টিং খুলুন",
     "Made on": "তৈরি হয়েছে",
-    "Days left": "দিন বাকি",
     "Batch made": "ব্যাচ তৈরি",
     "Product on hand": "হাতে থাকা পণ্য",
     "Edit row": "সারি সম্পাদনা",
@@ -9641,7 +9640,15 @@
     "noAccessDenied": "এই পেজটি দেখার অনুমতি আপনার নেই।",
     "noAccessRequested": "চাওয়া পেজ:",
     "noAccessUsage": "ব্যবহার:",
-    "noAccessStatus": "বর্তমান অবস্থা:"
+    "noAccessStatus": "বর্তমান অবস্থা:",
+    "planTitle": "{{plan}} প্ল্যান",
+    "expiresToday": "আজ মেয়াদ শেষ",
+    "expiresInDay": "{{n}} দিন পর মেয়াদ শেষ",
+    "expiresInDays": "{{n}} দিন পর মেয়াদ শেষ",
+    "graceDayLeft": "গ্রেস সময়: {{n}} দিন বাকি",
+    "graceDaysLeft": "গ্রেস সময়: {{n}} দিন বাকি",
+    "accessClosed": "প্রবেশ বন্ধ",
+    "mySubscription": "আমার সাবস্ক্রিপশন"
   },
   "trxUi": {
     "editJournal": "জার্নাল এডিট",

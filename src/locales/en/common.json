@@ -3760,7 +3760,6 @@
     "As of": "As of",
     "Open the batch costing": "Open the batch costing",
     "Made on": "Made on",
-    "Days left": "Days left",
     "Batch made": "Batch made",
     "Product on hand": "Product on hand",
     "Edit row": "Edit row",
@@ -9641,7 +9640,15 @@
     "noAccessDenied": "You do not have permission to access this page.",
     "noAccessRequested": "Requested:",
     "noAccessUsage": "Usage:",
-    "noAccessStatus": "Current status:"
+    "noAccessStatus": "Current status:",
+    "planTitle": "{{plan}} Plan",
+    "expiresToday": "Expires today",
+    "expiresInDay": "Expires in {{n}} day",
+    "expiresInDays": "Expires in {{n}} days",
+    "graceDayLeft": "Grace period: {{n}} day left",
+    "graceDaysLeft": "Grace period: {{n}} days left",
+    "accessClosed": "Access closed",
+    "mySubscription": "My Subscription"
   },
   "trxUi": {
     "editJournal": "Edit Journal",
