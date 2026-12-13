@@ -110,6 +110,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/item/item-chart': 'item-chart',
 
   // Customers and suppliers
+  '/accounts/cash/due-collection': 'due-collection',
   '/customer-supplier/list': 'customer-supplier-list',
   '/customer-supplier/create': 'customer-supplier-form',
   '/customer-supplier/edit/:id': 'customer-supplier-form',

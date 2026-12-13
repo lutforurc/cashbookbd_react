@@ -82,6 +82,7 @@ const ROUTES = {
 
   // Transactions
   cash_receive: '/accounts/cash/receive',
+  due_collection: '/accounts/cash/due-collection',
   bank_receive: '/accounts/bank/receive',
 
   cash_payment: '/accounts/cash/payment',

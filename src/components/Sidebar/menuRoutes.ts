@@ -24,6 +24,7 @@ export const MENU_ROUTES: Record<string, string[]> = {
   ],
   'transaction': [
     routes.cash_receive,
+    routes.due_collection,
     '/accounts/cash/payment',
     '/accounts/bank/receive',
     '/accounts/bank/payment',

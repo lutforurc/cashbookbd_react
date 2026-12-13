@@ -236,7 +236,7 @@ const CustomerSupplier = () => {
   const canDeleteCustomer = hasPermission(settings?.data?.permissions, 'cs.delete');
   // Head office takes money from branches on its own screen, not from customers.
   const canReceive =
-    hasPermission(settings?.data?.permissions, 'cash.received.create') &&
+    hasPermission(settings?.data?.permissions, 'customer.receive') &&
     Number(settings?.data?.branch?.business_type_id) !== 1;
   const [receiveParty, setReceiveParty] = useState<any>(null);
   // Deleting an opening balance deletes a voucher, so it answers to the voucher

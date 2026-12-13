@@ -4,11 +4,9 @@ import { FiCheckSquare, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { ButtonLoading } from '../../../pages/UiElements/CustomButtons';
 import { CARD } from '../../../theme/surfaceStyles';
-import httpService from '../../services/httpService';
-import { API_CASH_RECEIVED_URL } from '../../services/apiRoutes';
 import InputElement from '../../utils/fields/InputElement';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
-import { extractVoucherNo } from '../transactions/extractVoucherNo';
+import { postReceipt } from './postReceipt';
 
 /**
  * One party's receipt, taken from the list. It posts the same single line the
@@ -33,20 +31,12 @@ const ReceiveDueModal = ({ party, onClose, onSaved }: { party: any; onClose: () 
     }
     setSaving(true);
     try {
-      const { data } = await httpService.post(API_CASH_RECEIVED_URL, [
-        { id: Date.now(), mtmId: '', account: party.coa4_id, accountName: party.name, remarks: remarks.trim(), amount: value },
-      ]);
-      if (!data?.success) {
-        toast.error(data?.error?.message || data?.message || t('trxUi.saveError'));
-        return;
-      }
-      const said = data?.data?.data;
-      const voucherNo = extractVoucherNo(typeof said === 'string' ? said : data?.message);
+      const voucherNo = await postReceipt(party, value, remarks);
       toast.success(voucherNo ? `Voucher No. ${voucherNo}` : 'Saved successfully.');
       onSaved();
       onClose();
-    } catch {
-      toast.error(t('trxUi.saveError'));
+    } catch (error: any) {
+      toast.error(error?.message || t('trxUi.saveError'));
     } finally {
       setSaving(false);
     }

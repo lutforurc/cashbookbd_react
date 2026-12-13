@@ -23,6 +23,7 @@
 | budget | Accounts → Budget Against Actual | `/accounts/budget` | `budget` | done |
 | cash_payment | Transaction → Cash Payment | `/accounts/cash/payment` | `cash-payment` | done |
 | cash_received | Transaction → Cash Received | `/accounts/cash/receive` | `cash-received` | done |
+| due_collection | Transaction → Due Collection | `/accounts/cash/due-collection` | `due-collection` | done |
 | cheque_register | Accounts → Cheque Register | `/accounts/cheque-register` | `cheque-register` | done |
 | employee_loan | Accounts → Employee Loan | `/accounts/employee-loan` | `employee-loan` | done |
 | purchase_advance | Accounts → Purchase Advance | `/accounts/purchase-advance` | `purchase-advance` | done |

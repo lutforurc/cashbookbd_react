@@ -1192,7 +1192,8 @@
     "Messages": "মেসেজ",
     "Templates": "টেমপ্লেট",
     "View site": "সাইট দেখুন",
-    "Business Insights": "ব্যবসার চিত্র"
+    "Business Insights": "ব্যবসার চিত্র",
+    "Due Collection": "বকেয়া আদায়"
   },
   "tabLabel": {
     "Production Entry": "উৎপাদন এন্ট্রি",
@@ -4880,7 +4881,12 @@
     "Last Month": "গত মাস",
     "This Financial Year": "এই অর্থবছর",
     "Enter the amount received": "আদায়ের অঙ্ক লিখুন",
-    "More than the balance; the rest is kept as advance": "বকেয়ার চেয়ে বেশি; বাড়তি টাকা অগ্রিম থাকবে"
+    "More than the balance; the rest is kept as advance": "বকেয়ার চেয়ে বেশি; বাড়তি টাকা অগ্রিম থাকবে",
+    "Due Collection": "বকেয়া আদায়",
+    "Could not load the dues": "বকেয়ার তালিকা আনা যায়নি",
+    "Receipts saved": "রসিদ সেভ হয়েছে",
+    "No dues found": "কোনো বকেয়া নেই",
+    "Save these receipts?": "এই রসিদগুলো সেভ করবেন?"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",

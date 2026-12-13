@@ -166,6 +166,7 @@
       "title": "Customers",
       "file": "customers.json",
       "topics": [
+        "due-collection",
         "customer-supplier-list",
         "customer-supplier-form",
         "customer-opening-import",

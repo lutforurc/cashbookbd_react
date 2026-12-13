@@ -106,6 +106,7 @@ import GeneralBusinessSalesReturn from './components/modules/invoices/sales/Gene
 import TradingCombinedEntry from './components/modules/invoices/trading/TradingCombinedEntry';
 import TilesCombinedEntry from './components/modules/invoices/tiles/TilesCombinedEntry';
 import CashReceivedIndex from './components/modules/transactions/cashreceived/CashReceivedIndex';
+import DueCollection from './components/modules/customer-supplier/DueCollection';
 import CashPaymentIndex from './components/modules/transactions/cashpayment/CashPaymentIndex';
 import ChangeVoucherType from './components/modules/change_voucher_type/ChangeVoucherType';
 import CustomerSupplier from './components/modules/customer-supplier/CustomerSupplier';
@@ -811,6 +812,9 @@ function App() {
             {/* Transactions */}
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['cash.received.create']} loading={permissionsLoading} />}>
               <Route path={routes.cash_received} element={<CashReceivedIndex />} />
+            </Route>
+            <Route element={<RequirePermission permissions={userPermissions} anyOf={['due.collection']} loading={permissionsLoading} />}>
+              <Route path={routes.due_collection} element={<DueCollection />} />
             </Route>
             <Route element={<RequirePermission permissions={userPermissions} anyOf={['cash.payment.create']} loading={permissionsLoading} />}>
               <Route path={routes.cash_payment} element={<CashPaymentIndex />} />

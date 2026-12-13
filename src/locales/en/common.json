@@ -1192,7 +1192,8 @@
     "Messages": "Messages",
     "Templates": "Templates",
     "View site": "View site",
-    "Business Insights": "Business Insights"
+    "Business Insights": "Business Insights",
+    "Due Collection": "Due Collection"
   },
   "tabLabel": {
     "Production Entry": "Production Entry",
@@ -4880,7 +4881,12 @@
     "Last Month": "Last Month",
     "This Financial Year": "This Financial Year",
     "Enter the amount received": "Enter the amount received",
-    "More than the balance; the rest is kept as advance": "More than the balance; the rest is kept as advance"
+    "More than the balance; the rest is kept as advance": "More than the balance; the rest is kept as advance",
+    "Due Collection": "Due Collection",
+    "Could not load the dues": "Could not load the dues",
+    "Receipts saved": "Receipts saved",
+    "No dues found": "No dues found",
+    "Save these receipts?": "Save these receipts?"
   },
   "customerLocal": {
     "father": "Relation's Name",

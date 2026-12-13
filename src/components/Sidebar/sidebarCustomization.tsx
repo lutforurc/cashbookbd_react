@@ -450,6 +450,7 @@ export const SIDEBAR_SUB_DEFAULTS: Record<string, string[]> = {
   transaction: [
     'divider:tcash:Cash',
     'cash_receive',
+    'due_collection',
     'accounts/cash/payment',
     'divider:tbank:Bank',
     'accounts/bank/receive',
