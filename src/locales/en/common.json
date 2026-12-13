@@ -4870,7 +4870,12 @@
     "Extra item": "Extra item",
     "Select a product on every extra item.": "Select a product on every extra item.",
     "Due %": "Due %",
-    "Last Transaction Date": "Last Transaction Date"
+    "Last Transaction Date": "Last Transaction Date",
+    "Owner": "Owner",
+    "Users": "Users",
+    "Show users": "Show users",
+    "Hide users": "Hide users",
+    "Could not load that company": "Could not load that company"
   },
   "customerLocal": {
     "father": "Relation's Name",

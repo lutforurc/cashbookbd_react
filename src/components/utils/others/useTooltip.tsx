@@ -120,4 +120,18 @@ export const useTooltip = <T extends HTMLElement>(
   };
 };
 
+/** A short column heading that says its full name on hover or focus. */
+export const Abbr = ({ short, full }: { short: string; full: React.ReactNode }) => {
+  const { anchorProps, tooltip } = useTooltip<HTMLSpanElement>(full);
+
+  return (
+    <>
+      <span {...anchorProps} tabIndex={0}>
+        {short}
+      </span>
+      {tooltip}
+    </>
+  );
+};
+
 export default useTooltip;

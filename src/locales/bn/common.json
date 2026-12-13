@@ -4870,7 +4870,12 @@
     "Extra item": "অতিরিক্ত আইটেম",
     "Select a product on every extra item.": "প্রতিটি অতিরিক্ত আইটেমে একটি পণ্য নির্বাচন করুন।",
     "Due %": "বাকি %",
-    "Last Transaction Date": "সর্বশেষ ট্রানজেকশনের তারিখ"
+    "Last Transaction Date": "সর্বশেষ ট্রানজেকশনের তারিখ",
+    "Owner": "মালিক",
+    "Users": "ইউজার",
+    "Show users": "ইউজার দেখুন",
+    "Hide users": "ইউজার লুকান",
+    "Could not load that company": "কোম্পানিটির তথ্য আনা যায়নি"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
