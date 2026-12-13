@@ -4842,7 +4842,8 @@
     "Sold Units": "Sold Units",
     "Sold Parking": "Sold Parking",
     "Parking Value": "Parking Value",
-    "Sale Value": "Sale Value"
+    "Sale Value": "Sale Value",
+    "Last Transaction Date": "Last Transaction Date"
   },
   "customerLocal": {
     "father": "Relation's Name",

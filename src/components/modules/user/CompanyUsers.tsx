@@ -12,6 +12,7 @@ import Pagination from '../../utils/utils-functions/Pagination';
 import HelmetTitle from '../../utils/others/HelmetTitle';
 import Table from '../../utils/others/Table';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import SearchInput from '../../utils/fields/SearchInput';
 import routes from '../../services/appRoutes';
@@ -21,6 +22,7 @@ import httpService from '../../services/httpService';
 import { API_USER_LIST_URL } from '../../services/apiRoutes';
 
 const UserList = () => {
+  const { t } = useTranslation();
   const userList = useSelector((state) => state.users);
   const mobileFormat = useMobileFormat();
   const settings = useSelector((state: any) => state.settings);
@@ -423,6 +425,17 @@ const UserList = () => {
           {
             key: 'company',
             header: 'Company',
+          },
+          {
+            key: 'last_transaction_date',
+            header: <span title={t('uiLabel.Last Transaction Date')}>LTD</span>,
+            headerClass: 'text-center',
+            cellClass: 'text-center whitespace-nowrap',
+            // yyyy-mm-dd from the server, shown day first.
+            render: (row: any) =>
+              row?.last_transaction_date
+                ? String(row.last_transaction_date).split('-').reverse().join('/')
+                : '-',
           },
         ]
       : []),

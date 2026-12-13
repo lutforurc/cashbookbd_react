@@ -4842,7 +4842,8 @@
     "Sold Units": "বিক্রীত ইউনিট",
     "Sold Parking": "বিক্রীত পার্কিং",
     "Parking Value": "পার্কিং মূল্য",
-    "Sale Value": "বিক্রয়মূল্য"
+    "Sale Value": "বিক্রয়মূল্য",
+    "Last Transaction Date": "সর্বশেষ ট্রানজেকশনের তারিখ"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
