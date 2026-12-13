@@ -4878,7 +4878,9 @@
     "Could not load that company": "Could not load that company",
     "New Customer": "New Customer",
     "Last Month": "Last Month",
-    "This Financial Year": "This Financial Year"
+    "This Financial Year": "This Financial Year",
+    "Enter the amount received": "Enter the amount received",
+    "More than the balance; the rest is kept as advance": "More than the balance; the rest is kept as advance"
   },
   "customerLocal": {
     "father": "Relation's Name",

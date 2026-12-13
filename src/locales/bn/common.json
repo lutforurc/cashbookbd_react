@@ -4878,7 +4878,9 @@
     "Could not load that company": "কোম্পানিটির তথ্য আনা যায়নি",
     "New Customer": "নতুন কাস্টমার",
     "Last Month": "গত মাস",
-    "This Financial Year": "এই অর্থবছর"
+    "This Financial Year": "এই অর্থবছর",
+    "Enter the amount received": "আদায়ের অঙ্ক লিখুন",
+    "More than the balance; the rest is kept as advance": "বকেয়ার চেয়ে বেশি; বাড়তি টাকা অগ্রিম থাকবে"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",
