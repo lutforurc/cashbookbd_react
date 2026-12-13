@@ -184,6 +184,7 @@ export const PARTY_TABS: RouteTab[] = [
 ];
 
 export const COA_TABS: RouteTab[] = [
+  { label: 'Chart of Accounts', path: routes.chart_of_accounts, permission: 'coa.l4.view' },
   { label: 'CoA L1', path: routes.coal1_list, permission: 'coa.l1.view' },
   { label: 'CoA L2', path: routes.coal2_list, permission: 'coa.l2.view' },
   { label: 'CoA L3', path: routes.coal3_list, permission: 'coa.l3.view' },

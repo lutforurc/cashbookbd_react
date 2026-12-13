@@ -1412,7 +1412,8 @@
     "Area Information": "এলাকার তথ্য",
     "Area-wise Balance": "এলাকাভিত্তিক ব্যালেন্স",
     "Somity-wise Collection": "সমিতিভিত্তিক আদায়",
-    "Collection Date": "আদায়ের তারিখ"
+    "Collection Date": "আদায়ের তারিখ",
+    "Chart of Accounts": "চার্ট অব অ্যাকাউন্টস"
   },
   "uiLabel": {
     "(Cancelled)": "(বাতিল)",
@@ -4896,7 +4897,17 @@
     "Update Supplier & Customer": "সাপ্লায়ার ও কাস্টমার আপডেট করুন",
     "Update Advance": "অগ্রিম আপডেট করুন",
     "Trial": "ট্রায়াল",
-    "Current Plan": "চলতি প্ল্যান"
+    "Current Plan": "চলতি প্ল্যান",
+    "Chart of Accounts": "চার্ট অব অ্যাকাউন্টস",
+    "Bangla Name": "বাংলা নাম",
+    "Account Category": "হিসাবের ক্যাটাগরি",
+    "No account yet": "এখনো কোনো হিসাব নেই",
+    "Account saved": "হিসাব সেভ হয়েছে",
+    "Could not load the chart": "হিসাবের তালিকা আনা যায়নি",
+    "Add New Account": "নতুন হিসাব যোগ করুন",
+    "Add an Account": "হিসাব যোগ করুন",
+    "Edit Account": "হিসাব এডিট",
+    "Select Account Category": "হিসাবের ক্যাটাগরি নির্বাচন করুন"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",

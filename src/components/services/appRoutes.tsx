@@ -233,6 +233,7 @@ const ROUTES = {
   // COA L4
   coal4_ddl_list: '/coal4/coal4-list',
   coal4_list: '/coal4/coal4-list',
+  chart_of_accounts: '/coal4/chart-of-accounts',
   coal4_add: '/coal4/add-coal4',
   coal4_edit: '/coal4/edit-coal4/:id',
 

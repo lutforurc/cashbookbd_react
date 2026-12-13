@@ -1412,7 +1412,8 @@
     "Area Information": "Area Information",
     "Area-wise Balance": "Area-wise Balance",
     "Somity-wise Collection": "Somity-wise Collection",
-    "Collection Date": "Collection Date"
+    "Collection Date": "Collection Date",
+    "Chart of Accounts": "Chart of Accounts"
   },
   "uiLabel": {
     "(Cancelled)": "(Cancelled)",
@@ -4896,7 +4897,17 @@
     "Update Supplier & Customer": "Update Supplier & Customer",
     "Update Advance": "Update Advance",
     "Trial": "Trial",
-    "Current Plan": "Current Plan"
+    "Current Plan": "Current Plan",
+    "Chart of Accounts": "Chart of Accounts",
+    "Bangla Name": "Bangla Name",
+    "Account Category": "Account Category",
+    "No account yet": "No account yet",
+    "Account saved": "Account saved",
+    "Could not load the chart": "Could not load the chart",
+    "Add New Account": "Add New Account",
+    "Add an Account": "Add an Account",
+    "Edit Account": "Edit Account",
+    "Select Account Category": "Select Account Category"
   },
   "customerLocal": {
     "father": "Relation's Name",

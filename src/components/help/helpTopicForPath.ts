@@ -165,6 +165,7 @@ export const HELP_ROUTE_TOPICS: Record<string, string> = {
   '/coal3/add-coal3': 'coa-l3-form',
   '/coal3/edit-coal3/:id': 'coa-l3-form',
   '/coal4/coal4-list': 'coa-l4',
+  '/coal4/chart-of-accounts': 'chart-of-accounts',
   '/coal4/add-coal4': 'coa-l4-form',
   '/coal4/edit-coal4/:id': 'coa-l4-form',
   '/coal4/opening-balance': 'account-opening-balance',

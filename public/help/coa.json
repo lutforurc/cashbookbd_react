@@ -47,6 +47,32 @@
       { "heading": "সতর্কতা", "warning": "Level-2 ও Accounts Group Head দুটোই লাগবে। Shared হিসাব হলে এই ফর্মে বদলানো যাবে না।" }
     ]
   },
+  "chart-of-accounts": {
+    "title": "চার্ট অব অ্যাকাউন্টস",
+    "module": "Chart of Accounts",
+    "updated": "13/12/2026",
+    "businessTypes": [
+      "all"
+    ],
+    "video": "",
+    "intro": "হিসাবের পুরো গঠন এক পেজে: উপরে প্রধান শ্রেণি, নিচে গ্রুপ আর তার অ্যাকাউন্ট।",
+    "sections": [
+      {
+        "heading": "দেখা ও যোগ করা",
+        "menu": "Chart of Accounts",
+        "steps": [
+          "উপরের ট্যাব থেকে Assets, Liabilities, Income বা Expense নির্বাচন করুন।",
+          "গ্রুপের নাম চাপলে তার অ্যাকাউন্টগুলো খোলে বা বন্ধ হয়। Search দিলে সব ট্যাব থেকে খোঁজে।",
+          "উপরের Add New Account বা গ্রুপের পাশের Add New চাপুন, নাম লিখুন, গাছ থেকে Account Category নির্বাচন করে Save করুন।",
+          "যে অ্যাকাউন্ট বদলানো যায় তার পাশে Edit থাকে।"
+        ]
+      },
+      {
+        "heading": "সতর্কতা",
+        "warning": "গ্রাহক ও সরবরাহকারীর হিসাব এই তালিকায় দেখানো হয় না, সেগুলো Customers থেকে দেখুন।"
+      }
+    ]
+  },
   "coa-l4": {
     "title": "হিসাবের প্রধান তালিকা",
     "module": "Chart of Accounts",

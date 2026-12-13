@@ -78,6 +78,7 @@
 | coal3_edit | Accounts → Chart of Accounts L3 → Edit | `/coal3/edit-coal3/:id` | `coa-l3-form` | done |
 | coal4_add | Accounts → Accounts Head List → New Head Entry | `/coal4/add-coal4` | `coa-l4-form` | done |
 | coal4_list | Customer & Supplier → Chart of Accounts → Accounts Head List | `/coal4/coal4-list` | `coa-l4` | done |
+| chart_of_accounts | Customer & Supplier → Chart of Accounts → Chart of Accounts | `/coal4/chart-of-accounts` | `chart-of-accounts` | done |
 | coal4_edit | Accounts → Accounts Head List → Edit | `/coal4/edit-coal4/:id` | `coa-l4-form` | done |
 | account_opening_balance | Customer & Supplier → Chart of Accounts → Bank Opening | `/coal4/opening-balance` | `account-opening-balance` | done |
 | company_scheme_receipts | Reports → Company Scheme Receipts | `/company-scheme/receipts` | `scheme-receipts` | done |

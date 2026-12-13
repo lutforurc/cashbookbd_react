@@ -441,6 +441,9 @@ export const API_COAL3_LIST_URL = `${API_BASE_URL}/coal3/coal3-list`;
 
 // COAL4
 export const API_COAL4_LIST_URL = `${API_BASE_URL}/coal4/coal4-list`;
+export const API_COAL4_CHART_URL = `${API_BASE_URL}/coal4/chart`;
+export const API_COAL4_STORE_URL_V = `${API_BASE_URL}/coal4/store`;
+export const API_COAL4_UPDATE_URL_V = `${API_BASE_URL}/coal4/update/`;
 export const API_COAL4_DDL_URL = `${API_BASE_URL}/chart_of_accounts/ddl/l4-list`;
 
 // Reports
