@@ -320,7 +320,8 @@ const LedgerWithProduct = (user: any) => {
    * thousands separators. Commas are dropped from both sides of the comparison
    * so "1234.50" finds a printed "1,234.50" and either way round works.
    *
-   * The running balances and the summary stay the statement's own -- a filter
+   * The running and closing balances stay the statement's own; the column sums
+   * follow what is shown. A filter
    * that recomputed them would put a balance on screen that belongs to no row.
    * The printed sheet follows the search, though: five rows on the screen and
    * two hundred on the paper is the whole statement printed by mistake.
@@ -412,49 +413,51 @@ const LedgerWithProduct = (user: any) => {
   const summary = useMemo(
     () => ({
       ...rawSummary,
-      qty: rows.reduce(
+      // The closing is the statement's own; every sum below is of what is shown.
+      closing_balance: getFooterTotals(rows, rawSummary?.opening_balance).closing,
+      qty: numberedRows.reduce(
         (sum: number, row: any) => sum + Number(row?.quantity || 0),
         0,
       ),
-      purchase_qty: rows.reduce(
+      purchase_qty: numberedRows.reduce(
         (sum: number, row: any) => sum + getPurchaseQty(row),
         0,
       ),
-      sales_qty: rows.reduce(
+      sales_qty: numberedRows.reduce(
         (sum: number, row: any) => sum + getSalesQty(row),
         0,
       ),
-      purchase_amt: rows.reduce(
+      purchase_amt: numberedRows.reduce(
         (sum: number, row: any) => sum + getPurchaseAmount(row),
         0,
       ),
-      sales_amt: rows.reduce(
+      sales_amt: numberedRows.reduce(
         (sum: number, row: any) => sum + getSalesAmount(row),
         0,
       ),
-      inv_amt: rows.reduce(
+      inv_amt: numberedRows.reduce(
         (sum: number, row: any) => sum + getInvoiceAmountValue(row),
         0,
       ),
-      total_amount: rows.reduce(
+      total_amount: numberedRows.reduce(
         (sum: number, row: any) => sum + Number(row?.total || 0),
         0,
       ),
-      total_received: rows.reduce(
+      total_received: numberedRows.reduce(
         (sum: number, row: any) => sum + Number(row?.received || 0),
         0,
       ),
-      total_payment: rows.reduce(
+      total_payment: numberedRows.reduce(
         (sum: number, row: any) => sum + Number(row?.payment || 0),
         0,
       ),
     }),
-    [rawSummary, rows],
+    [rawSummary, rows, numberedRows],
   );
-  const footerTotals = getFooterTotals(rows, summary?.opening_balance);
+  const footerTotals = getFooterTotals(numberedRows, summary?.opening_balance);
   const footerReceivedValue = footerTotals.debit;
   const footerPaymentValue = footerTotals.credit;
-  const footerClosingValue = footerTotals.closing;
+  const footerClosingValue = summary.closing_balance;
 
   const hasLoaded = !!statementState?.data;
   const hasTransactions = rows.length > 1;
@@ -749,7 +752,7 @@ const LedgerWithProduct = (user: any) => {
     const dateRange = `${startDate ? dayjs(startDate).format(appDayjsFormat()) : '-'} to ${
       endDate ? dayjs(endDate).format(appDayjsFormat()) : '-'
     }`;
-    const tableRows = rows
+    const tableRows = numberedRows
       .map((row) => {
         const description = [
           row.cash_transaction_type
