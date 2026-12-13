@@ -10,14 +10,17 @@ import { API_CONTACT_DETAILS_LIST_URL } from '../../services/apiRoutes';
 import ConfirmModal from '../../utils/components/ConfirmModalProps';
 import InputElement from '../../utils/fields/InputElement';
 import HelmetTitle from '../../utils/others/HelmetTitle';
+import Pagination from '../../utils/utils-functions/Pagination';
+import SelectOption from '../../utils/utils-functions/SelectOption';
 import Table from '../../utils/others/Table';
 import { formatMobile, useMobileFormat } from '../../utils/utils-functions/mobileFormat';
 import thousandSeparator from '../../utils/utils-functions/thousandSeparator';
 import { postReceipt } from './postReceipt';
 
-type Entry = { amount: string; remarks: string };
+// The party rides along: an amount typed on page 1 is still saved from page 9.
+type Entry = { party: any; amount: string; remarks: string };
 
-/** Every party that owes the branch, with a box for what each one handed over. */
+/** The parties that owe the branch, a page at a time, with a box for what each one handed over. */
 const DueCollection = () => {
   const { t } = useTranslation();
   const settings = useSelector((state: any) => state.settings);
@@ -25,6 +28,9 @@ const DueCollection = () => {
   const [parties, setParties] = useState<any[]>([]);
   const [entries, setEntries] = useState<Record<number, Entry>>({});
   const [search, setSearch] = useState('');
+  // What the list was asked for; changes only when Search is pressed.
+  const [query, setQuery] = useState({ search: '', page: 1, perPage: 50 });
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -32,9 +38,15 @@ const DueCollection = () => {
   const load = async () => {
     setLoading(true);
     try {
-      // "> 0" is the list's own Balance filter; per_page 0 is the whole set.
-      const { data } = await httpService.post(API_CONTACT_DETAILS_LIST_URL, { per_page: 0, page: 1, search: '> 0' });
-      setParties((data?.data?.data?.data ?? []).filter((party: any) => party?.coa4_id));
+      const { data } = await httpService.post(API_CONTACT_DETAILS_LIST_URL, {
+        dues_only: 1,
+        per_page: query.perPage,
+        page: query.page,
+        search: query.search,
+      });
+      const paged = data?.data?.data;
+      setParties((paged?.data ?? []).filter((party: any) => party?.coa4_id));
+      setTotalPages(Number(paged?.last_page || 0));
     } catch {
       toast.error(t('uiLabel.Could not load the dues'));
     } finally {
@@ -44,19 +56,19 @@ const DueCollection = () => {
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [query]);
 
-  const edit = (id: number, field: keyof Entry, value: string) =>
-    setEntries((all) => ({ ...all, [id]: { ...(all[id] ?? { amount: '', remarks: '' }), [field]: value } }));
+  const edit = (party: any, field: 'amount' | 'remarks', value: string) =>
+    setEntries((all) => ({
+      ...all,
+      [party.id]: { ...(all[party.id] ?? { amount: '', remarks: '' }), party, [field]: value },
+    }));
 
-  // What Save will post: every party with an amount, searched out or not.
-  const picked = parties.filter((party) => Number(entries[party.id]?.amount) > 0);
-  const total = picked.reduce((sum, party) => sum + Number(entries[party.id].amount), 0);
+  // What Save will post: every amount typed, on whichever page or search.
+  const picked = Object.values(entries).filter((entry) => Number(entry.amount) > 0);
+  const total = picked.reduce((sum, entry) => sum + Number(entry.amount), 0);
 
-  const needle = search.trim().toLowerCase();
-  const shown = needle
-    ? parties.filter((party) => `${party.name} ${party.mobile ?? ''}`.toLowerCase().includes(needle))
-    : parties;
+  const find = () => setQuery((q) => ({ ...q, search: search.trim(), page: 1 }));
 
   const save = async () => {
     setConfirming(false);
@@ -66,9 +78,9 @@ const DueCollection = () => {
     // One voucher each, one at a time, so every party gets their own receipt and
     // SMS. A saved row's amount is cleared at once: pressing Save again after a
     // failure posts only what is still unsaved.
-    for (const party of picked) {
+    for (const { party, amount, remarks } of picked) {
       try {
-        await postReceipt(party, Number(entries[party.id].amount), entries[party.id].remarks);
+        await postReceipt(party, Number(amount), remarks);
         saved += 1;
         setEntries(({ [party.id]: _done, ...rest }) => rest);
       } catch (error: any) {
@@ -80,10 +92,10 @@ const DueCollection = () => {
     await load();
   };
 
-  const next = (index: number) => document.getElementById(`due-amount-${shown[index + 1]?.id}`)?.focus();
+  const next = (index: number) => document.getElementById(`due-amount-${parties[index + 1]?.id}`)?.focus();
 
   const columns = [
-    { key: 'sl', header: '#', width: '48px', render: (_row: any, index: number) => index + 1 },
+    { key: 'sl', header: '#', width: '48px', render: (_row: any, index: number) => (query.page - 1) * query.perPage + index + 1 },
     { key: 'name', header: t('uiLabel.Name') },
     { key: 'mobile', header: t('uiLabel.Mobile'), render: (row: any) => formatMobile(row.mobile, mobileFormat) || '-' },
     {
@@ -104,7 +116,7 @@ const DueCollection = () => {
           className="text-right"
           value={entries[row.id]?.amount ?? ''}
           disabled={saving}
-          onChange={(e) => edit(row.id, 'amount', e.target.value)}
+          onChange={(e) => edit(row, 'amount', e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && next(index)}
         />
       ),
@@ -125,7 +137,7 @@ const DueCollection = () => {
           name={`due-remarks-${row.id}`}
           value={entries[row.id]?.remarks ?? ''}
           disabled={saving}
-          onChange={(e) => edit(row.id, 'remarks', e.target.value)}
+          onChange={(e) => edit(row, 'remarks', e.target.value)}
         />
       ),
     },
@@ -138,14 +150,22 @@ const DueCollection = () => {
       </div>
 
       <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-        <div className="w-full sm:w-64">
-          <InputElement
-            id="due-search"
-            name="due-search"
-            placeholder={t('uiLabel.Search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+        <div className="flex flex-wrap items-end gap-2">
+          <SelectOption
+            value={query.perPage ? String(query.perPage) : ''}
+            onChange={(e: any) => setQuery((q) => ({ ...q, perPage: Number(e.target.value), page: 1 }))}
           />
+          <div className="w-full sm:w-64">
+            <InputElement
+              id="due-search"
+              name="due-search"
+              placeholder={t('uiLabel.Search')}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && find()}
+            />
+          </div>
+          <ButtonLoading onClick={find} buttonLoading={false} label={t('uiLabel.Search')} />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="text-[rgb(var(--c-text-muted))]">
@@ -167,7 +187,14 @@ const DueCollection = () => {
 
       <div className="relative overflow-x-auto">
         {loading ? <Loader /> : null}
-        <Table columns={columns} data={shown} className="" noDataMessage={t('uiLabel.No dues found')} />
+        <Table columns={columns} data={parties} className="" noDataMessage={t('uiLabel.No dues found')} />
+        {totalPages > 1 ? (
+          <Pagination
+            currentPage={query.page}
+            totalPages={totalPages}
+            handlePageChange={(page: number) => setQuery((q) => ({ ...q, page }))}
+          />
+        ) : null}
       </div>
 
       <ConfirmModal

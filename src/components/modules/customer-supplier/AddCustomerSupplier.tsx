@@ -120,7 +120,8 @@ const AddCustomerSupplier = () => {
   };
 
   useEffect(() => {
-    dispatch(getDdlArea());
+    // Asked afresh: an area added a moment ago must be offered here.
+    dispatch(getDdlArea({ searchName: '', force: true }));
   }, [dispatch]);
 
   /**
@@ -162,15 +163,15 @@ const AddCustomerSupplier = () => {
 
   const formattedAreaData = useMemo(
     () =>
-      area?.area?.data?.map((item: any) => ({
+      (Array.isArray(area?.area) ? area.area : area?.area?.data ?? []).map((item: any) => ({
         value: item?.id?.toString() || '',
         label: item?.name || '',
         label_2: item?.thana_name || '',
         label_3: item?.district_name || '',
         label_4: item?.mobile || '',
         label_5: item?.manual_address || '',
-      })) || [],
-    [area?.area?.data],
+      })),
+    [area?.area],
   );
 
   const validationSchema = Yup.object().shape({
