@@ -632,6 +632,10 @@ const CashBook = (user: any) => {
               <InputDatePicker
                 setCurrentDate={handleStartDate}
                 className="w-full text-sm font-medium"
+                onRange={(from, to) => {
+                  setStartDate(from);
+                  setEndDate(to);
+                }}
                 selectedDate={startDate}
                 setSelectedDate={setStartDate}
               />

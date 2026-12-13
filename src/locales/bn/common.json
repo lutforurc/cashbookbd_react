@@ -4876,7 +4876,9 @@
     "Show users": "ইউজার দেখুন",
     "Hide users": "ইউজার লুকান",
     "Could not load that company": "কোম্পানিটির তথ্য আনা যায়নি",
-    "New Customer": "নতুন কাস্টমার"
+    "New Customer": "নতুন কাস্টমার",
+    "Last Month": "গত মাস",
+    "This Financial Year": "এই অর্থবছর"
   },
   "customerLocal": {
     "father": "সম্পর্কের নাম",

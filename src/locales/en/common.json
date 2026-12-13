@@ -4876,7 +4876,9 @@
     "Show users": "Show users",
     "Hide users": "Hide users",
     "Could not load that company": "Could not load that company",
-    "New Customer": "New Customer"
+    "New Customer": "New Customer",
+    "Last Month": "Last Month",
+    "This Financial Year": "This Financial Year"
   },
   "customerLocal": {
     "father": "Relation's Name",
