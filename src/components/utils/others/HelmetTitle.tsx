@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { isModuleOn } from '../../modules/branch/branchModules';
 import TutorialVideoLink, { deriveScreenKey } from './TutorialVideoLink';
 import HelpButton from '../../help/HelpButton';
@@ -55,10 +56,20 @@ const HelmetTitle: React.FC<HelmetParam> = ({ title = '', screen, children, help
   // Help switched off for the branch: no "?" on any screen either (owner, 4 Dec 2026).
   const helpOn = isModuleOn(useSelector((s: any) => s.settings?.data?.branch), 'help');
 
+  // The dashboards draw their own header, so the centred heading is left out
+  // for them. The test used to be the English words only, which is why a
+  // Bangla screen still showed "ড্যাশবোর্ড" there: compare with the same
+  // labels in the screen's own language as well.
+  const { t } = useTranslation();
+  const hideHeading =
+    title === 'Dashboard' ||
+    title === 'Construction Dashboard' ||
+    (!!title && (title === t('stockUi.dash.dashboard') || title === t('stockUi.constructionDash.title')));
+
   return (
     <div>
 
-      {title !== 'Dashboard' && title !== 'Construction Dashboard' &&
+      {!hideHeading &&
         (<div className={`relative flex flex-wrap items-center justify-center gap-2 ${left ? 'min-h-10' : ''}`}>
           {/* Phones: its own line under the title; wider screens: the row's left end. */}
           {left ? <div className="order-last w-full md:absolute md:left-0 md:top-1/2 md:w-auto md:-translate-y-1/2">{left}</div> : null}

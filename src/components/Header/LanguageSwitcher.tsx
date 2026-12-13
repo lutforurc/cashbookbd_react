@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../i18n/useLanguage';
+import { warmLocalFont } from '../../i18n/warmFont';
 
 /**
  * English | বাংলা, in the header.
@@ -39,6 +40,11 @@ const LanguageSwitcher = () => {
     observer.observe(group);
     return () => observer.disconnect();
   }, [activeIndex, options.length]);
+
+  // Have the Bangla font in the browser before the first press (see warmFont).
+  useEffect(() => {
+    warmLocalFont(localCode);
+  }, [localCode]);
 
   if (!localCode || options.length < 2) return null;
 
