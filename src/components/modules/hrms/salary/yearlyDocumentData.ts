@@ -1,7 +1,7 @@
 import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
 import type { DocType } from '../../../utils/print-designer/printTemplate';
 import { toLocalMonth } from '../../../../i18n/mapper';
-import { addFigures, emptyFigures, monthIndexOf, YearEmployee, YearMonthFigures } from './yearlySalaryData';
+import { accountRows, addFigures, departmentCosts, emptyFigures, monthIndexOf, YearEmployee, YearMonthFigures } from './yearlySalaryData';
 import type { YearlyPrintKind } from './YearlySalaryPrint';
 
 /** The yearly prints as the Print Designer's documents. */
@@ -9,6 +9,8 @@ export const YEARLY_DOC_TYPES: Record<YearlyPrintKind, DocType> = {
   employee: 'salary_year_employee',
   month: 'salary_year_month',
   statement: 'salary_statement',
+  department: 'salary_year_department',
+  account: 'salary_year_account',
 };
 
 const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -71,6 +73,7 @@ export const toYearlyDocuments = ({
         y_employees: sum('total_employee') || '',
         y_gross: sum('gross_salary'),
         y_ot: sum('overtime_amount'),
+        y_bonus: employees.reduce((total, person) => total + (person.bonus[month]?.amount ?? 0), 0),
         y_loan: sum('total_deduction'),
         y_net: sum('net_salary'),
         y_paid: sum('payment_amount'),
@@ -78,6 +81,49 @@ export const toYearlyDocuments = ({
       };
     });
     return [{ basic: { ...basic, __foot: footOf(products) }, products }];
+  }
+
+  if (kind === 'department') {
+    const products = departmentCosts(employees, local).map((group) => ({
+      y_department: group.name || (local ? 'বিভাগ নেই' : 'No Department'),
+      y_employees: group.employees,
+      ...Object.fromEntries(MONTH_KEYS.map((key, month) => [`y_${key}`, group.months[month]])),
+      y_total: group.months.reduce((a, b) => a + b, 0),
+    }));
+    return [{ basic: { ...basic, employee_count: employees.length, __foot: footOf(products) }, products }];
+  }
+
+  if (kind === 'account') {
+    return employees.map((person) => {
+      const { name, designation } = who(person, local);
+      const rows = accountRows(person);
+      const products = rows.map((row, month) => ({
+        y_month: monthName(month, local),
+        y_net: row.salary,
+        y_paid: row.salaryPaid,
+        y_bonus: row.bonus,
+        y_bonus_paid: row.bonusPaid,
+        y_due: row.due,
+        y_taken: row.taken,
+        y_recovered: row.recovered,
+        y_balance: row.balance,
+      }));
+      return {
+        basic: {
+          ...basic,
+          // A balance is carried, not added up.
+          __foot: { ...footOf(products), y_balance: rows[11].balance },
+          emp_name: name,
+          emp_designation: designation,
+          emp_mobile: person.mobile,
+          emp_address: person.address,
+          emp_card_no: person.cardNo,
+          loan_opening: person.loanOpening,
+          loan_closing: rows[11].balance,
+        },
+        products,
+      };
+    });
   }
 
   if (kind === 'employee') {

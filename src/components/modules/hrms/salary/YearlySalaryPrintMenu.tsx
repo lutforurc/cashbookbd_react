@@ -26,9 +26,8 @@ type Props = {
 };
 
 /**
- * The three yearly prints of the Salary Sheet screen. The month summary prints
- * straight from the list; the employee-wise sheet and the statement first load
- * every sheet of the year, one request each.
+ * The yearly prints of the Salary Sheet screen. Each loads the year's figures in
+ * one request first; the month summary takes only its bonus column from them.
  */
 const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
   const { t } = useTranslation();
@@ -36,6 +35,8 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
   const [open, setOpen] = useState(false);
   /** The statement's employee picker: shown once the year is loaded. */
   const [people, setPeople] = useState<YearEmployee[] | null>(null);
+  /** Which per-employee paper the picker prints. */
+  const [pickerKind, setPickerKind] = useState<'statement' | 'account'>('statement');
   const [job, setJob] = useState<{
     kind: YearlyPrintKind;
     employees: YearEmployee[];
@@ -105,17 +106,14 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
       toast.info(t('hrmSalary.yearlySearchFirst'));
       return;
     }
-    if (kind === 'month') {
-      await startPrint(kind, []);
-      return;
-    }
-
     setLoading(true);
     try {
       const employees = await loadEmployees();
       if (!employees) return;
-      if (kind === 'employee') await startPrint(kind, employees);
-      else setPeople(employees);
+      if (kind === 'statement' || kind === 'account') {
+        setPickerKind(kind);
+        setPeople(employees);
+      } else await startPrint(kind, employees);
     } catch (error: any) {
       console.error('Yearly salary print error:', error);
       toast.error(error?.response?.data?.message || error?.response?.data?.error || t('hrmSalary.detailsLoadFailed'));
@@ -150,6 +148,8 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
               ['employee', 'hrmSalary.yearlyByEmployee'],
               ['month', 'hrmSalary.yearlyByMonth'],
               ['statement', 'hrmSalary.yearlyStatement'],
+              ['department', 'hrmSalary.yearlyByDepartment'],
+              ['account', 'hrmSalary.yearlyAccount'],
             ] as const).map(([kind, label]) => (
               <button
                 key={kind}
@@ -164,7 +164,7 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
         ) : null}
       </div>
 
-      {people ? <YearlyEmployeeSelect people={people} onSelect={(chosen) => void startPrint('statement', chosen)} /> : null}
+      {people ? <YearlyEmployeeSelect key={pickerKind} people={people} onSelect={(chosen) => void startPrint(pickerKind, chosen)} /> : null}
 
       <div className="hidden">
         {job?.design ? (

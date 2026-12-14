@@ -415,6 +415,8 @@ export type DocType =
   | 'salary_year_employee'
   | 'salary_year_month'
   | 'salary_statement'
+  | 'salary_year_department'
+  | 'salary_year_account'
   | 'quotation'
   | 'delivery_report'
   | 'customer_list'
@@ -592,6 +594,16 @@ export const DOC_TYPES: { id: DocType; name: string; hint: string }[] = [
     id: 'salary_statement',
     name: 'Yearly Salary Statement',
     hint: "One employee's year, month by month. Each employee prints on a page of their own.",
+  },
+  {
+    id: 'salary_year_department',
+    name: 'Yearly Department Salary Cost',
+    hint: 'Gross salary and bonus of each department, month by month.',
+  },
+  {
+    id: 'salary_year_account',
+    name: 'Employee Yearly Account',
+    hint: "One employee's salary, bonus, loan and dues for the year on a page.",
   },
   {
     id: 'stock_details',
@@ -2866,6 +2878,7 @@ export const SALARY_YEAR_MONTH_LINE_FIELDS: FieldDef[] = [
   // Not numeric: the same people each month, so the months are never added up.
   { key: 'y_employees', name: 'Employees', group: 'line' },
   ...YEAR_AMOUNTS.map(([key, name]) => yearMoney(key, name)),
+  yearMoney('y_bonus', 'Bonus'),
 ];
 
 export const SALARY_STATEMENT_INFO_FIELDS: FieldDef[] = yearInfo([
@@ -2879,6 +2892,37 @@ export const SALARY_STATEMENT_INFO_FIELDS: FieldDef[] = yearInfo([
 export const SALARY_STATEMENT_LINE_FIELDS: FieldDef[] = [
   { key: 'y_month', name: 'Month', group: 'line' },
   ...YEAR_AMOUNTS.map(([key, name]) => yearMoney(key, name)),
+];
+
+export const SALARY_YEAR_DEPARTMENT_INFO_FIELDS: FieldDef[] = yearInfo([
+  { key: 'employee_count', name: 'Number of Employees', group: 'total', numeric: true },
+]);
+export const SALARY_YEAR_DEPARTMENT_LINE_FIELDS: FieldDef[] = [
+  { key: 'y_department', name: 'Department', group: 'line' },
+  { key: 'y_employees', name: 'Employees', group: 'line' },
+  ...YEAR_MONTH_KEYS.map((key, index) => yearMoney(`y_${key}`, YEAR_MONTH_NAMES[index])),
+  yearMoney('y_total', 'Year Total'),
+];
+
+export const SALARY_YEAR_ACCOUNT_INFO_FIELDS: FieldDef[] = yearInfo([
+  { key: 'emp_name', name: 'Employee Name', group: 'voucher' },
+  { key: 'emp_mobile', name: 'Mobile', group: 'voucher' },
+  { key: 'emp_address', name: 'Address', group: 'voucher' },
+  { key: 'emp_designation', name: 'Designation', group: 'voucher' },
+  { key: 'emp_card_no', name: 'Card No', group: 'voucher' },
+  { key: 'loan_opening', name: 'Opening Loan', group: 'total', numeric: true, format: 'money' },
+  { key: 'loan_closing', name: 'Closing Loan', group: 'total', numeric: true, format: 'money' },
+]);
+export const SALARY_YEAR_ACCOUNT_LINE_FIELDS: FieldDef[] = [
+  { key: 'y_month', name: 'Month', group: 'line' },
+  yearMoney('y_net', 'Net Salary'),
+  yearMoney('y_paid', 'Salary Paid'),
+  yearMoney('y_bonus', 'Bonus'),
+  yearMoney('y_bonus_paid', 'Bonus Paid'),
+  yearMoney('y_due', 'Due'),
+  yearMoney('y_taken', 'Loan Taken'),
+  yearMoney('y_recovered', 'Loan Recovered'),
+  yearMoney('y_balance', 'Loan Balance'),
 ];
 
 export const SALARY_SHEET_LINE_FIELDS: FieldDef[] = [
@@ -3180,6 +3224,8 @@ export const fieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_INFO_FIELDS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_INFO_FIELDS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_INFO_FIELDS;
+  if (docType === 'salary_year_department') return SALARY_YEAR_DEPARTMENT_INFO_FIELDS;
+  if (docType === 'salary_year_account') return SALARY_YEAR_ACCOUNT_INFO_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_INFO_FIELDS;
   if (docType === 'sales_order') return ORDER_FIELD_CATALOG;
   if (docType === 'delivery_report') return DELIVERY_REPORT_INFO_FIELDS;
@@ -3302,6 +3348,8 @@ export const lineFieldsFor = (docType: DocType): FieldDef[] => {
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_LINE_FIELDS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_LINE_FIELDS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_LINE_FIELDS;
+  if (docType === 'salary_year_department') return SALARY_YEAR_DEPARTMENT_LINE_FIELDS;
+  if (docType === 'salary_year_account') return SALARY_YEAR_ACCOUNT_LINE_FIELDS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_LINE_FIELDS;
   if (docType === 'sales_order') return ORDER_LINE_FIELDS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_LINE_FIELDS;
@@ -3510,6 +3558,8 @@ const ALL_INFO_BY_KEY = byKey([
   ...SALARY_SHEET_INFO_FIELDS,
   ...SALARY_YEAR_EMPLOYEE_INFO_FIELDS,
   ...SALARY_STATEMENT_INFO_FIELDS,
+  ...SALARY_YEAR_DEPARTMENT_INFO_FIELDS,
+  ...SALARY_YEAR_ACCOUNT_INFO_FIELDS,
   // The two stock papers, first for the same reason: they share total_amount,
   // as_on_date, branch_name, report_range, line_count and total_balance with
   // papers already in this list, and all they have to add is the three opening
@@ -3605,7 +3655,7 @@ const ALL_LINE_BY_KEY = byKey([
   // invoice catalogues, and add only opening / stock_in / stock_out / purchase_pct.
   ...PRODUCT_STOCK_LINE_FIELDS,
   ...STOCK_DETAILS_LINE_FIELDS,
-  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...SALARY_YEAR_EMPLOYEE_LINE_FIELDS, ...SALARY_YEAR_MONTH_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS, ...MATERIAL_ISSUE_SUMMARY_LINE_FIELDS, ...MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS, ...MATERIAL_ISSUE_LINE_FIELDS, ...DEPT_SALARY_LINE_FIELDS, ...LOAN_LEDGER_LINE_FIELDS, ...FESTIVAL_BONUS_LINE_FIELDS, ...ATTENDANCE_LINE_FIELDS, ...ATT_MONTHLY_LINE_FIELDS, ...EMPLOYEE_LIST_LINE_FIELDS, ...BUYER_DUES_LINE_FIELDS, ...SOLD_UNIT_LINE_FIELDS, ...UNIT_FITTINGS_LINE_FIELDS, ...UNIT_HANDOVER_LINE_FIELDS, ...INSTALLMENT_STATEMENT_LINE_FIELDS, ...LOW_STOCK_LINE_FIELDS, ...STOCK_ALERT_LINE_FIELDS, ...PRODUCT_LIST_LINE_FIELDS, ...PRODUCT_TRACKING_LINE_FIELDS, ...DUE_INSTALLMENT_LINE_FIELDS, ...BANK_RECON_LINE_FIELDS, ...APPROVAL_AUDIT_LINE_FIELDS, ...PL_DATE_WISE_LINE_FIELDS, ...COLLECTION_SHEET_LINE_FIELDS, ...EMPLOYEE_COLLECTION_LINE_FIELDS, ...BRANCH_CHALLAN_LINE_FIELDS]);
+  ...COMPANY_SCHEME_RECEIVABLE_LINE_FIELDS, ...COMPANY_SCHEME_RECEIPTS_LINE_FIELDS, ...SALARY_SHEET_LINE_FIELDS, ...SALARY_YEAR_EMPLOYEE_LINE_FIELDS, ...SALARY_YEAR_MONTH_LINE_FIELDS, ...SALARY_YEAR_DEPARTMENT_LINE_FIELDS, ...SALARY_YEAR_ACCOUNT_LINE_FIELDS, ...LINE_FIELDS, ...ORDER_LINE_FIELDS, ...HOTEL_BILL_LINE_FIELDS, ...SALES_INVOICE_LINE_FIELDS, ...PURCHASE_INVOICE_LINE_FIELDS, ...LEDGER_LINE_FIELDS, ...LEDGER_DETAILS_LINE_FIELDS, ...DUE_LIST_LINE_FIELDS, ...ORDER_TRANSACTION_LINE_FIELDS, ...PRODUCTION_REGISTER_LINE_FIELDS, ...BATCH_COSTING_LINE_FIELDS, ...MATERIAL_ISSUE_SUMMARY_LINE_FIELDS, ...MATERIAL_ISSUE_PRODUCT_WISE_LINE_FIELDS, ...MATERIAL_ISSUE_LINE_FIELDS, ...DEPT_SALARY_LINE_FIELDS, ...LOAN_LEDGER_LINE_FIELDS, ...FESTIVAL_BONUS_LINE_FIELDS, ...ATTENDANCE_LINE_FIELDS, ...ATT_MONTHLY_LINE_FIELDS, ...EMPLOYEE_LIST_LINE_FIELDS, ...BUYER_DUES_LINE_FIELDS, ...SOLD_UNIT_LINE_FIELDS, ...UNIT_FITTINGS_LINE_FIELDS, ...UNIT_HANDOVER_LINE_FIELDS, ...INSTALLMENT_STATEMENT_LINE_FIELDS, ...LOW_STOCK_LINE_FIELDS, ...STOCK_ALERT_LINE_FIELDS, ...PRODUCT_LIST_LINE_FIELDS, ...PRODUCT_TRACKING_LINE_FIELDS, ...DUE_INSTALLMENT_LINE_FIELDS, ...BANK_RECON_LINE_FIELDS, ...APPROVAL_AUDIT_LINE_FIELDS, ...PL_DATE_WISE_LINE_FIELDS, ...COLLECTION_SHEET_LINE_FIELDS, ...EMPLOYEE_COLLECTION_LINE_FIELDS, ...BRANCH_CHALLAN_LINE_FIELDS]);
 
 /** The catalogue's own name for a field, or the key itself if it is unknown. */
 export const fieldName = (key: string) =>
@@ -5831,6 +5881,16 @@ const YEAR_BN: Record<string, string> = {
   'Yearly Salary Sheet': 'বার্ষিক বেতন শিট',
   'Yearly Salary Summary': 'বার্ষিক বেতন সারসংক্ষেপ',
   'Yearly Salary Statement': 'বার্ষিক বেতন বিবরণী',
+  'Yearly Department Salary Cost': 'বিভাগভিত্তিক বার্ষিক বেতন খরচ',
+  'Employee Yearly Account': 'কর্মচারীর বার্ষিক হিসাব',
+  Department: 'বিভাগ',
+  'Salary Paid': 'বেতন পরিশোধ',
+  Bonus: 'বোনাস',
+  'Bonus Paid': 'বোনাস পরিশোধ',
+  'Loan Taken': 'ঋণ গ্রহণ',
+  'Loan Recovered': 'ঋণ আদায়',
+  'Loan Balance': 'ঋণের বাকি',
+  'Opening Loan': 'আগের ঋণ',
   Year: 'বছর',
   Branch: 'শাখা',
   Total: 'সর্বমোট',
@@ -5907,7 +5967,13 @@ const salaryYearMonthPaper = (): PrintTemplate =>
     { field: 'y_month', label: 'Month', width: 14, align: 'left' },
     { field: 'y_employees', label: 'Employees', width: 8, align: 'center' },
     // Attendance and other deductions are not on the screen's list.
-    ...yearAmountColumns(12).filter((column) => column.field !== 'y_att' && column.field !== 'y_other'),
+    ...yearAmountColumns(11)
+      .filter((column) => column.field !== 'y_att' && column.field !== 'y_other')
+      .flatMap((column) =>
+        column.field === 'y_ot'
+          ? [column, { field: 'y_bonus', label: 'Bonus', width: 11, align: 'right' as const }]
+          : [column],
+      ),
   ]);
 
 const salaryStatementPaper = (): PrintTemplate =>
@@ -5926,6 +5992,44 @@ const salaryStatementPaper = (): PrintTemplate =>
     [{ field: 'y_month', label: 'Month', width: 14, align: 'left' }, ...yearAmountColumns(11)],
   );
 
+const salaryYearDepartmentPaper = (): PrintTemplate =>
+  yearPaper('salary_year_department', 'landscape', 'Yearly Department Salary Cost', yearHeadItems, [
+    { field: 'y_department', label: 'Department', width: 14, align: 'left' },
+    { field: 'y_employees', label: 'Employees', width: 6, align: 'center' },
+    ...YEAR_MONTH_KEYS.map((key, index) => ({ field: `y_${key}`, label: YEAR_MONTH_NAMES[index], width: 6, align: 'right' as const })),
+    { field: 'y_total', label: 'Total', width: 9, align: 'right' },
+  ]);
+
+const salaryYearAccountPaper = (): PrintTemplate =>
+  yearPaper(
+    'salary_year_account',
+    'portrait',
+    'Employee Yearly Account',
+    [
+      { field: 'emp_name', label: 'Name' },
+      { field: 'salary_year', label: 'Year' },
+      { field: 'emp_mobile', label: 'Mobile', hideIfEmpty: true },
+      { field: 'branch_name', label: 'Branch', hideIfEmpty: true },
+      { field: 'emp_address', label: 'Address', hideIfEmpty: true },
+      { field: 'loan_opening', label: 'Opening Loan', hideIfEmpty: true },
+    ],
+    [
+      { field: 'y_month', label: 'Month', width: 12, align: 'left' },
+      ...([
+        ['y_net', 'Net Salary'],
+        ['y_paid', 'Salary Paid'],
+        ['y_bonus', 'Bonus'],
+        ['y_bonus_paid', 'Bonus Paid'],
+        ['y_due', 'Due'],
+        ['y_taken', 'Loan Taken'],
+        ['y_recovered', 'Loan Recovered'],
+        ['y_balance', 'Loan Balance'],
+      ] as const).map(([field, label]) => ({ field, label, width: 11, align: 'right' as const })),
+    ],
+  );
+
+export const SALARY_YEAR_DEPARTMENT_PRESETS = yearPresets('Yearly Department Salary Cost', salaryYearDepartmentPaper);
+export const SALARY_YEAR_ACCOUNT_PRESETS = yearPresets('Employee Yearly Account', salaryYearAccountPaper);
 export const SALARY_YEAR_EMPLOYEE_PRESETS = yearPresets('Yearly Salary Sheet', salaryYearEmployeePaper);
 export const SALARY_YEAR_MONTH_PRESETS = yearPresets('Yearly Salary Summary', salaryYearMonthPaper);
 export const SALARY_STATEMENT_PRESETS = yearPresets('Yearly Salary Statement', salaryStatementPaper);
@@ -6158,6 +6262,8 @@ export const presetsFor = (docType: DocType): PresetDef[] => {
   if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_PRESETS;
   if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_PRESETS;
   if (docType === 'salary_statement') return SALARY_STATEMENT_PRESETS;
+  if (docType === 'salary_year_department') return SALARY_YEAR_DEPARTMENT_PRESETS;
+  if (docType === 'salary_year_account') return SALARY_YEAR_ACCOUNT_PRESETS;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_PRESETS;
   if (docType === 'sales_order') return ORDER_PRESETS;
   if (docType === 'delivery_report') return DELIVERY_REPORT_PRESETS;
@@ -6249,6 +6355,8 @@ export const defaultTemplate = (docType: DocType = 'sales_challan'): PrintTempla
   if (docType === 'salary_year_employee') return salaryYearEmployeePaper();
   if (docType === 'salary_year_month') return salaryYearMonthPaper();
   if (docType === 'salary_statement') return salaryStatementPaper();
+  if (docType === 'salary_year_department') return salaryYearDepartmentPaper();
+  if (docType === 'salary_year_account') return salaryYearAccountPaper();
   if (docType === 'order_transaction') return orderTransactionPaper();
   if (docType === 'sales_order') return standardOrder();
   if (docType === 'delivery_report') return deliveryReportPaper();

@@ -1032,7 +1032,16 @@
     "Employee Signature": "কর্মচারীর স্বাক্ষর",
     "Yearly Salary Sheet": "বার্ষিক বেতন শিট",
     "Yearly Salary Summary": "বার্ষিক বেতন সারসংক্ষেপ",
-    "Yearly Salary Statement": "বার্ষিক বেতন বিবরণী"
+    "Yearly Salary Statement": "বার্ষিক বেতন বিবরণী",
+    "Yearly Department Salary Cost": "বিভাগভিত্তিক বার্ষিক বেতন খরচ",
+    "Employee Yearly Account": "কর্মচারীর বার্ষিক হিসাব",
+    "Salary Paid": "বেতন পরিশোধ",
+    "Bonus": "বোনাস",
+    "Bonus Paid": "বোনাস পরিশোধ",
+    "Loan Taken": "ঋণ গ্রহণ",
+    "Loan Recovered": "ঋণ আদায়",
+    "Loan Balance": "ঋণের বাকি",
+    "Opening Loan": "আগের ঋণ"
   },
   "menuLabel": {
     "Quotation": "কোটেশন",
@@ -7558,7 +7567,9 @@
     "yearlyLoading": "লোড হচ্ছে…",
     "yearlySearchFirst": "আগে বছর বেছে Search করুন।",
     "yearlyChooseEmployee": "কর্মচারী বাছুন",
-    "yearlyAllEmployees": "সকল কর্মচারী"
+    "yearlyAllEmployees": "সকল কর্মচারী",
+    "yearlyByDepartment": "বিভাগ অনুযায়ী খরচ",
+    "yearlyAccount": "কর্মচারীর হিসাব (বেতন, বোনাস, ঋণ)"
   },
   "hrmSalaryForm": {
     "paymentMonth": "মাস: {{month}}",

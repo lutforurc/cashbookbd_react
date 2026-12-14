@@ -1032,7 +1032,16 @@
     "Employee Signature": "Employee Signature",
     "Yearly Salary Sheet": "Yearly Salary Sheet",
     "Yearly Salary Summary": "Yearly Salary Summary",
-    "Yearly Salary Statement": "Yearly Salary Statement"
+    "Yearly Salary Statement": "Yearly Salary Statement",
+    "Yearly Department Salary Cost": "Yearly Department Salary Cost",
+    "Employee Yearly Account": "Employee Yearly Account",
+    "Salary Paid": "Salary Paid",
+    "Bonus": "Bonus",
+    "Bonus Paid": "Bonus Paid",
+    "Loan Taken": "Loan Taken",
+    "Loan Recovered": "Loan Recovered",
+    "Loan Balance": "Loan Balance",
+    "Opening Loan": "Opening Loan"
   },
   "menuLabel": {
     "Quotation": "Quotation",
@@ -7558,7 +7567,9 @@
     "yearlyLoading": "Loading…",
     "yearlySearchFirst": "Search a year first.",
     "yearlyChooseEmployee": "Choose employee",
-    "yearlyAllEmployees": "All employees"
+    "yearlyAllEmployees": "All employees",
+    "yearlyByDepartment": "Department-wise cost",
+    "yearlyAccount": "Employee account (salary, bonus, loan)"
   },
   "hrmSalaryForm": {
     "paymentMonth": "Month: {{month}}",
