@@ -8,7 +8,7 @@ export const partyTypeName = (id: unknown) => TYPES.find((type) => String(type.i
 
 /** Customer / Supplier / Both / Advance: what the party will be saved as. */
 const PartyTypeTabs = ({ value, onChange }: { value: unknown; onChange: (id: string) => void }) => (
-  <div className="mb-3 flex flex-wrap justify-center gap-2" role="tablist">
+  <div className="flex flex-wrap gap-2" role="tablist">
     {TYPES.map((type) => {
       const active = String(type.id) === String(value);
       return (

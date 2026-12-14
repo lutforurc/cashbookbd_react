@@ -537,21 +537,20 @@ const EditCustomerSupplier = () => {
     <div>
       <HelmetTitle title={t('uiLabel.Edit Customers')} />
 
-      <div className="flex justify-between mb-1">
-        <div />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <PartyTypeTabs value={formik.values.party_type_id} onChange={(id) => formik.setFieldValue('party_type_id', id)} />
         {/* Back to the list where it was left, not to the top of it. */}
         <ButtonLoading
           onClick={() => navigate(returnTo)}
           buttonLoading={false}
           label={t('uiLabel.Customer List')}
-          className="whitespace-nowrap text-center mr-0"
+          className="whitespace-nowrap text-center ml-auto mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />
       </div>
 
       <FormikProvider value={formik}>
         <form className="customer-form" onSubmit={handleFormSubmit}>
-          <PartyTypeTabs value={formik.values.party_type_id} onChange={(id) => formik.setFieldValue('party_type_id', id)} />
           {/*
             One grid for every field, one cell per field. Fixed two-field rows
             left a hole whenever the branch switched a field off; here the rest

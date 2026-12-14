@@ -598,19 +598,18 @@ const AddCustomerSupplier = () => {
   return (
     <div>
       <HelmetTitle title={t('moduleUi2.cCustSupForm.addCustomers')} />
-      <div className="flex justify-between mb-1">
-        <div />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <PartyTypeTabs value={formik.values.type_id} onChange={(id) => formik.setFieldValue('type_id', id)} />
         <ButtonLoading
           onClick={() => navigate('/customer-supplier/list')}
           buttonLoading={false}
           label={t('uiLabel.Customer List')}
-          className="whitespace-nowrap text-center mr-0"
+          className="whitespace-nowrap text-center ml-auto mr-0"
           icon={<FiArrowLeft className="text-lg mr-2" />}
         />
       </div>
       <FormikProvider value={formik}>
         <form className="customer-form" onSubmit={formik.handleSubmit} autoComplete="off">
-          <PartyTypeTabs value={formik.values.type_id} onChange={(id) => formik.setFieldValue('type_id', id)} />
           {/*
             One grid for every field, one cell per field. Fixed two-field rows
             left a hole whenever the branch switched a field off; here the rest
