@@ -16,14 +16,14 @@ const DatePresets = ({ onPick }: { onPick: (from: Date, to: Date) => void }) => 
   const presets = datePresets(base, fyStart);
 
   return (
-    <div className="mt-1 grid w-full grid-cols-2 gap-1.5 border-t border-[rgb(var(--c-border))] pt-2.5 dark:border-[rgb(var(--c-form-strokedark))]">
+    <div className="mt-1 grid w-full grid-cols-2 gap-1 border-t border-[rgb(var(--c-border))] pt-2 dark:border-[rgb(var(--c-form-strokedark))]">
       {presets.map(({ label, from, to }, i) => (
         <button
           key={label}
           type="button"
           onClick={() => onPick(from, to)}
           // The last one (financial year) is the widest label, so it takes the full row.
-          className={`${i === presets.length - 1 ? 'col-span-2' : ''} h-8 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-whiter))] px-2 text-sm font-medium text-gray-700 transition-colors hover:border-[rgb(var(--c-primary))] hover:bg-[rgb(var(--c-primary))] hover:text-white focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))] dark:border-[rgb(var(--c-form-strokedark))] dark:bg-[rgb(var(--c-form-input))] dark:text-[rgb(var(--c-gray-200))]`}
+          className={`${i === presets.length - 1 ? 'col-span-2' : ''} h-7 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-whiter))] px-2 text-sm font-medium text-gray-700 transition-colors hover:border-[rgb(var(--c-primary))] hover:bg-[rgb(var(--c-primary))] hover:text-white focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))] dark:border-[rgb(var(--c-form-strokedark))] dark:bg-[rgb(var(--c-form-input))] dark:text-[rgb(var(--c-gray-200))]`}
         >
           {t(`uiLabel.${label}`)}
         </button>
