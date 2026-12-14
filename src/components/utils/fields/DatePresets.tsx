@@ -13,14 +13,17 @@ const DatePresets = ({ onPick }: { onPick: (from: Date, to: Date) => void }) => 
   const [year, month, day] = parts[0] > 31 ? parts : [...parts].reverse();
   const base = year && month && day ? new Date(year, month - 1, day) : new Date(new Date().setHours(0, 0, 0, 0));
 
+  const presets = datePresets(base, fyStart);
+
   return (
-    <div className="flex w-60 flex-wrap justify-center gap-1 p-2">
-      {datePresets(base, fyStart).map(({ label, from, to }) => (
+    <div className="mt-1 grid w-full grid-cols-2 gap-1.5 border-t border-[rgb(var(--c-border))] pt-2.5 dark:border-[rgb(var(--c-form-strokedark))]">
+      {presets.map(({ label, from, to }, i) => (
         <button
           key={label}
           type="button"
           onClick={() => onPick(from, to)}
-          className="rounded border border-[rgb(var(--c-border))] px-2 py-1 text-xs hover:border-blue-500 hover:text-blue-500"
+          // The last one (financial year) is the widest label, so it takes the full row.
+          className={`${i === presets.length - 1 ? 'col-span-2' : ''} h-8 rounded-md border border-[rgb(var(--c-border))] bg-[rgb(var(--c-whiter))] px-2 text-sm font-medium text-gray-700 transition-colors hover:border-[rgb(var(--c-primary))] hover:bg-[rgb(var(--c-primary))] hover:text-white focus-visible:outline-2 focus-visible:outline-[rgb(var(--c-primary))] dark:border-[rgb(var(--c-form-strokedark))] dark:bg-[rgb(var(--c-form-input))] dark:text-[rgb(var(--c-gray-200))]`}
         >
           {t(`uiLabel.${label}`)}
         </button>
