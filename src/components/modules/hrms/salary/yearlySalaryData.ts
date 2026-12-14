@@ -20,6 +20,8 @@ export type YearEmployee = {
   designation: string;
   designationLocal: string;
   cardNo: string;
+  mobile: string;
+  address: string;
   /** By month, 0 = January. A month with no sheet has no entry. */
   months: (YearMonthFigures | undefined)[];
 };
@@ -75,7 +77,7 @@ export const buildYearEmployees = (sheets: YearSheet[]): YearEmployee[] => {
       const key = String(row.employee_id ?? history.name ?? row.id);
       const person = people.get(key) ?? {
         key, serial: 0, name: '', nameLocal: '', designation: '',
-        designationLocal: '', cardNo: '', months: new Array(12).fill(undefined),
+        designationLocal: '', cardNo: '', mobile: '', address: '', months: new Array(12).fill(undefined),
       };
 
       person.serial = num(history.serial_no) || person.serial;
@@ -84,6 +86,8 @@ export const buildYearEmployees = (sheets: YearSheet[]): YearEmployee[] => {
       person.designation = history.designation_name || person.designation;
       person.designationLocal = history.designation_name_local || person.designationLocal;
       person.cardNo = history.card_no || person.cardNo;
+      person.mobile = row.employee?.mobile || person.mobile;
+      person.address = row.employee?.present_address || person.address;
 
       const isOvertime = row.note === 'salary_sheet_type:overtime';
       person.months[month] = addFigures(person.months[month] ?? emptyFigures(), {

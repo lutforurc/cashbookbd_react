@@ -5,10 +5,16 @@ import { useTranslation } from 'react-i18next';
 import { FiPrinter } from 'react-icons/fi';
 import { ButtonLoading } from '../../../../pages/UiElements/CustomButtons';
 import httpService from '../../../services/httpService';
+import { API_PRINT_TEMPLATE_URL } from '../../../services/apiRoutes';
+import DocumentPrint from '../../../utils/print-designer/DocumentPrint';
+import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
+import { normalizeTemplate } from '../../../utils/print-designer/printTemplate';
+import type { PrintTemplate } from '../../../utils/print-designer/printTemplate';
+import { useLanguage } from '../../../../i18n/useLanguage';
+import { toYearlyDocuments, YEARLY_DOC_TYPES } from './yearlyDocumentData';
 import { API_SALARY_SHEET_PRINT_URL } from '../../../services/apiRoutes';
 import { PrintBranch } from '../../../utils/utils-functions/printBranch';
-import { Select } from '../../../utils/fields/FormControls';
-import { FIELD_SELECT } from '../../../../theme/fieldStyles';
+import YearlyEmployeeSelect from './YearlyEmployeeSelect';
 import { rl } from '../../../../i18n/reportLabel';
 import YearlySalaryPrint, { YearlyPrintKind } from './YearlySalaryPrint';
 import { buildYearEmployees, YearEmployee, yearOf } from './yearlySalaryData';
@@ -31,7 +37,13 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
   const [open, setOpen] = useState(false);
   /** The statement's employee picker: shown once the year is loaded. */
   const [people, setPeople] = useState<YearEmployee[] | null>(null);
-  const [job, setJob] = useState<{ kind: YearlyPrintKind; employees: YearEmployee[] } | null>(null);
+  const [job, setJob] = useState<{
+    kind: YearlyPrintKind;
+    employees: YearEmployee[];
+    /** The branch's saved Paper Layout; absent, the screen's own paper prints. */
+    design?: { template: PrintTemplate; docs: DocumentData[] };
+  } | null>(null);
+  const { code: languageCode } = useLanguage();
   const printRef = useRef<HTMLDivElement>(null);
   const listRef = useRef(sheetList);
   listRef.current = sheetList;
@@ -54,6 +66,30 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
   // Another year, branch or a fresh payment: what was loaded is out of date.
   useEffect(() => setPeople(null), [sheetList]);
 
+  const startPrint = async (kind: YearlyPrintKind, employees: YearEmployee[]) => {
+    let layout: any = null;
+    try {
+      const response = await httpService.get(
+        `${API_PRINT_TEMPLATE_URL}/${YEARLY_DOC_TYPES[kind]}`,
+        branch?.id ? { params: { branch_id: branch.id } } : undefined,
+      );
+      layout = response?.data?.data?.data?.layout ?? null;
+    } catch {
+      layout = null;
+    }
+    if (!layout) {
+      setJob({ kind, employees });
+      return;
+    }
+
+    const template = normalizeTemplate(layout, YEARLY_DOC_TYPES[kind]);
+    // The layout's own Print language wins; otherwise the screen's.
+    const local = template.language === 'local' || languageCode !== 'en';
+    const docs = toYearlyDocuments({ kind, year, local, branchName: branch?.name, sheetList, employees })
+      .map((data) => ({ ...data, branch }));
+    setJob({ kind, employees, design: { template, docs } });
+  };
+
   const loadEmployees = async () => {
     const list = sheetList;
     const sheets: { paymentMonth: string; rows: any[] }[] = [];
@@ -73,7 +109,7 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
       return;
     }
     if (kind === 'month') {
-      setJob({ kind, employees: [] });
+      await startPrint(kind, []);
       return;
     }
 
@@ -81,7 +117,7 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
     try {
       const employees = await loadEmployees();
       if (!employees) return;
-      if (kind === 'employee') setJob({ kind, employees });
+      if (kind === 'employee') await startPrint(kind, employees);
       else setPeople(employees);
     } catch (error: any) {
       console.error('Yearly salary print error:', error);
@@ -91,11 +127,9 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
     }
   };
 
-  const handlePerson = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const key = e.target.value;
-    e.target.value = '';
-    if (!key || !people) return;
-    setJob({ kind: 'statement', employees: key === 'all' ? people : people.filter((p) => p.key === key) });
+  const handlePerson = (key: string) => {
+    if (!people) return;
+    void startPrint('statement', key === 'all' ? people : people.filter((p) => p.key === key));
   };
 
   return (
@@ -137,23 +171,18 @@ const YearlySalaryPrintMenu = ({ sheetList, fontSize, branch }: Props) => {
         ) : null}
       </div>
 
-      {people ? (
-        <Select
-          defaultValue=""
-          onChange={handlePerson}
-          aria-label={t('hrmSalary.yearlyChooseEmployee')}
-          className={`${FIELD_SELECT} px-2 py-1 text-sm`}
-        >
-          <option value="">{t('hrmSalary.yearlyChooseEmployee')}</option>
-          <option value="all">{t('hrmSalary.yearlyAllEmployees')}</option>
-          {people.map((person) => (
-            <option key={person.key} value={person.key}>{person.name}</option>
-          ))}
-        </Select>
-      ) : null}
+      {people ? <YearlyEmployeeSelect people={people} onSelect={handlePerson} /> : null}
 
       <div className="hidden">
-        {job ? (
+        {job?.design ? (
+          <div ref={printRef}>
+            {job.design.docs.map((data, index) => (
+              <div key={index} style={index < job.design!.docs.length - 1 ? { breakAfter: 'page' } : undefined}>
+                <DocumentPrint template={job.design!.template} data={data} />
+              </div>
+            ))}
+          </div>
+        ) : job ? (
           <YearlySalaryPrint
             ref={printRef}
             kind={job.kind}

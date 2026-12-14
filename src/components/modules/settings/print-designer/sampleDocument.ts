@@ -1119,6 +1119,36 @@ export const SALARY_SHEET_SAMPLE: DocumentData = {
   ],
 };
 
+const SAMPLE_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const sampleYearAmounts = { y_gross: 26060, y_ot: 0, y_loan: 1000, y_att: 0, y_other: 20, y_net: 25040, y_paid: 25040, y_due: 0 };
+
+export const SALARY_YEAR_EMPLOYEE_SAMPLE: DocumentData = {
+  basic: { salary_year: '2026', branch_name: 'Head Office', employee_count: 2, total_net: 577080 },
+  products: ['Labonno Rahman', 'Anuar Hossen'].map((name, index) => ({
+    sl: index + 1,
+    name,
+    mobile: '01700000000',
+    address: 'Mirpur, Dhaka',
+    designation: index ? 'Cook' : 'Project Manager',
+    card_no: '',
+    ...Object.fromEntries(SAMPLE_MONTHS.map((month) => [`y_${month.slice(0, 3).toLowerCase()}`, 24045])),
+    y_total: 288540,
+  })),
+};
+
+export const SALARY_YEAR_MONTH_SAMPLE: DocumentData = {
+  basic: { salary_year: '2026', branch_name: 'Head Office' },
+  products: SAMPLE_MONTHS.map((month) => ({ y_month: month, y_employees: 2, ...sampleYearAmounts })),
+};
+
+export const SALARY_STATEMENT_SAMPLE: DocumentData = {
+  basic: {
+    salary_year: '2026', branch_name: 'Head Office', emp_name: 'Labonno Rahman', emp_mobile: '01700000000',
+    emp_address: 'Mirpur, Dhaka', emp_designation: 'Project Manager', emp_card_no: '2650', total_net: 300480,
+  },
+  products: SAMPLE_MONTHS.map((month) => ({ y_month: month, ...sampleYearAmounts })),
+};
+
 export const COMPANY_SCHEME_RECEIPTS_SAMPLE: DocumentData = {
   basic: {
     report_period: '01/09/2026 to 23/09/2026',
@@ -1509,6 +1539,9 @@ export const sampleFor = (docType: string): DocumentData => {
   if (docType === 'company_scheme_receivable') return COMPANY_SCHEME_RECEIVABLE_SAMPLE;
   if (docType === 'company_scheme_receipts') return COMPANY_SCHEME_RECEIPTS_SAMPLE;
   if (docType === 'salary_sheet') return SALARY_SHEET_SAMPLE;
+  if (docType === 'salary_year_employee') return SALARY_YEAR_EMPLOYEE_SAMPLE;
+  if (docType === 'salary_year_month') return SALARY_YEAR_MONTH_SAMPLE;
+  if (docType === 'salary_statement') return SALARY_STATEMENT_SAMPLE;
   if (docType === 'order_transaction') return ORDER_TRANSACTION_SAMPLE;
   return SAMPLE_DOCUMENT;
 };

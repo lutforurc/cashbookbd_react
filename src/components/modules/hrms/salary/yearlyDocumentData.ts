@@ -1,0 +1,113 @@
+import type { DocumentData } from '../../../utils/print-designer/DocumentPrint';
+import type { DocType } from '../../../utils/print-designer/printTemplate';
+import { toLocalMonth } from '../../../../i18n/mapper';
+import { addFigures, emptyFigures, monthIndexOf, YearEmployee, YearMonthFigures } from './yearlySalaryData';
+import type { YearlyPrintKind } from './YearlySalaryPrint';
+
+/** The yearly prints as the Print Designer's documents. */
+export const YEARLY_DOC_TYPES: Record<YearlyPrintKind, DocType> = {
+  employee: 'salary_year_employee',
+  month: 'salary_year_month',
+  statement: 'salary_statement',
+};
+
+const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+const monthName = (index: number, local: boolean) => {
+  const date = new Date(2000, index, 1);
+  return local
+    ? String(toLocalMonth(date, 'bn')).split(/[ ,]+/)[0]
+    : date.toLocaleString('en', { month: 'long' });
+};
+
+const amounts = (f: YearMonthFigures) => ({
+  y_gross: f.gross,
+  y_ot: f.overtime,
+  y_loan: f.loan,
+  y_att: f.attendance,
+  y_other: Math.round((f.gross - f.loan - f.attendance - f.net) * 100) / 100,
+  y_net: f.net,
+  y_paid: f.paid,
+  y_due: f.net - f.paid,
+});
+
+const who = (person: YearEmployee, local: boolean) => ({
+  name: (local && person.nameLocal) || person.name,
+  designation: (local && person.designationLocal) || person.designation,
+});
+
+/** One document for the two sheets, one per employee for the statement. */
+export const toYearlyDocuments = ({
+  kind,
+  year,
+  local,
+  branchName,
+  sheetList,
+  employees,
+}: {
+  kind: YearlyPrintKind;
+  year: string;
+  local: boolean;
+  branchName?: string;
+  sheetList: any[];
+  employees: YearEmployee[];
+}): DocumentData[] => {
+  const basic = { salary_year: year, branch_name: branchName ?? '' };
+
+  if (kind === 'month') {
+    const products = MONTH_KEYS.map((_, month) => {
+      const sheets = sheetList.filter((row) => monthIndexOf(row.payment_month) === month);
+      const sum = (key: string) => sheets.reduce((total, row) => total + (Number(row[key]) || 0), 0);
+      return {
+        y_month: monthName(month, local),
+        y_employees: sum('total_employee') || '',
+        y_gross: sum('gross_salary'),
+        y_ot: sum('overtime_amount'),
+        y_loan: sum('total_deduction'),
+        y_net: sum('net_salary'),
+        y_paid: sum('payment_amount'),
+        y_due: sum('net_salary') - sum('payment_amount'),
+      };
+    });
+    return [{ basic, products }];
+  }
+
+  if (kind === 'employee') {
+    const products = employees.map((person, index) => ({
+      sl: index + 1,
+      ...who(person, local),
+      mobile: person.mobile,
+      address: person.address,
+      card_no: person.cardNo,
+      ...Object.fromEntries(MONTH_KEYS.map((key, month) => [`y_${key}`, person.months[month]?.net ?? 0])),
+      y_total: person.months.reduce((total, f) => total + (f?.net ?? 0), 0),
+    }));
+    return [{
+      basic: {
+        ...basic,
+        employee_count: products.length,
+        total_net: products.reduce((total, row) => total + row.y_total, 0),
+      },
+      products,
+    }];
+  }
+
+  return employees.map((person) => {
+    const { name, designation } = who(person, local);
+    return {
+      basic: {
+        ...basic,
+        emp_name: name,
+        emp_designation: designation,
+        emp_mobile: person.mobile,
+        emp_address: person.address,
+        emp_card_no: person.cardNo,
+        total_net: person.months.reduce((total, f) => total + (f?.net ?? 0), 0),
+      },
+      products: MONTH_KEYS.map((_, month) => ({
+        y_month: monthName(month, local),
+        ...amounts(person.months[month] ?? addFigures(emptyFigures())),
+      })),
+    };
+  });
+};
